@@ -1137,7 +1137,7 @@ const MT_ENGINE = {
   },
   async finishTest() {
     const test = this.getTest(this.activeId);
-    const variables = test.compute(this.answers) || {};
+    const variables = (typeof test.compute === 'function' ? test.compute(this.answers) : {}) || {};
     const answers = JSON.parse(JSON.stringify(this.answers));
 
     // Cada realización del microtest constituye un intento independiente.
