@@ -13,22 +13,22 @@
     {
       "id": "vinculo",
       "name": "Vínculo",
-      "description": "Detección de la premisa mediante identificación del vínculo lógico faltante entre lo que se afirma y lo que se concluye."
+      "description": "Abordaje de la detección mediante reconstrucción del vínculo lógico que conectaría lo observado con la conclusión."
     },
     {
       "id": "contenido",
       "name": "Contenido",
-      "description": "Detección de la premisa mediante análisis del significado y las afirmaciones presentes en el razonamiento."
+      "description": "Abordaje de la detección mediante examen del contenido de lo que se afirma en las premisas y en la conclusión."
     },
     {
       "id": "ejemplo",
       "name": "Ejemplo",
-      "description": "Detección de la premisa mediante prueba del razonamiento con un caso concreto."
+      "description": "Abordaje de la detección mediante exploración con un caso concreto que ponga a prueba si la conclusión se sostiene."
     },
     {
       "id": "contraste",
       "name": "Contraste",
-      "description": "Detección de la premisa mediante comparación con premisas alternativas que no sostendrían el razonamiento."
+      "description": "Abordaje de la detección mediante comparación entre explicaciones o premisas alternativas."
     }
   ],
   "structure": {
@@ -72,4 +72,3 @@
     "rule_version": "1.0.0"
   }
 }
-

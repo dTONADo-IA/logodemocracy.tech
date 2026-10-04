@@ -1,0 +1,74 @@
+{
+  "contract_version": "1.0.0",
+  "test_id": "premisa_oculta_2",
+  "name": "Premisa oculta 2",
+  "dimension": {
+    "id": "deteccion_de_premisas_ocultas",
+    "name": "Detección de premisas ocultas",
+    "definition": "La forma en que una persona identifica qué debe suponerse, aunque no esté expresado de manera explícita, para que un razonamiento pueda sostenerse."
+  },
+  "purpose": "Caracterizar provisionalmente la forma en que una persona detecta la premisa estructuralmente necesaria cuando existen varias explicaciones plausibles, bajo condición de competencia entre explicaciones.",
+  "condition_id": "premisa_necesaria_entre_explicaciones",
+  "indicators": [
+    {
+      "id": "vinculo",
+      "name": "Vínculo",
+      "description": "Abordaje de la detección mediante reconstrucción del vínculo lógico que conectaría lo observado con la conclusión."
+    },
+    {
+      "id": "contenido",
+      "name": "Contenido",
+      "description": "Abordaje de la detección mediante examen del contenido de lo que se afirma en las premisas y en la conclusión."
+    },
+    {
+      "id": "ejemplo",
+      "name": "Ejemplo",
+      "description": "Abordaje de la detección mediante exploración con un caso concreto que ponga a prueba si la conclusión se sostiene."
+    },
+    {
+      "id": "contraste",
+      "name": "Contraste",
+      "description": "Abordaje de la detección mediante comparación entre explicaciones o premisas alternativas."
+    }
+  ],
+  "structure": {
+    "questions": 5,
+    "alternatives_per_question": 4,
+    "indicator_per_alternative": 1,
+    "response_required": true
+  },
+  "question_set": {
+    "source": "premisa_oculta_2_microtest_1.json",
+    "path": "questions"
+  },
+  "canonical_catalog": {
+    "source": "premisa_oculta_2_microtest_1.json",
+    "path": "signatures",
+    "lookup_key": "firm_key",
+    "lookup_key_format": "indicador:count|indicador:count|...",
+    "entry_fields": [
+      "descripcion",
+      "ejemplo"
+    ]
+  },
+  "output": {
+    "type": "deterministic",
+    "signature": {
+      "notation": "[V,C,E,X]",
+      "notation_description": "Cuatro enteros en orden fijo: Vínculo, Contenido, Ejemplo, Contraste.",
+      "technical_key_format": "indicador:count|indicador:count|..."
+    },
+    "interpretation": {
+      "fields": [
+        "descripcion",
+        "ejemplo"
+      ],
+      "source": "canonical_catalog"
+    }
+  },
+  "versions": {
+    "contract_version": "1.0.0",
+    "instrument_version": "1.0.0",
+    "rule_version": "1.0.0"
+  }
+}
