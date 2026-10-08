@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,300;0,400;0,500;1,300&family=IBM+Plex+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="assets/css/base-layout.css">
+  <link rel="stylesheet" href="assets/css/base-layout.css?v=13">
   <style>
   
 /* ═══════════════════════════════════════════════════════
@@ -2660,7 +2660,7 @@ body {
 </footer>
 
 
-<script src="/assets/js/platform/identity/HeaderAuth.js"></script>
+<script src="/assets/js/platform/identity/HeaderAuth.js?v=13"></script>
 </body>
 </html>
 
@@ -2793,7 +2793,7 @@ body {
 </script>
 
 <script>
-  // Menú hamburguesa para móvil (unificado con base-layout.css)
+  // Menú hamburguesa para móvil (unificado con base-layout.css?v=13)
   (function() {
     const menuBtn = document.getElementById('mobileMenuBtn');
     const nav = document.querySelector('.topbar .module-nav');
@@ -2801,6 +2801,21 @@ body {
       menuBtn.addEventListener('click', function(e) {
         e.stopPropagation();
         nav.classList.toggle('open');
+      });
+
+      /* Cerrar el menú al tocar cualquier parte fuera de él */
+      document.addEventListener('click', function(e) {
+        if (!nav.classList.contains('open')) return;
+        if (nav.contains(e.target)) return;
+        if (menuBtn.contains(e.target)) return;
+        nav.classList.remove('open');
+      });
+
+      /* Cerrar con Escape (desktop) */
+      document.addEventListener('keydown', function(e) {
+        if (e.key !== 'Escape') return;
+        if (!nav.classList.contains('open')) return;
+        nav.classList.remove('open');
       });
     }
   })();

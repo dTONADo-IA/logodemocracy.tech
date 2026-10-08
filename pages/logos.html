@@ -7,12 +7,12 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;500&family=IBM+Plex+Sans:wght@300;400;500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/assets/css/base-layout.css">
-  <!-- Se reutiliza sophia.css tal cual: define el sidebar, las tarjetas,
+  <link rel="stylesheet" href="/assets/css/base-layout.css?v=13">
+  <!-- Se reutiliza sophia.css?v=13 tal cual: define el sidebar, las tarjetas,
        las vistas y toda la estructura visual que Logos comparte con SOPHIA. -->
-  <link rel="stylesheet" href="/assets/css/sophia.css">
+  <link rel="stylesheet" href="/assets/css/sophia.css?v=13">
   <!-- Único archivo propio de Logos: redefine el color de acento -->
-  <link rel="stylesheet" href="/assets/css/logos.css">
+  <link rel="stylesheet" href="/assets/css/logos.css?v=13">
 </head>
 <body class="logos-page">
 <!-- === LOADER FULLSCREEN LOGOS === -->
@@ -241,60 +241,37 @@
   </div>
 
 <footer class="footer">
-
   <div class="container footer-inner">
-
     <div class="footer-brand">
       <span class="footer-logo">LOGODEMOCRACY</span>
-
-      <p class="footer-tagline">
-        Democracia Aumentada · Pensamiento colectivo asistido
-      </p>
+      <p class="footer-tagline">Democracia Aumentada · Pensamiento colectivo asistido</p>
     </div>
-
     <nav class="footer-nav" aria-label="Navegación del ecosistema">
-
       <div class="footer-nav-group">
         <span class="footer-nav-title">Ecosistema</span>
-
         <a href="/pages/archive-template.html">Academia</a>
         <a href="/pages/logos.html">Logos</a>
         <a href="/pages/sophia.html">Sophia</a>
+        <a href="/pages/archive-template.html">Rey Filósofo</a>
       </div>
-
+      <div class="footer-nav-group">
+        <span class="footer-nav-title">En desarrollo</span>
+        <span class="footer-link-disabled">Aletheia</span>
+        <span class="footer-link-disabled">Mythos</span>
+        <span class="footer-link-disabled">Agora</span>
+        <a href="#laboratorio">Laboratorio Cívico</a>
+      </div>
     </nav>
-
     <div class="footer-contact">
-
       <span class="footer-nav-title">Contacto</span>
-
-      <a
-        href="mailto:contacto@logodemocracy.tech"
-        class="footer-email"
-      >
-        contacto@logodemocracy.tech
-      </a>
-
-      <p class="footer-contact-note">
-        Una plataforma en construcción abierta.
-      </p>
-
+      <a href="mailto:contacto@logodemocracy.tech" class="footer-email">contacto@logodemocracy.tech</a>
+      <p class="footer-contact-note">Una plataforma en construcción abierta.</p>
     </div>
-
   </div>
-
   <div class="container footer-bottom">
-
-    <span class="footer-copy">
-      © 2026 LogoDemocracy
-    </span>
-
-    <span class="footer-bottom-text">
-      LOGOS · Protocolo Abierto de Pensamiento Colectivo
-    </span>
-
+    <span class="footer-copy">© 2026 LogoDemocracy</span>
+    <span class="footer-bottom-text">Democracia Aumentada</span>
   </div>
-
 </footer>
   
 
@@ -302,7 +279,7 @@
 
 <script src="/CognitiveSessionFactory.js"></script>
 <script src="/ReyFilosofoChat.js"></script>
-<script src="/assets/js/logos.js?v=1"></script>
+<script src="/assets/js/logos.js?v=13"></script>
 <script src="/assets/js/mobile-menu.js"></script>
 <script src="/assets/js/layout.js"></script>
 
@@ -324,7 +301,8 @@
 </script>
 
 
-<script src="/assets/js/platform/identity/HeaderAuth.js"></script>
+<script src="/assets/js/platform/identity/HeaderAuth.js?v=13"></script>
+<script src="/assets/js/platform/identity/SidebarAvatar.js?v=2"></script>
 </body>
 </html>
 

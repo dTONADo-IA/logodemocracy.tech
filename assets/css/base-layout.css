@@ -18,6 +18,10 @@ body {
 
   /* borde neutro */
   --header-border: rgba(229,231,235,.12);
+
+  /* Layout compartido (portado del index) */
+  --space-md: 2rem;
+  --container: 1120px;
 }
 
 /* ─── PAGE SHELL ─────────────────────────────────────── */
@@ -31,6 +35,7 @@ body {
   display: flex;
   flex: 1;
   min-height: 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--accent, #22c55e) 25%, transparent);
 }
 
 /* ─── SIDEBAR ────────────────────────────────────────── */
@@ -45,7 +50,7 @@ body {
 
 .sidebar-content {
   flex: 1;
-  padding: 12px;
+  padding: 4px 12px 12px 12px;
   display: flex;
   flex-direction: column;
   align-items: stretch;
@@ -57,19 +62,51 @@ body {
 .sidebar-rail {
   width: 22px;
   display: flex;
-  justify-content: center;
-  padding-top: 8px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  padding-top: 4px;
 }
 
 .sidebar-toggle {
+  position: relative;
   width: 18px;
-  height: 18px;
+  height: 44px;
   display: flex;
   justify-content: center;
   align-items: center;
   cursor: pointer;
-  border: 1px solid rgba(255,255,255,.1);
-  color: var(--accent);
+  border: 1px solid var(--accent, #22c55e);
+  background: color-mix(in srgb, var(--accent, #22c55e) 30%, white);
+  color: #050a12;
+  font-size: 20px;
+  line-height: 1;
+  margin: 0;
+}
+
+/* Fallback para navegadores sin color-mix */
+@supports not (background: color-mix(in srgb, red 30%, white)) {
+  .sidebar-toggle {
+    background: #a7f3d0;
+  }
+}
+
+@supports not (background: color-mix(in srgb, red 30%, white)) {
+  .layout {
+    border-bottom: 1px solid var(--accent, #22c55e);
+  }
+}
+
+/* Área táctil invisible que extiende 10px a cada lado.
+   El ancho visual sigue siendo 18px, pero el botón responde
+   a toques en un rango de 38px × 80px. */
+.sidebar-toggle::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -10px;
+  right: -10px;
 }
 
 .sidebar.collapsed {
@@ -120,13 +157,18 @@ body {
   padding: 24px;
 }
 
-/* ─── FOOTER ─────────────────────────────────────────── */
-.footer {
-  padding: 12px;
-  text-align: center;
-  border-top: 1px solid rgba(255,255,255,.08);
-  color: var(--accent);
+
+
+/* ─── CONTAINER COMPARTIDO ───────────────────────────── */
+.container {
+  width: 100%;
+  max-width: var(--container, 1120px);
+  margin: 0 auto;
+  padding: 0 var(--space-md, 2rem);
 }
+
+/* ─── FOOTER ─────────────────────────────────────────── */
+/* .footer eliminado: usar el port del Index más abajo */
 
 /* ═══════════════════════════════════════════════════════
    TOPBAR — compartido entre landing y todos los módulos
@@ -327,9 +369,9 @@ body {
 
 .footer {
   position: relative;
-  margin-top: 2.5rem;
-  padding: 1.75rem 0 1rem;
-  border-top: 1px solid rgba(229, 231, 235, .08);
+  margin-top: 4rem;
+  padding: 4.5rem 0 1.5rem;
+  border-top: 2px solid var(--accent, #22c55e);
   background:
     radial-gradient(
       circle at 20% 0%,
@@ -339,10 +381,23 @@ body {
     rgba(5, 7, 12, .72);
 }
 
+/* Línea superior del footer como pseudo-elemento:
+   no puede ser recortada por overflow: hidden de ningún ancestro. */
+.footer::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: var(--accent, #22c55e);
+  z-index: 1;
+}
+
 .footer-inner {
   display: grid;
   grid-template-columns: 1.3fr 1fr 1fr;
-  gap: 3rem;
+  gap: 4rem;
   align-items: start;
   justify-items: start;
 }
@@ -451,7 +506,7 @@ body {
   gap: 1rem;
   margin-top: 3.5rem;
   padding-top: 1.25rem;
-  border-top: 1px solid rgba(229,231,235,.06);
+  border-top: 0;
 }
 
 .footer-copy,
@@ -470,27 +525,25 @@ body {
 @media (max-width: 760px) {
 
   .footer {
-    margin-top: 1.5rem;
-    padding: 1.5rem 0 .75rem;
-    position: relative;
-    z-index: 1;
+    margin-top: 3rem;
+    padding: 3.5rem 0 1.25rem;
   }
-  
 
   .footer-inner {
     grid-template-columns: 1fr;
-    gap: 1.25rem;
+    gap: 2.5rem;
   }
 
   .footer-nav {
-    display: block;
+    grid-template-columns: repeat(2, minmax(120px, 1fr));
+    gap: 1.5rem;
   }
 
   .footer-bottom {
     flex-direction: column;
     align-items: flex-start;
-    gap: .4rem;
-    margin-top: 1.25rem;
+    gap: .5rem;
+    margin-top: 2.5rem;
   }
 }
 
@@ -558,3 +611,24 @@ body {
   flex-shrink: 0;
 }
 
+/* =========================================================
+   BADGE DEL SIDEBAR CON AVATAR
+   Cuando SidebarAvatar.js reemplaza la letra por un <img>,
+   el badge pierde fondo y se ajusta al tamaño del avatar.
+========================================================= */
+
+.module-badge--avatar {
+  padding: 0;
+  background: transparent !important;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.module-badge--avatar .module-badge-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}

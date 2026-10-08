@@ -120,13 +120,54 @@ var ProfileService = (function() {
   }
 
 
+  /**
+   * Obtiene los campos personales del usuario autenticado.
+   * Solo funciona con sesión activa.
+   *
+   * @returns {Promise<object>} { user: { email, name, display_name, bio, ... } }
+   */
+  async function getUserInfo() {
+
+    var result = await ApiClient.get(
+      PROFILE_SERVICE,
+      '/user-info'
+    );
+
+    return result && result.user ? result.user : {};
+
+  }
+
+
+  /**
+   * Actualiza campos personales del usuario autenticado.
+   *
+   * @param {object} data - { display_name?, bio?, education_level?, avatar_id?, interests? }
+   * @returns {Promise<object>} user actualizado
+   */
+  async function updateUserInfo(data) {
+
+    var result = await ApiClient.put(
+      PROFILE_SERVICE,
+      '/user-info',
+      data
+    );
+
+    return result && result.user ? result.user : {};
+
+  }
+
+
   // --- Exponer API pública ---
 
   return {
 
     getProfile: getProfile,
 
-    updateProfile: updateProfile
+    updateProfile: updateProfile,
+
+    getUserInfo: getUserInfo,
+
+    updateUserInfo: updateUserInfo
 
   };
 

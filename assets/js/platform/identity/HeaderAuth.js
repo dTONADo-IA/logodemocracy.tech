@@ -217,7 +217,7 @@
         box-sizing: border-box;
         padding: 18px;
         background: #000;
-        border: 1px solid currentColor;
+        border: 1px solid var(--accent, currentColor);
         box-shadow: 0 8px 30px rgba(0, 0, 0, .35);
       }
 
@@ -244,12 +244,16 @@
         box-sizing: border-box;
         margin: 0 0 12px;
         padding: 9px 10px;
-        border: 1px solid currentColor;
+        border: 1px solid var(--accent, currentColor);
         border-radius: 0;
         background: #fff;
         color: #000;
         font: inherit;
       }
+
+        #ld-header-auth .auth-field[hidden] {
+          display: none;
+        }
 
       #ld-header-auth .auth-actions {
         display: flex;
@@ -261,7 +265,7 @@
 
       #ld-header-auth .auth-submit,
       #ld-header-auth .auth-secondary {
-        border: 1px solid currentColor;
+        border: 1px solid var(--accent, currentColor);
         border-radius: 0;
         background: transparent;
         color: inherit;
@@ -314,6 +318,41 @@
         cursor: pointer;
         font: inherit;
         font-size: 18px;
+      }
+
+      #ld-header-auth .auth-password-toggle {
+        display: block;
+        background: transparent;
+        border: 0;
+        color: rgba(229,231,235,.55);
+        font: inherit;
+        font-size: 0.72em;
+        cursor: pointer;
+        padding: 0;
+        margin: -8px 0 12px auto;
+        text-decoration: underline;
+        text-underline-offset: 3px;
+        opacity: 0.85;
+        text-align: right;
+      }
+
+      #ld-header-auth .auth-password-toggle:hover {
+        opacity: 1;
+      }
+
+      #ld-header-auth .auth-password-toggle[hidden] {
+        display: none !important;
+      }
+
+      #ld-header-auth .auth-confirm-error {
+        color: #ef4444;
+        font-size: 0.72em;
+        margin: -8px 0 12px 0;
+        display: none;
+      }
+
+      #ld-header-auth .auth-confirm-error.visible {
+        display: block;
       }
 
       @media (max-width: 700px) {
@@ -529,13 +568,35 @@
             >
 
             <input
-              class="auth-field auth-password"
-              type="password"
-              name="password"
-              placeholder="${escapeHtml(labels.password)}"
-              autocomplete="current-password"
-              required
-            >
+                  class="auth-field auth-password"
+                  type="password"
+                  name="password"
+                  placeholder="${escapeHtml(labels.password)}"
+                  autocomplete="current-password"
+                  required
+                >
+                <button
+                  type="button"
+                  class="auth-password-toggle"
+                  data-target="password"
+                  aria-label="Ver contraseña"
+                >Ver Contraseña</button>
+
+              <input
+                class="auth-field auth-confirm-password"
+                type="password"
+                name="confirmPassword"
+                placeholder="${escapeHtml(labels.confirmPassword)}"
+                autocomplete="new-password"
+                hidden
+              >
+              <button
+                type="button"
+                class="auth-password-toggle auth-confirm-toggle"
+                data-target="confirmPassword"
+                aria-label="Ver contraseña"
+                hidden
+              >Ver Contraseña</button>
 
             <p class="auth-error" hidden></p>
 
@@ -655,10 +716,13 @@
     var resetView = container.querySelector('.auth-reset-view');
 
     var form = container.querySelector('.auth-form');
+  if (form) form.noValidate = true;
     var title = container.querySelector('.auth-title');
 
     var nameField = container.querySelector('.auth-name');
     var passwordField = container.querySelector('.auth-password');
+  var confirmField = container.querySelector('.auth-confirm-password');
+  var confirmToggleEl = container.querySelector('.auth-confirm-toggle');
 
     var submit = form.querySelector('.auth-submit');
     var error = form.querySelector('.auth-error');
@@ -700,6 +764,9 @@
         title.textContent = labels.create;
         nameField.hidden = false;
         nameField.required = true;
+        confirmField.hidden = false;
+        confirmField.required = true;
+        if (confirmToggleEl) confirmToggleEl.hidden = false;
         passwordField.autocomplete = 'new-password';
         submit.textContent = labels.create;
         switchText.textContent = labels.hasAccount;
@@ -708,6 +775,10 @@
         title.textContent = labels.login;
         nameField.hidden = true;
         nameField.required = false;
+        confirmField.hidden = true;
+        confirmField.required = false;
+        confirmField.value = '';
+        if (confirmToggleEl) confirmToggleEl.hidden = true;
         passwordField.autocomplete = 'current-password';
         submit.textContent = labels.login;
         switchText.textContent = labels.noAccount;
@@ -768,6 +839,48 @@
       closePanel(container);
     });
 
+      container.querySelectorAll('.auth-password-toggle').forEach(function(btn) {
+        btn.addEventListener('click', function() {
+          var targetName = btn.getAttribute('data-target');
+          var input = form.querySelector('[name="' + targetName + '"]');
+          if (!input) return;
+          if (input.type === 'password') {
+            input.type = 'text';
+            btn.textContent = 'Ocultar Contraseña';
+          } else {
+            input.type = 'password';
+            btn.textContent = 'Ver Contraseña';
+          }
+        });
+      });
+
+    /* Verificación de contraseñas:
+       - No dispara mientras el usuario escribe (respeta el ritmo de tipeo).
+       - Dispara al enfocar el campo "Nombre" o "Correo" (si las dos
+         contraseñas ya están ingresadas y son diferentes).
+       - Dispara también al pulsar "Crear cuenta" (esto ya está en el submit). */
+    var pwdCheck = form.querySelector('[name="password"]');
+    var confirmCheck = form.querySelector('[name="confirmPassword"]');
+    var nameFieldRef = form.querySelector('[name="name"]');
+    var emailFieldRef = form.querySelector('[name="email"]');
+    var lastAlertedPair = '';
+
+    function checkPasswordsOnFocus() {
+      if (!registerMode) return;
+      if (!pwdCheck.value || !confirmCheck.value) return;
+      if (pwdCheck.value === confirmCheck.value) {
+        lastAlertedPair = '';
+        return;
+      }
+      var pair = pwdCheck.value + '::' + confirmCheck.value;
+      if (pair === lastAlertedPair) return;
+      lastAlertedPair = pair;
+      alert('Las contraseñas no coinciden. Revisá ambos campos.');
+    }
+
+    if (nameFieldRef) nameFieldRef.addEventListener('focus', checkPasswordsOnFocus);
+    if (emailFieldRef) emailFieldRef.addEventListener('focus', checkPasswordsOnFocus);
+
     forgot.addEventListener('click', function () {
       setError(error, '');
       recoveryForm.reset();
@@ -800,12 +913,25 @@
         .querySelector('[name="password"]')
         .value;
 
-      var name = nameField.value.trim();
+              var name = nameField.value.trim();
 
-      if (!email || !password || (registerMode && !name)) {
-        setError(error, labels.required);
-        return;
-      }
+        /* Check de contraseñas ANTES del check de campos requeridos.
+           Así la alerta dispara incluso si falta email o nombre. */
+        if (registerMode) {
+          var confirmInput = form.querySelector('[name="confirmPassword"]');
+          var confirmPassword = confirmInput ? confirmInput.value : '';
+
+          if (password !== confirmPassword) {
+            alert('Las contraseñas no coinciden. Revisá ambos campos.');
+            setError(error, labels.passwordsMismatch || 'Las contraseñas no coinciden.');
+            return;
+          }
+        }
+
+        if (!email || !password || (registerMode && !name)) {
+          setError(error, labels.required);
+          return;
+        }
 
       submit.disabled = true;
       submit.textContent =
