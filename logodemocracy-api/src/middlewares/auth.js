@@ -13,7 +13,7 @@ const requireAuth = async (req, res, next) => {
     }
 
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
-    const user = await User.findById(decoded.id).select('-passwordHash');
+    const user = await User.findById(decoded.id || decoded.userId).select('-passwordHash');
 
     if (!user) {
       return res.status(401).json({ error: 'Usuario no encontrado o sesión inválida.' });
@@ -32,7 +32,7 @@ const optionalAuth = async (req, res, next) => {
     if (req.headers.authorization && req.headers.authorization.startsWith('Bearer')) {
       const token = req.headers.authorization.split(' ')[1];
       const decoded = jwt.verify(token, process.env.JWT_SECRET);
-      req.user = await User.findById(decoded.id).select('-passwordHash');
+      req.user = await User.findById(decoded.id || decoded.userId).select('-passwordHash');
     }
   } catch (e) {
     // Si el token falla en ruta opcional, simplemente procedemos como anónimo

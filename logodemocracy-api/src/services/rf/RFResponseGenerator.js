@@ -199,12 +199,80 @@ function looksLikeSophiaAsset(asset) {
   );
 }
 
+/* ============================================================
+   PERFIL DE APRENDIZAJE → INSTRUCCIONES PARA EL TUTOR
+   Solo se usa lo que el usuario realmente tiene registrado (sin
+   valores por defecto inventados). Si no hay evidencia, el bloque
+   no se agrega y el tutor responde de forma neutra.
+============================================================ */
+const REGLAS_PERFIL = {
+  estilo_explicativo: {
+    analogico: 'Apóyate en analogías con ideas que la persona ya conoce.',
+    secuencial_estructurado: 'Ordena la explicación en pasos lógicos y cierra con una síntesis breve.',
+    conceptual: 'Parte de la definición o el principio general y luego ilustra.',
+    paso_a_paso: 'Divide la explicación en pasos pequeños.'
+  },
+  nivel_abstraccion_inicial: {
+    concreto: 'Empieza por un caso concreto antes de generalizar.',
+    abstracto: 'Empieza por el marco general y luego aplica a casos.'
+  },
+  secuencia_preferida: {
+    ejemplos_primero: 'Presenta primero un ejemplo y después la idea general.',
+    definicion_primero: 'Presenta primero la definición y después un ejemplo.'
+  },
+  preferencia_ejemplos: {
+    alta: 'Incluye al menos un ejemplo.',
+    baja: 'Usa pocos ejemplos; ve al punto.'
+  },
+  necesidad_andamiaje: {
+    alta: 'Fragmenta la explicación y comprueba la comprensión con una pregunta breve al final.',
+    baja: 'Puedes ser directo y avanzar rápido; no sobreexpliques.'
+  }
+};
+
+const REGLAS_ESTADO = {
+  FRICCION: 'La persona mostró confusión: simplifica y ofrece un ejemplo cotidiano.',
+  ORIENTACION: 'La persona está orientándose: clarifica el objetivo antes de profundizar.',
+  ANDAMIAJE: 'Acompaña con apoyo explícito, paso a paso.'
+};
+
+function buildBlockPerfil(profile, fsmState) {
+  const lines = [];
+  const get = (k) => (profile && profile[k] != null ? profile[k] : null);
+
+  Object.keys(REGLAS_PERFIL).forEach((campo) => {
+    const regla = REGLAS_PERFIL[campo][get(campo)];
+    if (regla) lines.push('- ' + regla);
+  });
+
+  const estado = REGLAS_ESTADO[fsmState];
+  if (estado) lines.push('- ' + estado);
+
+  // Último resultado determinista por microtest (hipótesis provisional)
+  const evid = profile && Array.isArray(profile.microtest_evidence) ? profile.microtest_evidence : [];
+  const ultimo = {};
+  evid.forEach((a) => {
+    const d = a && a.deterministic_profile && a.deterministic_profile.interpretation;
+    const id = a && (a.testId || a.test_id);
+    if (id && d && d.descripcion) ultimo[id] = String(d.descripcion).slice(0, 400);
+  });
+  const hip = Object.keys(ultimo).map((id) => '- ' + id + ': ' + ultimo[id]);
+
+  if (lines.length === 0 && hip.length === 0) return null;
+
+  const out = ['PERFIL DE APRENDIZAJE DE LA PERSONA (adapta el modo de explicar, no el fondo):'];
+  if (lines.length) out.push(lines.join('\n'));
+  if (hip.length) {
+    out.push('Hipótesis provisionales de sus microtests (úsalas con cautela; no son un diagnóstico):');
+    out.push(hip.join('\n'));
+  }
+  out.push('Reglas: no menciones este perfil ni lo atribuyas a la persona; si ella pide explícitamente otro formato, obedécela; si dudas, responde de forma neutra.');
+  return out.join('\n');
+}
+
 const RFResponseGenerator = {
 
   async generate({ content, scaffold, context }) {
-    console.log("=== PAYLOAD RECIBIDO EN RFResponseGenerator ===");
-    console.log(JSON.stringify({ content, context }, null, 2));
-    console.log("===============================================");
 
     const fsmState =
       context?.session?.fsm_state || 'No definido';
@@ -313,6 +381,8 @@ const RFResponseGenerator = {
     ].join(NL);
 
     const blocks = [BLOCK_BASE, BLOCK_CODIGO];
+    const blockPerfil = buildBlockPerfil(context && context.profile, fsmState);
+    if (blockPerfil) blocks.push(blockPerfil);
 
     if (origin === 'sophia') {
       blocks.push(BLOCK_SOPHIA);
@@ -357,3 +427,4 @@ const RFResponseGenerator = {
 };
 
 module.exports = RFResponseGenerator;
+module.exports._internal = { buildBlockPerfil };

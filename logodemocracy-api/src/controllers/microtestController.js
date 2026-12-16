@@ -9,7 +9,6 @@ const microtestEngine = require('../services/rf/microtestEngine');
 exports.saveMicrotest = async (req, res, next) => {
   try {
     const {
-      userId,
       sessionId,
       testId,
       answers,
@@ -18,7 +17,8 @@ exports.saveMicrotest = async (req, res, next) => {
     } = req.body;
     
     // Identificamos por token (req.user), por userId explícito en body, o por sessionId anónimo
-    const targetUserId = req.user ? req.user._id : (userId || null);
+    // userId del body se ignora: solo la sesión autenticada identifica a un usuario.
+    const targetUserId = req.user ? req.user._id : null;
     const query = targetUserId ? { userId: targetUserId } : { sessionId: sessionId };
 
     if (!targetUserId && !sessionId) {
