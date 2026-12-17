@@ -2,6 +2,7 @@ const PedagogicalProfile = require('../models/PedagogicalProfile');
 const User = require('../models/User');
 const LearningMap = require('../models/LearningMap');
 const mongoose = require('mongoose');
+const jwt = require('jsonwebtoken');
 
 exports.getProfile = async (req, res, next) => {
   try {
@@ -61,7 +62,7 @@ function _userInfoResponse(user) {
     avatar_id: user.avatar_id || null,
     avatar: user.avatar || { kind: 'initial', value: null },
     avatar_url: user.avatar && user.avatar.kind === 'upload' && user.avatar.value
-      ? '/api/profile/avatar/' + user.avatar.value
+      ? '/api/profile/avatar/' + user.avatar.value + '?token=' + encodeURIComponent(jwt.sign({ avatarId: user.avatar.value, userId: String(user._id), purpose: 'avatar-read' }, process.env.JWT_SECRET, { expiresIn: '1h' }))
       : null,
     interests: user.interests || [],
     age_range: user.age_range || null,
@@ -290,7 +291,7 @@ exports.uploadAvatar = async (req, res, next) => {
 
     res.status(201).json({
       avatar: { kind: 'upload', value: String(uploadStream.id) },
-      avatar_url: '/api/profile/avatar/' + String(uploadStream.id)
+      avatar_url: '/api/profile/avatar/' + String(uploadStream.id) + '?token=' + encodeURIComponent(jwt.sign({ avatarId: String(uploadStream.id), userId: String(req.user._id), purpose: 'avatar-read' }, process.env.JWT_SECRET, { expiresIn: '1h' }))
     });
   } catch (error) { next(error); }
 };
@@ -298,6 +299,10 @@ exports.uploadAvatar = async (req, res, next) => {
 exports.getAvatarImage = async (req, res, next) => {
   try {
     if (!mongoose.isValidObjectId(req.params.id)) return res.sendStatus(404);
+    const token = req.query.token;
+    if (!token) return res.sendStatus(401);
+    const access = jwt.verify(token, process.env.JWT_SECRET);
+    if (access.purpose !== 'avatar-read' || access.avatarId !== req.params.id) return res.sendStatus(403);
     const db = mongoose.connection.db;
     if (!db) return res.sendStatus(404);
     const bucket = new mongoose.mongo.GridFSBucket(db, { bucketName: 'user_avatars' });
