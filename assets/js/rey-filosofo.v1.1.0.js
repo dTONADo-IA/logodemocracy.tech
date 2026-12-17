@@ -1089,6 +1089,12 @@ function _avatarDisplayHtml(avatarValue, size, displayName) {
     if (value.kind === 'preset' && value.value) value = 'preset:' + value.value;
     else value = 'initial';
   }
+  if (value.indexOf('legacy:') === 0) {
+    var legacyId = value.slice(7);
+    if (/^[a-z0-9_]+$/.test(legacyId)) {
+      return '<img src="/assets/avatares/' + legacyId + '.svg" alt="" class="profile-avatar-img ' + cls + '">';
+    }
+  }
   if (value.indexOf('preset:') === 0) {
     var presetId = value.slice(7);
     var a = _avatarById(presetId);
@@ -1242,7 +1248,8 @@ function renderProfileView(root) {
       '</div>'
     : '<span class="profile-empty">—</span>';
 
-  var avatarHtml = _avatarDisplayHtml(data.avatar || (data.avatar_id ? { kind: 'preset', value: data.avatar_id } : 'initial'), 'large', data.display_name || data.name);
+  var avatarValue = data.avatar && data.avatar.kind !== 'initial' ? data.avatar : (data.avatar_id ? { kind: 'preset', value: data.avatar_id } : 'initial');
+  var avatarHtml = _avatarDisplayHtml(avatarValue, 'large', data.display_name || data.name);
 
   root.innerHTML = `
     <div class="view">
@@ -1316,7 +1323,7 @@ function renderProfileView(root) {
   var editBtn = document.getElementById('profileEdit');
   if (editBtn) {
     editBtn.addEventListener('click', function () {
-      profileState.pendingAvatar = data.avatar && data.avatar.kind === 'preset' ? 'preset:' + data.avatar.value : (data.avatar && data.avatar.kind === 'upload' ? 'upload:' + data.avatar.value : (data.avatar_id ? 'preset:' + data.avatar_id : 'initial'));
+      profileState.pendingAvatar = data.avatar && data.avatar.kind === 'preset' ? 'preset:' + data.avatar.value : (data.avatar && data.avatar.kind === 'upload' ? 'upload:' + data.avatar.value : (data.avatar_id ? 'legacy:' + data.avatar_id : 'initial'));
       renderProfileForm(root);
     });
   }
@@ -1608,7 +1615,7 @@ function renderProfileForm(root) {
         pronouns: document.getElementById('profilePronouns').value || null,
         nationality: document.getElementById('profileNationality').value.trim() || null,
         country: document.getElementById('profileCountry').value.trim() || null,
-        avatar: profileState.pendingAvatar && profileState.pendingAvatar.indexOf('upload:') === 0
+        avatar: profileState.pendingAvatar && (profileState.pendingAvatar.indexOf('upload:') === 0 || profileState.pendingAvatar.indexOf('legacy:') === 0)
           ? undefined
           : (profileState.pendingAvatar === 'initial'
           ? { kind: 'initial', value: null }
