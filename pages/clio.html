@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Clío — LogoDemocracy</title>
+  <meta name="description" content="Clío: investigación pública sobre cómo nacen, cambian y se aplican las leyes.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Fraunces:opsz,wght@9..144,450;9..144,600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/css/base-layout.css?v=13">
+  <link rel="stylesheet" href="/assets/css/themes.css?v=20261215094623">
+  <link rel="stylesheet" href="/assets/css/clio.css?v=1">
+  <script src="/assets/js/theme.js?v=20261215094623"></script>
+</head>
+<body data-module="clio">
+<div class="page">
+
+  <header class="topbar">
+    <a href="/" class="brand">LOGODEMOCRACY</a>
+    <nav class="module-nav">
+      <a href="/pages/archive-template.html" class="module-link">Academia</a>
+      <a href="/pages/logos.html" class="module-link">Logos</a>
+      <a href="/pages/sophia.html" class="module-link">Sophia</a>
+      <a href="/pages/rey-filosofo.html" class="module-link">Rey Filósofo</a>
+      <a href="/pages/clio.html" class="module-link active">Clío</a>
+      <div class="topbar-right">
+        <div class="theme-switch" role="group" aria-label="Tema de color"><button type="button" data-theme-set="papel" aria-pressed="false">Papel</button><button type="button" data-theme-set="oscuro" aria-pressed="false">Oscuro</button><button type="button" data-theme-set="verde" aria-pressed="false">Verde</button></div>
+        <div id="ld-header-auth"></div>
+      </div>
+    </nav>
+    <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Abrir menú">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6H20"/><path d="M4 12H20"/><path d="M4 18H20"/></svg>
+    </button>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="sidebar-content">
+        <div class="clio-label">
+          <span class="clio-badge">CL</span>
+          <span><strong>Clío</strong><br><small>Investigación pública · v0.1</small></span>
+        </div>
+
+        <section class="clio-side-block">
+          <h2 class="clio-side-title">Caso abierto</h2>
+          <p class="clio-side-case" id="sideCase">Cargando…</p>
+        </section>
+
+        <section class="clio-side-block">
+          <h2 class="clio-side-title">Cómo leer Clío</h2>
+          <ul class="clio-legend">
+            <li><span class="capa capa--HECHO">Hecho</span> Consta en una fuente que puedes abrir.</li>
+            <li><span class="capa capa--PATRON">Patrón</span> Un cálculo con esos hechos. Siempre da lo mismo.</li>
+            <li><span class="capa capa--HIPOTESIS">Hipótesis</span> Una explicación posible. No está probada.</li>
+            <li><span class="capa capa--OPACIDAD">Zona oscura</span> Información que no existe o no es pública.</li>
+          </ul>
+        </section>
+
+        <section class="clio-side-block">
+          <h2 class="clio-side-title">Datos</h2>
+          <p class="clio-side-meta" id="sideMeta"></p>
+          <a class="clio-side-link" href="https://github.com/dTONADo-IA/logodemocracy.tech/blob/clio-v0/docs/clio/CONTRATO_CLIO_v0.md" target="_blank" rel="noopener">Leer el contrato de Clío</a>
+        </section>
+      </div>
+      <div class="sidebar-rail"><div class="sidebar-toggle">◂</div></div>
+    </aside>
+
+    <main class="document">
+      <div class="document-content">
+        <div class="clio" id="clio" aria-live="polite">
+          <p class="clio-loading">Abriendo el expediente…</p>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Hoja inferior: glosario y explicaciones a un toque -->
+  <div class="clio-sheet" id="clioSheet" role="dialog" aria-modal="false" aria-labelledby="clioSheetTitle" hidden>
+    <div class="clio-sheet-inner">
+      <div class="clio-sheet-head">
+        <h3 id="clioSheetTitle"></h3>
+        <button type="button" class="clio-icon-btn" id="clioSheetClose" aria-label="Cerrar">✕</button>
+      </div>
+      <div id="clioSheetBody"></div>
+    </div>
+  </div>
+
+  <footer class="footer clio-footer">LogoDemocracy · Clío · Cada dato con su fuente. Lo que no se sabe, también se muestra.</footer>
+</div>
+
+<script src="/assets/js/layout.js"></script>
+<script src="/assets/js/mobile-menu.js"></script>
+<script src="/assets/js/clio.js?v=1"></script>
+<script src="/assets/js/platform/identity/HeaderAuth.js?v=13"></script>
+</body>
+</html>
