@@ -46,6 +46,10 @@ const userSchema = new mongoose.Schema({
     type: String,
     default: null
   },
+  avatar: {
+    kind: { type: String, enum: ['initial', 'preset', 'upload'], default: 'initial' },
+    value: { type: String, default: null }
+  },
   interests: {
     type: [String],
     default: []
