@@ -1046,26 +1046,18 @@ var PRONOUN_LABELS = {
 };
 
 var AVATARS = [
-  { id: 'rastas',    file: '/assets/avatares/rastas.svg' },
-  { id: 'afro',      file: '/assets/avatares/afro.svg' },
-  { id: 'spiky',     file: '/assets/avatares/spiky.svg' },
-  { id: 'largo',     file: '/assets/avatares/largo.svg' },
-  { id: 'bob',       file: '/assets/avatares/bob.svg' },
-  { id: 'coleta',    file: '/assets/avatares/coleta.svg' },
-  { id: 'mono',      file: '/assets/avatares/mono.svg' },
-  { id: 'hiyab',     file: '/assets/avatares/hiyab.svg' },
-  { id: 'anteojos',  file: '/assets/avatares/anteojos.svg' },
-  { id: 'barba',     file: '/assets/avatares/barba.svg' },
-  { id: 'bigote',    file: '/assets/avatares/bigote.svg' },
-  { id: 'gorra',     file: '/assets/avatares/gorra.svg' },
-  { id: 'trenza',    file: '/assets/avatares/trenza.svg' },
-  { id: 'rulos',     file: '/assets/avatares/rulos.svg' },
-  { id: 'mayor',     file: '/assets/avatares/mayor.svg' },
-  { id: 'capucha',   file: '/assets/avatares/capucha.svg' },
-  { id: 'vincha',    file: '/assets/avatares/vincha.svg' },
-  { id: 'copa',      file: '/assets/avatares/copa.svg' },
-  { id: 'ondulado',  file: '/assets/avatares/ondulado.svg' },
-  { id: 'dos_monos', file: '/assets/avatares/dos_monos.svg' }
+  { id: 'fox', file: '/assets/avatares/gallery/fox.svg', label: 'Zorro' },
+  { id: 'owl', file: '/assets/avatares/gallery/owl.svg', label: 'Búho' },
+  { id: 'cat', file: '/assets/avatares/gallery/cat.svg', label: 'Gato' },
+  { id: 'dog', file: '/assets/avatares/gallery/dog.svg', label: 'Perro' },
+  { id: 'wolf', file: '/assets/avatares/gallery/wolf.svg', label: 'Lobo' },
+  { id: 'bear', file: '/assets/avatares/gallery/bear.svg', label: 'Oso' },
+  { id: 'rabbit', file: '/assets/avatares/gallery/rabbit.svg', label: 'Conejo' },
+  { id: 'turtle', file: '/assets/avatares/gallery/turtle.svg', label: 'Tortuga' },
+  { id: 'octopus', file: '/assets/avatares/gallery/octopus.svg', label: 'Pulpo' },
+  { id: 'whale', file: '/assets/avatares/gallery/whale.svg', label: 'Ballena' },
+  { id: 'butterfly', file: '/assets/avatares/gallery/butterfly.svg', label: 'Mariposa' },
+  { id: 'leaf', file: '/assets/avatares/gallery/leaf.svg', label: 'Hoja' }
 ];
 
 function _normalize(str) {
@@ -1086,14 +1078,47 @@ function _avatarById(id) {
   return null;
 }
 
-function _avatarDisplayHtml(avatarId, size) {
+function _avatarDisplayHtml(avatarValue, size, displayName) {
   var large = size === 'large';
   var cls = large ? 'profile-avatar-large' : 'profile-avatar-small';
-  var a = avatarId ? _avatarById(avatarId) : null;
-  if (a) {
-    return '<img src="' + a.file + '" alt="" class="profile-avatar-img ' + cls + '">';
+  var value = avatarValue || 'initial';
+  if (typeof value === 'string' && value.indexOf('upload:') === 0) {
+    value = { kind: 'upload', value: value.slice(7) };
   }
-  return '<div class="profile-avatar-badge ' + cls + '">RF</div>';
+  if (typeof value === 'object' && value) {
+    if (value.kind === 'upload' && value.value) {
+      var signedUrl = profileState.data && profileState.data.avatar &&
+        profileState.data.avatar.kind === 'upload' &&
+        profileState.data.avatar.value === value.value
+        ? profileState.data.avatar_url
+        : null;
+      if (signedUrl) {
+        return '<img src="' + escapeAuthHtml(signedUrl) + '" alt="" class="profile-avatar-img ' + cls + '">';
+      }
+      return '<div class="profile-avatar-badge ' + cls + '">' +
+        escapeAuthHtml(String(displayName || 'U').trim().charAt(0).toUpperCase() || 'U') +
+        '</div>';
+    }
+    if (value.kind === 'preset' && value.value) value = 'preset:' + value.value;
+    else value = 'initial';
+  }
+  if (value.indexOf('legacy:') === 0) {
+    var legacyId = value.slice(7);
+    if (/^[a-z0-9_]+$/.test(legacyId)) {
+      return '<img src="/assets/avatares/' + legacyId + '.svg" alt="" class="profile-avatar-img ' + cls + '">';
+    }
+  }
+  if (value.indexOf('preset:') === 0) {
+    var presetId = value.slice(7);
+    var a = _avatarById(presetId);
+    if (a) return '<img src="' + a.file + '" alt="" class="profile-avatar-img ' + cls + '">';
+    // Mantener visibles los avatares antiguos hasta que la persona elija uno nuevo.
+    if (/^[a-z0-9_]+$/.test(presetId)) {
+      return '<img src="/assets/avatares/' + presetId + '.svg" alt="" class="profile-avatar-img ' + cls + '">';
+    }
+  }
+  var initial = String(displayName || 'U').trim().charAt(0).toUpperCase() || 'U';
+  return '<div class="profile-avatar-badge ' + cls + '">' + escapeAuthHtml(initial) + '</div>';
 }
 
 function _attachLogoutHandler(root) {
@@ -1236,7 +1261,8 @@ function renderProfileView(root) {
       '</div>'
     : '<span class="profile-empty">—</span>';
 
-  var avatarHtml = _avatarDisplayHtml(data.avatar_id, 'large');
+  var avatarValue = data.avatar && data.avatar.kind !== 'initial' ? data.avatar : (data.avatar_id ? { kind: 'preset', value: data.avatar_id } : 'initial');
+  var avatarHtml = _avatarDisplayHtml(avatarValue, 'large', data.display_name || data.name);
 
   root.innerHTML = `
     <div class="view">
@@ -1310,7 +1336,7 @@ function renderProfileView(root) {
   var editBtn = document.getElementById('profileEdit');
   if (editBtn) {
     editBtn.addEventListener('click', function () {
-      profileState.pendingAvatar = data.avatar_id || null;
+      profileState.pendingAvatar = data.avatar && data.avatar.kind === 'preset' ? 'preset:' + data.avatar.value : (data.avatar && data.avatar.kind === 'upload' ? 'upload:' + data.avatar.value : (data.avatar_id ? 'legacy:' + data.avatar_id : 'initial'));
       renderProfileForm(root);
     });
   }
@@ -1362,13 +1388,18 @@ function renderProfileForm(root) {
     return '<option value="' + o.v + '"' + (pronouns === o.v ? ' selected' : '') + '>' + o.l + '</option>';
   }).join('');
 
-  var avatarHtml = _avatarDisplayHtml(pendingAvatar, 'small');
+  var avatarHtml = _avatarDisplayHtml(pendingAvatar, 'small', displayName || name);
 
-  var avatarGridHtml = AVATARS.map(function (a) {
-    var sel = pendingAvatar === a.id ? ' selected' : '';
+  var avatarGridHtml = '<button type="button" class="profile-avatar-option' +
+    (pendingAvatar === 'initial' ? ' selected' : '') +
+    '" data-avatar-id="initial"><span class="profile-avatar-initial-choice">' +
+    escapeAuthHtml((displayName || name || 'U').trim().charAt(0).toUpperCase()) +
+    '</span><small>Inicial</small></button>' + AVATARS.map(function (a) {
+    var token = 'preset:' + a.id;
+    var sel = pendingAvatar === token ? ' selected' : '';
     return '<button type="button" class="profile-avatar-option' + sel +
-      '" data-avatar-id="' + a.id + '">' +
-      '<img src="' + a.file + '" alt="">' +
+      '" data-avatar-id="' + token + '">' +
+      '<img src="' + a.file + '" alt=""><small>' + escapeAuthHtml(a.label) + '</small>' +
       '</button>';
   }).join('');
 
@@ -1380,9 +1411,11 @@ function renderProfileForm(root) {
 
         <div class="profile-avatar-block">
           ${avatarHtml}
-          <button type="button" id="profileToggleAvatarGrid" class="profile-avatar-btn">
-            Elegir avatar
-          </button>
+          <div class="profile-avatar-actions">
+            <button type="button" id="profileToggleAvatarGrid" class="profile-avatar-btn">Elegir imagen</button>
+            <label class="profile-avatar-btn profile-avatar-upload-label" for="profileAvatarUpload">Subir foto</label>
+            <input type="file" id="profileAvatarUpload" accept="image/jpeg,image/png,image/webp" hidden>
+          </div>
           <div id="profileAvatarGrid" class="profile-avatar-grid" hidden>
             ${avatarGridHtml}
           </div>
@@ -1484,15 +1517,89 @@ function renderProfileForm(root) {
       btn.classList.add('selected');
       // Actualizar el badge/avatar grande
       var block = root.querySelector('.profile-avatar-block');
-      var current = block.querySelector('.profile-avatar-svg, .profile-avatar-badge');
+      var current = block.querySelector('.profile-avatar-img, .profile-avatar-badge');
       if (current) {
-        var newHtml = _avatarDisplayHtml(profileState.pendingAvatar, 'small');
+        var newHtml = _avatarDisplayHtml(profileState.pendingAvatar, 'small', displayName || name);
         var temp = document.createElement('div');
         temp.innerHTML = newHtml;
         block.replaceChild(temp.firstChild, current);
       }
     });
   });
+
+  // Carga de foto: normaliza y comprime en el dispositivo antes de enviar.
+  var uploadInput = document.getElementById('profileAvatarUpload');
+  if (uploadInput) {
+    uploadInput.addEventListener('change', async function () {
+      var file = uploadInput.files && uploadInput.files[0];
+      if (!file) return;
+      if (['image/jpeg', 'image/png', 'image/webp'].indexOf(file.type) === -1) {
+        alert('Selecciona una imagen JPG, PNG o WebP.');
+        uploadInput.value = '';
+        return;
+      }
+      if (file.size > 8 * 1024 * 1024) {
+        alert('La imagen original no puede superar 8 MB.');
+        uploadInput.value = '';
+        return;
+      }
+      try {
+        var image = await new Promise(function (resolve, reject) {
+          var objectUrl = URL.createObjectURL(file);
+          var img = new Image();
+          img.onload = function () { URL.revokeObjectURL(objectUrl); resolve(img); };
+          img.onerror = function () { URL.revokeObjectURL(objectUrl); reject(new Error('No se pudo leer la imagen.')); };
+          img.src = objectUrl;
+        });
+        var canvas = document.createElement('canvas');
+        var scale = Math.min(1, 512 / Math.max(image.width, image.height));
+        canvas.width = Math.max(1, Math.round(image.width * scale));
+        canvas.height = Math.max(1, Math.round(image.height * scale));
+        var ctx = canvas.getContext('2d');
+        ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
+        var webp = canvas.toDataURL('image/webp', 0.82);
+        if (!webp || webp.indexOf('data:image/webp;base64,') !== 0) {
+          // Safari (iPhone) no siempre codifica WebP: se usa JPEG con fondo blanco.
+          ctx.globalCompositeOperation = 'destination-over';
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+          webp = canvas.toDataURL('image/jpeg', 0.85);
+        }
+        if (!webp || !/^data:image\/(webp|jpeg);base64,/.test(webp)) throw new Error('Este navegador no pudo procesar la imagen.');
+        var encodedImage = webp.slice(webp.indexOf(',') + 1);
+        if (Math.floor(encodedImage.length * 3 / 4) > 2 * 1024 * 1024) {
+          throw new Error('La foto sigue siendo demasiado pesada. Prueba con otra imagen.');
+        }
+        var uploadButton = document.querySelector('.profile-avatar-upload-label');
+        if (uploadButton) uploadButton.textContent = 'Subiendo…';
+        var result = await ProfileService.uploadAvatar(webp);
+        if (!result || !result.avatar || !result.avatar.value) throw new Error('El servidor no confirmó el almacenamiento de la foto.');
+        profileState.pendingAvatar = 'upload:' + result.avatar.value;
+        profileState.data = Object.assign({}, profileState.data, {
+          avatar: result.avatar,
+          avatar_url: result.avatar_url,
+          avatar_id: null
+        });
+        window.dispatchEvent(new CustomEvent('profile:avatar-updated', { detail: profileState.data }));
+        var avatarBlock = root.querySelector('.profile-avatar-block');
+        var currentAvatar = avatarBlock && avatarBlock.querySelector('.profile-avatar-img, .profile-avatar-badge');
+        if (currentAvatar) {
+          var holder = document.createElement('div');
+          holder.innerHTML = _avatarDisplayHtml({ kind: 'upload', value: result.avatar.value }, 'small', displayName || name);
+          avatarBlock.replaceChild(holder.firstChild, currentAvatar);
+        }
+        root.querySelectorAll('.profile-avatar-option').forEach(function (button) { button.classList.remove('selected'); });
+        var msg = document.getElementById('profileMessage');
+        if (msg) { msg.textContent = 'Foto cargada y aplicada a tu perfil.'; msg.className = 'profile-message profile-message--ok'; }
+      } catch (error) {
+        alert('No se pudo subir la foto: ' + (error.message || 'error desconocido'));
+      } finally {
+        var uploadButton = document.querySelector('.profile-avatar-upload-label');
+        if (uploadButton) uploadButton.textContent = 'Subir foto';
+        uploadInput.value = '';
+      }
+    });
+  }
 
   // Intereses
   root.querySelectorAll('.profile-interest-toggle').forEach(function (btn) {
@@ -1534,7 +1641,15 @@ function renderProfileForm(root) {
         pronouns: document.getElementById('profilePronouns').value || null,
         nationality: document.getElementById('profileNationality').value.trim() || null,
         country: document.getElementById('profileCountry').value.trim() || null,
-        avatar_id: profileState.pendingAvatar || null,
+        avatar: profileState.pendingAvatar && (profileState.pendingAvatar.indexOf('upload:') === 0 || profileState.pendingAvatar.indexOf('legacy:') === 0)
+          ? undefined
+          : (profileState.pendingAvatar === 'initial'
+          ? { kind: 'initial', value: null }
+          : (profileState.pendingAvatar && profileState.pendingAvatar.indexOf('preset:') === 0
+            ? { kind: 'preset', value: profileState.pendingAvatar.slice(7) }
+            : (profileState.pendingAvatar && profileState.pendingAvatar.indexOf('upload:') === 0
+              ? { kind: 'upload', value: profileState.pendingAvatar.slice(7) }
+              : { kind: 'initial', value: null }))),
         interests: selectedInterests
       };
 
@@ -1552,6 +1667,7 @@ function renderProfileForm(root) {
           profileState.data = Object.assign({}, profileState.data, updated || payload);
           profileState.pendingAvatar = null;
           renderProfileView(root);
+          window.dispatchEvent(new CustomEvent('profile:avatar-updated', { detail: profileState.data }));
           var msg = document.getElementById('profileMessage');
           if (msg) {
             msg.textContent = 'Cambios guardados.';

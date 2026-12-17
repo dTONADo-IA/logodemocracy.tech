@@ -1555,9 +1555,17 @@ function renderProfileForm(root) {
         var scale = Math.min(1, 512 / Math.max(image.width, image.height));
         canvas.width = Math.max(1, Math.round(image.width * scale));
         canvas.height = Math.max(1, Math.round(image.height * scale));
-        canvas.getContext('2d').drawImage(image, 0, 0, canvas.width, canvas.height);
+        var ctx = canvas.getContext('2d');
+        ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
         var webp = canvas.toDataURL('image/webp', 0.82);
-        if (!webp || webp.indexOf('data:image/webp;base64,') !== 0) throw new Error('Este navegador no pudo convertir la imagen a WebP.');
+        if (!webp || webp.indexOf('data:image/webp;base64,') !== 0) {
+          // Safari (iPhone) no siempre codifica WebP: se usa JPEG con fondo blanco.
+          ctx.globalCompositeOperation = 'destination-over';
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+          webp = canvas.toDataURL('image/jpeg', 0.85);
+        }
+        if (!webp || !/^data:image\/(webp|jpeg);base64,/.test(webp)) throw new Error('Este navegador no pudo procesar la imagen.');
         var encodedImage = webp.slice(webp.indexOf(',') + 1);
         if (Math.floor(encodedImage.length * 3 / 4) > 2 * 1024 * 1024) {
           throw new Error('La foto sigue siendo demasiado pesada. Prueba con otra imagen.');
