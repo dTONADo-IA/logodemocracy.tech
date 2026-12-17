@@ -211,6 +211,10 @@ exports.updateUserInfo = async (req, res, next) => {
       return res.status(400).json({ error: 'No se enviaron campos para actualizar.' });
     }
 
+    const previousUser = update.avatar
+      ? await User.findById(req.user._id).select('avatar')
+      : null;
+
     const user = await User.findByIdAndUpdate(
       req.user._id,
       { $set: update },
@@ -219,6 +223,16 @@ exports.updateUserInfo = async (req, res, next) => {
 
     if (!user) {
       return res.status(404).json({ error: 'Usuario no encontrado.' });
+    }
+
+    // Eliminar el binario anterior cuando se cambia a inicial o preset.
+    const previousAvatarId = previousUser && previousUser.avatar && previousUser.avatar.kind === 'upload'
+      ? previousUser.avatar.value
+      : null;
+    const currentAvatarId = user.avatar && user.avatar.kind === 'upload' ? user.avatar.value : null;
+    if (previousAvatarId && previousAvatarId !== currentAvatarId && mongoose.isValidObjectId(previousAvatarId)) {
+      const bucket = new mongoose.mongo.GridFSBucket(mongoose.connection.db, { bucketName: 'user_avatars' });
+      await bucket.delete(new mongoose.Types.ObjectId(previousAvatarId)).catch(function () {});
     }
 
     console.log('[PROFILE] Actualizado para userId=' + req.user._id);
