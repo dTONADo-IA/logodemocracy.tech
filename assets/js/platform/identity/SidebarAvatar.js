@@ -111,6 +111,14 @@
       }
       var info = await ProfileService.getUserInfo();
       renderAvatar(info || {});
+      if (window.EventBus && typeof EventBus.on === 'function' && !window.__ldSidebarAvatarEventsBound) {
+        window.__ldSidebarAvatarEventsBound = true;
+        EventBus.on('identity:changed', function () { setTimeout(refresh, 150); });
+        EventBus.on('profile:avatar-updated', function (detail) {
+          if (detail) renderAvatar(detail);
+          else refresh();
+        });
+      }
     } catch (error) {
       restoreLetter(node);
     } finally {
