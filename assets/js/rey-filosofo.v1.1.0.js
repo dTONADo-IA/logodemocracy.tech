@@ -1545,9 +1545,14 @@ function renderProfileForm(root) {
         canvas.getContext('2d').drawImage(image, 0, 0, canvas.width, canvas.height);
         var webp = canvas.toDataURL('image/webp', 0.82);
         if (!webp || webp.indexOf('data:image/webp;base64,') !== 0) throw new Error('Este navegador no pudo convertir la imagen a WebP.');
+        var encodedImage = webp.slice(webp.indexOf(',') + 1);
+        if (Math.floor(encodedImage.length * 3 / 4) > 2 * 1024 * 1024) {
+          throw new Error('La foto sigue siendo demasiado pesada. Prueba con otra imagen.');
+        }
         var uploadButton = document.querySelector('.profile-avatar-upload-label');
         if (uploadButton) uploadButton.textContent = 'Subiendo…';
         var result = await ProfileService.uploadAvatar(webp);
+        if (!result || !result.avatar || !result.avatar.value) throw new Error('El servidor no confirmó el almacenamiento de la foto.');
         profileState.pendingAvatar = 'upload:' + result.avatar.value;
         profileState.data = Object.assign({}, profileState.data, {
           avatar: result.avatar,
