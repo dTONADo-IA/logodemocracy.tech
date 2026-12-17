@@ -301,8 +301,21 @@ exports.getAvatarImage = async (req, res, next) => {
     if (!mongoose.isValidObjectId(req.params.id)) return res.sendStatus(404);
     const token = req.query.token;
     if (!token) return res.sendStatus(401);
-    const access = jwt.verify(token, process.env.JWT_SECRET);
-    if (access.purpose !== 'avatar-read' || access.avatarId !== req.params.id) return res.sendStatus(403);
+    let access;
+    try {
+      access = jwt.verify(token, process.env.JWT_SECRET);
+    } catch (tokenError) {
+      return res.sendStatus(401);
+    }
+    if (access.purpose !== 'avatar-read' || access.avatarId !== req.params.id || !mongoose.isValidObjectId(access.userId)) {
+      return res.sendStatus(403);
+    }
+    const owner = await User.findOne({
+      _id: access.userId,
+      'avatar.kind': 'upload',
+      'avatar.value': req.params.id
+    }).select('_id');
+    if (!owner) return res.sendStatus(404);
     const db = mongoose.connection.db;
     if (!db) return res.sendStatus(404);
     const bucket = new mongoose.mongo.GridFSBucket(db, { bucketName: 'user_avatars' });
