@@ -1084,7 +1084,17 @@ function _avatarDisplayHtml(avatarValue, size, displayName) {
   var value = avatarValue || 'initial';
   if (typeof value === 'object' && value) {
     if (value.kind === 'upload' && value.value) {
-      return '<img src="/api/profile/avatar/' + encodeURIComponent(value.value) + '" alt="" class="profile-avatar-img ' + cls + '">';
+      var signedUrl = profileState.data && profileState.data.avatar &&
+        profileState.data.avatar.kind === 'upload' &&
+        profileState.data.avatar.value === value.value
+        ? profileState.data.avatar_url
+        : null;
+      if (signedUrl) {
+        return '<img src="' + escapeAuthHtml(signedUrl) + '" alt="" class="profile-avatar-img ' + cls + '">';
+      }
+      return '<div class="profile-avatar-badge ' + cls + '">' +
+        escapeAuthHtml(String(displayName || 'U').trim().charAt(0).toUpperCase() || 'U') +
+        '</div>';
     }
     if (value.kind === 'preset' && value.value) value = 'preset:' + value.value;
     else value = 'initial';
