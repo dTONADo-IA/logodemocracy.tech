@@ -1,0 +1,929 @@
+{
+  "meta": {
+    "id": "cl-7543-12",
+    "pais": "CL",
+    "boletin": "7543-12",
+    "ley": "21.435",
+    "nombre_oficial": "Reforma el Código de Aguas",
+    "contrato": "CONTRATO_CLIO v0.1.0",
+    "version_datos": "0.1.0",
+    "curado": "2026-12-17",
+    "metodo": "Curaduría manual verificada contra fuentes públicas. Votaciones nominales, lobby y financiamiento aún no ingeridos automáticamente.",
+    "hash": "c12b0e70eac2a49f71362b89fb1b7982ae3031c1d90c58e05c5956d2291e087d"
+  },
+  "caso": {
+    "titulo": "El agua en Chile: once años para cambiar una ley",
+    "gancho": "En 2016 la reforma pasó la Cámara 63 votos contra 32. En 2022, casi nadie votó en contra: 128 a 2. ¿Qué cambió?",
+    "resumen": "El Código de Aguas de 1981 se dictó sin Congreso. Una moción de 2011 buscó reformarlo. Tomó once años, dos gobiernos que reescribieron el proyecto, 130 enmiendas del Senado y una comisión mixta. Después de publicada, la ley ya fue ajustada tres veces."
+  },
+  "hitos": [
+    {
+      "id": "h01",
+      "fecha": "1981-10-29",
+      "fecha_precision": "anio",
+      "tramite": "Origen",
+      "camara": null,
+      "tipo": "dfl",
+      "capa": "OPACIDAD",
+      "titulo": "Un código sin Congreso",
+      "relato": "El Código de Aguas vigente hasta 2022 es el DFL 1.122 de 1981, dictado durante la dictadura. No hubo Congreso, ni debate público, ni votaciones que se puedan revisar.",
+      "fuentes": [
+        "f_do_2026",
+        "f_udp_2022"
+      ],
+      "pregunta": "Si una ley nace sin votaciones, ¿cómo se puede saber cuál era su intención?",
+      "caminos": [
+        {
+          "texto": "Leer un análisis del código de 1981 y su reforma (UDP)",
+          "url": "https://derechopublico.udp.cl/cms/wp-content/uploads/2025/05/Anuario-2022.19-Boettiger-y-Crocco.pdf"
+        }
+      ]
+    },
+    {
+      "id": "h02",
+      "fecha": "2011-03-17",
+      "fecha_precision": "dia",
+      "tramite": "Primer trámite",
+      "camara": "Cámara",
+      "tipo": "mocion",
+      "capa": "HECHO",
+      "titulo": "Diez diputados presentan una moción",
+      "relato": "Un grupo transversal de diputados ingresa el boletín 7543-12 para reformar el Código de Aguas. Su objetivo declarado: más seguridad y equidad en el acceso al agua.",
+      "personas": [
+        "Alejandra Sepúlveda",
+        "Fernando Meza",
+        "Andrea Molina",
+        "Enrique Jaramillo",
+        "Roberto León",
+        "Leopoldo Pérez",
+        "Guillermo Teillier",
+        "Patricio Vallespín",
+        "Enrique Accorsi",
+        "Alfonso de Urresti"
+      ],
+      "fuentes": [
+        "f_pdae_uc",
+        "f_camara_2021_mixta",
+        "f_bcn_hld"
+      ],
+      "pregunta": "¿Qué prometía exactamente la moción original? Esa es la 'intención declarada' contra la que se mide todo lo demás.",
+      "caminos": [
+        {
+          "texto": "Ver la Historia de la Ley en la BCN",
+          "url": "https://www.bcn.cl/historiadelaley/nc/historia-de-la-ley/7988"
+        }
+      ]
+    },
+    {
+      "id": "h03",
+      "fecha": "2014-10-08",
+      "fecha_precision": "dia",
+      "tramite": "Primer trámite",
+      "camara": "Cámara",
+      "tipo": "indicacion_sustitutiva",
+      "capa": "HECHO",
+      "titulo": "El gobierno reescribe el proyecto",
+      "relato": "El Ejecutivo ingresa una indicación sustitutiva: reemplaza por completo la moción de los diputados. El proyecto debe discutirse de nuevo, artículo por artículo.",
+      "fuentes": [
+        "f_desconcierto_2014",
+        "f_cepal_estevez"
+      ],
+      "pregunta": "Si el texto se reemplazó entero, ¿de quién es la ley: de los diputados que la propusieron o del gobierno que la reescribió?",
+      "caminos": [
+        {
+          "texto": "Revisar la indicación en la Historia de la Ley",
+          "url": "https://www.bcn.cl/historiadelaley/nc/historia-de-la-ley/7988"
+        }
+      ]
+    },
+    {
+      "id": "h04",
+      "fecha": "2014-11-28",
+      "fecha_precision": "dia",
+      "tramite": "Contexto",
+      "camara": null,
+      "tipo": "contexto",
+      "capa": "HECHO",
+      "titulo": "Empieza a existir el registro de lobby",
+      "relato": "Entra en vigencia la Ley del Lobby. Desde este día, las reuniones de autoridades con quienes defienden intereses particulares quedan registradas en InfoLobby. Todo lo anterior de esta tramitación no tiene registro.",
+      "fuentes": [
+        "f_cplt_2020"
+      ],
+      "pregunta": "La indicación del gobierno se escribió siete semanas antes de este día. ¿Con quién se reunieron quienes la redactaron?",
+      "caminos": [
+        {
+          "texto": "Buscar audiencias en InfoLobby",
+          "url": "https://www.infolobby.cl"
+        }
+      ]
+    },
+    {
+      "id": "h05",
+      "fecha": "2015-10-20",
+      "fecha_precision": "dia",
+      "tramite": "Primer trámite",
+      "camara": "Cámara",
+      "tipo": "informe_comision",
+      "capa": "HECHO",
+      "titulo": "Primera comisión aprueba la idea",
+      "relato": "La Comisión de Recursos Hídricos aprueba el proyecto en general: 6 votos a favor y 1 abstención. Seis días antes, el gobierno le había puesto urgencia 'suma'.",
+      "votacion": "v01",
+      "fuentes": [
+        "f_bcn_hld"
+      ],
+      "pregunta": "¿Quién se abstuvo y por qué? Las actas de comisión suelen guardar las razones.",
+      "caminos": [
+        {
+          "texto": "Leer el informe de comisión (BCN)",
+          "url": "https://www.bcn.cl/historiadelaley/fileadmin/file_ley/7988/HLD_7988_f1a0ad63af56380b5233d77bd3d1270e.pdf"
+        }
+      ]
+    },
+    {
+      "id": "h06",
+      "fecha": "2016-06-21",
+      "fecha_precision": "dia",
+      "tramite": "Primer trámite",
+      "camara": "Cámara",
+      "tipo": "informe_comision",
+      "capa": "HECHO",
+      "titulo": "Pasa por Agricultura y Hacienda",
+      "relato": "La Comisión de Agricultura despacha el proyecto. En total pasó por tres comisiones de la Cámara: Recursos Hídricos, Agricultura y Hacienda.",
+      "fuentes": [
+        "f_camara_2016_agri",
+        "f_camara_2016_sala"
+      ],
+      "pregunta": "¿Qué cambió entre la versión de Recursos Hídricos y la de Agricultura? Ahí suele aparecer la deriva.",
+      "caminos": [
+        {
+          "texto": "Nota de la Cámara",
+          "url": "https://www.camara.cl/prensa/sala_de_prensa_detalle.aspx?prmId=129790"
+        }
+      ]
+    },
+    {
+      "id": "h07",
+      "fecha": "2016-11-22",
+      "fecha_precision": "dia",
+      "tramite": "Primer trámite",
+      "camara": "Cámara",
+      "tipo": "votacion_sala",
+      "capa": "HECHO",
+      "titulo": "La Cámara aprueba, dividida",
+      "relato": "La Sala aprueba en general: 63 a favor, 32 en contra, 3 abstenciones. Algunos diputados se inhabilitaron por ser dueños de derechos de agua.",
+      "votacion": "v02",
+      "fuentes": [
+        "f_radiouchile_2016",
+        "f_camara_2016_sala"
+      ],
+      "pregunta": "¿Quiénes se inhabilitaron? ¿Y hubo otros con derechos de agua que sí votaron?",
+      "caminos": [
+        {
+          "texto": "Declaraciones de patrimonio (InfoProbidad)",
+          "url": "https://www.infoprobidad.cl"
+        },
+        {
+          "texto": "Nota de la Cámara",
+          "url": "https://www.camara.cl/prensa/noticias_detalle.aspx?prmid=130962"
+        }
+      ]
+    },
+    {
+      "id": "h08",
+      "fecha": "2017-05-09",
+      "fecha_precision": "dia",
+      "tramite": "Segundo trámite",
+      "camara": "Senado",
+      "tipo": "indicaciones",
+      "capa": "HECHO",
+      "titulo": "El Senado recibe 91 indicaciones",
+      "relato": "La Comisión de Recursos Hídricos del Senado empieza a votar las 91 indicaciones presentadas al texto de la Cámara. El proyecto se quedará en el Senado más de cuatro años.",
+      "fuentes": [
+        "f_radiouchile_2017"
+      ],
+      "pregunta": "¿Por qué un proyecto se detiene cuatro años en una cámara? ¿Quién controla la tabla?",
+      "caminos": [
+        {
+          "texto": "Tramitación en el Senado",
+          "url": "https://tramitacion.senado.cl/appsenado/templates/tramitacion/index.php?boletin_ini=7543-12"
+        }
+      ]
+    },
+    {
+      "id": "h09",
+      "fecha": "2021-07-27",
+      "fecha_precision": "dia",
+      "tramite": "Segundo trámite",
+      "camara": "Senado",
+      "tipo": "votacion_sala",
+      "capa": "HECHO",
+      "titulo": "El Senado aprueba por unanimidad",
+      "relato": "La Sala del Senado aprueba en general la reforma: 36 votos a favor, ninguno en contra. Introduce 130 enmiendas al texto que había despachado la Cámara.",
+      "votacion": "v03",
+      "fuentes": [
+        "f_emol_2021",
+        "f_camara_2021_mixta"
+      ],
+      "pregunta": "Unanimidad en 2021, división en 2016. ¿Es el mismo proyecto?",
+      "caminos": [
+        {
+          "texto": "Nota de Emol",
+          "url": "https://www.emol.com/noticias/Economia/2021/07/27/1027974/senado-aprueba-general-codigo-aguas.html"
+        }
+      ]
+    },
+    {
+      "id": "h10",
+      "fecha": "2021-09-07",
+      "fecha_precision": "dia",
+      "tramite": "Tercer trámite",
+      "camara": "Cámara",
+      "tipo": "tercer_tramite",
+      "capa": "HECHO",
+      "titulo": "La Cámara rechaza parte de los cambios",
+      "relato": "Tras 28 votaciones, la Cámara rechaza parte de las 130 enmiendas del Senado. Las diferencias pasan a una comisión mixta de diputados y senadores.",
+      "personas": [
+        "Daniella Cicardini",
+        "Juan Antonio Coloma",
+        "Frank Sauerbaum",
+        "Diego Ibáñez",
+        "Gabriel Ascencio"
+      ],
+      "fuentes": [
+        "f_camara_2021_mixta"
+      ],
+      "pregunta": "¿Qué enmiendas del Senado rechazó la Cámara? Ahí está el desacuerdo de fondo.",
+      "caminos": [
+        {
+          "texto": "Nota de la Cámara",
+          "url": "https://www.camara.cl/cms/2021/09/07/a-comision-mixta-reforma-al-codigo-de-aguas/"
+        }
+      ]
+    },
+    {
+      "id": "h11",
+      "fecha": "2022-01-11",
+      "fecha_precision": "dia",
+      "tramite": "Comisión mixta",
+      "camara": "Cámara",
+      "tipo": "votacion_sala",
+      "capa": "HECHO",
+      "titulo": "Casi nadie vota en contra",
+      "relato": "La Cámara aprueba la propuesta de la comisión mixta. Necesitaba 89 votos por contener normas orgánicas constitucionales; obtuvo 128 según el registro oficial.",
+      "votacion": "v04",
+      "fuentes": [
+        "f_camara_vot_21860",
+        "f_camara_2022"
+      ],
+      "pregunta": "¿Cuántos de los 32 que votaron en contra en 2016 seguían en la Cámara en 2022, y cómo votaron?",
+      "caminos": [
+        {
+          "texto": "Ver voto nominal oficial",
+          "url": "https://www.camara.cl/legislacion/sala_sesiones/votacion_detalle.aspx?prmIdVotacion=21860"
+        }
+      ]
+    },
+    {
+      "id": "h12",
+      "fecha": "2022-01-12",
+      "fecha_precision": "dia",
+      "tramite": "Comisión mixta",
+      "camara": "Senado",
+      "tipo": "votacion_sala",
+      "capa": "HECHO",
+      "titulo": "El Congreso despacha la ley",
+      "relato": "El Senado aprueba por unanimidad el informe de la comisión mixta. Termina la tramitación en el Congreso, casi once años después de la moción.",
+      "votacion": "v05",
+      "fuentes": [
+        "f_cnn_2022",
+        "f_chv_2022"
+      ],
+      "pregunta": "¿Qué cedió cada parte en la comisión mixta para llegar a la unanimidad?",
+      "caminos": [
+        {
+          "texto": "Nota de CNN Chile",
+          "url": "https://www.cnnchile.com/pais/senado-aprobo-reforma-codigo-de-aguas/"
+        }
+      ]
+    },
+    {
+      "id": "h13",
+      "fecha": "2022-04-06",
+      "fecha_precision": "dia",
+      "tramite": "Publicación",
+      "camara": null,
+      "tipo": "publicacion",
+      "capa": "HECHO",
+      "titulo": "Se publica la Ley 21.435",
+      "relato": "Promulgada el 25 de marzo y publicada el 6 de abril de 2022. Reconoce el acceso al agua como derecho humano y los nuevos derechos de aprovechamiento dejan de ser perpetuos.",
+      "fuentes": [
+        "f_leychile_21435",
+        "f_bcn_resumen"
+      ],
+      "pregunta": "Compara este texto con la moción de 2011: ¿qué promesas sobrevivieron y cuáles no?",
+      "caminos": [
+        {
+          "texto": "Texto vigente en LeyChile",
+          "url": "https://www.bcn.cl/leychile/navegar?idNorma=1174443"
+        }
+      ]
+    },
+    {
+      "id": "h14",
+      "fecha": "2023-07-13",
+      "fecha_precision": "dia",
+      "tramite": "Después",
+      "camara": null,
+      "tipo": "modificacion",
+      "capa": "HECHO",
+      "titulo": "Primer ajuste: más plazo",
+      "relato": "La Ley 21.586 amplía el plazo para inscribir derechos de aprovechamiento y crea un procedimiento para perfeccionar títulos.",
+      "fuentes": [
+        "f_do_2023"
+      ],
+      "pregunta": "¿Quiénes no alcanzaron a inscribir sus derechos a tiempo?",
+      "caminos": [
+        {
+          "texto": "Diario Oficial",
+          "url": "https://www.diariooficial.interior.gob.cl/publicaciones/2023/07/13/43600/01/2343676.pdf"
+        }
+      ]
+    },
+    {
+      "id": "h15",
+      "fecha": "2025-02-18",
+      "fecha_precision": "dia",
+      "tramite": "Después",
+      "camara": null,
+      "tipo": "modificacion",
+      "capa": "HECHO",
+      "titulo": "Segundo ajuste: pequeños agricultores",
+      "relato": "La Ley 21.727 da dos años más a pequeños agricultores y comunidades rurales para inscribir sus derechos en el Catastro Público de Aguas.",
+      "fuentes": [
+        "f_leychile_21727",
+        "f_camara_17151"
+      ],
+      "pregunta": "Si los más pequeños no alcanzan a inscribirse, ¿a quién protege el plazo original?",
+      "caminos": [
+        {
+          "texto": "Ley 21.727 en LeyChile",
+          "url": "https://www.bcn.cl/leychile/navegar?idNorma=1211166"
+        }
+      ]
+    },
+    {
+      "id": "h16",
+      "fecha": "2026-10-09",
+      "fecha_precision": "dia",
+      "tramite": "Después",
+      "camara": null,
+      "tipo": "modificacion",
+      "capa": "HECHO",
+      "titulo": "Tercer ajuste",
+      "relato": "Se publica otra ley, nacida de mociones refundidas, que vuelve a modificar la Ley 21.435 y el Código de Aguas.",
+      "fuentes": [
+        "f_do_2026"
+      ],
+      "pregunta": "Tres ajustes en cuatro años: ¿la ley estaba mal hecha o la realidad era más difícil de lo previsto?",
+      "caminos": [
+        {
+          "texto": "Diario Oficial",
+          "url": "https://www.diariooficial.interior.gob.cl/publicaciones/2026/10/09/44570/01/2884094.pdf"
+        }
+      ]
+    }
+  ],
+  "votaciones": [
+    {
+      "id": "v01",
+      "fecha": "2015-10-20",
+      "instancia": "Comisión de Recursos Hídricos (Cámara)",
+      "objeto": "Aprobación en general",
+      "a_favor": 6,
+      "en_contra": 0,
+      "abstencion": 1,
+      "nominal": false,
+      "fuentes": [
+        "f_bcn_hld"
+      ]
+    },
+    {
+      "id": "v02",
+      "fecha": "2016-11-22",
+      "instancia": "Sala de la Cámara",
+      "objeto": "Aprobación en general",
+      "a_favor": 63,
+      "en_contra": 32,
+      "abstencion": 3,
+      "nominal": false,
+      "fuentes": [
+        "f_radiouchile_2016"
+      ]
+    },
+    {
+      "id": "v03",
+      "fecha": "2021-07-27",
+      "instancia": "Sala del Senado",
+      "objeto": "Aprobación en general",
+      "a_favor": 36,
+      "en_contra": 0,
+      "abstencion": 0,
+      "nominal": false,
+      "fuentes": [
+        "f_emol_2021"
+      ]
+    },
+    {
+      "id": "v04",
+      "fecha": "2022-01-11",
+      "instancia": "Sala de la Cámara",
+      "objeto": "Informe de comisión mixta (quórum LOC: 89)",
+      "a_favor": 128,
+      "en_contra": 2,
+      "abstencion": 2,
+      "dispensados": 1,
+      "nominal": true,
+      "fuentes": [
+        "f_camara_vot_21860"
+      ],
+      "detalle": {
+        "en_contra": [
+          "Marcelo Schilling",
+          "Esteban Velásquez"
+        ],
+        "abstencion": [
+          "Jenny Álvarez",
+          "Ignacio Urrutia"
+        ]
+      }
+    },
+    {
+      "id": "v05",
+      "fecha": "2022-01-12",
+      "instancia": "Sala del Senado",
+      "objeto": "Informe de comisión mixta",
+      "a_favor": null,
+      "en_contra": 0,
+      "abstencion": null,
+      "unanimidad": true,
+      "nominal": false,
+      "fuentes": [
+        "f_chv_2022"
+      ]
+    }
+  ],
+  "opacidad": [
+    {
+      "id": "o01",
+      "desde": "1981-01-01",
+      "hasta": "1990-03-11",
+      "tipo": "deliberacion",
+      "titulo": "Sin Congreso",
+      "relato": "El código original se dictó sin debate parlamentario ni votaciones.",
+      "fuentes": [
+        "f_do_2026"
+      ]
+    },
+    {
+      "id": "o02",
+      "desde": "2011-03-17",
+      "hasta": "2014-11-28",
+      "tipo": "lobby",
+      "titulo": "Lobby sin registro",
+      "relato": "Los primeros 3 años y 8 meses de la tramitación, incluida la indicación sustitutiva del gobierno, ocurrieron antes de que existiera el registro de lobby.",
+      "fuentes": [
+        "f_cplt_2020"
+      ]
+    },
+    {
+      "id": "o03",
+      "desde": "2011-03-17",
+      "hasta": "2018-03-11",
+      "hasta_precision": "aprox",
+      "tipo": "financiamiento",
+      "titulo": "Campañas mayormente secretas",
+      "relato": "Quienes votaron hasta 2018 fueron elegidos con un sistema donde, según CIPER (2014), el 90% de los aportes privados a campañas era reservado.",
+      "fuentes": [
+        "f_ciper_2014"
+      ]
+    }
+  ],
+  "patrones": [
+    {
+      "id": "p01",
+      "titulo": "De la división al consenso",
+      "formula": "a_favor / (a_favor + en_contra + abstencion)",
+      "entradas": [
+        "v02",
+        "v04"
+      ],
+      "unidad": "porcentaje"
+    },
+    {
+      "id": "p02",
+      "titulo": "Cuánto tiempo estuvo en cada cámara",
+      "formula": "diferencia de fechas entre hitos de cambio de trámite",
+      "entradas": [
+        "h02",
+        "h07",
+        "h09",
+        "h10",
+        "h12"
+      ],
+      "unidad": "meses"
+    },
+    {
+      "id": "p03",
+      "titulo": "Ajustes después de publicada",
+      "formula": "conteo de hitos tipo 'modificacion' posteriores a la publicación",
+      "entradas": [
+        "h13",
+        "h14",
+        "h15",
+        "h16"
+      ],
+      "unidad": "leyes"
+    }
+  ],
+  "discrepancias": [
+    {
+      "id": "d01",
+      "tema": "Votos a favor el 11 de enero de 2022",
+      "versiones": [
+        {
+          "dice": "128 a favor",
+          "fuente": "f_camara_vot_21860",
+          "oficial": true
+        },
+        {
+          "dice": "129 a favor",
+          "fuente": "f_camara_2022",
+          "oficial": false
+        },
+        {
+          "dice": "129 a favor",
+          "fuente": "f_radiouchile_2022",
+          "oficial": false
+        }
+      ],
+      "pregunta": "La nota de prensa de la propia Cámara dice 129; su registro nominal, 128. ¿Hubo un voto rectificado o un pareo?"
+    },
+    {
+      "id": "d02",
+      "tema": "Fecha de ingreso de la moción",
+      "versiones": [
+        {
+          "dice": "17 de marzo de 2011",
+          "fuente": "f_pdae_uc",
+          "oficial": false
+        },
+        {
+          "dice": "marzo de 2011",
+          "fuente": "f_camara_2021_mixta",
+          "oficial": false
+        },
+        {
+          "dice": "enero de 2011",
+          "fuente": "f_boletin_uc",
+          "oficial": false
+        }
+      ],
+      "pregunta": "¿Qué fecha registra la BCN? Una diferencia de dos meses puede esconder un primer texto distinto."
+    }
+  ],
+  "hipotesis": [
+    {
+      "id": "y01",
+      "titulo": "Cambió el texto",
+      "relato": "El Senado introdujo 130 enmiendas y la mixta resolvió las diferencias. Tal vez se aprobó algo distinto a lo que dividió a la Cámara en 2016.",
+      "contraste": "Comparar artículo por artículo el texto de 2016 con el publicado en 2022.",
+      "apoyos": [
+        "h09",
+        "h10"
+      ]
+    },
+    {
+      "id": "y02",
+      "titulo": "Cambió quién vota",
+      "relato": "Entre 2016 y 2022 hubo elecciones parlamentarias. Tal vez los votos en contra no cambiaron de opinión: dejaron de estar.",
+      "contraste": "Cruzar la lista nominal de 2016 con la de 2022 y separar a quienes votaron las dos veces.",
+      "apoyos": [
+        "h07",
+        "h11"
+      ]
+    },
+    {
+      "id": "y03",
+      "titulo": "Cambió lo que se votaba",
+      "relato": "En 2016 se votó la idea de legislar; en 2022, un acuerdo final. Votar en contra al final de una negociación tiene otro costo.",
+      "contraste": "Revisar cómo votaron los mismos diputados los artículos más polémicos en 2016.",
+      "apoyos": [
+        "h07",
+        "h11"
+      ]
+    },
+    {
+      "id": "y04",
+      "titulo": "Cambió el contexto",
+      "relato": "Tal vez la presión pública por el agua creció entre 2016 y 2022 y moderó las posiciones.",
+      "contraste": "Medir cobertura de prensa por año y series de disponibilidad hídrica, sin confundir coincidencia con causa.",
+      "apoyos": []
+    }
+  ],
+  "influencia": {
+    "estado": "pendiente_ingesta",
+    "relato": "El cruce automático con InfoLobby y Servel aún no está activo. Mientras tanto, estas son las preguntas y dónde buscar tú.",
+    "hechos": [
+      {
+        "texto": "En noviembre de 2016 algunos diputados se inhabilitaron de votar por ser propietarios de derechos de aprovechamiento de aguas.",
+        "fuente": "f_radiouchile_2016"
+      }
+    ],
+    "caminos": [
+      {
+        "texto": "Audiencias de lobby con miembros de las comisiones de Recursos Hídricos",
+        "url": "https://www.infolobby.cl"
+      },
+      {
+        "texto": "Aportes de campaña de quienes votaron (Servel)",
+        "url": "https://www.servel.cl"
+      },
+      {
+        "texto": "Derechos de agua declarados por parlamentarios (InfoProbidad)",
+        "url": "https://www.infoprobidad.cl"
+      }
+    ]
+  },
+  "impacto": {
+    "estado": "parcial",
+    "estudios": [
+      {
+        "titulo": "Nuevo Código de Aguas 2022: los ejes del cambio de la regulación de las aguas terrestres en Chile",
+        "autoria": "Camila Boettiger y Juan José Crocco",
+        "medio": "Anuario de Derecho Público UDP",
+        "anio": 2022,
+        "url": "https://derechopublico.udp.cl/cms/wp-content/uploads/2025/05/Anuario-2022.19-Boettiger-y-Crocco.pdf",
+        "tipo": "analisis_normativo",
+        "nota": "Analiza el contenido de la reforma; no mide su impacto."
+      }
+    ],
+    "evaluacion_ex_post": {
+      "estado": "por_verificar",
+      "fuente": "Departamento de Evaluación de la Ley, Cámara de Diputados",
+      "url": "https://www.camara.cl/cms/tag/evaluacion-de-la-ley/"
+    },
+    "indicadores_pendientes": [
+      {
+        "nombre": "Derechos inscritos en el Catastro Público de Aguas por año",
+        "fuente": "DGA"
+      },
+      {
+        "nombre": "Decretos de escasez hídrica por año",
+        "fuente": "DGA / MOP"
+      }
+    ],
+    "advertencia": "Una serie que cambia después de la ley muestra qué pasó, no por qué pasó."
+  },
+  "glosario": [
+    {
+      "termino": "Boletín",
+      "def": "El número con que el Congreso identifica un proyecto de ley. Aquí: 7543-12.",
+      "buscar": [
+        "boletín"
+      ]
+    },
+    {
+      "termino": "Moción",
+      "def": "Proyecto de ley presentado por parlamentarios. Si lo presenta el Presidente, se llama mensaje.",
+      "buscar": [
+        "moción"
+      ]
+    },
+    {
+      "termino": "Indicación sustitutiva",
+      "def": "Propuesta que reemplaza el texto completo de un proyecto en discusión.",
+      "buscar": [
+        "indicación sustitutiva"
+      ]
+    },
+    {
+      "termino": "Trámite constitucional",
+      "def": "Cada etapa por una cámara. Primer trámite: la de origen; segundo: la revisora; tercero: vuelve a la de origen.",
+      "buscar": [
+        "tercer trámite",
+        "segundo trámite",
+        "primer trámite"
+      ]
+    },
+    {
+      "termino": "Comisión mixta",
+      "def": "Grupo de diputados y senadores que busca un acuerdo cuando las cámaras no coinciden.",
+      "buscar": [
+        "comisión mixta"
+      ]
+    },
+    {
+      "termino": "Quórum orgánico constitucional",
+      "def": "Mayoría especial que exigen ciertas normas. En la Cámara de 2022 eran 89 votos.",
+      "buscar": [
+        "normas orgánicas constitucionales",
+        "orgánicas constitucionales"
+      ]
+    },
+    {
+      "termino": "Inhabilitarse",
+      "def": "Abstenerse de votar por tener un interés personal en el tema.",
+      "buscar": [
+        "se inhabilitaron",
+        "inhabilitaron"
+      ]
+    },
+    {
+      "termino": "Derecho de aprovechamiento",
+      "def": "Derecho a usar una cantidad de agua. Desde 2022, los nuevos son temporales y no perpetuos.",
+      "buscar": [
+        "derechos de aprovechamiento"
+      ]
+    },
+    {
+      "termino": "DFL",
+      "def": "Decreto con fuerza de ley: norma dictada por el Ejecutivo con rango de ley.",
+      "buscar": [
+        "DFL"
+      ]
+    },
+    {
+      "termino": "Catastro Público de Aguas",
+      "def": "Registro estatal de los derechos de agua, a cargo de la DGA.",
+      "buscar": [
+        "Catastro Público de Aguas"
+      ]
+    }
+  ],
+  "fuentes": {
+    "f_bcn_hld": {
+      "titulo": "Historia de la Ley N° 21.435 (informe Comisión de Recursos Hídricos)",
+      "medio": "BCN",
+      "url": "https://www.bcn.cl/historiadelaley/fileadmin/file_ley/7988/HLD_7988_f1a0ad63af56380b5233d77bd3d1270e.pdf",
+      "oficial": true
+    },
+    "f_leychile_21435": {
+      "titulo": "Ley 21.435 — Reforma el Código de Aguas",
+      "medio": "LeyChile / BCN",
+      "url": "https://www.bcn.cl/leychile/navegar?idLey=21435",
+      "oficial": true
+    },
+    "f_bcn_resumen": {
+      "titulo": "Resumen Ley 21.435",
+      "medio": "LeyChile / BCN",
+      "url": "https://www.bcn.cl/leychile/navegar?idNorma=1174443",
+      "oficial": true
+    },
+    "f_leychile_21727": {
+      "titulo": "Ley 21.727",
+      "medio": "LeyChile / BCN",
+      "url": "https://www.bcn.cl/leychile/navegar?idNorma=1211166",
+      "oficial": true
+    },
+    "f_camara_vot_21860": {
+      "titulo": "Detalle de votación 11-01-2022, boletín 7543-12",
+      "medio": "Cámara de Diputadas y Diputados",
+      "url": "https://www.camara.cl/legislacion/sala_sesiones/votacion_detalle.aspx?prmIdVotacion=21860",
+      "oficial": true
+    },
+    "f_camara_2022": {
+      "titulo": "Reforma al Código de Agua avanza a sus pasos finales",
+      "medio": "Cámara (prensa)",
+      "url": "https://www.camara.cl/cms/2022/01/11/reforma-al-codigo-de-agua-avanza-a-sus-pasos-finales-tras-su-aprobacion-en-la-camara/",
+      "fecha": "2022-01-11",
+      "oficial": false
+    },
+    "f_camara_2021_mixta": {
+      "titulo": "A comisión mixta reforma al Código de Aguas",
+      "medio": "Cámara (prensa)",
+      "url": "https://www.camara.cl/cms/2021/09/07/a-comision-mixta-reforma-al-codigo-de-aguas/",
+      "fecha": "2021-09-07",
+      "oficial": false
+    },
+    "f_camara_2016_sala": {
+      "titulo": "Reforma al Código de Aguas fue aprobada en la Cámara",
+      "medio": "Cámara (prensa)",
+      "url": "https://www.camara.cl/prensa/noticias_detalle.aspx?prmid=130962",
+      "fecha": "2016-11-22",
+      "oficial": false
+    },
+    "f_camara_2016_agri": {
+      "titulo": "Comisión de Agricultura despachó proyecto",
+      "medio": "Cámara (prensa)",
+      "url": "https://www.camara.cl/prensa/sala_de_prensa_detalle.aspx?prmId=129790",
+      "fecha": "2016-06-22",
+      "oficial": false
+    },
+    "f_camara_17151": {
+      "titulo": "Regularización de derechos de agua se extenderá hasta abril de 2027",
+      "medio": "Cámara (prensa)",
+      "url": "https://www.camara.cl/cms/?p=83250",
+      "oficial": false
+    },
+    "f_cplt_2020": {
+      "titulo": "Minuta registros InfoLobby",
+      "medio": "Consejo para la Transparencia",
+      "url": "https://www.consejotransparencia.cl/wp-content/uploads/2020/11/Minuta-InfoLobby-2020_PDF.pdf",
+      "oficial": true
+    },
+    "f_do_2023": {
+      "titulo": "Ley 21.586",
+      "medio": "Diario Oficial",
+      "url": "https://www.diariooficial.interior.gob.cl/publicaciones/2023/07/13/43600/01/2343676.pdf",
+      "fecha": "2023-07-13",
+      "oficial": true
+    },
+    "f_do_2026": {
+      "titulo": "Ley que modifica la Ley 21.435 y el Código de Aguas",
+      "medio": "Diario Oficial",
+      "url": "https://www.diariooficial.interior.gob.cl/publicaciones/2026/10/09/44570/01/2884094.pdf",
+      "fecha": "2026-10-09",
+      "oficial": true
+    },
+    "f_pdae_uc": {
+      "titulo": "Reforma al Código de Aguas: crónica de una propuesta",
+      "medio": "Programa de Derecho Administrativo Económico UC",
+      "url": "https://derechoadministrativoeconomico.uc.cl/images/publicaciones/mirada_administrativa/mirada_administrativa_n7.pdf",
+      "oficial": false
+    },
+    "f_boletin_uc": {
+      "titulo": "Informe en tercer trámite, Boletín Jurídico UC",
+      "medio": "Revistas UC",
+      "url": "https://ojs.uc.cl/index.php/bjur/article/download/42055/34067/107193",
+      "oficial": false
+    },
+    "f_udp_2022": {
+      "titulo": "Nuevo Código de Aguas 2022: los ejes del cambio",
+      "medio": "Anuario de Derecho Público UDP",
+      "url": "https://derechopublico.udp.cl/cms/wp-content/uploads/2025/05/Anuario-2022.19-Boettiger-y-Crocco.pdf",
+      "oficial": false
+    },
+    "f_desconcierto_2014": {
+      "titulo": "El agua: ¿un bien de uso público o solo un bien?",
+      "medio": "El Desconcierto",
+      "url": "https://eldesconcierto.cl/2014/10/15/el-agua-un-bien-de-uso-publico-o-solo-un-bien",
+      "fecha": "2014-10-15",
+      "oficial": false
+    },
+    "f_cepal_estevez": {
+      "titulo": "Presentación de Carlos Estévez (DGA) sobre la indicación sustitutiva",
+      "medio": "CEPAL",
+      "url": "https://cepal.org/sites/default/files/events/files/presentacion_del_sr._carlos_estevez_valencia.pdf",
+      "oficial": false
+    },
+    "f_radiouchile_2016": {
+      "titulo": "Tribunal Constitucional resolverá futuro de la reforma",
+      "medio": "Radio Universidad de Chile",
+      "url": "https://radio.uchile.cl/2016/11/22/tribunal-constitucional-resolvera-futuro-de-la-reforma-al-codigo-de-aguas/",
+      "fecha": "2016-11-22",
+      "oficial": false
+    },
+    "f_radiouchile_2017": {
+      "titulo": "Aprueban prioridad del agua para consumo humano",
+      "medio": "Radio Universidad de Chile",
+      "url": "https://radio.uchile.cl/2017/05/09/aprueban-prioridad-del-agua-para-consumo-humano/",
+      "fecha": "2017-05-09",
+      "oficial": false
+    },
+    "f_radiouchile_2022": {
+      "titulo": "Cámara aprueba reforma al Código de Aguas",
+      "medio": "Radio Universidad de Chile",
+      "url": "https://radio.uchile.cl/?p=658760",
+      "fecha": "2022-01-11",
+      "oficial": false
+    },
+    "f_emol_2021": {
+      "titulo": "Sala del Senado aprueba en general la reforma",
+      "medio": "Emol",
+      "url": "https://www.emol.com/noticias/Economia/2021/07/27/1027974/senado-aprueba-general-codigo-aguas.html",
+      "fecha": "2021-07-27",
+      "oficial": false
+    },
+    "f_cnn_2022": {
+      "titulo": "Senado aprobó reforma al Código de Aguas",
+      "medio": "CNN Chile",
+      "url": "https://www.cnnchile.com/pais/senado-aprobo-reforma-codigo-de-aguas/",
+      "fecha": "2022-01-12",
+      "oficial": false
+    },
+    "f_chv_2022": {
+      "titulo": "Tras 11 años en el Congreso: Senado aprobó reforma",
+      "medio": "Chilevisión",
+      "url": "https://www.chilevision.cl/noticias/nacional/tras-11-anos-en-el-congreso-senado-aprobo-reforma-al-codigo-de-aguas-y-es-despachada-a-ley/",
+      "fecha": "2022-01-12",
+      "oficial": false
+    },
+    "f_ciper_2014": {
+      "titulo": "Lo que hay detrás de las cifras oficiales del Servel",
+      "medio": "CIPER",
+      "url": "https://www.ciperchile.cl/?p=55925",
+      "fecha": "2014-10-08",
+      "oficial": false
+    }
+  }
+}
