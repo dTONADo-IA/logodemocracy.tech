@@ -1537,6 +1537,12 @@ function renderProfileForm(root) {
         if (uploadButton) uploadButton.textContent = 'Subiendo…';
         var result = await ProfileService.uploadAvatar(webp);
         profileState.pendingAvatar = 'upload:' + result.avatar.value;
+        profileState.data = Object.assign({}, profileState.data, {
+          avatar: result.avatar,
+          avatar_url: result.avatar_url,
+          avatar_id: null
+        });
+        window.dispatchEvent(new CustomEvent('profile:avatar-updated', { detail: profileState.data }));
         var avatarBlock = root.querySelector('.profile-avatar-block');
         var currentAvatar = avatarBlock && avatarBlock.querySelector('.profile-avatar-img, .profile-avatar-badge');
         if (currentAvatar) {
@@ -1546,7 +1552,7 @@ function renderProfileForm(root) {
         }
         root.querySelectorAll('.profile-avatar-option').forEach(function (button) { button.classList.remove('selected'); });
         var msg = document.getElementById('profileMessage');
-        if (msg) { msg.textContent = 'Foto cargada. Guarda los cambios para aplicarla a tu perfil.'; msg.className = 'profile-message profile-message--ok'; }
+        if (msg) { msg.textContent = 'Foto cargada y aplicada a tu perfil.'; msg.className = 'profile-message profile-message--ok'; }
       } catch (error) {
         alert('No se pudo subir la foto: ' + (error.message || 'error desconocido'));
       } finally {
