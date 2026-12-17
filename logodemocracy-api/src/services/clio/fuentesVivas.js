@@ -197,9 +197,10 @@ async function buscar(texto) {
   if (/^ley\s*n?[°º]?\s*[\d.]+$/i.test(texto2)) {
     return { tipo: 'ley', resultados: [], avisos: ['Por ahora Clío busca por número de boletín, no de ley. El boletín aparece en la ficha de la ley en bcn.cl/leychile.'] };
   }
-  const avisos = []; let resultados = [];
-  try { resultados = await bcnBuscarTema(texto2); } catch (e) { avisos.push('La búsqueda por tema depende de la Biblioteca del Congreso (BCN), que no respondió. Por ahora busca por número de boletín; lo encuentras en camara.cl o senado.cl.'); }
-  return { tipo: 'tema', resultados, avisos };
+  const r = require('./buscador').buscarTema(texto2);
+  if (!r.disponible) return { tipo: 'tema', resultados: [], terminos: [], avisos: ['El índice de proyectos todavía no está cargado. Mientras tanto, puedes buscar por número de boletín.'] };
+  return { tipo: 'tema', resultados: r.resultados, terminos: r.terminos, total: r.total, indice: r.generado,
+    avisos: r.resultados.length ? [] : ['No encontré proyectos con esas palabras. Prueba describiéndolo de otra forma, por ejemplo con el nombre de la institución o del servicio.'] };
 }
 
 /* ---------- Patrones y zonas oscuras (deterministas) ---------- */

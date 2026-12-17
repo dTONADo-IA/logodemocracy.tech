@@ -170,6 +170,12 @@ body .md-header .brand, body .ac-header .brand { flex: none; white-space: nowrap
 body .ix-head .ix-wrap { flex-wrap: nowrap !important; }
 body .ix-head .ix-right { flex-wrap: nowrap; }
 
+/* Tablet (641–900 px): la barra superior cabía justo y se desbordaba unos 30 px */
+@media (min-width: 641px) and (max-width: 900px) {
+  body .md-header #ld-header-auth .user-menu, body .ac-header #ld-header-auth .user-menu, body .ix-head #ld-header-auth .user-menu { display: none; }
+  .pc-cur { display: none; }
+  .footer .container { width: 100% !important; max-width: 100% !important; box-sizing: border-box; padding-left: 20px; padding-right: 20px; }
+}
 @media (max-width: 640px) {
   body .ix-head .ix-wrap { gap: 8px !important; padding-left: 10px !important; padding-right: 10px !important; }
   body .ix-head #ld-header-auth .user-menu { display: none; }

@@ -71,13 +71,13 @@
   function vPortada() {
     root.innerHTML = '<div class="ca">' +
       '<p class="ca-kicker">Clío · investigación pública de las leyes</p>' +
-      '<h1>¿Cómo nació esa ley, quién la cambió y quién la votó?</h1>' +
-      '<p class="ca-lead">Clío separa lo que consta en una fuente de lo que se sospecha. Puedes leer investigaciones ya cerradas o abrir la tuya con datos oficiales del Congreso.</p>' +
+      '<h1>¿Qué decisiones del Congreso hay detrás de lo que te inquieta?</h1>' +
+      '<p class="ca-lead">Parte por una inquietud: la cuenta de la luz, tu pensión, el agua de tu comuna. Clío encuentra los proyectos de ley relacionados y te ayuda a reconstruir cómo nacieron, quién los cambió y quién los votó, separando lo que consta en una fuente de lo que se sospecha.</p>' +
       '<div class="ca-doors">' +
         '<section class="ca-door ca-door--main"><span class="ca-badge">Beta</span><h2 style="margin:0">Investigar</h2>' +
-          '<p>Elige un proyecto de ley. Clío arma su expediente con datos oficiales y tú construyes la investigación.</p>' +
-          '<form class="ca-search" id="caBuscarF" role="search"><input type="search" id="caQ" placeholder="Boletín completo, ej. 7543-12" aria-label="Boletín o tema"><button class="clio-btn clio-btn--primary" type="submit">Buscar</button></form>' +
-          '<div class="ca-ex"><button class="ca-chip" data-q="7543-12">7543-12 · Código de Aguas</button></div><p class="ca-help">El boletín está en la ficha de cada proyecto en camara.cl o senado.cl.</p>' +
+          '<p>Toda investigación empieza con una inquietud. Cuéntale a Clío qué quieres entender y te mostrará los proyectos de ley que tratan ese tema.</p>' +
+          '<form class="ca-search" id="caBuscarF" role="search"><input type="search" id="caQ" placeholder="¿Qué te inquieta?" aria-label="¿Qué te inquieta?"><button class="clio-btn clio-btn--primary" type="submit">Buscar</button></form>' +
+          '<div class="ca-ex">' + ['la cuenta de la luz', 'las pensiones', 'la sequía y el agua', 'las deudas con los bancos'].map(function (q) { return '<button class="ca-chip" data-q="' + q + '">' + q + '</button>'; }).join('') + '</div><p class="ca-help">Si ya conoces el número de boletín de un proyecto, también puedes escribirlo.</p>' +
         '</section>' +
         '<section class="ca-door"><h2 style="margin:0">Investigaciones publicadas</h2>' +
           '<p>Casos cerrados y revisados. Se leen en unos cinco minutos, pista por pista.</p>' +
@@ -99,18 +99,21 @@
   /* ---------- búsqueda ---------- */
   function vBuscar(q) {
     root.innerHTML = '<div class="ca"><a class="ca-back" href="#">← Clío</a><h1>Investigar</h1>' +
-      '<p class="ca-lead">Escribe el número de boletín completo del proyecto, como «7543-12». Es el número que el Congreso le da a cada proyecto; lo encuentras en camara.cl o senado.cl.</p>' +
-      '<form class="ca-search" id="caBuscarF" role="search"><input type="search" id="caQ" value="' + esc(q || '') + '" placeholder="Boletín completo, ej. 7543-12" aria-label="Boletín o tema"><button class="clio-btn clio-btn--primary" type="submit">Buscar</button></form>' +
+      '<p class="ca-lead">Cuéntale a Clío qué te inquieta, con tus palabras. Clío busca los proyectos de ley que tratan ese tema y te muestra qué palabras usó para buscar.</p>' +
+      '<form class="ca-search" id="caBuscarF" role="search"><input type="search" id="caQ" value="' + esc(q || '') + '" placeholder="¿Qué te inquieta?" aria-label="¿Qué te inquieta?"><button class="clio-btn clio-btn--primary" type="submit">Buscar</button></form>' +
       '<div id="caRes">' + (q ? '<p class="ca-spinner">Consultando al Congreso…</p>' : '') + '</div></div>';
     document.getElementById('caBuscarF').addEventListener('submit', function (e) { e.preventDefault(); var v = document.getElementById('caQ').value.trim(); if (v) go('#buscar/' + encodeURIComponent(v)); });
     if (!q) { document.getElementById('caQ').focus(); return; }
+    try { sessionStorage.setItem('clio-inquietud', q); } catch (e) {}
     api('/buscar?q=' + encodeURIComponent(q)).then(function (d) {
       var box = document.getElementById('caRes'); if (!box) return;
       var h = (d.avisos || []).map(function (a) { return '<div class="ca-note ca-note--warn">' + esc(a) + '</div>'; }).join('');
-      if (!d.resultados.length) h += '<div class="ca-note">No encontré proyectos para «' + esc(q) + '». Prueba con el número de boletín, que aparece en senado.cl o camara.cl.</div>';
+      if (d.terminos && d.terminos.length) h += '<div class="ca-ficha" style="margin:10px 0"><span class="ca-kicker">Cómo buscó Clío</span><div class="ca-ex">' + d.terminos.map(function (t) { return '<span class="ca-chip" title="' + esc(t.variantes.join(', ')) + '">' + esc(t.palabra) + (t.variantes.length > 1 ? ' <span class="ca-muted">+ ' + esc(t.variantes.slice(1, 4).join(', ')) + (t.variantes.length > 4 ? '…' : '') + '</span>' : '') + '</span>'; }).join('') + '</div>' +
+        (d.total ? '<p class="ca-help">' + d.total + ' proyectos mencionan alguna de estas palabras. Te muestro los ' + d.resultados.length + ' más relacionados. Elige uno para abrir su expediente.</p>' : '') + '</div>';
+      if (!d.resultados.length && !(d.avisos || []).length) h += '<div class="ca-note">No encontré proyectos para «' + esc(q) + '». Prueba describiéndolo de otra forma.</div>';
       else h += '<ul class="ca-list">' + d.resultados.map(function (r) {
         return '<li><a class="ca-item" href="#exp/' + encodeURIComponent(r.boletin) + '"><span class="ca-item-t">' + esc(r.titulo) + '</span><span class="ca-item-m">Boletín ' + esc(r.boletin) +
-          (r.ley ? ' · Ley ' + esc(r.ley) : '') + (r.estado ? ' · ' + esc(r.estado) : '') + (r.fecha_ingreso ? ' · ingresó ' + fecha(r.fecha_ingreso) : '') + '</span></a></li>';
+          (r.ley ? ' · Ley ' + esc(r.ley) : '') + (r.estado ? ' · ' + esc(r.estado) : '') + (r.iniciativa ? ' · ' + esc(r.iniciativa) : '') + (r.fecha_ingreso ? ' · ingresó ' + fecha(r.fecha_ingreso) : '') + '</span></a></li>';
       }).join('') + '</ul>';
       box.innerHTML = h;
     }).catch(function (e) { var box = document.getElementById('caRes'); if (box) box.innerHTML = '<div class="ca-note ca-note--err">' + esc(e.message) + '</div>'; });
@@ -141,6 +144,7 @@
     var sen = (S.inv && S.inv.senado) || S.senadoLocal[bol];
     return sen ? api('/expediente/' + encodeURIComponent(bol), { method: 'POST', body: { senado: sen } }) : api('/expediente/' + encodeURIComponent(bol));
   }
+  function inquietud() { try { return sessionStorage.getItem('clio-inquietud') || ''; } catch (e) { return ''; } }
   function editable() { return S.inv && (S.inv.estado === 'borrador' || S.inv.estado === 'devuelta'); }
   function pinned(ref) { return !!(S.inv && S.inv.pistas.some(function (p) { return p.ref === ref; })); }
   function pinBtn(ref) {
@@ -425,7 +429,7 @@
   function pintarMesa() {
     var e = S.exp, i = S.inv;
     var n = i ? i.pistas.length + i.notas.length : 0;
-    root.innerHTML = '<div class="ca"><a class="ca-back" href="' + (i ? '#mis' : '#buscar') + '">← ' + (i ? 'Mis investigaciones' : 'Buscar otro proyecto') + '</a>' +
+    root.innerHTML = '<div class="ca"><a class="ca-back" href="' + (i ? '#mis' : '#buscar/' + encodeURIComponent(inquietud() || '')) + '">← ' + (i ? 'Mis investigaciones' : 'Volver a los resultados') + '</a>' +
       '<p class="ca-kicker">Boletín ' + esc(e.meta.boletin) + (i ? ' · <span class="ca-estado ca-estado--' + i.estado + '">' + ESTADOS[i.estado] + '</span>' : '') + '</p>' +
       '<h1>' + esc(e.ficha.titulo) + '</h1>' +
       '<div class="ca-tabs" role="tablist"><button role="tab" data-tab="exp" aria-selected="' + (S.tab === 'exp') + '">Expediente</button><button role="tab" data-tab="nb" aria-selected="' + (S.tab === 'nb') + '">Cuaderno' + (n ? '<small>' + n + '</small>' : '') + '</button><button role="tab" data-tab="ia" aria-selected="' + (S.tab === 'ia') + '">Asistente</button></div>' +
@@ -516,7 +520,7 @@
     else if (act === 'crear') {
       t.disabled = true;
       api('/investigaciones', { method: 'POST', body: { boletin: S.exp.meta.boletin, tituloProyecto: S.exp.ficha.titulo } })
-        .then(function (inv) { var sl = S.senadoLocal[S.exp.meta.boletin]; return sl ? api('/investigaciones/' + inv.id, { method: 'PUT', body: { senado: sl } }).then(function () { return inv; }) : inv; })
+        .then(function (inv) { var sl = S.senadoLocal[S.exp.meta.boletin], q = inquietud(), body = {}; if (sl) body.senado = sl; if (q && !/^\d/.test(q)) body.pregunta = q.charAt(0).toUpperCase() + q.slice(1); return Object.keys(body).length ? api('/investigaciones/' + inv.id, { method: 'PUT', body: body }).then(function () { return inv; }) : inv; })
         .then(function (inv) { S.tab = 'exp'; location.replace('#inv/' + inv.id); })
         .catch(function (e) { t.disabled = false; alert(e.message); });
     } else if (act === 'enviar') {
