@@ -7,26 +7,16 @@
     if (window.__ldAvatarScriptPromises[src]) return window.__ldAvatarScriptPromises[src];
 
     window.__ldAvatarScriptPromises[src] = new Promise(function (resolve, reject) {
-      var existing = Array.prototype.find.call(document.scripts, function (item) {
-        return item.getAttribute('src') === src;
-      });
-      if (existing && existing.dataset.avatarLoaded === 'true') {
-        resolve();
-        return;
-      }
-      var script = existing || document.createElement('script');
+      var script = document.createElement('script');
       script.onload = function () {
-        script.dataset.avatarLoaded = 'true';
         resolve();
       };
       script.onerror = function () {
         delete window.__ldAvatarScriptPromises[src];
         reject(new Error('No se pudo cargar ' + src));
       };
-      if (!existing) {
-        script.src = src;
-        document.head.appendChild(script);
-      }
+      script.src = src;
+      document.head.appendChild(script);
     });
     return window.__ldAvatarScriptPromises[src];
   }
