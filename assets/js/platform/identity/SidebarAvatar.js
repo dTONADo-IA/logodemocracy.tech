@@ -134,10 +134,6 @@
       if (event.detail) renderAvatar(event.detail);
       else refresh();
     });
-    if (window.EventBus && typeof EventBus.on === 'function') {
-      EventBus.on('identity:changed', function () { setTimeout(refresh, 150); });
-      EventBus.on('profile:avatar-updated', function () { refresh(); });
-    }
     // El sidebar puede inyectarse después del DOM inicial.
     var observer = new MutationObserver(function (records) {
       var sidebarAdded = records.some(function (record) {
