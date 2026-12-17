@@ -22,6 +22,15 @@ const PROTOCOL = {
   version: "4.0"
 };
 
+// JWT_SECRET es obligatorio: sin él no se firma ni se acepta ningún token.
+function requireJwtSecret() {
+  const secret = process.env.JWT_SECRET;
+  if (!secret) {
+    throw new Error("JWT_SECRET no está configurada");
+  }
+  return secret;
+}
+
 const app = express();
 const PORT = process.env.PORT || 3000;
 
@@ -67,6 +76,15 @@ if (require.main === module) {
 // ─── Middleware ────────────────────────────────────────
 app.use(cors());
 app.use(express.json({ limit: "10mb" }));
+// express.static(__dirname) servía también el código fuente y la configuración.
+// Se bloquean antes de servir estáticos (los assets públicos siguen igual).
+const BLOQUEADOS_RE = /^\/(app\.js|package(-lock)?\.json|vercel\.json|logodemocracy-api|modules|routes|scripts|tests|docs|cache|analytics|sql|metadata|backup[^/]*|\.(env[^/]*|git|vercel))(\/|$)|\.(py|log|bak|jso)$/i;
+app.use((req, res, next) => {
+  let p = req.path;
+  try { p = decodeURIComponent(p); } catch (e) { return res.sendStatus(400); }
+  if (BLOQUEADOS_RE.test(p)) return res.sendStatus(404);
+  next();
+});
 app.use(express.static(__dirname));
 
 app.post("/api/debug-log", (req, res) => {
@@ -360,7 +378,12 @@ app.get("/api/health", (req, res) => {
 });
 
 // ─── Endpoint de Administración ───────────────────────
-app.post("/api/admin/audit-all", async (req, res) => {
+app.post("/api/admin/audit-all", authenticate, (req, res, next) => {
+  if (!req.user || req.user.role !== "admin") {
+    return res.status(403).json({ error: "Solo administradores" });
+  }
+  next();
+}, async (req, res) => {
   try {
     console.log(
       "🔥 [Admin Audit] Solicitud de auditoría forzada recibida."
@@ -474,7 +497,7 @@ app.post("/api/login", async (req, res) => {
         email: user.email,
         role: user.role || "citizen"
       },
-      process.env.JWT_SECRET || "secreto",
+      requireJwtSecret(),
       {
         expiresIn: "7d"
       }
@@ -529,7 +552,7 @@ function authenticate(req, res, next) {
   try {
     req.user = jwt.verify(
       authHeader.split(" ")[1],
-      process.env.JWT_SECRET || "secreto"
+      requireJwtSecret()
     );
 
     next();

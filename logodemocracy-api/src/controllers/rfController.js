@@ -15,7 +15,6 @@ const rfController = {
 
     try {
 
-      console.log("[RF BODY]", JSON.stringify(req.body, null, 2));
 
       // Extraer campos del body (Ahora sí extraemos activeAsset)
       const {
@@ -30,8 +29,6 @@ const rfController = {
 
 
       console.log("[RF VALIDATION] sessionId:", sessionId);
-      console.log("[RF VALIDATION] content:", content);
-      console.log("[RF VALIDATION] message:", message);
 
 
       if (!sessionId) {
@@ -48,7 +45,6 @@ const rfController = {
             ? message.trim()
             : null;
 
-      console.log("[RF INPUT CONTENT]", inputContent);
 
       if (!inputContent) {
         console.error("[RF ERROR] Contenido vacío");
@@ -75,7 +71,6 @@ const rfController = {
       });
 
       console.log("[RF KERNEL CALL END]", requestId);
-      console.log("[RF KERNEL RESULT]", JSON.stringify(result, null, 2));
 
       if (!result) {
         console.error("[RF ERROR] RFKernel devolvió null/undefined");

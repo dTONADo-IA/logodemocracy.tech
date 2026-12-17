@@ -15,7 +15,6 @@ const RFKernel = {
     const ctx = await ContextAssembler.assemble(userId, sessionId, provider_module);
     
     // --- INYECCIÓN DEL SOBRE (SOPHIA) ---
-    console.log("[RF KERNEL] Abriendo sobre (activeAsset):", JSON.stringify(externalContext, null, 2));
 
     if (externalContext) {
       // Extraemos la auditoría desde la metadata (o volcamos el objeto completo si no está estructurado así)

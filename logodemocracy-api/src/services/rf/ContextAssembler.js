@@ -40,8 +40,10 @@ const ContextAssembler = {
     const query = userId ? { userId } : { sessionId };
     
     // Sniffer de entorno: detecta si estamos corriendo un archivo de test o si Mongoose no está conectado
-    const isUnitTest = process.env.RF_UNIT_TEST === 'true' ||
-                   mongoose.connection.readyState === 0;
+    // Solo en pruebas explícitas (RF_UNIT_TEST=true). Antes también se activaba
+    // si Mongoose aún no estaba conectado, lo que en producción devolvía un
+    // perfil falso sin guardar nada y sin avisar.
+    const isUnitTest = process.env.RF_UNIT_TEST === 'true';
     if (isUnitTest) {
       return {
         profile: { completed_tests: [], nivel_abstraccion_inicial: 'intermedio', estilo_explicativo: 'analogico', necesidad_andamiaje: 'media' },

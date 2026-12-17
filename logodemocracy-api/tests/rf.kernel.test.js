@@ -1,3 +1,4 @@
+process.env.RF_UNIT_TEST = 'true';
 const assert = require('assert');
 const RFKernel = require('../src/services/rf/RFKernel');
 
