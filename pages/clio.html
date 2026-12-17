@@ -13,6 +13,7 @@
   <link rel="stylesheet" href="/assets/css/modulos-v2.css?v=20261215_131510">
   <link rel="stylesheet" href="/assets/css/auth-v2.css?v=20261215_131510">
   <link rel="stylesheet" href="/assets/css/clio.css?v=2">
+  <link rel="stylesheet" href="/assets/css/clio-app.css?v=1">
   <script src="/assets/js/theme.js?v=20261216_231207"></script>
   <script src="/assets/js/menu-pc.js?v=20261216_231207" defer></script>
   <meta name="ld-i18n" content="common">
@@ -43,13 +44,9 @@
       <div class="sidebar-content">
         <div class="clio-label">
           <span class="clio-badge">CL</span>
-          <span><strong>Clío</strong><br><small>Investigación pública · v0.1</small></span>
+          <span><strong>Clío</strong><br><small>Investigación pública · beta</small></span>
         </div>
-
-        <section class="clio-side-block">
-          <h2 class="clio-side-title">Caso abierto</h2>
-          <p class="clio-side-case" id="sideCase">Cargando…</p>
-        </section>
+        <nav class="ca-side-nav" id="clioSideNav" aria-label="Clío"></nav>
 
         <section class="clio-side-block">
           <h2 class="clio-side-title">Cómo leer Clío</h2>
@@ -63,8 +60,8 @@
 
         <section class="clio-side-block">
           <h2 class="clio-side-title">Datos</h2>
-          <p class="clio-side-meta" id="sideMeta"></p>
-          <a class="clio-side-link" href="https://github.com/dTONADo-IA/logodemocracy.tech/blob/clio-v0/docs/clio/CONTRATO_CLIO_v0.md" target="_blank" rel="noopener">Leer el contrato de Clío</a>
+          <p class="clio-side-meta">Senado y Cámara de Diputadas y Diputados · datos abiertos oficiales</p>
+          <a class="clio-side-link" href="https://github.com/dTONADo-IA/logodemocracy.tech/blob/main/docs/clio/CONTRATO_CLIO_v0.md" target="_blank" rel="noopener">Leer el contrato de Clío</a>
         </section>
       </div>
       <div class="sidebar-rail"><div class="sidebar-toggle">◂</div></div>
@@ -72,22 +69,9 @@
 
     <main class="document">
       <div class="document-content">
-        <div class="clio" id="clio" aria-live="polite">
-          <p class="clio-loading">Abriendo el expediente…</p>
-        </div>
+        <div id="clioApp" aria-live="polite"></div>
       </div>
     </main>
-  </div>
-
-  <!-- Hoja inferior: glosario y explicaciones a un toque -->
-  <div class="clio-sheet" id="clioSheet" role="dialog" aria-modal="false" aria-labelledby="clioSheetTitle" hidden>
-    <div class="clio-sheet-inner">
-      <div class="clio-sheet-head">
-        <h3 id="clioSheetTitle"></h3>
-        <button type="button" class="clio-icon-btn" id="clioSheetClose" aria-label="Cerrar">✕</button>
-      </div>
-      <div id="clioSheetBody"></div>
-    </div>
   </div>
 
   <footer class="footer clio-footer">LogoDemocracy · Clío · Cada dato con su fuente. Lo que no se sabe, también se muestra.</footer>
@@ -95,7 +79,15 @@
 
 <script src="/assets/js/layout.js"></script>
 <script src="/assets/js/mobile-menu.js"></script>
-<script src="/assets/js/clio.js?v=1"></script>
+<script src="/assets/js/config.js"></script>
+<script src="/assets/js/platform/core/CoreConfig.js"></script>
+<script src="/assets/js/platform/events/EventBus.js"></script>
+<script src="/assets/js/platform/identity/IdentityStorage.js"></script>
+<script src="/assets/js/platform/identity/CurrentUser.js"></script>
+<script src="/assets/js/platform/identity/IdentityProvider.js"></script>
+<script src="/assets/js/platform/identity/AuthService.js"></script>
+<script src="/assets/js/platform/api/ApiClient.js"></script>
+<script src="/assets/js/clio-app.js?v=1"></script>
 <script src="/assets/js/platform/identity/HeaderAuth.js?v=13"></script>
 <script src="/assets/js/modulos-v2.js?v=20261215_131510"></script>
 </body>

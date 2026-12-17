@@ -1,0 +1,209 @@
+// Clío · Investigar: búsqueda, expediente en vivo, cuaderno y revisión.
+'use strict';
+const express = require('express');
+const crypto = require('crypto');
+const router = express.Router();
+const { requireAuth } = require('../middlewares/auth');
+const { mongooseServerless } = require('../config/mongooseServerless');
+const fuentes = require('../services/clio/fuentesVivas');
+const { revisar, esUrl } = require('../services/clio/rigor');
+const Inv = require('../models/ClioInvestigacion');
+
+const db = [mongooseServerless, requireAuth];
+const err = (res, e) => res.status(e.status || 500).json({ error: e.message || 'Error interno' });
+const corto = (s, n) => String(s == null ? '' : s).slice(0, n);
+function limpiarSenado(x) {
+  if (!x || typeof x !== 'object') return null;
+  const f = v => (/^\d{4}-\d{2}-\d{2}$/.test(String(v || '')) ? String(v) : null);
+  const n = v => (Number.isFinite(+v) && v !== null && v !== '' ? Math.max(0, Math.min(999, Math.round(+v))) : null);
+  const tramites = (Array.isArray(x.tramites) ? x.tramites : []).slice(0, 400).map((t, i) => ({ i, fecha: f(t.fecha), descripcion: corto(t.descripcion, 300), etapa: corto(t.etapa, 120), camara: corto(t.camara, 60), sesion: corto(t.sesion, 40) })).filter(t => t.fecha && t.descripcion);
+  const votaciones = (Array.isArray(x.votaciones) ? x.votaciones : []).slice(0, 200).map((v, i) => ({ id: 'VS' + (i + 1), camara: 'Senado', fecha: f(v.fecha), tema: corto(v.tema, 400), etapa: corto(v.etapa, 120), tipo: corto(v.tipo, 80), quorum: corto(v.quorum, 80), si: n(v.si), no: n(v.no), abst: n(v.abst), pareo: n(v.pareo),
+    nominal: (Array.isArray(v.nominal) ? v.nominal : []).slice(0, 60).map(z => ({ nombre: corto(z.nombre, 120), voto: corto(z.voto, 30) })) })).filter(v => v.fecha && v.si != null);
+  if (!tramites.length && !votaciones.length) return null;
+  return { formato: x.formato === 'xml' ? 'xml' : 'texto', boletin: corto(x.boletin, 20), titulo: corto(x.titulo, 600), fecha_ingreso: f(x.fecha_ingreso), iniciativa: corto(x.iniciativa, 60), camara_origen: corto(x.camara_origen, 60),
+    etapa: corto(x.etapa, 200), subetapa: corto(x.subetapa, 200), estado: corto(x.estado, 120), ley: corto(x.ley, 20), fecha_publicacion: f(x.fecha_publicacion), urgencia: corto(x.urgencia, 80), link_mocion: /^https?:\/\//.test(x.link_mocion || '') ? corto(x.link_mocion, 400) : null,
+    autores: (Array.isArray(x.autores) ? x.autores : []).slice(0, 40).map(a => corto(a, 120)), tramites, votaciones, pegadoAt: x.pegadoAt ? corto(x.pegadoAt, 30) : new Date().toISOString() };
+}
+
+function esRevisor(user) {
+  const lista = String(process.env.CLIO_REVISORES || '').toLowerCase().split(/[,;\s]+/).filter(Boolean);
+  return !!user && (user.role === 'admin' || lista.includes(String(user.email || '').toLowerCase()));
+}
+function vista(inv, conSnapshot) {
+  const o = inv.toObject ? inv.toObject() : inv;
+  const out = { ...o, id: String(o._id), checklist: revisar(o) };
+  delete out._id; delete out.__v;
+  if (!conSnapshot) delete out.snapshot;
+  return out;
+}
+function publica(inv) {
+  const o = vista(inv, true);
+  delete o.userId; delete o.revision; delete o.checklist;
+  return o;
+}
+
+/* ---------- Fuentes en vivo (sin base de datos) ---------- */
+router.get('/buscar', async (req, res) => {
+  try { res.json(await fuentes.buscar(req.query.q)); } catch (e) { err(res, e); }
+});
+router.get('/expediente/:boletin', async (req, res) => {
+  try { res.set('Cache-Control', 'public, s-maxage=1800'); res.json(await fuentes.armarExpediente(req.params.boletin)); } catch (e) { err(res, e); }
+});
+// Con los datos del Senado que una persona copió y pegó (ver /senado/leer)
+router.post('/expediente/:boletin', async (req, res) => {
+  try { res.json(await fuentes.armarExpediente(req.params.boletin, limpiarSenado(req.body && req.body.senado))); } catch (e) { err(res, e); }
+});
+// La persona abre el Senado (verificación humana), copia y pega; Clío lo lee.
+router.post('/senado/leer', (req, res) => {
+  try {
+    const texto = String((req.body && req.body.texto) || '');
+    if (texto.trim().length < 20) return res.status(400).json({ error: 'Pega el contenido completo de la página del Senado.' });
+    const r = fuentes.leerSenadoPegado(texto);
+    const b = fuentes.normalizarBoletin(req.body.boletin);
+    const rb = fuentes.normalizarBoletin(r.boletin);
+    if (b && rb && b.numero !== rb.numero) return res.status(400).json({ error: `Lo que pegaste corresponde al boletín ${r.boletin}, no a este proyecto.` });
+    if (!r.tramites.length && !r.votaciones.length) return res.status(400).json({ error: 'No encontré trámites con fecha en lo que pegaste. Copia toda la página, desde el principio hasta el final.' });
+    res.json(limpiarSenado({ ...r, pegadoAt: new Date().toISOString() }));
+  } catch (e) { err(res, e); }
+});
+router.get('/votacion/:id', async (req, res) => {
+  try { res.set('Cache-Control', 'public, s-maxage=86400'); res.json(await fuentes.camaraVotacionDetalle(req.params.id)); } catch (e) { err(res, e); }
+});
+
+/* ---------- Investigaciones publicadas (lectura pública) ---------- */
+router.get('/publicadas', mongooseServerless, async (req, res) => {
+  try {
+    const l = await Inv.find({ estado: 'publicada' }).sort({ publicadaAt: -1 }).limit(60)
+      .select('titulo pregunta boletin tituloProyecto autorNombre publicadaAt hash').lean();
+    res.json(l.map(x => ({ ...x, id: String(x._id), _id: undefined })));
+  } catch (e) { err(res, e); }
+});
+router.get('/publicadas/:id', mongooseServerless, async (req, res) => {
+  try {
+    const inv = await Inv.findOne({ _id: req.params.id, estado: 'publicada' });
+    if (!inv) return res.status(404).json({ error: 'No encontrada' });
+    res.json(publica(inv));
+  } catch (e) { err(res, e); }
+});
+
+/* ---------- Cuaderno de la persona ---------- */
+router.get('/yo', db, (req, res) => res.json({ revisor: esRevisor(req.user), nombre: req.user.display_name || req.user.name }));
+
+router.get('/investigaciones', db, async (req, res) => {
+  try {
+    const l = await Inv.find({ userId: req.user._id }).sort({ updatedAt: -1 }).select('-snapshot -senado');
+    res.json(l.map(i => vista(i)));
+  } catch (e) { err(res, e); }
+});
+router.post('/investigaciones', db, async (req, res) => {
+  try {
+    const b = fuentes.normalizarBoletin(req.body.boletin);
+    if (!b || !b.sufijo) return res.status(400).json({ error: 'Boletín no válido (ej. 7543-12)' });
+    const boletin = corto(req.body.boletin, 20).trim();
+    const n = await Inv.countDocuments({ userId: req.user._id, estado: { $ne: 'publicada' } });
+    if (n >= 30) return res.status(400).json({ error: 'Tienes 30 investigaciones abiertas. Cierra o borra alguna antes de empezar otra.' });
+    const inv = await Inv.create({ userId: req.user._id, autorNombre: req.user.display_name || req.user.name, boletin, tituloProyecto: corto(req.body.tituloProyecto, 600) });
+    res.status(201).json(vista(inv));
+  } catch (e) { err(res, e); }
+});
+router.get('/investigaciones/:id', db, async (req, res) => {
+  try {
+    const inv = await Inv.findOne({ _id: req.params.id, userId: req.user._id });
+    if (!inv) return res.status(404).json({ error: 'No encontrada' });
+    res.json(vista(inv));
+  } catch (e) { err(res, e); }
+});
+router.put('/investigaciones/:id', db, async (req, res) => {
+  try {
+    const inv = await Inv.findOne({ _id: req.params.id, userId: req.user._id });
+    if (!inv) return res.status(404).json({ error: 'No encontrada' });
+    if (!['borrador', 'devuelta'].includes(inv.estado)) return res.status(409).json({ error: 'Esta investigación está en revisión o publicada. Retírala de revisión para editarla.' });
+    const b = req.body || {};
+    if ('titulo' in b) inv.titulo = corto(b.titulo, 160);
+    if ('pregunta' in b) inv.pregunta = corto(b.pregunta, 400);
+    if ('conclusion' in b) inv.conclusion = corto(b.conclusion, 4000);
+    if ('senado' in b) { inv.senado = limpiarSenado(b.senado); inv.markModified('senado'); }
+    if (Array.isArray(b.pistas)) inv.pistas = b.pistas.slice(0, 80).map(p => ({
+      ref: corto(p.ref, 60), tipo: ['hito', 'votacion', 'patron', 'opacidad'].includes(p.tipo) ? p.tipo : 'hito',
+      capa: ['HECHO', 'PATRON', 'OPACIDAD'].includes(p.capa) ? p.capa : 'HECHO',
+      titulo: corto(p.titulo, 400), detalle: corto(p.detalle, 800), fecha: p.fecha ? corto(p.fecha, 10) : null,
+      url: esUrl(p.url) ? corto(p.url, 600) : null, comentario: corto(p.comentario, 1500)
+    }));
+    if (Array.isArray(b.notas)) inv.notas = b.notas.slice(0, 120).filter(n => n && String(n.texto || '').trim()).map(n => ({
+      id: corto(n.id, 40) || crypto.randomUUID(), capa: ['HECHO', 'HIPOTESIS', 'PREGUNTA'].includes(n.capa) ? n.capa : 'PREGUNTA',
+      texto: corto(n.texto, 2000), url: n.url ? corto(n.url, 600) : null, fuente: n.fuente ? corto(n.fuente, 200) : null,
+      contraste: n.contraste ? corto(n.contraste, 1000) : null, creada: n.creada || new Date()
+    }));
+    if (inv.estado === 'devuelta') inv.estado = 'borrador';
+    await inv.save();
+    res.json(vista(inv));
+  } catch (e) { err(res, e); }
+});
+router.delete('/investigaciones/:id', db, async (req, res) => {
+  try {
+    const r = await Inv.deleteOne({ _id: req.params.id, userId: req.user._id, estado: { $in: ['borrador', 'devuelta'] } });
+    if (!r.deletedCount) return res.status(409).json({ error: 'Solo se pueden borrar borradores.' });
+    res.status(204).end();
+  } catch (e) { err(res, e); }
+});
+router.post('/investigaciones/:id/enviar', db, async (req, res) => {
+  try {
+    const inv = await Inv.findOne({ _id: req.params.id, userId: req.user._id });
+    if (!inv) return res.status(404).json({ error: 'No encontrada' });
+    if (!['borrador', 'devuelta'].includes(inv.estado)) return res.status(409).json({ error: 'Ya fue enviada.' });
+    const c = revisar(inv.toObject());
+    if (!c.listo) return res.status(400).json({ error: 'Faltan requisitos de rigor.', checklist: c });
+    // Foto del expediente al momento de enviar: así la revisión y la publicación son reproducibles.
+    let snap = null;
+    try { snap = await fuentes.armarExpediente(inv.boletin, inv.senado); } catch (e) { return res.status(502).json({ error: 'No se pudo consultar el expediente oficial para fijarlo. Intenta de nuevo.' }); }
+    inv.snapshot = snap;
+    inv.estado = 'en_revision'; inv.enviadaAt = new Date();
+    inv.revision = { revisorId: null, comentario: '', fecha: null };
+    await inv.save();
+    res.json(vista(inv));
+  } catch (e) { err(res, e); }
+});
+router.post('/investigaciones/:id/retirar', db, async (req, res) => {
+  try {
+    const inv = await Inv.findOneAndUpdate({ _id: req.params.id, userId: req.user._id, estado: 'en_revision' }, { estado: 'borrador' }, { new: true });
+    if (!inv) return res.status(409).json({ error: 'No está en revisión.' });
+    res.json(vista(inv));
+  } catch (e) { err(res, e); }
+});
+
+/* ---------- Revisión editorial ---------- */
+function soloRevisor(req, res, next) { if (!esRevisor(req.user)) return res.status(403).json({ error: 'Solo para revisores de Clío.' }); next(); }
+router.get('/revision', db, soloRevisor, async (req, res) => {
+  try {
+    const l = await Inv.find({ estado: 'en_revision' }).sort({ enviadaAt: 1 }).select('-snapshot -senado');
+    res.json(l.map(i => vista(i)));
+  } catch (e) { err(res, e); }
+});
+router.get('/revision/:id', db, soloRevisor, async (req, res) => {
+  try {
+    const inv = await Inv.findOne({ _id: req.params.id, estado: 'en_revision' });
+    if (!inv) return res.status(404).json({ error: 'No encontrada' });
+    res.json(vista(inv, true));
+  } catch (e) { err(res, e); }
+});
+router.post('/revision/:id', db, soloRevisor, async (req, res) => {
+  try {
+    const inv = await Inv.findOne({ _id: req.params.id, estado: 'en_revision' });
+    if (!inv) return res.status(404).json({ error: 'No encontrada' });
+    const decision = req.body && req.body.decision;
+    const comentario = corto(req.body && req.body.comentario, 2000);
+    if (decision === 'devolver' && comentario.trim().length < 10) return res.status(400).json({ error: 'Al devolver, explica qué falta (mínimo 10 caracteres).' });
+    inv.revision = { revisorId: req.user._id, comentario, fecha: new Date() };
+    if (decision === 'publicar') {
+      inv.estado = 'publicada'; inv.publicadaAt = new Date();
+      const canon = JSON.stringify({ titulo: inv.titulo, pregunta: inv.pregunta, conclusion: inv.conclusion, pistas: inv.pistas, notas: inv.notas, boletin: inv.boletin, snapshot: inv.snapshot });
+      inv.hash = crypto.createHash('sha256').update(canon).digest('hex');
+    } else if (decision === 'devolver') {
+      inv.estado = 'devuelta';
+    } else return res.status(400).json({ error: 'Decisión no válida' });
+    await inv.save();
+    res.json(vista(inv));
+  } catch (e) { err(res, e); }
+});
+
+module.exports = router;
