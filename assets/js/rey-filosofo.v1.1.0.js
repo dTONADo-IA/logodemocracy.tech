@@ -1597,13 +1597,15 @@ function renderProfileForm(root) {
         pronouns: document.getElementById('profilePronouns').value || null,
         nationality: document.getElementById('profileNationality').value.trim() || null,
         country: document.getElementById('profileCountry').value.trim() || null,
-        avatar: profileState.pendingAvatar === 'initial'
+        avatar: profileState.pendingAvatar && profileState.pendingAvatar.indexOf('upload:') === 0
+          ? undefined
+          : (profileState.pendingAvatar === 'initial'
           ? { kind: 'initial', value: null }
           : (profileState.pendingAvatar && profileState.pendingAvatar.indexOf('preset:') === 0
             ? { kind: 'preset', value: profileState.pendingAvatar.slice(7) }
             : (profileState.pendingAvatar && profileState.pendingAvatar.indexOf('upload:') === 0
               ? { kind: 'upload', value: profileState.pendingAvatar.slice(7) }
-              : { kind: 'initial', value: null })),
+              : { kind: 'initial', value: null }))),
         interests: selectedInterests
       };
 
