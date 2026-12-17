@@ -50,7 +50,13 @@
       key = 'legacy:' + legacyId;
     }
 
-    if (!src) { restoreLetter(node); return; }
+    if (!src) {
+      var displayName = info && (info.display_name || info.name);
+      node.textContent = displayName ? displayName.trim().charAt(0).toUpperCase() : (node.dataset.originalLetter || '');
+      node.classList.remove('module-badge--avatar');
+      node.removeAttribute('data-avatar-key');
+      return;
+    }
     if (node.dataset.avatarKey === key) return;
 
     var img = document.createElement('img');
