@@ -150,6 +150,7 @@ exports.updateUserInfo = async (req, res, next) => {
         return res.status(400).json({ error: 'avatar_id debe ser texto o null.' });
       }
       update.avatar_id = v || null;
+      if (!('avatar' in req.body)) update.avatar = { kind: 'initial', value: null };
     }
 
     if ('interests' in req.body) {
