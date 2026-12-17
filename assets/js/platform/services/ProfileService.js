@@ -157,6 +157,18 @@ var ProfileService = (function() {
   }
 
 
+  /**
+   * Sube una imagen WebP en data URL. El servidor guarda el binario en GridFS.
+   */
+  async function uploadAvatar(dataUrl) {
+    var result = await ApiClient.post(
+      PROFILE_SERVICE,
+      '/avatar/upload',
+      { dataUrl: dataUrl }
+    );
+    return result || {};
+  }
+
   // --- Exponer API pública ---
 
   return {
@@ -167,7 +179,9 @@ var ProfileService = (function() {
 
     getUserInfo: getUserInfo,
 
-    updateUserInfo: updateUserInfo
+    updateUserInfo: updateUserInfo,
+
+    uploadAvatar: uploadAvatar
 
   };
 
