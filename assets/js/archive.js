@@ -491,6 +491,10 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   loadTree();
-  loadDocument("intro.md");
+  // Enlace directo: /pages/archive-template.html#lib=<libraryId>/<orden>
+  (function () {
+    var m = String(window.location.hash || '').match(/^#lib=([a-f0-9]{24})\/([1-5])$/i);
+    loadDocument(m ? 'lib://' + m[1] + '/' + m[2] : "intro.md");
+  })();
 });
 

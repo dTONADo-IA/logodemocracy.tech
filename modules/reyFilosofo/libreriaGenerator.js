@@ -14,7 +14,7 @@ const {
 
 const MODEL_OUTLINE = 'gemini-3.6-flash';
 const MODEL_DOC = 'gemini-3.6-flash';
-const TIMEOUT_OUTLINE_MS = 15000;
+const TIMEOUT_OUTLINE_MS = 25000;
 const TIMEOUT_DOC_MS = 50000;
 
 function _extractJson(text) {
@@ -46,7 +46,7 @@ async function _getOutline(params) {
     prompt,
     MODEL_OUTLINE,
     TIMEOUT_OUTLINE_MS,
-    { temperature: 0.7, maxOutputTokens: 2048, responseMimeType: 'application/json' },
+    { temperature: 0.7, maxOutputTokens: 4096, responseMimeType: 'application/json' },
     'reyfilosofo_libreria_outline'
   );
   const text = typeof res === 'string' ? res : (res && res.text ? res.text : '');
@@ -55,6 +55,18 @@ async function _getOutline(params) {
   if (!parsed || !Array.isArray(parsed.documents) || parsed.documents.length !== 5) {
     throw new Error('Outline inválido: se esperaban 5 documentos');
   }
+  // Las ideas fuerza del plan se muestran a la persona antes de leer.
+  parsed.documents = parsed.documents.map(function (d, i) {
+    var ideas = Array.isArray(d.ideas_fuerza)
+      ? d.ideas_fuerza.map(function (x) { return String(x).trim(); }).filter(Boolean).slice(0, 4)
+      : [];
+    return Object.assign({}, d, {
+      order: Number(d.order) || i + 1,
+      title: String(d.title || ('Documento ' + (i + 1))).trim(),
+      summary: String(d.summary || '').trim(),
+      ideas_fuerza: ideas
+    });
+  });
   return parsed;
 }
 

@@ -1,0 +1,16 @@
+// /api/reyfilosofo/aprendizaje — hipótesis y evidencia de aprendizaje.
+
+const express = require('express');
+const router = express.Router();
+const c = require('../controllers/learningController');
+const { optionalAuth } = require('../middlewares/auth');
+
+router.get('/hipotesis', optionalAuth, c.getHypothesis);
+router.get('/evidencia', optionalAuth, c.listEvidence);
+router.post('/cuestionar', optionalAuth, c.contest);
+router.post('/retirar-cuestionamiento', optionalAuth, c.withdrawContest);
+router.delete('/evidencia/:id', optionalAuth, c.deleteOne);
+// Borrado total por POST para poder exigir confirmación en el cuerpo.
+router.post('/evidencia/borrar-todo', optionalAuth, c.deleteAll);
+
+module.exports = router;

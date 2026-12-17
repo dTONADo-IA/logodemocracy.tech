@@ -24,6 +24,16 @@
 
    La síntesis de voz es ejecutada localmente por el navegador /
    dispositivo mediante Web Speech API.
+
+   v1.2 — Escalera de ayuda (contrato hipotesis-aprendizaje v1)
+   ───────────────────────────────────────────────────────
+   En la Academia, cada pregunta abre un "episodio de comprensión".
+   La persona elige cuánta ayuda quiere (pista, ejemplo, analogía,
+   idea general, paso a paso o explicación completa) y cierra el
+   episodio explicando la idea con sus palabras. El servidor registra
+   el nivel de ayuda como evidencia de aprendizaje.
+   El chat ahora envía la sesión del usuario (antes todo quedaba
+   como anónimo).
    ═══════════════════════════════════════════════════════ */
 
 (function () {
@@ -50,8 +60,87 @@
     hideNextUserMessage: false,
     conversation: [],
     isOpen: false,
-    isSending: false
+    isSending: false,
+    // Escalera de ayuda
+    episode: null,          // { id, docKey }
+    pendingMode: null       // 'reformulacion' cuando la persona va a explicar con sus palabras
   };
+
+  // ─── Escalera de ayuda (Academia) ───────────────────
+  const LADDER = [
+    { id: 'pista', label: '💡 Una pista', text: 'Dame una pista.', mode: 'pista' },
+    { id: 'ejemplo', label: '🧩 Un ejemplo', text: 'Muéstramelo con un ejemplo.', mode: 'apoyo', help_type: 'ejemplo' },
+    { id: 'analogia', label: '🔁 Una comparación', text: 'Compáralo con algo que ya conozca.', mode: 'apoyo', help_type: 'analogia' },
+    { id: 'principio', label: '🧭 La idea general', text: 'Dame la idea general.', mode: 'apoyo', help_type: 'principio' },
+    { id: 'secuencia', label: '🪜 Paso a paso', text: 'Llévame paso a paso.', mode: 'apoyo', help_type: 'secuencia' },
+    { id: 'explicacion', label: '📖 Explícamelo completo', text: 'Explícamelo completo.', mode: 'explicacion' }
+  ];
+
+  const VERDICT_LABELS = {
+    logrado: '✓ Lo lograste',
+    parcial: '◐ Lo lograste en parte',
+    no_logrado: '○ Todavía no; prueba con otra ayuda'
+  };
+
+  function isAcademiaAsset(asset) {
+    if (!asset) return false;
+    const s = String(asset.source || (asset.metadata && asset.metadata.originModule) || '').toLowerCase();
+    return s.indexOf('academia') !== -1 || s.indexOf('academy') !== -1;
+  }
+
+  function currentDocKey() {
+    const a = state.activeAsset && state.activeAsset.asset;
+    return a ? String(a.file || a.title || '') : '';
+  }
+
+  function newEpisodeId() {
+    return window.crypto && window.crypto.randomUUID
+      ? window.crypto.randomUUID()
+      : 'ep-' + Date.now() + '-' + Math.random().toString(16).slice(2);
+  }
+
+  function buildRfMeta(override) {
+    if (!isAcademiaAsset(state.activeAsset)) return null;
+
+    const docKey = currentDocKey();
+    if (state.episode && state.episode.docKey !== docKey) {
+      state.episode = null; // cambió el documento: nuevo episodio
+    }
+
+    let mode = override && override.mode ? override.mode : null;
+    if (!mode) mode = state.episode ? 'seguimiento' : 'pregunta';
+
+    // Una pregunta nueva siempre abre un episodio nuevo.
+    if (mode === 'pregunta' || !state.episode) {
+      state.episode = { id: newEpisodeId(), docKey: docKey };
+    }
+
+    return {
+      mode: mode,
+      help_type: override && override.help_type ? override.help_type : null,
+      episode_id: state.episode.id
+    };
+  }
+
+  function authHeaders() {
+    const headers = { 'Content-Type': 'application/json' };
+    try {
+      if (window.LDIdentityProvider && typeof LDIdentityProvider.getToken === 'function') {
+        const token = LDIdentityProvider.getToken();
+        if (token) headers['Authorization'] = 'Bearer ' + token;
+      }
+    } catch (e) {}
+    return headers;
+  }
+
+  function identitySessionId() {
+    try {
+      if (window.LDIdentityProvider && typeof LDIdentityProvider.getSessionId === 'function') {
+        return LDIdentityProvider.getSessionId() || null;
+      }
+    } catch (e) {}
+    return null;
+  }
 
   // ─── Estado independiente de lectura ────────────────
   const speechState = {
@@ -146,7 +235,7 @@
   // ENVÍO DE MENSAJES
   // ═════════════════════════════════════════════════════
 
-  async function sendMessage(rawText) {
+  async function sendMessage(rawText, rfOverride) {
     const text = (rawText || '').trim();
 
     if (!text || state.isSending) return;
@@ -174,19 +263,24 @@
 
     renderPanel();
 
+    const rfMeta = buildRfMeta(rfOverride);
+
     const payload = {
       sessionId: getSessionId(),
+      identitySessionId: identitySessionId(),
       content: userMessage.content,
       provider_module: state.activeAsset.source,
       activeAsset: state.activeAsset
     };
 
+    if (rfMeta) {
+      payload.metadata = { rf: rfMeta };
+    }
+
     try {
       const response = await fetch(ENDPOINT, {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json'
-        },
+        headers: authHeaders(),
         body: JSON.stringify(payload)
       });
 
@@ -222,13 +316,21 @@
       const reply =
         (data && (data.content || data.reply || data.message)) || null;
 
+      const rfInfo = data && data.rf ? data.rf : null;
+
       state.conversation.push({
         role: 'assistant',
         content:
           reply ||
           'No se recibió una respuesta legible del Rey Filósofo.',
-        timestamp: new Date().toISOString()
+        timestamp: new Date().toISOString(),
+        rf: rfInfo
       });
+
+      // Un logro cierra el episodio: la próxima pregunta abre otro.
+      if (rfInfo && rfInfo.verdict === 'logrado') {
+        state.episode = null;
+      }
 
        } catch (error) {
 
@@ -875,6 +977,56 @@ function renderSpeechText(content, messageIndex) {
   // RENDER DEL PANEL
   // ═════════════════════════════════════════════════════
 
+  // ─── Escalera de ayuda: chips bajo la conversación ──
+  function renderLadder() {
+    if (!isAcademiaAsset(state.activeAsset) || state.isSending) return '';
+
+    const chip = function (id, label, strong) {
+      return '<button type="button" data-rf-ladder="' + id + '" style="' +
+        'flex:0 0 auto;white-space:nowrap;cursor:pointer;font-size:.72rem;' +
+        'padding:5px 9px;border-radius:999px;' +
+        'border:1px solid var(--rf-accent-border, rgba(59,130,246,.35));' +
+        'background:' + (strong ? 'var(--rf-accent, #1d4ed8)' : 'transparent') + ';' +
+        'color:' + (strong ? 'var(--rf-user-text, #fff)' : 'var(--rf-text, #e5e7eb)') + ';' +
+        '">' + label + '</button>';
+    };
+
+    const wrap = function (title, inner) {
+      return '<div style="padding:8px 10px 0;border-top:1px solid var(--rf-border, rgba(255,255,255,.08));">' +
+        '<div style="font-size:.68rem;color:var(--rf-muted, rgba(229,231,235,.55));margin-bottom:' + (inner ? '6px' : '8px') + ';">' + title + '</div>' +
+        (inner ? '<div style="display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;">' + inner + '</div>' : '') +
+      '</div>';
+    };
+
+    if (state.pendingMode === 'reformulacion') {
+      return wrap(
+        'Escribe abajo la idea con tus palabras. El tutor la comparará con el texto.',
+        chip('cancelar', '✕ Mejor no')
+      );
+    }
+
+    const last = state.conversation[state.conversation.length - 1];
+    const hasAssistantTurn = last && last.role === 'assistant' && !last.isError;
+
+    if (!hasAssistantTurn) {
+      if (state.conversation.length > 0) return '';
+      return wrap(
+        '¿Ya lo entiendes? Puedes explicarlo sin ayuda.',
+        chip('reformular', '✍ Lo explico con mis palabras', true)
+      );
+    }
+
+    if (last.rf && last.rf.verdict === 'logrado') {
+      return wrap('Puedes hacer otra pregunta sobre el texto.', '');
+    }
+
+    return wrap(
+      '¿Cómo te ayudo ahora?',
+      chip('reformular', '✍ Lo digo con mis palabras', true) +
+      LADDER.map(function (step) { return chip(step.id, step.label); }).join('')
+    );
+  }
+
   function renderPanel() {
     if (!container) return;
 
@@ -942,8 +1094,17 @@ function renderSpeechText(content, messageIndex) {
                           )
                     } !important;
                   ">
+                    ${isAssistant && m.rf && m.rf.verdict ? `
+                      <div style="font-size:.74rem;font-weight:600;margin-bottom:6px;opacity:.95;">
+                        ${escapeHtml(VERDICT_LABELS[m.rf.verdict] || '')}
+                      </div>` : ''}
                     <div>${messageContent}</div>
                     ${speechControls}
+                    ${isAssistant && m.rf && m.rf.adaptacion ? `
+                      <details style="margin-top:6px;font-size:.7rem;opacity:.75;">
+                        <summary style="cursor:pointer;">¿Por qué te respondí así?</summary>
+                        <div style="margin-top:4px;line-height:1.4;">${escapeHtml(m.rf.adaptacion)}</div>
+                      </details>` : ''}
                   </div>
                 </div>
               `;
@@ -1059,6 +1220,7 @@ function renderSpeechText(content, messageIndex) {
         </div>
 
 
+        ${renderLadder()}
         <div style="
           padding:10px;
           border-top:1px solid var(--rf-border, rgba(255,255,255,.08));
@@ -1070,7 +1232,9 @@ function renderSpeechText(content, messageIndex) {
             placeholder="${
               state.isSending
                 ? 'Esperando respuesta...'
-                : 'Escribe tu pregunta...'
+                : (state.pendingMode === 'reformulacion'
+                    ? 'Explica la idea con tus palabras...'
+                    : 'Escribe tu pregunta...')
             }"
             ${state.isSending ? 'disabled' : ''}
             style="
@@ -1133,10 +1297,14 @@ function renderSpeechText(content, messageIndex) {
     ) {
       sendBtn.onclick = () => {
         const text = input.value;
+        if (!text || !text.trim()) return;
 
         input.value = '';
 
-        sendMessage(text);
+        const override = state.pendingMode ? { mode: state.pendingMode } : null;
+        state.pendingMode = null;
+
+        sendMessage(text, override);
       };
 
       input.onkeydown = e => {
@@ -1152,6 +1320,28 @@ function renderSpeechText(content, messageIndex) {
       input.focus();
     }
 
+
+    // ═══════════════════════════════════════════════════
+    // EVENTOS DE LA ESCALERA DE AYUDA
+    // ═══════════════════════════════════════════════════
+    container.querySelectorAll('[data-rf-ladder]').forEach(function (button) {
+      button.onclick = function () {
+        const id = button.getAttribute('data-rf-ladder');
+        if (id === 'reformular') {
+          state.pendingMode = 'reformulacion';
+          renderPanel();
+          return;
+        }
+        if (id === 'cancelar') {
+          state.pendingMode = null;
+          renderPanel();
+          return;
+        }
+        const step = LADDER.filter(function (x) { return x.id === id; })[0];
+        if (!step) return;
+        sendMessage(step.text, { mode: step.mode, help_type: step.help_type || null });
+      };
+    });
 
     // ═══════════════════════════════════════════════════
     // EVENTOS DE LOS BOTONES DE VOZ
@@ -1311,8 +1501,8 @@ function renderSpeechText(content, messageIndex) {
       }
     },
 
-    sendMessage(text) {
-      return sendMessage(text);
+    sendMessage(text, rfOverride) {
+      return sendMessage(text, rfOverride);
     },
 
 

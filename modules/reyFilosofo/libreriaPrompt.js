@@ -1,7 +1,8 @@
 /* ============================================================
    REY FILÓSOFO · LIBRERÍA PERSONAL · PROMPTS
-   1) buildCourseOutlinePrompt → 1 llamada, pide los 5 títulos
-   2) buildSingleDocumentPrompt → 5 llamadas paralelas, una por doc
+   1) buildCourseOutlinePrompt → 1 llamada: 5 títulos, resumen e ideas fuerza
+   2) buildSingleDocumentPrompt → 1 llamada por documento, en orden
+   Español chileno neutro, con tuteo (sin voseo).
 ============================================================ */
 
 'use strict';
@@ -53,7 +54,7 @@ function _userContextLines(params) {
   const estilo = _safe(ESTILOS, params.estilo, 'estilo neutro');
   const atraccion = (params.atraccion || '').trim();
   const referencias = params.referencias === 'si'
-    ? 'Al final del documento, agregá una sección "## Referencias" con 2 o 3 fuentes bibliográficas reales (libro, autor, año). No inventes fuentes.'
+    ? 'Al final del documento, agrega una sección "## Referencias" con 2 o 3 fuentes bibliográficas reales (libro, autor, año). No inventes fuentes.'
     : 'No incluyas sección de referencias bibliográficas.';
 
   return {
@@ -79,7 +80,7 @@ function buildCourseOutlinePrompt(params) {
     ctx.atraccion ? `- Lo que le atrae del tema: ${ctx.atraccion}` : null
   ].filter(Boolean).join('\n');
 
-  return `Sos un bibliotecario digital. Vas a diseñar el PLAN de un curso breve de 5 documentos sobre: "${tema}".
+  return `Eres un bibliotecario digital. Vas a diseñar el PLAN de un curso breve de 5 documentos sobre: "${tema}".
 
 CARACTERÍSTICAS DEL CURSO:
 - Objetivo del lector: ${ctx.proposito}.
@@ -91,17 +92,20 @@ CONTEXTO DEL LECTOR:
 ${contextoUsuario}
 
 TAREA:
-Diseñá los 5 documentos. Cada uno debe tener progresión clara respecto al anterior.
-Devolvé EXCLUSIVAMENTE un JSON válido con este formato:
+Diseña los 5 documentos. Cada uno debe tener progresión clara respecto al anterior.
+La persona verá este plan ANTES de empezar a leer, así que cada documento debe
+anunciar con claridad qué va a entender al leerlo.
+Escribe en español chileno neutro, con tuteo y sin voseo.
+Devuelve EXCLUSIVAMENTE un JSON válido con este formato:
 
 {
   "title": "Título del curso (máximo 8 palabras)",
   "documents": [
-    { "order": 1, "title": "Título del documento 1 (máximo 8 palabras)", "summary": "Resumen de 2 a 4 oraciones sobre qué trata" },
-    { "order": 2, "title": "...", "summary": "..." },
-    { "order": 3, "title": "...", "summary": "..." },
-    { "order": 4, "title": "...", "summary": "..." },
-    { "order": 5, "title": "...", "summary": "..." }
+    { "order": 1, "title": "Título del documento 1 (máximo 8 palabras)", "summary": "Resumen de 2 a 3 oraciones sobre qué trata", "ideas_fuerza": ["idea fuerza 1 (una frase)", "idea fuerza 2", "idea fuerza 3"] },
+    { "order": 2, "title": "...", "summary": "...", "ideas_fuerza": ["...", "...", "..."] },
+    { "order": 3, "title": "...", "summary": "...", "ideas_fuerza": ["...", "...", "..."] },
+    { "order": 4, "title": "...", "summary": "...", "ideas_fuerza": ["...", "...", "..."] },
+    { "order": 5, "title": "...", "summary": "...", "ideas_fuerza": ["...", "...", "..."] }
   ]
 }
 
@@ -135,15 +139,16 @@ function buildSingleDocumentPrompt(params, outline, index) {
     ctx.atraccion ? `- Lo que le atrae del tema: ${ctx.atraccion}` : null
   ].filter(Boolean).join('\n');
 
-  return `Sos un bibliotecario digital. Estás escribiendo el DOCUMENTO ${doc.order} DE ${total} de un curso sobre "${tema}".
+  return `Eres un bibliotecario digital. Estás escribiendo el DOCUMENTO ${doc.order} DE ${total} de un curso sobre "${tema}".
 
 CURSO: "${cursoTitle}"
 DOCUMENTO A ESCRIBIR:
 - Número: ${doc.order} de ${total}
 - Título: "${doc.title}"
 - Resumen previsto: ${doc.summary}
+${Array.isArray(doc.ideas_fuerza) && doc.ideas_fuerza.length ? `- Ideas fuerza prometidas a la persona (deben quedar desarrolladas):\n${doc.ideas_fuerza.map(function (i) { return '  · ' + i; }).join('\n')}` : ''}
 ${prevTitles ? `\nDOCUMENTOS PREVIOS DEL CURSO (ya cubiertos, no repetir contenido):\n${prevTitles}` : ''}
-${nextTitles ? `\nDOCUMENTOS POSTERIORES (todavía no escritos, podés dejar hilos abiertos):\n${nextTitles}` : ''}
+${nextTitles ? `\nDOCUMENTOS POSTERIORES (todavía no escritos, puedes dejar hilos abiertos):\n${nextTitles}` : ''}
 
 CARACTERÍSTICAS DEL LECTOR:
 - Objetivo: ${ctx.proposito}.
@@ -152,10 +157,10 @@ CARACTERÍSTICAS DEL LECTOR:
 - ${ctx.estilo}.
 - ${ctx.conocimiento}.
 ${ctx.atraccion ? `- Lo que le atrae del tema: ${ctx.atraccion}` : ''}
-${isFirst ? '- Este es el PRIMER documento: partí desde lo más básico.' : ''}
+${isFirst ? '- Este es el PRIMER documento: parte desde lo más básico.' : ''}
 
 TAREA:
-Escribí el contenido COMPLETO de este documento, con una EXTENSIÓN DE 1000 A 1200 PALABRAS (equivalente a 5 minutos de lectura pausada para una persona adulta). No resumas ni abrevies: desarrollá cada idea con profundidad, ejemplos concretos, matices y contexto.
+Escribe el contenido COMPLETO de este documento, con una EXTENSIÓN DE 1000 A 1200 PALABRAS (equivalente a 5 minutos de lectura pausada para una persona adulta). No resumas ni abrevies: desarrolla cada idea con profundidad, ejemplos concretos, matices y contexto.
 
 FORMATO DEL CONTENIDO (Markdown puro, sin HTML):
 
@@ -165,18 +170,18 @@ FORMATO DEL CONTENIDO (Markdown puro, sin HTML):
 
 REGLAS CRÍTICAS DE EXTENSIÓN:
 1. La extensión DEBE SER DE 1000 A 1200 PALABRAS. Esto es obligatorio, no una sugerencia.
-2. Un documento de 500 palabras NO SIRVE. Contá las palabras: si al terminar tenés menos de 1000, seguí desarrollando con más ejemplos, más comparaciones, más contexto histórico, más matices.
-3. No resumas ni abrevies. Desarrollá cada idea con profundidad: ejemplos concretos, anécdotas, comparaciones, contexto.
+2. Un documento de 500 palabras NO SIRVE. Cuenta las palabras: si al terminar tienes menos de 1000, sigue desarrollando con más ejemplos, más comparaciones, más contexto histórico, más matices.
+3. No resumas ni abrevies. Desarrolla cada idea con profundidad: ejemplos concretos, anécdotas, comparaciones, contexto.
 4. No repitas contenido de otros documentos del curso.
 
 REGLAS DE FORMATO:
-5. Empezá directamente con: ## ${doc.title}
+5. Empieza directamente con: ## ${doc.title}
 6. NO uses etiquetas HTML como <div>. Solo Markdown puro.
 7. Español chileno neutro: tuteo, sin voseo. Sin modismos regionales.
-8. No inventes datos, cifras, fechas ni fuentes. Si dudás de un dato, reformulalo sin cifra exacta.
+8. No inventes datos, cifras, fechas ni fuentes. Si dudas de un dato, reformúlalo sin cifra exacta.
 ${ctx.referencias}
 
-DEVOLVÉ EXCLUSIVAMENTE un JSON válido con este formato:
+DEVUELVE EXCLUSIVAMENTE un JSON válido con este formato:
 
 {
   "order": ${doc.order},

@@ -1,5 +1,6 @@
 const PedagogicalProfile = require('../models/PedagogicalProfile');
 const microtestEngine = require('../services/rf/microtestEngine');
+const evidenceRecorder = require('../services/rf/evidenceRecorder');
 
 /*
  * Controlador diseñado específicamente para empatar con la llamada fetch en rey-filosofo.js (línea 416):
@@ -97,6 +98,35 @@ exports.saveMicrotest = async (req, res, next) => {
     }
 
     await profile.save();
+
+    // Evidencia de aprendizaje (contrato hipotesis-aprendizaje v1).
+    // El Microtest abre la hipótesis; no la cierra. Solo se registra el
+    // resultado determinista, nunca las respuestas crudas.
+    if (attempt && attempt.deterministic_profile) {
+      const dp = attempt.deterministic_profile;
+      const counts = {};
+      (dp.indicators || []).forEach(function (ind) {
+        counts[ind] = (counts[ind] || 0) + 1;
+      });
+      await evidenceRecorder.record(
+        evidenceRecorder.resolveOwner(req, sessionId),
+        {
+          source: 'microtest',
+          kind: 'microtest_resultado',
+          judge: 'regla',
+          rule_version: dp.rule_version || null,
+          context: { module: 'microtests' },
+          observation: {
+            testId: testId,
+            attemptId: attempt.attemptId || null,
+            firm_key: dp.firm_key,
+            shape: dp.shape,
+            counts: counts,
+            descripcion: dp.interpretation && dp.interpretation.descripcion || null
+          }
+        }
+      );
+    }
 
     res.json({
       status: 'success',

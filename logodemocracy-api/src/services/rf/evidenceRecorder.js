@@ -1,0 +1,159 @@
+// logodemocracy-api/src/services/rf/evidenceRecorder.js
+//
+// Escritura y lectura de evidencia de aprendizaje (contrato hipotesis-aprendizaje v1).
+//
+// - Registrar evidencia nunca debe romper la experiencia: si falla, se
+//   anota en el log (sin contenido de la persona) y la respuesta sigue.
+// - El dueño de la evidencia es el usuario autenticado (token) o, si es
+//   invitado, su sessionId de plataforma. Nunca un userId que venga en el body.
+
+'use strict';
+
+const mongoose = require('mongoose');
+const LearningEvidence = require('../../models/LearningEvidence');
+const hypothesisEngine = require('./hypothesisEngine');
+
+const MAX_TEXT = 600;
+const MAX_LOAD = 1000;
+
+function clip(value, max) {
+  if (value === null || value === undefined) return null;
+  const s = String(value).trim();
+  if (!s) return null;
+  return s.length > (max || MAX_TEXT) ? s.slice(0, (max || MAX_TEXT) - 1) + '…' : s;
+}
+
+function isConnected() {
+  return mongoose.connection && mongoose.connection.readyState === 1;
+}
+
+/**
+ * Resuelve el dueño de la evidencia.
+ * @param {object} req - request de Express (usa req.user si existe)
+ * @param {string} [sessionId] - sessionId de plataforma del invitado
+ * @returns {{userId: *, sessionId: string|null}|null}
+ */
+function resolveOwner(req, sessionId) {
+  if (req && req.user && req.user._id) {
+    return { userId: req.user._id, sessionId: null };
+  }
+  const sid = clip(sessionId, 200);
+  if (sid) return { userId: null, sessionId: sid };
+  return null;
+}
+
+/**
+ * Si una persona autenticada todavía trae su sessionId de invitado,
+ * su evidencia de invitado pasa a su cuenta. Idempotente.
+ */
+async function adoptGuestEvidence(req, sessionId) {
+  if (!req || !req.user || !req.user._id || !isConnected()) return 0;
+  const sid = clip(sessionId, 200);
+  if (!sid) return 0;
+  try {
+    const out = await LearningEvidence.updateMany(
+      { sessionId: sid, userId: null },
+      { $set: { userId: req.user._id, sessionId: null } }
+    );
+    return out.modifiedCount || 0;
+  } catch (error) {
+    console.error('[EVIDENCIA] No se pudo adoptar evidencia de invitado:', error.message);
+    return 0;
+  }
+}
+
+function ownerQuery(owner) {
+  if (!owner) return null;
+  return owner.userId ? { userId: owner.userId } : { sessionId: owner.sessionId };
+}
+
+async function record(owner, data) {
+  if (!owner || !isConnected()) return null;
+  try {
+    const doc = await LearningEvidence.create({
+      userId: owner.userId || null,
+      sessionId: owner.userId ? null : owner.sessionId,
+      source: data.source,
+      kind: data.kind,
+      context: {
+        module: data.context && data.context.module || null,
+        documentId: clip(data.context && data.context.documentId, 300),
+        documentTitle: clip(data.context && data.context.documentTitle, 200),
+        libraryId: clip(data.context && data.context.libraryId, 100),
+        fragment: clip(data.context && data.context.fragment, 400),
+        episodeId: clip(data.context && data.context.episodeId, 100)
+      },
+      observation: data.observation || {},
+      help_level: typeof data.help_level === 'number' ? data.help_level : null,
+      help_type: data.help_type || null,
+      judge: data.judge || 'regla',
+      rule_version: data.rule_version || hypothesisEngine.RULE_VERSION
+    });
+    return doc;
+  } catch (error) {
+    console.error('[EVIDENCIA] No se pudo registrar evidencia (' + data.kind + '):', error.message);
+    return null;
+  }
+}
+
+async function load(owner) {
+  const query = ownerQuery(owner);
+  if (!query || !isConnected()) return [];
+  return LearningEvidence.find(query)
+    .sort({ createdAt: -1 })
+    .limit(MAX_LOAD)
+    .lean();
+}
+
+async function hypothesisFor(owner) {
+  const evidence = await load(owner);
+  return hypothesisEngine.build(evidence);
+}
+
+/**
+ * Descripción en lenguaje simple de una evidencia, para el "expediente"
+ * que la persona puede revisar y borrar.
+ */
+function describe(ev) {
+  const o = ev.observation || {};
+  const ctx = ev.context || {};
+  const doc = ctx.documentTitle ? ' sobre «' + ctx.documentTitle + '»' : '';
+  const TESTS = hypothesisEngine.TESTS;
+  const TYPES = hypothesisEngine.DIMENSIONS.entrada_al_contenido.indicadores;
+
+  switch (ev.kind) {
+    case 'microtest_resultado':
+      return 'Respondiste el microtest «' + ((TESTS[o.testId] && TESTS[o.testId].nombre) || o.testId) + '».';
+    case 'tutor_interaccion': {
+      const modo = {
+        pregunta: 'Preguntaste al tutor',
+        pista: 'Pediste una pista',
+        apoyo: ev.help_type ? 'Pediste ayuda ' + TYPES[ev.help_type] : 'Pediste ayuda guiada',
+        seguimiento: 'Seguiste conversando con el tutor',
+        explicacion: 'Pediste una explicación completa'
+      }[o.mode] || 'Conversaste con el tutor';
+      return modo + doc + '.';
+    }
+    case 'tutor_reformulacion': {
+      const v = { logrado: 'lo lograste', parcial: 'lo lograste en parte', no_logrado: 'todavía no' }[o.verdict] || 'sin veredicto';
+      return 'Explicaste una idea con tus palabras' + doc + ': ' + v + ' (según el tutor).';
+    }
+    case 'cuestionamiento':
+      return 'Marcaste una hipótesis como «esto no me representa».';
+    case 'cuestionamiento_retirado':
+      return 'Retiraste tu cuestionamiento a una hipótesis.';
+    default:
+      return 'Evidencia registrada.';
+  }
+}
+
+module.exports = {
+  resolveOwner,
+  adoptGuestEvidence,
+  ownerQuery,
+  record,
+  load,
+  hypothesisFor,
+  describe,
+  clip
+};

@@ -1,5 +1,8 @@
-
 // controllers/rfController.js
+//
+// Endpoint del tutor Rey Filósofo.
+// Los logs NO incluyen el contenido de la persona ni del documento:
+// solo identificadores técnicos para rastrear errores.
 
 const RFKernel = require('../services/rf/RFKernel');
 
@@ -7,18 +10,12 @@ const rfController = {
 
   async process(req, res, next) {
 
-    const requestId = Date.now().toString(36) + "-" + Math.random().toString(36).substring(2, 8);
-
-    console.log("\n==============================");
-    console.log("[RF REQUEST START]", requestId);
-    console.log("==============================");
+    const requestId = Date.now().toString(36) + '-' + Math.random().toString(36).substring(2, 8);
 
     try {
-
-
-      // Extraer campos del body (Ahora sí extraemos activeAsset)
       const {
         sessionId,
+        identitySessionId,
         provider_module,
         content,
         message,
@@ -27,12 +24,7 @@ const rfController = {
         activeAsset
       } = req.body;
 
-
-      console.log("[RF VALIDATION] sessionId:", sessionId);
-
-
       if (!sessionId) {
-        console.error("[RF ERROR] Falta sessionId");
         return res.status(400).json({
           error: "El campo 'sessionId' es mandatorio para el rastreo de estados del Rey Filósofo."
         });
@@ -45,9 +37,7 @@ const rfController = {
             ? message.trim()
             : null;
 
-
       if (!inputContent) {
-        console.error("[RF ERROR] Contenido vacío");
         return res.status(400).json({
           error: "El campo 'content' (o 'message') es obligatorio y no puede estar vacío."
         });
@@ -55,55 +45,43 @@ const rfController = {
 
       const userId = req.user ? req.user._id : null;
 
-      console.log("[RF USER]", userId || "anonymous");
-      console.log("[RF PROVIDER]", provider_module || "AcademiaContextProvider");
-      console.log("[RF KERNEL CALL START]", requestId);
-
-      // Invocar kernel pasando el sobre con el nombre correcto
       const result = await RFKernel.process({
+        req,
         userId,
         sessionId,
+        identitySessionId: identitySessionId || null,
         provider_module: provider_module || 'AcademiaContextProvider',
         content: inputContent,
         user_response,
         metadata,
-        externalContext: activeAsset 
+        externalContext: activeAsset
       });
 
-      console.log("[RF KERNEL CALL END]", requestId);
-
       if (!result) {
-        console.error("[RF ERROR] RFKernel devolvió null/undefined");
+        console.error('[RF ERROR] RFKernel devolvió vacío', requestId);
         return res.status(500).json({
-          error: "El motor Rey Filósofo no devolvió respuesta."
+          error: 'El motor Rey Filósofo no devolvió respuesta.'
         });
       }
 
-      console.log("[RF RESPONSE SEND]", requestId);
       return res.status(200).json(result);
 
     } catch (error) {
-      console.error("\n==============================");
-      console.error("[RF CONTROLLER ERROR]", requestId);
-      console.error("==============================");
-      console.error("Mensaje:", error.message);
-      console.error("Stack:", error.stack);
+      console.error('[RF CONTROLLER ERROR]', requestId, error.message);
 
-      if (
-        error?.code === "AI_DAILY_LIMIT_REACHED"
-      ) {
+      if (error?.code === 'AI_DAILY_LIMIT_REACHED') {
         return res.status(429).json({
           ok: false,
-          code: "AI_DAILY_LIMIT_REACHED",
+          code: 'AI_DAILY_LIMIT_REACHED',
           resetAt: error.resetAt
         });
       }
 
       return res.status(500).json({
-        error: "Error interno en el procesamiento del Rey Filósofo.",
+        error: 'Error interno en el procesamiento del Rey Filósofo.',
         requestId,
         detail:
-          process.env.NODE_ENV === "development"
+          process.env.NODE_ENV === 'development'
             ? error.message
             : undefined
       });
@@ -112,4 +90,3 @@ const rfController = {
 };
 
 module.exports = rfController;
-

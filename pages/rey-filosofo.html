@@ -8,8 +8,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;500&family=IBM+Plex+Sans:wght@300;400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/assets/css/base-layout.css?v=13">
-  <link rel="stylesheet" href="/assets/css/rey-filosofo.css?v=36">
-<link rel="stylesheet" href="/assets/css/rey-filosofo-libreria.css?v=1">
+  <link rel="stylesheet" href="/assets/css/rey-filosofo.css?v=hip1">
+<link rel="stylesheet" href="/assets/css/rey-filosofo-libreria.css?v=hip1">
 <link rel="stylesheet" href="/assets/css/rey-filosofo-biblioteca.css?v=1">
 
   <link rel="stylesheet" href="/assets/css/themes.css?v=20261216_231207">
@@ -94,7 +94,7 @@
 
           <div class="pnav-section">
             <button class="pnav-item" data-view="aprendizaje">
-              <span class="pnav-icon">◈</span> Aprendizaje personalizado
+              <span class="pnav-icon">◈</span> Cómo te acompaña
             </button>
           </div>
 
@@ -230,37 +230,7 @@
 
 
 
-<script>
-(function () {
-
-  let realProvider = window.LDIdentityProvider;
-
-  Object.defineProperty(window, "LDIdentityProvider", {
-
-  configurable: true,
-  enumerable: true,
-
-  get() {
-    return realProvider;
-  },
-
-  set(value) {
-
-    const err = new Error("LDIdentityProvider fue sobrescrito");
-
-    alert("ALGUIEN INTENTÓ MODIFICAR LDIdentityProvider");
-
-    console.error(err.stack);
-
-    realProvider = value;
-
-  }
-
-});
-  
-
-})();
-</script>
+<!-- Se retiró el script de depuración que mostraba una alerta al visitante. -->
 
 <!-- ========================================== -->
 <!-- MOTOR COGNITIVO -->
@@ -302,8 +272,9 @@
 <!-- ========================================== -->
 
 
-<script src="/assets/js/rey-filosofo.v1.1.0.js?v=38"></script>
-<script src="/assets/js/rey-filosofo-libreria.js?v=1"></script>
+<script src="/assets/js/rey-filosofo-hipotesis.js?v=1"></script>
+<script src="/assets/js/rey-filosofo.v1.1.0.js?v=hip1"></script>
+<script src="/assets/js/rey-filosofo-libreria.js?v=hip1"></script>
 <script src="/assets/js/rey-filosofo-biblioteca.js?v=1"></script>
 <script src="/assets/js/data/countries-es.js?v=27"></script>
 

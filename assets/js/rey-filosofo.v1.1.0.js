@@ -1723,72 +1723,54 @@ var views = {
     },
 
     aprendizaje: {
-      title: 'Rey Filósofo — Aprendizaje personalizado',
+      title: 'Rey Filósofo — Cómo te acompaña',
       render: function() {
-        return `
-          <div class="view">
-            <div class="view-eyebrow">Tu espacio de aprendizaje</div>
-            <h1 class="view-title">Aprendizaje personalizado</h1>
-            <div class="view-body">
-              <p>
-                Rey Filósofo construye progresivamente una comprensión de
-                cómo aprendes a partir de la evidencia que produces.
-              </p>
-              <p>
-                Esa evidencia puede provenir de tus <strong>Microtests</strong>,
-                conversaciones con Rey Filósofo, textos que lees, errores,
-                dificultades y progresos.
-              </p>
-              <p class="epistemic">
-                <strong>La adaptación debe poder explicarse y rastrearse.</strong>
-              </p>
-              <p>
-                La lógica es:
-                <strong>evidencia → mapa de aprendizaje → ZDP → adaptación</strong>.
-              </p>
-              <p>
-                Cuanto más clara y honestamente expreses lo que sabes,
-                lo que no sabes y lo que quieres comprender, mejor podrá
-                adaptarse el acompañamiento.
-              </p>
-              <p>
-                Por ejemplo, si quieres aprender sobre Fórmula 1, Rey Filósofo
-                puede comenzar preguntando qué sabes, qué te interesa, qué has
-                leído o visto y qué quieres llegar a comprender.
-              </p>
-              <p>
-                El objetivo no es etiquetarte. Es comprender dónde estás
-                para ayudarte a avanzar desde ahí.
-              </p>
-            </div>
-          </div>
-        `;
+        return '<div class="view">' +
+          '<div class="view-eyebrow">Paso a paso</div>' +
+          '<h1 class="view-title">Cómo te acompaña el Rey Filósofo</h1>' +
+          '<div id="rf-hip-root"></div>' +
+        '</div>';
+      },
+      onEnter: function() {
+        // Contrato hipotesis-aprendizaje v1 (rey-filosofo-hipotesis.js)
+        if (window.ReyFilosofoHipotesis && typeof window.ReyFilosofoHipotesis.mount === 'function') {
+          window.ReyFilosofoHipotesis.mount('aprendizaje', document.getElementById('rf-hip-root'));
+        } else {
+          console.error('[RF] ReyFilosofoHipotesis no está cargado.');
+        }
+      },
+      onExit: function() {
+        if (window.ReyFilosofoHipotesis && typeof window.ReyFilosofoHipotesis.unmount === 'function') {
+          window.ReyFilosofoHipotesis.unmount();
+        }
       }
     },
 
     zdp: {
-      title: 'Rey Filósofo — ZDP',
+      title: 'Rey Filósofo — Zona de Desarrollo Próximo',
       render: function() {
-        return `
-          <div class="view">
-            <div class="view-eyebrow">Perfil de aprendizaje</div>
-            <h1 class="view-title">Zona de Desarrollo Próximo</h1>
-            <div class="view-body">
-              <p class="epistemic">
-                <strong>En construcción.</strong>
-              </p>
-              <p>
-                Esta sección todavía no está disponible. Se habilitará cuando
-                la infraestructura de microtests y evidencia acumulada esté
-                completa.
-              </p>
-            </div>
-          </div>
-        `;
+        return '<div class="view">' +
+          '<div class="view-eyebrow">Perfil de aprendizaje</div>' +
+          '<h1 class="view-title">Zona de Desarrollo Próximo</h1>' +
+          '<div id="rf-hip-root"></div>' +
+        '</div>';
+      },
+      onEnter: function() {
+        // Contrato hipotesis-aprendizaje v1 (rey-filosofo-hipotesis.js)
+        if (window.ReyFilosofoHipotesis && typeof window.ReyFilosofoHipotesis.mount === 'function') {
+          window.ReyFilosofoHipotesis.mount('zdp', document.getElementById('rf-hip-root'));
+        } else {
+          console.error('[RF] ReyFilosofoHipotesis no está cargado.');
+        }
+      },
+      onExit: function() {
+        if (window.ReyFilosofoHipotesis && typeof window.ReyFilosofoHipotesis.unmount === 'function') {
+          window.ReyFilosofoHipotesis.unmount();
+        }
       }
     },
 
-    prueba: {
+        prueba: {
       title: 'Rey Filósofo — Ponte a prueba',
       render: function() {
         return `
@@ -1950,506 +1932,28 @@ var views = {
       }
     },
   'perfil-aprendizaje': {
-    title: 'Rey Filósofo — Perfil de aprendizaje',
-
-    render: function() {
-      return `
-        <div class="view">
-          <div class="view-eyebrow">Perfil de Aprendizaje</div>
-          <h1 class="view-title">Mi perfil de aprendizaje</h1>
-
-          <div class="view-body">
-            <p>
-              Este perfil se construye progresivamente a partir de evidencias
-              sobre tu forma de aprender.
-            </p>
-
-            <p style="color:rgba(229,231,235,.68);">
-              Los microtests son una primera fuente de evidencia. A medida que
-              interactúas con Rey Filósofo, realizas actividades y desarrollas
-              nuevos aprendizajes, este perfil puede cambiar.
-            </p>
-
-            <div id="learningProfileRoot">
-              <p class="mt-hint">Cargando perfil de aprendizaje...</p>
-            </div>
-          </div>
-
-          <div class="view-actions">
-            <button
-              class="btn btn-secondary"
-              onclick="window.ReyFilosofo.navigateTo('microtests')"
-            >
-              Ver Microtests
-            </button>
-          </div>
-        </div>
-      `;
-    },
-
-    onEnter: async function() {
-      var root = document.getElementById('learningProfileRoot');
-
-      if (!root) {
-        return;
-      }
-
-        if (!this._profileRefreshBound && typeof EventBus !== 'undefined') {
-          this._profileRefreshBound = true;
-          var profileView = this;
-
-          EventBus.on('microtest:completed', function() {
-            if (document.getElementById('learningProfileRoot')) {
-              profileView.onEnter();
-            }
-          });
-        }
-
-      root.innerHTML =
-        '<p class="mt-hint">Cargando perfil de aprendizaje...</p>';
-
-      try {
-        if (
-          typeof LearningProfileService === 'undefined' ||
-          typeof LearningProfileService.getFullContext !== 'function'
-        ) {
-          throw new Error('LearningProfileService no está disponible.');
-        }
-
-        var context = await LearningProfileService.getFullContext();
-        var profileResponse =
-          context && context.profile
-            ? context.profile
-            : {};
-
-        var profile =
-          profileResponse.profile &&
-          typeof profileResponse.profile === 'object'
-            ? profileResponse.profile
-            : profileResponse;
-
-        var completedTests =
-          Array.isArray(context.completedTests)
-            ? context.completedTests
-            : (
-                Array.isArray(profile.completed_tests)
-                  ? profile.completed_tests
-                  : []
-              );
-
-        /*
-         * IMPORTANTE:
-         *
-         * microtestEvidence es evidencia observada.
-         * No se convierte aquí en una interpretación pedagógica.
-         *
-         * La interpretación de múltiples evidencias corresponde a una
-         * capa posterior del sistema.
-         */
-        var microtestEvidence =
-          context &&
-          Array.isArray(context.microtestEvidence)
-            ? context.microtestEvidence
-            : (
-                Array.isArray(profile.microtest_evidence)
-                  ? profile.microtest_evidence
-                  : []
-              );
-
-
-
-        var humanize = function(value) {
-          if (Array.isArray(value)) {
-            return value.map(humanize).join(', ');
-          }
-
-          if (value === null || value === undefined || value === '') {
-            return 'Aún no hay evidencia suficiente';
-          }
-
-          return String(value)
-            .replace(/_/g, ' ')
-            .replace(/\b\w/g, function(letter) {
-              return letter.toUpperCase();
-            });
-        };
-
-        /*
-         * ----------------------------------------------------------
-         * INTERPRETACIONES CONSOLIDADAS
-         * ----------------------------------------------------------
-         *
-         * Solo mostramos aquí campos que realmente existen en el
-         * PedagogicalProfile. No inferimos ninguno desde los
-         * indicadores de Microtests.
-         */
-
-
-        /*
-         * ----------------------------------------------------------
-         * RESULTADO CUALITATIVO DE MICROTESTS
-         * ----------------------------------------------------------
-         *
-         * microtestQualitative contiene resultados producidos por
-         * la capa determinista. Aquí solo se presentan; no se
-         * recalculan ni se convierten en una etiqueta del usuario.
-         */
-        var microtestQualitative =
-          context && Array.isArray(context.microtestQualitative)
-            ? context.microtestQualitative
-            : [];
-
-    var deterministicQualitativeItems = microtestQualitative.filter(function(item) {
-  return (
-    item &&
-    item.deterministicProfile &&
-    item.deterministicProfile.interpretation &&
-    typeof item.deterministicProfile.interpretation.descripcion === 'string' &&
-    item.deterministicProfile.interpretation.descripcion.trim() &&
-    typeof item.deterministicProfile.interpretation.ejemplo === 'string' &&
-    item.deterministicProfile.interpretation.ejemplo.trim()
-  );
-});
-
-var qualitativeHtml = deterministicQualitativeItems.map(function(item) {
-  var interpretation = item.deterministicProfile.interpretation;
-  var itemTitle = item.title || item.testId || 'Microtest';
-
-  return `
-    <div style="
-      border:1px solid rgba(255,255,255,.14);
-      padding:18px;
-      margin-top:12px;
-    ">
-      <div style="
-        font-family:var(--font-mono,monospace);
-        font-size:.72rem;
-        text-transform:uppercase;
-        letter-spacing:.08em;
-        color:rgba(229,231,235,.55);
-        margin-bottom:8px;
-      ">
-        Resultado cualitativo · ${itemTitle}
-      </div>
-
-      <p style="
-        margin:0 0 16px;
-        color:rgba(229,231,235,.68);
-        line-height:1.6;
-        font-size:.86rem;
-      ">
-        Este resultado resume la evidencia de este Microtest.
-        Es una hipótesis provisional y no constituye una etiqueta
-        estable sobre tu forma de aprender.
-      </p>
-
-      <div style="
-        display:grid;
-        gap:14px;
-      ">
-        <div>
-          <strong>Descripción</strong>
-          <p>${interpretation.descripcion}</p>
-        </div>
-        <div>
-          <strong>Ejemplo</strong>
-          <p>${interpretation.ejemplo}</p>
-        </div>
-      </div>
-    </div>
-  `;
-}).join('');
-
-if (!qualitativeHtml) {
-  qualitativeHtml = `
-    <div style="
-      border-top:1px solid rgba(255,255,255,.12);
-      padding:14px 0;
-    ">
-      <p style="
-        margin:0;
-        color:rgba(229,231,235,.62);
-        line-height:1.6;
-      ">
-        Todavía no hay un resultado cualitativo disponible
-        para este Microtest.
-      </p>
-    </div>
-  `;
-}
-
-
-        /*
-         * ----------------------------------------------------------
-         * EVIDENCIA DE MICROTESTS
-         * ----------------------------------------------------------
-         *
-         * La estructura puede contener intentos completos con una
-         * propiedad evidence[]. La pantalla muestra únicamente lo
-         * registrado: test, dimensión, indicadores y cantidad de
-         * respuestas. No calcula "estilos".
-         */
-        var validMicrotestIds = (typeof MICROTESTS !== 'undefined' && Array.isArray(MICROTESTS))
-          ? MICROTESTS.map(function(t) { return t && t.id; }).filter(Boolean)
-          : [];
-
-        var evidenceAttempts = microtestEvidence.filter(function(item) {
-          return (
-            item &&
-            typeof item === 'object' &&
-            item.testId &&
-            validMicrotestIds.indexOf(item.testId) !== -1
-          );
-        });
-
-        var testTitles = {};
-
-        if (typeof MICROTESTS !== 'undefined' && Array.isArray(MICROTESTS)) {
-          MICROTESTS.forEach(function(test) {
-            if (test && test.id) {
-              testTitles[test.id] = test.title || test.id;
-            }
-          });
-        }
-
-        var evidenceHtml = '';
-
-        if (!evidenceAttempts.length) {
-          evidenceHtml = `
-            <div style="
-              border-top:1px solid rgba(255,255,255,.12);
-              padding:14px 0;
-            ">
-              <p style="
-                margin:0;
-                color:rgba(229,231,235,.62);
-                line-height:1.6;
-              ">
-                Todavía no hay evidencia detallada de respuestas de
-                Microtests disponible en este perfil.
-              </p>
-            </div>
-          `;
+      title: 'Rey Filósofo — Hipótesis de aprendizaje',
+      render: function() {
+        return '<div class="view">' +
+          '<div class="view-eyebrow">Perfil de aprendizaje</div>' +
+          '<h1 class="view-title">Mi hipótesis de aprendizaje</h1>' +
+          '<div id="rf-hip-root"></div>' +
+        '</div>';
+      },
+      onEnter: function() {
+        // Contrato hipotesis-aprendizaje v1 (rey-filosofo-hipotesis.js)
+        if (window.ReyFilosofoHipotesis && typeof window.ReyFilosofoHipotesis.mount === 'function') {
+          window.ReyFilosofoHipotesis.mount('perfil-aprendizaje', document.getElementById('rf-hip-root'));
         } else {
-          evidenceHtml = evidenceAttempts.map(function(attempt, index) {
-            var testId = attempt.testId || 'microtest';
-            var title = testTitles[testId] || testId;
-
-            var evidence = Array.isArray(attempt.evidence)
-              ? attempt.evidence
-              : [];
-
-            var indicators = [];
-
-            evidence.forEach(function(item) {
-              if (
-                item &&
-                item.indicator &&
-                indicators.indexOf(item.indicator) === -1
-              ) {
-                indicators.push(item.indicator);
-              }
-            });
-
-            var phase = attempt.phase || null;
-            var domain = attempt.domain || null;
-
-            var meta = [];
-
-            if (phase) {
-              meta.push('Fase: ' + humanize(phase));
-            }
-
-            if (domain) {
-              meta.push('Dominio: ' + humanize(domain));
-            }
-
-            if (evidence.length) {
-              meta.push(
-                evidence.length +
-                (evidence.length === 1
-                  ? ' evidencia registrada'
-                  : ' evidencias registradas')
-              );
-            }
-
-            return `
-              <div style="
-                border-top:1px solid rgba(255,255,255,.12);
-                padding:16px 0;
-              ">
-                <div style="
-                  font-family:var(--font-mono,monospace);
-                  font-size:.72rem;
-                  text-transform:uppercase;
-                  letter-spacing:.08em;
-                  color:rgba(229,231,235,.55);
-                  margin-bottom:6px;
-                ">
-                  ${title}
-                </div>
-
-                <div style="
-                  font-family:var(--font-mono,monospace);
-                  font-size:.95rem;
-                  color:#f3f4f6;
-                  margin-bottom:7px;
-                ">
-                  Evidencia registrada
-                </div>
-
-                ${
-                  meta.length
-                    ? `
-                      <div style="
-                        color:rgba(229,231,235,.62);
-                        font-size:.82rem;
-                        line-height:1.6;
-                        margin-bottom:7px;
-                      ">
-                        ${meta.join(' · ')}
-                      </div>
-                    `
-                    : ''
-                }
-
-                ${
-                  indicators.length
-                    ? `
-                      <div style="
-                        color:rgba(229,231,235,.82);
-                        font-size:.86rem;
-                        line-height:1.6;
-                      ">
-                        Indicadores observados:
-                        ${indicators.map(humanize).join(', ')}
-                      </div>
-                    `
-                    : ''
-                }
-              </div>
-            `;
-          }).join('');
+          console.error('[RF] ReyFilosofoHipotesis no está cargado.');
         }
-
-        root.innerHTML = `
-          <div style="
-            border:1px solid rgba(255,255,255,.14);
-            padding:18px;
-            margin:20px 0;
-          ">
-            <div style="
-              font-family:var(--font-mono,monospace);
-              font-size:.72rem;
-              text-transform:uppercase;
-              letter-spacing:.08em;
-              color:rgba(229,231,235,.55);
-              margin-bottom:8px;
-            ">
-              Evidencia inicial
-            </div>
-
-            <div style="
-              font-family:var(--font-mono,monospace);
-              font-size:1.15rem;
-              color:#f3f4f6;
-            ">
-              Microtests completados: ${completedTests.filter(function(id) { return validMicrotestIds.indexOf(id) !== -1; }).length} / ${MICROTESTS.length}
-            </div>
-
-            <div style="
-              margin-top:8px;
-              color:rgba(229,231,235,.62);
-              font-size:.82rem;
-            ">
-              Intentos con evidencia detallada: ${evidenceAttempts.length}
-            </div>
-          </div>
-
-          <h2 style="
-            font-family:var(--font-serif,Georgia,serif);
-            font-size:1.35rem;
-            font-weight:400;
-            margin:28px 0 4px;
-            color:#f3f4f6;
-          ">
-            Evidencia de los Microtests
-          </h2>
-
-          <p style="
-            color:rgba(229,231,235,.62);
-            margin:0 0 12px;
-            line-height:1.6;
-          ">
-            Aquí se muestra lo que el sistema ha registrado.
-            Esta evidencia todavía no constituye una etiqueta sobre tu
-            forma de aprender.
-          </p>
-
-          <div>
-            ${evidenceHtml}
-          </div>
-
-          <h2 style="
-            font-family:var(--font-serif,Georgia,serif);
-            font-size:1.35rem;
-            font-weight:400;
-            margin:32px 0 4px;
-            color:#f3f4f6;
-          ">
-            Resultado cualitativo
-          </h2>
-
-          <p style="
-            color:rgba(229,231,235,.62);
-            margin:0 0 12px;
-            line-height:1.6;
-          ">
-            El motor determinista organiza la evidencia de cada Microtest
-            en un resultado provisional. No constituye todavía una
-            interpretación consolidada del perfil.
-          </p>
-
-          <div>
-            ${qualitativeHtml}
-          </div>
-
-
-
-          <div style="
-            border-top:1px solid rgba(255,255,255,.12);
-            margin-top:22px;
-            padding-top:16px;
-            color:rgba(229,231,235,.55);
-            font-size:.82rem;
-            line-height:1.6;
-          ">
-            El perfil seguirá evolucionando con nuevas conversaciones,
-            actividades y evidencias de aprendizaje.
-          </div>
-        `;
-
-      } catch (error) {
-        console.error(
-          '[REY_FILOSOFO] Error cargando perfil de aprendizaje:',
-          error
-        );
-
-        root.innerHTML = `
-          <div class="mt-done-panel">
-            <p class="mt-done-text">
-              No fue posible cargar tu perfil de aprendizaje.
-              Intenta nuevamente en unos instantes.
-            </p>
-          </div>
-        `;
+      },
+      onExit: function() {
+        if (window.ReyFilosofoHipotesis && typeof window.ReyFilosofoHipotesis.unmount === 'function') {
+          window.ReyFilosofoHipotesis.unmount();
+        }
       }
     },
-
-    onExit: function() {
-      // No hay listeners persistentes propios de esta vista.
-    }
-  },
 
   microtests: {
     title: 'Rey Filósofo — Microtests',
@@ -2652,7 +2156,9 @@ if (!qualitativeHtml) {
     navbarLinks.forEach(link => {
       link.addEventListener('click', (event) => {
         event.preventDefault();
-        navigateTo(event.target.dataset.view);
+        // closest(): el clic puede caer en el ícono dentro del botón.
+        var item = event.target.closest('.pnav-item');
+        if (item && item.dataset.view) navigateTo(item.dataset.view);
       });
     });
 

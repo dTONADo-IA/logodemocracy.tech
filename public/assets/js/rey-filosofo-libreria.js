@@ -1,13 +1,92 @@
 /* =========================================================
-   REY FILÓSOFO · CREA TU PROPIA LIBRERÍA
-   Onboarding de 9 pantallas para configurar un curso personal.
-   Frontend puro. Sin backend todavía (loader mockeado).
+   REY FILÓSOFO · CREA TU PROPIA LIBRERÍA  (v2)
+
+   Antes: 10 pantallas de configuración y una pantalla de espera
+   hasta que existieran los 5 documentos.
+
+   Ahora:
+   1. Tres preguntas: tema, para qué y cuánto sabes.
+      (Estilo, registro y referencias quedan con valores por defecto
+      y se pueden cambiar en "Más opciones".)
+   2. En segundos aparece el plan: los 5 títulos con su resumen y
+      sus ideas fuerza.
+   3. Apenas está listo el documento 1, la persona empieza a leerlo.
+      Mientras lee (unos 5 minutos), se escriben los otros cuatro.
+
+   La generación respeta el límite de la IA (una petición cada ~12 s),
+   es reanudable si se cierra la pestaña y usa los mismos endpoints:
+   /library/generate-outline · /library/generate-document · /library/finalize
    ========================================================= */
 
 (function () {
   'use strict';
 
-  var STORAGE_KEY_BASE = 'rf-libreria-draft-v1';
+  var STORAGE_KEY_BASE = 'rf-libreria-draft-v2';
+  var PAUSE_BETWEEN_DOCS_MS = 12000;
+  var RETRY_PAUSE_MS = 5000;
+  var ACADEMIA_URL = '/pages/archive-template.html';
+
+  var DEFAULTS = { estilo: 'neutro', tecnico: 'divulgativo', referencias: 'si' };
+
+  var DIFICULTAD_POR_CONOCIMIENTO = {
+    nada: 'principiante',
+    poco: 'principiante',
+    bastante: 'intermedio',
+    del_tema: 'avanzado'
+  };
+
+  var TEMAS_SUGERIDOS = ['Fórmula 1', 'La Revolución francesa', 'Cómo funciona la inflación', 'Inteligencia artificial', 'El ciclo del agua', 'Filosofía estoica'];
+
+  var PROPOSITOS = [
+    { id: 'desde_cero', title: '🎓 Aprender desde cero' },
+    { id: 'profundizar', title: '🔍 Profundizar lo que ya sé' },
+    { id: 'curiosidad', title: '🎈 Curiosidad' },
+    { id: 'aplicar', title: '🛠 Aplicarlo a algo concreto' }
+  ];
+
+  var CONOCIMIENTOS = [
+    { id: 'nada', label: 'Nada' },
+    { id: 'poco', label: 'Poco' },
+    { id: 'bastante', label: 'Bastante' },
+    { id: 'del_tema', label: 'Soy del tema' }
+  ];
+
+  var ESTILOS = [
+    { id: 'neutro', label: 'Neutro' },
+    { id: 'bolano', label: 'Bolaño' },
+    { id: 'borges', label: 'Borges' },
+    { id: 'vargas', label: 'Vargas Llosa' },
+    { id: 'saramago', label: 'Saramago' },
+    { id: 'foucault', label: 'Foucault' }
+  ];
+
+  function freshState() {
+    return {
+      phase: 'form',          // form | plan | reading | done
+      answers: {
+        tema: '',
+        proposito: '',
+        conocimiento: '',
+        atraccion: '',
+        estilo: DEFAULTS.estilo,
+        tecnico: DEFAULTS.tecnico,
+        referencias: DEFAULTS.referencias
+      },
+      libraryId: null,
+      outline: null,
+      docs: {},               // { "1": "ready" | "working" | "error" }
+      finalized: false,
+      finalStatus: null,
+      reading: null,          // { order, title, html }
+      error: null
+    };
+  }
+
+  var state = freshState();
+  var running = false;        // hay un bucle de generación activo
+  var mounted = false;
+
+  // ─── Persistencia ──────────────────────────────────
 
   function getStorageKey() {
     var suffix = 'guest';
@@ -21,62 +100,11 @@
     return STORAGE_KEY_BASE + '-' + suffix;
   }
 
-  // Total de pantallas reales de configuración (excluyendo intro, resumen y loader)
-  var CONFIG_STEPS = 8;
-
-  var STYLES_DEMO = [
-    {
-      id: 'neutro',
-      label: 'Neutro',
-      text: 'La biblioteca estaba cerrada. Las luces se habían apagado hacía horas. En los estantes, miles de libros esperaban en silencio.'
-    },
-    {
-      id: 'bolano',
-      label: 'Bolaño',
-      text: 'Y entonces, cuando ya nadie lo esperaba, apareció el poeta en la puerta de la biblioteca, con la misma cara de siempre, la de un tipo que no había dormido, y me dijo: "vamos, hay cosas que tienes que leer antes de que se haga de día".'
-    },
-    {
-      id: 'borges',
-      label: 'Borges',
-      text: 'La biblioteca, según la tradición que recogió el cronista John Wilkins en el siglo XVII, es infinita y periódica. En sus anaqueles no se guardan los libros que fueron escritos, sino todos los que podrían haber sido escritos.'
-    },
-    {
-      id: 'vargas',
-      label: 'Vargas Llosa',
-      text: 'La biblioteca ocupaba el ala norte del caserón, y en las noches de verano el olor a papel viejo se mezclaba con el jazmín del jardín. Don Rigoberto solía sentarse allí después de la cena, no para leer sino para hojear.'
-    },
-    {
-      id: 'saramago',
-      label: 'Saramago',
-      text: 'Los libros, en la biblioteca, están quietos, pero no callados, y si alguien dijera que están quietos y callados a la vez sería porque no ha escuchado, con la paciencia que requiere, el murmullo que sale de las páginas cuando nadie las lee.'
-    },
-    {
-      id: 'foucault',
-      label: 'Foucault',
-      text: 'La biblioteca, más que un depósito de textos, es un dispositivo de saber. En su arquitectura se inscriben las relaciones de poder que definen qué se conserva, qué se clasifica y qué se descarta.'
-    }
-  ];
-
-  var state = {
-    step: 0, // 0=intro, 1..8=config, 9=resumen, 10=loader
-    answers: {
-      tema: '',
-      proposito: '',
-      dificultad: '',
-      conocimiento: '',
-      atraccion: '',
-      tecnico: '',
-      estilo: '',
-      referencias: '',
-      titulo: ''
-    }
-  };
-
-  // ─── Persistencia ──────────────────────────────────
-
   function saveDraft() {
     try {
-      localStorage.setItem(getStorageKey(), JSON.stringify(state));
+      var copy = JSON.parse(JSON.stringify(state));
+      copy.reading = null; // el texto se vuelve a pedir; no se guarda
+      localStorage.setItem(getStorageKey(), JSON.stringify(copy));
     } catch (e) {}
   }
 
@@ -86,8 +114,12 @@
       if (!raw) return;
       var data = JSON.parse(raw);
       if (data && data.answers) {
-        state.answers = Object.assign(state.answers, data.answers);
-        state.step = typeof data.step === 'number' ? data.step : 0;
+        state = Object.assign(freshState(), data);
+        state.answers = Object.assign(freshState().answers, data.answers);
+        // Un documento que quedó "escribiéndose" al cerrar se reintenta.
+        Object.keys(state.docs || {}).forEach(function (k) {
+          if (state.docs[k] === 'working') delete state.docs[k];
+        });
       }
     } catch (e) {}
   }
@@ -96,17 +128,7 @@
     try { localStorage.removeItem(getStorageKey()); } catch (e) {}
   }
 
-  function resetAll() {
-    state.step = 0;
-    state.answers = {
-      tema: '', proposito: '', dificultad: '', conocimiento: '',
-      atraccion: '', tecnico: '', estilo: '', referencias: '', titulo: ''
-    };
-    clearDraft();
-    render();
-  }
-
-  // ─── Helpers ───────────────────────────────────────
+  // ─── Utilidades ────────────────────────────────────
 
   function esc(s) {
     return String(s == null ? '' : s)
@@ -118,321 +140,234 @@
     return document.getElementById('rf-libreria-root');
   }
 
-  function progressPct() {
-    if (state.step <= 0) return 0;
-    if (state.step >= 9) return 100;
-    return Math.round((state.step / CONFIG_STEPS) * 100);
+  function sleep(ms) {
+    return new Promise(function (r) { setTimeout(r, ms); });
+  }
+
+  function readyCount() {
+    return Object.keys(state.docs).filter(function (k) { return state.docs[k] === 'ready'; }).length;
+  }
+
+  function isLoggedIn() {
+    try {
+      return typeof CurrentUser !== 'undefined' && CurrentUser.exists && CurrentUser.exists();
+    } catch (e) { return false; }
+  }
+
+  // Markdown mínimo y seguro (se escapa todo antes de dar formato).
+  function mdToHtml(md) {
+    var text = String(md || '');
+    if (text.indexOf('---') === 0) {
+      var parts = text.split('---');
+      if (parts.length >= 3) text = parts.slice(2).join('---');
+    }
+    text = text.trim().replace(/^##\s+.*\n+/, ''); // el título ya se muestra arriba
+
+    var blocks = text.split(/\n{2,}/);
+    return blocks.map(function (block) {
+      var b = block.trim();
+      if (!b) return '';
+      var inline = function (s) {
+        return esc(s)
+          .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+          .replace(/(^|[^*])\*([^*\n]+)\*(?!\*)/g, '$1<em>$2</em>');
+      };
+      if (/^###\s+/.test(b)) return '<h3>' + inline(b.replace(/^###\s+/, '')) + '</h3>';
+      if (/^##\s+/.test(b)) return '<h2>' + inline(b.replace(/^##\s+/, '')) + '</h2>';
+      if (/^(\s*[-*]\s+.+\n?)+$/.test(b)) {
+        return '<ul>' + b.split('\n').map(function (li) {
+          return '<li>' + inline(li.replace(/^\s*[-*]\s+/, '')) + '</li>';
+        }).join('') + '</ul>';
+      }
+      return '<p>' + inline(b).replace(/\n/g, '<br>') + '</p>';
+    }).join('');
   }
 
   // ─── Pantallas ─────────────────────────────────────
 
-  function screenIntro() {
-    return '' +
-      '<div class="rfl-screen rfl-screen--intro">' +
-        '<div class="rfl-intro-mark">🏛</div>' +
-        '<h2 class="rfl-h2">Vamos a prepararte una biblioteca de cursos.</h2>' +
-        '<p class="rfl-p">Vas a elegir el tema y algunas cosas más. Después, Rey Filósofo se lo encarga a su bibliotecario, que te va a armar <strong>cinco documentos cortos</strong> para leer.</p>' +
-        '<p class="rfl-p rfl-p--muted">Tarda unos 2 minutos.</p>' +
-        '<div class="rfl-actions">' +
-          '<button class="rfl-btn rfl-btn--primary" data-action="start">Empezar →</button>' +
-        '</div>' +
-      '</div>';
+  function screenLogin() {
+    return '<div class="rfl-screen">' +
+      '<h2 class="rfl-h2">Para crear tu librería necesitas una cuenta.</h2>' +
+      '<p class="rfl-p">Así tus cursos quedan guardados y los puedes leer en la Academia con el tutor.</p>' +
+      '<div class="rfl-actions"><button class="rfl-btn rfl-btn--primary" data-action="go-usuario">Iniciar sesión o crear cuenta →</button></div>' +
+    '</div>';
   }
 
-  function screenTema() {
-    var chips = ['Fórmula 1', 'Vikingos', 'Historia del fútbol', 'Alien', 'Cocina japonesa', 'Inteligencia artificial'];
-    return '' +
-      '<div class="rfl-screen">' +
-        '<div class="rfl-eyebrow">Paso 1 de ' + CONFIG_STEPS + '</div>' +
-        '<h2 class="rfl-h2">¿Sobre qué quieres aprender?</h2>' +
-        '<p class="rfl-p">Un tema, una pregunta, algo que te intrigue.</p>' +
-        '<input type="text" class="rfl-input" id="rfl-tema" placeholder="Ej: Fórmula 1" value="' + esc(state.answers.tema) + '">' +
-        '<div class="rfl-hint">Algunas ideas:</div>' +
-        '<div class="rfl-chips">' +
-          chips.map(function(c){ return '<button class="rfl-chip" data-fill="tema" data-value="' + esc(c) + '">' + esc(c) + '</button>'; }).join('') +
-        '</div>' +
-      '</div>';
-  }
-
-  function screenProposito() {
-    var opts = [
-      { id: 'desde_cero', title: '🎓 Aprender desde cero', sub: '"Nunca escuché hablar del tema y quiero entender de qué se trata."' },
-      { id: 'profundizar', title: '🔍 Profundizar lo que ya sé', sub: '"Conozco lo básico y quiero ir más adentro."' },
-      { id: 'curiosidad', title: '🎈 Curiosidad / entretenerme', sub: '"Me llamó la atención y quiero saber un poco más."' },
-      { id: 'aplicar', title: '🛠 Aplicarlo a algo concreto', sub: '"Lo necesito para un proyecto, trabajo o decisión."' }
-    ];
-    return '' +
-      '<div class="rfl-screen">' +
-        '<div class="rfl-eyebrow">Paso 2 de ' + CONFIG_STEPS + '</div>' +
-        '<h2 class="rfl-h2">¿Para qué quieres este curso?</h2>' +
-        '<p class="rfl-p">Elige lo que más se parezca a lo que buscas.</p>' +
-        '<div class="rfl-cards">' +
-          opts.map(function(o){
-            var sel = state.answers.proposito === o.id ? ' rfl-card--selected' : '';
-            return '<button class="rfl-card' + sel + '" data-answer="proposito" data-value="' + o.id + '">' +
-                     '<div class="rfl-card-title">' + o.title + '</div>' +
-                     '<div class="rfl-card-sub">' + o.sub + '</div>' +
-                   '</button>';
-          }).join('') +
-        '</div>' +
-      '</div>';
-  }
-
-  function screenDificultad() {
-    var opts = [
-      { id: 'principiante', title: 'Principiante', sub: 'Una función es como una máquina: metes un número, sale otro. Si metes 3, quizás sale 6.' },
-      { id: 'intermedio', title: 'Intermedio', sub: 'Una función asocia a cada valor de entrada un único valor de salida. Por ejemplo, f(x) = 2x duplica lo que le des.' },
-      { id: 'avanzado', title: 'Avanzado', sub: 'Una función f: A → B es una relación que asigna a cada elemento de A exactamente un elemento de B.' }
-    ];
-    return '' +
-      '<div class="rfl-screen">' +
-        '<div class="rfl-eyebrow">Paso 3 de ' + CONFIG_STEPS + '</div>' +
-        '<h2 class="rfl-h2">¿Qué tan profundo quieres ir?</h2>' +
-        '<p class="rfl-p">Mira la misma idea explicada de tres maneras y elige la que más te resuene.</p>' +
-        '<div class="rfl-cards rfl-cards--stack">' +
-          opts.map(function(o){
-            var sel = state.answers.dificultad === o.id ? ' rfl-card--selected' : '';
-            return '<button class="rfl-card' + sel + '" data-answer="dificultad" data-value="' + o.id + '">' +
-                     '<div class="rfl-card-title">' + esc(o.title) + '</div>' +
-                     '<div class="rfl-card-sub rfl-card-sub--example">' + esc(o.sub) + '</div>' +
-                   '</button>';
-          }).join('') +
-        '</div>' +
-      '</div>';
-  }
-
-  function screenConocimiento() {
-    var opts = ['Nada', 'Poco', 'Bastante', 'Soy del tema'];
-    var ids = ['nada', 'poco', 'bastante', 'del_tema'];
-    return '' +
-      '<div class="rfl-screen">' +
-        '<div class="rfl-eyebrow">Paso 4 de ' + CONFIG_STEPS + '</div>' +
-        '<h2 class="rfl-h2">¿Cuánto conocés del tema hoy?</h2>' +
-        '<p class="rfl-p">Sin exagerar ni achicar. Esto ayuda a calibrar el punto de partida.</p>' +
-        '<div class="rfl-row">' +
-          opts.map(function(label, i){
-            var sel = state.answers.conocimiento === ids[i] ? ' rfl-pill--selected' : '';
-            return '<button class="rfl-pill' + sel + '" data-answer="conocimiento" data-value="' + ids[i] + '">' + esc(label) + '</button>';
-          }).join('') +
-        '</div>' +
-      '</div>';
-  }
-
-  function screenAtraccion() {
-    return '' +
-      '<div class="rfl-screen">' +
-        '<div class="rfl-eyebrow">Paso 5 de ' + CONFIG_STEPS + '</div>' +
-        '<h2 class="rfl-h2">¿Qué te llamó la atención del tema?</h2>' +
-        '<p class="rfl-p">Cuéntame en una o dos líneas. Cuanto más concreto, mejor te va a hablar el curso.</p>' +
-        '<textarea class="rfl-input rfl-textarea" id="rfl-atraccion" placeholder="Ej: Me gusta cómo los equipos diseñan estrategias distintas cada temporada.">' + esc(state.answers.atraccion) + '</textarea>' +
-      '</div>';
-  }
-
-  function screenTecnico() {
-    var opts = [
-      { id: 'divulgativo', title: 'Divulgativo', sub: 'Un agujero negro es una región del espacio donde la gravedad es tan fuerte que ni la luz puede escapar.' },
-      { id: 'tecnico', title: 'Técnico', sub: 'Un agujero negro es una solución de las ecuaciones de campo de Einstein con horizonte de sucesos y singularidad central.' }
-    ];
-    return '' +
-      '<div class="rfl-screen">' +
-        '<div class="rfl-eyebrow">Paso 6 de ' + CONFIG_STEPS + '</div>' +
-        '<h2 class="rfl-h2">¿Cómo quieres que te expliquen?</h2>' +
-        '<p class="rfl-p">Misma idea, dos registros distintos.</p>' +
-        '<div class="rfl-cards rfl-cards--stack">' +
-          opts.map(function(o){
-            var sel = state.answers.tecnico === o.id ? ' rfl-card--selected' : '';
-            return '<button class="rfl-card' + sel + '" data-answer="tecnico" data-value="' + o.id + '">' +
-                     '<div class="rfl-card-title">' + esc(o.title) + '</div>' +
-                     '<div class="rfl-card-sub rfl-card-sub--example">' + esc(o.sub) + '</div>' +
-                   '</button>';
-          }).join('') +
-        '</div>' +
-      '</div>';
-  }
-
-  function screenEstilo() {
-    /* Los textos de STYLES_DEMO son placeholders.
-       PLACEHOLDER: reemplazar párrafos por versiones definitivas. */
-    return '' +
-      '<div class="rfl-screen">' +
-        '<div class="rfl-eyebrow">Paso 7 de ' + CONFIG_STEPS + '</div>' +
-        '<h2 class="rfl-h2">¿Cómo te gustaría leerlo?</h2>' +
-        '<p class="rfl-p">Lee estos párrafos sobre un mismo tema y elige el estilo que más te guste.</p>' +
-        '<div class="rfl-styles">' +
-          STYLES_DEMO.map(function(s){
-            var sel = state.answers.estilo === s.id ? ' rfl-style--selected' : '';
-            return '<button class="rfl-style' + sel + '" data-answer="estilo" data-value="' + s.id + '">' +
-                     '<div class="rfl-style-label">' + esc(s.label) + '</div>' +
-                     '<div class="rfl-style-text">' + esc(s.text) + '</div>' +
-                   '</button>';
-          }).join('') +
-        '</div>' +
-        '<div class="rfl-hint rfl-hint--action"><button class="rfl-link" data-answer="estilo" data-value="neutro">Me da igual, usa neutro →</button></div>' +
-      '</div>';
-  }
-
-  function screenReferencias() {
-    var opts = [
-      { id: 'si', title: 'Sí, con referencias', sub: 'Al final de cada documento vas a ver libros, autores y años.' },
-      { id: 'no', title: 'No, lectura limpia', sub: 'Sin notas al pie ni bibliografía. Solo el texto.' }
-    ];
-    return '' +
-      '<div class="rfl-screen">' +
-        '<div class="rfl-eyebrow">Paso 8 de ' + CONFIG_STEPS + '</div>' +
-        '<h2 class="rfl-h2">¿Querés que incluya referencias bibliográficas?</h2>' +
-        '<p class="rfl-p">Por si después quieres profundizar por tu cuenta.</p>' +
-        '<div class="rfl-cards rfl-cards--stack">' +
-          opts.map(function(o){
-            var sel = state.answers.referencias === o.id ? ' rfl-card--selected' : '';
-            return '<button class="rfl-card' + sel + '" data-answer="referencias" data-value="' + o.id + '">' +
-                     '<div class="rfl-card-title">' + esc(o.title) + '</div>' +
-                     '<div class="rfl-card-sub">' + esc(o.sub) + '</div>' +
-                   '</button>';
-          }).join('') +
-        '</div>' +
-      '</div>';
-  }
-
-  function screenResumen() {
+  function screenForm() {
     var a = state.answers;
-    var labelMap = {
-      proposito: { desde_cero:'Aprender desde cero', profundizar:'Profundizar', curiosidad:'Curiosidad', aplicar:'Aplicarlo a algo concreto' },
-      dificultad: { principiante:'Principiante', intermedio:'Intermedio', avanzado:'Avanzado' },
-      conocimiento: { nada:'Nada', poco:'Poco', bastante:'Bastante', del_tema:'Soy del tema' },
-      tecnico: { divulgativo:'Divulgativo', tecnico:'Técnico' },
-      referencias: { si:'Sí', no:'No' }
-    };
-    var auto = a.tema ? (a.tema + ': una introducción') : 'Mi curso';
-    var titulo = a.titulo || auto;
+    var cards = PROPOSITOS.map(function (o) {
+      var sel = a.proposito === o.id ? ' rfl-card--selected' : '';
+      return '<button class="rfl-card' + sel + '" data-answer="proposito" data-value="' + o.id + '">' +
+        '<div class="rfl-card-title">' + o.title + '</div></button>';
+    }).join('');
 
-    var rows = [
-      ['Tema', esc(a.tema || '—')],
-      ['Propósito', esc(labelMap.proposito[a.proposito] || '—')],
-      ['Dificultad', esc(labelMap.dificultad[a.dificultad] || '—')],
-      ['Lo que ya sabes', esc(labelMap.conocimiento[a.conocimiento] || '—')],
-      ['Te atrae', esc(a.atraccion || '—')],
-      ['Nivel', esc(labelMap.tecnico[a.tecnico] || '—')],
-      ['Estilo', esc(a.estilo || '—')],
-      ['Referencias', esc(labelMap.referencias[a.referencias] || '—')]
-    ];
+    var pills = CONOCIMIENTOS.map(function (o) {
+      var sel = a.conocimiento === o.id ? ' rfl-pill--selected' : '';
+      return '<button class="rfl-pill' + sel + '" data-answer="conocimiento" data-value="' + o.id + '">' + esc(o.label) + '</button>';
+    }).join('');
 
-    return '' +
-      '<div class="rfl-screen">' +
-        '<div class="rfl-eyebrow">Antes de generar</div>' +
-        '<h2 class="rfl-h2">Mira lo que elegiste</h2>' +
-        '<label class="rfl-label" for="rfl-titulo">Título del curso</label>' +
-        '<input type="text" class="rfl-input" id="rfl-titulo" value="' + esc(titulo) + '">' +
-        '<div class="rfl-summary">' +
-          rows.map(function(r){
-            return '<div class="rfl-summary-row"><span class="rfl-summary-key">' + r[0] + '</span><span class="rfl-summary-val">' + r[1] + '</span></div>';
-          }).join('') +
-        '</div>' +
-        '<div class="rfl-actions rfl-actions--split">' +
-          '<button class="rfl-btn rfl-btn--ghost" data-action="restart">Empezar de nuevo</button>' +
-          '<button class="rfl-btn rfl-btn--primary" data-action="generate">Generar mi curso →</button>' +
-        '</div>' +
-      '</div>';
+    var estilos = ESTILOS.map(function (o) {
+      var sel = a.estilo === o.id ? ' rfl-pill--selected' : '';
+      return '<button class="rfl-pill' + sel + '" data-answer="estilo" data-value="' + o.id + '">' + esc(o.label) + '</button>';
+    }).join('');
+
+    var registro = [['divulgativo', 'Divulgativo'], ['tecnico', 'Técnico']].map(function (o) {
+      var sel = a.tecnico === o[0] ? ' rfl-pill--selected' : '';
+      return '<button class="rfl-pill' + sel + '" data-answer="tecnico" data-value="' + o[0] + '">' + o[1] + '</button>';
+    }).join('');
+
+    var refs = [['si', 'Sí'], ['no', 'No']].map(function (o) {
+      var sel = a.referencias === o[0] ? ' rfl-pill--selected' : '';
+      return '<button class="rfl-pill' + sel + '" data-answer="referencias" data-value="' + o[0] + '">' + o[1] + '</button>';
+    }).join('');
+
+    return '<div class="rfl-screen">' +
+      '<p class="rfl-p">Tres preguntas y te armamos un curso de <strong>cinco documentos de cinco minutos</strong>. Empiezas a leer el primero mientras se escriben los demás.</p>' +
+
+      '<label class="rfl-label" for="rfl-tema">1. ¿Qué quieres aprender?</label>' +
+      '<input type="text" class="rfl-input" id="rfl-tema" maxlength="120" placeholder="Ej: Fórmula 1" value="' + esc(a.tema) + '">' +
+      '<div class="rfl-chips">' + TEMAS_SUGERIDOS.map(function (c) {
+        return '<button class="rfl-chip" data-fill="tema" data-value="' + esc(c) + '">' + esc(c) + '</button>';
+      }).join('') + '</div>' +
+
+      '<div class="rfl-label">2. ¿Para qué?</div>' +
+      '<div class="rfl-cards">' + cards + '</div>' +
+
+      '<div class="rfl-label">3. ¿Cuánto sabes del tema?</div>' +
+      '<div class="rfl-row">' + pills + '</div>' +
+
+      '<details class="rfl-more">' +
+        '<summary>Más opciones (estilo, registro, referencias)</summary>' +
+        '<div class="rfl-label">Estilo de escritura</div><div class="rfl-row">' + estilos + '</div>' +
+        '<div class="rfl-label">Registro</div><div class="rfl-row">' + registro + '</div>' +
+        '<div class="rfl-label">¿Referencias bibliográficas al final?</div><div class="rfl-row">' + refs + '</div>' +
+        '<label class="rfl-label" for="rfl-atraccion">¿Qué te atrae del tema? (opcional)</label>' +
+        '<textarea class="rfl-input rfl-textarea" id="rfl-atraccion" maxlength="300" placeholder="Ej: cómo los equipos diseñan estrategias distintas cada temporada.">' + esc(a.atraccion) + '</textarea>' +
+      '</details>' +
+
+      '<div class="rfl-actions">' +
+        '<button class="rfl-btn rfl-btn--primary" data-action="create">Crear mi curso →</button>' +
+      '</div>' +
+    '</div>';
   }
 
-  function screenLoader() {
-    return '' +
-      '<div class="rfl-screen rfl-screen--loader">' +
-        '<div class="rfl-loader-mark" id="rfl-loader-mark">⌛</div>' +
-        '<h2 class="rfl-h2">Estamos generando tu curso.</h2>' +
-        '<p class="rfl-p">Estamos generando cinco documentos sobre <strong>' + esc(state.answers.tema || 'tu tema') + '</strong>. Va a tardar un momento.</p>' +
-        '<p class="rfl-p rfl-p--muted" id="rfl-loader-note">Iniciando la generación…</p>' +
-        '<p class="rfl-error" id="rfl-loader-error" style="display:none"></p>' +
-        '<div class="rfl-loader-actions" style="display:none" id="rfl-loader-done"></div>' +
+  function planItem(doc) {
+    var key = String(doc.order);
+    var st = state.docs[key];
+    var status = st === 'ready'
+      ? '<span class="rfl-plan-status rfl-plan-status--ready">✓ Listo</span>'
+      : st === 'working'
+        ? '<span class="rfl-plan-status">✍ Escribiéndose…</span>'
+        : st === 'error'
+          ? '<span class="rfl-plan-status rfl-plan-status--error">No se pudo escribir</span>'
+          : '<span class="rfl-plan-status">En espera</span>';
+
+    var read = st === 'ready'
+      ? '<div class="rfl-actions" style="margin-top:8px;justify-content:flex-start;">' +
+          '<button class="rfl-btn rfl-btn--ghost" data-read="' + key + '">Leer aquí</button>' +
+          '<a class="rfl-btn rfl-btn--ghost" href="' + ACADEMIA_URL + '#lib=' + esc(state.libraryId) + '/' + key + '" target="_blank" rel="noopener">Leer con el tutor ↗</a>' +
+        '</div>'
+      : '';
+
+    return '<li class="rfl-plan-item">' +
+      '<div class="rfl-plan-head"><span class="rfl-plan-title">' + doc.order + '. ' + esc(doc.title) + '</span>' + status + '</div>' +
+      (doc.summary ? '<p class="rfl-plan-summary">' + esc(doc.summary) + '</p>' : '') +
+      (doc.ideas_fuerza && doc.ideas_fuerza.length
+        ? '<ul class="rfl-plan-ideas">' + doc.ideas_fuerza.map(function (i) { return '<li>' + esc(i) + '</li>'; }).join('') + '</ul>'
+        : '') +
+      read +
+    '</li>';
+  }
+
+  function progressNote() {
+    var n = readyCount();
+    if (state.finalized) {
+      return state.finalStatus === 'ready'
+        ? 'Tu curso está completo y ya está en tu Academia.'
+        : 'Tu curso quedó con ' + n + ' de 5 documentos. Ya está en tu Academia.';
+    }
+    if (!state.outline) return 'Diseñando el plan…';
+    if (n === 0) return 'Escribiendo el documento 1. Tarda alrededor de un minuto.';
+    return n + ' de 5 documentos listos. Los demás se escriben mientras lees.';
+  }
+
+  function screenPlan() {
+    if (!state.outline) {
+      return '<div class="rfl-screen rfl-screen--loader">' +
+        '<div class="rfl-loader-mark">⌛</div>' +
+        '<h2 class="rfl-h2">Diseñando tu curso sobre «' + esc(state.answers.tema) + '»…</h2>' +
+        '<p class="rfl-p rfl-p--muted">En unos segundos verás los cinco documentos y sus ideas fuerza.</p>' +
+        (state.error ? '<p class="rfl-error">' + esc(state.error) + '</p><div class="rfl-actions"><button class="rfl-btn rfl-btn--primary" data-action="retry">Reintentar</button><button class="rfl-btn rfl-btn--ghost" data-action="restart">Volver</button></div>' : '') +
       '</div>';
+    }
+
+    var docs = (state.outline.documents || []).slice().sort(function (a, b) { return a.order - b.order; });
+    var firstReady = state.docs['1'] === 'ready';
+
+    return '<div class="rfl-screen">' +
+      '<div class="rfl-eyebrow">Tu curso</div>' +
+      '<h2 class="rfl-h2">' + esc(state.outline.title || state.answers.tema) + '</h2>' +
+      '<p class="rfl-progress-note">' + esc(progressNote()) + '</p>' +
+      (firstReady && !state.finalized
+        ? '<div class="rfl-actions" style="justify-content:flex-start;"><button class="rfl-btn rfl-btn--primary" data-read="1">Empezar a leer el documento 1 →</button></div>'
+        : '') +
+      (state.finalized
+        ? '<div class="rfl-actions" style="justify-content:flex-start;"><a class="rfl-btn rfl-btn--primary" href="' + ACADEMIA_URL + '#lib=' + esc(state.libraryId) + '/1">Abrir en la Academia →</a><button class="rfl-btn rfl-btn--ghost" data-action="new-course">Crear otro curso</button></div>'
+        : '') +
+      '<ol class="rfl-plan">' + docs.map(planItem).join('') + '</ol>' +
+      (state.error ? '<p class="rfl-error">' + esc(state.error) + '</p><div class="rfl-actions"><button class="rfl-btn rfl-btn--ghost" data-action="retry">Reintentar los que faltan</button></div>' : '') +
+    '</div>';
+  }
+
+  function screenReading() {
+    var r = state.reading;
+    return '<div class="rfl-screen">' +
+      '<div class="rfl-actions" style="justify-content:space-between;">' +
+        '<button class="rfl-btn rfl-btn--ghost" data-action="back-plan">← Plan del curso</button>' +
+        '<a class="rfl-btn rfl-btn--ghost" href="' + ACADEMIA_URL + '#lib=' + esc(state.libraryId) + '/' + r.order + '" target="_blank" rel="noopener">Leer con el tutor ↗</a>' +
+      '</div>' +
+      '<p class="rfl-progress-note" id="rfl-reading-progress">' + esc(progressNote()) + '</p>' +
+      '<article class="rfl-reader">' +
+        '<div class="rfl-eyebrow">Documento ' + r.order + ' de 5</div>' +
+        '<h2>' + esc(r.title) + '</h2>' +
+        (r.html || '<p class="rfl-p--muted">Cargando…</p>') +
+      '</article>' +
+      '<p class="rfl-p rfl-p--muted">¿Algo no te quedó claro? Ábrelo en la Academia con el tutor: marca el fragmento y pregúntale.</p>' +
+      '<div class="rfl-actions" style="justify-content:space-between;">' +
+        '<button class="rfl-btn rfl-btn--ghost" data-action="back-plan">← Plan del curso</button>' +
+        (state.docs[String(r.order + 1)] === 'ready'
+          ? '<button class="rfl-btn rfl-btn--primary" data-read="' + (r.order + 1) + '">Documento ' + (r.order + 1) + ' →</button>'
+          : '') +
+      '</div>' +
+    '</div>';
   }
 
   // ─── Render ────────────────────────────────────────
 
-  function renderProgress() {
-    if (state.step <= 0 || state.step >= 9) return '';
-    var pct = progressPct();
-    return '' +
-      '<div class="rfl-progress">' +
-        '<div class="rfl-progress-bar" style="width:' + pct + '%"></div>' +
-      '</div>';
-  }
-
-  function renderNavButtons() {
-    if (state.step <= 0) return '';
-    if (state.step >= 9) return '';
-    var back = state.step > 1 ? '<button class="rfl-btn rfl-btn--ghost" data-action="back">← Atrás</button>' : '<span></span>';
-    var next = '<button class="rfl-btn rfl-btn--primary" data-action="next">Continuar →</button>';
-    return '<div class="rfl-actions rfl-actions--split">' + back + next + '</div>';
-  }
-
-  function currentScreen() {
-    switch (state.step) {
-      case 0: return screenIntro();
-      case 1: return screenTema();
-      case 2: return screenProposito();
-      case 3: return screenDificultad();
-      case 4: return screenConocimiento();
-      case 5: return screenAtraccion();
-      case 6: return screenTecnico();
-      case 7: return screenEstilo();
-      case 8: return screenReferencias();
-      case 9: return screenResumen();
-      case 10: return screenLoader();
-      default: return screenIntro();
-    }
-  }
-
   function render() {
     var root = getRoot();
     if (!root) return;
-    root.innerHTML = '' +
-      '<div class="rfl-wrap">' +
-        renderProgress() +
-        '<div class="rfl-body" id="rfl-body">' +
-          currentScreen() +
-        '</div>' +
-        renderNavButtons() +
-      '</div>';
-    // Si estamos en el loader, simular el proceso
-    if (state.step === 10) {
-      simulateLoader();
+    var body;
+    if (!isLoggedIn()) body = screenLogin();
+    else if (state.phase === 'reading' && state.reading) body = screenReading();
+    else if (state.phase === 'plan' || state.phase === 'done') body = screenPlan();
+    else body = screenForm();
+    root.innerHTML = '<div class="rfl-wrap"><div class="rfl-body" id="rfl-body">' + body + '</div></div>';
+  }
+
+  // En lectura no se re-renderiza todo (perdería la posición):
+  // solo se actualiza la nota de progreso.
+  function refresh() {
+    if (!mounted) return;
+    if (state.phase === 'reading' && state.reading) {
+      var el = document.getElementById('rfl-reading-progress');
+      if (el) el.textContent = progressNote();
+      return;
     }
+    render();
   }
 
-  function simulateLoader() {
-    // El loader real lo maneja callGenerateCourse().
-  }
-
-  // ─── Input handling ────────────────────────────────
-
-  function readField(id) {
-    var el = document.getElementById(id);
-    return el ? el.value.trim() : '';
-  }
-
-  function saveCurrentField() {
-    switch (state.step) {
-      case 1: state.answers.tema = readField('rfl-tema'); break;
-      case 5: state.answers.atraccion = readField('rfl-atraccion'); break;
-      case 9: state.answers.titulo = readField('rfl-titulo'); break;
-    }
-  }
-
-  function validStep() {
-    // Devuelve null si está OK, o un mensaje de error
-    switch (state.step) {
-      case 1: return state.answers.tema ? null : 'Escribe un tema para continuar.';
-      case 2: return state.answers.proposito ? null : 'Elige una opción.';
-      case 3: return state.answers.dificultad ? null : 'Elige un nivel.';
-      case 4: return state.answers.conocimiento ? null : 'Elige una opción.';
-      case 6: return state.answers.tecnico ? null : 'Elige un nivel técnico.';
-      case 7: return state.answers.estilo ? null : 'Elige un estilo (o "me da igual").';
-      case 8: return state.answers.referencias ? null : 'Elige una opción.';
-    }
-    return null;
-  }
-
-  function showError(msg) {
+  function showFormError(msg) {
     var body = document.getElementById('rfl-body');
     if (!body) return;
     var existing = body.querySelector('.rfl-error');
@@ -443,219 +378,153 @@
     body.appendChild(div);
   }
 
-  function onNext() {
-    saveCurrentField();
-    var err = validStep();
-    if (err) { showError(err); return; }
-    if (state.step < 9) {
-      state.step++;
+  // ─── Generación ────────────────────────────────────
+
+  function payload() {
+    var a = state.answers;
+    return {
+      title: (a.tema || '').trim(),
+      libraryId: state.libraryId || undefined,
+      params: {
+        tema: (a.tema || '').trim(),
+        proposito: a.proposito,
+        conocimiento: a.conocimiento,
+        dificultad: DIFICULTAD_POR_CONOCIMIENTO[a.conocimiento] || 'intermedio',
+        atraccion: a.atraccion || '',
+        tecnico: a.tecnico || DEFAULTS.tecnico,
+        estilo: a.estilo || DEFAULTS.estilo,
+        referencias: a.referencias || DEFAULTS.referencias
+      }
+    };
+  }
+
+  async function ensureOutline() {
+    if (state.outline && state.libraryId) return;
+    var res = await ApiClient.post('reyfilosofo', '/library/generate-outline', payload());
+    if (!res || !res.libraryId || !res.outline) throw new Error('No se pudo diseñar el plan del curso.');
+    state.libraryId = res.libraryId;
+    state.outline = res.outline;
+    saveDraft();
+    refresh();
+  }
+
+  async function generateDoc(index) {
+    var key = String(index + 1);
+    state.docs[key] = 'working';
+    refresh();
+    for (var attempt = 0; attempt < 2; attempt++) {
+      try {
+        var res = await ApiClient.post('reyfilosofo', '/library/generate-document', {
+          libraryId: state.libraryId,
+          index: index
+        });
+        if (res && res.document) {
+          state.docs[key] = 'ready';
+          saveDraft();
+          refresh();
+          return true;
+        }
+      } catch (e) {
+        console.warn('[LIBRERIA] Documento ' + key + ', intento ' + (attempt + 1) + ':', e.message);
+      }
+      if (attempt === 0) await sleep(RETRY_PAUSE_MS);
+    }
+    state.docs[key] = 'error';
+    saveDraft();
+    refresh();
+    return false;
+  }
+
+  async function run() {
+    if (running) return;
+    running = true;
+    state.error = null;
+    try {
+      await ensureOutline();
+
+      var didCall = false;
+      for (var i = 0; i < 5; i++) {
+        if (state.docs[String(i + 1)] === 'ready') continue;
+        if (didCall) await sleep(PAUSE_BETWEEN_DOCS_MS); // límite de la IA
+        await generateDoc(i);
+        didCall = true;
+      }
+
+      if (readyCount() === 5 || Object.keys(state.docs).length === 5) {
+        var fin = await ApiClient.post('reyfilosofo', '/library/finalize', { libraryId: state.libraryId });
+        state.finalized = true;
+        state.finalStatus = fin && fin.status;
+        if (readyCount() < 5) {
+          state.error = 'Algunos documentos no se pudieron escribir. Puedes reintentarlo más tarde desde Mi Biblioteca.';
+        }
+        if (state.phase !== 'reading') state.phase = 'done';
+        saveDraft();
+      }
+    } catch (err) {
+      state.error = (err && err.message) || 'Ocurrió un error inesperado.';
       saveDraft();
+    } finally {
+      running = false;
+      refresh();
+    }
+  }
+
+  async function openDoc(order) {
+    state.phase = 'reading';
+    state.reading = { order: order, title: '', html: '' };
+    var doc = (state.outline && state.outline.documents || []).filter(function (d) { return Number(d.order) === order; })[0];
+    if (doc) state.reading.title = doc.title;
+    render();
+    window.scrollTo(0, 0);
+    try {
+      var data = await ApiClient.get('reyfilosofo', '/library/' + state.libraryId + '/document/' + order);
+      if (data && data.document && state.reading && state.reading.order === order) {
+        state.reading.title = data.document.title || state.reading.title;
+        state.reading.html = mdToHtml(data.document.content_md);
+        render();
+      }
+    } catch (e) {
+      if (state.reading) state.reading.html = '<p class="rfl-error">No se pudo cargar el documento: ' + esc(e.message) + '</p>';
       render();
     }
   }
 
-  function onBack() {
-    saveCurrentField();
-    if (state.step > 1) {
-      state.step--;
-      saveDraft();
-      render();
-    }
-  }
+  // ─── Eventos ───────────────────────────────────────
 
-  function onStart() {
-    state.step = 1;
+  function onCreate() {
+    var a = state.answers;
+    a.tema = (document.getElementById('rfl-tema') || {}).value || a.tema;
+    a.tema = String(a.tema || '').trim();
+    var atr = document.getElementById('rfl-atraccion');
+    if (atr) a.atraccion = atr.value.trim();
+
+    if (!a.tema) return showFormError('Escribe un tema.');
+    if (!a.proposito) return showFormError('Elige para qué quieres el curso.');
+    if (!a.conocimiento) return showFormError('Elige cuánto sabes del tema.');
+
+    state.phase = 'plan';
     saveDraft();
     render();
+    run();
   }
 
   function onAnswer(field, value) {
+    var tema = document.getElementById('rfl-tema');
+    if (tema) state.answers.tema = tema.value;
+    var atr = document.getElementById('rfl-atraccion');
+    if (atr) state.answers.atraccion = atr.value;
+    var details = document.querySelector('.rfl-more');
+    var wasOpen = details && details.open;
+
     state.answers[field] = value;
     saveDraft();
     render();
-  }
 
-  function onFillTema(value) {
-    state.answers.tema = value;
-    saveDraft();
-    render();
-  }
-
-  function onGenerate() {
-    saveCurrentField();
-    if (!state.answers.titulo) {
-      state.answers.titulo = state.answers.tema + ': una introducción';
-    }
-    state.step = 10;
-    state.error = null;
-    state.result = null;
-    saveDraft();
-    render();
-    callGenerateCourse();
-  }
-
-  // Orquestador secuencial: 1 outline + 5 docs, uno por request
-  // para respetar el límite de 5 req/min de Google AI Studio Free Tier.
-  async function callGenerateCourse() {
-    var note = document.getElementById('rfl-loader-note');
-    var done = document.getElementById('rfl-loader-done');
-    var errBox = document.getElementById('rfl-loader-error');
-
-    if (!window.ApiClient || !ApiClient.post) {
-      if (note) note.textContent = 'Error: ApiClient no disponible.';
-      return;
-    }
-
-    var setStatus = function (msg) {
-      if (note) note.textContent = msg;
-    };
-
-    var markSuccess = function () {
-      var mark = document.getElementById('rfl-loader-mark');
-      if (mark) {
-        mark.style.animation = 'none';
-        mark.textContent = '\u2713';
-        mark.style.fontSize = '2.4rem';
-      }
-    };
-
-    var markError = function () {
-      var mark = document.getElementById('rfl-loader-mark');
-      if (mark) {
-        mark.style.animation = 'none';
-        mark.textContent = '\u26A0';
-      }
-    };
-
-    var showFinalButtons = function (success) {
-      if (!done) return;
-      done.style.display = 'block';
-      if (success) {
-        done.innerHTML = '<button class="rfl-btn rfl-btn--primary" data-action="go-academy">Ir a la Academia \u2192</button>';
-      } else {
-        done.innerHTML = '<button class="rfl-btn rfl-btn--ghost" data-action="retry-generate">Reintentar</button>';
-      }
-    };
-
-    var payload = {
-      title: state.answers.titulo,
-      params: {
-        tema: state.answers.tema,
-        proposito: state.answers.proposito,
-        dificultad: state.answers.dificultad,
-        conocimiento: state.answers.conocimiento,
-        atraccion: state.answers.atraccion,
-        tecnico: state.answers.tecnico,
-        estilo: state.answers.estilo,
-        referencias: state.answers.referencias
-      }
-    };
-
-    try {
-      setStatus('Paso 1/7 \u00B7 Dise\u00F1ando los cinco documentos\u2026');
-
-      var outlineRes = await ApiClient.post(
-        'reyfilosofo',
-        '/library/generate-outline',
-        payload
-      );
-
-      if (!outlineRes || !outlineRes.libraryId) {
-        throw new Error('Respuesta inv\u00E1lida al generar el outline');
-      }
-
-      var libraryId = outlineRes.libraryId;
-      state.libraryId = libraryId;
-      saveDraft();
-
-      var failedIndexes = [];
-
-      for (var i = 0; i < 5; i++) {
-        var docNum = i + 1;
-        var stepNum = i + 2;
-        setStatus('Paso ' + stepNum + '/7 \u00B7 Escribiendo documento ' + docNum + ' de 5\u2026');
-
-        var docSuccess = false;
-
-        for (var attempt = 0; attempt < 2; attempt++) {
-          try {
-            var docRes = await ApiClient.post(
-              'reyfilosofo',
-              '/library/generate-document',
-              { libraryId: libraryId, index: i }
-            );
-
-            if (docRes && docRes.document) {
-              docSuccess = true;
-              break;
-            }
-          } catch (docErr) {
-            console.warn('[LIBRERIA-SEQ] Doc ' + docNum + ' intento ' + (attempt + 1) + ' fall\u00F3:', docErr.message);
-          }
-
-          if (attempt === 0) {
-            setStatus('Paso ' + stepNum + '/7 \u00B7 Reintentando documento ' + docNum + '\u2026');
-            await new Promise(function (r) { setTimeout(r, 5000); });
-          }
-        }
-
-        if (!docSuccess) {
-          failedIndexes.push(docNum);
-        }
-
-        if (i < 4) {
-          await new Promise(function (r) { setTimeout(r, 12000); });
-        }
-      }
-
-      setStatus('Paso 7/7 \u00B7 Revisando el conjunto\u2026');
-
-      var finalRes = await ApiClient.post(
-        'reyfilosofo',
-        '/library/finalize',
-        { libraryId: libraryId }
-      );
-
-      state.result = { libraryId: libraryId, status: finalRes.status };
-      clearDraft();
-      markSuccess();
-
-      if (failedIndexes.length === 0) {
-        setStatus('\u00A1Listo! Tu curso tiene los 5 documentos. Ya est\u00E1 en la Academia.');
-      } else {
-        var missing = failedIndexes.join(', ');
-        setStatus('Curso creado con ' + finalRes.generatedCount + ' de 5 documentos. Faltaron: ' + missing + '.');
-      }
-
-      showFinalButtons(true);
-
-    } catch (err) {
-      markError();
-      var msg = err && err.message ? err.message : 'Error desconocido';
-      setStatus('No se pudo completar el curso.');
-
-      if (errBox) {
-        errBox.style.display = 'block';
-        errBox.textContent = msg;
-      }
-
-      showFinalButtons(false);
+    if (wasOpen) {
+      var d = document.querySelector('.rfl-more');
+      if (d) d.open = true;
     }
   }
-
-
-  function onRestart() {
-    if (!confirm('¿Empezar de nuevo? Se van a borrar tus respuestas.')) return;
-    resetAll();
-  }
-
-  function onBackToInicio() {
-    if (window.ReyFilosofo && typeof window.ReyFilosofo.navigateTo === 'function') {
-      window.ReyFilosofo.navigateTo('inicio');
-    }
-  }
-
-  // ─── Delegación de eventos ─────────────────────────
 
   function bindEvents() {
     var root = getRoot();
@@ -663,62 +532,75 @@
     root._rflBound = true;
 
     root.addEventListener('click', function (ev) {
-      var t = ev.target.closest('[data-action],[data-answer],[data-fill]');
+      var t = ev.target.closest('[data-action],[data-answer],[data-fill],[data-read]');
       if (!t) return;
 
-      if (t.dataset.action === 'start') { onStart(); return; }
-      if (t.dataset.action === 'next') { onNext(); return; }
-      if (t.dataset.action === 'back') { onBack(); return; }
-      if (t.dataset.action === 'generate') { onGenerate(); return; }
-      if (t.dataset.action === 'restart') { onRestart(); return; }
-      if (t.dataset.action === 'back-to-inicio') { onBackToInicio(); return; }
-      if (t.dataset.action === 'go-academy') {
-        window.location.href = '/pages/archive-template.html';
-        return;
-      }
-      if (t.dataset.action === 'retry-generate') {
-        state.error = null;
-        state.step = 10;
-        render();
-        callGenerateCourse();
-        return;
+      if (t.dataset.read) { openDoc(Number(t.dataset.read)); return; }
+
+      switch (t.dataset.action) {
+        case 'create': onCreate(); return;
+        case 'retry': run(); render(); return;
+        case 'back-plan':
+          state.phase = state.finalized ? 'done' : 'plan';
+          state.reading = null;
+          render();
+          return;
+        case 'restart':
+          state = freshState();
+          clearDraft();
+          render();
+          return;
+        case 'new-course':
+          if (running) return;
+          state = freshState();
+          clearDraft();
+          render();
+          return;
+        case 'go-usuario':
+          if (window.ReyFilosofo && window.ReyFilosofo.navigateTo) window.ReyFilosofo.navigateTo('usuario');
+          return;
       }
 
-      if (t.dataset.fill === 'tema') { onFillTema(t.dataset.value); return; }
+      if (t.dataset.fill === 'tema') {
+        state.answers.tema = t.dataset.value;
+        var input = document.getElementById('rfl-tema');
+        if (input) input.value = t.dataset.value;
+        saveDraft();
+        return;
+      }
       if (t.dataset.answer) { onAnswer(t.dataset.answer, t.dataset.value); return; }
     });
 
     root.addEventListener('input', function (ev) {
       if (ev.target.id === 'rfl-tema') { state.answers.tema = ev.target.value; saveDraft(); }
       if (ev.target.id === 'rfl-atraccion') { state.answers.atraccion = ev.target.value; saveDraft(); }
-      if (ev.target.id === 'rfl-titulo') { state.answers.titulo = ev.target.value; saveDraft(); }
     });
   }
 
   // ─── Ciclo de vida ─────────────────────────────────
 
   function mount() {
-    loadDraft();
-
-    // Si el draft quedó atascado en el loader (step 10) pero no hay
-    // una generación corriendo, volver al resumen para desbloquear.
-    if (state.step === 10) {
-      state.step = 9;
-      saveDraft();
-    }
-
+    mounted = true;
+    if (!running) loadDraft();
     render();
     bindEvents();
+
+    // Reanudar una generación interrumpida (pestaña cerrada o recarga).
+    if (!running && isLoggedIn() && (state.phase === 'plan' || state.phase === 'reading') && !state.finalized) {
+      if (state.phase === 'reading') { state.phase = 'plan'; render(); }
+      run();
+    }
   }
 
   function unmount() {
-    // No hacemos nada por ahora; el draft persiste en localStorage.
+    // La generación sigue en segundo plano mientras la página esté abierta.
+    mounted = false;
   }
 
   window.ReyFilosofoLibreria = {
     mount: mount,
     unmount: unmount,
-    reset: resetAll,
+    reset: function () { state = freshState(); clearDraft(); render(); },
     getState: function () { return JSON.parse(JSON.stringify(state)); }
   };
 })();

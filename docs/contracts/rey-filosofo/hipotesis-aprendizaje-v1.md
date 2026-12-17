@@ -1,0 +1,139 @@
+# Contrato · Hipótesis de aprendizaje · Rey Filósofo
+
+**Versión:** 1.0.0 (regla `hipotesis-1.0.0`)
+**Fecha:** 2026-12-17
+**Estado:** implementado (bloque 1). Pendiente: bloque 2 (historietas) y verificación por ideas clave.
+
+## 1. Promesa
+
+> Evidencia → mapa de aprendizaje → ZDP → adaptación. La adaptación debe poder explicarse y rastrearse.
+
+Este contrato define qué significa cumplir esa promesa:
+
+1. Los microtests **abren** la hipótesis; no la cierran.
+2. Lo que la sostiene o la corrige es el **desempeño**: lo que la persona logra al leer textos reales con el tutor.
+3. La ZDP se mide con **cuánta ayuda** necesita la persona para explicar una idea con sus palabras.
+4. La hipótesis **llega de verdad** al tutor y cambia sus respuestas.
+5. La persona **ve, cuestiona y borra** todo lo que se infiere sobre ella.
+
+## 2. Unidad de evidencia
+
+Toda observación se guarda como un documento `LearningEvidence`. Todos los módulos, presentes y futuros, escriben en este formato.
+
+| Campo | Significado |
+|---|---|
+| `userId` / `sessionId` | Dueño: usuario autenticado o invitado. Nunca un userId tomado del cuerpo de la petición. |
+| `source` | `microtest`, `tutor`, `persona` |
+| `kind` | `microtest_resultado`, `tutor_interaccion`, `tutor_reformulacion`, `cuestionamiento`, `cuestionamiento_retirado` |
+| `context` | `module`, `documentId`, `documentTitle`, `libraryId`, `fragment`, `episodeId` |
+| `observation` | Lo observado (según `kind`, ver abajo) |
+| `help_level` | 0–3, nivel de ayuda (§3) |
+| `help_type` | `ejemplo`, `principio`, `analogia`, `secuencia` (los indicadores de la Brújula) |
+| `judge` | Quién interpretó: `regla`, `ia` o `persona` |
+| `rule_version` | Versión de la regla que interpretó |
+
+`observation` por tipo:
+
+- `microtest_resultado`: `testId`, `attemptId`, `firm_key`, `shape`, `counts`, `descripcion`. Nunca las respuestas crudas.
+- `tutor_interaccion`: `mode`, `texto` (pregunta recortada a 300 caracteres).
+- `tutor_reformulacion`: `verdict` (`logrado`, `parcial`, `no_logrado`), `texto` (recortado a 600).
+- `cuestionamiento`: `hypothesisKey`, `motivo` (opcional, 300).
+
+**La hipótesis no se guarda.** Se recalcula siempre desde la evidencia (`hypothesisEngine.build`). Si la persona borra evidencia, su hipótesis cambia.
+
+## 3. Escalera de ayuda y episodio de comprensión
+
+En la Academia, cada pregunta sobre un documento abre un **episodio**. El episodio se cierra cuando la persona explica la idea con sus palabras y el tutor juzga `logrado`.
+
+| Modo | Lo que hace el tutor | Nivel |
+|---|---|---|
+| `reformulacion` sin ayuda previa | Compara la explicación con el texto | 0 |
+| `pregunta` | Orienta y da una pista; no entrega la explicación completa | 1 |
+| `pista` | Una pista más | 1 |
+| `apoyo` + tipo | Ejemplo, analogía, idea general o paso a paso, sin resolverlo todo | 2 |
+| `seguimiento` (texto libre dentro del episodio) | Responde la duda concreta | 2 |
+| `explicacion` | Explicación completa | 3 |
+
+- El **nivel del episodio** es la ayuda máxima recibida antes del primer `logrado`. Lo calcula el servidor desde su propio registro.
+- La IA conversa y propone el veredicto (última línea `VEREDICTO: …`); el kernel lo extrae y no lo muestra como texto. Queda registrado con `judge: 'ia'` y así se indica a la persona.
+
+## 4. Reglas de la hipótesis (`hipotesis-1.0.0`)
+
+### 4.1 Hipótesis de forma (cómo abordas un contenido)
+
+- Fuente inicial: último intento de cada microtest de la dimensión, sumando conteos.
+- Afirmación: indicador(es) con más conteo; un empate se dice como «en la misma medida».
+- Práctica (solo `entrada_al_contenido`): tipos de ayuda presentes en episodios que terminaron en `logrado`.
+  - Menos de 3 → estado `inicial` (se informa que hay poca práctica).
+  - 3 o más y coincide con el microtest → `sostenida`.
+  - 3 o más y no coincide → `en_revision`, con alternativa. **El tutor sigue a la práctica, no al cuestionario.**
+
+### 4.2 Hipótesis de ZDP
+
+Zona de cada episodio cerrado:
+
+| Resultado | Zona |
+|---|---|
+| `logrado` con nivel 0 | `autonomia` |
+| `logrado` con nivel 1–2 | `zdp` |
+| `logrado` con nivel 3 | `apoyo_alto` |
+| No logrado después de nivel 3 | `fuera_de_alcance` |
+
+- Por documento: últimos 3 resultados. 1 resultado → `inicial`; mayoría de 2 o más → `sostenida`; sin mayoría → `en_revision`.
+- Lectura global: últimos 5 resultados. Menos de 3 → `inicial`; mayoría de 3 o más → `sostenida`; si no, `en_revision`.
+- Empates: gana la zona del resultado más reciente.
+- Un episodio sin reformulación no produce ZDP (se informa como «pregunta abierta»).
+
+### 4.3 La persona tiene la última palabra
+
+- `cuestionamiento` posterior a toda la evidencia → `cuestionada`. **El tutor no la usa.**
+- Evidencia nueva después del cuestionamiento → `en_revision`.
+- `cuestionamiento_retirado` posterior → vuelve el estado calculado.
+
+### 4.4 Sin números inventados
+
+Los estados son palabras (`inicial`, `sostenida`, `en_revision`, `cuestionada`). Cada hipótesis trae su «porqué» en lenguaje simple y los identificadores de la evidencia que la sostiene. El motor es una función pura: la misma evidencia produce siempre el mismo resultado (se prueba en `hypothesisEngine.test.js`).
+
+## 5. Del perfil a la respuesta
+
+`pedagogyFor(hipótesis, documento)` entrega al tutor solo hipótesis no cuestionadas:
+
+- `entrada`: cómo prefiere entrar la persona (o la alternativa que indica la práctica).
+- `zona_documento`: autonomía → respuestas breves; ZDP → no adelantarse; apoyo alto → lenguaje simple y conexión con lo que sabe.
+
+Cada respuesta devuelve `rf.adaptacion`, una explicación determinista de «por qué te respondí así», visible en el chat.
+
+## 6. API
+
+Base: `/api/reyfilosofo/aprendizaje` (token opcional; invitado con `sessionId`).
+
+| Método | Ruta | Uso |
+|---|---|---|
+| GET | `/hipotesis` | Hipótesis calculada, con zonas y episodios |
+| GET | `/evidencia` | Expediente en lenguaje simple |
+| POST | `/cuestionar` | `{ key, motivo? }` |
+| POST | `/retirar-cuestionamiento` | `{ key }` |
+| DELETE | `/evidencia/:id` | Borra una evidencia propia |
+| POST | `/evidencia/borrar-todo` | `{ confirmar: true }` |
+
+Si una persona autenticada todavía trae su `sessionId` de invitado, su evidencia de invitado pasa a su cuenta.
+
+## 7. Privacidad
+
+- Los logs del tutor ya no incluyen el mensaje de la persona ni el documento.
+- Se recorta todo texto guardado (fragmento 400, pregunta 300, reformulación 600 caracteres).
+- La persona puede borrar cualquier evidencia, o toda.
+
+## 8. Cómo se conectan los módulos futuros
+
+Un módulo nuevo (historietas, «En qué se parece», matemáticas) solo necesita:
+
+1. Escribir evidencia con `evidenceRecorder.record(owner, {...})`, con su `context.module`.
+2. Si mide comprensión, usar episodios con `help_level` y una reformulación con veredicto.
+3. Si propone una dimensión nueva, agregarla al catálogo `DIMENSIONS` con su regla y sus pruebas, y subir la versión de la regla.
+
+## 9. Pendiente
+
+- **Verificación por ideas clave:** comprobar la reformulación también contra las ideas fuerza del documento con una regla fija (hoy decide la IA y se informa).
+- **Bloque 2 · Historietas:** subida por autores independientes (formato, ficha, licencia abierta, crédito) e integración de bibliotecas abiertas (StoryWeaver), leídas en la Academia y conectadas a esta misma evidencia.
+- **Formato como evidencia:** registrar si la persona comprende mejor con imagen o con texto.

@@ -121,6 +121,9 @@ app.use("/api/reyfilosofo/microtests", mongooseServerless, microtestRoutes);
 app.use("/api/profile", mongooseServerless, profileRoutes);
 app.use("/auth", mongooseServerless, authRoutes);
 app.use("/api/reyfilosofo/library", mongooseServerless, libraryRoutes);
+// Hipótesis y evidencia de aprendizaje (contrato hipotesis-aprendizaje v1)
+const learningRoutes = require("./logodemocracy-api/src/routes/learningRoutes");
+app.use("/api/reyfilosofo/aprendizaje", mongooseServerless, learningRoutes);
 app.use("/api/reyfilosofo", mongooseServerless, rfRoutes);
 
 // ─── Utilidad para normalizar texto ───────────────────

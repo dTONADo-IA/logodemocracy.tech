@@ -365,3 +365,9 @@
   .rfl-summary-row { flex-direction: column; gap: 2px; }
   .rfl-summary-val { text-align: left; }
 }
+
+/* ─── Librería v2: formulario único, plan y lectura ─── */
+.rfl-screen .rfl-label { display: block; margin-top: 18px; margin-bottom: 6px; }
+a.rfl-btn { display: inline-block; text-decoration: none; }
+.rfl-more { margin-top: 18px; }
+.rfl-more > summary { cursor: pointer; font-size: 0.82rem; color: var(--accent, #d97706); }

@@ -1,73 +1,237 @@
+// RFKernel — núcleo del tutor cognitivo Rey Filósofo.
+//
+// Flujo (contrato hipotesis-aprendizaje v1):
+//
+//   mensaje → hipótesis vigente → modo de la escalera de ayuda
+//           → respuesta del tutor adaptada → evidencia → persistencia
+//
+// Cambios respecto de la versión anterior:
+//   - La hipótesis de aprendizaje llega de verdad a la IA (antes se
+//     calculaba una estrategia y se descartaba).
+//   - Se eliminó la "transferencia" inventada (mensaje largo sin "?").
+//   - Cada interacción sobre un documento de la Academia queda como
+//     evidencia, con el nivel de ayuda decidido por el servidor.
+
+'use strict';
+
 const ContextAssembler = require('./ContextAssembler');
 const EventDetector = require('./EventDetector');
 const FSMManager = require('./FSMManager');
-const ZDPResolver = require('./ZDPResolver');
-const AnalogyEngine = require('./AnalogyEngine');
-const ScaffoldEngine = require('./ScaffoldEngine');
-const CompetencyTracker = require('./CompetencyTracker');
-const TransferDetector = require('./TransferDetector');
-const PersistenceManager = require('./PersistenceManager');
 const RFResponseGenerator = require('./RFResponseGenerator');
+const hypothesisEngine = require('./hypothesisEngine');
+const evidenceRecorder = require('./evidenceRecorder');
+
+const MODES = ['pregunta', 'pista', 'apoyo', 'seguimiento', 'explicacion', 'reformulacion'];
+const HELP_TYPES = ['ejemplo', 'principio', 'analogia', 'secuencia'];
+
+// Nivel de ayuda que entrega cada modo (contrato §3).
+const LEVEL_BY_MODE = {
+  pregunta: 1,
+  pista: 1,
+  apoyo: 2,
+  seguimiento: 2,
+  explicacion: 3,
+  reformulacion: null
+};
+
+const VERDICT_RE = /^\s*\**\s*VEREDICTO\s*:\s*\**\s*(logrado|parcial|no_logrado|no logrado)\s*\**\s*$/im;
+
+function isAcademia(externalContext) {
+  if (!externalContext) return false;
+  const candidates = [
+    externalContext.source,
+    externalContext.metadata && externalContext.metadata.originModule
+  ].filter(Boolean).map(function (x) { return String(x).toLowerCase(); });
+  return candidates.some(function (s) {
+    return s.indexOf('academia') !== -1 || s.indexOf('academy') !== -1;
+  });
+}
+
+function documentInfo(externalContext) {
+  const asset = (externalContext && externalContext.asset) || {};
+  const meta = (externalContext && externalContext.metadata) || {};
+  const lib = meta.personalLibrary || null;
+  return {
+    documentId: asset.file || asset.title || null,
+    documentTitle: asset.title || null,
+    libraryId: lib && lib.id ? String(lib.id) : null,
+    fragment: asset.selectedFragment || null,
+    question: asset.userQuestion || null
+  };
+}
+
+function normalizeRf(rawRf, academia) {
+  const rf = rawRf && typeof rawRf === 'object' ? rawRf : {};
+  let mode = MODES.indexOf(rf.mode) !== -1 ? rf.mode : null;
+  const episodeId = rf.episode_id ? String(rf.episode_id).slice(0, 100) : null;
+
+  if (!academia) return { mode: null, help_type: null, episode_id: null };
+
+  if (!mode) mode = episodeId ? 'seguimiento' : 'pregunta';
+
+  return {
+    mode: mode,
+    help_type: mode === 'apoyo' && HELP_TYPES.indexOf(rf.help_type) !== -1 ? rf.help_type : null,
+    episode_id: episodeId
+  };
+}
+
+function extractVerdict(text) {
+  if (typeof text !== 'string') return { text: text, verdict: null };
+  const match = text.match(VERDICT_RE);
+  if (!match) return { text: text, verdict: null };
+  const verdict = match[1].toLowerCase().replace(' ', '_');
+  return { text: text.replace(VERDICT_RE, '').trim(), verdict: verdict };
+}
+
+// "Por qué te respondí así" — explicación determinista para la persona.
+function explainAdaptation(rf, pedagogy) {
+  if (!rf.mode) return null;
+  const partes = [];
+  const modoTexto = {
+    pregunta: 'Te di una orientación y una pista, no la respuesta completa, para que puedas intentarlo tú primero.',
+    pista: 'Te di solo una pista, como pediste.',
+    apoyo: 'Te di el tipo de apoyo que pediste, sin resolverlo todo.',
+    seguimiento: 'Respondí tu duda concreta sin resolver por ti la idea completa.',
+    explicacion: 'Te di la explicación completa que pediste.',
+    reformulacion: 'Comparé tu explicación con lo que dice el texto.'
+  }[rf.mode];
+  if (modoTexto) partes.push(modoTexto);
+
+  if (pedagogy.entrada_frase && rf.mode !== 'apoyo' && rf.mode !== 'reformulacion') {
+    partes.push(
+      'Intenté entrar ' + pedagogy.entrada_frase +
+      ', porque tu hipótesis de aprendizaje (estado: ' + pedagogy.entrada_estado.replace('_', ' ') +
+      ') dice que así entras mejor. Si no te representa, puedes cuestionarla en tu perfil.'
+    );
+  }
+  return partes.join(' ');
+}
 
 const RFKernel = {
-  async process({ userId, sessionId, provider_module, content, user_response, metadata, externalContext }) {
-    // 1. Ensamblaje de memorias
+  async process({
+    req,
+    userId,
+    sessionId,
+    identitySessionId,
+    provider_module,
+    content,
+    user_response,
+    metadata,
+    externalContext
+  }) {
+    // 1. Memorias de sesión (estado de conversación).
     const ctx = await ContextAssembler.assemble(userId, sessionId, provider_module);
-    
-    // --- INYECCIÓN DEL SOBRE (SOPHIA) ---
 
     if (externalContext) {
-      // Extraemos la auditoría desde la metadata (o volcamos el objeto completo si no está estructurado así)
       ctx.sophiaAudit = externalContext.metadata?.sophiaAudit || externalContext.metadata || externalContext;
-      // Extraemos el activo cognitivo puro
       ctx.cognitiveAsset = externalContext.asset || externalContext;
     }
-    // ------------------------------------
 
-    // 2. Evaluación de transferencia cognitiva
-    const transfer = TransferDetector.analyze(user_response, metadata?.concept);
-    
-    // 3. Detección de eventos cognitivos y mutación FSM
-    const detectedEvents = EventDetector.detect({ user_response, fsm_state: ctx.session.fsm_state });
-    if (transfer.detected) {
-      detectedEvents.push("successful_transfer");
+    // 2. Dueño de la evidencia y modo de la escalera de ayuda.
+    const academia = isAcademia(externalContext);
+    const rf = normalizeRf(metadata && metadata.rf, academia);
+    const doc = documentInfo(externalContext);
+
+    const owner = evidenceRecorder.resolveOwner(req, identitySessionId || sessionId);
+    if (req && req.user && identitySessionId) {
+      await evidenceRecorder.adoptGuestEvidence(req, identitySessionId);
     }
-    
-    detectedEvents.forEach(event => FSMManager.transition(ctx.session, event));
-    
-    // 4. Resolución pedagógica (ZDP) y selección de anclajes
-    const strategy = ZDPResolver.resolve(ctx.profile, ctx.session.fsm_state);
-    const analogy = await AnalogyEngine.select(metadata?.concept, ctx.profile, ctx.learningMap);
-    
-    // 5. Aplicación de andamiaje
-    const scaffold = ScaffoldEngine.apply(content, strategy, analogy, ctx.session.fsm_state);
-    const tutorResponse = await RFResponseGenerator.generate({
-      content,
-      scaffold,
-      context: ctx
-    });
-    
-    // 6. Actualización de competencias
-    if (metadata?.competence) {
-      await CompetencyTracker.update(ctx.learningMap, metadata.competence, user_response, transfer.score);
-    } else if (Array.isArray(metadata?.competencies)) {
-      for (const comp of metadata.competencies) {
-        await CompetencyTracker.update(ctx.learningMap, comp, user_response, transfer.score);
+
+    // 3. Hipótesis vigente → pedagogía para esta respuesta.
+    let pedagogy = hypothesisEngine.pedagogyFor(null, null);
+    if (academia && owner) {
+      try {
+        const evidence = await evidenceRecorder.load(owner);
+        pedagogy = hypothesisEngine.pedagogyFor(hypothesisEngine.build(evidence), doc.documentId);
+      } catch (error) {
+        console.error('[RF KERNEL] No se pudo calcular la hipótesis:', error.message);
       }
     }
-    
-    // 7. Persistencia
+
+    // 4. Estado de la conversación (solo eventos declarados).
+    const detectedEvents = EventDetector.detect({
+      user_response: user_response || content,
+      fsm_state: ctx.session.fsm_state
+    });
+    detectedEvents.forEach(function (event) { FSMManager.transition(ctx.session, event); });
+
+    // 5. Respuesta del tutor.
+    const raw = await RFResponseGenerator.generate({
+      content,
+      context: ctx,
+      pedagogy,
+      rf
+    });
+
+    let reply = raw;
+    let verdict = null;
+    if (rf.mode === 'reformulacion') {
+      const parsed = extractVerdict(raw);
+      reply = parsed.text;
+      verdict = parsed.verdict;
+    }
+
+    // 6. Evidencia (solo Academia, solo con dueño identificable).
+    if (academia && owner && rf.episode_id) {
+      const evContext = {
+        module: 'academia',
+        documentId: doc.documentId,
+        documentTitle: doc.documentTitle,
+        libraryId: doc.libraryId,
+        fragment: doc.fragment,
+        episodeId: rf.episode_id
+      };
+
+      if (rf.mode === 'reformulacion') {
+        if (verdict) {
+          await evidenceRecorder.record(owner, {
+            source: 'tutor',
+            kind: 'tutor_reformulacion',
+            judge: 'ia',
+            context: evContext,
+            observation: {
+              verdict: verdict,
+              texto: evidenceRecorder.clip(content, 600)
+            }
+          });
+        }
+      } else {
+        await evidenceRecorder.record(owner, {
+          source: 'tutor',
+          kind: 'tutor_interaccion',
+          judge: 'regla',
+          context: evContext,
+          help_level: LEVEL_BY_MODE[rf.mode],
+          help_type: rf.help_type,
+          observation: {
+            mode: rf.mode,
+            texto: evidenceRecorder.clip(rf.mode === 'pregunta' && doc.question ? doc.question : content, 300)
+          }
+        });
+      }
+    }
+
+    // 7. Persistencia de la sesión.
     await ContextAssembler.persist(ctx);
 
     return {
-      content: tutorResponse,
-      reply: tutorResponse,
-      adapted_content: tutorResponse,
+      content: reply,
+      reply: reply,
+      adapted_content: reply,
       fsm_state: ctx.session.fsm_state,
-      scaffold_type: scaffold.scaffold_type,
-      transfer_detected: transfer.detected
+      rf: rf.mode ? {
+        mode: rf.mode,
+        episode_id: rf.episode_id,
+        help_level: LEVEL_BY_MODE[rf.mode],
+        verdict: verdict,
+        adaptacion: explainAdaptation(rf, pedagogy),
+        rule_version: hypothesisEngine.RULE_VERSION
+      } : null
     };
   }
 };
+
+RFKernel._extractVerdict = extractVerdict;
 
 module.exports = RFKernel;
