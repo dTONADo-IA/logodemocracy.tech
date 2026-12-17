@@ -41,6 +41,8 @@ const clioInvestigacionSchema = new mongoose.Schema({
     fecha: { type: Date, default: null }
   },
   senado: { type: mongoose.Schema.Types.Mixed, default: null },   // lo que la persona copió desde senado.cl
+  config: { type: mongoose.Schema.Types.Mixed, default: null },   // banco de trabajo: receta, herramientas y preguntas guía
+  chat: { type: [{ rol: { type: String, enum: ['persona', 'ia'] }, texto: { type: String, maxlength: 1500 }, propuesta: mongoose.Schema.Types.Mixed, fecha: { type: Date, default: Date.now } }], default: [] },   // conversación con el asistente (últimos 30)
   snapshot: { type: mongoose.Schema.Types.Mixed, default: null }, // expediente al enviar (reproducibilidad)
   hash: { type: String, default: null },
   enviadaAt: { type: Date, default: null },

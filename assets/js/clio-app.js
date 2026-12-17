@@ -124,7 +124,7 @@
     pInv.then(function (inv) {
       S.inv = inv;
       var bol = inv ? inv.boletin : boletin;
-      return Promise.all([cargarExpediente(bol), yo()]);
+      return Promise.all([cargarExpediente(bol), yo(), S.estante ? null : api('/estante').then(function (x) { S.estante = x; }).catch(function () {})]);
     }).then(function (r) {
       S.exp = r[0];
       if (!S.inv && token()) {
@@ -154,10 +154,15 @@
     if ((x = e.votaciones.filter(function (v) { return v.id === ref; })[0])) return { tipo: 'votacion', capa: 'HECHO', titulo: 'Votación en ' + x.camara + ': ' + (x.tema || x.tipo || ''), detalle: x.si + ' a favor, ' + x.no + ' en contra, ' + (x.abst || 0) + ' abstenciones', fecha: x.fecha, url: x.fuente.humano };
     if ((x = e.patrones.filter(function (p) { return p.id === ref; })[0])) return { tipo: 'patron', capa: 'PATRON', titulo: x.titulo + (x.valor ? ': ' + x.valor : ''), detalle: x.detalle || x.formula, fecha: null, url: null };
     if ((x = e.opacidades.filter(function (o) { return o.id === ref; })[0])) return { tipo: 'opacidad', capa: 'OPACIDAD', titulo: x.titulo, detalle: x.texto, fecha: x.desde || null, url: null };
+    if (ref.indexOf('CV:') === 0 && S.cv && S.cv.res) {
+      var va = S.exp.votaciones.filter(function (v) { return v.id === S.cv.a; })[0], vb = S.exp.votaciones.filter(function (v) { return v.id === S.cv.b; })[0];
+      return { tipo: 'patron', capa: 'PATRON', titulo: 'Cambio de voto: ' + S.cv.res.cambiaron.length + ' parlamentarios entre dos votaciones',
+        detalle: (va ? etiquetaVot(va) : '') + ' → ' + (vb ? etiquetaVot(vb) : '') + '. ' + S.cv.res.cambiaron.slice(0, 25).map(function (x) { return x.nombre + ' (' + x.de + '→' + x.a + ')'; }).join('; '), fecha: vb ? vb.fecha : null, url: null };
+    }
     return null;
   }
 
-  function htmlExpediente() {
+  function secFicha() {
     var e = S.exp, f = e.ficha, h = '';
     h += '<div class="ca-ficha">' + capa('HECHO') + ' <span class="ca-date">consultado ' + fecha(e.meta.consultado) + '</span>' +
       '<dl><dt>Ingresó</dt><dd>' + fecha(f.fecha_ingreso) + ' · ' + esc(f.iniciativa || '') + (f.camara_origen ? ' en ' + esc(f.camara_origen) : '') + '</dd>' +
@@ -168,7 +173,10 @@
       '</dl><div class="ca-src">Fuentes: ' + e.meta.fuentes.map(function (s) { return '<a href="' + esc(s.humano) + '" target="_blank" rel="noopener">' + esc(s.nombre) + ' ↗</a>'; }).join('') +
       (f.link_mocion ? '<a href="' + esc(f.link_mocion) + '" target="_blank" rel="noopener">Texto original ↗</a>' : '') + '</div></div>';
 
-    h += htmlSenado();
+    return h;
+  }
+  function secCalculos() {
+    var e = S.exp, f = e.ficha, h = '';
     if (e.patrones.length) {
       h += '<h2>Lo que Clío calculó</h2><p class="ca-muted">Cálculos repetibles con los hechos de abajo. No explican por qué pasó algo: te dicen dónde mirar.</p>';
       e.patrones.forEach(function (p) {
@@ -178,12 +186,20 @@
           (p.pregunta ? '<p class="ca-q">' + esc(p.pregunta) + '</p>' : '') + '<p class="ca-date">Cálculo: ' + esc(p.formula) + '</p></div>' + pinBtn(p.id) + '</div>';
       });
     }
+    return h;
+  }
+  function secZonas() {
+    var e = S.exp, f = e.ficha, h = '';
     if (e.opacidades.length) {
       h += '<h2>Zonas oscuras</h2><p class="ca-muted">Lo que no se puede saber con datos públicos. También es un hallazgo.</p>';
       e.opacidades.forEach(function (o) {
         h += '<div class="ca-row ca-row--OPACIDAD"><div class="ca-row-main"><div class="ca-row-head">' + capa('OPACIDAD') + '<span class="ca-row-t">' + esc(o.titulo) + '</span>' + (o.desde ? '<span class="ca-date">' + fecha(o.desde) + ' → ' + fecha(o.hasta) + '</span>' : '') + '</div><p>' + esc(o.texto) + '</p></div>' + (o.temporal ? '' : pinBtn(o.id)) + '</div>';
       });
     }
+    return h;
+  }
+  function secVotaciones() {
+    var e = S.exp, f = e.ficha, h = '';
     if (e.votaciones.length) {
       h += '<h2>Votaciones (' + e.votaciones.length + ')</h2><p class="ca-muted">Agrupadas por etapa. Toca ☆ en las que quieras usar como pista.</p>';
       var gv = [];
@@ -205,6 +221,10 @@
         if (g.items.length > 4) h += '<button class="ca-more" data-ab="' + esc(key) + '">' + (ab ? 'Mostrar menos' : 'Ver las ' + (g.items.length - 4) + ' votaciones restantes') + '</button>';
       });
     }
+    return h;
+  }
+  function secLinea() {
+    var e = S.exp, f = e.ficha, h = '';
     h += '<h2>Línea de tiempo (' + e.hitos.length + ' trámites)</h2><p class="ca-muted">Cada paso oficial del proyecto, ordenado por fecha. Guarda como pista los que te llamen la atención.</p>';
     var grupos = [];
     e.hitos.forEach(function (x) { var g = grupos[grupos.length - 1]; if (!g || g.etapa !== (x.etapa || 'Sin etapa')) grupos.push(g = { etapa: x.etapa || 'Sin etapa', items: [] }); g.items.push(x); });
@@ -216,7 +236,82 @@
       });
       if (g.items.length > 6) h += '<button class="ca-more" data-etapa="' + gi + '">' + (abierta ? 'Mostrar menos' : 'Ver los ' + (g.items.length - 6) + ' trámites restantes') + '</button>';
     });
-    h += '<h2>Aún no conectado</h2><p class="ca-muted">Estas fuentes vienen en la próxima etapa de Clío: ' + e.pendientes.map(esc).join(' · ') + '. Mientras tanto, puedes agregarlas tú en el cuaderno como hechos con su enlace.</p>';
+    return h;
+  }
+  function nominalDe(v) { return v.nominal && v.nominal.length ? v.nominal : (v.idCamara ? S.nominal[v.idCamara] : null); }
+  function normNombre(n) { return String(n || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z ]/g, ' ').split(/\s+/).filter(Boolean).sort().join(' '); }
+  function votoCorto(v) { v = String(v || ''); return /^s[ií]$|afirm/i.test(v) ? 'Sí' : /^no$|contra|negat/i.test(v) ? 'No' : /absten/i.test(v) ? 'Abstención' : v || '—'; }
+  function compararVotos(a, b) {
+    var ma = {}, mb = {}, res = { cambiaron: [], iguales: 0, soloA: [], soloB: [] };
+    nominalDe(a).forEach(function (x) { ma[normNombre(x.nombre)] = x; });
+    nominalDe(b).forEach(function (x) { mb[normNombre(x.nombre)] = x; });
+    Object.keys(ma).forEach(function (k) {
+      if (!mb[k]) { res.soloA.push(ma[k].nombre); return; }
+      var va = votoCorto(ma[k].voto), vb = votoCorto(mb[k].voto);
+      if (va === vb) res.iguales++; else res.cambiaron.push({ nombre: ma[k].nombre, de: va, a: vb });
+    });
+    Object.keys(mb).forEach(function (k) { if (!ma[k]) res.soloB.push(mb[k].nombre); });
+    res.cambiaron.sort(function (x, y) { return (x.de + x.a).localeCompare(y.de + y.a) || x.nombre.localeCompare(y.nombre); });
+    return res;
+  }
+  function etiquetaVot(v) { return fecha(v.fecha) + ' · ' + v.camara + ' · ' + String(v.tema || v.tipo || 'Votación').slice(0, 70) + ' (' + v.si + '–' + v.no + ')'; }
+  function secCambioVoto() {
+    var e = S.exp, vs = e.votaciones.filter(function (v) { return v.idCamara || (v.nominal && v.nominal.length); });
+    var h = '<h2>Quién cambió su voto</h2><p class="ca-muted">Elige dos votaciones de la misma cámara. Clío compara, parlamentario por parlamentario, cómo votó en cada una.</p>';
+    if (vs.length < 2) return h + '<p class="ca-muted">Hacen falta al menos dos votaciones con detalle por parlamentario.</p>';
+    var cv = S.cv || {}, opts = function (sel) { return vs.map(function (v) { return '<option value="' + esc(v.id) + '"' + (sel === v.id ? ' selected' : '') + '>' + esc(etiquetaVot(v)) + '</option>'; }).join(''); };
+    var defA = cv.a || vs[0].id, defB = cv.b || vs[vs.length - 1].id;
+    h += '<div class="ca-nb-block"><label class="ca-lab" for="caCvA">Primera votación</label><select id="caCvA">' + opts(defA) + '</select>' +
+      '<label class="ca-lab" for="caCvB">Segunda votación</label><select id="caCvB">' + opts(defB) + '</select>' +
+      '<div class="ca-actions"><button class="clio-btn clio-btn--primary" data-act="cv-comparar">Comparar</button></div><p class="ca-save" id="caCvMsg" aria-live="polite"></p>';
+    if (cv.res) {
+      var r = cv.res, ref = 'CV:' + cv.a + ':' + cv.b;
+      h += '<div class="ca-row ca-row--PATRON"><div class="ca-row-main"><div class="ca-row-head">' + capa('PATRON') + '<span class="ca-row-t">' + r.cambiaron.length + ' cambiaron su voto · ' + r.iguales + ' votaron igual</span></div>' +
+        '<p>' + (r.soloA.length + r.soloB.length) + ' votaron solo en una de las dos (no estaban, o no eran parlamentarios en ese momento).</p>' +
+        (r.cambiaron.length ? '<ul class="ca-nominal">' + r.cambiaron.map(function (x) { return '<li>' + esc(x.nombre) + ': <span class="ca-v-' + (x.de === 'Sí' ? 'Si' : x.de === 'No' ? 'No' : '') + '">' + esc(x.de) + '</span> → <span class="ca-v-' + (x.a === 'Sí' ? 'Si' : x.a === 'No' ? 'No' : '') + '">' + esc(x.a) + '</span></li>'; }).join('') + '</ul>' : '') +
+        '<p class="ca-q">Un cambio de voto no prueba nada por sí solo. ¿Qué cambió en el texto o en el contexto entre ambas votaciones?</p><p class="ca-date">Cálculo: mismo nombre en ambas votaciones, voto distinto</p></div>' + pinBtn(ref) + '</div>';
+    }
+    return h + '</div>';
+  }
+  function preguntasDisponibles() {
+    var e = S.exp, c = configActual(), out = [];
+    (c.preguntas || []).forEach(function (p) { out.push({ texto: p, de: 'Tu receta' }); });
+    e.patrones.forEach(function (p) { if (p.pregunta) out.push({ texto: p.pregunta, de: p.titulo }); });
+    e.opacidades.forEach(function (o) { if (o.pregunta) out.push({ texto: o.pregunta, de: o.titulo }); });
+    return out;
+  }
+  function secPreguntas() {
+    var ps = preguntasDisponibles(), mias = S.inv ? S.inv.notas.filter(function (n) { return n.capa === 'PREGUNTA'; }).map(function (n) { return n.texto; }) : [];
+    var h = '<h2>Preguntas abiertas</h2><p class="ca-muted">Las preguntas que deja el expediente. Llévate a tu cuaderno las que quieras responder.</p>';
+    ps.forEach(function (p, k) {
+      var ya = mias.indexOf(p.texto) >= 0;
+      h += '<div class="ca-row"><div class="ca-row-main"><div class="ca-row-head"><span class="capa capa--PREGUNTA">Pregunta</span><span class="ca-date">' + esc(p.de) + '</span></div><div>' + esc(p.texto) + '</div></div>' +
+        (S.inv ? '<button class="ca-pin" data-preg="' + k + '" aria-pressed="' + ya + '" aria-label="Llevar al cuaderno"' + (editable() && !ya ? '' : ' disabled') + '>' + (ya ? '✓' : '+') + '</button>' : '') + '</div>';
+    });
+    mias.filter(function (m) { return !ps.some(function (p) { return p.texto === m; }); }).forEach(function (m) {
+      h += '<div class="ca-row"><div class="ca-row-main"><div class="ca-row-head"><span class="capa capa--PREGUNTA">Pregunta</span><span class="ca-date">Tuya</span></div><div>' + esc(m) + '</div></div></div>';
+    });
+    return h;
+  }
+  function secProximamente(t) {
+    return '<div class="ca-row ca-row--OPACIDAD"><div class="ca-row-main"><div class="ca-row-head"><span class="ca-badge">Próximamente</span><span class="ca-row-t">' + esc(t.nombre) + '</span></div><p>' + esc(t.para) + ' Mientras tanto, puedes agregar lo que encuentres en tu cuaderno como hechos con su enlace.</p></div></div>';
+  }
+  function configActual() {
+    if (S.inv && S.inv.config) return S.inv.config;
+    var r = S.estante && S.estante.recetas[0];
+    return S.configLocal || (r ? { receta: r.id, herramientas: r.herramientas.slice(), preguntas: [] } : { receta: 'completo', herramientas: ['ficha', 'senado', 'calculos', 'zonas', 'votaciones', 'cambio_voto', 'linea', 'preguntas'], preguntas: [] });
+  }
+  function herramienta(id) { return S.estante ? S.estante.herramientas.filter(function (x) { return x.id === id; })[0] : null; }
+  function receta(id) { return S.estante ? S.estante.recetas.filter(function (x) { return x.id === id; })[0] : null; }
+  function htmlExpediente() {
+    var c = configActual(), h = '', r = receta(c.receta);
+    h += '<div class="ca-cfg"><span>Banco de trabajo: <strong>' + esc(r ? r.nombre : 'Personalizado') + '</strong></span><button class="ca-more" data-tab="ia">Ajustar con el asistente</button></div>';
+    if (c.preguntas && c.preguntas.length) h += '<div class="ca-guia"><p class="ca-kicker">Preguntas que guían tu investigación</p><ul>' + c.preguntas.map(function (p) { return '<li>' + esc(p) + '</li>'; }).join('') + '</ul></div>';
+    var SEC = { ficha: secFicha, senado: htmlSenado, calculos: secCalculos, zonas: secZonas, votaciones: secVotaciones, cambio_voto: secCambioVoto, linea: secLinea, preguntas: secPreguntas };
+    c.herramientas.forEach(function (id) {
+      if (SEC[id]) h += SEC[id]();
+      else { var t = herramienta(id); if (t) h += '<h2>' + esc(t.nombre) + '</h2>' + secProximamente(t); }
+    });
     return h;
   }
 
@@ -237,6 +332,56 @@
       '<p class="ca-help">Si ese enlace no muestra nada útil, abre <a href="' + esc(fs.humano) + '" target="_blank" rel="noopener">la ficha del proyecto en senado.cl ↗</a>, entra a «Tramitación» y copia esa página completa.</p>' +
       '<textarea id="caSenTxt" placeholder="Pega aquí lo que copiaste del Senado" style="margin-top:10px;min-height:120px"></textarea>' +
       '<div class="ca-actions"><button class="clio-btn clio-btn--primary" data-act="senado-leer">Leer lo que pegué</button><button class="clio-btn clio-btn--ghost" data-act="senado-cerrar">Cancelar</button></div><p class="ca-save" id="caSenMsg" aria-live="polite"></p>';
+  }
+
+  function htmlAsistente() {
+    var i = S.inv;
+    if (!i) return htmlCuaderno();
+    var c = configActual(), ed = editable(), h = '';
+    h += '<p class="ca-lead" style="font-size:16px">Arma tu banco de trabajo: elige una receta, ordena las herramientas a tu gusto o conversa con el asistente para que te proponga una configuración. El asistente no agrega hechos ni cambia las reglas de rigor: solo ordena tus herramientas.</p>';
+    h += '<h2>Conversar con el asistente</h2><div class="ca-chat" id="caChat">';
+    if (!(i.chat || []).length) h += '<p class="ca-muted">Cuéntale qué quieres averiguar. Por ejemplo: «Quiero saber si algún diputado cambió su voto después de que el Gobierno puso urgencia».</p>';
+    (i.chat || []).forEach(function (m, k) {
+      h += '<div class="ca-msg ca-msg--' + m.rol + '">' + esc(m.texto) + '</div>';
+      if (m.rol === 'ia' && m.propuesta && m.propuesta.herramientas) {
+        var r = receta(m.propuesta.receta);
+        h += '<div class="ca-prop"><p class="ca-kicker">Propuesta</p><p><strong>' + esc(r ? r.nombre : 'Configuración personalizada') + '</strong>' + (m.propuesta.motivo ? ': ' + esc(m.propuesta.motivo) : '') + '</p>' +
+          '<ol>' + m.propuesta.herramientas.map(function (id) { var t = herramienta(id); return '<li>' + esc(t ? t.nombre : id) + '</li>'; }).join('') + '</ol>' +
+          (m.propuesta.preguntas && m.propuesta.preguntas.length ? '<p class="ca-muted">Preguntas guía: ' + m.propuesta.preguntas.map(esc).join(' · ') + '</p>' : '') +
+          (ed ? '<div class="ca-actions"><button class="clio-btn clio-btn--primary" data-aplicar="' + k + '">Aplicar</button></div>' : '') + '</div>';
+      }
+    });
+    h += '</div><form class="ca-search" id="caChatF"><input type="text" id="caChatIn" maxlength="1200" placeholder="Escribe aquí…" aria-label="Mensaje para el asistente"><button class="clio-btn clio-btn--primary" type="submit">Enviar</button></form><p class="ca-save" id="caChatMsg" aria-live="polite">' + (S.restantes != null ? S.restantes + ' mensajes disponibles hoy' : '') + '</p>';
+    h += '<h2>Recetas</h2><ul class="ca-list">' + (S.estante ? S.estante.recetas : []).map(function (r) {
+      var act = c.receta === r.id;
+      return '<li><button class="ca-item" data-receta="' + esc(r.id) + '"' + (ed ? '' : ' disabled') + '><span class="ca-item-t">' + esc(r.nombre) + (act ? '<span class="ca-estado ca-estado--publicada">En uso</span>' : '') + '</span><span class="ca-item-m">' + esc(r.para) + '</span></button></li>';
+    }).join('') + '</ul>';
+    h += '<h2>Tu banco de trabajo</h2><div class="ca-nb-block">';
+    c.herramientas.forEach(function (id, k) {
+      var t = herramienta(id) || { nombre: id, para: '' };
+      h += '<div class="ca-tool"><div><strong>' + esc(t.nombre) + '</strong>' + (t.proximamente ? ' <span class="ca-badge">Próximamente</span>' : '') + '<br><span class="ca-muted">' + esc(t.para) + '</span></div>' +
+        (ed ? '<div class="ca-tool-btns"><button class="ca-pin" data-mv="' + k + ':-1" aria-label="Subir"' + (k <= 1 ? ' disabled' : '') + '>↑</button><button class="ca-pin" data-mv="' + k + ':1" aria-label="Bajar"' + (k === 0 || k === c.herramientas.length - 1 ? ' disabled' : '') + '>↓</button>' + (t.fija ? '' : '<button class="ca-pin" data-quitar="' + esc(id) + '" aria-label="Quitar">✕</button>') + '</div>' : '') + '</div>';
+    });
+    var fuera = (S.estante ? S.estante.herramientas : []).filter(function (t) { return c.herramientas.indexOf(t.id) < 0; });
+    if (ed && fuera.length) h += '<p class="ca-kicker" style="margin-top:14px">Agregar</p><div class="ca-ex">' + fuera.map(function (t) { return '<button class="ca-chip" data-agregar="' + esc(t.id) + '">+ ' + esc(t.nombre) + '</button>'; }).join('') + '</div>';
+    h += '</div>';
+    return h;
+  }
+  function guardarConfig(c) {
+    S.inv.config = c; var y = window.scrollY; pintarMesa(); window.scrollTo(0, y);
+    api('/investigaciones/' + S.inv.id, { method: 'PUT', body: { config: c } }).then(function (d) { S.inv.config = d.config; })
+      .catch(function (e) { alert('No se pudo guardar la configuración: ' + e.message); });
+  }
+  function enviarChat(txt) {
+    S.inv.chat = (S.inv.chat || []).concat([{ rol: 'persona', texto: txt }]); pintarMesa();
+    var m2 = document.getElementById('caChatMsg'); if (m2) m2.textContent = 'El asistente está pensando…';
+    api('/investigaciones/' + S.inv.id + '/asistente', { method: 'POST', body: { mensaje: txt } }).then(function (d) {
+      S.inv.chat.push({ rol: 'ia', texto: d.respuesta, propuesta: d.propuesta }); S.restantes = d.restantes; pintarMesa();
+      var c = document.getElementById('caChat'); if (c && c.lastElementChild) c.lastElementChild.scrollIntoView({ block: 'end' });
+    }).catch(function (e) {
+      S.inv.chat.pop(); pintarMesa(); var m3 = document.getElementById('caChatMsg'); if (m3) m3.textContent = e.message;
+      var inp = document.getElementById('caChatIn'); if (inp) inp.value = txt;
+    });
   }
 
   function htmlCuaderno() {
@@ -283,8 +428,8 @@
     root.innerHTML = '<div class="ca"><a class="ca-back" href="' + (i ? '#mis' : '#buscar') + '">← ' + (i ? 'Mis investigaciones' : 'Buscar otro proyecto') + '</a>' +
       '<p class="ca-kicker">Boletín ' + esc(e.meta.boletin) + (i ? ' · <span class="ca-estado ca-estado--' + i.estado + '">' + ESTADOS[i.estado] + '</span>' : '') + '</p>' +
       '<h1>' + esc(e.ficha.titulo) + '</h1>' +
-      '<div class="ca-tabs" role="tablist"><button role="tab" data-tab="exp" aria-selected="' + (S.tab === 'exp') + '">Expediente</button><button role="tab" data-tab="nb" aria-selected="' + (S.tab === 'nb') + '">Cuaderno' + (n ? '<small>' + n + '</small>' : '') + '</button></div>' +
-      '<div id="caPanel">' + (S.tab === 'exp' ? htmlExpediente() : htmlCuaderno()) + '</div></div>';
+      '<div class="ca-tabs" role="tablist"><button role="tab" data-tab="exp" aria-selected="' + (S.tab === 'exp') + '">Expediente</button><button role="tab" data-tab="nb" aria-selected="' + (S.tab === 'nb') + '">Cuaderno' + (n ? '<small>' + n + '</small>' : '') + '</button><button role="tab" data-tab="ia" aria-selected="' + (S.tab === 'ia') + '">Asistente</button></div>' +
+      '<div id="caPanel">' + (S.tab === 'exp' ? htmlExpediente() : S.tab === 'nb' ? htmlCuaderno() : htmlAsistente()) + '</div></div>';
     pintarLateral();
   }
 
@@ -316,6 +461,16 @@
     var t = ev.target.closest('button'); if (!t || !root.contains(t)) return;
     if (t.hasAttribute('data-tab')) { S.tab = t.getAttribute('data-tab'); pintarMesa(); return; }
     if (t.hasAttribute('data-pin')) { togglePin(t.getAttribute('data-pin')); return; }
+    if (t.hasAttribute('data-receta')) { var rc = receta(t.getAttribute('data-receta')); if (rc && editable()) guardarConfig({ receta: rc.id, herramientas: rc.herramientas.slice(), preguntas: rc.preguntas.slice(), motivo: '' }); return; }
+    if (t.hasAttribute('data-mv')) { var mv = t.getAttribute('data-mv').split(':'), c0 = JSON.parse(JSON.stringify(configActual())), a0 = +mv[0], b0 = a0 + (+mv[1]); if (b0 < 1 || b0 >= c0.herramientas.length) return; var tmp = c0.herramientas[a0]; c0.herramientas[a0] = c0.herramientas[b0]; c0.herramientas[b0] = tmp; c0.receta = 'personal'; guardarConfig(c0); return; }
+    if (t.hasAttribute('data-quitar')) { var c1 = JSON.parse(JSON.stringify(configActual())); c1.herramientas = c1.herramientas.filter(function (x) { return x !== t.getAttribute('data-quitar'); }); c1.receta = 'personal'; guardarConfig(c1); return; }
+    if (t.hasAttribute('data-agregar')) { var c2 = JSON.parse(JSON.stringify(configActual())); c2.herramientas.push(t.getAttribute('data-agregar')); c2.receta = 'personal'; guardarConfig(c2); return; }
+    if (t.hasAttribute('data-aplicar')) { var pr = S.inv.chat[+t.getAttribute('data-aplicar')].propuesta; if (pr && editable()) { S.tab = 'exp'; guardarConfig(JSON.parse(JSON.stringify(pr))); window.scrollTo(0, 0); } return; }
+    if (t.hasAttribute('data-preg')) {
+      var pq = preguntasDisponibles()[+t.getAttribute('data-preg')]; if (!pq || !editable()) return;
+      S.inv.notas.push({ id: 'n' + Date.now().toString(36), capa: 'PREGUNTA', texto: pq.texto, url: '', fuente: '', contraste: '' });
+      var y3 = window.scrollY; pintarMesa(); window.scrollTo(0, y3); guardar(true); return;
+    }
     if (t.hasAttribute('data-ab')) { var kk = t.getAttribute('data-ab'); S.abiertas[kk] = !S.abiertas[kk]; var y0 = window.scrollY; pintarMesa(); window.scrollTo(0, y0); return; }
     if (t.hasAttribute('data-nom')) {
       var idv = t.getAttribute('data-nom'); t.disabled = true; t.textContent = 'Consultando a la Cámara…';
@@ -328,6 +483,18 @@
     if (t.hasAttribute('data-del')) { if (confirm('¿Borrar esta nota?')) { S.inv.notas.splice(+t.getAttribute('data-del'), 1); pintarMesa(); guardar(true); } return; }
     if (t.hasAttribute('data-decision')) { decidir(t.getAttribute('data-decision')); return; }
     var act = t.getAttribute('data-act');
+    if (act === 'cv-comparar') {
+      var ia = document.getElementById('caCvA').value, ib = document.getElementById('caCvB').value, cm = document.getElementById('caCvMsg');
+      if (ia === ib) { cm.textContent = 'Elige dos votaciones distintas.'; return; }
+      var va = S.exp.votaciones.filter(function (v) { return v.id === ia; })[0], vb = S.exp.votaciones.filter(function (v) { return v.id === ib; })[0];
+      t.disabled = true; cm.textContent = 'Consultando el voto de cada parlamentario…';
+      var traer = function (v) { return nominalDe(v) ? Promise.resolve() : api('/votacion/' + encodeURIComponent(v.idCamara)).then(function (d) { S.nominal[v.idCamara] = d.votos || []; }); };
+      Promise.all([traer(va), traer(vb)]).then(function () {
+        if (!nominalDe(va).length || !nominalDe(vb).length) throw new Error('Una de las votaciones no trae el detalle por parlamentario.');
+        S.cv = { a: ia, b: ib, res: compararVotos(va, vb) }; var y4 = window.scrollY; pintarMesa(); window.scrollTo(0, y4);
+      }).catch(function (e) { t.disabled = false; cm.textContent = e.message; });
+      return;
+    }
     if (act === 'senado-abrir') { S.senadoForm = true; var y2 = window.scrollY; pintarMesa(); window.scrollTo(0, y2); return; }
     if (act === 'senado-cerrar') { S.senadoForm = false; pintarMesa(); return; }
     if (act === 'senado-leer') {
@@ -363,6 +530,10 @@
       if (!confirm('¿Borrar esta investigación? No se puede deshacer.')) return;
       api('/investigaciones/' + S.inv.id, { method: 'DELETE' }).then(function () { S.inv = null; go('#mis'); }).catch(function (e) { alert(e.message); });
     }
+  });
+  root.addEventListener('submit', function (ev) {
+    if (ev.target.id !== 'caChatF') return;
+    ev.preventDefault(); var inp = document.getElementById('caChatIn'), v = inp.value.trim(); if (v.length < 2) return; enviarChat(v);
   });
   root.addEventListener('input', function (ev) {
     var t = ev.target; if (!S.inv || !editable()) return;
@@ -445,7 +616,7 @@
   function render() {
     var h = decodeURIComponent(location.hash.replace(/^#/, ''));
     var parts = h.split('/'), r = parts[0], arg = parts.slice(1).join('/');
-    if (r !== 'exp' && r !== 'inv') { S.inv = null; S.exp = null; S.tab = 'exp'; S.abiertas = {}; S.senadoForm = false; }
+    if (r !== 'exp' && r !== 'inv') { S.inv = null; S.exp = null; S.tab = 'exp'; S.abiertas = {}; S.senadoForm = false; S.cv = null; }
     if (r === 'buscar') vBuscar(arg);
     else if (r === 'exp') vMesa(arg, null);
     else if (r === 'inv') vMesa(null, arg);

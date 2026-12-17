@@ -8,6 +8,11 @@ const { mongooseServerless } = require('../config/mongooseServerless');
 const fuentes = require('../services/clio/fuentesVivas');
 const { revisar, esUrl } = require('../services/clio/rigor');
 const Inv = require('../models/ClioInvestigacion');
+const estante = require('../services/clio/estante');
+const asistente = require('../services/clio/asistente');
+const { ClioUsoIA, ClioPedido } = require('../models/ClioUsoIA');
+const LIMITE_DIARIO_IA = parseInt(process.env.CLIO_LIMITE_IA || '40', 10);
+const hoyChile = () => new Date(Date.now() - 3 * 3600e3).toISOString().slice(0, 10);
 
 const db = [mongooseServerless, requireAuth];
 const err = (res, e) => res.status(e.status || 500).json({ error: e.message || 'Error interno' });
@@ -31,16 +36,19 @@ function esRevisor(user) {
 }
 function vista(inv, conSnapshot) {
   const o = inv.toObject ? inv.toObject() : inv;
-  const out = { ...o, id: String(o._id), checklist: revisar(o) };
+  const out = { ...o, id: String(o._id), checklist: revisar(o), config: estante.validarConfig(o.config || estante.configPorDefecto()) };
   delete out._id; delete out.__v;
   if (!conSnapshot) delete out.snapshot;
   return out;
 }
 function publica(inv) {
   const o = vista(inv, true);
-  delete o.userId; delete o.revision; delete o.checklist;
+  delete o.userId; delete o.revision; delete o.checklist; delete o.chat;
   return o;
 }
+
+/* ---------- Estante (herramientas y recetas) ---------- */
+router.get('/estante', (req, res) => { res.set('Cache-Control', 'public, max-age=300'); res.json({ herramientas: estante.HERRAMIENTAS, recetas: estante.RECETAS }); });
 
 /* ---------- Fuentes en vivo (sin base de datos) ---------- */
 router.get('/buscar', async (req, res) => {
@@ -91,7 +99,7 @@ router.get('/yo', db, (req, res) => res.json({ revisor: esRevisor(req.user), nom
 
 router.get('/investigaciones', db, async (req, res) => {
   try {
-    const l = await Inv.find({ userId: req.user._id }).sort({ updatedAt: -1 }).select('-snapshot -senado');
+    const l = await Inv.find({ userId: req.user._id }).sort({ updatedAt: -1 }).select('-snapshot -senado -chat');
     res.json(l.map(i => vista(i)));
   } catch (e) { err(res, e); }
 });
@@ -123,6 +131,7 @@ router.put('/investigaciones/:id', db, async (req, res) => {
     if ('pregunta' in b) inv.pregunta = corto(b.pregunta, 400);
     if ('conclusion' in b) inv.conclusion = corto(b.conclusion, 4000);
     if ('senado' in b) { inv.senado = limpiarSenado(b.senado); inv.markModified('senado'); }
+    if ('config' in b) { inv.config = estante.validarConfig(b.config); inv.markModified('config'); }
     if (Array.isArray(b.pistas)) inv.pistas = b.pistas.slice(0, 80).map(p => ({
       ref: corto(p.ref, 60), tipo: ['hito', 'votacion', 'patron', 'opacidad'].includes(p.tipo) ? p.tipo : 'hito',
       capa: ['HECHO', 'PATRON', 'OPACIDAD'].includes(p.capa) ? p.capa : 'HECHO',
@@ -171,11 +180,34 @@ router.post('/investigaciones/:id/retirar', db, async (req, res) => {
   } catch (e) { err(res, e); }
 });
 
+/* ---------- Asistente configurador (solo con sesión, con límite diario) ---------- */
+router.post('/investigaciones/:id/asistente', db, async (req, res) => {
+  try {
+    const mensaje = String((req.body && req.body.mensaje) || '').trim();
+    if (mensaje.length < 2) return res.status(400).json({ error: 'Escribe tu mensaje.' });
+    const inv = await Inv.findOne({ _id: req.params.id, userId: req.user._id });
+    if (!inv) return res.status(404).json({ error: 'No encontrada' });
+    const dia = hoyChile();
+    const u = await ClioUsoIA.findOneAndUpdate({ userId: req.user._id, dia }, { $inc: { n: 1 } }, { upsert: true, new: true });
+    if (u.n > LIMITE_DIARIO_IA) return res.status(429).json({ error: `Llegaste al límite de ${LIMITE_DIARIO_IA} mensajes de hoy con el asistente. Mañana se renueva. Mientras tanto puedes ordenar tus herramientas a mano.` });
+    const config = estante.validarConfig(inv.config || estante.configPorDefecto());
+    const s = inv.snapshot || null;
+    const contexto = `boletín ${inv.boletin}, «${inv.tituloProyecto || ''}»; investigación: «${inv.titulo || 'sin titular'}»; pregunta: «${inv.pregunta || 'sin definir'}»; ${inv.pistas.length} pistas guardadas; datos del Senado ${inv.senado ? 'incluidos' : 'aún no incluidos'}.` + (s ? '' : '');
+    let r;
+    try { r = await asistente.conversar({ mensaje, historial: inv.chat || [], contexto, config }); }
+    catch (e) { await ClioUsoIA.updateOne({ _id: u._id }, { $inc: { n: -1 } }); throw e; }
+    inv.chat = (inv.chat || []).concat([{ rol: 'persona', texto: mensaje.slice(0, 1500) }, { rol: 'ia', texto: r.respuesta, propuesta: r.propuesta }]).slice(-30);
+    await inv.save();
+    if (r.herramienta_faltante) ClioPedido.create({ userId: req.user._id, boletin: inv.boletin, texto: r.herramienta_faltante }).catch(() => {});
+    res.json({ respuesta: r.respuesta, propuesta: r.propuesta, herramienta_faltante: r.herramienta_faltante, restantes: Math.max(0, LIMITE_DIARIO_IA - u.n) });
+  } catch (e) { err(res, e); }
+});
+
 /* ---------- Revisión editorial ---------- */
 function soloRevisor(req, res, next) { if (!esRevisor(req.user)) return res.status(403).json({ error: 'Solo para revisores de Clío.' }); next(); }
 router.get('/revision', db, soloRevisor, async (req, res) => {
   try {
-    const l = await Inv.find({ estado: 'en_revision' }).sort({ enviadaAt: 1 }).select('-snapshot -senado');
+    const l = await Inv.find({ estado: 'en_revision' }).sort({ enviadaAt: 1 }).select('-snapshot -senado -chat');
     res.json(l.map(i => vista(i)));
   } catch (e) { err(res, e); }
 });
@@ -203,6 +235,13 @@ router.post('/revision/:id', db, soloRevisor, async (req, res) => {
     } else return res.status(400).json({ error: 'Decisión no válida' });
     await inv.save();
     res.json(vista(inv));
+  } catch (e) { err(res, e); }
+});
+
+router.get('/pedidos', db, soloRevisor, async (req, res) => {
+  try {
+    const l = await ClioPedido.find({}).sort({ createdAt: -1 }).limit(200).lean();
+    res.json(l.map(p => ({ texto: p.texto, boletin: p.boletin, fecha: p.createdAt })));
   } catch (e) { err(res, e); }
 });
 
