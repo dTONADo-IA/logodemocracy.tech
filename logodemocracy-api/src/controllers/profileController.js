@@ -1,6 +1,20 @@
 const PedagogicalProfile = require('../models/PedagogicalProfile');
 const User = require('../models/User');
 const LearningMap = require('../models/LearningMap');
+const mongoose = require('mongoose');
+const jwt = require('jsonwebtoken');
+
+/* URL firmada estable por tramo de 1 hora (vale hasta 2 h): misma URL en cada
+   carga de página, así el navegador reutiliza la imagen en caché. */
+function _signedAvatarUrl(avatarId, userId) {
+  const hour = 3600;
+  const bucket = Math.floor(Date.now() / 1000 / hour) * hour;
+  const token = jwt.sign(
+    { avatarId: String(avatarId), userId: String(userId), purpose: 'avatar-read', iat: bucket, exp: bucket + 2 * hour },
+    process.env.JWT_SECRET
+  );
+  return '/api/profile/avatar/' + String(avatarId) + '?token=' + encodeURIComponent(token);
+}
 
 exports.getProfile = async (req, res, next) => {
   try {
@@ -58,6 +72,10 @@ function _userInfoResponse(user) {
     bio: user.bio || null,
     education_level: user.education_level || null,
     avatar_id: user.avatar_id || null,
+    avatar: user.avatar || { kind: 'initial', value: null },
+    avatar_url: user.avatar && user.avatar.kind === 'upload' && user.avatar.value
+      ? _signedAvatarUrl(user.avatar.value, user._id)
+      : null,
     interests: user.interests || [],
     age_range: user.age_range || null,
     pronouns: user.pronouns || null,
@@ -73,7 +91,7 @@ exports.getUserInfo = async (req, res, next) => {
     }
 
     const user = await User.findById(req.user._id).select(
-      'email name display_name bio education_level avatar_id interests age_range pronouns nationality country'
+      'email name display_name bio education_level avatar_id avatar interests age_range pronouns nationality country'
     );
 
     if (!user) {
@@ -126,12 +144,26 @@ exports.updateUserInfo = async (req, res, next) => {
       update.education_level = v;
     }
 
+    if ('avatar' in req.body) {
+      const avatar = req.body.avatar;
+      const validKinds = ['initial', 'preset'];
+      if (!avatar || typeof avatar !== 'object' || !validKinds.includes(avatar.kind)) {
+        return res.status(400).json({ error: 'Configuración de avatar inválida.' });
+      }
+      if (avatar.kind === 'preset' && !/^(fox|owl|cat|dog|wolf|bear|rabbit|turtle|octopus|whale|butterfly|leaf)$/.test(avatar.value || '')) {
+        return res.status(400).json({ error: 'Avatar preconfigurado no válido.' });
+      }
+      update.avatar = { kind: avatar.kind, value: avatar.kind === 'preset' ? avatar.value : null };
+      update.avatar_id = null;
+    }
+
     if ('avatar_id' in req.body) {
       const v = req.body.avatar_id;
       if (v !== null && typeof v !== 'string') {
         return res.status(400).json({ error: 'avatar_id debe ser texto o null.' });
       }
       update.avatar_id = v || null;
+      if (!('avatar' in req.body)) update.avatar = { kind: 'initial', value: null };
     }
 
     if ('interests' in req.body) {
@@ -193,14 +225,28 @@ exports.updateUserInfo = async (req, res, next) => {
       return res.status(400).json({ error: 'No se enviaron campos para actualizar.' });
     }
 
+    const previousUser = update.avatar
+      ? await User.findById(req.user._id).select('avatar')
+      : null;
+
     const user = await User.findByIdAndUpdate(
       req.user._id,
       { $set: update },
       { new: true, runValidators: true }
-    ).select('email name display_name bio education_level avatar_id interests age_range pronouns nationality country');
+    ).select('email name display_name bio education_level avatar_id avatar interests age_range pronouns nationality country');
 
     if (!user) {
       return res.status(404).json({ error: 'Usuario no encontrado.' });
+    }
+
+    // Eliminar el binario anterior cuando se cambia a inicial o preset.
+    const previousAvatarId = previousUser && previousUser.avatar && previousUser.avatar.kind === 'upload'
+      ? previousUser.avatar.value
+      : null;
+    const currentAvatarId = user.avatar && user.avatar.kind === 'upload' ? user.avatar.value : null;
+    if (previousAvatarId && previousAvatarId !== currentAvatarId && mongoose.isValidObjectId(previousAvatarId)) {
+      const bucket = new mongoose.mongo.GridFSBucket(mongoose.connection.db, { bucketName: 'user_avatars' });
+      await bucket.delete(new mongoose.Types.ObjectId(previousAvatarId)).catch(function () {});
     }
 
     console.log('[PROFILE] Actualizado para userId=' + req.user._id);
@@ -208,4 +254,93 @@ exports.updateUserInfo = async (req, res, next) => {
   } catch (error) {
     next(error);
   }
+};
+
+
+/* Avatar personal: el navegador reduce la imagen a WebP (o JPEG en Safari) antes de enviarla.
+   GridFS almacena el binario; User conserva solamente el identificador. */
+exports.uploadAvatar = async (req, res, next) => {
+  try {
+    if (!req.user) return res.status(401).json({ error: 'Se requiere sesión.' });
+    const dataUrl = req.body && req.body.dataUrl;
+    const match = typeof dataUrl === 'string' && dataUrl.match(/^data:image\/(webp|jpeg);base64,([A-Za-z0-9+/=]+)$/);
+    if (!match) return res.status(400).json({ error: 'La imagen debe enviarse en formato WebP o JPEG.' });
+
+    const contentType = 'image/' + match[1];
+    const buffer = Buffer.from(match[2], 'base64');
+    if (buffer.length < 16 || buffer.length > 2 * 1024 * 1024) {
+      return res.status(413).json({ error: 'La imagen debe pesar como máximo 2 MB.' });
+    }
+    const isWebp = buffer.toString('ascii', 0, 4) === 'RIFF' && buffer.toString('ascii', 8, 12) === 'WEBP';
+    const isJpeg = buffer[0] === 0xFF && buffer[1] === 0xD8 && buffer[2] === 0xFF;
+    if ((contentType === 'image/webp' && !isWebp) || (contentType === 'image/jpeg' && !isJpeg)) {
+      return res.status(400).json({ error: 'El archivo no es una imagen válida.' });
+    }
+
+    const db = mongoose.connection.db;
+    if (!db) return res.status(503).json({ error: 'Almacenamiento no disponible.' });
+    const bucket = new mongoose.mongo.GridFSBucket(db, { bucketName: 'user_avatars' });
+    const uploadStream = bucket.openUploadStream('avatar-' + req.user._id + (contentType === 'image/jpeg' ? '.jpg' : '.webp'), {
+      contentType: contentType,
+      metadata: { userId: String(req.user._id), contentType: contentType }
+    });
+    uploadStream.end(buffer);
+    await new Promise((resolve, reject) => {
+      uploadStream.on('finish', resolve);
+      uploadStream.on('error', reject);
+    });
+
+    const user = await User.findById(req.user._id);
+    if (!user) {
+      await bucket.delete(uploadStream.id).catch(() => {});
+      return res.status(404).json({ error: 'Usuario no encontrado.' });
+    }
+    const oldId = user.avatar && user.avatar.kind === 'upload' ? user.avatar.value : null;
+    user.avatar = { kind: 'upload', value: String(uploadStream.id) };
+    user.avatar_id = null;
+    await user.save();
+
+    if (oldId && mongoose.isValidObjectId(oldId)) {
+      await bucket.delete(new mongoose.Types.ObjectId(oldId)).catch(() => {});
+    }
+
+    res.status(201).json({
+      avatar: { kind: 'upload', value: String(uploadStream.id) },
+      avatar_url: _signedAvatarUrl(uploadStream.id, req.user._id)
+    });
+  } catch (error) { next(error); }
+};
+
+exports.getAvatarImage = async (req, res, next) => {
+  try {
+    if (!mongoose.isValidObjectId(req.params.id)) return res.sendStatus(404);
+    const token = req.query.token;
+    if (!token) return res.sendStatus(401);
+    let access;
+    try {
+      access = jwt.verify(token, process.env.JWT_SECRET);
+    } catch (tokenError) {
+      return res.sendStatus(401);
+    }
+    if (access.purpose !== 'avatar-read' || access.avatarId !== req.params.id || !mongoose.isValidObjectId(access.userId)) {
+      return res.sendStatus(403);
+    }
+    const owner = await User.findOne({
+      _id: access.userId,
+      'avatar.kind': 'upload',
+      'avatar.value': req.params.id
+    }).select('_id');
+    if (!owner) return res.sendStatus(404);
+    const db = mongoose.connection.db;
+    if (!db) return res.sendStatus(404);
+    const bucket = new mongoose.mongo.GridFSBucket(db, { bucketName: 'user_avatars' });
+    const id = new mongoose.Types.ObjectId(req.params.id);
+    const files = await db.collection('user_avatars.files').find({ _id: id }).limit(1).toArray();
+    const storedType = files.length && files[0].metadata ? files[0].metadata.contentType : null;
+    if (storedType !== 'image/webp' && storedType !== 'image/jpeg') return res.sendStatus(404);
+    res.set('Content-Type', storedType);
+    res.set('X-Content-Type-Options', 'nosniff');
+    res.set('Cache-Control', 'private, max-age=3600');
+    bucket.openDownloadStream(id).pipe(res);
+  } catch (error) { next(error); }
 };

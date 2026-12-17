@@ -1,135 +1,156 @@
-/* =========================================================
-   SIDEBAR AVATAR
-   Reemplaza la letra del badge (.module-badge) por el avatar
-   del usuario cuando:
-     - hay sesión activa
-     - el usuario eligió un avatar en su perfil
-   Si no hay sesión o no hay avatar, deja la letra original.
-   Se re-ejecuta cuando cambia la identidad (login/logout).
-========================================================= */
-
+/* Avatar único de identidad para todos los sidebars de LogoDemocracy. */
 (function () {
   'use strict';
 
   function loadScript(src) {
-    return new Promise(function (resolve, reject) {
-      if (document.querySelector('script[src="' + src + '"]')) {
+    window.__ldAvatarScriptPromises = window.__ldAvatarScriptPromises || {};
+    if (window.__ldAvatarScriptPromises[src]) return window.__ldAvatarScriptPromises[src];
+
+    window.__ldAvatarScriptPromises[src] = new Promise(function (resolve, reject) {
+      var script = document.createElement('script');
+      script.onload = function () {
         resolve();
-        return;
-      }
-      var s = document.createElement('script');
-      s.src = src;
-      s.onload = resolve;
-      s.onerror = function () { reject(new Error('No se pudo cargar ' + src)); };
-      document.head.appendChild(s);
+      };
+      script.onerror = function () {
+        delete window.__ldAvatarScriptPromises[src];
+        reject(new Error('No se pudo cargar ' + src));
+      };
+      script.src = src;
+      document.head.appendChild(script);
     });
+    return window.__ldAvatarScriptPromises[src];
   }
 
-  function getBadge() {
-    return document.querySelector('.module-badge');
+  function badge() { return document.querySelector('.module-badge'); }
+
+  function restoreLetter(node) {
+    if (!node) return;
+    node.classList.remove('module-badge--avatar');
+    node.textContent = node.dataset.originalLetter || '';
+    node.removeAttribute('data-avatar-key');
   }
 
-  function replaceWithAvatar(avatarId) {
-    var badge = getBadge();
-    if (!badge) return;
-    if (badge.dataset.avatarReplaced === 'true' && badge.dataset.avatarId === avatarId) return;
+  function renderAvatar(info) {
+    var node = badge();
+    if (!node) return;
+    if (!node.dataset.originalLetter) node.dataset.originalLetter = (node.textContent || '').trim();
+    var avatar = info && info.avatar;
+    var legacyId = info && info.avatar_id;
+    var src = null;
+    var key = 'initial';
 
-    var url = '/assets/avatares/' + avatarId + '.svg';
-
-    badge.dataset.avatarReplaced = 'true';
-    badge.dataset.avatarId = avatarId;
-    badge.classList.add('module-badge--avatar');
-    badge.innerHTML = '<img src="' + url + '" alt="" class="module-badge-img">';
-  }
-
-  function restoreLetter() {
-    var badge = getBadge();
-    if (!badge) return;
-    if (badge.dataset.avatarReplaced !== 'true') return;
-
-    var letter = badge.dataset.originalLetter || '';
-    badge.classList.remove('module-badge--avatar');
-    badge.innerHTML = letter;
-    delete badge.dataset.avatarReplaced;
-    delete badge.dataset.avatarId;
-  }
-
-  async function refresh() {
-    var badge = getBadge();
-    if (!badge) return;
-
-    if (!badge.dataset.originalLetter) {
-      badge.dataset.originalLetter = (badge.textContent || '').trim();
+    if (avatar && avatar.kind === 'upload' && info.avatar_url) {
+      src = info.avatar_url;
+      key = 'upload:' + avatar.value;
+    } else if (avatar && avatar.kind === 'preset' && avatar.value) {
+      src = '/assets/avatares/gallery/' + encodeURIComponent(avatar.value) + '.svg';
+      key = 'preset:' + avatar.value;
+    } else if (legacyId) {
+      // Compatibilidad con perfiles guardados antes del avatar global.
+      src = '/assets/avatares/' + encodeURIComponent(legacyId) + '.svg';
+      key = 'legacy:' + legacyId;
     }
 
-    if (typeof CurrentUser === 'undefined' || !CurrentUser.exists || !CurrentUser.exists()) {
-      restoreLetter();
+    if (!src) {
+      var displayName = info && (info.display_name || info.name);
+      node.textContent = displayName ? displayName.trim().charAt(0).toUpperCase() : (node.dataset.originalLetter || '');
+      node.classList.remove('module-badge--avatar');
+      node.removeAttribute('data-avatar-key');
       return;
     }
+    if (node.dataset.avatarKey === key) return;
 
+    var img = document.createElement('img');
+    img.className = 'module-badge-img';
+    img.alt = '';
+    img.decoding = 'async';
+    img.src = src;
+    img.onerror = function () { restoreLetter(node); };
+    node.textContent = '';
+    node.appendChild(img);
+    node.classList.add('module-badge--avatar');
+    node.dataset.avatarKey = key;
+  }
+
+  async function ensurePlatformDependencies() {
+    if (typeof CoreConfig === 'undefined') {
+      await loadScript('/assets/js/config.js');
+      await loadScript('/assets/js/platform/core/CoreConfig.js');
+    }
+    if (typeof EventBus === 'undefined') {
+      await loadScript('/assets/js/platform/events/EventBus.js');
+    }
+    if (typeof IdentityStorage === 'undefined') {
+      await loadScript('/assets/js/platform/identity/IdentityStorage.js');
+    }
+    if (typeof CurrentUser === 'undefined') {
+      await loadScript('/assets/js/platform/identity/CurrentUser.js');
+    }
+    if (typeof LDIdentityProvider === 'undefined') {
+      await loadScript('/assets/js/platform/identity/IdentityProvider.js');
+    }
+    if (typeof ApiClient === 'undefined') {
+      await loadScript('/assets/js/platform/api/ApiClient.js');
+    }
     if (typeof ProfileService === 'undefined') {
-      try {
-        await loadScript('/assets/js/platform/services/ProfileService.js?v=1');
-      } catch (e) {
-        restoreLetter();
-        return;
-      }
+      await loadScript('/assets/js/platform/services/ProfileService.js?v=26');
     }
-
-    try {
-      var info = await ProfileService.getUserInfo();
-      var hasAvatar = !!(info && info.avatar_id);
-      if (hasAvatar) {
-        replaceWithAvatar(info.avatar_id);
-      } else {
-        restoreLetter();
-      }
-
-    } catch (e) {
-      restoreLetter();
-    }
-  }
-
-  function runWithRetry() {
-    var attempts = 0;
-    var maxAttempts = 300; // 30 segundos
-    var interval = setInterval(function () {
-      attempts++;
-      if (typeof CurrentUser !== 'undefined') {
-        clearInterval(interval);
-        refresh();
-        return;
-      }
-      if (attempts >= maxAttempts) {
-        clearInterval(interval);
-      }
-    }, 100);
-  }
-
-  function init() {
-    // Estado inicial
-    if (typeof CurrentUser !== 'undefined') {
-      refresh();
-    } else {
-      runWithRetry();
-    }
-
-    // Respaldo: reintentar en window.load
-    window.addEventListener('load', function () {
-      setTimeout(refresh, 500);
-    });
-
-    // Reaccionar a cambios de sesión
-    if (typeof EventBus !== 'undefined' && EventBus.on) {
-      EventBus.on('identity:changed', function () {
-        setTimeout(refresh, 300);
+    // Se registra antes de comprobar autenticación: el usuario puede iniciar
+    // sesión después de que el sidebar ya se haya inicializado.
+    if (window.EventBus && typeof EventBus.on === 'function' && !window.__ldSidebarAvatarEventsBound) {
+      window.__ldSidebarAvatarEventsBound = true;
+      EventBus.on('identity:changed', function () { setTimeout(refresh, 150); });
+      EventBus.on('profile:avatar-updated', function (detail) {
+        if (detail) renderAvatar(detail);
+        else refresh();
       });
     }
   }
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', init);
-  } else {
-    init();
+  var refreshing = false;
+  async function refresh() {
+    var node = badge();
+    if (!node) return;
+    if (!node.dataset.originalLetter) node.dataset.originalLetter = (node.textContent || '').trim();
+    if (refreshing) return;
+    refreshing = true;
+    try {
+      await ensurePlatformDependencies();
+      if (typeof CurrentUser === 'undefined' || !CurrentUser.exists || !CurrentUser.exists()) {
+        restoreLetter(node);
+        return;
+      }
+      var info = await ProfileService.getUserInfo();
+      renderAvatar(info || {});
+    } catch (error) {
+      restoreLetter(node);
+    } finally {
+      refreshing = false;
+    }
   }
+
+  function init() {
+    refresh();
+    window.addEventListener('load', function () { setTimeout(refresh, 400); });
+    window.addEventListener('identity:changed', function () { setTimeout(refresh, 150); });
+    window.addEventListener('profile:avatar-updated', function (event) {
+      if (event.detail) renderAvatar(event.detail);
+      else refresh();
+    });
+    // El sidebar puede inyectarse después del DOM inicial.
+    var observer = new MutationObserver(function (records) {
+      var sidebarAdded = records.some(function (record) {
+        return Array.prototype.some.call(record.addedNodes, function (node) {
+          if (!node || node.nodeType !== 1) return false;
+          return (node.matches && node.matches('.module-badge')) ||
+            (node.querySelector && !!node.querySelector('.module-badge'));
+        });
+      });
+      if (sidebarAdded) refresh();
+    });
+    observer.observe(document.documentElement, { childList: true, subtree: true });
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
 })();
