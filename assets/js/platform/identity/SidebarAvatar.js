@@ -94,6 +94,16 @@
     if (typeof ProfileService === 'undefined') {
       await loadScript('/assets/js/platform/services/ProfileService.js?v=26');
     }
+    // Se registra antes de comprobar autenticación: el usuario puede iniciar
+    // sesión después de que el sidebar ya se haya inicializado.
+    if (window.EventBus && typeof EventBus.on === 'function' && !window.__ldSidebarAvatarEventsBound) {
+      window.__ldSidebarAvatarEventsBound = true;
+      EventBus.on('identity:changed', function () { setTimeout(refresh, 150); });
+      EventBus.on('profile:avatar-updated', function (detail) {
+        if (detail) renderAvatar(detail);
+        else refresh();
+      });
+    }
   }
 
   var refreshing = false;
@@ -111,14 +121,6 @@
       }
       var info = await ProfileService.getUserInfo();
       renderAvatar(info || {});
-      if (window.EventBus && typeof EventBus.on === 'function' && !window.__ldSidebarAvatarEventsBound) {
-        window.__ldSidebarAvatarEventsBound = true;
-        EventBus.on('identity:changed', function () { setTimeout(refresh, 150); });
-        EventBus.on('profile:avatar-updated', function (detail) {
-          if (detail) renderAvatar(detail);
-          else refresh();
-        });
-      }
     } catch (error) {
       restoreLetter(node);
     } finally {
