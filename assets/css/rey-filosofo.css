@@ -476,6 +476,10 @@ body { font-family: 'IBM Plex Mono', monospace; }
   text-align: center;
 }
 
+.profile-avatar-grid[hidden] {
+  display: none;
+}
+
 .profile-avatar-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
