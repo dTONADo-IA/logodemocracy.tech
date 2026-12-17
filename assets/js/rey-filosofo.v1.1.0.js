@@ -1090,8 +1090,13 @@ function _avatarDisplayHtml(avatarValue, size, displayName) {
     else value = 'initial';
   }
   if (value.indexOf('preset:') === 0) {
-    var a = _avatarById(value.slice(7));
+    var presetId = value.slice(7);
+    var a = _avatarById(presetId);
     if (a) return '<img src="' + a.file + '" alt="" class="profile-avatar-img ' + cls + '">';
+    // Mantener visibles los avatares antiguos hasta que la persona elija uno nuevo.
+    if (/^[a-z0-9_]+$/.test(presetId)) {
+      return '<img src="/assets/avatares/' + presetId + '.svg" alt="" class="profile-avatar-img ' + cls + '">';
+    }
   }
   var initial = String(displayName || 'U').trim().charAt(0).toUpperCase() || 'U';
   return '<div class="profile-avatar-badge ' + cls + '">' + escapeAuthHtml(initial) + '</div>';
@@ -1508,7 +1513,7 @@ function renderProfileForm(root) {
     uploadInput.addEventListener('change', async function () {
       var file = uploadInput.files && uploadInput.files[0];
       if (!file) return;
-      if (!/^image\\/(jpeg|png|webp)$/.test(file.type)) {
+      if (['image/jpeg', 'image/png', 'image/webp'].indexOf(file.type) === -1) {
         alert('Selecciona una imagen JPG, PNG o WebP.');
         uploadInput.value = '';
         return;
@@ -1629,6 +1634,7 @@ function renderProfileForm(root) {
           profileState.data = Object.assign({}, profileState.data, updated || payload);
           profileState.pendingAvatar = null;
           renderProfileView(root);
+          window.dispatchEvent(new CustomEvent('profile:avatar-updated', { detail: profileState.data }));
           var msg = document.getElementById('profileMessage');
           if (msg) {
             msg.textContent = 'Cambios guardados.';
