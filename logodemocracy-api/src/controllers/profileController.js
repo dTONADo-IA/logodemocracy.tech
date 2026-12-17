@@ -251,7 +251,7 @@ exports.uploadAvatar = async (req, res, next) => {
     const bucket = new mongoose.mongo.GridFSBucket(db, { bucketName: 'user_avatars' });
     const uploadStream = bucket.openUploadStream('avatar-' + req.user._id + '.webp', {
       contentType: 'image/webp',
-      metadata: { userId: String(req.user._id) }
+      metadata: { userId: String(req.user._id), contentType: 'image/webp' }
     });
     uploadStream.end(buffer);
     await new Promise((resolve, reject) => {
@@ -288,7 +288,7 @@ exports.getAvatarImage = async (req, res, next) => {
     const bucket = new mongoose.mongo.GridFSBucket(db, { bucketName: 'user_avatars' });
     const id = new mongoose.Types.ObjectId(req.params.id);
     const files = await db.collection('user_avatars.files').find({ _id: id }).limit(1).toArray();
-    if (!files.length || files[0].contentType !== 'image/webp') return res.sendStatus(404);
+    if (!files.length || !files[0].metadata || files[0].metadata.contentType !== 'image/webp') return res.sendStatus(404);
     res.set('Content-Type', 'image/webp');
     res.set('Cache-Control', 'private, max-age=3600');
     bucket.openDownloadStream(id).pipe(res);
