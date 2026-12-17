@@ -1082,6 +1082,9 @@ function _avatarDisplayHtml(avatarValue, size, displayName) {
   var large = size === 'large';
   var cls = large ? 'profile-avatar-large' : 'profile-avatar-small';
   var value = avatarValue || 'initial';
+  if (typeof value === 'string' && value.indexOf('upload:') === 0) {
+    value = { kind: 'upload', value: value.slice(7) };
+  }
   if (typeof value === 'object' && value) {
     if (value.kind === 'upload' && value.value) {
       var signedUrl = profileState.data && profileState.data.avatar &&
