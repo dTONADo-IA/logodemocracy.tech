@@ -106,8 +106,15 @@
       EventBus.on('profile:avatar-updated', function () { refresh(); });
     }
     // El sidebar puede inyectarse después del DOM inicial.
-    var observer = new MutationObserver(function () {
-      if (badge()) refresh();
+    var observer = new MutationObserver(function (records) {
+      var sidebarAdded = records.some(function (record) {
+        return Array.prototype.some.call(record.addedNodes, function (node) {
+          if (!node || node.nodeType !== 1) return false;
+          return (node.matches && node.matches('.module-badge')) ||
+            (node.querySelector && !!node.querySelector('.module-badge'));
+        });
+      });
+      if (sidebarAdded) refresh();
     });
     observer.observe(document.documentElement, { childList: true, subtree: true });
   }
