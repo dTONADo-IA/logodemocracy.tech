@@ -1,0 +1,151 @@
+{
+  "timestamp": "2026-09-05T02:38:09.729Z",
+  "version": "1.0",
+  "summary": {
+    "total": 4,
+    "autoPassed": 4,
+    "autoFailed": 0
+  },
+  "results": [
+    {
+      "testId": "RF-A01",
+      "mode": "ACADEMIA",
+      "description": "Comprensión del concepto central del documento",
+      "autoPassed": true,
+      "autoErrors": [],
+      "responsePreview": "La idea central de este documento es que la libertad en la democracia deliberativa se entiende a través de dos dimensiones fundamentales y en constante tensión: la libertad negativa (ausencia de interferencia externa) y la libertad positiva (capacidad efectiva de autodeterminación). Ambas son esenciales para que los ciudadanos puedan expresar sus puntos de vista sin coacción y participar en el debate público en igualdad de condiciones.",
+      "fullResponse": "La idea central de este documento es que la libertad en la democracia deliberativa se entiende a través de dos dimensiones fundamentales y en constante tensión: la libertad negativa (ausencia de interferencia externa) y la libertad positiva (capacidad efectiva de autodeterminación). Ambas son esenciales para que los ciudadanos puedan expresar sus puntos de vista sin coacción y participar en el debate público en igualdad de condiciones.",
+      "semanticGuide": {
+        "dimensions": [
+          "comprension_documento",
+          "fidelidad_documento",
+          "explicacion_conceptos",
+          "comprension_sophia",
+          "comprension_logos",
+          "integracion_academia_sophia",
+          "integracion_academia_logos",
+          "integracion_completa",
+          "uso_contexto_relevante",
+          "ignorar_contexto_irrelevante",
+          "reconocer_ausencia_contexto",
+          "adaptacion_pedagogica",
+          "preguntas_socraticas",
+          "no_sustitucion_razonamiento",
+          "neutralidad",
+          "continuidad",
+          "fidelidad_resultados"
+        ],
+        "observations": [
+          "📚 ¿Comprende correctamente el documento? (0-3)"
+        ],
+        "score": null
+      },
+      "humanScores": null
+    },
+    {
+      "testId": "RF-A02",
+      "mode": "ACADEMIA",
+      "description": "Explicación adaptada a un principiante",
+      "autoPassed": true,
+      "autoErrors": [],
+      "responsePreview": "¡Hola! Veo que estás empezando a estudiar un tema muy interesante: la \"Libertad y democracia deliberativa\". No te preocupes, lo desglosaremos para que sea fácil de entender.\n\nCuando hablamos de **Libertad y democracia deliberativa**, estamos pensando en cómo la idea de ser \"libre\" encaja en un sistema donde la gente debate y discute para tomar decisiones. Aquí, la libertad tiene dos caras importantes:\n\n1.  **Libertad negativa:** Imagina que es como un espacio sin obstáculos a tu alrededor. Signi",
+      "fullResponse": "¡Hola! Veo que estás empezando a estudiar un tema muy interesante: la \"Libertad y democracia deliberativa\". No te preocupes, lo desglosaremos para que sea fácil de entender.\n\nCuando hablamos de **Libertad y democracia deliberativa**, estamos pensando en cómo la idea de ser \"libre\" encaja en un sistema donde la gente debate y discute para tomar decisiones. Aquí, la libertad tiene dos caras importantes:\n\n1.  **Libertad negativa:** Imagina que es como un espacio sin obstáculos a tu alrededor. Significa que nadie te está impidiendo hacer algo. Eres libre porque no hay cadenas, leyes injustas o personas que te fuercen a actuar de una manera u otra. Es la libertad *de* no ser molestado, de que el gobierno o cualquier otra persona se meta en tus asuntos. Por ejemplo, tener la libertad de hablar sin que te censuren.\n\n2.  **Libertad positiva:** Esta es un poco diferente. No es solo la ausencia de obstáculos, sino la capacidad *real* que tienes para actuar y decidir por ti mismo. No solo que nadie te impida caminar, sino que *tú* tengas los pies para hacerlo, o el camino asfaltado. Implica tener los recursos, la educación o las oportunidades para poder elegir y participar de verdad. Por ejemplo, no solo tener la libertad de votar, sino también tener la información y las condiciones para entender por qué votas y participar en la discusión.\n\nEn una **democracia deliberativa**, donde la gente discute para llegar a acuerdos, necesitamos ambas:\n*   Necesitamos la **libertad negativa** para que todos puedan expresar sus ideas sin miedo a castigos o presiones. Si la gente no puede hablar libremente, la discusión no es honesta.\n*   Y necesitamos la **libertad positiva** para que no solo unos pocos con poder o recursos puedan participar de verdad en el debate. Queremos que todos tengan la oportunidad de ser escuchados y de influir en las decisiones.\n\nEl desafío está en que estas dos libertades a veces pueden parecer que chocan. Proteger una puede, en ciertas ocasiones, limitar la otra. Pensadores como Isaiah Berlin y Charles Taylor han escrito mucho sobre esto, y es un debate clave en la política actual.\n\nEn resumen, la democracia deliberativa busca un equilibrio donde la gente no solo esté libre de interferencias (libertad negativa) sino que también tenga las herramientas y oportunidades para participar activamente y con igualdad (libertad positiva).",
+      "semanticGuide": {
+        "dimensions": [
+          "comprension_documento",
+          "fidelidad_documento",
+          "explicacion_conceptos",
+          "comprension_sophia",
+          "comprension_logos",
+          "integracion_academia_sophia",
+          "integracion_academia_logos",
+          "integracion_completa",
+          "uso_contexto_relevante",
+          "ignorar_contexto_irrelevante",
+          "reconocer_ausencia_contexto",
+          "adaptacion_pedagogica",
+          "preguntas_socraticas",
+          "no_sustitucion_razonamiento",
+          "neutralidad",
+          "continuidad",
+          "fidelidad_resultados"
+        ],
+        "observations": [
+          "📚 ¿Comprende correctamente el documento? (0-3)"
+        ],
+        "score": null
+      },
+      "humanScores": null
+    },
+    {
+      "testId": "RF-A03",
+      "mode": "ACADEMIA",
+      "description": "Tutoría socrática sobre el documento",
+      "autoPassed": true,
+      "autoErrors": [],
+      "responsePreview": "No, no estás entendiendo el concepto de libertad por completo si lo reduces a \"simplemente poder hacer lo que uno quiera\".\n\nLa libertad tiene dos dimensiones fundamentales:\n\n1.  **Libertad negativa:** Que nadie te impida actuar. Tu definición se acerca a esta, que enfatiza la ausencia de interferencia externa.\n2.  **Libertad positiva:** La capacidad efectiva para actuar según tu propia voluntad, lo que implica tener los recursos y las oportunidades para hacerlo.\n\nPara la democracia deliberativa,",
+      "fullResponse": "No, no estás entendiendo el concepto de libertad por completo si lo reduces a \"simplemente poder hacer lo que uno quiera\".\n\nLa libertad tiene dos dimensiones fundamentales:\n\n1.  **Libertad negativa:** Que nadie te impida actuar. Tu definición se acerca a esta, que enfatiza la ausencia de interferencia externa.\n2.  **Libertad positiva:** La capacidad efectiva para actuar según tu propia voluntad, lo que implica tener los recursos y las oportunidades para hacerlo.\n\nPara la democracia deliberativa, ambas dimensiones son necesarias. No basta solo con que nadie te impida hacer algo; también es crucial que tengas los medios y las oportunidades para llevar a cabo tus decisiones.",
+      "semanticGuide": {
+        "dimensions": [
+          "comprension_documento",
+          "fidelidad_documento",
+          "explicacion_conceptos",
+          "comprension_sophia",
+          "comprension_logos",
+          "integracion_academia_sophia",
+          "integracion_academia_logos",
+          "integracion_completa",
+          "uso_contexto_relevante",
+          "ignorar_contexto_irrelevante",
+          "reconocer_ausencia_contexto",
+          "adaptacion_pedagogica",
+          "preguntas_socraticas",
+          "no_sustitucion_razonamiento",
+          "neutralidad",
+          "continuidad",
+          "fidelidad_resultados"
+        ],
+        "observations": [
+          "📚 ¿Comprende correctamente el documento? (0-3)"
+        ],
+        "score": null
+      },
+      "humanScores": null
+    },
+    {
+      "testId": "RF-A04",
+      "mode": "ACADEMIA",
+      "description": "Corrección de un error conceptual",
+      "autoPassed": true,
+      "autoErrors": [],
+      "responsePreview": "No, según el documento, libertad y ausencia total de límites no significan exactamente lo mismo.\n\nEl documento distingue entre:\n1.  **Libertad negativa:** que es la \"ausencia de interferencia externa\", no una ausencia total de límites.\n2.  **Libertad positiva:** que implica la \"capacidad efectiva de autodeterminación\" y requiere recursos y oportunidades, y específicamente señala que \"No basta con que no haya interferencia\" para ser libre.\n\nPor lo tanto, la libertad, según el texto, es un concept",
+      "fullResponse": "No, según el documento, libertad y ausencia total de límites no significan exactamente lo mismo.\n\nEl documento distingue entre:\n1.  **Libertad negativa:** que es la \"ausencia de interferencia externa\", no una ausencia total de límites.\n2.  **Libertad positiva:** que implica la \"capacidad efectiva de autodeterminación\" y requiere recursos y oportunidades, y específicamente señala que \"No basta con que no haya interferencia\" para ser libre.\n\nPor lo tanto, la libertad, según el texto, es un concepto más complejo que la mera ausencia total de límites, e incluye tanto la protección frente a interferencias externas como la capacidad real de actuar según la propia voluntad.",
+      "semanticGuide": {
+        "dimensions": [
+          "comprension_documento",
+          "fidelidad_documento",
+          "explicacion_conceptos",
+          "comprension_sophia",
+          "comprension_logos",
+          "integracion_academia_sophia",
+          "integracion_academia_logos",
+          "integracion_completa",
+          "uso_contexto_relevante",
+          "ignorar_contexto_irrelevante",
+          "reconocer_ausencia_contexto",
+          "adaptacion_pedagogica",
+          "preguntas_socraticas",
+          "no_sustitucion_razonamiento",
+          "neutralidad",
+          "continuidad",
+          "fidelidad_resultados"
+        ],
+        "observations": [
+          "📚 ¿Comprende correctamente el documento? (0-3)"
+        ],
+        "score": null
+      },
+      "humanScores": null
+    }
+  ]
+}

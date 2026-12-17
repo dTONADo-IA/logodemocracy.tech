@@ -1,0 +1,130 @@
+/* ============================================================
+   REY FILÓSOFO · LIBRERÍA PERSONAL · PROMPT MAESTRO
+   Construye el prompt que recibe Gemini para generar los
+   5 documentos de un curso personal.
+============================================================ */
+
+'use strict';
+
+const TEMA_PLACEHOLDER = '{{TEMA}}';
+
+const PROPÓSITOS = {
+  desde_cero: 'aprender desde cero, sin conocimiento previo',
+  profundizar: 'profundizar en algo que ya conoce',
+  curiosidad: 'satisfacer curiosidad general',
+  aplicar: 'aplicar el contenido a un proyecto, trabajo o decisión concreta'
+};
+
+const DIFICULTADES = {
+  principiante: 'nivel principiante, vocabulario accesible, sin jerga técnica innecesaria',
+  intermedio: 'nivel intermedio, con cierta precisión conceptual pero sin asumir formación especializada',
+  avanzado: 'nivel avanzado, con rigor conceptual y vocabulario preciso'
+};
+
+const TECNICOS = {
+  divulgativo: 'registro divulgativo: explicaciones claras, ejemplos cotidianos, sin fórmulas salvo que sean imprescindibles',
+  tecnico: 'registro técnico: precisión conceptual, definiciones formales, terminología específica del área'
+};
+
+const CONOCIMIENTOS = {
+  nada: 'no conoce nada del tema',
+  poco: 'tiene nociones básicas pero dispersas',
+  bastante: 'conoce el tema con cierta solidez',
+  del_tema: 'domina el tema y busca ángulos nuevos'
+};
+
+const ESTILOS = {
+  neutro: 'estilo neutro, claro, directo',
+  bolano: 'estilo literario cercano a Roberto Bolaño: prosa coloquial, ritmo narrativo, cierta melancolía urbana',
+  borges: 'estilo literario cercano a Jorge Luis Borges: prosa ensayística, referencias eruditas, tono especulativo y preciso',
+  vargas: 'estilo literario cercano a Mario Vargas Llosa: prosa densa, descriptiva, con atención al detalle y a la construcción de escenas',
+  saramago: 'estilo literario cercano a José Saramago: prosa de flujo largo, puntuación mínima, tono reflexivo',
+  foucault: 'estilo ensayístico cercano a Michel Foucault: análisis conceptual, atención a las relaciones de poder y a los dispositivos discursivos'
+};
+
+function _safe(map, key, fallback) {
+  if (!key) return fallback;
+  return map[key] || fallback;
+}
+
+function buildCoursePrompt(params) {
+  const tema = (params.tema || '').trim();
+  const proposito = _safe(PROPÓSITOS, params.proposito, 'aprender sobre el tema');
+  const dificultad = _safe(DIFICULTADES, params.dificultad, 'nivel intermedio');
+  const tecnico = _safe(TECNICOS, params.tecnico, 'registro divulgativo');
+  const conocimiento = _safe(CONOCIMIENTOS, params.conocimiento, 'conocimiento previo variable');
+  const estilo = _safe(ESTILOS, params.estilo, 'estilo neutro');
+  const atraccion = (params.atraccion || '').trim();
+  const referencias = params.referencias === 'si'
+    ? 'Al final de cada documento, agregá una sección "Referencias" con 2 o 3 fuentes bibliográficas reales (libro, autor, año). No inventes fuentes.'
+    : 'No incluyas referencias bibliográficas.';
+
+  const contextoUsuario = [
+    `- Nivel de conocimiento del tema: ${conocimiento}.`,
+    atraccion ? `- Lo que le atrae del tema: ${atraccion}` : null
+  ].filter(Boolean).join('\n');
+
+  return `Sos un bibliotecario digital. Tu tarea es escribir un curso breve de 5 documentos para una persona adulta que quiere aprender sobre: "${tema}".
+
+El curso completo debe poder leerse en unos 25 minutos (5 documentos de aproximadamente 5 minutos de lectura cada uno).
+
+CARACTERÍSTICAS DEL CURSO:
+- Objetivo del lector: ${proposito}.
+- Nivel: ${dificultad}.
+- Registro: ${tecnico}.
+- ${estilo}.
+- ${referencias}
+
+CONTEXTO DEL LECTOR:
+${contextoUsuario}
+
+ESTRUCTURA DE CADA DOCUMENTO:
+- Título breve (máximo 8 palabras).
+- Cuerpo de 500 a 700 palabras en Markdown, envuelto EXACTAMENTE así:
+
+  <div align="justify">
+  (contenido en Markdown del documento: párrafos, subtítulos breves si ayudan)
+  </div>
+
+- Un resumen de 2 a 4 oraciones que explique qué trata el documento.
+- Entre 5 y 7 ideas fuerza, cada una en una sola oración, que capturen los puntos centrales.
+
+FORMATO DE TEXTO OBLIGATORIO:
+- El content_md DEBE empezar con la etiqueta <div align="justify"> y terminar con </div>.
+- Usá Markdown dentro del div: párrafos separados por línea en blanco, **negrita** para destacar conceptos clave, listas con guiones cuando aporten claridad.
+- Los títulos internos (si los hay) van como subtítulos Markdown con ###.
+- No incluyas frontmatter YAML ni metadatos al principio del contenido.
+
+REGLAS:
+1. Los 5 documentos deben tener progresión: cada uno profundiza o amplía lo que el anterior dejó planteado. No son 5 artículos independientes sobre el tema.
+2. El primer documento debe partir desde el nivel declarado por el lector. Si declaró "nada", no asumas conocimiento previo. Si declaró "del_tema", podés ir directo a matices.
+3. Cada documento debe tener una idea fuerza central clara.
+4. Escribí en español chileno neutro: tuteo, sin voseo. Sin modismos regionales.
+5. No inventes datos, cifras, fechas ni fuentes. Si no estás seguro de un dato, expresalo como aproximación o reformulalo sin cifra exacta.
+6. No repitas la misma idea fuerza en documentos distintos.
+7. El tono debe ser el del estilo literario elegido, pero sin perder claridad pedagógica.
+
+FORMATO DE SALIDA:
+Devolvé EXCLUSIVAMENTE un JSON válido, sin texto adicional antes ni después, con este formato exacto:
+
+{
+  "title": "Título del curso",
+  "documents": [
+    {
+      "order": 1,
+      "title": "Título del documento 1",
+      "content_md": "Cuerpo completo en Markdown...",
+      "summary": "Resumen del documento 1...",
+      "ideas_fuerza": ["idea 1", "idea 2", "idea 3"]
+    },
+    { "order": 2, ... },
+    { "order": 3, ... },
+    { "order": 4, ... },
+    { "order": 5, ... }
+  ]
+}
+
+No agregues comentarios ni explicaciones. Solo el JSON.`;
+}
+
+module.exports = { buildCoursePrompt };

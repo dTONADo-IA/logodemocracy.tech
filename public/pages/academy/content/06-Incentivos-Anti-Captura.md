@@ -1,7 +1,7 @@
 ---
 library: "Logodemocracia"
 folder: "El Modelo"
-title: "6. Incentivos, Anti-Captura y Economía del Modelo"
+title: "5. Incentivos, Anti-Captura y Economía del Modelo"
 tags:
 - el-modelo
 - logo-democracia
@@ -12,7 +12,6 @@ tags:
 - lobbying
 - puertas-giratorias
 ---
-
 <div align="justify">
 
 # Incentivos, Anti-Captura y Economía del Modelo
@@ -47,6 +46,7 @@ Los miembros del Panel de Expertos toman decisiones con profundo impacto regulat
 
 El Congreso Virtual está compuesto por ciudadanos sorteados aleatoriamente (*sortición*). Para asegurar una participación amplia sin desestructurar la vida productiva de los participantes, el modelo se fundamenta en un diseño de baja fricción temporal y alta accesibilidad a distancia.
 
+```text
 ┌────────────────────────────────────────────────────────────────────────┐
 │             Arquitectura Operativa del Congreso Virtual                │
 ├──────────────────────────────────────┬─────────────────────────────────┤
@@ -61,6 +61,7 @@ El Congreso Virtual está compuesto por ciudadanos sorteados aleatoriamente (*so
 │ Registro de Integridad Cifrado       │ Voto secreto ante el lobby, con │
 │                                      │ trazabilidad criptográfica auditada│
 └──────────────────────────────────────┴─────────────────────────────────┘
+```
 
 
 ### Reglas de Protección y Participación Ciudadana
@@ -83,6 +84,7 @@ El fenómeno de las *puertas giratorias* —donde reguladores pasan al sector pr
 
 La infraestructura institucional y los registros de deliberación requieren una vigilancia económica e ideológica inexpugnable.
 
+```text
 ┌───────────────────────────────┐
 │ Presupuesto Soberano Fijado   │
 │ por Ley (0.1% del PIB Nacional)│
@@ -100,6 +102,7 @@ La infraestructura institucional y los registros de deliberación requieren una 
 │ Independiente            │               │ de Vínculos con Think    │
 │                          │               │ Tanks y Grupos de Interés│
 └──────────────────────────┘               └──────────────────────────┘
+```
 
 
 ### Principios de Inmunidad Operativa y Transparencia Externa

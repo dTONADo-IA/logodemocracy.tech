@@ -1,7 +1,7 @@
 ---
 library: "Todo Ciudadano Sabe"
-folder: "01-Todo-Ciudadano-Sabe"
-title: "Causalidad y retroalimentación"
+folder: ""
+title: "5. Causalidad y retroalimentación"
 tags:
   - todo-ciudadano-sabe
   - gregory-bateson
@@ -17,37 +17,29 @@ tags:
 
 ## Pregunta central
 
-¿Cómo podemos comprender las causas de un fenómeno cuando sus efectos pueden modificar aquello que los produjo?
+¿Cómo comprender las causas de un fenómeno cuando sus efectos pueden modificar aquello que los produjo?
 
 ## Idea central
 
 No todas las relaciones causales funcionan como una cadena lineal de causa y efecto.
 
-En muchos fenómenos complejos, una acción produce una consecuencia que modifica posteriormente las condiciones que dieron origen a la acción.
+En muchos fenómenos complejos, una acción produce una consecuencia que modifica las condiciones que dieron origen a la acción. Eso genera ciclos de retroalimentación.
 
-Esto genera ciclos de retroalimentación.
+En un ciclo, una causa puede convertirse en consecuencia, y una consecuencia puede transformarse en una nueva causa.
 
-Comprender estos ciclos permite reconocer que, en un sistema, una causa puede convertirse posteriormente en consecuencia y una consecuencia puede transformarse en una nueva causa.
+La cibernética, la disciplina que estudió estos circuitos desde la década de 1940, fue una de las fuentes del pensamiento de Gregory Bateson, quien participó en las conferencias Macy donde se gestó. Bateson la llevó a terrenos como la ecología, la comunicación y el aprendizaje.
 
 ---
 
 ## La causalidad lineal
 
-Una de las formas más sencillas de pensar la causalidad es mediante una secuencia:
+Una forma sencilla de pensar la causalidad es una secuencia:
 
 > A → B
 
-A produce B.
+A produce B. Por ejemplo: presiono el interruptor y se enciende la luz.
 
-Por ejemplo:
-
-> "Presiono el interruptor → se enciende la luz."
-
-Este modelo resulta útil para muchas situaciones.
-
-Pero se vuelve insuficiente cuando estudiamos sistemas complejos.
-
-En ellos, las consecuencias pueden regresar al sistema y modificar sus condiciones iniciales.
+Este modelo sirve para muchas situaciones. Pero resulta insuficiente en sistemas complejos, donde las consecuencias pueden regresar al sistema y modificar sus condiciones.
 
 ---
 
@@ -55,59 +47,33 @@ En ellos, las consecuencias pueden regresar al sistema y modificar sus condicion
 
 Imaginemos un micrófono frente a un parlante.
 
-El micrófono capta un sonido.
+El micrófono capta un sonido. El parlante lo amplifica. El micrófono vuelve a captar el sonido amplificado, y el parlante vuelve a amplificarlo.
 
-El parlante lo amplifica.
+El proceso se repite hasta producir un chillido.
 
-El micrófono vuelve a captar el sonido amplificado.
+> A → B → A → B → A…
 
-El parlante vuelve a amplificarlo.
-
-El proceso puede repetirse hasta producir un fuerte chillido.
-
-Podemos representarlo así:
-
-> A → B → A → B → A...
-
-La salida del sistema vuelve a ingresar como información que modifica su comportamiento.
-
-Eso es retroalimentación.
+La salida del sistema vuelve a entrar como información que modifica su comportamiento. Eso es retroalimentación.
 
 ---
 
-## Retroalimentación no significa necesariamente algo negativo
+## Retroalimentación no significa algo negativo
 
-La palabra «retroalimentación» puede asociarse inmediatamente con un error o una crítica.
+En el habla cotidiana, "retroalimentación" suele asociarse con una crítica o un error.
 
-En teoría de sistemas, sin embargo, significa algo más amplio:
+En teoría de sistemas significa algo más amplio: la información producida por un sistema vuelve a influir sobre el propio sistema.
 
-la información producida por un sistema vuelve a influir sobre el propio sistema.
-
-Puede producir diferentes efectos.
-
-Una retroalimentación puede amplificar un proceso.
-
-O puede reducirlo y estabilizarlo.
-
-Por eso es útil distinguir entre dos formas generales.
+Puede amplificar un proceso o reducirlo y estabilizarlo. Por eso conviene distinguir dos formas generales.
 
 ---
 
 ## Retroalimentación amplificadora
 
-Una pequeña modificación puede producir una consecuencia que aumenta la modificación inicial.
+Una pequeña modificación produce una consecuencia que aumenta la modificación inicial.
 
-Por ejemplo:
+> más usuarios → la red resulta más útil → aumenta el número de usuarios → la red resulta todavía más útil
 
-> más usuarios → más personas encuentran útil una red → aumenta el número de usuarios → la red se vuelve todavía más útil.
-
-Podemos representarlo:
-
-> A ↑ → B ↑ → A ↑ → B ↑
-
-El proceso puede generar crecimiento acelerado.
-
-Este tipo de dinámica aparece en fenómenos como:
+El resultado puede ser un crecimiento acelerado. Aparece en fenómenos como:
 
 - efectos de red;
 - crecimiento poblacional;
@@ -115,54 +81,45 @@ Este tipo de dinámica aparece en fenómenos como:
 - ciertas dinámicas económicas;
 - propagación de rumores.
 
-La característica fundamental es que el efecto vuelve al sistema reforzando la dirección inicial.
+El efecto vuelve al sistema reforzando la dirección inicial. En cibernética se la llama retroalimentación positiva, aunque "positiva" no significa "buena": significa que refuerza.
 
 ---
 
 ## Retroalimentación estabilizadora
 
-Otros sistemas funcionan de manera diferente.
+Otros sistemas funcionan al revés: la consecuencia de una modificación la reduce.
 
-La consecuencia de una modificación puede reducir esa misma modificación.
+Un ejemplo cotidiano es el termostato. Si la temperatura baja demasiado, se activa la calefacción. Cuando sube hasta cierto nivel, la calefacción se apaga.
 
-Un ejemplo cotidiano es un termostato.
+> temperatura baja → calefacción se enciende → temperatura sube → calefacción se apaga
 
-Si la temperatura disminuye demasiado, el sistema activa la calefacción.
-
-Cuando la temperatura aumenta hasta determinado nivel, la calefacción se apaga.
-
-Podemos representarlo:
-
-> temperatura ↓ → calefacción ↑ → temperatura ↑ → calefacción ↓
-
-El sistema utiliza información sobre su propio estado para mantenerse dentro de determinados límites.
-
-La retroalimentación, en este caso, contribuye a la estabilidad.
+El sistema usa información sobre su propio estado para mantenerse dentro de ciertos límites. En cibernética se la llama retroalimentación negativa, aunque tampoco significa "mala": significa que corrige.
 
 ---
 
 ## La diferencia entre cadena y ciclo
 
-Una cadena causal puede representarse así:
+Una cadena causal se representa así:
 
-> A → B → C → D
+```
+A → B → C → D
+```
 
-Un sistema con retroalimentación puede representarse:
+Un sistema con retroalimentación se representa así:
 
+```
 A → B → C
-↑         ↓
-└─────────┘
+↑       ↓
+└───────┘
+```
 
+La segunda forma obliga a cambiar la pregunta. Ya no preguntamos solo:
 
-La segunda representación obliga a cambiar nuestra manera de pensar.
-
-Ya no preguntamos solamente:
-
-> "¿Qué causó esto?"
+> ¿Qué causó esto?
 
 También preguntamos:
 
-> "¿Cómo está influyendo este resultado sobre las condiciones que lo produjeron?"
+> ¿Cómo está influyendo este resultado sobre las condiciones que lo produjeron?
 
 Esta segunda pregunta puede revelar dinámicas que permanecen ocultas cuando buscamos una única causa inicial.
 
@@ -170,104 +127,61 @@ Esta segunda pregunta puede revelar dinámicas que permanecen ocultas cuando bus
 
 ## Un ejemplo social
 
-Imaginemos una persona que teme ser rechazada.
+Imaginemos a una persona que teme ser rechazada.
 
-Ese temor puede hacer que evite participar en conversaciones.
+Ese temor la lleva a evitar participar en conversaciones. Los demás interpretan su silencio como falta de interés y la incluyen menos. Ella recibe menos interacción y confirma su impresión de que los demás no quieren relacionarse con ella.
 
-Las demás personas pueden interpretar su silencio como falta de interés.
-
-Como consecuencia, pueden incluirla menos en las conversaciones.
-
-La persona recibe menos interacción y confirma su impresión inicial de que los demás no quieren relacionarse con ella.
-
-Podemos representar el ciclo:
-
+```
 temor al rechazo
-↓
+      ↓
 menos participación
-↓
+      ↓
 menos interacción
-↓
+      ↓
 percepción de rechazo
-↓
+      ↓
 mayor temor al rechazo
+```
 
-
-No existe necesariamente una única causa que explique todo el fenómeno.
-
-Existe un circuito.
+No hay necesariamente una única causa que lo explique todo. Hay un circuito.
 
 ---
 
 ## La profecía autocumplida
 
-Una dinámica semejante puede aparecer cuando una creencia sobre el futuro modifica la conducta de tal manera que contribuye a producir el futuro esperado.
+El sociólogo Robert K. Merton llamó "profecía autocumplida" a una dinámica semejante: una creencia sobre el futuro modifica la conducta de modo que ayuda a producir el futuro esperado.
 
-Por ejemplo:
-
-> "Nadie me escuchará."
-
-Esa creencia puede hacer que una persona exponga su posición con menor claridad o abandone rápidamente la conversación.
-
-Los demás reciben una intervención menos clara y prestan menos atención.
-
-La persona interpreta esa reacción como confirmación de su creencia inicial.
+Por ejemplo, alguien piensa "nadie me escuchará". Expone su posición con menos claridad o abandona rápido la conversación. Los demás reciben una intervención confusa y prestan menos atención. La persona lo interpreta como confirmación de su creencia.
 
 La expectativa ayudó a producir las condiciones que parecían demostrarla.
 
-Esto no significa que todas las creencias se conviertan en realidad.
-
-Significa que algunas creencias pueden formar parte de ciclos causales que influyen sobre los resultados que posteriormente observamos.
+Esto no significa que toda creencia se convierta en realidad. Significa que algunas creencias forman parte de ciclos causales que influyen en los resultados que luego observamos.
 
 ---
 
 ## El problema de buscar una sola causa
 
-En sistemas complejos es frecuente preguntar:
+En sistemas complejos solemos preguntar:
 
-> "¿Quién tiene la culpa?"
+> ¿Quién tiene la culpa?
 
-o:
+> ¿Cuál es la causa del problema?
 
-> "¿Cuál es la causa del problema?"
-
-Estas preguntas pueden ser insuficientes.
-
-Un problema puede mantenerse porque diferentes factores se refuerzan mutuamente.
-
-Por ejemplo:
+Estas preguntas pueden ser insuficientes. Un problema puede mantenerse porque varios factores se refuerzan mutuamente:
 
 > desconfianza → menor cooperación → peores resultados → mayor desconfianza
 
-Si solamente buscamos el primer elemento de la cadena, podemos perder de vista el mecanismo que mantiene funcionando el problema.
-
-Pensar sistémicamente implica buscar también los ciclos.
+Si solo buscamos el primer eslabón, podemos perder de vista el mecanismo que mantiene vivo el problema. Pensar sistémicamente implica buscar también los ciclos.
 
 ---
 
 ## La retroalimentación y el aprendizaje
 
-Los sistemas capaces de recibir información sobre sus propios resultados pueden modificar su comportamiento.
-
-Eso es fundamental para el aprendizaje.
-
-Una persona intenta resolver un problema.
-
-Obtiene un resultado.
-
-Observa el resultado.
-
-Compara lo ocurrido con lo esperado.
-
-Modifica su estrategia.
-
-Vuelve a intentarlo.
-
-Podemos representarlo:
+Un sistema que recibe información sobre sus propios resultados puede modificar su conducta. Eso es fundamental para aprender.
 
 > acción → resultado → información → ajuste → nueva acción
 
-Aprender implica, en parte, incorporar los resultados de nuestras propias acciones para modificar acciones futuras.
+Una persona intenta resolver un problema, observa el resultado, lo compara con lo esperado, modifica su estrategia y vuelve a intentarlo. Aprender es, en parte, incorporar los resultados de nuestras acciones para cambiar las siguientes.
 
 ---
 
@@ -275,52 +189,38 @@ Aprender implica, en parte, incorporar los resultados de nuestras propias accion
 
 La democracia también puede entenderse como un sistema de retroalimentación.
 
-Los ciudadanos toman decisiones.
-
-Las instituciones producen resultados.
-
-Los resultados generan información.
-
-La ciudadanía observa esos resultados.
-
-Esa información puede modificar sus preferencias y decisiones futuras.
-
-Podemos representarlo:
-
+```
 decisión ciudadana
-↓
+        ↓
 política pública
-↓
+        ↓
 resultados
-↓
+        ↓
 experiencia social
-↓
+        ↓
 información
-↓
+        ↓
 nueva deliberación
-↓
+        ↓
 nueva decisión
+```
 
-
-Cuando la información sobre los resultados es pobre, tardía o manipulada, la capacidad del sistema para aprender también puede disminuir.
-
-Por eso la memoria, la evidencia y la deliberación son componentes importantes de una democracia capaz de corregirse.
+Cuando la información sobre los resultados es pobre, tardía o manipulada, la capacidad del sistema para aprender disminuye. Por eso la memoria, la evidencia y la deliberación son componentes importantes de una democracia capaz de corregirse.
 
 ---
 
 ## Una herramienta para pensar críticamente
 
-Cuando enfrentemos un problema complejo, podemos preguntar:
+Ante un problema complejo, podemos preguntar:
 
 - ¿Qué elementos están interactuando?
-- ¿Qué consecuencias produce cada uno?
 - ¿Alguna consecuencia vuelve a modificar su causa?
-- ¿Existe un ciclo que esté amplificando el problema?
-- ¿Existe algún mecanismo que lo esté estabilizando?
-- ¿Qué información está utilizando el sistema para corregirse?
+- ¿Hay un ciclo que esté amplificando el problema?
+- ¿Hay algún mecanismo que lo esté estabilizando?
+- ¿Qué información usa el sistema para corregirse?
 - ¿Qué ocurriría si modificáramos uno de los elementos?
 
-Estas preguntas permiten pasar de una explicación basada exclusivamente en causas aisladas a una comprensión más sistémica.
+Estas preguntas ayudan a pasar de causas aisladas a una comprensión más sistémica.
 
 ---
 
@@ -328,32 +228,28 @@ Estas preguntas permiten pasar de una explicación basada exclusivamente en caus
 
 No todo fenómeno complejo requiere una explicación mediante retroalimentación.
 
-Que dos variables estén relacionadas circularmente no demuestra por sí mismo que exista un mecanismo causal.
+Que dos variables parezcan relacionadas en círculo no demuestra que exista un mecanismo causal. Para establecer relaciones causales necesitamos evidencia, mecanismos plausibles y un análisis cuidadoso de las variables involucradas.
 
-Para establecer relaciones causales necesitamos evidencia, mecanismos plausibles y un análisis cuidadoso de las variables involucradas.
+Un diagrama de ciclo es, además, un mapa: simplifica el sistema que representa y deja cosas fuera.
 
-La retroalimentación es una herramienta para formular mejores modelos.
-
-No es una explicación automática de cualquier fenómeno.
+La retroalimentación es una herramienta para formular mejores modelos. No es una explicación automática de cualquier fenómeno.
 
 ---
 
 ## Conexiones
 
-Este principio se relaciona directamente con otros conceptos fundamentales de Todo Ciudadano Sabe:
+- **La pauta que conecta:** permite buscar patrones que atraviesan sistemas distintos.
+- **La diferencia que hace una diferencia:** la información que un sistema genera puede modificar su comportamiento.
+- **El mapa no es el territorio:** todo modelo causal es una representación simplificada.
+- **Tipos lógicos y niveles de abstracción:** un sistema puede aprender a nivel de sus acciones o a nivel de sus reglas.
+- **Evolución, aprendizaje y cambio:** el aprendizaje también es un ciclo de retroalimentación.
 
-- **La pauta que conecta**: permite buscar patrones que atraviesan diferentes sistemas.
-- **El mapa no es el territorio**: todo modelo causal es una representación simplificada del sistema que intenta explicar.
-- **La diferencia que hace una diferencia**: la información generada por un sistema puede modificar su comportamiento.
-- **Correlación y causalidad**: identificar ciclos no basta para demostrar que una relación sea causal.
-- **Incentivos y consecuencias no intencionadas**: una intervención puede producir efectos que posteriormente modifican el comportamiento del sistema.
+Pensar en términos de retroalimentación es aprender a mirar no solo las flechas que van de las causas a los efectos, sino también las que regresan.
 
-Pensar en términos de retroalimentación significa aprender a mirar no solamente las flechas que van desde las causas hacia los efectos, sino también aquellas que regresan.
+---
 
-Porque en muchos sistemas complejos, comprender lo que ocurre exige dejar de preguntar solamente:
+## Referencias
 
-> "¿Qué causó esto?"
-
-y comenzar a preguntar:
-
-> "¿Cómo lo que ocurrió está modificando aquello que lo produjo?"
+- Bateson, G. (1972). *Steps to an Ecology of Mind*. Chicago: University of Chicago Press. Edición en español: *Pasos hacia una ecología de la mente*.
+- Wiener, N. (1948). *Cybernetics: Or Control and Communication in the Animal and the Machine*. MIT Press.
+- Merton, R. K. (1948). "The Self-Fulfilling Prophecy". *The Antioch Review*, 8(2), 193–210.

@@ -259,7 +259,7 @@ document.addEventListener("DOMContentLoaded", () => {
         // Quitar ## Título del principio del body (ya lo insertamos como h1).
         body = body.replace(/^##\s+.*\n+/, '');
 
-        const html = marked.parse(body);
+        const html = (window.LDMath ? window.LDMath.parse(body) : marked.parse(body));
         const titleHtml = '<h1>' + (doc.title || '') + '</h1>';
         // Usamos la clase .content existente para heredar todos los estilos
         // de los documentos públicos de Academia.
@@ -306,7 +306,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
       const rawText = await res.text();
       const { meta, body } = parseFrontmatter(rawText);
-      content.innerHTML = marked.parse(body);
+      content.innerHTML = (window.LDMath ? window.LDMath.parse(body) : marked.parse(body));
 
       if (currentDocumentAnalysis && currentDocumentAnalysis.docId !== name) {
         currentDocumentAnalysis = null;

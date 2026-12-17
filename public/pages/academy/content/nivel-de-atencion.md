@@ -1,7 +1,7 @@
 ---
 library: "Logodemocracia"
-folder: "El Modelo"
-title: "5. La Hipótesis del Nivel de Atención para Dialogar"
+folder: "Fundamentos del Modelo"
+title: "3. La Hipótesis del nivel de atención para el diálogo"
 tags:
 - comunicacion
 - dialogo
@@ -21,7 +21,6 @@ tags:
 - fundamentos
 - hipotesis-del-dialogo
 ---
-
 <div align="justify">
 
 # La Hipótesis del Nivel de Atención para Dialogar: Fundamentos Cognitivos del Pensamiento Colectivo

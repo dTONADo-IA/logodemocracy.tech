@@ -1,92 +1,10 @@
-# Dependencias de Node
-node_modules
-/backend/node_modules
-
-# Archivos de build (no deben subirse al repositorio)
-/frontend/dist
-
-# Logs y archivos de sistema
-npm-debug.log*
-.DS_Store
+# secretos y locales: nunca versionar
 .env
-credentials/*.key
-backup_old/
-
-# Respaldos de Academia
-pages/academy/content/.academy_backups/
-pages/academy/content.backup-*/
-pages/academy/data/tree.backup-*.json
-
-# Temporales Python
-__pycache__/
-
-# Archivos temporales / diagnósticos locales
-*.backup-*
-sophia-2a39783.js
-sophia-BUENA.js
-sophia-current-backup.js
-sophia-comparacion.diff
-logodemocracy_export_24h.csv
-logos-remoto.js
-test-db-guard.js
-.vercel
-.env*
-
-
-# ============================================
-# Respaldos de trabajo (agregado 2026-10-08)
-# ============================================
-*.bak
-*.bak-*
-*.before-*
-*.antes-de-reemplazo
-*.corrupto-antes-de-restaurar
-*.new.js
-
-# Scripts temporales de iteración
-aplicar_iteracion_*.py
-integrar_*.py
-fix_contador_y_filtro.py
-remover_legado_perfil.py
-standardize_academy_format.py
-adaptar_timeout_*.py
-
-# Logs y diagnósticos
+.env.*
+!.env.example
+.vercel/
+node_modules/
 *.log
-*_tmp.*
-metadata_tmp.*
-bloque_nuevo.txt
-nuevas_frases.txt
-nuevo_ejemplo.txt
-nuevo_loading.txt
-
-# Carpetas de respaldo / auditoría local
-.audit-backup/
-_microtests_backup_*/
-
-
-# Archivos claramente no-código (agregado 2026-10-08)
-*.microtests-candidate
-*sophiEnginev4.1
-sophia-debug.js
-sophia_audit_report.*
-sophia_auditor.js
-suggest_patterns.js
-fix_weights.js
-generate_yaml.js
-enhance_aliases.js
-coherence_checker.js
-rey-filosofo.backup.js
-test-rf-cognitive.js
-vercel-dry-run-local.json
-
-
-# Respaldos y reportes dentro de public/
-public/**/.academy_backups/
-public/**/*.backup.js
-public/**/*.microtests-candidate
-public/**/sophia-debug.js
-public/**/sophia_audit_report.*
-public/**/sophiEnginev4.1
-tests/**/reports/
-backup_logodemocracy_tech/
+.backup*/
+*.bak
+__pycache__/

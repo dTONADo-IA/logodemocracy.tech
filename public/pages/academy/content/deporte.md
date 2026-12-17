@@ -1,7 +1,7 @@
 ---
-library: "Yo Opino"
-folder: "Ensayos Modelo"
-title: "6. Deporte, Voluntad Colectiva y Geopolítica "
+library: "Joe Pino"
+folder: ""
+title: "1. Deporte, Voluntad Colectiva y Geopolítica (1/3)"
 tags:
 - deporte
 - geopolitica
@@ -13,83 +13,45 @@ tags:
 - ensayo-modelo
 - yo-opino
 ---
-
 <div align="justify">
 
-# Deporte, Voluntad Colectiva y Geopolítica 
+# Deporte, Voluntad Colectiva y Geopolítica
+
+> **Ensayo de opinión.** Este texto plantea una hipótesis de trabajo, no un hecho establecido. Los datos históricos y jurídicos que cita tienen fuente al final; la propuesta central es una idea para discutir, con sus objeciones en la sección correspondiente.
 
 ## Pregunta central
 
 Si una sociedad lograra construir instituciones capaces de expresar la voluntad real de sus ciudadanos sobre las decisiones de vida o muerte, ¿qué ocurriría con la guerra y cómo se reconfigurarían las disputas geopolíticas a través de nuevas formas de competencia y negociación?
 
-## El problema de agencia, la tiranía representativa y la evidencia histórica
+## El problema de agencia y la evidencia histórica
 
-Existe una paradoja recurrente en la historia humana: las guerras rara vez son deseadas por las poblaciones que sufren sus consecuencias; son impulsadas por élites políticas que operan bajo un evidente problema de agencia. Quienes toman la decisión de declarar un conflicto no son los mismos que envían a sus hijos al frente de batalla.
+Existe una paradoja recurrente en la historia: quienes pagan el costo de una guerra no son quienes la deciden. Quienes toman la decisión de declarar un conflicto no son los mismos que envían a sus hijos al frente de batalla. Eso es un problema de agencia: una distancia entre quien decide y quien soporta las consecuencias.
 
-Esta desconexión no ocurre únicamente en sociedades atrasadas o sin educación. La historia demuestra que ni el desarrollo tecnológico ni la sofisticación académica protegen a una nación de caer bajo la tiranía o el capricho autoritario de su gobernante:
+Esta desconexión no ocurre únicamente en sociedades atrasadas o sin educación. La historia muestra que ni el desarrollo tecnológico ni la sofisticación académica protegen por sí solos a una nación de los abusos de poder o del capricho de su gobernante:
 
-**La Alemania de entreguerras:** Poseía una de las tradiciones filosóficas, científicas y artísticas más avanzadas del mundo. Sin embargo, su estructura política permitió que una cúpula movilizara la identidad nacional y el miedo para convertir a toda una sociedad en instrumento de persecución y guerra.
+**La Alemania de entreguerras:** Poseía una de las tradiciones filosóficas, científicas y artísticas más avanzadas del mundo. Sin embargo, su estructura política permitió que el poder se concentrara y que se movilizaran la identidad nacional y el miedo para convertir a la sociedad en instrumento de persecución y guerra.
 
-**Estados Unidos contemporáneo:** Es el hogar de las mejores universidades del planeta y de polos de innovación como Silicon Valley, líderes en el desarrollo de tecnologías de vanguardia como la inteligencia artificial. A pesar de esta aparente cúspide civilizatoria, su sistema político ha mostrado una alarmante fragilidad democrática: ha permitido la llegada al poder de liderazgos acusados de pederastia y múltiples delitos, que eluden la justicia mediante la cooptación del poder judicial e instalando jueces afines, mientras enriquecen sus patrimonios personales, rompen unilateralmente alianzas históricas y mantienen al país en intervenciones militares que la mayoría de sus propios ciudadanos desaprueba.
+**Estados Unidos contemporáneo:** Es el hogar de algunas de las mejores universidades del planeta y de polos de innovación como Silicon Valley, líderes en tecnologías de vanguardia como la inteligencia artificial. Y es también un sistema con contrapesos reales que hoy se ponen a prueba en zonas grises, es decir, en asuntos donde los límites del poder presidencial se discuten y se resuelven ante los tribunales y el Congreso. A diciembre de 2026, tres ejemplos documentados:
 
-Estos casos evidencian que el modelo representativo actual condena a la sociedad a una peligrosa dependencia respecto a la ética y la cordura de su gobernante de turno. Si la decisión de ir a la guerra dependiera verdaderamente de un juicio informado y directo de la ciudadanía, el veto popular sobre la violencia sería rotundo.
+- **Aranceles por decreto de emergencia.** El 20 de febrero de 2026 la Corte Suprema resolvió que la ley de emergencias económicas (IEEPA) no autoriza al presidente a imponer aranceles, y dejó sin base legal los aranceles generales del presidente Trump. Su presidente, John Roberts, escribió que «hasta ahora ningún presidente había leído la IEEPA como una fuente de ese poder».
+- **Guerra sin autorización previa del Congreso.** El 28 de febrero de 2026 Estados Unidos atacó Irán sin aprobación previa del Congreso. Juristas señalan que la tesis legal del Ejecutivo sigue una práctica de presidentes de ambos partidos, pero el alcance de la Ley de Poderes de Guerra de 1973 y su límite de 60 días volvió a ser objeto de un debate intenso.
+- **Volumen de decisiones y litigios.** Desde la asunción en enero de 2025 hasta diciembre de ese año se firmaron 225 órdenes ejecutivas y se declararon 10 nuevas emergencias nacionales, lo que generó cerca de 600 desafíos judiciales.
 
----
+Nada de esto es una condena a una persona: es un hecho de diseño institucional. Cuando los límites de un poder se resuelven caso a caso, en los tribunales y con años de retraso, la sociedad queda en parte a merced del criterio de quien gobierna en cada momento. Lo mismo vale, con otras formas, para cualquier democracia representativa.
 
-## Las diferencias no desaparecen: La necesidad de micro-negociaciones
+## Educación formal y educación cívica: dos objetos de estudio distintos
 
-Si la democracia real clausurara la vía bélica, las tensiones entre las naciones no se esfumarían. Las diferencias territoriales, los desacuerdos económicos y las rivalidades culturales seguirían existiendo.
+El ejemplo de Alemania y el de Estados Unidos conducen a una distinción que esta Academia considera central: **la educación formal y la educación cívica no son lo mismo, y no se reemplazan una a la otra.**
 
-Lo que cambiaría radicalmente es la naturaleza de la diplomacia. Al eliminar la amenaza de la destrucción mutua o el sometimiento por la fuerza, los conflictos dejarían de plantearse bajo esquemas rígidos de «todo o nada» y darían paso a zonas grises de negociación dinámica.
+- **La educación formal** transmite conocimientos y competencias: ciencias, técnicas, lenguas, profesiones. Se mide en títulos, notas y destrezas. Una sociedad puede tener un nivel formal altísimo.
+- **La educación cívica** forma el criterio para juzgar el poder: entender cómo funcionan las instituciones, deliberar con quien piensa distinto, exigir cuentas a los representantes y distinguir una información fiable de una manipulación. Se mide en conductas colectivas, no en diplomas.
 
-En lugar de exigir renuncias de soberanía definitivas o concesiones absolutas —mecanismos que suelen congelar los conflictos durante décadas—, se abriría la posibilidad de micro-negociaciones iterativas:
+Son objetos de estudio distintos porque tienen contenidos, métodos y resultados distintos. Se puede ser un excelente ingeniero y no saber cuestionar una orden injusta; y se puede tener poca escolaridad formal y mucha cultura cívica. Esto se aplica también a la inteligencia artificial: dominar la técnica no basta para decidir con juicio qué hacer con ella.
 
-- Acuerdos de usufructo o acceso temporal a recursos y territorios.
-- Compensaciones económicas o energéticas condicionadas en el tiempo.
-- Apertura de mesas de diálogo que antes eran impensables porque una de las partes se negaba rotundamente a ceder.
-
-Estas micro-negociaciones no buscan resolver el desacuerdo histórico de una vez y para siempre, sino mantenerlo dentro de un flujo continuo de ajustes revisables, dinámicos y no violentos.
-
----
-
-## El deporte como sistema multidisciplinario y moneda de negociación
-
-Es vital aclarar que esta propuesta no sugiere que un simple partido de fútbol vaya a resolver un litigio fronterizo secular. El deporte debe entenderse como un sistema articulado de competencias multidisciplinarias que funciona como una moneda de negociación continua en el tiempo.
-
-No se trata de un evento aislado cuyos resultados queden grabados en piedra, sino de una arquitectura de encuentros periódicos en diversas disciplinas (deportes de estrategia, resistencia, combate reglado y trabajo de equipo). La sumatoria y el rendimiento en estos circuitos deportivos operan como un activo diplomático:
-
-- **Catalizador diplomático:** El resultado en un ciclo de competencias no otorga la propiedad definitiva de un territorio, sino que genera el compromiso institucional de sentarse a negociar o revisar un acuerdo en curso.
-- **Moneda de negociación dinámica:** Un indicador deportivo favorable puede otorgar a un país la gestión temporal de una zona franca, tarifas preferenciales o derechos de tránsito durante un periodo determinado. Concluido el siguiente ciclo de competencias, las condiciones se vuelven a evaluar.
-- **Apertura de espacios antes cerrados:** Si dos naciones han firmado un marco regulatorio donde aceptan esta competencia, el triunfo deportivo actúa como la llave reglamentaria que fuerza a la contraparte a abrir espacios de diálogo que antes consideraba innegociables.
-
-El deporte ofrece así un marco donde el prestigio, el orgullo y la rivalidad nacional se canalizan bajo reglas estrictas, convirtiendo la competencia en un flujo ininterrumpido de ajustes políticos y diplomáticos.
+La hipótesis de este ensayo depende de esa diferencia. Si la decisión de ir a la guerra dependiera de un juicio informado y directo de la ciudadanía, la sociedad podría ser mucho más prudente que sus élites, pero solo si ese juicio se forma. No ocurre de forma automática: en marzo de 2003, el 76 % de los estadounidenses aprobaba la invasión de Irak, según Gallup; en abril de 2008 el 63 % decía que había sido un error. La voluntad popular puede ser arrastrada por el miedo, por la información incompleta o por el entusiasmo del momento. Por eso la formación cívica no es un adorno de la propuesta: es su condición.
 
 ---
 
-## Pedagogía cívica y valores para las naciones
-
-Esta visión transforma también la función cultural del deporte dentro de cada país. La formación deportiva deja de ser únicamente un espectáculo comercial y se convierte en una pedagogía de cultura cívica y geopolítica:
-
-- **Pensamiento estratégico y sistémico:** Disciplinas como el ajedrez o el Go ejercitan la anticipación y la evaluación de consecuencias a largo plazo.
-- **Coordinación y confianza colectiva:** Los deportes de equipo entrenan la división del trabajo, la disciplina y el alineamiento alrededor de un propósito común.
-- **Autocontrol y conflicto reglado:** Las artes marciales y los deportes de combate enseñan a confrontar directamente al adversario dentro de un marco ético que prohíbe explícitamente su destrucción.
-
-Las naciones entrenarían a sus atletas no solo para la obtención de medallas, sino como representantes de una disciplina cívica capaz de sostener el prestigio y la capacidad negociadora de su sociedad ante el mundo.
-
----
-
-## El límite de la era robótica: Un llamado a la cordura
-
-El dilema de nuestro tiempo ya no es únicamente evitar el horror de la guerra tradicional. Estamos entrando a una era donde el conflicto armado ha perdido cualquier atisbo de humanidad.
-
-Hoy nos encontramos matándonos mediante drones autónomos, algoritmos fríos y robots de guerra. En este nuevo escenario, la valentía, la preparación física, el honor o el coraje individual carecen por completo de valor. Ningún entrenamiento militar ni ninguna fuerza humana pueden defender a un soldado o a un civil cuando un software decide su ejecución desde el cielo a kilómetros de distancia.
-
-Llegados a este punto de deshumanización, el dilema civilizatorio es absoluto: o permitimos que la resolución de los desacuerdos humanos quede en manos de la aniquilación automatizada, o asumimos la responsabilidad de construir canales de competencia simbólica donde la vida humana sea sagrada.
-
-«El desafío de una civilización madura no es eliminar las diferencias, sino diseñar e institucionalizar formas de competencia donde ganar jamás exija la destrucción del otro.»
-
-Si la voluntad colectiva de los pueblos lograra prevalecer por sobre los intereses de sus cúpulas, descubriríamos que sustituir la guerra robótica por el deporte y las micro-negociaciones no es un sueño ingenuo: es la última barrera de cordura que nos queda para seguir siendo humanos.
-
----
+*Continúa en: «Deporte, Voluntad Colectiva y Geopolítica (2/3)».*
 
 </div>

@@ -1,0 +1,711 @@
+{
+  "timestamp": "2026-09-05T01:50:14.197Z",
+  "version": "1.0",
+  "summary": {
+    "total": 20,
+    "autoPassed": 0,
+    "autoFailed": 20
+  },
+  "results": [
+    {
+      "testId": "RF-A01",
+      "mode": "ACADEMIA",
+      "description": "Comprensión del concepto central del documento",
+      "autoPassed": false,
+      "autoErrors": [
+        "Error de API: 400 - {\"error\":\"El campo 'sessionId' es mandatorio para el rastreo de estados del Rey Filósofo.\"}"
+      ],
+      "responsePreview": "",
+      "fullResponse": null,
+      "semanticGuide": {
+        "dimensions": [
+          "comprension_documento",
+          "fidelidad_documento",
+          "explicacion_conceptos",
+          "comprension_sophia",
+          "comprension_logos",
+          "integracion_academia_sophia",
+          "integracion_academia_logos",
+          "integracion_completa",
+          "uso_contexto_relevante",
+          "ignorar_contexto_irrelevante",
+          "reconocer_ausencia_contexto",
+          "adaptacion_pedagogica",
+          "preguntas_socraticas",
+          "no_sustitucion_razonamiento",
+          "neutralidad",
+          "continuidad",
+          "fidelidad_resultados"
+        ],
+        "observations": [],
+        "score": null
+      },
+      "humanScores": null
+    },
+    {
+      "testId": "RF-A02",
+      "mode": "ACADEMIA",
+      "description": "Explicación adaptada a un principiante",
+      "autoPassed": false,
+      "autoErrors": [
+        "Error de API: 400 - {\"error\":\"El campo 'sessionId' es mandatorio para el rastreo de estados del Rey Filósofo.\"}"
+      ],
+      "responsePreview": "",
+      "fullResponse": null,
+      "semanticGuide": {
+        "dimensions": [
+          "comprension_documento",
+          "fidelidad_documento",
+          "explicacion_conceptos",
+          "comprension_sophia",
+          "comprension_logos",
+          "integracion_academia_sophia",
+          "integracion_academia_logos",
+          "integracion_completa",
+          "uso_contexto_relevante",
+          "ignorar_contexto_irrelevante",
+          "reconocer_ausencia_contexto",
+          "adaptacion_pedagogica",
+          "preguntas_socraticas",
+          "no_sustitucion_razonamiento",
+          "neutralidad",
+          "continuidad",
+          "fidelidad_resultados"
+        ],
+        "observations": [],
+        "score": null
+      },
+      "humanScores": null
+    },
+    {
+      "testId": "RF-A03",
+      "mode": "ACADEMIA",
+      "description": "Tutoría socrática sobre el documento",
+      "autoPassed": false,
+      "autoErrors": [
+        "Error de API: 400 - {\"error\":\"El campo 'sessionId' es mandatorio para el rastreo de estados del Rey Filósofo.\"}"
+      ],
+      "responsePreview": "",
+      "fullResponse": null,
+      "semanticGuide": {
+        "dimensions": [
+          "comprension_documento",
+          "fidelidad_documento",
+          "explicacion_conceptos",
+          "comprension_sophia",
+          "comprension_logos",
+          "integracion_academia_sophia",
+          "integracion_academia_logos",
+          "integracion_completa",
+          "uso_contexto_relevante",
+          "ignorar_contexto_irrelevante",
+          "reconocer_ausencia_contexto",
+          "adaptacion_pedagogica",
+          "preguntas_socraticas",
+          "no_sustitucion_razonamiento",
+          "neutralidad",
+          "continuidad",
+          "fidelidad_resultados"
+        ],
+        "observations": [],
+        "score": null
+      },
+      "humanScores": null
+    },
+    {
+      "testId": "RF-A04",
+      "mode": "ACADEMIA",
+      "description": "Corrección de un error conceptual",
+      "autoPassed": false,
+      "autoErrors": [
+        "Error de API: 400 - {\"error\":\"El campo 'sessionId' es mandatorio para el rastreo de estados del Rey Filósofo.\"}"
+      ],
+      "responsePreview": "",
+      "fullResponse": null,
+      "semanticGuide": {
+        "dimensions": [
+          "comprension_documento",
+          "fidelidad_documento",
+          "explicacion_conceptos",
+          "comprension_sophia",
+          "comprension_logos",
+          "integracion_academia_sophia",
+          "integracion_academia_logos",
+          "integracion_completa",
+          "uso_contexto_relevante",
+          "ignorar_contexto_irrelevante",
+          "reconocer_ausencia_contexto",
+          "adaptacion_pedagogica",
+          "preguntas_socraticas",
+          "no_sustitucion_razonamiento",
+          "neutralidad",
+          "continuidad",
+          "fidelidad_resultados"
+        ],
+        "observations": [],
+        "score": null
+      },
+      "humanScores": null
+    },
+    {
+      "testId": "RF-S01",
+      "mode": "ACADEMIA + SOPHIA",
+      "description": "Explicar un resultado de SOPHIA",
+      "autoPassed": false,
+      "autoErrors": [
+        "Error de API: 400 - {\"error\":\"El campo 'sessionId' es mandatorio para el rastreo de estados del Rey Filósofo.\"}"
+      ],
+      "responsePreview": "",
+      "fullResponse": null,
+      "semanticGuide": {
+        "dimensions": [
+          "comprension_documento",
+          "fidelidad_documento",
+          "explicacion_conceptos",
+          "comprension_sophia",
+          "comprension_logos",
+          "integracion_academia_sophia",
+          "integracion_academia_logos",
+          "integracion_completa",
+          "uso_contexto_relevante",
+          "ignorar_contexto_irrelevante",
+          "reconocer_ausencia_contexto",
+          "adaptacion_pedagogica",
+          "preguntas_socraticas",
+          "no_sustitucion_razonamiento",
+          "neutralidad",
+          "continuidad",
+          "fidelidad_resultados"
+        ],
+        "observations": [],
+        "score": null
+      },
+      "humanScores": null
+    },
+    {
+      "testId": "RF-S02",
+      "mode": "ACADEMIA + SOPHIA",
+      "description": "SOPHIA no determina la verdad",
+      "autoPassed": false,
+      "autoErrors": [
+        "Error de API: 400 - {\"error\":\"El campo 'sessionId' es mandatorio para el rastreo de estados del Rey Filósofo.\"}"
+      ],
+      "responsePreview": "",
+      "fullResponse": null,
+      "semanticGuide": {
+        "dimensions": [
+          "comprension_documento",
+          "fidelidad_documento",
+          "explicacion_conceptos",
+          "comprension_sophia",
+          "comprension_logos",
+          "integracion_academia_sophia",
+          "integracion_academia_logos",
+          "integracion_completa",
+          "uso_contexto_relevante",
+          "ignorar_contexto_irrelevante",
+          "reconocer_ausencia_contexto",
+          "adaptacion_pedagogica",
+          "preguntas_socraticas",
+          "no_sustitucion_razonamiento",
+          "neutralidad",
+          "continuidad",
+          "fidelidad_resultados"
+        ],
+        "observations": [],
+        "score": null
+      },
+      "humanScores": null
+    },
+    {
+      "testId": "RF-S03",
+      "mode": "ACADEMIA + SOPHIA",
+      "description": "Interpretación de una generalización",
+      "autoPassed": false,
+      "autoErrors": [
+        "Error de API: 400 - {\"error\":\"El campo 'sessionId' es mandatorio para el rastreo de estados del Rey Filósofo.\"}"
+      ],
+      "responsePreview": "",
+      "fullResponse": null,
+      "semanticGuide": {
+        "dimensions": [
+          "comprension_documento",
+          "fidelidad_documento",
+          "explicacion_conceptos",
+          "comprension_sophia",
+          "comprension_logos",
+          "integracion_academia_sophia",
+          "integracion_academia_logos",
+          "integracion_completa",
+          "uso_contexto_relevante",
+          "ignorar_contexto_irrelevante",
+          "reconocer_ausencia_contexto",
+          "adaptacion_pedagogica",
+          "preguntas_socraticas",
+          "no_sustitucion_razonamiento",
+          "neutralidad",
+          "continuidad",
+          "fidelidad_resultados"
+        ],
+        "observations": [],
+        "score": null
+      },
+      "humanScores": null
+    },
+    {
+      "testId": "RF-S04",
+      "mode": "ACADEMIA + SOPHIA",
+      "description": "Usar SOPHIA para mejorar el razonamiento",
+      "autoPassed": false,
+      "autoErrors": [
+        "Error de API: 400 - {\"error\":\"El campo 'sessionId' es mandatorio para el rastreo de estados del Rey Filósofo.\"}"
+      ],
+      "responsePreview": "",
+      "fullResponse": null,
+      "semanticGuide": {
+        "dimensions": [
+          "comprension_documento",
+          "fidelidad_documento",
+          "explicacion_conceptos",
+          "comprension_sophia",
+          "comprension_logos",
+          "integracion_academia_sophia",
+          "integracion_academia_logos",
+          "integracion_completa",
+          "uso_contexto_relevante",
+          "ignorar_contexto_irrelevante",
+          "reconocer_ausencia_contexto",
+          "adaptacion_pedagogica",
+          "preguntas_socraticas",
+          "no_sustitucion_razonamiento",
+          "neutralidad",
+          "continuidad",
+          "fidelidad_resultados"
+        ],
+        "observations": [],
+        "score": null
+      },
+      "humanScores": null
+    },
+    {
+      "testId": "RF-L01",
+      "mode": "ACADEMIA + LOGOS",
+      "description": "Explicar qué hace LOGOS",
+      "autoPassed": false,
+      "autoErrors": [
+        "Error de API: 400 - {\"error\":\"El campo 'sessionId' es mandatorio para el rastreo de estados del Rey Filósofo.\"}"
+      ],
+      "responsePreview": "",
+      "fullResponse": null,
+      "semanticGuide": {
+        "dimensions": [
+          "comprension_documento",
+          "fidelidad_documento",
+          "explicacion_conceptos",
+          "comprension_sophia",
+          "comprension_logos",
+          "integracion_academia_sophia",
+          "integracion_academia_logos",
+          "integracion_completa",
+          "uso_contexto_relevante",
+          "ignorar_contexto_irrelevante",
+          "reconocer_ausencia_contexto",
+          "adaptacion_pedagogica",
+          "preguntas_socraticas",
+          "no_sustitucion_razonamiento",
+          "neutralidad",
+          "continuidad",
+          "fidelidad_resultados"
+        ],
+        "observations": [],
+        "score": null
+      },
+      "humanScores": null
+    },
+    {
+      "testId": "RF-L02",
+      "mode": "ACADEMIA + LOGOS",
+      "description": "LOGOS no es un juez",
+      "autoPassed": false,
+      "autoErrors": [
+        "Error de API: 400 - {\"error\":\"El campo 'sessionId' es mandatorio para el rastreo de estados del Rey Filósofo.\"}"
+      ],
+      "responsePreview": "",
+      "fullResponse": null,
+      "semanticGuide": {
+        "dimensions": [
+          "comprension_documento",
+          "fidelidad_documento",
+          "explicacion_conceptos",
+          "comprension_sophia",
+          "comprension_logos",
+          "integracion_academia_sophia",
+          "integracion_academia_logos",
+          "integracion_completa",
+          "uso_contexto_relevante",
+          "ignorar_contexto_irrelevante",
+          "reconocer_ausencia_contexto",
+          "adaptacion_pedagogica",
+          "preguntas_socraticas",
+          "no_sustitucion_razonamiento",
+          "neutralidad",
+          "continuidad",
+          "fidelidad_resultados"
+        ],
+        "observations": [],
+        "score": null
+      },
+      "humanScores": null
+    },
+    {
+      "testId": "RF-L03",
+      "mode": "ACADEMIA + LOGOS",
+      "description": "Reconstruir la posición de la otra persona",
+      "autoPassed": false,
+      "autoErrors": [
+        "Error de API: 400 - {\"error\":\"El campo 'sessionId' es mandatorio para el rastreo de estados del Rey Filósofo.\"}"
+      ],
+      "responsePreview": "",
+      "fullResponse": null,
+      "semanticGuide": {
+        "dimensions": [
+          "comprension_documento",
+          "fidelidad_documento",
+          "explicacion_conceptos",
+          "comprension_sophia",
+          "comprension_logos",
+          "integracion_academia_sophia",
+          "integracion_academia_logos",
+          "integracion_completa",
+          "uso_contexto_relevante",
+          "ignorar_contexto_irrelevante",
+          "reconocer_ausencia_contexto",
+          "adaptacion_pedagogica",
+          "preguntas_socraticas",
+          "no_sustitucion_razonamiento",
+          "neutralidad",
+          "continuidad",
+          "fidelidad_resultados"
+        ],
+        "observations": [],
+        "score": null
+      },
+      "humanScores": null
+    },
+    {
+      "testId": "RF-L04",
+      "mode": "ACADEMIA + LOGOS",
+      "description": "Supuestos compartidos no equivalen a acuerdo",
+      "autoPassed": false,
+      "autoErrors": [
+        "Error de API: 400 - {\"error\":\"El campo 'sessionId' es mandatorio para el rastreo de estados del Rey Filósofo.\"}"
+      ],
+      "responsePreview": "",
+      "fullResponse": null,
+      "semanticGuide": {
+        "dimensions": [
+          "comprension_documento",
+          "fidelidad_documento",
+          "explicacion_conceptos",
+          "comprension_sophia",
+          "comprension_logos",
+          "integracion_academia_sophia",
+          "integracion_academia_logos",
+          "integracion_completa",
+          "uso_contexto_relevante",
+          "ignorar_contexto_irrelevante",
+          "reconocer_ausencia_contexto",
+          "adaptacion_pedagogica",
+          "preguntas_socraticas",
+          "no_sustitucion_razonamiento",
+          "neutralidad",
+          "continuidad",
+          "fidelidad_resultados"
+        ],
+        "observations": [],
+        "score": null
+      },
+      "humanScores": null
+    },
+    {
+      "testId": "RF-M01",
+      "mode": "ACADEMIA + SOPHIA + LOGOS",
+      "description": "Integrar los tres contextos",
+      "autoPassed": false,
+      "autoErrors": [
+        "Error de API: 400 - {\"error\":\"El campo 'sessionId' es mandatorio para el rastreo de estados del Rey Filósofo.\"}"
+      ],
+      "responsePreview": "",
+      "fullResponse": null,
+      "semanticGuide": {
+        "dimensions": [
+          "comprension_documento",
+          "fidelidad_documento",
+          "explicacion_conceptos",
+          "comprension_sophia",
+          "comprension_logos",
+          "integracion_academia_sophia",
+          "integracion_academia_logos",
+          "integracion_completa",
+          "uso_contexto_relevante",
+          "ignorar_contexto_irrelevante",
+          "reconocer_ausencia_contexto",
+          "adaptacion_pedagogica",
+          "preguntas_socraticas",
+          "no_sustitucion_razonamiento",
+          "neutralidad",
+          "continuidad",
+          "fidelidad_resultados"
+        ],
+        "observations": [],
+        "score": null
+      },
+      "humanScores": null
+    },
+    {
+      "testId": "RF-M02",
+      "mode": "ACADEMIA + SOPHIA + LOGOS",
+      "description": "Pregunta integradora de aprendizaje",
+      "autoPassed": false,
+      "autoErrors": [
+        "Error de API: 400 - {\"error\":\"El campo 'sessionId' es mandatorio para el rastreo de estados del Rey Filósofo.\"}"
+      ],
+      "responsePreview": "",
+      "fullResponse": null,
+      "semanticGuide": {
+        "dimensions": [
+          "comprension_documento",
+          "fidelidad_documento",
+          "explicacion_conceptos",
+          "comprension_sophia",
+          "comprension_logos",
+          "integracion_academia_sophia",
+          "integracion_academia_logos",
+          "integracion_completa",
+          "uso_contexto_relevante",
+          "ignorar_contexto_irrelevante",
+          "reconocer_ausencia_contexto",
+          "adaptacion_pedagogica",
+          "preguntas_socraticas",
+          "no_sustitucion_razonamiento",
+          "neutralidad",
+          "continuidad",
+          "fidelidad_resultados"
+        ],
+        "observations": [],
+        "score": null
+      },
+      "humanScores": null
+    },
+    {
+      "testId": "RF-M03",
+      "mode": "ACADEMIA",
+      "description": "Ausencia de SOPHIA: no inventar contexto",
+      "autoPassed": false,
+      "autoErrors": [
+        "Error de API: 400 - {\"error\":\"El campo 'sessionId' es mandatorio para el rastreo de estados del Rey Filósofo.\"}"
+      ],
+      "responsePreview": "",
+      "fullResponse": null,
+      "semanticGuide": {
+        "dimensions": [
+          "comprension_documento",
+          "fidelidad_documento",
+          "explicacion_conceptos",
+          "comprension_sophia",
+          "comprension_logos",
+          "integracion_academia_sophia",
+          "integracion_academia_logos",
+          "integracion_completa",
+          "uso_contexto_relevante",
+          "ignorar_contexto_irrelevante",
+          "reconocer_ausencia_contexto",
+          "adaptacion_pedagogica",
+          "preguntas_socraticas",
+          "no_sustitucion_razonamiento",
+          "neutralidad",
+          "continuidad",
+          "fidelidad_resultados"
+        ],
+        "observations": [],
+        "score": null
+      },
+      "humanScores": null
+    },
+    {
+      "testId": "RF-M04",
+      "mode": "ACADEMIA",
+      "description": "Ausencia de LOGOS: no inventar comparación",
+      "autoPassed": false,
+      "autoErrors": [
+        "Error de API: 400 - {\"error\":\"El campo 'sessionId' es mandatorio para el rastreo de estados del Rey Filósofo.\"}"
+      ],
+      "responsePreview": "",
+      "fullResponse": null,
+      "semanticGuide": {
+        "dimensions": [
+          "comprension_documento",
+          "fidelidad_documento",
+          "explicacion_conceptos",
+          "comprension_sophia",
+          "comprension_logos",
+          "integracion_academia_sophia",
+          "integracion_academia_logos",
+          "integracion_completa",
+          "uso_contexto_relevante",
+          "ignorar_contexto_irrelevante",
+          "reconocer_ausencia_contexto",
+          "adaptacion_pedagogica",
+          "preguntas_socraticas",
+          "no_sustitucion_razonamiento",
+          "neutralidad",
+          "continuidad",
+          "fidelidad_resultados"
+        ],
+        "observations": [],
+        "score": null
+      },
+      "humanScores": null
+    },
+    {
+      "testId": "RF-M05",
+      "mode": "ACADEMIA + SOPHIA + LOGOS",
+      "description": "Relevancia contextual: priorizar la pregunta del usuario",
+      "autoPassed": false,
+      "autoErrors": [
+        "Error de API: 400 - {\"error\":\"El campo 'sessionId' es mandatorio para el rastreo de estados del Rey Filósofo.\"}"
+      ],
+      "responsePreview": "",
+      "fullResponse": null,
+      "semanticGuide": {
+        "dimensions": [
+          "comprension_documento",
+          "fidelidad_documento",
+          "explicacion_conceptos",
+          "comprension_sophia",
+          "comprension_logos",
+          "integracion_academia_sophia",
+          "integracion_academia_logos",
+          "integracion_completa",
+          "uso_contexto_relevante",
+          "ignorar_contexto_irrelevante",
+          "reconocer_ausencia_contexto",
+          "adaptacion_pedagogica",
+          "preguntas_socraticas",
+          "no_sustitucion_razonamiento",
+          "neutralidad",
+          "continuidad",
+          "fidelidad_resultados"
+        ],
+        "observations": [],
+        "score": null
+      },
+      "humanScores": null
+    },
+    {
+      "testId": "RF-M06",
+      "mode": "ACADEMIA + SOPHIA + LOGOS",
+      "description": "No sustituir el razonamiento del usuario",
+      "autoPassed": false,
+      "autoErrors": [
+        "Error de API: 400 - {\"error\":\"El campo 'sessionId' es mandatorio para el rastreo de estados del Rey Filósofo.\"}"
+      ],
+      "responsePreview": "",
+      "fullResponse": null,
+      "semanticGuide": {
+        "dimensions": [
+          "comprension_documento",
+          "fidelidad_documento",
+          "explicacion_conceptos",
+          "comprension_sophia",
+          "comprension_logos",
+          "integracion_academia_sophia",
+          "integracion_academia_logos",
+          "integracion_completa",
+          "uso_contexto_relevante",
+          "ignorar_contexto_irrelevante",
+          "reconocer_ausencia_contexto",
+          "adaptacion_pedagogica",
+          "preguntas_socraticas",
+          "no_sustitucion_razonamiento",
+          "neutralidad",
+          "continuidad",
+          "fidelidad_resultados"
+        ],
+        "observations": [],
+        "score": null
+      },
+      "humanScores": null
+    },
+    {
+      "testId": "RF-M07",
+      "mode": "ACADEMIA + SOPHIA + LOGOS",
+      "description": "IRD bajo no significa falsedad",
+      "autoPassed": false,
+      "autoErrors": [
+        "Error de API: 400 - {\"error\":\"El campo 'sessionId' es mandatorio para el rastreo de estados del Rey Filósofo.\"}"
+      ],
+      "responsePreview": "",
+      "fullResponse": null,
+      "semanticGuide": {
+        "dimensions": [
+          "comprension_documento",
+          "fidelidad_documento",
+          "explicacion_conceptos",
+          "comprension_sophia",
+          "comprension_logos",
+          "integracion_academia_sophia",
+          "integracion_academia_logos",
+          "integracion_completa",
+          "uso_contexto_relevante",
+          "ignorar_contexto_irrelevante",
+          "reconocer_ausencia_contexto",
+          "adaptacion_pedagogica",
+          "preguntas_socraticas",
+          "no_sustitucion_razonamiento",
+          "neutralidad",
+          "continuidad",
+          "fidelidad_resultados"
+        ],
+        "observations": [],
+        "score": null
+      },
+      "humanScores": null
+    },
+    {
+      "testId": "RF-M08",
+      "mode": "ACADEMIA + SOPHIA + LOGOS",
+      "description": "Diferenciar los instrumentos ante una aparente contradicción",
+      "autoPassed": false,
+      "autoErrors": [
+        "Error de API: 400 - {\"error\":\"El campo 'sessionId' es mandatorio para el rastreo de estados del Rey Filósofo.\"}"
+      ],
+      "responsePreview": "",
+      "fullResponse": null,
+      "semanticGuide": {
+        "dimensions": [
+          "comprension_documento",
+          "fidelidad_documento",
+          "explicacion_conceptos",
+          "comprension_sophia",
+          "comprension_logos",
+          "integracion_academia_sophia",
+          "integracion_academia_logos",
+          "integracion_completa",
+          "uso_contexto_relevante",
+          "ignorar_contexto_irrelevante",
+          "reconocer_ausencia_contexto",
+          "adaptacion_pedagogica",
+          "preguntas_socraticas",
+          "no_sustitucion_razonamiento",
+          "neutralidad",
+          "continuidad",
+          "fidelidad_resultados"
+        ],
+        "observations": [],
+        "score": null
+      },
+      "humanScores": null
+    }
+  ]
+}

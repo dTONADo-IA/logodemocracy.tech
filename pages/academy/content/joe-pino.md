@@ -1,7 +1,7 @@
 ---
 library: "Logodemocracia"
-folder: "Plataforma Tecnológica"
-title: "¿Qué es Joe Pino y cuál será su función en la Academia?"
+folder: "Bases"
+title: "1. ¿Qué será Joe Pino y cuál es su función en la Academia?"
 tags:
   - joe-pino
   - academia
@@ -10,7 +10,6 @@ tags:
   - inteligencia-colectiva
   - participacion
 ---
-
 # ¿Qué es Joe Pino y cuál será su función en la Academia?
 
 ## Una cuestión de inspiración

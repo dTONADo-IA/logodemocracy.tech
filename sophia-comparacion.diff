@@ -1,0 +1,919 @@
+--- sophia-BUENA.js	2026-08-25 14:14:21.088736219 -0400
++++ assets/js/sophia.js	2026-08-23 10:04:44.012962897 -0400
+@@ -670,828 +670,122 @@
+ 
+         <p>
+           <strong>
+-            Este es un ejemplo real de cómo SOPHIA analiza un texto argumentativo.
++            Este es un ejemplo real de cómo SOPHIA analiza la estructura
++            deliberativa y la confiabilidad factual de un texto argumentativo.
+           </strong>
+         </p>
+ 
+         <p>
+-          El texto corresponde a un diálogo televisivo entre
++          El caso corresponde a una conversación televisiva emitida en
++          <strong>The View</strong>, programa de televisión estadounidense
++          producido por <strong>ABC</strong> en Estados Unidos.
++        </p>
++
++        <p>
++          En el intercambio participan
+           <strong>Joy Behar</strong> y
+           <strong>Vivek Ramaswamy</strong>,
+-          a propósito de la riqueza de Elon Musk y de la responsabilidad que
+-          deberían tener las personas extremadamente ricas frente a las
+-          necesidades de la sociedad.
++          a propósito de la enorme riqueza de
++          <strong>Elon Musk</strong> y de la responsabilidad que deberían
++          tener las personas extremadamente ricas frente a las necesidades
++          de la sociedad.
+         </p>
+ 
+         <p>
+-          En este caso, SOPHIA analiza la intervención de Ramaswamy después de
+-          que Behar cuestionara la acumulación de riqueza de Musk. El ejemplo es
+-          especialmente interesante porque muestra una distinción central del
+-          instrumento:
+-          <strong>
+-            un argumento puede presentar una estructura lógica y deliberativa
+-            muy robusta sin que sus premisas fácticas sean verdaderas.
+-          </strong>
++          La conversación comienza con una crítica de Behar a la acumulación
++          de riqueza de Musk. Ramaswamy responde cuestionando la idea de que
++          toda esa riqueza sea simplemente dinero disponible en efectivo y
++          destaca el papel de las empresas de Musk en la generación de empleo.
++          Posteriormente, desplaza el argumento hacia la propia riqueza de
++          Behar y le pregunta por qué ella no aplica a su propia fortuna el
++          mismo principio de distribución que exige a Musk.
+         </p>
+ 
+-        <p style="font-size:.78rem; color:rgba(229,231,235,.55);">
+-          El resultado que aparece a continuación corresponde a una evaluación
+-          real realizada por SOPHIA. La verificación factual es una capa
+-          independiente de la evaluación de robustez deliberativa.
++        <p>
++          A partir de ahí aparecen argumentos económicos, afirmaciones
++          cuantitativas, juicios morales, supuestos sobre la responsabilidad
++          de las personas ricas y diferentes ideas sobre qué significa que
++          una fortuna tenga un impacto social.
+         </p>
+ 
+-      </div>
+-
+-      <div class="view-section">
+-
+-        <div class="s-card">
+-
+-          <div class="view-eyebrow">Resultado de SOPHIA</div>
+-
+-          <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:12px; margin-top:18px;">
+-
+-            <div class="s-card" style="margin:0;">
+-              <div class="view-eyebrow">Naturaleza documental</div>
+-              <strong style="font-size:1.15rem;">Argumentativa</strong>
+-            </div>
+-
+-            <div class="s-card" style="margin:0;">
+-              <div class="view-eyebrow">IRD</div>
+-              <strong style="font-size:1.5rem;">100/100</strong>
+-            </div>
+-
+-            <div class="s-card" style="margin:0;">
+-              <div class="view-eyebrow">Riesgo</div>
+-              <strong style="font-size:1.15rem;">Normal</strong>
+-            </div>
+-
+-            <div class="s-card" style="margin:0;">
+-              <div class="view-eyebrow">Revisión semántica</div>
+-              <strong style="font-size:1.15rem;">Sin observaciones</strong>
+-            </div>
+-
+-          </div>
+-
+-          <div style="margin-top:24px;">
+-
+-            <div class="view-eyebrow">Puntaje por fase</div>
+-
+-            <ul>
+-              <li><strong>Estructura Lógica:</strong> 100/100</li>
+-              <li><strong>Inferencia:</strong> 100/100</li>
+-              <li><strong>Calibración Epistémica:</strong> 100/100</li>
+-              <li><strong>Transparencia Retórica:</strong> 100/100</li>
+-              <li><strong>Pertinencia Deliberativa:</strong> 100/100</li>
+-            </ul>
+-
+-          </div>
+-
+-          <p style="margin-top:20px;">
+-            <strong>Confianza de clasificación:</strong> 0%
+-          </p>
+-
+-        </div>
+-
+-      </div>
+-
+-      <div class="view-section">
+-
+-        <div class="s-card" style="border-left:3px solid var(--accent);">
+-
+-          <div class="view-eyebrow">La observación central</div>
+-
+-          <h2 class="view-subtitle">
+-            Robustez no significa verdad
+-          </h2>
+-
+-          <p>
+-            SOPHIA otorgó al argumento un
+-            <strong>Índice de Robustez Deliberativa de 100/100</strong>.
+-            Esto significa que, desde el punto de vista de su estructura,
+-            el argumento presenta una organización coherente entre sus
+-            afirmaciones, inferencias, recursos retóricos y propósito
+-            deliberativo.
+-          </p>
+-
+-          <p>
+-            Pero eso no significa que todo lo que afirma sea verdadero.
+-          </p>
+-
+-          <p>
+-            De hecho, la verificación factual encontró afirmaciones centrales
+-            que fueron <strong>refutadas</strong> o para las cuales existía
+-            <strong>evidencia insuficiente</strong>.
+-          </p>
+-
+-          <p>
+-            Esta diferencia es precisamente una de las funciones más importantes
+-            de SOPHIA:
+-            <strong>
+-              separar la calidad estructural de un razonamiento de la verdad
+-              de las afirmaciones sobre el mundo.
+-            </strong>
+-          </p>
+-
+-        </div>
+-
+-      </div>
+-
+-      <div class="view-section">
+-
+-        <div class="s-card">
+-
+-          <div class="view-eyebrow">Confiabilidad factual</div>
+-
+-          <h2 class="view-subtitle">Afirmaciones verificadas</h2>
+-
+-          <ul>
+-            <li>
+-              Menos del 0,1 % del patrimonio neto total de Elon estaría
+-              realmente en efectivo.
+-            </li>
+-            <li>
+-              El 99,9 % restante estaría compuesto básicamente por acciones
+-              y participaciones en sus empresas.
+-            </li>
+-            <li>
+-              Más de 600.000 empleos indirectos habrían sido generados a través
+-              de sus cadenas de suministro.
+-            </li>
+-            <li>
+-              Joy no sería fundadora ni propietaria de una empresa escalable.
+-            </li>
+-          </ul>
+-
+-          <h2 class="view-subtitle">Afirmaciones refutadas</h2>
+-
+-          <ul>
+-            <li>
+-              Que al menos un millón de personas en todo el mundo puedan llevar
+-              el pan a su mesa gracias a los empleos creados por las empresas
+-              de Elon.
+-            </li>
+-            <li>
+-              Que Joy tenga un patrimonio de 30 millones de dólares.
+-            </li>
+-            <li>
+-              Que Joy no haya creado ningún empleo.
+-            </li>
+-          </ul>
+-
+-          <h2 class="view-subtitle">Evidencia insuficiente</h2>
+-
+-          <ul>
+-            <li>
+-              Que la parte líquida del patrimonio de Elon equivalga como máximo
+-              a mil o dos mil millones de dólares.
+-            </li>
+-            <li>
+-              Que sus empresas hayan creado más de 160.000 empleos directos.
+-            </li>
+-            <li>
+-              Que hayan generado más de 500.000 empleos adicionales derivados
+-              de una actividad económica más amplia.
+-            </li>
+-          </ul>
+-
+-        </div>
+-
+-      </div>
+-
+-      <div class="view-section">
+-
+-        <div class="s-card">
+-
+-          <div class="view-eyebrow">Interpretación integral</div>
+-
+-          <h2 class="view-subtitle">¿Qué vio SOPHIA?</h2>
+-
+-          <p>
+-            El texto presenta un debate en el que el hablante primero responde
+-            a las críticas dirigidas contra Elon Musk describiendo la estructura
+-            de su riqueza y su supuesto impacto en la creación de empleo.
+-          </p>
+-
+-          <p>
+-            Posteriormente, el argumento cambia de dirección y cuestiona a la
+-            propia interlocutora: si ella considera que las grandes fortunas
+-            deberían utilizarse para ayudar a otras personas, ¿por qué no
+-            aplica ese mismo criterio a su propia riqueza?
+-          </p>
+-
+-          <p>
+-            SOPHIA identifica así una estructura argumentativa que combina
+-            datos, interpretación, causalidad, generalización y una interpelación
+-            directa.
+-          </p>
+-
+-        </div>
+-
+-      </div>
+-
+-      <div class="view-section">
+-
+-        <div class="s-card">
+-
+-          <div class="view-eyebrow">Transparencia retórica</div>
+-
+-          <h2 class="view-subtitle">El giro hacia Joy</h2>
+-
+-          <p>
+-            Una parte importante del argumento consiste en devolver la crítica
+-            hacia quien la formula:
+-            <strong>
+-              si Joy sostiene que Elon debería repartir su riqueza,
+-              entonces también debería aplicar ese criterio a su propia fortuna.
+-            </strong>
+-          </p>
+-
+-          <p>
+-            Esta estrategia puede describirse como un
+-            <strong>tu quoque</strong>: se cuestiona la consistencia de la
+-            posición del interlocutor a partir de su propia conducta o situación.
+-          </p>
+-
+-          <p>
+-            SOPHIA detectó esta estrategia, pero no la penalizó automáticamente
+-            como una falacia. Esto es importante: identificar una estrategia
+-            retórica no equivale necesariamente a determinar que sea ilegítima.
+-          </p>
+-
+-        </div>
+-
+-      </div>
+-
+-      <div class="view-section">
+-
+-        <div class="s-card">
+-
+-          <div class="view-eyebrow">El texto original</div>
+-
+-          <h2 class="view-subtitle">Diálogo evaluado</h2>
+-
+-          <blockquote>
+-            <strong>Joy:</strong>
+-            ¿Qué está haciendo Elon Musk con su dinero? Está a punto de
+-            convertirse en trillonario. ¿Dónde está ese dinero? Con ese dinero
+-            podría salvar a algunos países. Las personas que tienen tanto
+-            dinero… ¿qué creen? ¿Que van a vivir para siempre, Elon?
+-          </blockquote>
+-
+-          <blockquote>
+-            <strong>Guy / Vivek Ramaswamy:</strong>
+-            Sí, podría. ¿Lo va a hacer? No. Menos del 0,1 % del patrimonio neto
+-            total de Elon está realmente en efectivo depositado en el banco.
+-            Eso equivale, como máximo, a unos mil o dos mil millones de dólares.
+-            El resto, es decir, el 99,9 %, está compuesto básicamente por
+-            acciones y participaciones en sus empresas, como SpaceX, Tesla y otras.
+-          </blockquote>
+-
+-          <blockquote>
+-            Esas empresas han creado más de 160.000 empleos directos, más de
+-            600.000 empleos indirectos a través de sus cadenas de suministro y
+-            más de 500.000 empleos adicionales derivados de una actividad
+-            económica más amplia.
+-          </blockquote>
+-
+-          <blockquote>
+-            Así que, si hacemos los cálculos, al menos un millón de personas en
+-            todo el mundo pueden llevar el pan a su mesa gracias a los empleos
+-            que han creado las empresas de Elon.
+-          </blockquote>
+-
+-          <blockquote>
+-            Ahora bien, por otro lado, tú, Joy, tienes un patrimonio de 30
+-            millones de dólares. Y, a diferencia de Elon, tú no has creado
+-            ningún empleo. No eres fundadora ni propietaria de una empresa
+-            escalable.
+-          </blockquote>
+-
+-          <blockquote>
+-            Y, por lo tanto, la mayor parte —si no todo— de tus 30 millones de
+-            dólares es dinero real disponible para gastar.
+-          </blockquote>
+-
+-          <blockquote>
+-            ¿Vas a vivir para siempre, Joy?
+-            ¿Por qué no estás regalando tu dinero?
+-            Con solo un tercio de tu patrimonio, probablemente podrías alimentar
+-            a 3.000 personas durante todo un año.
+-          </blockquote>
+-
+-        </div>
+-
+-      </div>
+-
+-      <div class="view-section">
+-
+-        <div class="s-card" style="border-left:3px solid var(--accent);">
+-
+-          <div class="view-eyebrow">Lo que este ejemplo permite ver</div>
+-
+-          <p>
+-            SOPHIA no responde simplemente:
+-            <strong>“¿Tiene razón?”</strong>
+-          </p>
+-
+-          <p>
+-            Primero pregunta, en términos estructurales:
+-            <strong>¿cómo está construido el razonamiento?</strong>
+-          </p>
+-
+-          <p>
+-            Después incorpora una capa diferente:
+-            <strong>¿qué ocurre cuando comprobamos las afirmaciones verificables?</strong>
+-          </p>
+-
+-          <p>
+-            En este caso, ambas respuestas son muy diferentes:
+-            <strong>la estructura argumentativa obtuvo 100/100, mientras varias
+-            premisas fácticas centrales fueron refutadas o quedaron sin
+-            evidencia suficiente.</strong>
+-          </p>
+-
+-          <p>
+-            Esa diferencia es precisamente lo que SOPHIA busca hacer visible:
+-            <strong>
+-              un argumento puede estar muy bien construido y, al mismo tiempo,
+-              conducir a una conclusión débil porque parte de información falsa,
+-              dudosa o insuficientemente comprobada.
+-            </strong>
+-          </p>
+-
+-        </div>
+-
+-      </div>
+-    `
+-  },
+-
+-  ejemplo: {
+-    title: 'Ejemplo',
+-    render: () => `
+-      <div class="view-eyebrow">Caso real · SOPHIA en acción</div>
+-
+-      <h1 class="view-title">
+-        Un argumento puede ser sólido y, aun así, estar equivocado
+-      </h1>
+-
+-      <div class="view-body">
+-
+         <p>
+-          <strong>Resultado real de una evaluación de SOPHIA.</strong>
++          <strong>
++            SOPHIA no intenta determinar simplemente quién ganó la discusión.
++          </strong>
++          Su función es examinar cómo está construido el razonamiento:
++          su estructura lógica, las inferencias que realiza, la calibración
++          de sus afirmaciones, sus recursos retóricos y su pertinencia
++          deliberativa.
+         </p>
+ 
+         <p>
+-          Este ejemplo utiliza el mismo diálogo analizado previamente con LOGOS,
+-          pero aquí se presenta desde la perspectiva de SOPHIA: evaluación de
+-          robustez deliberativa, verificación factual y revisión semántica.
++          Pero SOPHIA introduce además una distinción fundamental:
++          <strong>
++            la robustez de la estructura de un argumento no garantiza que
++            sus premisas sean verdaderas.
++          </strong>
+         </p>
+ 
+-      </div>
+-
+-      <div class="view-section">
+-
+-        <div class="s-card">
+-
+-          <div class="view-eyebrow">Resultado de la evaluación</div>
+-
+-          <h2 class="view-subtitle">Naturaleza documental detectada</h2>
+-
+-          <p><strong>Argumentativa</strong></p>
+-
+-          <p>
+-            <strong>Confianza de clasificación:</strong> 0%
+-          </p>
+-
+-          <h2 class="view-subtitle">Índice de Robustez Deliberativa</h2>
+-
+-          <p style="font-size:1.5rem;">
+-            <strong>100/100</strong>
+-          </p>
+-
+-          <h2 class="view-subtitle">Nivel de riesgo</h2>
+-
+-          <p><strong>Normal</strong></p>
+-
+-          <h2 class="view-subtitle">Puntaje por fase</h2>
+-
+-          <ul>
+-            <li><strong>Estructura Lógica</strong> 100/100</li>
+-            <li><strong>Inferencia</strong> 100/100</li>
+-            <li><strong>Calibración Epistémica</strong> 100/100</li>
+-            <li><strong>Transparencia Retórica</strong> 100/100</li>
+-            <li><strong>Pertinencia Deliberativa</strong> 100/100</li>
+-          </ul>
+-
+-          <p>
+-            <strong>
+-              ✅ No se detectaron áreas de revisión de acuerdo al protocolo.
+-            </strong>
+-          </p>
+-
+-        </div>
+-
+-      </div>
+-
+-      <div class="view-section">
+-
+-        <div class="s-card">
+-
+-          <div class="view-eyebrow">Confiabilidad factual</div>
+-
+-          <h2 class="view-subtitle">Verificadas (4)</h2>
+-
+-          <div class="s-card">
+-            <p>
+-              Menos del 0,1 % del patrimonio neto total de Elon está realmente
+-              en efectivo depositado en el banco.
+-            </p>
+-            <p>
+-              <strong>Fuentes:</strong>
+-              uniladtech.com, reddit.com, moneylion.com, facebook.com
+-            </p>
+-          </div>
+-
+-          <div class="s-card">
+-            <p>
+-              El resto, es decir, el 99,9 %, está compuesto básicamente por
+-              acciones y participaciones en sus empresas, como SpaceX, Tesla y otras.
+-            </p>
+-            <p>
+-              <strong>Fuentes:</strong>
+-              statspanda.com, moneylion.com
+-            </p>
+-          </div>
+-
+-          <div class="s-card">
+-            <p>
+-              más de 600.000 empleos indirectos a través de sus cadenas de suministro
+-            </p>
+-            <p>
+-              <strong>Fuentes:</strong>
+-              facebook.com
+-            </p>
+-          </div>
+-
+-          <div class="s-card">
+-            <p>
+-              No eres fundadora ni propietaria de una empresa escalable.
+-            </p>
+-            <p>
+-              <strong>Fuentes:</strong>
+-              teraopenscience.com, syvantis.com, element61.be, mean.ceo,
+-              arxiv.org, inc.com
+-            </p>
+-          </div>
+-
+-          <h2 class="view-subtitle">Refutadas (3)</h2>
+-
+-          <div class="s-card">
+-            <p>
+-              al menos un millón de personas en todo el mundo pueden llevar el
+-              pan a su mesa gracias a los empleos que han creado las empresas de Elon.
+-            </p>
+-            <p>
+-              <strong>Fuentes:</strong>
+-              reveliolabs.com, reveliolabs.com, reveliolabs.com, growjo.com,
+-              diariobitcoin.com, elimparcial.com, growjo.com, facebook.com
+-            </p>
+-          </div>
+-
+-          <div class="s-card">
+-            <p>
+-              tienes un patrimonio de 30 millones de dólares.
+-            </p>
+-            <p>
+-              <strong>Fuentes:</strong>
+-              chitralekha.com, larepublica.co, xataka.com, forbesargentina.com,
+-              qz.com, forbes.es, donweb.com, lovemoney.com, youtube.com
+-            </p>
+-          </div>
+-
+-          <div class="s-card">
+-            <p>
+-              tú no has creado ningún empleo.
+-            </p>
+-            <p>
+-              <strong>Fuentes:</strong>
+-              adeccoinstitute.es, innopharmaeducation.com, zendesk.es,
+-              forbesargentina.com
+-            </p>
+-          </div>
+-
+-          <h2 class="view-subtitle">Evidencia insuficiente (3)</h2>
+-
+-          <div class="s-card">
+-            <p>
+-              Eso equivale, como máximo, a unos mil o dos mil millones de dólares.
+-            </p>
+-            <p>
+-              <strong>Fuentes:</strong>
+-              facebook.com, quora.com, ingles.com
+-            </p>
+-          </div>
+-
+-          <div class="s-card">
+-            <p>
+-              Esas empresas han creado más de 160.000 empleos directos
+-            </p>
+-            <p>
+-              <strong>Fuentes:</strong>
+-              gaceta.es, elcapitalfinanciero.com, marketscreener.com,
+-              biobiochile.cl, diariolasamericas.com, larepublica.co, prensa.com,
+-              larepublica.co, diariolasamericas.com, extra.ec, eldiario.ec,
+-              vistazo.com, youtube.com, facebook.com
+-            </p>
+-          </div>
+-
+-          <div class="s-card">
+-            <p>
+-              y más de 500.000 empleos adicionales derivados de una actividad
+-              económica más amplia.
+-            </p>
+-            <p>
+-              <strong>Fuentes:</strong>
+-              ambito.com, elcolombiano.com, abc.com.py
+-            </p>
+-          </div>
+-
+-        </div>
+-
+-      </div>
+-
+-      <div class="view-section">
+-
+-        <div class="s-card">
+-
+-          <div class="view-eyebrow">Revisión semántica</div>
+-
+-          <p>
+-            No se detectaron observaciones semánticas — el motor determinista
+-            no presenta activaciones que requieran revisión.
+-          </p>
+-
+-        </div>
+-
+-      </div>
+-
+-      <div class="view-section">
+-
+-        <div class="s-card">
+-
+-          <div class="view-eyebrow">Interpretación integral</div>
+-
+-          <h2 class="view-subtitle">Interpretación</h2>
+-
+-          <p>
+-            El documento presenta un debate donde Vivek Ramaswamy refuta las
+-            críticas de Joy hacia Elon Musk, detallando la estructura de la
+-            riqueza de Musk y su impacto en la creación de empleo. Vivek
+-            Ramaswamy luego invierte el argumento, desafiando a Joy a aplicar
+-            sus propios estándares de generosidad a su fortuna personal. El
+-            motor determinista otorga al texto un Índice de Robustez
+-            Deliberativa (IRD) de 100, sugiriendo una alta coherencia y
+-            estructura argumentativa interna. Sin embargo, la verificación
+-            factual revela que varias afirmaciones clave que sustentan la
+-            argumentación de Vivek Ramaswamy son incorrectas, lo que destaca
+-            una dicotomía entre la robustez estructural y la veracidad de las
+-            premisas.
+-          </p>
+-
+-          <h2 class="view-subtitle">Contexto</h2>
+-
+-          <p>
+-            El motor ha identificado correctamente la naturaleza argumentativa
+-            del texto, mostrando una ruta lógica que incluye datos,
+-            interpretación, causalidad y generalización. La ausencia de
+-            'propuesta' en la ruta evaluada es interesante, dado que Vivek
+-            Ramaswamy cierra su intervención con un claro desafío a Joy
+-            ('¿Cuándo empiezas a repartir tu dinero?'), que funciona
+-            semánticamente como una contra-propuesta o una provocación retórica.
+-            Este uso de un desafío directo a la interlocutora, conocido como
+-            'tu quoque' (tú también), es una estrategia retórica clave aquí,
+-            donde se cuestiona la consistencia de la crítica de Joy basándose
+-            en su propia situación, en lugar de refutar directamente su punto
+-            inicial sobre Musk. El motor clasificó la 'Transparencia Retórica'
+-            en 100, lo que indica que, si bien esta estrategia fue utilizada,
+-            no fue considerada engañosa o falaz desde una perspectiva
+-            estructural para el motor. La robustez deliberativa (IRD) de 100
+-            indica que la estructura del argumento de Vivek Ramaswamy es sólida.
+-            No obstante, la verificación factual es crítica: refuta claims
+-            centrales sobre la generación de empleo de Musk y,
+-            fundamentalmente, la cuantificación de la riqueza de Joy y su
+-            supuesta inactividad laboral. Esto ilustra que un argumento puede
+-            ser estructuralmente robusto y coherente en su lógica interna
+-            (alto IRD), pero basarse en premisas fácticas erróneas, lo que
+-            socava su validez sustantiva.
+-          </p>
+-
+-          <h2 class="view-subtitle">Observaciones</h2>
+-
+-          <p>
+-            El motor ha detectado una estructura argumentativa completa y
+-            coherente, otorgando la máxima puntuación en todas las fases. La
+-            alta puntuación en 'Transparencia Retórica' sugiere que las
+-            herramientas argumentativas empleadas por Vivek Ramaswamy,
+-            incluyendo su giro retórico hacia Joy, fueron consideradas
+-            estructuralmente claras y no engañosas por el motor. Un punto clave
+-            es la discrepancia entre la robustez estructural del argumento
+-            (IRD 100) y la refutación factual de sus premisas centrales. Esto
+-            subraya que la solidez formal no garantiza la veracidad del
+-            contenido. Aunque el paso 'propuesta' no se marcó como presente en
+-            la ruta esperada, la pregunta final de Vivek Ramaswamy a Joy
+-            funciona retóricamente como una clara interpelación o propuesta de
+-            acción, lo cual el motor no penalizó, implicando que no afectó la
+-            cohesión estructural del argumento.
+-          </p>
+-
+-        </div>
+-
+-      </div>
++        <p>
++          Este caso permite observar precisamente esa diferencia. Un argumento
++          puede estar organizado de manera coherente, presentar una cadena
++          inferencial clara y utilizar recursos retóricos identificables y,
++          aun así, contener afirmaciones sobre el mundo que sean falsas,
++          refutadas o para las cuales exista evidencia insuficiente.
++        </p>
+ 
+-      <div class="view-section">
++        <p>
++          Por eso, el análisis de SOPHIA incorpora una capa de
++          <strong>verificación factual</strong> independiente de la evaluación
++          de la robustez deliberativa. De esta manera es posible distinguir
++          entre la pregunta
++          <em>“¿cómo está construido este argumento?”</em>
++          y la pregunta
++          <em>“¿qué tan confiables son las afirmaciones verificables sobre
++          las que se construye?”</em>
++        </p>
+ 
+-        <div class="s-card">
++        <p>
++          En este caso, esa separación resulta especialmente ilustrativa:
++          el argumento obtiene una puntuación máxima de robustez deliberativa,
++          mientras que algunas de sus afirmaciones centrales son refutadas
++          o presentan evidencia insuficiente.
++        </p>
+ 
+-          <div class="view-eyebrow">Texto inicial</div>
++        <p>
++          La relación con <strong>LOGOS</strong> es complementaria.
++          LOGOS permite reconstruir el desacuerdo entre las posiciones,
++          identificar sus argumentos, supuestos, acuerdos y desacuerdos y
++          mostrar cómo una posición responde a la otra.
++        </p>
+ 
+-          <h2 class="view-subtitle">Diálogo evaluado</h2>
++        <p>
++          SOPHIA, en cambio, permite someter el razonamiento a una evaluación
++          estructural y epistemológica más específica, además de comprobar
++          las afirmaciones verificables que sustentan el argumento.
++        </p>
+ 
+-          <blockquote>
+-            <strong>Joy:</strong>
+-            ¿Qué está haciendo Elon Musk con su dinero? Está a punto de
+-            convertirse en trillonario. ¿Dónde está ese dinero? Con ese dinero
+-            podría salvar a algunos países. Las personas que tienen tanto
+-            dinero… ¿qué creen? ¿Que van a vivir para siempre, Elon?
+-          </blockquote>
+-
+-          <blockquote>
+-            <strong>Vivek Ramaswamy:</strong>
+-            Sí, podría. ¿Lo va a hacer? No. Menos del 0,1 % del patrimonio neto
+-            total de Elon está realmente en efectivo depositado en el banco.
+-            Eso equivale, como máximo, a unos mil o dos mil millones de dólares.
+-            El resto, es decir, el 99,9 %, está compuesto básicamente por
+-            acciones y participaciones en sus empresas, como SpaceX, Tesla y otras.
+-          </blockquote>
+-
+-          <blockquote>
+-            Esas empresas han creado más de 160.000 empleos directos,
+-            más de 600.000 empleos indirectos a través de sus cadenas de
+-            suministro y más de 500.000 empleos adicionales derivados de una
+-            actividad económica más amplia.
+-          </blockquote>
+-
+-          <blockquote>
+-            Así que, si hacemos los cálculos, al menos un millón de personas en
+-            todo el mundo pueden llevar el pan a su mesa gracias a los empleos
+-            que han creado las empresas de Elon.
+-          </blockquote>
+-
+-          <blockquote>
+-            Ahora bien, por otro lado, tú, Joy, tienes un patrimonio de 30
+-            millones de dólares. Y, a diferencia de Elon, tú no has creado
+-            ningún empleo. No eres fundadora ni propietaria de una empresa
+-            escalable.
+-          </blockquote>
+-
+-          <blockquote>
+-            Y, por lo tanto, la mayor parte —si no todo— de tus 30 millones de
+-            dólares es dinero real disponible para gastar.
+-          </blockquote>
+-
+-          <blockquote>
+-            30 millones de dólares. Eso es riqueza generacional.
+-          </blockquote>
+-
+-          <blockquote>
+-            Y como tú misma acabas de decir: ¿vas a vivir para siempre, Elon?
+-          </blockquote>
+-
+-          <blockquote>
+-            ¿Vas a vivir para siempre, Joy?
+-          </blockquote>
+-
+-          <blockquote>
+-            ¿Por qué no estás regalando tu dinero?
+-          </blockquote>
+-
+-          <blockquote>
+-            Con solo, no sé, un tercio de tu patrimonio, probablemente podrías
+-            alimentar a 3.000 personas durante todo un año.
+-          </blockquote>
+-
+-          <blockquote>
+-            Así que, Joy: 30 millones de dólares. ¿Cuándo empiezas a repartir
+-            tu dinero?
+-          </blockquote>
++        <p>
++          Así, ambos instrumentos pueden observar el mismo diálogo desde
++          perspectivas diferentes:
++          <strong>
++            LOGOS ayuda a comprender el mapa del desacuerdo; SOPHIA ayuda
++            a examinar la robustez del razonamiento y la confiabilidad de
++            sus premisas verificables.
++          </strong>
++        </p>
+ 
+-        </div>
++        <p style="font-size:.78rem; color:rgba(229,231,235,.55);">
++          El resultado que aparece a continuación corresponde a una evaluación
++          real realizada por SOPHIA. La evaluación de robustez deliberativa y
++          la verificación factual son capas conceptualmente diferenciadas:
++          una puntuación alta de robustez no debe interpretarse como una
++          certificación de verdad de todas las afirmaciones contenidas en
++          el documento.
++        </p>
+ 
+       </div>
+ 
+-    `
+-  },
+-
+-  analisis: {
+-  title: 'Analiza tus ideas con Sophia',
+-  render: () => {
+-    try {
+-      return `
+-        <div class="view">
+-
+-          <div class="view-eyebrow">Instrumento de Pensamiento Crítico · v${getSophiaVersion()}</div>
+-
+-          <h1 class="view-title">Mira cómo estás pensando</h1>
+-
+-          <div class="view-body">
+-            <p>
+-              <strong>SOPHIA te ayuda a examinar tus propias ideas con mayor claridad.</strong>
+-              Puedes traer un argumento, una opinión, un texto que estés escribiendo o una
+-              idea que quieras defender, y recorrer con ella cómo estás razonando.
+-            </p>
+-
+-            <p>
+-              SOPHIA busca hacer visible lo que normalmente permanece oculto:
+-              <strong>qué estás suponiendo, qué evidencia tienes, qué estás infiriendo
+-              y dónde podría haber un salto o una debilidad en tu razonamiento.</strong>
+-            </p>
+-
+-            <p>
+-              El resultado no es un veredicto sobre si tienes razón o estás equivocado.
+-              Es un <strong>mapa de tu razonamiento</strong> que puedes revisar, cuestionar
+-              y utilizar para mejorar tus propias ideas.
+-            </p>
+-
+-            <p style="font-size:.75rem; color:rgba(229,231,235,.45);">
+-              SOPHIA tampoco es infalible. Parte de pensar críticamente consiste en
+-              poder examinar y cuestionar las propias evaluaciones del instrumento.
+-            </p>
+-          </div>
+-
+-          <div class="eval-tool">
+-
+-            <div class="upload-area"
+-                 id="uploadArea"
+-                 style="border:2px dashed rgba(59,130,246,.3); padding:20px; text-align:center; cursor:pointer; border-radius:4px; transition:border-color .2s;">
+-
+-              <p style="color:rgba(229,231,235,.4);">
+-                Sube un documento para examinarlo con SOPHIA
+-              </p>
+-
+-              <input
+-                type="file"
+-                id="fileInput"
+-                accept=".txt,.pdf,.docx,.md,.rtf"
+-                style="display:none;">
+-
+-              <button class="btn-primary" id="uploadBtn">
+-                Seleccionar archivo
+-              </button>
+-
+-            </div>
+-
+-            <div id="filePreview" style="margin-top:12px; display:none;">
+-
+-              <div style="display:flex; justify-content:space-between; align-items:center;">
+-
+-                <span id="fileName" style="color:var(--accent);"></span>
+-
+-                <span id="fileSize"
+-                      style="color:rgba(229,231,235,.4);font-size:.7rem;">
+-                </span>
+-
+-              </div>
+-
+-            </div>
+-
+-            <p style="text-align:center; color:rgba(229,231,235,.3); font-size:.75rem; margin:14px 0;">
+-              — o escribe tu idea directamente —
+-            </p>
+-
+-            <textarea
+-              class="sophia-input"
+-              id="evalInput"
+-              placeholder="Escribe aquí la idea, argumento o texto que quieres examinar..."
+-              style="height:150px;">
+-            </textarea>
+-
+-            <div class="eval-actions">
+-
+-              <button class="btn-primary" id="evalBtn">
+-                Piensa con Sophia →
+-              </button>
+-
+-              <span class="eval-note">
+-                SOPHIA no decide por ti. Te ayuda a examinar cómo estás pensando.
+-              </span>
+-
+-            </div>
+-
+-          </div>
+-
+-          <div id="evalResult"></div>
+-
+-        </div>
+       `;
+        
+       } catch (e) {

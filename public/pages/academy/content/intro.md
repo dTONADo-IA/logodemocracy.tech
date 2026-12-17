@@ -6,7 +6,6 @@ tags:
 - Logodemocracia
 - Fundamentos
 ---
-
 <div align="justify">
 
 🏛️ Academia de LogoDemocracy

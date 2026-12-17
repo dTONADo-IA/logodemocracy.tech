@@ -1,7 +1,7 @@
 ---
 library: "Logodemocracia"
 folder: "El Modelo"
-title: "5. Gobernanza Constitucional: Pesos, Enmiendas y Válvulas de Escape"
+title: "4. Gobernanza Constitucional: Pesos, Enmiendas y Válvulas de Escape"
 tags:
 - el-modelo
 - logo-democracia
@@ -11,7 +11,6 @@ tags:
 - valvulas-de-escape
 - democracia-epistemica
 ---
-
 <div align="justify">
 
 # Gobernanza Constitucional: Pesos, Enmiendas y Válvulas de Escape
@@ -76,6 +75,7 @@ $$nE_{efectivo}(L_k) = nE_{base} + \delta \cdot C(L_k)$$
 
 Para prevenir la desconexión elitista entre el Congreso Tradicional y el Panel de Expertos, LogoDemocracia establece una **Válvula de Escape de Soberanía Popular Directa** con un esquema escalonado.
 
+```text
 [Iniciativa / Ley Aprobada]
 │
 ▼
@@ -85,6 +85,7 @@ Para prevenir la desconexión elitista entre el Congreso Tradicional y el Panel 
 │                                            │
 ▼                                            ▼
 [Umbral del 5% en 90 días]               [Referéndum Vinculante / Derogación]
+```
 
 
 ### Reglas de Activación de la Válvula de Escape Escalonada

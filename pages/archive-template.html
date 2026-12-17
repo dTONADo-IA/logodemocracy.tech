@@ -10,81 +10,114 @@
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,300;0,400;0,500;1,300&family=IBM+Plex+Sans:wght@300;400;500&family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,450;0,9..144,600;1,9..144,400&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/assets/css/base-layout.css?v=13">
   <link rel="stylesheet" href="/assets/css/archive.css?v=14">
-  <link rel="stylesheet" href="/assets/css/themes.css?v=20261215094623">
-  <script src="/assets/js/theme.js?v=20261215094623"></script>
+  <link rel="stylesheet" href="/assets/css/themes.css?v=20261216_231207">
+  <link rel="stylesheet" href="/assets/css/auth-v2.css?v=20261215_131510">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Fraunces:opsz,wght@9..144,500;9..144,600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/css/academia-v2.css?v=20261215_125933">
+  <script src="/assets/js/theme.js?v=20261216_231207"></script>
+  <script src="/assets/js/menu-pc.js?v=20261216_231207" defer></script>
+  <meta name="ld-i18n" content="common,academia">
+  <script src="/assets/js/i18n.js?v=20261216_233514" defer></script>
 </head>
 <body>
 
 <div class="page">
 
-<header class="topbar">
-  <a href="/" class="brand">LOGODEMOCRACY</a>
-<nav class="module-nav">
-      <a href="/pages/archive-template.html" class="module-link active">Academia</a>
-      <a href="/pages/logos.html" class="module-link">Logos</a>
-      <a href="/pages/sophia.html" class="module-link">Sophia</a>
-      <a href="/pages/rey-filosofo.html" class="module-link">Rey Filósofo</a>
-  
-    <div class="topbar-right">
-      <div class="theme-switch" role="group" aria-label="Tema de color"><button type="button" data-theme-set="papel" aria-pressed="false">Papel</button><button type="button" data-theme-set="oscuro" aria-pressed="false">Oscuro</button><button type="button" data-theme-set="verde" aria-pressed="false">Verde</button></div>
-      <div id="ld-header-auth"></div>
-    </div>
-</nav>
-
-  <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Abrir menú">
-    <svg width="22" height="22" viewBox="0 0 24 24" fill="none"
-         stroke="currentColor" stroke-width="2" stroke-linecap="round">
-      <path d="M4 6H20"/>
-      <path d="M4 12H20"/>
-      <path d="M4 18H20"/>
-    </svg>
+<!--AC2-START-->
+<div class="ac-sticky" id="acSticky">
+<header class="topbar ac-header">
+  <button type="button" class="ac-iconbtn" id="acToggleLib" aria-expanded="true" aria-controls="acLib" aria-label="Mostrar u ocultar la biblioteca">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4V20"/></svg>
   </button>
-</header>
-
-  <div class="layout">
-    <aside class="sidebar">
-      <div class="sidebar-content">
-        <div class="academia-module-label">
-          <span class="module-badge">A</span>
-          <span class="module-name">ACADEMIA</span>
-          <span class="module-version">v1.0</span>
-        </div>
-                <div class="philosopher">
-          <div class="philosopher-title">🏛 Rey Filósofo</div>
-          <div class="philosopher-text">¿Tienes alguna pregunta?</div>
-          <button class="philosopher-btn">Preguntar</button>
-        </div>
-
-        <div class="tree" id="tree"></div>
-
-        <!-- TARJETA SOPHIA: acceso al análisis previamente generado -->
-<div class="sophia-score-card" id="sophia-score-block" onclick="window.openAcademySophiaModal()" role="button" tabindex="0" title="Ver análisis de SOPHIA">
-  <div class="sophia-card-info">
-    <div class="sophia-card-tag">
-      <span class="sophia-status-dot"></span>
-      <span>SOPHIA</span>
-    </div>
-    <span class="sophia-card-action">Ver análisis de SOPHIA ↗</span>
+  <a href="/" class="brand">LOGODEMOCRACY</a>
+  <!--PC-START--><div class="pc-menu" data-pc><button type="button" class="pc-btn" aria-haspopup="true" aria-expanded="false" aria-controls="pcList"><span>Pr&oacute;tesis cognitiva</span><span class="pc-cur">&middot; Academia</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="pc-list" id="pcList" role="menu" hidden><a role="menuitem" href="/">Inicio</a><div class="pc-sep" aria-hidden="true"></div><a role="menuitem" href="/pages/archive-template.html" aria-current="page">Academia<small>Biblioteca para leer y comprender</small></a><a role="menuitem" href="/pages/logos.html">Logos<small>Entender un desacuerdo</small></a><a role="menuitem" href="/pages/sophia.html">Sophia<small>Examinar tu razonamiento</small></a><a role="menuitem" href="/pages/rey-filosofo.html">Rey Fil&oacute;sofo<small>Tutor personal y tu biblioteca</small></a></div></div><!--PC-END-->
+  <div class="ac-right">
+    <div class="lg-menu" data-lang-switch></div><div class="theme-switch"><button type="button" class="theme-cycle" data-theme-cycle aria-label="Cambiar color de la p&aacute;gina"><span class="ts-dot" aria-hidden="true"></span><span data-no-i18n>Color</span><span class="ts-live" role="status" aria-live="polite"></span></button></div>
+    <div id="ld-header-auth" data-no-i18n></div>
   </div>
+  <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Abrir men&uacute;" hidden></button>
+</header>
+<div class="ac-progress" aria-hidden="true"><div id="acProgressFill"></div></div>
 </div>
 
+<div class="layout ac-layout">
+
+  <aside class="sidebar ac-lib" id="acLib" aria-label="Biblioteca">
+    <div class="ac-panel-head">
+      <span class="ac-eyebrow"><span data-no-i18n class="module-badge ac-badge">A</span> BIBLIOTECA</span>
+      <button type="button" class="ac-iconbtn ac-flat" id="acHideLib" aria-label="Ocultar biblioteca">&lsaquo;</button>
+    </div>
+    <div class="tree" id="tree"></div>
+  </aside>
+
+  <main class="document ac-main">
+    <div class="document-header ac-welcome" id="acWelcome">
+      Plat&oacute;n so&ntilde;&oacute; con reyes fil&oacute;sofos. Nosotros exploramos otra posibilidad. Que cualquier ciudadano pueda aprender a pensar como uno. Bienvenido a la Academia.
+      <p class="ac-welcome-hint">Elige un documento en la biblioteca para empezar a leer.</p>
+    </div>
+
+    <div class="document-content">
+      <div class="ac-reading-bar" id="acBar" role="toolbar" aria-label="Controles de lectura" hidden>
+        <span class="ac-muted ac-grow">Lectura</span>
+        <button type="button" class="ac-ctl ac-tools-btn" id="acToggleTools" aria-expanded="true" aria-controls="acTools"><span class="ac-long">Tutor y herramientas</span><span class="ac-short">Herramientas</span></button>
+        <button type="button" class="ac-ctl" data-a="menos" aria-label="Reducir tama&ntilde;o del texto">A&minus;</button>
+        <button type="button" class="ac-ctl ac-ctl-big" data-a="mas" aria-label="Aumentar tama&ntilde;o del texto">A+</button>
+        <button type="button" class="ac-ctl ac-ctl-wide" data-a="ancho" id="acWidthBtn">Ancho: c&oacute;modo</button>
       </div>
 
-      <div class="sidebar-rail">
-        <div class="sidebar-toggle">◂</div>
-      </div>
-    </aside>
+      <article class="ac-article">
+        <div class="ac-crumb" id="acCrumb" hidden><a href="/pages/archive-template.html">Academia</a> / <span id="acCrumbDoc"></span></div>
+        <h1 class="ac-title" id="acTitle" hidden></h1>
+        <div class="ac-meta" id="acMeta" hidden></div>
+        <nav class="ac-steps" id="acSteps" aria-label="Pasos" hidden>
+          <button type="button" data-step="leer" class="is-on" aria-current="step">1 &middot; Leer</button>
+          <button type="button" data-step="comprender">2 &middot; Comprender</button>
+          <button type="button" data-step="sophia">3 &middot; Examinar con Sophia</button>
+        </nav>
 
-    <main class="document">
-      <div class="document-header">
-        Platón soñó con reyes filósofos. Nosotros exploramos otra posibilidad. Que cualquier ciudadano pueda aprender a pensar como uno. Bienvenido a la Academia.
-      </div>
-      <div class="document-content">
         <div class="content" id="content"></div>
-      </div>
-    </main>
-  </div>
 
+        <section class="ac-comp" id="acComp" aria-labelledby="acCompT" hidden>
+          <h2 id="acCompT">Comprueba tu comprensi&oacute;n</h2>
+          <p class="ac-muted">Responde con tus palabras. Lo que escribes se guarda solo en este dispositivo.</p>
+          <label for="acAnswer">&iquest;Cu&aacute;l es la idea central de este texto? Expl&iacute;cala con tus palabras.</label>
+          <textarea id="acAnswer" rows="4" placeholder="Escribe tu respuesta aqu&iacute;"></textarea>
+          <div class="ac-actions">
+            <button type="button" class="ac-primary" id="acReview">Revisar con el tutor</button>
+            <button type="button" class="ac-ghost" id="acBack">Volver al texto</button>
+          </div>
+        </section>
+      </article>
+    </div>
+  </main>
+
+  <aside class="ac-tools" id="acTools" aria-label="Herramientas de lectura">
+    <div class="ac-panel-head">
+      <span class="ac-eyebrow">HERRAMIENTAS</span>
+      <button type="button" class="ac-iconbtn ac-flat" id="acHideTools" aria-label="Ocultar herramientas">&rsaquo;</button>
+    </div>
+
+    <section class="ac-card" aria-labelledby="acTutorT">
+      <h2 id="acTutorT">Rey Fil&oacute;sofo &middot; tutor</h2>
+      <p class="ac-muted">Selecciona un fragmento del texto y preg&uacute;ntale al tutor qu&eacute; significa o qu&eacute; supone.</p>
+      <button type="button" class="ac-primary philosopher-btn">Preguntar</button>
+    </section>
+
+    <section class="ac-card ac-clickable" id="sophia-score-block" role="button" tabindex="0" aria-labelledby="acSophT">
+      <h2 id="acSophT">Sophia &middot; pensamiento cr&iacute;tico</h2>
+      <p class="ac-muted">Sophia reconstruye la estructura del texto y te muestra premisas y supuestos.</p>
+      <span class="ac-outline">Ver an&aacute;lisis de SOPHIA &nearr;</span>
+    </section>
+
+    <section class="ac-card" aria-labelledby="acProgT">
+      <h2 id="acProgT">Tu progreso</h2>
+      <div class="ac-track"><div id="acProgBar"></div></div>
+      <p class="ac-muted" id="acProgText">Elige un documento para empezar.</p>
+    </section>
+  </aside>
+
+</div>
+<!--AC2-END-->
 
   <footer class="footer">
   <div class="container footer-inner">
@@ -125,6 +158,7 @@
 <script src="/assets/js/layout.js"></script>
 <script src="/assets/js/mobile-menu.js"></script>
   <script src="/assets/js/platform/events/EventBus.js"></script>
+<script src="/assets/js/academy-math.js?v=1"></script>
 <script src="/assets/js/archive.js?v=14"></script>
   <script src="/assets/js/platform/core/CoreConfig.js"></script>
   <script src="/assets/js/platform/identity/IdentityStorage.js"></script>
@@ -170,5 +204,6 @@
 <script src="/assets/js/platform/identity/HeaderAuth.js?v=13"></script>
 <script src="/assets/js/platform/identity/SidebarAvatar.js?v=2"></script>
 <script src="/assets/js/platform/ui/ViewportReset.js?v=1"></script>
+  <script src="/assets/js/academia-v2.js?v=20261215_125933"></script>
 </body>
 </html>

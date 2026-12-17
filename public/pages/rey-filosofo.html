@@ -11,41 +11,44 @@
   <link rel="stylesheet" href="/assets/css/rey-filosofo.css?v=36">
 <link rel="stylesheet" href="/assets/css/rey-filosofo-libreria.css?v=1">
 <link rel="stylesheet" href="/assets/css/rey-filosofo-biblioteca.css?v=1">
+
+  <link rel="stylesheet" href="/assets/css/themes.css?v=20261216_231207">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Fraunces:opsz,wght@9..144,500;9..144,600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/css/modulos-v2.css?v=20261215_131510">
+  <link rel="stylesheet" href="/assets/css/auth-v2.css?v=20261215_131510">
+  <script src="/assets/js/theme.js?v=20261216_231207"></script>
+  <script src="/assets/js/menu-pc.js?v=20261216_231207" defer></script>
+  <meta name="ld-i18n" content="common,rey-filosofo">
+  <script src="/assets/js/i18n.js?v=20261216_233514" defer></script>
 </head>
 
 <body>
 <div class="page">
 
-  <header class="topbar">
-  <a href="/" class="brand">LOGODEMOCRACY</a>
-<nav class="module-nav">
-      <a href="/pages/archive-template.html" class="module-link">Academia</a>
-      <a href="/pages/logos.html" class="module-link">Logos</a>
-      <a href="/pages/sophia.html" class="module-link">Sophia</a>
-      <a href="/pages/rey-filosofo.html" class="module-link active">Rey Filósofo</a>
-  
-    <div class="topbar-right">
-      <div id="ld-header-auth"></div>
-    </div>
-</nav>
-
-  <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Abrir menú">
-    <svg width="22" height="22" viewBox="0 0 24 24" fill="none"
-         stroke="currentColor" stroke-width="2" stroke-linecap="round">
-      <path d="M4 6H20"/>
-      <path d="M4 12H20"/>
-      <path d="M4 18H20"/>
-    </svg>
+  <!--MD2-START-->
+<div class="md-sticky" id="mdSticky">
+<header class="topbar md-header">
+  <button type="button" class="md-iconbtn" id="mdToggleNav" aria-expanded="true" aria-controls="mdNav" aria-label="Mostrar u ocultar la navegaci&oacute;n">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4V20"/></svg>
   </button>
+  <a href="/" class="brand">LOGODEMOCRACY</a>
+  <!--PC-START--><div class="pc-menu" data-pc><button type="button" class="pc-btn" aria-haspopup="true" aria-expanded="false" aria-controls="pcList"><span>Pr&oacute;tesis cognitiva</span><span class="pc-cur">&middot; Rey Fil&oacute;sofo</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="pc-list" id="pcList" role="menu" hidden><a role="menuitem" href="/">Inicio</a><div class="pc-sep" aria-hidden="true"></div><a role="menuitem" href="/pages/archive-template.html">Academia<small>Biblioteca para leer y comprender</small></a><a role="menuitem" href="/pages/logos.html">Logos<small>Entender un desacuerdo</small></a><a role="menuitem" href="/pages/sophia.html">Sophia<small>Examinar tu razonamiento</small></a><a role="menuitem" href="/pages/rey-filosofo.html" aria-current="page">Rey Fil&oacute;sofo<small>Tutor personal y tu biblioteca</small></a></div></div><!--PC-END-->
+  <div class="md-right">
+    <div class="lg-menu" data-lang-switch></div><div class="theme-switch"><button type="button" class="theme-cycle" data-theme-cycle aria-label="Cambiar color de la p&aacute;gina"><span class="ts-dot" aria-hidden="true"></span><span data-no-i18n>Color</span><span class="ts-live" role="status" aria-live="polite"></span></button></div>
+    <div id="ld-header-auth" data-no-i18n></div>
+  </div>
+  <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Abrir men&uacute;" hidden></button>
 </header>
-  
-  <div class="layout">
+</div>
+<!--MD2-END-->
 
-    <aside class="sidebar">
+  <div class="layout md-layout">
+
+    <aside class="sidebar md-nav" id="mdNav">
       <div class="sidebar-content">
 
         <div class="phil-module-label">
-          <span class="module-badge">RF</span>
+          <span data-no-i18n class="module-badge">RF</span>
           <span class="module-name">REY FILÓSOFO</span>
           <span class="module-version">v1.0</span>
         </div>
@@ -111,7 +114,7 @@
 
     </aside>
 
-        <main class="document">
+        <main class="document md-main">
 
       <div class="document-header" id="viewTitle">
         Rey Filósofo — Tutoría Cognitiva Personalizada
@@ -309,6 +312,7 @@
 <script src="/assets/js/platform/identity/HeaderAuth.js?v=13"></script>
 <script src="/assets/js/platform/identity/SidebarAvatar.js?v=2"></script>
 <script src="/assets/js/platform/ui/ViewportReset.js?v=1"></script>
+  <script src="/assets/js/modulos-v2.js?v=20261215_131510"></script>
 </body>
 </html>
 <!-- cache-bust-20261003 -->

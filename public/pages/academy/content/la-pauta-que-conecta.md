@@ -1,7 +1,7 @@
 ---
 library: "Todo Ciudadano Sabe"
-folder: "01-Todo-Ciudadano-Sabe"
-title: "La pauta que conecta"
+folder: ""
+title: "2. La pauta que conecta"
 tags:
   - todo-ciudadano-sabe
   - gregory-bateson
@@ -15,17 +15,24 @@ tags:
 
 # La pauta que conecta
 
+## Pregunta central
+
+¿Qué cambia cuando, además de observar las partes de un fenómeno, aprendemos a observar la pauta de relaciones que las conecta?
+
 ## Idea central
 
 Para comprender un fenómeno no basta con observar sus partes.
 
 También debemos aprender a observar las relaciones que existen entre ellas.
 
-Gregory Bateson llamó la atención sobre una pregunta que atraviesa buena parte de su obra:
+Gregory Bateson formuló, en el capítulo inicial de *Espíritu y naturaleza* (1979), una pregunta que ocupa un lugar central en el libro:
 
-> "¿Cuál es la pauta conecta?"
+> «¿Qué pauta conecta al cangrejo con la langosta, y a la orquídea con la prímula, y a los cuatro conmigo? ¿Y a mí contigo?»
+> (traducción libre del original en inglés)
 
-La pregunta cambia nuestra manera de mirar el mundo.
+Fíjate en el final de la pregunta: «¿y a mí contigo?». La pauta no conecta solo cosas que observamos desde afuera. También nos incluye a nosotros y a nuestras relaciones con otras personas.
+
+Esa pregunta se resume en una más corta, «¿qué pauta conecta?», que cambia nuestra manera de mirar el mundo.
 
 En lugar de preguntar solamente "¿qué es esto?", comenzamos a preguntar:
 
@@ -150,6 +157,14 @@ Reconocer esta pauta permite aprender algo en un campo y utilizarlo para compren
 
 ---
 
+## Una pauta de pautas
+
+Bateson fue un paso más allá. En la introducción de su libro llamó a la pauta que conecta una **metapauta**, es decir, una pauta de pautas.
+
+En términos simples: no se trata de una relación concreta, sino de la forma general que comparten muchas relaciones concretas. La retroalimentación del ejemplo anterior es una de ellas: aparece en el termostato, en el organismo, en la empresa y en la persona, y es la misma forma de relación en cada caso.
+
+---
+
 ## Pensar en relaciones cambia la pregunta
 
 Frente a un problema podemos preguntar:
@@ -224,7 +239,7 @@ Estas preguntas ayudan a pasar de una mirada fragmentada a una mirada relacional
 
 La idea fundamental puede resumirse así:
 
-> "Comprender un sistema no consiste solamente en conocer sus partes. Consiste también en reconocer la pauta de relaciones que las conecta."
+> Comprender un sistema no consiste solamente en conocer sus partes. Consiste también en reconocer la pauta de relaciones que las conecta.
 
 La pregunta "¿qué pauta conecta?" puede convertirse en una herramienta intelectual para recorrer disciplinas muy diferentes.
 
@@ -233,3 +248,16 @@ Puede ayudarnos a comprender una familia, una organización, una economía, un e
 Porque muchas veces, aquello que parece diferente en la superficie comparte una misma lógica en sus relaciones.
 
 Aprender a reconocer esas pautas es aprender a ver conexiones donde antes veíamos solamente cosas separadas.
+
+---
+
+## Conexiones
+
+- **La diferencia que hace una diferencia:** el siguiente concepto del núcleo batesoniano, sobre qué es la información.
+- **Causalidad y retroalimentación:** profundiza el ciclo de retroalimentación que aquí aparece como ejemplo de una pauta.
+- **El mapa no es el territorio:** recuerda que toda pauta que reconocemos es una descripción, no la realidad misma.
+- **Todo Ciudadano Sabe: un currículum universal para comprender el mundo:** el marco de esta biblioteca.
+
+## Referencias
+
+- Bateson, G. (1979). *Mind and Nature: A Necessary Unity*. E. P. Dutton. Edición en español: *Espíritu y naturaleza*, traducción de Leandro Wolfson, Amorrortu, 1982.

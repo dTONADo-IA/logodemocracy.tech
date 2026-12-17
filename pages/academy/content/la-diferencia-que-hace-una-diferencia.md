@@ -1,7 +1,7 @@
 ---
 library: "Todo Ciudadano Sabe"
-folder: "01-Todo-Ciudadano-Sabe"
-title: "La diferencia que hace una diferencia"
+folder: ""
+title: "3. La diferencia que hace una diferencia"
 tags:
   - todo-ciudadano-sabe
   - gregory-bateson
@@ -15,177 +15,108 @@ tags:
 
 # La diferencia que hace una diferencia
 
+## Pregunta central
+
+¿Cuándo una diferencia deja de ser simple ruido y se convierte en información capaz de cambiar lo que pensamos o hacemos?
+
 ## Idea central
 
 No toda diferencia es información.
 
-Para que una diferencia tenga importancia para nosotros, debe producir alguna diferencia en la manera en que percibimos, comprendemos o actuamos sobre el mundo.
+Para que una diferencia importe, debe producir alguna diferencia en la manera en que percibimos, comprendemos o actuamos.
 
-Esta idea, asociada al pensamiento de Gregory Bateson, permite comprender algo fundamental:
+Gregory Bateson lo formuló en una conferencia de 1970, "Form, Substance, and Difference", incluida después en *Steps to an Ecology of Mind* (1972). En traducción libre:
 
-> "La información no consiste simplemente en que algo sea diferente. Consiste en una diferencia que puede producir una diferencia."
+> Lo que entendemos por información, su unidad elemental, es una diferencia que hace una diferencia.
 
 ---
 
 ## El mundo está lleno de diferencias
 
-Imaginemos que estamos caminando por una calle.
+Imaginemos que caminamos por una calle.
 
-Hay miles de diferencias a nuestro alrededor:
+Hay miles de diferencias a nuestro alrededor: colores, sonidos, temperaturas, formas, movimientos, personas, vehículos, edificios.
 
-- colores;
-- sonidos;
-- temperaturas;
-- formas;
-- movimientos;
-- personas;
-- vehículos;
-- edificios.
+Nuestro cerebro no puede atender a todas. Selecciona algunas.
 
-Nuestro cerebro no puede prestar atención a todas ellas.
+Si oímos un ruido fuerte a nuestras espaldas, esa diferencia puede cambiar de inmediato nuestra conducta. Nos detenemos, nos damos vuelta, evaluamos qué ocurrió.
 
-Selecciona algunas.
-
-Si escuchamos un ruido fuerte detrás de nosotros, esa diferencia puede cambiar inmediatamente nuestra conducta.
-
-Nos detenemos.
-
-Nos damos vuelta.
-
-Evaluamos qué ocurrió.
-
-El ruido era una diferencia.
-
-Pero se convirtió en información porque hizo una diferencia en nuestro comportamiento.
+El ruido era una diferencia. Se convirtió en información porque hizo una diferencia en nuestro comportamiento.
 
 ---
 
 ## Percibir es seleccionar
 
-No vemos todo lo que existe.
+Bateson parte de la imagen del mapa y el territorio, que veremos en *El mapa no es el territorio*. El territorio no entra en el mapa. Lo que entra, dice, son diferencias: de altitud, de vegetación, de población. Si el territorio fuera uniforme, en el mapa solo aparecerían sus bordes.
 
-Vemos aquello que nuestros sistemas perceptivos y cognitivos pueden detectar y aquello a lo que prestamos atención.
+Con nuestra percepción ocurre algo parecido. No vemos todo lo que existe. Vemos aquello que nuestros sentidos y nuestra mente pueden detectar, y aquello a lo que prestamos atención.
 
-Dos personas pueden encontrarse frente al mismo acontecimiento y percibir cosas diferentes.
+Dos personas frente al mismo acontecimiento pueden percibir cosas distintas.
 
-Un economista puede observar los incentivos.
+Un médico observa síntomas.
 
-Un médico puede observar síntomas.
+Un ingeniero observa mecanismos.
 
-Un ingeniero puede observar mecanismos.
+Un historiador observa antecedentes.
 
-Un historiador puede observar antecedentes.
+Un político observa consecuencias electorales.
 
-Un político puede observar consecuencias electorales.
+El acontecimiento es el mismo. Las diferencias que cada uno considera relevantes no lo son.
 
-El acontecimiento es el mismo.
-
-Las diferencias que cada persona considera relevantes pueden ser distintas.
-
-Esto significa que nuestra percepción del mundo no es una copia completa de la realidad.
-
-Es una selección de diferencias relevantes.
+Nuestra percepción del mundo no es una copia completa de la realidad. Es una selección de diferencias.
 
 ---
 
-## La información depende de un contexto
+## La información depende del contexto
 
-Una diferencia no tiene necesariamente el mismo significado en todos los contextos.
+Una diferencia no significa lo mismo en todos los contextos.
 
-Imaginemos que alguien dice:
+Si alguien dice "la temperatura es de 10 °C", para quien está dentro de una casa puede ser un dato menor. Para quien prepara una expedición a la montaña puede ser decisivo. Para un agricultor tendrá otras consecuencias.
 
-> "La temperatura es 10 °C."
+La diferencia es la misma. Su importancia cambia según el sistema en que aparece.
 
-Para una persona que está dentro de una casa puede ser una información poco importante.
-
-Para alguien que está preparando una expedición a la montaña puede ser decisiva.
-
-Para un agricultor puede tener consecuencias distintas.
-
-Para un físico que realiza un experimento puede significar otra cosa.
-
-La diferencia es la misma.
-
-Pero su importancia cambia dependiendo del sistema en el que aparece.
-
-Por eso, para comprender una información debemos preguntar también:
+Por eso, para comprender una información conviene preguntar:
 
 - ¿diferencia respecto de qué?
-- y ¿diferencia para quién o para qué?
+- ¿diferencia para quién o para qué?
 
 ---
 
 ## Información y acción
 
-Una de las formas más sencillas de reconocer información es observar si puede modificar una decisión.
+Una forma sencilla de reconocer información es ver si puede modificar una decisión.
 
-Supongamos que una persona está a punto de salir de su casa.
-
-Si descubre que está lloviendo, puede tomar un paraguas.
-
-La lluvia introduce una diferencia.
-
-Esa diferencia modifica su conducta.
-
-Podemos representar el proceso de manera sencilla:
+Si una persona a punto de salir descubre que llueve, puede tomar un paraguas. La lluvia introduce una diferencia, y esa diferencia modifica su conducta.
 
 > diferencia → percepción → interpretación → acción
 
-Pero el proceso puede continuar:
+Pero el proceso continúa:
 
 > acción → consecuencia → nueva información → nueva acción
 
-Aquí aparece una conexión con el documento anterior:
-
-*La pauta que conecta*.
-
-La información puede formar parte de ciclos.
-
-Lo que hacemos modifica el mundo.
-
-El resultado de nuestra acción produce nuevas diferencias.
-
-Esas diferencias vuelven a nosotros como información.
-
-Y esa información puede modificar nuestra siguiente acción.
+Aquí reaparece *La pauta que conecta*. La información forma parte de ciclos: lo que hacemos modifica el mundo, el resultado produce nuevas diferencias, y esas diferencias vuelven a nosotros y pueden cambiar nuestra siguiente acción. Es la lógica de la retroalimentación, que veremos en *Causalidad y retroalimentación*.
 
 ---
 
 ## Lo que no percibimos también importa
 
-Existe una dificultad todavía más profunda.
+Si una diferencia no es percibida, para nosotros es como si no existiera.
 
-Si una diferencia no es percibida, para nosotros puede ser como si no existiera.
+Un ciudadano puede tomar una decisión política sin conocer un dato relevante. El dato existe, pero no forma parte de su modelo mental, y por eso no puede influir en su razonamiento.
 
-Un ciudadano puede tomar una decisión política sin conocer un dato relevante.
+Esto importa para la democracia: la calidad de nuestras decisiones depende, en parte, de las diferencias que somos capaces de percibir.
 
-Ese dato existe.
-
-Pero no forma parte de su modelo mental.
-
-Por lo tanto, no puede influir en su razonamiento.
-
-Esto permite comprender una cuestión fundamental para la democracia:
-
-> la calidad de nuestras decisiones depende, en parte, de las diferencias que somos capaces de percibir.
-
-Una ciudadanía que solamente recibe determinada información puede construir una representación muy diferente de una ciudadanía que tiene acceso a múltiples fuentes, perspectivas y evidencias.
+Una ciudadanía que recibe solo cierto tipo de información puede construir una representación del mundo muy distinta de la de una ciudadanía con acceso a múltiples fuentes, perspectivas y evidencias.
 
 ---
 
 ## La atención es un recurso limitado
 
-No podemos prestar atención a todo.
+No podemos atender a todo. Por eso, lo que logra captar nuestra atención adquiere una importancia desproporcionada en nuestra experiencia.
 
-La atención funciona como un recurso limitado.
+En la vida pública esto tiene consecuencias. Un acontecimiento puede recibir muchísima atención mientras otro, igualmente relevante, pasa casi invisible.
 
-Por eso, aquello que logra captar nuestra atención adquiere una importancia desproporcionada en nuestra experiencia.
-
-Esto tiene consecuencias enormes en la vida pública.
-
-Un acontecimiento puede recibir una enorme cantidad de atención mientras otro, igualmente relevante, permanece prácticamente invisible.
-
-Las redes sociales pueden amplificar determinadas diferencias:
+Las redes sociales pueden amplificar ciertas diferencias:
 
 - lo novedoso;
 - lo emocional;
@@ -193,105 +124,64 @@ Las redes sociales pueden amplificar determinadas diferencias:
 - lo conflictivo;
 - lo indignante.
 
-Pero aquello que recibe más atención no necesariamente es aquello que tiene mayor importancia.
-
-Esta distinción es fundamental:
-
-> "Lo que llama nuestra atención no necesariamente es lo que merece nuestra atención."
+Pero lo que recibe más atención no siempre es lo que más importa. Lo que llama nuestra atención no necesariamente es lo que la merece.
 
 ---
 
 ## Información no es lo mismo que conocimiento
 
-Recibir muchas diferencias no significa necesariamente comprender mejor.
+Recibir muchas diferencias no significa comprender mejor. Podemos leer cientos de noticias en un día y terminar con una comprensión más pobre del mundo.
 
-Podemos recibir cientos de noticias durante un día y terminar con una comprensión más pobre del mundo.
-
-¿Por qué?
-
-Porque la información necesita ser organizada.
-
-Necesitamos distinguir:
+La información necesita organizarse. Necesitamos distinguir:
 
 - qué ocurrió;
 - qué sabemos;
 - qué suponemos;
 - qué desconocemos;
-- qué está relacionado;
-- qué solamente coincide;
+- qué está relacionado y qué solo coincide;
 - qué evidencia respalda una afirmación.
 
 La información se convierte en conocimiento cuando podemos incorporarla a un modelo que nos permite comprender y actuar mejor.
 
 ---
 
-## Aprender es cambiar nuestras diferencias relevantes
+## Aprender es cambiar las diferencias que reconocemos
 
-Aprender no consiste solamente en acumular información.
+Aprender no es solo acumular información. También es cambiar lo que somos capaces de distinguir.
 
-También consiste en modificar aquello que somos capaces de distinguir.
+Un niño ve muchos árboles sin distinguir sus especies. Un botánico percibe diferencias que a otros les pasan inadvertidas.
 
-Un niño puede observar una gran cantidad de árboles sin distinguir inicialmente sus especies.
+Quien aprende a analizar datos empieza a distinguir entre correlación y causalidad.
 
-Un botánico observa diferencias que antes pasaban desapercibidas.
+Quien aprende pensamiento crítico empieza a distinguir entre una afirmación y la evidencia que la respalda.
 
-Un estudiante de estadística comienza a distinguir entre:
+Quien se informa con método empieza a distinguir entre una noticia y su fuente.
 
-> correlación y causalidad.
-
-Una persona que aprende pensamiento crítico comienza a distinguir entre:
-
-> una afirmación y la evidencia que la respalda.
-
-Una persona que aprende economía comienza a distinguir:
-
-> una intención y sus incentivos.
-
-En cada caso, el aprendizaje aumenta la cantidad y calidad de diferencias que la persona puede reconocer como relevantes.
-
-Por eso aprender también puede entenderse como:
-
-> "aprender a ver diferencias que antes no veíamos."
+En cada caso, el aprendizaje aumenta la cantidad y la calidad de las diferencias que reconocemos como relevantes. Aprender es, en buena parte, aprender a ver diferencias que antes no veíamos.
 
 ---
 
-## La diferencia puede engañarnos
-
-También debemos tener cuidado.
+## La diferencia también puede engañarnos
 
 No toda diferencia observada es significativa.
 
-Podemos encontrar una diferencia entre dos grupos y concluir rápidamente que existe una relación importante.
+Podemos encontrar una diferencia entre dos grupos y concluir de inmediato que existe una relación importante. Pero quizás sea producto del azar, de una muestra demasiado pequeña, de una variable que no consideramos o de una mala forma de medir.
 
-Pero quizás la diferencia sea producto del azar.
-
-O de una muestra demasiado pequeña.
-
-O de una variable que no estamos considerando.
-
-O de una forma incorrecta de medir.
-
-Aquí aparece una conexión directa con otros conceptos de Todo Ciudadano Sabe:
-
-> una diferencia observada necesita interpretación y evidencia.
-
-Ver una diferencia no demuestra por sí mismo que comprendamos su causa.
+Ver una diferencia no demuestra que comprendamos su causa. Una diferencia observada necesita interpretación y evidencia, tema que retomaremos en *Causalidad y retroalimentación*.
 
 ---
 
 ## Una herramienta para pensar críticamente
 
-Podemos transformar la idea de Bateson en una serie de preguntas.
-
-Cuando recibamos una información, podemos preguntar:
+Podemos convertir la idea de Bateson en preguntas. Ante una información, podemos preguntar:
 
 - ¿Qué diferencia estoy observando?
 - ¿Diferencia respecto de qué?
-- ¿Por qué esta diferencia debería importarme?
+- ¿Por qué debería importarme?
 - ¿Qué otra diferencia estoy dejando de observar?
 - ¿Quién decidió que esta diferencia era relevante?
-- ¿Qué evidencia demuestra que realmente existe?
-- ¿Esta diferencia cambia mi comprensión o solamente llama mi atención?
+- ¿Qué evidencia muestra que realmente existe?
+- ¿Cambia mi comprensión o solo llama mi atención?
 
 Estas preguntas ayudan a distinguir entre información relevante y simple estímulo.
 
@@ -299,18 +189,28 @@ Estas preguntas ayudan a distinguir entre información relevante y simple estím
 
 ## Para recordar
 
-La idea fundamental puede resumirse así:
+Una diferencia se convierte en información cuando puede hacer una diferencia en un sistema capaz de percibirla.
 
-> "Una diferencia se convierte en información cuando puede hacer una diferencia en un sistema capaz de percibirla."
+Aprender es, en parte, ampliar nuestra capacidad de reconocer diferencias relevantes. Pensar críticamente es, además, preguntarnos si esas diferencias están bien medidas y si estamos dejando fuera otras que podrían cambiar nuestra interpretación.
 
-Aprender significa, en parte, ampliar nuestra capacidad para reconocer diferencias relevantes.
-
-Pensar críticamente significa también preguntarnos si las diferencias que estamos observando son realmente importantes, si están bien medidas y si estamos dejando fuera otras diferencias que podrían cambiar nuestra interpretación.
-
-Por eso, una buena pregunta para comprender el mundo es:
+Dos preguntas para llevar:
 
 > ¿Qué diferencia estoy viendo y qué diferencia está haciendo?
 
-Y una pregunta todavía más profunda:
-
 > ¿Qué diferencia no estoy viendo que podría cambiarlo todo?
+
+---
+
+## Conexiones
+
+- **La pauta que conecta:** la información circula por ciclos que conectan acción y consecuencia.
+- **El mapa no es el territorio:** lo que llega al mapa son diferencias seleccionadas.
+- **Causalidad y retroalimentación:** una diferencia observada no basta para explicar su causa.
+- **LOGOS:** al comparar dos posturas, hace visibles las diferencias entre ellas: dónde coinciden, dónde discrepan y qué supuestos comparten.
+- **SOPHIA:** pregunta qué respalda una afirmación, es decir, qué diferencia hace la evidencia.
+
+---
+
+## Referencias
+
+- Bateson, G. (1972). "Form, Substance and Difference", en *Steps to an Ecology of Mind*. Chicago: University of Chicago Press. Conferencia en memoria de Alfred Korzybski, 1970. Edición en español: *Pasos hacia una ecología de la mente*.

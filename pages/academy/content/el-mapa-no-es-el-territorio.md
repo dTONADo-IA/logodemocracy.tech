@@ -1,7 +1,7 @@
 ---
 library: "Todo Ciudadano Sabe"
-folder: "01-Todo-Ciudadano-Sabe"
-title: "El mapa no es el territorio"
+folder: ""
+title: "4. El mapa no es el territorio"
 tags:
   - todo-ciudadano-sabe
   - gregory-bateson
@@ -31,6 +31,8 @@ No tenemos acceso directo a la totalidad del mundo. Construimos mapas que nos pe
 
 El problema aparece cuando olvidamos que son mapas.
 
+La frase es de Alfred Korzybski, el fundador de la semántica general, que la presentó en 1931 y la desarrolló en su libro *Science and Sanity* (1933). Gregory Bateson la consideraba la afirmación más famosa de Korzybski y la tomó como punto de partida de su propio pensamiento.
+
 ---
 
 ## El mundo y sus representaciones
@@ -58,6 +60,14 @@ Cuando decimos:
 estamos utilizando una generalización que necesariamente simplifica una realidad mucho más diversa.
 
 En todos estos casos existe una diferencia entre lo representado y la representación.
+
+---
+
+## Qué entra en el mapa
+
+Bateson llevó la idea un paso más allá, en su conferencia de 1970 "Form, Substance, and Difference". Si el territorio no entra en el mapa, ¿qué entra? Su respuesta: diferencias. Un mapa registra las diferencias que quien lo hizo consideró relevantes: de altitud, de vegetación, de población.
+
+Es la idea de *La diferencia que hace una diferencia*. Todo mapa es una selección de diferencias, y toda selección deja otras fuera.
 
 ---
 
@@ -136,7 +146,7 @@ Una ciudad puede ser representada mediante:
 - un mapa de ingresos;
 - un mapa histórico.
 
-Ninguno es «el verdadero mapa» de la ciudad.
+Ninguno es "el verdadero mapa" de la ciudad.
 
 Cada uno responde a una pregunta diferente.
 
@@ -175,7 +185,7 @@ Lo hacen más robusto.
 
 ## Una herramienta para pensar
 
-Reconocer que el mapa no es el territorio no significa caer en un relativismo donde «todo depende del punto de vista».
+Reconocer que el mapa no es el territorio no significa caer en un relativismo donde "todo depende del punto de vista".
 
 Algunos mapas representan mejor determinados aspectos del territorio que otros.
 
@@ -187,7 +197,8 @@ La distinción importante es otra:
 
 Esta diferencia permite mantener simultáneamente dos capacidades:
 
-utilizar modelos con confianza cuando están bien justificados y mantener humildad frente a sus límites.
+- utilizar modelos con confianza cuando están bien justificados;
+- mantener humildad frente a sus límites.
 
 ---
 
@@ -218,7 +229,7 @@ No toda representación funciona como un mapa geográfico, y no toda simplificac
 
 La utilidad de una representación depende de su propósito.
 
-Por eso, reconocer que «el mapa no es el territorio» no significa desconfiar automáticamente de los modelos.
+Por eso, reconocer que "el mapa no es el territorio" no significa desconfiar automáticamente de los modelos.
 
 Significa aprender a utilizarlos conscientemente.
 
@@ -226,12 +237,18 @@ Significa aprender a utilizarlos conscientemente.
 
 ## Conexiones
 
-Este principio se relaciona directamente con otros conceptos fundamentales de Todo Ciudadano Sabe:
-
 - **La pauta que conecta:** diferentes mapas pueden revelar patrones comunes entre fenómenos aparentemente separados.
-- **La diferencia que hace una diferencia:** toda representación depende de qué diferencias consideramos relevantes.
-- **Correlación y causalidad:** una representación estadística puede mostrar una relación sin explicar necesariamente su mecanismo causal.
-- **Sesgos cognitivos:** nuestras propias representaciones pueden estar condicionadas por atajos y errores sistemáticos del pensamiento.
-- **Evidencia y carga de la prueba:** los mapas que construimos deben poder contrastarse con el territorio que pretenden representar.
+- **La diferencia que hace una diferencia:** lo que entra en un mapa son diferencias seleccionadas.
+- **Causalidad y retroalimentación:** una representación estadística puede mostrar una relación sin explicar su mecanismo causal.
+- **Tipos lógicos y niveles de abstracción:** confundir el mapa con el territorio es confundir niveles distintos.
+- **LOGOS:** reconstruye cada postura con sus propios términos antes de compararlas, porque cada una es un mapa distinto de un mismo asunto.
+- **SOPHIA:** contrasta afirmaciones con fuentes externas, es decir, con el territorio al que dicen referirse.
 
-La capacidad de pensar críticamente comienza cuando somos capaces de utilizar nuestros mapas sin olvidar nunca que seguimos buscando el territorio.
+La capacidad de pensar críticamente comienza cuando usamos nuestros mapas sin olvidar que seguimos buscando el territorio.
+
+---
+
+## Referencias
+
+- Korzybski, A. (1933). *Science and Sanity: An Introduction to Non-Aristotelian Systems and General Semantics*. Institute of General Semantics.
+- Bateson, G. (1972). "Form, Substance and Difference", en *Steps to an Ecology of Mind*. Chicago: University of Chicago Press. Edición en español: *Pasos hacia una ecología de la mente*.

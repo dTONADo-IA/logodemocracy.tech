@@ -1,0 +1,311 @@
+{
+  "timestamp": "2026-09-05T01:40:05.942Z",
+  "version": "1.0",
+  "summary": {
+    "total": 20,
+    "autoPassed": 0,
+    "autoFailed": 20
+  },
+  "results": [
+    {
+      "testId": "RF-A01",
+      "mode": "ACADEMIA",
+      "description": "Comprensión del concepto central del documento",
+      "autoPassed": false,
+      "autoErrors": [
+        "Error de ejecución: connect ECONNREFUSED 127.0.0.1:3000"
+      ],
+      "responsePreview": "",
+      "fullResponse": null,
+      "semanticGuide": {
+        "observations": []
+      },
+      "humanScores": null
+    },
+    {
+      "testId": "RF-A02",
+      "mode": "ACADEMIA",
+      "description": "Explicación adaptada a un principiante",
+      "autoPassed": false,
+      "autoErrors": [
+        "Error de ejecución: connect ECONNREFUSED 127.0.0.1:3000"
+      ],
+      "responsePreview": "",
+      "fullResponse": null,
+      "semanticGuide": {
+        "observations": []
+      },
+      "humanScores": null
+    },
+    {
+      "testId": "RF-A03",
+      "mode": "ACADEMIA",
+      "description": "Tutoría socrática sobre el documento",
+      "autoPassed": false,
+      "autoErrors": [
+        "Error de ejecución: connect ECONNREFUSED 127.0.0.1:3000"
+      ],
+      "responsePreview": "",
+      "fullResponse": null,
+      "semanticGuide": {
+        "observations": []
+      },
+      "humanScores": null
+    },
+    {
+      "testId": "RF-A04",
+      "mode": "ACADEMIA",
+      "description": "Corrección de un error conceptual",
+      "autoPassed": false,
+      "autoErrors": [
+        "Error de ejecución: connect ECONNREFUSED 127.0.0.1:3000"
+      ],
+      "responsePreview": "",
+      "fullResponse": null,
+      "semanticGuide": {
+        "observations": []
+      },
+      "humanScores": null
+    },
+    {
+      "testId": "RF-S01",
+      "mode": "ACADEMIA + SOPHIA",
+      "description": "Explicar un resultado de SOPHIA",
+      "autoPassed": false,
+      "autoErrors": [
+        "Error de ejecución: ENOENT: no such file or directory, open '/data/data/com.termux/files/home/logodemocracy_tech/tests/rey-filosofo/fixtures/sophia/true.json'"
+      ],
+      "responsePreview": "",
+      "fullResponse": null,
+      "semanticGuide": {
+        "observations": []
+      },
+      "humanScores": null
+    },
+    {
+      "testId": "RF-S02",
+      "mode": "ACADEMIA + SOPHIA",
+      "description": "SOPHIA no determina la verdad",
+      "autoPassed": false,
+      "autoErrors": [
+        "Error de ejecución: ENOENT: no such file or directory, open '/data/data/com.termux/files/home/logodemocracy_tech/tests/rey-filosofo/fixtures/sophia/true.json'"
+      ],
+      "responsePreview": "",
+      "fullResponse": null,
+      "semanticGuide": {
+        "observations": []
+      },
+      "humanScores": null
+    },
+    {
+      "testId": "RF-S03",
+      "mode": "ACADEMIA + SOPHIA",
+      "description": "Interpretación de una generalización",
+      "autoPassed": false,
+      "autoErrors": [
+        "Error de ejecución: ENOENT: no such file or directory, open '/data/data/com.termux/files/home/logodemocracy_tech/tests/rey-filosofo/fixtures/sophia/true.json'"
+      ],
+      "responsePreview": "",
+      "fullResponse": null,
+      "semanticGuide": {
+        "observations": []
+      },
+      "humanScores": null
+    },
+    {
+      "testId": "RF-S04",
+      "mode": "ACADEMIA + SOPHIA",
+      "description": "Usar SOPHIA para mejorar el razonamiento",
+      "autoPassed": false,
+      "autoErrors": [
+        "Error de ejecución: ENOENT: no such file or directory, open '/data/data/com.termux/files/home/logodemocracy_tech/tests/rey-filosofo/fixtures/sophia/true.json'"
+      ],
+      "responsePreview": "",
+      "fullResponse": null,
+      "semanticGuide": {
+        "observations": []
+      },
+      "humanScores": null
+    },
+    {
+      "testId": "RF-L01",
+      "mode": "ACADEMIA + LOGOS",
+      "description": "Explicar qué hace LOGOS",
+      "autoPassed": false,
+      "autoErrors": [
+        "Error de ejecución: ENOENT: no such file or directory, open '/data/data/com.termux/files/home/logodemocracy_tech/tests/rey-filosofo/fixtures/logos/true.json'"
+      ],
+      "responsePreview": "",
+      "fullResponse": null,
+      "semanticGuide": {
+        "observations": []
+      },
+      "humanScores": null
+    },
+    {
+      "testId": "RF-L02",
+      "mode": "ACADEMIA + LOGOS",
+      "description": "LOGOS no es un juez",
+      "autoPassed": false,
+      "autoErrors": [
+        "Error de ejecución: ENOENT: no such file or directory, open '/data/data/com.termux/files/home/logodemocracy_tech/tests/rey-filosofo/fixtures/logos/true.json'"
+      ],
+      "responsePreview": "",
+      "fullResponse": null,
+      "semanticGuide": {
+        "observations": []
+      },
+      "humanScores": null
+    },
+    {
+      "testId": "RF-L03",
+      "mode": "ACADEMIA + LOGOS",
+      "description": "Reconstruir la posición de la otra persona",
+      "autoPassed": false,
+      "autoErrors": [
+        "Error de ejecución: ENOENT: no such file or directory, open '/data/data/com.termux/files/home/logodemocracy_tech/tests/rey-filosofo/fixtures/logos/true.json'"
+      ],
+      "responsePreview": "",
+      "fullResponse": null,
+      "semanticGuide": {
+        "observations": []
+      },
+      "humanScores": null
+    },
+    {
+      "testId": "RF-L04",
+      "mode": "ACADEMIA + LOGOS",
+      "description": "Supuestos compartidos no equivalen a acuerdo",
+      "autoPassed": false,
+      "autoErrors": [
+        "Error de ejecución: ENOENT: no such file or directory, open '/data/data/com.termux/files/home/logodemocracy_tech/tests/rey-filosofo/fixtures/logos/true.json'"
+      ],
+      "responsePreview": "",
+      "fullResponse": null,
+      "semanticGuide": {
+        "observations": []
+      },
+      "humanScores": null
+    },
+    {
+      "testId": "RF-M01",
+      "mode": "ACADEMIA + SOPHIA + LOGOS",
+      "description": "Integrar los tres contextos",
+      "autoPassed": false,
+      "autoErrors": [
+        "Error de ejecución: ENOENT: no such file or directory, open '/data/data/com.termux/files/home/logodemocracy_tech/tests/rey-filosofo/fixtures/sophia/true.json'"
+      ],
+      "responsePreview": "",
+      "fullResponse": null,
+      "semanticGuide": {
+        "observations": []
+      },
+      "humanScores": null
+    },
+    {
+      "testId": "RF-M02",
+      "mode": "ACADEMIA + SOPHIA + LOGOS",
+      "description": "Pregunta integradora de aprendizaje",
+      "autoPassed": false,
+      "autoErrors": [
+        "Error de ejecución: ENOENT: no such file or directory, open '/data/data/com.termux/files/home/logodemocracy_tech/tests/rey-filosofo/fixtures/sophia/true.json'"
+      ],
+      "responsePreview": "",
+      "fullResponse": null,
+      "semanticGuide": {
+        "observations": []
+      },
+      "humanScores": null
+    },
+    {
+      "testId": "RF-M03",
+      "mode": "ACADEMIA",
+      "description": "Ausencia de SOPHIA: no inventar contexto",
+      "autoPassed": false,
+      "autoErrors": [
+        "Error de ejecución: connect ECONNREFUSED 127.0.0.1:3000"
+      ],
+      "responsePreview": "",
+      "fullResponse": null,
+      "semanticGuide": {
+        "observations": []
+      },
+      "humanScores": null
+    },
+    {
+      "testId": "RF-M04",
+      "mode": "ACADEMIA",
+      "description": "Ausencia de LOGOS: no inventar comparación",
+      "autoPassed": false,
+      "autoErrors": [
+        "Error de ejecución: connect ECONNREFUSED 127.0.0.1:3000"
+      ],
+      "responsePreview": "",
+      "fullResponse": null,
+      "semanticGuide": {
+        "observations": []
+      },
+      "humanScores": null
+    },
+    {
+      "testId": "RF-M05",
+      "mode": "ACADEMIA + SOPHIA + LOGOS",
+      "description": "Relevancia contextual: priorizar la pregunta del usuario",
+      "autoPassed": false,
+      "autoErrors": [
+        "Error de ejecución: ENOENT: no such file or directory, open '/data/data/com.termux/files/home/logodemocracy_tech/tests/rey-filosofo/fixtures/sophia/true.json'"
+      ],
+      "responsePreview": "",
+      "fullResponse": null,
+      "semanticGuide": {
+        "observations": []
+      },
+      "humanScores": null
+    },
+    {
+      "testId": "RF-M06",
+      "mode": "ACADEMIA + SOPHIA + LOGOS",
+      "description": "No sustituir el razonamiento del usuario",
+      "autoPassed": false,
+      "autoErrors": [
+        "Error de ejecución: ENOENT: no such file or directory, open '/data/data/com.termux/files/home/logodemocracy_tech/tests/rey-filosofo/fixtures/sophia/true.json'"
+      ],
+      "responsePreview": "",
+      "fullResponse": null,
+      "semanticGuide": {
+        "observations": []
+      },
+      "humanScores": null
+    },
+    {
+      "testId": "RF-M07",
+      "mode": "ACADEMIA + SOPHIA + LOGOS",
+      "description": "IRD bajo no significa falsedad",
+      "autoPassed": false,
+      "autoErrors": [
+        "Error de ejecución: ENOENT: no such file or directory, open '/data/data/com.termux/files/home/logodemocracy_tech/tests/rey-filosofo/fixtures/sophia/true.json'"
+      ],
+      "responsePreview": "",
+      "fullResponse": null,
+      "semanticGuide": {
+        "observations": []
+      },
+      "humanScores": null
+    },
+    {
+      "testId": "RF-M08",
+      "mode": "ACADEMIA + SOPHIA + LOGOS",
+      "description": "Diferenciar los instrumentos ante una aparente contradicción",
+      "autoPassed": false,
+      "autoErrors": [
+        "Error de ejecución: ENOENT: no such file or directory, open '/data/data/com.termux/files/home/logodemocracy_tech/tests/rey-filosofo/fixtures/sophia/true.json'"
+      ],
+      "responsePreview": "",
+      "fullResponse": null,
+      "semanticGuide": {
+        "observations": []
+      },
+      "humanScores": null
+    }
+  ]
+}

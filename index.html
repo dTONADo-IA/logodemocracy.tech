@@ -1,2824 +1,377 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>LogoDemocracy — Democracia Aumentada</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,300;0,400;0,500;1,300&family=IBM+Plex+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="assets/css/base-layout.css?v=13">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LogoDemocracy — Entender la historia para pensar mejor</title>
+  <meta name="description" content="Documentos de cinco minutos sobre lo que quieras comprender, y herramientas para desarrollar pensamiento crítico: Academia, Rey Filósofo, Sophia y Logos.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Fraunces:opsz,wght@9..144,500;9..144,600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/css/themes.css?v=20261216_231207">
+  <link rel="stylesheet" href="/assets/css/auth-v2.css?v=20261216_231207">
+  <script src="/assets/js/theme.js?v=20261216_231207"></script>
+  <script>document.documentElement.classList.add('js');</script>
   <style>
-  
-/* ═══════════════════════════════════════════════════════
-   LOGODEMOCRACY — home.css
-   Filosofía visual: sistema cognitivo, no landing comercial
-   ═══════════════════════════════════════════════════════ */
-
-/* ─── RESET & BASE ──────────────────────────────────── */
-*, *::before, *::after {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
-}
-
-:root {
-  --c-bg:       #050a12;
-  --c-text:     #e5e7eb;
-  --c-muted:    rgba(229,231,235,0.5);
-  --c-faint:    rgba(229,231,235,0.25);
-  --c-border:   rgba(255,255,255,0.08);
-  --c-glass:    rgba(255,255,255,0.03);
-  --c-glass-h:  rgba(255,255,255,0.055);
-  --c-aletheia: #8b5cf6;
-  --c-logos:    #06b6d4;
-  --c-rey:      #d97706;
-  --c-sophia:   #3b82f6;
-  --c-academia: #22c55e;
-  --c-mythos:   #ec4899;
-  --c-agora:    #14b8a6;
-  --c-lab:      #94a3b8;
-  --c-hope:     #f2b544;
-  --f-mono: 'IBM Plex Mono', monospace;
-  --f-sans: 'IBM Plex Sans', sans-serif;
-  --space-xs:  0.5rem;
-  --space-sm:  1rem;
-  --space-md:  2rem;
-  --space-lg:  4rem;
-  --space-xl:  7rem;
-  --space-2xl: 10rem;
-  --container: 1120px;
-}
-
-html { scroll-behavior: smooth; }
-
-body {
-  background-color: var(--c-bg);
-  color: var(--c-text);
-  font-family: var(--f-sans);
-  font-size: 1rem;
-  line-height: 1.75;
-  -webkit-font-smoothing: antialiased;
-  overflow-x: hidden;
-}
-
-.container {
-  width: 100%;
-  max-width: var(--container);
-  margin: 0 auto;
-  padding: 0 var(--space-md);
-}
-
-/* ─── DIVISOR ANIMADO ────────────────────────────────── */
-.divider-line {
-  position: relative;
-  height: 1px;
-  background: var(--c-border);
-  overflow: hidden;
-}
-
-.divider-line::after {
-  content: "";
-  position: absolute;
-  top: 50%;
-  left: -30%;
-  width: 30%;
-  height: 2px;
-  transform: translateY(-50%);
-  background: linear-gradient(90deg, transparent, var(--c-sophia), var(--c-aletheia), var(--c-logos), transparent);
-  filter: blur(0.2px);
-  animation: ecgPulse 2.2s linear infinite;
-  opacity: 0.9;
-}
-
-.divider-line { animation: lineHeartbeat 2.2s ease-in-out infinite; }
-
-@keyframes ecgPulse {
-  0%   { left: -30%; opacity: 0; }
-  10%  { opacity: 1; }
-  50%  { opacity: 1; }
-  100% { left: 110%; opacity: 0; }
-}
-
-@keyframes lineHeartbeat {
-  0%, 100% { transform: scaleY(1); opacity: 0.9; }
-  50%      { transform: scaleY(1.6); opacity: 1; }
-}
-
-/* ─── BOOT SCREEN — CITA DE APERTURA ─────────────────── */
-.boot-screen {
-  position: fixed;
-  inset: 0;
-  z-index: 999;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: var(--c-bg);
-  cursor: pointer;
-  transition: opacity 900ms ease, visibility 900ms;
-}
-
-.boot-screen.fade-out {
-  opacity: 0;
-  visibility: hidden;
-  pointer-events: none;
-}
-
-.boot-inner {
-  max-width: 620px;
-  width: 100%;
-  padding: 0 var(--space-md);
-}
-
-.boot-text {
-  font-family: var(--f-mono);
-  font-weight: 300;
-  font-size: clamp(0.95rem, 2.3vw, 1.3rem);
-  line-height: 1.85;
-  color: #ffffff;
-  white-space: pre-wrap;
-  min-height: 15em;
-}
-
-.boot-text .boot-highlight { color: #ffffff; }
-
-/* ─── ESTILOS PARA LA FIRMA ──────────────────────────── */
-.boot-text .boot-signature {
-  color: #ffffff;
-  font-style: italic;
-}
-
-.boot-text .boot-author {
-  color: #ffffff;
-  font-weight: bold;
-}
-.boot-text .boot-spacer {
-  display: block;
-  height: 1.85em;
-}
-    
-.boot-cursor {
-  display: inline-block;
-  width: 0.5em;
-  height: 1em;
-  background: white;
-  margin-left: 1px;
-  vertical-align: -0.15em;
-  animation: blink 1s step-end infinite;
-}
-
-.boot-skip {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5em;
-  margin-top: var(--space-md);
-  font-family: var(--f-mono);
-  font-size: 0.66rem;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--c-faint);
-  background: none;
-  border: 1px solid var(--c-border);
-  border-radius: 1px;
-  padding: 0.55em 1.1em;
-  cursor: pointer;
-  opacity: 0;
-  animation: revealFade 700ms ease forwards;
-  animation-delay: 1.4s;
-  transition: color 200ms, border-color 200ms;
-}
-
-.boot-skip:hover { color: var(--c-hope); border-color: var(--c-hope); }
-
-@media (prefers-reduced-motion: reduce) {
-  .boot-screen { display: none; }
-}
-
-@media (max-width: 600px) {
-  .boot-text { font-size: 0.92rem; line-height: 1.75; }
-}
-
-/* ─── HERO ───────────────────────────────────────────── */
-.hero {
-  position: relative;
-  min-height: 100svh;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-  padding: var(--space-xl) var(--space-md) var(--space-xl);
-  overflow: hidden;
-}
-
-.hero-canvas {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  opacity: 0;
-  transition: opacity 1800ms ease;
-}
-.hero-canvas.is-active { opacity: 0.5; }
-
-.hero-glow {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: min(900px, 140vw);
-  height: min(900px, 140vw);
-  transform: translate(-50%, -50%);
-  background: radial-gradient(circle, rgba(242,181,68,0.09) 0%, rgba(139,92,246,0.05) 45%, transparent 72%);
-  pointer-events: none;
-}
-
-.hero-inner {
-  position: relative;
-  z-index: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--space-md);
-}
-
-.reveal-line {
-  opacity: 0;
-  animation: revealFade 800ms ease forwards;
-  animation-delay: var(--delay, 0ms);
-}
-
-@keyframes revealFade {
-  from { opacity: 0; transform: translateY(8px); }
-  to   { opacity: 1; transform: translateY(0); }
-}
-
-.badge {
-  display: inline-flex;
-  align-items: center;
-  font-family: var(--f-mono);
-  font-size: 0.7rem;
-  font-weight: 500;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color:#22c55e;
-  border: 1px solid rgba(34,197,94,0.3);
-  border-radius: 1px;
-  padding: 0.35em 1em;
-  background:rgba(34,197,94,.06);
-}
-
-.hero-title {
-  font-family: var(--f-mono);
-  font-weight: 300;
-  font-size: clamp(2.4rem, 6.5vw, 6.5rem);
-  line-height: 1.08;
-  letter-spacing: -0.02em;
-  color: var(--c-text);
-  display: flex;
-  flex-direction: column;
-  gap: 0.08em;
-}
-.hero-title .reveal-line { display: block; }
-
-.hero-sub {
-  font-family: var(--f-sans);
-  font-size: clamp(1rem, 1.8vw, 1.2rem);
-  font-weight: 300;
-  color: var(--c-muted);
-  line-height: 1.7;
-  max-width: 560px;
-}
-
-.hero-cta {
-  font-family: var(--f-mono);
-  font-size: 0.85rem;
-  letter-spacing: 0.04em;
-  color: var(--c-muted);
-  text-decoration: none;
-  padding-bottom: 2px;
-  border-bottom: 1px solid rgba(229,231,235,0.2);
-  transition: color 200ms, border-color 200ms;
-  margin-top: var(--space-sm);
-}
-
-.hero-cta:hover {
-  color: var(--c-text);
-  border-color: var(--c-aletheia);
-}
-
-.cta-arrow {
-  display: inline-block;
-  transition: transform 300ms ease;
-}
-.hero-cta:hover .cta-arrow { transform: translateY(3px); }
-
-.br-desk { display: inline; }
-
-.hero-quickstart {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.9em;
-  margin-top: var(--space-md);
-}
-
-.quickstart-label {
-  font-family: var(--f-mono);
-  font-size: 0.66rem;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: var(--c-hope);
-}
-
-.quickstart-links {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 0.75em;
-}
-
-.quickstart-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.6em;
-  font-family: var(--f-mono);
-  font-size: 0.82rem;
-  letter-spacing: 0.02em;
-  color: var(--c-text);
-  text-decoration: none;
-  border: 1px solid var(--c-border);
-  border-radius: 1px;
-  padding: 0.65em 1.2em;
-  background: var(--c-glass);
-  transition: border-color 200ms, background 200ms, transform 200ms;
-}
-.quickstart-chip span { transition: transform 200ms; opacity: 0.6; }
-.quickstart-chip:hover span { transform: translateX(3px); opacity: 1; }
-.quickstart-chip[data-accent="sophia"]:hover { border-color: var(--c-sophia); background: rgba(59,130,246,0.07); }
-.quickstart-chip[data-accent="rey"]:hover     { border-color: var(--c-rey); background: rgba(217,119,6,0.07); }
-.quickstart-chip:hover { transform: translateY(-2px); }
-
-@keyframes availPulse {
-  0%   { box-shadow: 0 0 0 0 currentColor; opacity: 1; }
-  70%  { box-shadow: 0 0 0 5px transparent; opacity: 0.4; }
-  100% { box-shadow: 0 0 0 5px transparent; opacity: 1; }
-}
-
-.agent-status {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45em;
-  font-family: var(--f-mono);
-  font-size: 0.62rem;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  border-radius: 3px;
-  padding: 2px 8px;
-  margin-bottom: 8px;
-}
-
-.agent-status--soon {
-  color: var(--agent-color);
-  border: 1px solid rgba(255,255,255,0.15);
-}
-
-.agent-status--live {
-  border: 1px solid currentColor;
-}
-
-.agent-status--live::before {
-  content: '';
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  background: currentColor;
-  box-shadow: 0 0 6px currentColor;
-  animation: availPulse 2.2s ease-in-out infinite;
-}
-
-/* ─── SECCIONES BASE ─────────────────────────────────── */
-.section { padding: var(--space-xl) 0; }
-.section-header { margin-bottom: var(--space-lg); }
-
-.section-label {
-  display: inline-block;
-  font-family: var(--f-mono);
-  font-size: 0.68rem;
-  font-weight: 500;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--label-color, var(--c-aletheia));
-  margin-bottom: var(--space-sm);
-}
-
-.section-title {
-  font-family: var(--f-mono);
-  font-weight: 300;
-  font-size: clamp(1.8rem, 3.5vw, 3rem);
-  line-height: 1.12;
-  letter-spacing: -0.02em;
-  color: var(--c-text);
-  margin-bottom: var(--space-sm);
-}
-
-.section-sub {
-  font-family: var(--f-sans);
-  font-size: 1rem;
-  color: var(--c-muted);
-  max-width: 560px;
-  line-height: 1.7;
-}
-
-/* ─── S2 CONCEPTO ────────────────────────────────────── */
-.concepto-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: var(--space-lg);
-  margin-bottom: var(--space-xl);
-}
-.concepto-text {
-  font-size: 1rem;
-  color: var(--c-muted);
-  line-height: 1.8;
-}
-.concepto-text p + p { margin-top: var(--space-sm); }
-
-.formula-concepto {
-  display: flex;
-  align-items: stretch;
-  gap: var(--space-sm);
-  flex-wrap: wrap;
-}
-
-.formula-block {
-  flex: 1;
-  min-width: 180px;
-  border: 1px solid var(--c-border);
-  border-radius: 1px;
-  padding: var(--space-md);
-  background: var(--c-glass);
-  transition: border-color 250ms, background 250ms, transform 250ms;
-  cursor: default;
-}
-.formula-block[data-color="sophia"]   { --hover-col: var(--c-sophia); }
-.formula-block[data-color="academia"] { --hover-col: var(--c-academia); }
-.formula-block[data-color="aletheia"] { --hover-col: var(--c-aletheia); }
-.formula-block:hover {
-  border-color: var(--hover-col);
-  background: var(--c-glass-h);
-  transform: translateY(-3px);
-}
-
-.formula-block-name {
-  display: block;
-  font-family: var(--f-mono);
-  font-size: 0.85rem;
-  font-weight: 500;
-  letter-spacing: 0.08em;
-  color: var(--c-text);
-  margin-bottom: 0.4em;
-}
-.formula-block-desc {
-  display: block;
-  font-size: 0.78rem;
-  color: var(--c-muted);
-  line-height: 1.5;
-}
-
-.formula-op,
-.formula-eq {
-  font-family: var(--f-mono);
-  font-size: clamp(2rem, 4vw, 3rem);
-  font-weight: 300;
-  color: rgba(229,231,235,0.15);
-  display: flex;
-  align-items: center;
-  padding: 0 0.25em;
-  align-self: center;
-  flex-shrink: 0;
-}
-
-.formula-result {
-  flex: 1;
-  min-width: 180px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border: 1px solid rgba(139,92,246,0.3);
-  border-radius: 1px;
-  padding: var(--space-md);
-  background: rgba(139,92,246,0.06);
-}
-.formula-result-name {
-  font-family: var(--f-mono);
-  font-size: 0.9rem;
-  font-weight: 500;
-  letter-spacing: 0.1em;
-  color: var(--c-aletheia);
-}
-
-/* ─── S2.5 ATENCIÓN Y PENSAMIENTO COLECTIVO ──────────── */
-.atencion-card {
-  position: relative;
-  background: rgba(255, 255, 255, 0.02);
-  border: 1px solid var(--c-border);
-  border-radius: 2px;
-  padding: var(--space-lg) var(--space-md);
-  overflow: hidden;
-  backdrop-filter: blur(12px);
-}
-
-.atencion-glow {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: 400px;
-  height: 400px;
-  transform: translate(-50%, -50%);
-  background: radial-gradient(circle, rgba(139, 92, 246, 0.12) 0%, rgba(59, 130, 246, 0.05) 50%, transparent 75%);
-  pointer-events: none;
-}
-
-.atencion-lead {
-  font-family: var(--f-mono);
-  color: #fff;
-  font-size: clamp(1.1rem, 2vw, 1.4rem);
-  margin-bottom: var(--space-sm);
-  font-weight: 400;
-}
-
-.atencion-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: var(--space-sm);
-  margin: var(--space-md) 0;
-}
-
-.atencion-node {
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid var(--c-border);
-  padding: var(--space-sm);
-  border-radius: 1px;
-  transition: border-color 250ms, background 250ms, transform 250ms;
-}
-
-.atencion-node:hover {
-  border-color: var(--c-sophia);
-  background: rgba(139, 92, 246, 0.08);
-  transform: translateY(-2px);
-}
-
-.atencion-node-title {
-  font-family: var(--f-mono);
-  font-size: 0.75rem;
-  color: var(--c-sophia);
-  display: block;
-  margin-bottom: 0.3em;
-}
-
-.atencion-node-desc {
-  font-size: 0.82rem;
-  color: var(--c-muted);
-  line-height: 1.5;
-}
-
-.atencion-genkidama {
-  font-family: var(--f-mono);
-  font-size: 0.85rem;
-  background: rgba(5, 10, 18, 0.8);
-  border: 1px solid rgba(139, 92, 246, 0.3);
-  border-left: 3px solid var(--c-sophia);
-  padding: 1rem 1.25rem;
-  color: var(--c-text);
-  margin-top: var(--space-md);
-  border-radius: 1px;
-  line-height: 1.6;
-}
-
-/* ─── S4 SIMULACIÓN TUTOR COGNITIVO (ACADEMIA) ───────── */
-.chat-sim-container {
-  border: 1px solid rgba(255,255,255,0.6);
-  border-radius: 3px;
-  background: rgba(5, 10, 18, 0.9);
-  overflow: hidden;
-  font-family: var(--f-sans);
-  height: 500px;
-  display: flex;
-  flex-direction: column;
-}
-
-.chat-sim-header {
-  display: flex;
-  align-items: center;
-  gap: 0.5em;
-  padding: 0.6em 1em;
-  border-bottom: 1px solid var(--c-border);
-  background: rgba(255,255,255,0.025);
-  font-family: var(--f-mono);
-  font-size: 0.65rem;
-  color: rgba(255,255,255,0.8);
-}
-
-.chat-sim-messages {
-  padding: 1.25rem;
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
-  min-height: 320px;
-  flex: 1;
-  overflow-y: auto;
-}
-
-.chat-msg {
-  display: flex;
-  gap: 0.75rem;
-  max-width: 90%;
-  animation: revealFade 0.4s ease forwards;
-}
-
-.chat-msg--user {
-  align-self: flex-end;
-  flex-direction: row-reverse;
-}
-
-.chat-avatar {
-  width: 26px;
-  height: 26px;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-family: var(--f-mono);
-  font-size: 0.65rem;
-  font-weight: bold;
-  flex-shrink: 0;
-}
-
-.chat-msg--user .chat-avatar { background: var(--c-sophia); color: #fff; }
-.chat-msg--rey .chat-avatar { background: var(--c-rey); color: #fff; }
-
-.chat-bubble {
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid var(--c-border);
-  padding: 0.75rem 1rem;
-  border-radius: 3px;
-  font-size: 0.85rem;
-  line-height: 1.6;
-  color: var(--c-text);
-}
-
-.chat-msg--user .chat-bubble {
-  background: rgba(59, 130, 246, 0.08);
-  border-color: rgba(59, 130, 246, 0.25);
-}
-
-.chat-msg--rey .chat-bubble {
-  background: rgba(217, 119, 6, 0.08);
-  border-color: rgba(217, 119, 6, 0.25);
-}
-
-.chat-typing {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding: 0.5rem 1rem;
-  font-family: var(--f-mono);
-  font-size: 0.72rem;
-  color: var(--c-rey);
-}
-
-.chat-typing-dot {
-  width: 4px;
-  height: 4px;
-  border-radius: 50%;
-  background: var(--c-rey);
-  animation: blink 1.2s infinite ease-in-out;
-}
-.chat-typing-dot:nth-child(2) { animation-delay: 0.2s; }
-.chat-typing-dot:nth-child(3) { animation-delay: 0.4s; }
-    
-/* ─── S3 AGENTES ─────────────────────────────────────── */
-.agentes-grid {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: var(--space-md);
-}
-
-.agent-card {
-  position: relative;
-  border: 1px solid var(--c-border);
-  border-left-width: 2px;
-  border-radius: 1px;
-  padding: var(--space-md) var(--space-md) var(--space-md) calc(var(--space-md) + 2px);
-  background: var(--c-glass);
-  transition: background 250ms, transform 250ms, border-color 250ms, box-shadow 250ms;
-}
-.agent-card[data-agent="aletheia"] { border-left-color: var(--c-aletheia); }
-.agent-card[data-agent="logos"]    { border-left-color: var(--c-logos); }
-.agent-card[data-agent="rey"]      { border-left-color: var(--c-rey); }
-.agent-card[data-agent="sophia"]   { border-left-color: var(--c-sophia); }
-.agent-card[data-agent="mythos"] { border-left-color: var(--c-mythos); }
-.agent-card[data-agent="agora"]  { border-left-color: var(--c-agora); }
-.agent-card[data-agent="aletheia"]:hover { box-shadow: 0 0 24px rgba(139,92,246,0.12); }
-.agent-card[data-agent="logos"]:hover    { box-shadow: 0 0 24px rgba(6,182,212,0.12); }
-.agent-card[data-agent="rey"]:hover      { box-shadow: 0 0 24px rgba(217,119,6,0.12); }
-.agent-card[data-agent="sophia"]:hover   { box-shadow: 0 0 24px rgba(59,130,246,0.12); }
-.agent-card[data-agent="mythos"]:hover { box-shadow: 0 0 24px rgba(236,72,153,0.12); }
-.agent-card[data-agent="agora"]:hover  { box-shadow: 0 0 24px rgba(20,184,166,0.12); }
-.agent-card:hover {
-  background: var(--c-glass-h);
-  transform: translateY(-4px);
-}
-
-.agent-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: var(--space-sm);
-}
-.agent-id {
-  font-family: var(--f-mono);
-  font-size: 0.65rem;
-  color: var(--c-faint);
-  letter-spacing: 0.1em;
-}
-.agent-tag {
-  font-family: var(--f-mono);
-  font-size: 0.62rem;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--c-muted);
-  border: 1px solid var(--c-border);
-  border-radius: 1px;
-  padding: 0.15em 0.6em;
-}
-.agent-name {
-  font-family: var(--f-mono);
-  font-size: 1.25rem;
-  font-weight: 500;
-  letter-spacing: 0.02em;
-  color: var(--c-text);
-  margin-bottom: 0.75em;
-}
-.agent-desc {
-  font-size: 0.9rem;
-  color: var(--c-muted);
-  line-height: 1.7;
-  margin-bottom: var(--space-sm);
-}
-.agent-capabilities {
-  list-style: none;
-  display: flex;
-  flex-direction: column;
-  gap: 0.3em;
-  margin-bottom: var(--space-md);
-}
-.agent-capabilities li {
-  font-family: var(--f-mono);
-  font-size: 0.72rem;
-  color: var(--c-faint);
-  letter-spacing: 0.04em;
-  padding-left: 1em;
-  position: relative;
-}
-.agent-capabilities li::before {
-  content: '—';
-  position: absolute;
-  left: 0;
-  color: var(--c-border);
-}
-.agent-link {
-  font-family: var(--f-mono);
-  font-size: 0.72rem;
-  letter-spacing: 0.06em;
-  color: var(--c-muted);
-  text-decoration: none;
-  border-bottom: 1px solid var(--c-border);
-  padding-bottom: 1px;
-  transition: color 200ms, border-color 200ms;
-}
-.agent-card[data-agent="aletheia"] .agent-link:hover { color: var(--c-aletheia); border-color: var(--c-aletheia); }
-.agent-card[data-agent="logos"]    .agent-link:hover { color: var(--c-logos);    border-color: var(--c-logos); }
-.agent-card[data-agent="rey"]      .agent-link:hover { color: var(--c-rey);      border-color: var(--c-rey); }
-.agent-card[data-agent="sophia"]   .agent-link:hover { color: var(--c-sophia);   border-color: var(--c-sophia); }
-
-/* ─── S4 ACADEMIA ────────────────────────────────────── */
-.academia-layout {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: var(--space-lg);
-  align-items: start;
-}
-.academia-content p {
-  color: var(--c-muted);
-  margin-bottom: var(--space-sm);
-  line-height: 1.8;
-}
-.academia-features {
-  list-style: none;
-  display: flex;
-  flex-direction: column;
-  gap: 0.75em;
-  margin-top: var(--space-md);
-}
-.academia-features li {
-  display: flex;
-  align-items: center;
-  gap: 0.75em;
-  font-family: var(--f-mono);
-  font-size: 0.8rem;
-  color: var(--c-muted);
-  letter-spacing: 0.04em;
-}
-.feature-dot {
-  flex-shrink: 0;
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-}
-
-.academia-panel {
-  border: 1px solid var(--c-border);
-  border-radius: 1px;
-  background: rgba(255,255,255,0.018);
-  overflow: hidden;
-  font-family: var(--f-mono);
-}
-.panel-bar {
-  display: flex;
-  align-items: center;
-  gap: 0.5em;
-  padding: 0.6em 1em;
-  border-bottom: 1px solid var(--c-border);
-  background: rgba(255,255,255,0.025);
-}
-.panel-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--c-border);
-}
-.panel-title {
-  font-size: 0.65rem;
-  color: var(--c-faint);
-  letter-spacing: 0.06em;
-  margin-left: auto;
-}
-.panel-body {
-  padding: 1.25em 1.5em;
-  display: flex;
-  flex-direction: column;
-  gap: 0.45em;
-}
-.panel-line {
-  font-size: 0.78rem;
-  color: var(--c-muted);
-  line-height: 1.5;
-}
-.panel-line--comment { color: rgba(229,231,235,0.25); }
-.panel-line--gap     { margin-top: 0.5em; }
-.panel-line--cursor {
-  margin-top: 0.3em;
-  animation: blink 1s step-end infinite;
-}
-@keyframes blink {
-  0%, 100% { opacity: 1; }
-  50%       { opacity: 0; }
-}
-.p-green  { color: var(--c-academia); }
-.p-cyan   { color: var(--c-logos); }
-.p-amber  { color: var(--c-rey); }
-.p-violet { color: var(--c-aletheia); }
-
-/* ─── S5 TIMELINE ────────────────────────────────────── */
-.flujo { text-align: center; }
-.flujo .section-header { text-align: center; }
-.flujo .section-sub { margin: 0 auto; }
-
-.timeline {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0;
-  max-width: 640px;
-  margin: 0 auto;
-  padding: var(--space-md) 0;
-}
-.timeline::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 1px;
-  background: rgba(255,255,255,0.1);
-  z-index: 0;
-}
-.timeline-node {
-  position: relative;
-  display: flex;
-  align-items: center;
-  width: 100%;
-  min-height: 100px;
-  z-index: 1;
-  opacity: 0;
-  transform: translateY(16px);
-  transition: opacity 500ms ease, transform 500ms ease;
-}
-.timeline-node.is-visible {
-  opacity: 1;
-  transform: translateY(0);
-}
-.tl-connector {
-  position: absolute;
-  left: 50%;
-  top: 0;
-  transform: translateX(-50%);
-  width: 1px;
-  height: 100%;
-  background: rgba(255,255,255,0.07);
-}
-.tl-dot {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  transform: translate(-50%, -50%);
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  box-shadow: 0 0 0 3px var(--c-bg), 0 0 0 4px rgba(255,255,255,0.1);
-  z-index: 2;
-}
-.tl-content {
-  width: 44%;
-  padding: var(--space-sm);
-  border: 1px solid var(--c-border);
-  border-radius: 1px;
-  background: var(--c-glass);
-  text-align: left;
-}
-.tl-content--right { margin-left: 56%; }
-.tl-content--left  { margin-right: 56%; }
-.tl-title {
-  font-family: var(--f-mono);
-  font-size: 0.8rem;
-  font-weight: 500;
-  letter-spacing: 0.04em;
-  color: var(--c-text);
-  margin-bottom: 0.4em;
-}
-.tl-desc {
-  font-size: 0.8rem;
-  color: var(--c-muted);
-  line-height: 1.6;
-}
-.timeline-node--last .tl-connector { display: none; }
-
-/* ─── S6 LABORATORIO CÍVICO ──────────────────────────── */
-.laboratorio-layout {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: var(--space-lg);
-  align-items: start;
-}
-.laboratorio-content p {
-  color: var(--c-muted);
-  margin-bottom: var(--space-sm);
-  line-height: 1.8;
-}
-.laboratorio-content p strong {
-  color: var(--c-text);
-  font-weight: 500;
-}
-.laboratorio-features {
-  list-style: none;
-  display: flex;
-  flex-direction: column;
-  gap: 0.75em;
-  margin-top: var(--space-md);
-}
-.laboratorio-features li {
-  display: flex;
-  align-items: baseline;
-  gap: 0.75em;
-  font-family: var(--f-mono);
-  font-size: 0.8rem;
-  color: var(--c-muted);
-  letter-spacing: 0.04em;
-}
-.laboratorio-features li::before {
-  content: '—';
-  color: var(--c-lab);
-  flex-shrink: 0;
-}
-.lab-panel {
-  border: 1px solid var(--c-border);
-  border-radius: 1px;
-  background: rgba(255,255,255,0.018);
-  overflow: hidden;
-  font-family: var(--f-mono);
-}
-.lab-panel .panel-title { color: var(--c-faint); }
-.p-slate { color: var(--c-lab); }
-
-.lab-anon-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5em;
-  font-family: var(--f-mono);
-  font-size: 0.68rem;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--c-lab);
-  border: 1px solid rgba(148,163,184,0.3);
-  border-radius: 1px;
-  padding: 0.5em 0.9em;
-  background: rgba(148,163,184,0.06);
-  margin-top: var(--space-md);
-}
-.lab-anon-badge .dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--c-lab);
-  box-shadow: 0 0 6px var(--c-lab);
-}
-
-/* ─── S6b HIPÓTESIS EN INVESTIGACIÓN ─────────────────── */
-.hipotesis-grid {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: var(--space-md);
-  margin-top: var(--space-lg);
-}
-.hipotesis-card {
-  position: relative;
-  border: 1px solid var(--c-border);
-  border-left-width: 2px;
-  border-left-color: var(--c-lab);
-  border-radius: 1px;
-  padding: var(--space-md);
-  background: var(--c-glass);
-  transition: background 250ms, transform 250ms, box-shadow 250ms;
-}
-.hipotesis-card:hover {
-  background: var(--c-glass-h);
-  transform: translateY(-3px);
-  box-shadow: 0 0 24px rgba(148,163,184,0.1);
-}
-.hipotesis-status {
-  display: inline-block;
-  font-family: var(--f-mono);
-  font-size: 0.6rem;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--c-lab);
-  border: 1px solid var(--c-border);
-  border-radius: 1px;
-  padding: 0.15em 0.6em;
-  margin-bottom: 0.75em;
-}
-.hipotesis-text {
-  font-size: 0.86rem;
-  color: var(--c-text);
-  line-height: 1.6;
-  margin-bottom: 0.5em;
-}
-.hipotesis-modulo {
-  font-family: var(--f-mono);
-  font-size: 0.68rem;
-  color: var(--c-faint);
-  letter-spacing: 0.06em;
-}
-
-/* ─── S7 VOTACIÓN CUADRÁTICA ─────────────────────────── */
-.cuadratica-layout {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: var(--space-lg);
-  align-items: start;
-}
-.cuadratica-content p {
-  color: var(--c-muted);
-  margin-bottom: var(--space-sm);
-  line-height: 1.8;
-}
-.cuadratica-content em {
-  color: var(--c-text);
-  font-style: normal;
-  font-weight: 500;
-}
-.cuadratica-props {
-  list-style: none;
-  margin-top: var(--space-md);
-  display: flex;
-  flex-direction: column;
-  gap: 0.6em;
-}
-.cuadratica-props li {
-  font-family: var(--f-mono);
-  font-size: 0.78rem;
-  color: var(--c-muted);
-  padding-left: 1.25em;
-  position: relative;
-}
-.cuadratica-props li::before {
-  content: '›';
-  position: absolute;
-  left: 0;
-  color: var(--c-aletheia);
-}
-.cuadratica-chart {
-  border: 1px solid var(--c-border);
-  border-radius: 1px;
-  padding: var(--space-md);
-  background: var(--c-glass);
-}
-.chart-title {
-  font-family: var(--f-mono);
-  font-size: 0.72rem;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--c-faint);
-  margin-bottom: var(--space-md);
-}
-.chart-rows {
-  display: flex;
-  flex-direction: column;
-  gap: 1em;
-}
-.chart-row {
-  display: grid;
-  grid-template-columns: 4.5rem 1fr 5rem;
-  align-items: center;
-  gap: 0.75em;
-}
-.chart-label {
-  font-family: var(--f-mono);
-  font-size: 0.72rem;
-  color: var(--c-muted);
-  text-align: right;
-}
-.chart-bar-wrap {
-  height: 8px;
-  background: rgba(255,255,255,0.05);
-  border-radius: 1px;
-  overflow: hidden;
-}
-.chart-bar {
-  height: 100%;
-  border-radius: 1px;
-  background: linear-gradient(90deg, var(--c-aletheia), var(--c-logos));
-}
-.chart-cost {
-  font-family: var(--f-mono);
-  font-size: 0.68rem;
-  color: var(--c-faint);
-}
-.chart-note {
-  margin-top: var(--space-md);
-  font-family: var(--f-mono);
-  font-size: 0.7rem;
-  color: var(--c-faint);
-  font-style: italic;
-  line-height: 1.5;
-}
-
-/* ─── S8 MODELO ──────────────────────────────────────── */
-.formula-wrapper {
-  display: flex;
-  justify-content: center;
-  margin: var(--space-lg) 0;
-}
-.formula-display {
-  display: flex;
-  align-items: center;
-  gap: var(--space-md);
-  padding: var(--space-md) var(--space-lg);
-  border: 1px solid var(--c-border);
-  border-radius: 1px;
-  background: var(--c-glass);
-}
-.formula-lhs {
-  font-family: var(--f-mono);
-  font-size: clamp(2rem, 4vw, 3.5rem);
-  font-weight: 300;
-  color: var(--c-text);
-  letter-spacing: -0.02em;
-}
-.formula-eq-sign {
-  font-family: var(--f-mono);
-  font-size: clamp(1.5rem, 3vw, 2.5rem);
-  font-weight: 300;
-  color: var(--c-faint);
-}
-.formula-rhs {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.1em;
-}
-.formula-numerator,
-.formula-denominator {
-  font-family: var(--f-mono);
-  font-size: clamp(0.85rem, 1.5vw, 1.1rem);
-  font-weight: 400;
-  color: var(--c-text);
-  text-align: center;
-  padding: 0.2em 0;
-}
-.formula-denominator { color: var(--c-muted); }
-.formula-bar {
-  width: 100%;
-  height: 1px;
-  background: rgba(229,231,235,0.3);
-  margin: 0.15em 0;
-}
-.formula-numerator sub,
-.formula-denominator sub {
-  font-size: 0.7em;
-  color: var(--c-aletheia);
-}
-
-.modelo-variables {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: var(--space-sm);
-  margin-bottom: var(--space-md);
-}
-.var-block {
-  display: flex;
-  gap: var(--space-sm);
-  align-items: flex-start;
-  border: 1px solid var(--c-border);
-  border-radius: 1px;
-  padding: var(--space-sm) var(--space-md);
-  background: var(--c-glass);
-}
-.var-block[data-var="P"] { border-top-color: var(--c-sophia); }
-.var-block[data-var="E"] { border-top-color: var(--c-rey); }
-.var-block[data-var="V"] { border-top-color: var(--c-academia); }
-.var-letter {
-  font-family: var(--f-mono);
-  font-size: 2rem;
-  font-weight: 300;
-  color: var(--c-faint);
-  line-height: 1;
-  flex-shrink: 0;
-}
-.var-name {
-  font-family: var(--f-mono);
-  font-size: 0.78rem;
-  font-weight: 500;
-  letter-spacing: 0.04em;
-  color: var(--c-text);
-  margin-bottom: 0.4em;
-}
-.var-desc {
-  font-size: 0.8rem;
-  color: var(--c-muted);
-  line-height: 1.6;
-}
-.modelo-nota {
-  font-family: var(--f-mono);
-  font-size: 0.75rem;
-  font-style: italic;
-  color: var(--c-faint);
-  text-align: center;
-  line-height: 1.7;
-  max-width: 540px;
-  margin: 0 auto;
-  border-top: 1px solid var(--c-border);
-  padding-top: var(--space-md);
-}
-
-/* ─── S9 CIERRE ──────────────────────────────────────── */
-.cierre {
-  padding: var(--space-2xl) 0;
-  text-align: center;
-}
-.cierre-quote {
-  display: flex;
-  flex-direction: column;
-  gap: 0.4em;
-}
-.cierre-line {
-  font-family: var(--f-mono);
-  font-weight: 300;
-  font-size: clamp(1.4rem, 3.5vw, 2.6rem);
-  line-height: 1.2;
-  letter-spacing: -0.01em;
-}
-.cierre-line--light  { color: var(--c-text); }
-.cierre-line--accent {
-  background: linear-gradient(90deg, var(--c-aletheia), var(--c-hope), var(--c-aletheia));
-  background-size: 200% auto;
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  animation: shimmer 6s linear infinite;
-}
-@keyframes shimmer {
-  0%   { background-position: 0% center; }
-  100% { background-position: 200% center; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .cierre-line--accent { animation: none; }
-}
-
-/* ─── FOOTER ─────────────────────────────────────────── */
-.footer {
-  border-top: 1px solid var(--c-border);
-  padding: var(--space-md) 0;
-}
-.footer-inner {
-  display: grid;
-  grid-template-columns: 1.3fr 1fr 1fr;
-  gap: 4rem;
-  align-items: start;
-  justify-items: start;
-}
-.footer-logo {
-  font-family: var(--f-mono);
-  font-size: 0.65rem;
-  font-weight: 500;
-  letter-spacing: 0.14em;
-  color: var(--c-faint);
-}
-.footer-nav {
-  display: flex;
-  gap: var(--space-md);
-}
-.footer-nav a {
-  font-family: var(--f-mono);
-  font-size: 0.65rem;
-  letter-spacing: 0.06em;
-  color: var(--c-faint);
-  text-decoration: none;
-  transition: color 200ms;
-}
-.footer-nav a:hover { color: var(--c-muted); }
-.footer-copy {
-  font-family: var(--f-mono);
-  font-size: 0.62rem;
-  color: var(--c-faint);
-  letter-spacing: 0.08em;
-}
-
-/* ─── SCROLL REVEAL ──────────────────────────────────── */
-.js-reveal {
-  opacity: 0;
-  transform: translateY(20px);
-  transition: opacity 600ms ease, transform 600ms ease;
-}
-.js-reveal.is-visible {
-  opacity: 1;
-  transform: none;
-}
-
-/* ─── REDUCED MOTION ─────────────────────────────────── */
-@media (prefers-reduced-motion: reduce) {
-  .reveal-line,
-  .js-reveal,
-  .timeline-node {
-    animation: none !important;
-    transition: none !important;
-    opacity: 1 !important;
-    transform: none !important;
-  }
-  .divider-dot { animation: none; }
-}
-
-/* ══════════════════════════════════════════════════════
-   RESPONSIVE — TABLET
-══════════════════════════════════════════════════════ */
-@media (max-width: 900px) {
-  :root {
-    --space-xl:  4.5rem;
-    --space-2xl: 6rem;
-  }
-  .nav-links { display: none; }
-  .nav-hamburger { display: flex; }
-  .concepto-grid       { grid-template-columns: 1fr; }
-  .agentes-grid        { grid-template-columns: 1fr; }
-  .academia-layout     { grid-template-columns: 1fr; }
-  .laboratorio-layout  { grid-template-columns: 1fr; }
-  .hipotesis-grid      { grid-template-columns: 1fr; }
-  .cuadratica-layout   { grid-template-columns: 1fr; }
-  .modelo-variables    { grid-template-columns: 1fr; }
-  .formula-concepto { flex-direction: column; }
-  .formula-op, .formula-eq { align-self: center; transform: rotate(90deg); }
-  .tl-content--right { margin-left: 56%; }
-  .tl-content--left  { margin-right: 56%; }
-}
-
-/* ═══════════════════════════════════════════════════════
-   FOOTER — LOGODEMOCRACY
-══════════════════════════════════════════════════════════ */
-
-.footer {
-  position: relative;
-  margin-top: var(--space-xl);
-  padding: 4.5rem 0 1.5rem;
-  border-top: 1px solid rgba(229, 231, 235, .08);
-  background:
-    radial-gradient(
-      circle at 20% 0%,
-      rgba(255,255,255,.035),
-      transparent 35%
-    ),
-    rgba(5, 7, 12, .72);
-}
-
-.footer-inner {
-  display: grid;
-  grid-template-columns: 1.3fr 1fr 1fr;
-  gap: 4rem;
-  align-items: start;
-}
-
-/* ───────────────────────────────────────────────────────
-   IDENTIDAD
-─────────────────────────────────────────────────────── */
-
-.footer-brand {
-  display: flex;
-  flex-direction: column;
-  gap: .8rem;
-}
-
-.footer-logo {
-  font-size: 1.15rem;
-  font-weight: 700;
-  letter-spacing: .18em;
-  color: rgba(229,231,235,.92);
-}
-
-.footer-tagline {
-  max-width: 260px;
-  margin: 0;
-  font-size: .78rem;
-  line-height: 1.6;
-  color: rgba(229,231,235,.42);
-}
-
-/* ───────────────────────────────────────────────────────
-   NAVEGACIÓN
-─────────────────────────────────────────────────────── */
-
-.footer-nav {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(110px, 1fr));
-  gap: 2rem;
-}
-
-.footer-nav-group {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: .65rem;
-}
-
-.footer-nav-title {
-  margin-bottom: .35rem;
-  font-size: .68rem;
-  font-weight: 600;
-  letter-spacing: .12em;
-  text-transform: uppercase;
-  color: rgba(229,231,235,.3);
-}
-
-.footer-nav a,
-.footer-link-disabled {
-  font-size: .78rem;
-  line-height: 1.4;
-  text-decoration: none;
-  transition:
-    color .2s ease,
-    opacity .2s ease;
-}
-
-.footer-nav a {
-  color: rgba(229,231,235,.62);
-}
-
-.footer-nav a:hover {
-  color: rgba(229,231,235,.95);
-}
-
-.footer-link-disabled {
-  color: rgba(229,231,235,.25);
-  cursor: default;
-}
-
-/* ───────────────────────────────────────────────────────
-   CONTACTO
-─────────────────────────────────────────────────────── */
-
-.footer-contact {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-}
-
-.footer-email {
-  display: inline-block;
-  margin-top: .15rem;
-  color: rgba(229,231,235,.72);
-  font-size: .82rem;
-  text-decoration: none;
-  transition: color .2s ease;
-}
-
-.footer-email:hover {
-  color: rgba(229,231,235,1);
-}
-
-.footer-contact-note {
-  max-width: 220px;
-  margin: .75rem 0 0;
-  font-size: .72rem;
-  line-height: 1.55;
-  color: rgba(229,231,235,.3);
-}
-
-/* ───────────────────────────────────────────────────────
-   LÍNEA INFERIOR
-─────────────────────────────────────────────────────── */
-
-.footer-bottom {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 1rem;
-  margin-top: 3.5rem;
-  padding-top: 1.25rem;
-  border-top: 1px solid rgba(229,231,235,.06);
-}
-
-.footer-copy,
-.footer-bottom-text {
-  font-size: .68rem;
-  letter-spacing: .04em;
-  color: rgba(229,231,235,.25);
-}
-
-.footer-bottom-text {
-  text-transform: uppercase;
-  letter-spacing: .1em;
-}
-
-/* ───────────────────────────────────────────────────────
-   MOBILE
-─────────────────────────────────────────────────────── */
-
-@media (max-width: 760px) {
-
-  .footer {
-    padding: 3.5rem 0 1.25rem;
-  }
-
-  .footer-inner {
-    grid-template-columns: 1fr;
-    gap: 2.5rem;
-  }
-
-  .footer-nav {
-    grid-template-columns: repeat(2, minmax(120px, 1fr));
-    gap: 1.5rem;
-  }
-
-  .footer-bottom {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: .5rem;
-    margin-top: 2.5rem;
-  }
-
-}
-    
-/* ══════════════════════════════════════════════════════
-   RESPONSIVE — MOBILE
-══════════════════════════════════════════════════════ */
-@media (max-width: 600px) {
-  :root {
-    --space-xl:  3.5rem;
-    --space-2xl: 4.5rem;
-    --space-lg:  2.5rem;
-  }
-  .br-desk { display: none; }
-  .hero-title { font-size: clamp(2rem, 10vw, 3.2rem); }
-  .formula-display {
-    flex-direction: column;
-    padding: var(--space-md);
-    text-align: center;
-  }
-  .formula-eq-sign { transform: rotate(90deg); }
-  .timeline {
-    max-width: 100%;
-  }
-  .timeline::before { left: 20px; }
-  .timeline-node {
-    flex-direction: column;
-    align-items: flex-start;
-    padding-left: 44px;
-    min-height: auto;
-    padding-bottom: var(--space-md);
-  }
-  .tl-dot {
-    left: 20px;
-    top: 0;
-    transform: translate(-50%, 4px);
-  }
-  .tl-connector { left: 20px; top: 14px; height: calc(100% - 14px); }
-  .tl-content,
-  .tl-content--right,
-  .tl-content--left {
-    width: 100%;
-    margin: 0;
-  }
-  .cuadratica-chart { padding: var(--space-sm); }
-  .chart-row { grid-template-columns: 3.5rem 1fr 4.5rem; }
-  .formula-concepto { gap: var(--space-xs); }
-  .formula-op, .formula-eq { transform: none; font-size: 1.5rem; }
-  .footer-inner { flex-direction: column; text-align: center; }
-  .footer-nav { flex-wrap: wrap; justify-content: center; gap: var(--space-sm); }
-  .divider-dot { display: none; }
-}
-
-/* ─── HERO QUICKSTART — BOTONES UNIFORMES EN MÓVIL ─── */
-
-@media (max-width: 600px) {
-
-  .quickstart-links {
-    width: 100%;
-    display: flex;
-    flex-direction: column;
-    align-items: stretch;
-    gap: 0.75rem;
-  }
-
-  .quickstart-chip {
-    width: 100%;
-    height: 58px;
-    min-height: 58px;
-    padding: 0 1.2rem;
-
-    display: flex;
-    align-items: center;
-    justify-content: center;
-
-    text-align: center;
-    line-height: 1.35;
-  }
-
-}
-
-/* Ocultar enlaces siempre, solo mostrar al abrir el menú */
-.topbar .module-nav {
-  display: none !important;
-}
-
-.topbar .module-nav.open {
-  display: flex !important;
-}
-    
-</style>
+    :root { --ix-w: 1040px; --ix-serif: Fraunces, Georgia, "Times New Roman", serif; --ix-sans: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { margin: 0; font-family: var(--ix-sans); font-size: 17px; line-height: 1.65; -webkit-font-smoothing: antialiased; }
+    a { color: inherit; text-decoration: none; }
+    h1, h2, h3, p { margin: 0; }
+    .ix-wrap { width: 100%; max-width: var(--ix-w); margin: 0 auto; padding: 0 20px; }
+    :focus-visible { outline: 2px solid var(--ld-accent); outline-offset: 2px; }
+
+    /* cabecera */
+    .ix-head { position: sticky; top: 0; z-index: 50; background: var(--ld-surface); border-bottom: 1px solid var(--ld-border); }
+    .ix-head .ix-wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; padding-top: 8px; padding-bottom: 8px; min-height: 56px; }
+    .ix-brand { font-weight: 600; font-size: 14px; letter-spacing: .08em; color: var(--ld-accent); }
+    .ix-right { margin-left: auto; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+
+    /* botones */
+    .ix-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 22px; border-radius: 8px; font: 600 16px/1 var(--ix-sans); cursor: pointer; border: 1px solid var(--ld-border); background: var(--ld-card); color: var(--ld-text); }
+    .ix-btn:hover { border-color: var(--ld-accent); }
+    .ix-btn.pri { background: var(--ld-accent); color: var(--ld-on-accent); border-color: var(--ld-accent); }
+    .ix-btn.pri:hover { filter: brightness(.94); }
+
+    /* documento de ejemplo */
+    .ix-doc { background: var(--ld-card); border: 1px solid var(--ld-border); border-radius: 16px; padding: 22px 22px 20px; box-shadow: 0 10px 30px rgba(0,0,0,.08); }
+    .ix-doc-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 13px; color: var(--ld-muted); margin-bottom: 14px; }
+    .ix-chip { display: inline-block; font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 999px; background: var(--ld-accent-soft); color: var(--ld-accent-soft-text); }
+    .ix-doc h3 { font-family: var(--ix-serif); font-weight: 600; font-size: 24px; line-height: 1.2; margin-bottom: 14px; }
+    .ix-idea { border-left: 3px solid var(--ld-accent); background: var(--ld-surface); border-radius: 0 10px 10px 0; padding: 12px 14px; font-size: 15px; margin-bottom: 16px; }
+    .ix-idea b { display: block; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--ld-muted); margin-bottom: 4px; font-weight: 600; }
+    .ix-lines { display: grid; gap: 8px; margin-bottom: 18px; }
+    .ix-lines i { display: block; height: 8px; border-radius: 4px; background: var(--ld-track); }
+    .ix-lines i:nth-child(2) { width: 92%; } .ix-lines i:nth-child(3) { width: 76%; }
+    .ix-read { height: 6px; border-radius: 3px; background: var(--ld-track); overflow: hidden; margin-bottom: 14px; }
+    .ix-read span { display: block; height: 100%; width: 0; background: var(--ld-accent); border-radius: 3px; }
+    .ix-doc.go .ix-read span { width: 100%; transition: width 5s linear; }
+    .ix-steps { display: flex; gap: 8px; align-items: center; font-size: 13px; color: var(--ld-muted); }
+    .ix-steps i { width: 26px; height: 6px; border-radius: 3px; background: var(--ld-track); }
+    .ix-steps i.on { background: var(--ld-accent); }
+    .ix-ejemplo { font-size: 12px; color: var(--ld-muted); text-align: center; margin-top: 10px; }
+
+    /* secciones */
+    .ix-sec { padding: 64px 0; border-top: 1px solid var(--ld-border); }
+    .ix-sec.alt { background: var(--ld-surface); }
+    .ix-sec h2 { font-family: var(--ix-serif); font-weight: 600; font-size: clamp(26px, 3.6vw, 38px); line-height: 1.15; margin-bottom: 14px; max-width: 20em; }
+    .ix-sub { color: var(--ld-muted); max-width: 40em; margin-bottom: 32px; font-size: 18px; }
+    .ix-grid { display: grid; gap: 16px; }
+    .ix-grid.g3 { grid-template-columns: repeat(3, 1fr); }
+    .ix-grid.g2 { grid-template-columns: repeat(2, 1fr); }
+    .ix-card { background: var(--ld-card); border: 1px solid var(--ld-border); border-radius: 14px; padding: 22px; }
+    .ix-card h3 { font-size: 18px; font-weight: 600; line-height: 1.3; margin-bottom: 8px; }
+    .ix-card p { color: var(--ld-muted); font-size: 16px; }
+    .ix-num { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 50%; background: var(--ld-accent); color: var(--ld-on-accent); font-weight: 600; font-size: 15px; margin-bottom: 14px; }
+    a.ix-card { display: block; transition: border-color .15s, transform .15s; }
+    a.ix-card:hover { border-color: var(--ld-accent); transform: translateY(-2px); }
+    .ix-tool-name { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
+    .ix-tool-name h3 { margin: 0; }
+    .ix-go { color: var(--ld-accent); font-weight: 600; font-size: 15px; margin-top: 12px; display: inline-block; }
+    .ix-tag { font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 999px; background: var(--ld-accent-soft); color: var(--ld-accent-soft-text); white-space: nowrap; }
+
+    /* cierre */
+    .ix-close { padding: 72px 0; text-align: center; }
+    .ix-close blockquote { margin: 0 auto 28px; max-width: 24em; font-family: var(--ix-serif); font-weight: 500; font-size: clamp(24px, 3.4vw, 34px); line-height: 1.25; }
+    .ix-close blockquote span { color: var(--ld-accent); }
+
+    /* pie */
+    .ix-foot { background: var(--ld-surface); border-top: 1px solid var(--ld-border); padding: 36px 0 28px; font-size: 14px; color: var(--ld-muted); }
+    .ix-foot .ix-wrap { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 28px; }
+    .ix-foot b { display: block; color: var(--ld-text); font-size: 12px; letter-spacing: .1em; text-transform: uppercase; margin-bottom: 10px; }
+    .ix-foot a { display: block; padding: 4px 0; color: var(--ld-muted); }
+    .ix-foot a:hover { color: var(--ld-accent); }
+    .ix-logo { font-weight: 600; letter-spacing: .1em; color: var(--ld-accent); font-size: 15px; display: block; margin-bottom: 8px; }
+    .ix-copy { grid-column: 1 / -1; border-top: 1px solid var(--ld-border); padding-top: 16px; font-size: 13px; }
+
+    /* aparicion suave */
+    .js .ix-rv { opacity: 0; transform: translateY(14px); transition: opacity .6s ease, transform .6s ease; transition-delay: var(--d, 0ms); }
+    .js .ix-rv.vis { opacity: 1; transform: none; }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .js .ix-rv { opacity: 1; transform: none; transition: none; }
+      .ix-doc.go .ix-read span { transition: none; }
+      a.ix-card:hover { transform: none; }
+    }
+
+    @media (max-width: 860px) {
+      .ix-sec { padding: 48px 0; }
+      .ix-grid.g3, .ix-grid.g2 { grid-template-columns: 1fr; }
+      .ix-foot .ix-wrap { grid-template-columns: 1fr; }
+      .ix-lead { font-size: 18px; }
+      .ix-btn { width: 100%; }
+    }
+
+    /* portada (texto original, centrada) */
+    .ix-kicker { font-size: 13px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--ld-accent); margin-bottom: 14px; }
+    .ix-hero h1 { font-family: var(--ix-serif); font-weight: 600; line-height: 1.1; letter-spacing: -.01em; }
+    .ix-lead { font-size: 19px; color: var(--ld-muted); max-width: 34em; margin-bottom: 28px; }
+    .ix-cta { display: flex; flex-wrap: wrap; gap: 12px; }
+    .ix-note { margin-top: 14px; font-size: 14px; color: var(--ld-muted); }
+    .ix-hero { padding: 88px 0 72px; text-align: center; }
+    .ix-hero .ix-wrap { display: block; max-width: 860px; }
+    .ix-hero h1 { font-size: clamp(34px, 5.6vw, 58px); margin-bottom: 22px; }
+    .ix-hero .ix-lead { margin-left: auto; margin-right: auto; }
+    .ix-hero .ix-cta { justify-content: center; }
+    .ix-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 28px; }
+    .ix-chip-link { display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px; border: 1px solid var(--ld-border); border-radius: 999px; background: var(--ld-card); font-size: 15px; color: var(--ld-text); }
+    .ix-chip-link:hover { border-color: var(--ld-accent); }
+    .ix-chip-link span { color: var(--ld-accent); font-weight: 600; }
+
+    /* fundamento */
+    .ix-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; margin-bottom: 36px; }
+    .ix-cols p { margin-bottom: 14px; }
+    .ix-cols p:last-child { margin-bottom: 0; }
+    .ix-formula { display: grid; grid-template-columns: 1fr auto 1fr auto 1fr auto 1fr; gap: 12px; align-items: stretch; }
+    .ix-fb { background: var(--ld-card); border: 1px solid var(--ld-border); border-radius: 14px; padding: 18px; }
+    .ix-fb b { display: block; font-family: var(--ix-serif); font-size: 20px; margin-bottom: 6px; }
+    .ix-fb span { font-size: 14px; color: var(--ld-muted); line-height: 1.5; display: block; }
+    .ix-fb.res { background: var(--ld-accent); border-color: var(--ld-accent); display: flex; align-items: center; justify-content: center; text-align: center; }
+    .ix-fb.res b { color: var(--ld-on-accent); margin: 0; }
+    .ix-op { align-self: center; font-size: 26px; color: var(--ld-muted); }
+
+    /* atencion */
+    .ix-att { background: var(--ld-card); border: 1px solid var(--ld-border); border-radius: 18px; padding: 40px 36px; }
+    .ix-att h2 { text-align: center; max-width: 18em; margin-left: auto; margin-right: auto; margin-bottom: 26px; }
+    .ix-att p { margin-bottom: 14px; }
+    .ix-att .ix-grid { margin: 26px 0; }
+    .ix-callout { border-left: 4px solid var(--ld-accent); background: var(--ld-surface); border-radius: 0 12px 12px 0; padding: 18px 22px; margin: 26px 0; }
+    .ix-callout p { margin: 0 0 10px; } .ix-callout p:last-child { margin: 0; color: var(--ld-muted); }
+    .ix-q { text-align: center; font-weight: 600; font-family: var(--ix-serif); font-size: 22px; line-height: 1.35; margin-top: 26px !important; }
+
+    /* academia */
+    .ix-aca { display: grid; grid-template-columns: 1.05fr .95fr; gap: 44px; align-items: start; }
+    .ix-aca h2 { max-width: 12em; }
+    .ix-aca p { margin-bottom: 14px; }
+    .ix-feat { list-style: none; padding: 0; margin: 18px 0 24px; display: grid; gap: 10px; }
+    .ix-feat li { display: flex; gap: 12px; align-items: flex-start; font-size: 16px; }
+    .ix-feat li::before { content: ""; flex: none; width: 8px; height: 8px; margin-top: 10px; border-radius: 50%; background: var(--ld-accent); }
+    .ix-chat { background: var(--ld-card); border: 1px solid var(--ld-border); border-radius: 16px; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,.08); }
+    .ix-chat-h { display: flex; align-items: center; gap: 10px; padding: 12px 16px; border-bottom: 1px solid var(--ld-border); font-size: 14px; font-weight: 600; background: var(--ld-surface); }
+    .ix-chat-h i { width: 8px; height: 8px; border-radius: 50%; background: var(--ld-accent); }
+    .ix-chat-b { padding: 16px; display: grid; gap: 12px; min-height: 380px; align-content: start; }
+    .ix-msg { max-width: 88%; padding: 11px 14px; border-radius: 14px; font-size: 15px; line-height: 1.55; opacity: 0; transform: translateY(8px); transition: opacity .5s, transform .5s; }
+    .ix-msg.show { opacity: 1; transform: none; }
+    .ix-msg.rey { background: var(--ld-surface); border: 1px solid var(--ld-border); justify-self: start; }
+    .ix-msg.yo { background: var(--ld-accent); color: var(--ld-on-accent); justify-self: end; }
+    .ix-chat-f { padding: 12px 16px; border-top: 1px solid var(--ld-border); font-size: 13px; color: var(--ld-muted); }
+
+    /* biblioteca personal */
+    .ix-why { max-width: 44em; margin-bottom: 36px; }
+    .ix-why p { margin-bottom: 14px; }
+    .ix-why p.big { font-family: var(--ix-serif); font-size: clamp(22px, 3vw, 28px); line-height: 1.3; color: var(--ld-text); }
+    .ix-how { display: grid; grid-template-columns: 1.1fr .9fr; gap: 36px; align-items: start; }
+    .ix-how .ix-grid { gap: 14px; }
+    .ix-how .ix-card { display: grid; grid-template-columns: auto 1fr; gap: 0 16px; align-items: start; }
+    .ix-how .ix-num { margin: 0; grid-row: span 2; }
+    .ix-how .ix-card h3 { margin-bottom: 4px; }
+    @media (max-width: 860px) {
+      .ix-hero { padding: 48px 0 44px; }
+      .ix-cols, .ix-aca, .ix-how { grid-template-columns: 1fr; gap: 28px; }
+      .ix-formula { grid-template-columns: 1fr; }
+      .ix-op { text-align: center; line-height: 1; }
+      .ix-att { padding: 26px 20px; }
+      .ix-chat-b { min-height: 0; }
+      .ix-chips .ix-chip-link { width: 100%; justify-content: space-between; }
+    }
+    @media (prefers-reduced-motion: reduce) { .ix-msg { opacity: 1; transform: none; transition: none; } }
+  </style>
+  <meta name="ld-i18n" content="common,index">
+  <script src="/assets/js/i18n.js?v=20261216_233514" defer></script>
 </head>
 <body>
 
-  <!-- ═══════════════════════════════════════════════════════
-       BOOT — CITA DE APERTURA (Pablo Neruda)
-  ══════════════════════════════════════════════════════════ -->
-  <div class="boot-screen" id="boot-screen">
-    <div class="boot-inner">
-      <p class="boot-text" id="boot-text" aria-live="polite"></p>
-      <button class="boot-skip" id="boot-skip" type="button">Entrar ahora ↓</button>
+<header class="ix-head topbar">
+  <div class="ix-wrap">
+    <a href="/" class="ix-brand">LOGODEMOCRACY</a>
+    <div class="pc-menu" data-pc>
+        <button type="button" class="pc-btn" aria-haspopup="true" aria-expanded="false" aria-controls="pcList"><span>Pr&oacute;tesis cognitiva</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+        <div class="pc-list" id="pcList" role="menu" hidden>
+          <a role="menuitem" href="/">Inicio</a><div class="pc-sep" aria-hidden="true"></div>
+          <a role="menuitem" href="/pages/archive-template.html">Academia<small>Biblioteca para leer y comprender</small></a>
+          <a role="menuitem" href="/pages/logos.html">Logos<small>Entender un desacuerdo</small></a>
+          <a role="menuitem" href="/pages/sophia.html">Sophia<small>Examinar tu razonamiento</small></a>
+          <a role="menuitem" href="/pages/rey-filosofo.html">Rey Fil&oacute;sofo<small>Tutor personal y tu biblioteca</small></a>
+        </div>
+      </div>
+    <div class="ix-right">
+      <div class="lg-menu" data-lang-switch></div><div class="theme-switch"><button type="button" class="theme-cycle" data-theme-cycle aria-label="Cambiar color de la p&aacute;gina"><span class="ts-dot" aria-hidden="true"></span><span data-no-i18n>Color</span><span class="ts-live" role="status" aria-live="polite"></span></button></div>
+      <div id="ld-header-auth" data-no-i18n></div>
     </div>
   </div>
-
-  <!-- ═══════════════════════════════════════════════════════
-       NAVEGACIÓN SUPERIOR
-  ══════════════════════════════════════════════════════════ -->
-  <header class="topbar">
-  <a href="/" class="brand">LOGODEMOCRACY</a>
-<nav class="module-nav">
-      <a href="/pages/archive-template.html" class="module-link">Academia</a>
-      <a href="/pages/logos.html" class="module-link">Logos</a>
-      <a href="/pages/sophia.html" class="module-link">Sophia</a>
-      <a href="/pages/rey-filosofo.html" class="module-link">Rey Filósofo</a>
-  
-    <div class="topbar-right">
-      <div id="ld-header-auth"></div>
-    </div>
-</nav>
-
-  <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Abrir menú">
-    <svg width="22" height="22" viewBox="0 0 24 24" fill="none"
-         stroke="currentColor" stroke-width="2" stroke-linecap="round">
-      <path d="M4 6H20"/>
-      <path d="M4 12H20"/>
-      <path d="M4 18H20"/>
-    </svg>
-  </button>
 </header>
 
-  <!-- ═══════════════════════════════════════════════════════
-       S1 — HERO
-  ══════════════════════════════════════════════════════════ -->
-  <section class="hero" id="inicio">
-    <div class="hero-glow" aria-hidden="true"></div>
-    <canvas class="hero-canvas" id="hero-canvas" aria-hidden="true"></canvas>
-    <div class="hero-inner">
-      <span class="badge reveal-line" style="--delay:0ms">Democracia Aumentada</span>
-      <h1 class="hero-title">
-        <span class="reveal-line" style="--delay:150ms">La democracia es un proceso</span>
-        <span class="reveal-line" style="--delay:300ms">de pensamiento colectivo.</span>
-      </h1>
-      <p class="hero-sub reveal-line" style="--delay:500ms">
-        Tecnología e Inteligencia artificial al servicio de la deliberación,<br class="br-desk" />
-        la educación y la ciudadanía.
-      </p>
-      <a href="#concepto" class="hero-cta reveal-line" style="--delay:700ms">
-        Explorar el ecosistema <span class="cta-arrow">↓</span>
-      </a>
-      <div class="hero-quickstart reveal-line" style="--delay:950ms">
-        <div class="quickstart-links">
-          <a href="/pages/sophia.html" class="quickstart-chip" data-accent="sophia">Desafía tu manera de pensar con Sophia <span>→</span></a>
-          <a href="/pages/logos.html" class="quickstart-chip" data-accent="logos">Piensa con otros en Logos <span>→</span></a>
-          <a href="/pages/archive-template.html" class="quickstart-chip" data-accent="rey">Conocer al Rey Filósofo en la Academia <span>→</span></a>
-        </div>
+<main>
+  <section class="ix-hero" id="inicio">
+    <div class="ix-wrap">
+      <p class="ix-kicker ix-rv">Democracia Aumentada</p>
+      <h1 class="ix-rv" style="--d:80ms">La democracia es un proceso de pensamiento colectivo.</h1>
+      <p class="ix-lead ix-rv" style="--d:160ms">Tecnología e Inteligencia artificial al servicio de la deliberación, la educación y la ciudadanía.</p>
+      <div class="ix-cta ix-rv" style="--d:240ms"><a class="ix-btn pri" href="#concepto">Explorar el ecosistema ↓</a></div>
+      <div class="ix-chips ix-rv" style="--d:320ms">
+        <a class="ix-chip-link" href="/pages/sophia.html">Desafía tu manera de pensar con Sophia <span>→</span></a>
+        <a class="ix-chip-link" href="/pages/logos.html">Piensa con otros en Logos <span>→</span></a>
+        <a class="ix-chip-link" href="/pages/archive-template.html">Conocer al Rey Filósofo en la Academia <span>→</span></a>
       </div>
     </div>
   </section>
 
-  <!-- Divisor animado -->
-  <div class="divider-line" aria-hidden="true"><span class="divider-dot"></span></div>
-
-  <!-- ═══════════════════════════════════════════════════════
-       S2 — DEMOCRACIA AUMENTADA
-  ══════════════════════════════════════════════════════════ -->
-  <section class="section concepto" id="concepto">
-    <div class="container">
-      <div class="section-header">
-        <span class="section-label">Fundamento</span>
-        <h2 class="section-title">¿Qué significa<br />Democracia Aumentada?</h2>
-      </div>
-      <div class="concepto-grid">
-        <div class="concepto-text">
+  <section class="ix-sec" id="concepto">
+    <div class="ix-wrap">
+      <p class="ix-kicker ix-rv">Fundamento</p>
+      <h2 class="ix-rv">¿Qué significa Democracia Aumentada?</h2>
+      <div class="ix-cols ix-rv" style="margin-top:26px">
+        <div>
           <p>La democracia es, en su esencia, un proceso de comunicación colectiva. Las tecnologías que median esa comunicación determinan las formas en que los ciudadanos deliberan, aprenden y deciden.</p>
           <p>La inteligencia artificial no reemplaza al ciudadano. Aumenta sus capacidades cognitivas: ayuda a comprender argumentos complejos, detecta manipulación, facilita el diálogo y estructura el conocimiento compartido.</p>
-          <p>Una democracia que aprende es una democracia que mejora.</p>
+          <p><b>Una democracia que aprende es una democracia que mejora.</b></p>
         </div>
-        <div class="concepto-text concepto-text--right">
+        <div>
           <p>LogoDemocracy propone una infraestructura filosófica y tecnológica para que las instituciones, los ciudadanos y los procesos de toma de decisión evolucionen juntos.</p>
           <p>No es una herramienta de eficiencia. Es un sistema de pensamiento colectivo asistido, diseñado para profundizar —no simplificar— la experiencia democrática.</p>
         </div>
       </div>
+      <div class="ix-formula ix-rv" role="img" aria-label="Democracia más Educación más I.A. igual LogoDemocracy">
+        <div class="ix-fb"><b>Democracia</b><span>Participación, representación, deliberación colectiva</span></div>
+        <span class="ix-op" aria-hidden="true">+</span>
+        <div class="ix-fb"><b>Educación</b><span>Formación continua, metacognición, ciudadanía crítica</span></div>
+        <span class="ix-op" aria-hidden="true">+</span>
+        <div class="ix-fb"><b>I.A.</b><span>Prótesis cognitiva, análisis del discurso, síntesis</span></div>
+        <span class="ix-op" aria-hidden="true">=</span>
+        <div class="ix-fb res"><b>LogoDemocracy</b></div>
+      </div>
+    </div>
+  </section>
 
-      <div class="formula-concepto" aria-label="Fórmula conceptual: Democracia más Educación más IA igual LogoDemocracy">
-        <div class="formula-block" data-color="sophia">
-          <span class="formula-block-name">Democracia</span>
-          <span class="formula-block-desc">Participación, representación, deliberación colectiva</span>
+  <section class="ix-sec alt" id="atencion">
+    <div class="ix-wrap">
+      <div class="ix-att ix-rv">
+        <h2>Voluntad colectiva: pensar juntos aquello que nos importa</h2>
+        <p><b>Nuestra atención es limitada.</b></p>
+        <p>Y nuestra atención tiene valor. Durante años hemos construido tecnologías cada vez más eficientes para capturarla, fragmentarla y mantenerla ocupada. El problema es que cada minuto que entregamos a algo deja de estar disponible para otra cosa.</p>
+        <div class="ix-grid g3">
+          <div class="ix-card"><h3>Capturar</h3><p>Gran parte de la economía digital compite por conseguir unos segundos más de nuestra atención.</p></div>
+          <div class="ix-card"><h3>Estimular</h3><p>Pequeños estímulos y recompensas nos mantienen desplazándonos de una cosa a otra, muchas veces sin un propósito consciente.</p></div>
+          <div class="ix-card"><h3>Invertir</h3><p>Pero nuestra atención también puede utilizarse para comprender, cuestionar, imaginar y resolver aquello que nos importa.</p></div>
         </div>
-        <span class="formula-op">+</span>
-        <div class="formula-block" data-color="academia">
-          <span class="formula-block-name">Educación</span>
-          <span class="formula-block-desc">Formación continua, metacognición, ciudadanía crítica</span>
+        <div class="ix-callout">
+          <p><b>Una red social puede utilizar nuestra atención para venderla. LogoDemocracy explora otra posibilidad: reunir nuestra atención para convertirla en inteligencia colectiva.</b></p>
+          <p>Cuando muchas personas concentran su atención sobre un mismo problema, cada una puede aportar aquello que las demás no ven.</p>
         </div>
-        <span class="formula-op">+</span>
-        <div class="formula-block" data-color="aletheia">
-          <span class="formula-block-name">I.A.</span>
-          <span class="formula-block-desc">Prótesis cognitiva, análisis del discurso, síntesis</span>
-        </div>
-        <span class="formula-eq">=</span>
-        <div class="formula-result">
-          <span class="formula-result-name">LogoDemocracy</span>
+        <p>No se trata de pensar todos igual. Se trata de utilizar mejor un recurso que todos poseemos y que, precisamente por ser limitado, deberíamos decidir dónde invertir.</p>
+        <p>Tal vez necesitamos menos tecnologías diseñadas para entretener nuestra atención y más tecnologías diseñadas para hacerla útil.</p>
+        <p class="ix-q">¿Qué pasaría si la tecnología pudiera ayudarnos a decidir no solamente qué queremos, sino también qué merece nuestra atención?</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="ix-sec" id="academia">
+    <div class="ix-wrap ix-aca">
+      <div>
+        <p class="ix-kicker ix-rv">Academia</p>
+        <h2 class="ix-rv">Una biblioteca con profesor incorporado</h2>
+        <p class="ix-rv">La Academia es una biblioteca digital viva para aprender, comprender y desarrollar ideas. Reúne documentos de lectura de unos cinco minutos, conocimientos, herramientas y aportaciones ciudadanas en un mismo lugar, con la ayuda de inteligencia artificial para mejorar la comprensión de lectura y facilitar el aprendizaje.</p>
+        <p class="ix-rv">Y tiene un profesor incorporado: el Rey Filósofo, un tutor personalizado que te explica a tu medida, con peras y manzanas. Puedes aprender sobre democracia y pensamiento crítico, descubrir cómo desarrollar tus propias ideas con inteligencia artificial, conocer los instrumentos de LogoDemocracy o publicar tus propios documentos para someterlos al análisis de Sophia.</p>
+        <ul class="ix-feat ix-rv">
+          <li>Aprende con bibliotecas creadas para ciudadanos</li>
+          <li>Lee acompañado por el Rey Filósofo</li>
+          <li>Examina tus ideas con Sophia</li>
+          <li>Comparte y desarrolla tus propias ideas</li>
+          <li>Aprende a pensar críticamente en el mundo digital</li>
+        </ul>
+        <div class="ix-cta ix-rv"><a class="ix-btn pri" href="/pages/archive-template.html">Entrar a la Academia →</a></div>
+      </div>
+      <div class="ix-rv" style="--d:120ms">
+        <div class="ix-chat" id="ixChat" aria-label="Ejemplo de conversación con el Rey Filósofo">
+          <div class="ix-chat-h"><i></i>Rey Filósofo · tutor cognitivo</div>
+          <div class="ix-chat-b">
+            <div class="ix-msg rey">¿Qué te gustaría aprender hoy?</div>
+            <div class="ix-msg yo">¿Qué significa la pauta que conecta?</div>
+            <div class="ix-msg rey">Es una idea de Gregory Bateson que nos invita a mirar cómo se relacionan las cosas. Una pauta es un patrón que se repite en esas relaciones. Por eso, para entender algo, no basta con mirar cada parte por separado: también hay que observar cómo se conectan entre sí.</div>
+            <div class="ix-msg yo">¿Y eso de qué me sirve?</div>
+            <div class="ix-msg rey">Te sirve para entender mejor lo que pasa a tu alrededor. Cuando algo parece complicado, puedes dejar de mirar solo cada cosa por separado y preguntarte cómo se relacionan. A veces, al mirar esas conexiones, aparece una explicación que antes no podías ver.</div>
+          </div>
+          <div class="ix-chat-f">Ejemplo ilustrativo de una conversación</div>
         </div>
       </div>
     </div>
   </section>
 
-  <div class="divider-line" aria-hidden="true"><span class="divider-dot"></span></div>
-
-  <!-- ═══════════════════════════════════════════════════════
-       S2.5 — ATENCIÓN Y PENSAMIENTO COLECTIVO
-  ══════════════════════════════════════════════════════════ -->
-
-<section class="section atencion" id="atencion">
-  <div class="container">
-    <div class="atencion-card">
-      <div class="atencion-glow" aria-hidden="true"></div>
-
-      <h3 class="atencion-lead" style="font-size: 2.5rem; text-align: center;">
-        Voluntad colectiva: Pensar juntos aquello que nos importa
-      </h3>
-
-      <p class="section-sub" style="max-width: 100%; margin-bottom: 1rem;">
-        <strong>Nuestra atención es limitada.</strong>
-      </p>
-
-      <p class="section-sub" style="max-width: 100%; margin-bottom: 1.5rem;">
-        Y nuestra atención tiene valor. Durante años hemos construido tecnologías cada vez más eficientes para capturarla, fragmentarla y mantenerla ocupada. El problema es que cada minuto que entregamos a algo deja de estar disponible para otra cosa.
-      </p>
-
-      <div class="atencion-grid">
-        <div class="atencion-node">
-          <span class="atencion-node-title">Capturar</span>
-          <p class="atencion-node-desc">
-            Gran parte de la economía digital compite por conseguir unos segundos más de nuestra atención.
-          </p>
+  <section class="ix-sec alt" id="biblioteca-personal">
+    <div class="ix-wrap">
+      <p class="ix-kicker ix-rv">Tu biblioteca personal</p>
+      <h2 class="ix-rv">Crea tu propia biblioteca: cómo funciona</h2>
+      <div class="ix-why ix-rv" style="margin-top:20px">
+        <p class="big">Cinco minutos para detenerte y profundizar en algo.</p>
+        <p>Una lectura de cinco minutos te desconecta por un rato de lo que estás haciendo y te invita a quedarte con una sola idea. No importa cuál sea: algo que te intriga, una época, un concepto, una duda. Lo que importa es decidir dónde poner tu atención y sostenerla el tiempo suficiente para comprender.</p>
+        <p>En tu biblioteca personal tú eliges el tema, y el Rey Filósofo, con ayuda de la inteligencia artificial, prepara los documentos a tu medida.</p>
+      </div>
+      <div class="ix-how">
+        <div class="ix-grid">
+          <div class="ix-card ix-rv"><span class="ix-num">1</span><h3>Elige algo que te importe</h3><p>Escribe el tema y cuéntale cuánto sabes de él, para qué lo necesitas y con qué estilo prefieres leerlo.</p></div>
+          <div class="ix-card ix-rv" style="--d:100ms"><span class="ix-num">2</span><h3>Recibe cinco documentos</h3><p>Cinco lecturas encadenadas de unos cinco minutos cada una, que parten desde lo más básico y destacan sus ideas fuerza.</p></div>
+          <div class="ix-card ix-rv" style="--d:200ms"><span class="ix-num">3</span><h3>Lee, pregunta y piensa</h3><p>Pregúntale al Rey Filósofo lo que no entiendas, examina tu razonamiento con Sophia o contrasta posiciones en Logos.</p></div>
         </div>
-
-        <div class="atencion-node">
-          <span class="atencion-node-title">Estimular</span>
-          <p class="atencion-node-desc">
-            Pequeños estímulos y recompensas nos mantienen desplazándonos de una cosa a otra, muchas veces sin un propósito consciente.
-          </p>
-        </div>
-
-        <div class="atencion-node">
-          <span class="atencion-node-title">Invertir</span>
-          <p class="atencion-node-desc">
-            Pero nuestra atención también puede utilizarse para comprender, cuestionar, imaginar y resolver aquello que nos importa.
-          </p>
+        <div class="ix-rv" style="--d:150ms">
+          <div class="ix-doc" id="ixDoc" aria-label="Ejemplo ilustrativo de un documento">
+            <div class="ix-doc-top"><span class="ix-chip">Documento 1 de 5</span><span>5 min de lectura</span></div>
+            <h3>Por qué las sociedades escriben sus leyes</h3>
+            <div class="ix-idea"><b>Idea central</b>Una norma escrita permite que muchas personas coordinen lo que esperan unas de otras, sin depender de una sola voz.</div>
+            <div class="ix-lines" aria-hidden="true"><i></i><i></i><i></i></div>
+            <div class="ix-read" aria-hidden="true"><span></span></div>
+            <div class="ix-steps" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i><i></i></div>
+          </div>
+          <p class="ix-ejemplo">Ejemplo ilustrativo</p>
         </div>
       </div>
-
-      <div class="atencion-genkidama">
-        <p>
-          <strong>Una red social puede utilizar nuestra atención para venderla.
-          LogoDemocracy explora otra posibilidad: reunir nuestra atención para convertirla en inteligencia colectiva.</strong>
-        </p>
-
-        <p>
-          Cuando muchas personas concentran su atención sobre un mismo problema, cada una puede aportar aquello que las demás no ven.
-        </p>
-      </div>
-
-      <p class="section-sub" style="max-width: 100%; margin-top: 1.5rem;">
-        No se trata de pensar todos igual. Se trata de utilizar mejor un recurso que todos poseemos y que, precisamente por ser limitado, deberíamos decidir dónde invertir.
-      </p>
-
-      <p class="section-sub" style="max-width: 100%; margin-top: 1.5rem;">
-        Tal vez necesitamos menos tecnologías diseñadas para entretener nuestra atención y más tecnologías diseñadas para hacerla útil.
-      </p>
-
-      <p class="section-sub" style="max-width: 100%; margin-top: 1.5rem; font-weight: 600; text-align: center; color: #ffffff;">
-        ¿Qué pasaría si la tecnología pudiera ayudarnos a decidir no solamente qué queremos, sino también qué merece nuestra atención?
-      </p>
-    </div>
-  </div>
-</section>
-
-
-  <div class="divider-line" aria-hidden="true"><span class="divider-dot"></span></div>
-  
-    <!-- ═══════════════════════════════════════════════════════
-       S3 — AGENTES COGNITIVOS
-  ══════════════════════════════════════════════════════════ -->
-  <section class="section agentes" id="agentes">
-    <div class="container">
-
-      <div class="section-header">
-        <span class="section-label">Sistema</span>
-        <h2 class="section-title">Agentes Cognitivos</h2>
-        <p class="section-sub">
-          Instrumentos especializados para aprender, pensar, deliberar y construir conocimiento colectivo.
-        </p>
-      </div>
-
-      <div class="agentes-grid">
-
-        <!-- LOGOS -->
-        <article class="agent-card" data-agent="logos">
-          <div class="agent-header">
-            <span class="agent-id"></span>
-            <span class="agent-tag">Instrumento de Pensamiento Colectivo</span>
-          </div>
-
-          <span class="agent-status agent-status--live" style="color:var(--c-logos);">
-            Beta 
-          </span>
-
-          <h3 class="agent-name">Logos</h3>
-
-          <p class="agent-desc">
-            Ayuda a comprender desacuerdos, comparar perspectivas y hacer visibles
-            las razones que separan o acercan a las personas. No busca imponer una
-            posición: facilita la construcción de una comprensión compartida.
-          </p>
-
-          <ul class="agent-capabilities">
-            <li>Comprensión de desacuerdos</li>
-            <li>Comparación de perspectivas</li>
-            <li>Síntesis de posiciones</li>
-            <li>Construcción de consensos</li>
-          </ul>
-
-          <a href="/pages/logos.html" class="agent-link">
-            Explorar Logos →
-          </a>
-        </article>
-
-        <!-- REY FILÓSOFO -->
-        <article class="agent-card" data-agent="rey">
-          <div class="agent-header">
-            <span class="agent-id"></span>
-            <span class="agent-tag">Aprendizaje</span>
-          </div>
-
-          <span class="agent-status agent-status--live" style="color:var(--c-rey);">
-            Beta
-          </span>
-
-          <h3 class="agent-name">Rey Filósofo</h3>
-
-          <p class="agent-desc">
-            Tutor cognitivo. Acompaña el proceso de aprendizaje individual,
-            desarrolla la metacognición ciudadana y adapta los contenidos al
-            nivel y contexto de cada usuario.
-          </p>
-
-          <ul class="agent-capabilities">
-            <li>Tutoría adaptativa</li>
-            <li>Metacognición</li>
-            <li>Zona de desarrollo próximo</li>
-            <li>Aprendizaje profundo</li>
-          </ul>
-
-          <a href="/pages/archive-template.html" class="agent-link">
-            Explorar Rey Filósofo →
-          </a>
-        </article>
-
-        <!-- SOPHIA -->
-        <article class="agent-card" data-agent="sophia">
-          <div class="agent-header">
-            <span class="agent-id"></span>
-            <span class="agent-tag">Instrumento de Pensamiento Crítico</span>
-          </div>
-
-          <span class="agent-status agent-status--live" style="color:var(--c-sophia);">
-            Beta 
-          </span>
-
-          <h3 class="agent-name">Sophia</h3>
-
-          <p class="agent-desc">
-            Examina tu razonamiento y lo reconstruye paso a paso, haciendo visibles
-            premisas, evidencias, inferencias, supuestos y niveles de incertidumbre.
-            No decide por ti: te entrega un mapa para que puedas examinar cómo estás pensando.
-          </p>
-
-          <ul class="agent-capabilities">
-            <li>Calidad argumentativa</li>
-            <li>Coherencia lógica</li>
-            <li>Verificación de evidencia</li>
-            <li>Honestidad intelectual</li>
-          </ul>
-
-          <a href="/pages/sophia.html" class="agent-link">
-            Explorar Sophia →
-          </a>
-        </article>
-        
-<!-- ALETHEIA -->
-        <article class="agent-card" data-agent="aletheia">
-          <div class="agent-header">
-            <span class="agent-id"></span>
-            <span class="agent-tag">Estúpidometro</span>
-          </div>
-
-          <span
-           class="agent-status agent-status--soon"
-           style="--agent-color:var(--c-aletheia);"
-          >
-           Próximamente
-          </span>
-
-          <h3 class="agent-name">Aletheia</h3>
-
-          <p class="agent-desc">
-            Analiza discursos políticos y mediáticos. Evalúa el costo epistemológico
-            de los argumentos, detecta patrones de manipulación y fortalece la
-            alfabetización cívica mediante análisis crítico del lenguaje público. 
-            Responde a la pregunta ¿Qué tan estúpidos piensan qué somos?
-          </p>
-
-          <ul class="agent-capabilities">
-            <li>Análisis del discurso</li>
-            <li>Detección de falacias</li>
-            <li>Evaluación de evidencias</li>
-            <li>Alfabetización cívica</li>
-          </ul>
-
-          <span class="agent-link" style="opacity:.4; cursor:default;">
-            En desarrollo
-          </span>
-        </article>
-
-        
-        <!-- MYTHOS -->
-        <article
-          class="agent-card"
-          data-agent="mythos"
-          style="--agent-color:var(--c-mythos);"
-        >
-          <div class="agent-header">
-            <span class="agent-id"></span>
-            <span class="agent-tag">Memoria Contextual Colectiva</span>
-          </div>
-
-          <span
-            class="agent-status agent-status--soon"
-            style="color:var(--c-mythos);"
-          >
-            Próximamente
-          </span>
-
-          <h3 class="agent-name">Mythos</h3>
-
-          <p class="agent-desc">
-            Conserva el contexto de lo que una sociedad ya ha pensado, discutido
-            y aprendido, conectando argumentos, evidencias, decisiones y consecuencias
-            a través del tiempo. Permite recuperar ese contexto cuando la sociedad
-            vuelve a enfrentar problemas que ya ha discutido.
-          </p>
-
-          <ul class="agent-capabilities">
-            <li>Memoria del conocimiento colectivo</li>
-            <li>Continuidad del contexto</li>
-            <li>Recuperación de antecedentes</li>
-            <li>Aprendizaje histórico</li>
-          </ul>
-
-          <span class="agent-link" style="opacity:.4; cursor:default;">
-            En desarrollo
-          </span>
-        </article>
-
-        <!-- AGORA -->
-        <article
-          class="agent-card"
-          data-agent="agora"
-          style="--agent-color:var(--c-agora);"
-        >
-          <div class="agent-header">
-            <span class="agent-id"></span>
-            <span class="agent-tag">Beta del Congreso Virtual</span>
-          </div>
-
-          <span
-            class="agent-status agent-status--soon"
-            style="color:var(--c-agora);"
-          >
-            Próximamente
-          </span>
-
-          <h3 class="agent-name">Agora</h3>
-
-          <p class="agent-desc">
-            Experimenta una nueva forma de participación ciudadana: personas
-            previamente formadas acerca de un proyecto de ley deliberan y votan,
-            poniendo a prueba el modelo de un Congreso Virtual de ciudadanos capacitados.
-          </p>
-
-          <ul class="agent-capabilities">
-            <li>Participación ciudadana capacitada</li>
-            <li>Formación previa al voto</li>
-            <li>Deliberación sobre proyectos reales</li>
-            <li>Simulación del Congreso Virtual</li>
-          </ul>
-
-          <span class="agent-link" style="opacity:.4; cursor:default;">
-            En desarrollo
-          </span>
-        </article>
-
-      </div>
-
-      <p style="text-align:center; margin-top:var(--space-md); font-size:.8rem; color:rgba(229,231,235,.4);">
-        LogoDemocracy se construye progresivamente. La primera etapa integra
-        SOPHIA, la Academia y el Rey Filósofo. Logos, Aletheia, Agora y Mythos
-        forman parte del horizonte de desarrollo.
-      </p>
-
+      <div class="ix-cta ix-rv" style="margin-top:28px"><a class="ix-btn pri" href="/pages/rey-filosofo.html">Crear mi biblioteca →</a></div>
+      <p class="ix-note ix-rv">Para crear tus propios documentos necesitas iniciar sesión.</p>
     </div>
   </section>
 
-  <div class="divider-line" aria-hidden="true">
-    <span class="divider-dot"></span>
-  </div>
-
-  <!-- ═══════════════════════════════════════════════════════
-       S4 — ACADEMIA
-  ══════════════════════════════════════════════════════════ -->
-  <section class="section academia" id="academia">
-    <div class="container">
-
-      <div class="academia-layout">
-
-        <div class="academia-content">
-
-          <span
-            class="section-label"
-            style="--label-color:var(--c-academia)"
-          >
-            Academia
-          </span>
-
-          <h2 class="section-title">
-            Una biblioteca<br />
-            con profesor incorporado
-          </h2>
-
-          <p>
-            La Academia es una biblioteca viva para aprender, comprender y
-            desarrollar ideas. Reúne conocimientos, herramientas y aportaciones
-            ciudadanas en un mismo lugar, con la ayuda de inteligencia artificial
-            para  mejorar la comprensión de lectura y facilitar el aprendizaje.
-          </p>
-
-          <p>
-            Puedes aprender sobre democracia y pensamiento crítico, descubrir
-            cómo desarrollar tus propias ideas con inteligencia artificial,
-            conocer los instrumentos de LogoDemocracy o publicar tus propios
-            documentos para someterlos al análisis de Sophia.
-          </p>
-
-          <ul class="academia-features">
-            <li>
-              <span class="feature-dot" style="background:var(--c-academia)"></span>
-              Aprende con bibliotecas creadas para ciudadanos
-            </li>
-            <li>
-              <span class="feature-dot" style="background:var(--c-rey)"></span>
-              Lee acompañado por el Rey Filósofo
-            </li>
-            <li>
-              <span class="feature-dot" style="background:var(--c-sophia)"></span>
-              Examina tus ideas con Sophia
-            </li>
-            <li>
-              <span class="feature-dot" style="background:var(--c-logos)"></span>
-              Comparte y desarrolla tus propias ideas
-            </li>
-            <li>
-              <span class="feature-dot" style="background:var(--c-aletheia)"></span>
-              Aprende a pensar críticamente en el mundo digital
-            </li>
-          </ul>
-
-        </div> <!-- /.academia-content -->
-
-        <div class="chat-sim-container" id="academia-chat-widget">
-          <div class="chat-sim-header">
-            <span class="status-indicator active" style="width:8px;height:8px;background:#22c55e;border-radius:50%;display:inline-block;margin-right:8px;"></span>
-            Rey Filósofo — Tutor Cognitivo
-          </div>
-          <div class="chat-sim-messages" id="chatMessages">
-            <!-- Los mensajes se generan con JS -->
-          </div>
-          <div class="chat-popup-input-area" style="display:flex; padding: 1rem; border-top: 1px solid var(--c-border); background: rgba(255,255,255,0.02);">
-            <input type="text" id="chatInput" placeholder="Escribe tu pregunta..." autocomplete="off" style="flex:1; background:transparent; border:none; color:white; font-family:var(--f-sans); outline:none;" disabled>
-            <button type="button" class="send-btn" style="background-color: #000000; color: #ffffff; border: 1px solid rgba(255,255,255,0.6); padding: 0.5rem 1rem; border-radius: 2px; cursor: default; font-family: var(--f-mono); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; opacity:0.4;">Enviar</button>
-          </div>
-        </div> <!-- /.chat-sim-container -->
-
-      <script>
-(function() {
-  const chatMessages = document.getElementById('chatMessages');
-  if (!chatMessages) return;
-
-  // Estado
-  let isRunning = false;
-  let isVisible = false;
-  let runToken = 0;
-  let timeouts = [];
-
-  // Timeout cancelable (permite detener la animación limpiamente)
-  function addCancellableTimeout(ms) {
-    return new Promise(resolve => {
-      let timeoutId;
-      const entry = {
-        id: null,
-        resolve: () => {
-          clearTimeout(timeoutId);
-          resolve();
-        }
-      };
-      timeoutId = setTimeout(() => {
-        timeouts = timeouts.filter(t => t !== entry);
-        resolve();
-      }, ms);
-      entry.id = timeoutId;
-      timeouts.push(entry);
-    });
-  }
-
-  function clearAllTimeouts() {
-    timeouts.forEach(entry => {
-      clearTimeout(entry.id);
-      entry.resolve(); // desbloquea los await pendientes
-    });
-    timeouts = [];
-  }
-
-  function addMessage(type, text) {
-    const msg = document.createElement('div');
-    const isUser = (type === 'user');
-    msg.className = `chat-msg ${isUser ? 'chat-msg--user' : 'chat-msg--rey'}`;
-    msg.innerHTML = `<div class="chat-bubble">${text}</div>`;
-    chatMessages.appendChild(msg);
-    chatMessages.scrollTop = chatMessages.scrollHeight;
-  }
-
-  function showTyping() {
-    const typingDiv = document.createElement('div');
-    typingDiv.className = 'chat-typing';
-    typingDiv.id = 'chatTyping';
-    typingDiv.innerHTML = `
-      <span>Rey Filósofo analizando</span>
-      <div class="chat-typing-dot"></div>
-      <div class="chat-typing-dot"></div>
-      <div class="chat-typing-dot"></div>
-    `;
-    chatMessages.appendChild(typingDiv);
-    chatMessages.scrollTop = chatMessages.scrollHeight;
-    return typingDiv;
-  }
-
-  // Secuencia intercalada con tiempos más lentos
-    const sequence = [
-  { type: 'rey',  text: '¿Qué te gustaría aprender hoy?', delay: 1000 },
-  { type: 'user', text: '¿Qué significa la pauta que conecta?', delay: 200 },
-  { type: 'rey',  text: 'Es una idea de Gregory Bateson que nos invita a mirar cómo se relacionan las cosas. Una pauta es un patrón que se repite en esas relaciones. Por eso, para entender algo, no basta con mirar cada parte por separado: también hay que observar cómo se conectan entre sí.', delay: 4500, typing: true, typingDuration: 2000 },
-  { type: 'user', text: '¿Y eso de qué me sirve?', delay: 200 },
-  { type: 'rey',  text: 'Te sirve para entender mejor lo que pasa a tu alrededor. Cuando algo parece complicado, puedes dejar de mirar solo cada cosa por separado y preguntarte cómo se relacionan. A veces, al mirar esas conexiones, aparece una explicación que antes no podías ver.', delay: 4500, typing: true, typingDuration: 2000 }
-];
-
-  async function runSequence() {
-    if (isRunning) return;
-    isRunning = true;
-    const myToken = ++runToken;
-    chatMessages.innerHTML = '';
-
-    try {
-      // Pausa inicial para dar tiempo al usuario a notar el chat
-      await addCancellableTimeout(1500);
-      if (myToken !== runToken) return;
-
-      for (const item of sequence) {
-        // Espera antes de mostrar el mensaje
-        await addCancellableTimeout(item.delay);
-        if (myToken !== runToken) return;
-
-        if (item.typing) {
-          const typingEl = showTyping();
-          await addCancellableTimeout(item.typingDuration || 1500);
-          if (myToken !== runToken) return;
-          if (typingEl.parentNode) typingEl.remove();
-          addMessage('rey', item.text);
-        } else {
-          addMessage(item.type, item.text);
-        }
-
-        // Pequeña pausa adicional después de cada mensaje
-        await addCancellableTimeout(800);
-        if (myToken !== runToken) return;
-      }
-
-      // Pausa final antes de reiniciar el bucle
-      await addCancellableTimeout(6000);
-      if (myToken !== runToken) return;
-
-    } finally {
-      if (myToken === runToken) {
-        isRunning = false;
-        // Si el chat sigue visible, reiniciar
-        if (isVisible) {
-          runSequence();
-        }
-      }
-    }
-  }
-
-  // Observador de visibilidad: inicia/detiene la animación según viewport
-  const observer = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
-      if (entry.isIntersecting) {
-        isVisible = true;
-        if (!isRunning) {
-          runSequence();
-        }
-      } else {
-        isVisible = false;
-        if (isRunning) {
-          // Cancelar la animación actual limpiamente
-          runToken++;
-          clearAllTimeouts();
-          isRunning = false;
-          chatMessages.innerHTML = '';
-        }
-      }
-    });
-  }, { threshold: 0.3 }); // se activa cuando al menos el 30% es visible
-
-  observer.observe(chatMessages);
-})();
-      </script>
-        
-            
-
-
-      </div> <!-- /.academia-layout -->
-    </div> <!-- /.container -->
-  </section> <!-- /.section academia -->
-
-  <div class="divider-line" aria-hidden="true">
-    <span class="divider-dot"></span>
-  </div>
-
-  <!-- ═══════════════════════════════════════════════════════
-       S5 — EVOLUCIÓN DEL ECOSISTEMA
-  ══════════════════════════════════════════════════════════ -->
-  <section class="section flujo" id="flujo">
-
-    <div class="container">
-
-      <div class="section-header">
-
-        <span class="section-label">
-          Evolución
-        </span>
-
-        <h2 class="section-title">
-          De instrumentos de pensamiento<br />
-          a una red social para la deliberación
-        </h2>
-
-        <p class="section-sub">
-          LogoDemocracy comienza como un conjunto de instrumentos cognitivos
-          y evoluciona hacia un espacio donde los ciudadanos pueden pensar,
-          compartir, deliberar y decidir qué merece la atención de la comunidad.
-        </p>
-
-      </div>
-
-      <div class="timeline">
-
-        <!-- 01 -->
-        <div class="timeline-node js-reveal-node">
-          <div class="tl-connector"></div>
-          <div class="tl-dot" style="background:var(--c-sophia)"></div>
-          <div class="tl-content tl-content--right">
-            <span class="tl-step">01 · Pensar</span>
-            <h4 class="tl-title">Instrumentos cognitivos</h4>
-            <p class="tl-desc">El ciudadano utiliza Sophia, Logos, Rey Filósofo, Aletheia y los demás módulos para analizar información, comprender argumentos, detectar problemas y desarrollar sus propias ideas.</p>
-          </div>
-        </div>
-
-        <!-- 02 -->
-        <div class="timeline-node js-reveal-node">
-          <div class="tl-connector"></div>
-          <div class="tl-dot" style="background:var(--c-logos)"></div>
-          <div class="tl-content tl-content--left">
-            <span class="tl-step">02 · Generar</span>
-            <h4 class="tl-title">Resultados que pueden compartirse</h4>
-            <p class="tl-desc">Los análisis, comparaciones, evaluaciones y otros resultados producidos por los instrumentos pueden convertirse en contenido público que el ciudadano decide compartir con la comunidad.</p>
-          </div>
-        </div>
-
-        <!-- 03 -->
-        <div class="timeline-node js-reveal-node">
-          <div class="tl-connector"></div>
-          <div class="tl-dot" style="background:var(--c-rey)"></div>
-          <div class="tl-content tl-content--right">
-            <span class="tl-step">03 · Identidad</span>
-            <h4 class="tl-title">Cada ciudadano tiene un espacio propio</h4>
-            <p class="tl-desc">Cada persona cuenta con una identidad dentro de la plataforma: perfil, historial de aprendizaje, actividad y los resultados que decide compartir.</p>
-          </div>
-        </div>
-
-        <!-- 04 -->
-        <div class="timeline-node js-reveal-node">
-          <div class="tl-connector"></div>
-          <div class="tl-dot" style="background:var(--c-academia)"></div>
-          <div class="tl-content tl-content--left">
-            <span class="tl-step">04 · Compartir</span>
-            <h4 class="tl-title">Un muro construido por la comunidad</h4>
-            <p class="tl-desc">El muro público reúne resultados de Sophia, Logos y los demás instrumentos, junto con ideas y documentos compartidos por los propios ciudadanos. La conversación ocurre sobre contenido que puede ser examinado, no solamente sobre opiniones aisladas.</p>
-          </div>
-        </div>
-
-        <!-- 05 -->
-        <div class="timeline-node js-reveal-node">
-          <div class="tl-connector"></div>
-          <div class="tl-dot" style="background:var(--c-aletheia)"></div>
-          <div class="tl-content tl-content--right">
-            <span class="tl-step">05 · Deliberar</span>
-            <h4 class="tl-title">Comentarios y discusión pública</h4>
-            <p class="tl-desc">Los ciudadanos pueden comentar y discutir los contenidos compartidos, confrontando ideas y construyendo conversaciones públicas alrededor de los resultados de los instrumentos.</p>
-          </div>
-        </div>
-
-        <!-- 06 -->
-        <div class="timeline-node js-reveal-node">
-          <div class="tl-connector"></div>
-          <div class="tl-dot" style="background:var(--c-logos)"></div>
-          <div class="tl-content tl-content--left">
-            <span class="tl-step">06 · Priorizar</span>
-            <h4 class="tl-title">La comunidad decide qué merece atención</h4>
-            <p class="tl-desc">La votación cuadrática permite expresar no solamente qué contenidos gustan, sino cuánto valor les atribuye la comunidad, evitando que la plataforma tenga que decidir por sí sola qué debe ver cada ciudadano.</p>
-          </div>
-        </div>
-
-        <!-- 07 -->
-        <div class="timeline-node js-reveal-node timeline-node--last">
-          <div class="tl-dot" style="background:var(--c-mythos)"></div>
-          <div class="tl-content tl-content--right">
-            <span class="tl-step">07 · Aprender</span>
-            <h4 class="tl-title">Una red social que aprende</h4>
-            <p class="tl-desc">Los contenidos, deliberaciones, evaluaciones y aprendizajes acumulados forman una memoria colectiva. La plataforma no solamente conecta personas: construye progresivamente el contexto necesario para que una comunidad pueda pensar mejor.</p>
-          </div>
-        </div>
-
-      </div>
+  <section class="ix-close">
+    <div class="ix-wrap">
+      <blockquote class="ix-rv">La democracia no necesita ciudadanos perfectos. <span>Necesita ciudadanos que nunca dejen de aprender.</span></blockquote>
     </div>
   </section>
+</main>
 
-  <div class="divider-line" aria-hidden="true">
-    <span class="divider-dot"></span>
-  </div>
-
-  <!-- ═══════════════════════════════════════════════════════
-       S6 — LABORATORIO CÍVICO
-  ══════════════════════════════════════════════════════════ -->
-  <section class="section laboratorio" id="laboratorio">
-    <div class="container">
-      <div class="laboratorio-layout">
-        <div class="laboratorio-content">
-          <span class="section-label" style="--label-color:var(--c-lab)">Investigación</span>
-          <h2 class="section-title">Laboratorio Cívico<br />de Pensamiento Colectivo</h2>
-          <p>Cada microtest respondido, cada documento auditado por Sophia, cada deliberación mediada por Logos y cada sesión de tutoría con el Rey Filósofo deja un rastro. Ese rastro, <strong>despojado de nombre y de identidad</strong>, es la materia prima de este laboratorio.</p>
-          <p>El objetivo no es vigilar al ciudadano: es entender, agregada y anónimamente, cómo aprende una ciudadanía asistida por inteligencia artificial. Qué estilos de aprendizaje predominan, dónde se atascan los conceptos difíciles y qué formas de andamiaje realmente elevan la calidad deliberativa.</p>
-          <p>Esa comprensión colectiva permite que Sophia, Logos, Aletheia y el Rey Filósofo mejoren con el tiempo: un <strong>open source cognitivo</strong> que se perfecciona con el uso mismo de la plataforma. Es, en ese sentido, tan fundamental para la Democracia Aumentada como el voto o la deliberación misma.</p>
-          <ul class="laboratorio-features">
-            <li>Curvas y estilos de aprendizaje, agregados y anónimos</li>
-            <li>Puntos de fricción por tipo de contenido</li>
-            <li>Efectividad de cada estrategia de andamiaje</li>
-            <li>Mejora continua de Sophia, Logos, Aletheia y Rey Filósofo</li>
-            <li>Insumo para investigación pública sobre IA y democracia</li>
-          </ul>
-          <span class="lab-anon-badge">
-            <span class="dot"></span>
-            Sin nombre, sin identidad, solo patrones
-          </span>
-        </div>
-
-        <div class="lab-panel">
-          <div class="panel-bar">
-            <span class="panel-dot"></span>
-            <span class="panel-dot"></span>
-            <span class="panel-dot"></span>
-            <span class="panel-title">laboratorio_civico_events</span>
-          </div>
-
-          <div class="panel-body">
-            <div class="panel-line panel-line--comment"># Evento anonimizado recibido</div>
-            <div class="panel-line"><span class="p-slate">→</span> módulo: <span class="p-green">rey_filosofo</span></div>
-            <div class="panel-line"><span class="p-slate">→</span> tipo: <span class="p-cyan">microtest_completado</span></div>
-            <div class="panel-line"><span class="p-slate">→</span> usuario: <span class="p-amber">a91f3e...(hash)</span></div>
-            <div class="panel-line panel-line--gap"><span class="p-slate">✓</span> sin nombre almacenado</div>
-            <div class="panel-line"><span class="p-slate">✓</span> sin email almacenado</div>
-            <div class="panel-line"><span class="p-slate">✓</span> agregado a estudio longitudinal</div>
-            <div class="panel-line panel-line--comment"># Pregunta de investigación activa</div>
-            <div class="panel-line panel-line--cursor">
-              <span class="p-violet">¿Cómo aprende una ciudadanía asistida por IA?</span>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <div class="divider-line" aria-hidden="true">
-    <span class="divider-dot"></span>
-  </div>
-
-  <!-- ═══════════════════════════════════════════════════════
-       S7 — VOTACIÓN CUADRÁTICA
-  ══════════════════════════════════════════════════════════ -->
-  <section class="section cuadratica" id="cuadratica">
-    <div class="container">
-      <div class="cuadratica-layout">
-        <div class="cuadratica-content">
-          <span class="section-label">Mecanismo</span>
-          <h2 class="section-title">Votación Cuadrática</h2>
-          <p>La votación cuadrática permite expresar la <em>intensidad</em> de las preferencias, no solo su dirección. Cuantos más votos concentras en un tema, mayor es el costo exponencial.</p>
-          <p>En LogoDemocracy, este mecanismo puede utilizarse para que la comunidad determine qué contenidos, ideas y deliberaciones merecen mayor atención colectiva, en lugar de dejar esa decisión exclusivamente en manos de un algoritmo diseñado para maximizar la permanencia del usuario.</p>
-          <p>La plataforma no busca mostrarte únicamente lo que ya te gusta. Busca construir un espacio donde la comunidad pueda expresar qué considera valioso para todos.</p>
-          <ul class="cuadratica-props">
-            <li>Priorización colectiva</li>
-            <li>Expresión de intensidad</li>
-            <li>Menor dependencia del engagement</li>
-            <li>Agenda determinada por la comunidad</li>
-          </ul>
-        </div>
-
-        <div class="cuadratica-chart">
-          <div class="chart-title">Costo de votos cuadráticos</div>
-          <div class="chart-rows">
-            <div class="chart-row">
-              <span class="chart-label">1 voto</span>
-              <div class="chart-bar-wrap">
-                <div class="chart-bar" style="width:12.5%"></div>
-              </div>
-              <span class="chart-cost">1 crédito</span>
-            </div>
-            <div class="chart-row">
-              <span class="chart-label">4 votos</span>
-              <div class="chart-bar-wrap">
-                <div class="chart-bar" style="width:100%"></div>
-              </div>
-              <span class="chart-cost">16 créditos</span>
-            </div>
-          </div>
-          <p class="chart-note">Costo = n² votos. La intensidad tiene precio.</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <div class="divider-line" aria-hidden="true">
-    <span class="divider-dot"></span>
-  </div>
-
-  <!-- ═══════════════════════════════════════════════════════
-       S8 — MODELO LOGODEMOCRACY
-  ══════════════════════════════════════════════════════════ -->
-  <section class="section modelo" id="modelo">
-    <div class="container">
-      <div class="section-header">
-        <span class="section-label">Hipótesis institucional</span>
-        <h2 class="section-title">El Modelo LogoDemocracy</h2>
-        <p class="section-sub">Una propuesta para integrar representación tradicional, conocimiento experto y participación ciudadana capacitada en una sola función de decisión.</p>
-      </div>
-
-      <div class="formula-wrapper">
-        <div class="formula-display">
-          <div class="formula-lhs">R</div>
-          <div class="formula-eq-sign">=</div>
-          <div class="formula-rhs">
-            <div class="formula-numerator">P · n<sub>P</sub> + E · n<sub>E</sub> + V · n<sub>V</sub></div>
-            <div class="formula-bar"></div>
-            <div class="formula-denominator">n<sub>P</sub> + n<sub>E</sub> + n<sub>V</sub></div>
-          </div>
-        </div>
-      </div>
-
-      <div class="modelo-variables">
-        <div class="var-block" data-var="P">
-          <div class="var-letter">P</div>
-          <div class="var-info">
-            <h4 class="var-name">Congreso Tradicional</h4>
-            <p class="var-desc">Representantes electos. Legitimidad democrática directa. Ponderación nP definida institucionalmente.</p>
-          </div>
-        </div>
-        <div class="var-block" data-var="E">
-          <div class="var-letter">E</div>
-          <div class="var-info">
-            <h4 class="var-name">Panel de Expertos</h4>
-            <p class="var-desc">Conocimiento técnico y científico independiente. Ponderación nE proporcional a la complejidad del tema.</p>
-          </div>
-        </div>
-        <div class="var-block" data-var="V">
-          <div class="var-letter">V</div>
-          <div class="var-info">
-            <h4 class="var-name">Congreso Virtual</h4>
-            <p class="var-desc">Ciudadanos formados en la Academia. Participación capacitada y deliberativa. Ponderación nV creciente.</p>
-          </div>
-        </div>
-      </div>
-      <p class="modelo-nota">Esta es una hipótesis institucional, no una propuesta cerrada. El modelo invita a la experimentación, la crítica y la mejora colectiva.</p>
-    </div>
-  </section>
-
-  <div class="divider-line" aria-hidden="true">
-    <span class="divider-dot"></span>
-  </div>
-
-  <!-- ═══════════════════════════════════════════════════════
-       S9 — CIERRE FILOSÓFICO
-  ══════════════════════════════════════════════════════════ -->
-  <section class="section cierre" id="cierre">
-    <div class="container">
-      <blockquote class="cierre-quote js-reveal-node">
-        <p class="cierre-line cierre-line--light">La democracia no necesita ciudadanos perfectos.</p>
-        <p class="cierre-line cierre-line--accent">Necesita ciudadanos que nunca dejen de aprender.</p>
-      </blockquote>
-    </div>
-  </section>
-
-  <!-- ═══════════════════════════════════════════════════════
-     FOOTER
-══════════════════════════════════════════════════════════ -->
-<footer class="footer">
-  <div class="container footer-inner">
-    <div class="footer-brand">
-      <span class="footer-logo">LOGODEMOCRACY</span>
-      <p class="footer-tagline">Democracia Aumentada · Pensamiento colectivo asistido</p>
-    </div>
-    <nav class="footer-nav" aria-label="Navegación del ecosistema">
-      <div class="footer-nav-group">
-        <span class="footer-nav-title">Ecosistema</span>
-        <a href="/pages/archive-template.html">Academia</a>
-        <a href="/pages/logos.html">Logos</a>
-        <a href="/pages/sophia.html">Sophia</a>
-        <a href="/pages/archive-template.html">Rey Filósofo</a>
-      </div>
-      <div class="footer-nav-group">
-        <span class="footer-nav-title">En desarrollo</span>
-        <span class="footer-link-disabled">Aletheia</span>
-        <span class="footer-link-disabled">Mythos</span>
-        <span class="footer-link-disabled">Agora</span>
-        <a href="#laboratorio">Laboratorio Cívico</a>
-      </div>
-    </nav>
-    <div class="footer-contact">
-      <span class="footer-nav-title">Contacto</span>
-      <a href="mailto:contacto@logodemocracy.tech" class="footer-email">contacto@logodemocracy.tech</a>
-      <p class="footer-contact-note">Una plataforma en construcción abierta.</p>
-    </div>
-  </div>
-  <div class="container footer-bottom">
-    <span class="footer-copy">© 2026 LogoDemocracy</span>
-    <span class="footer-bottom-text">Democracia Aumentada</span>
+<footer class="ix-foot">
+  <div class="ix-wrap">
+    <div><span class="ix-logo">LOGODEMOCRACY</span><p>Democracia aumentada · Pensamiento colectivo asistido</p></div>
+    <nav aria-label="Ecosistema"><b>Ecosistema</b><a href="/pages/archive-template.html">Academia</a><a href="/pages/rey-filosofo.html">Rey Filósofo</a><a href="/pages/sophia.html">Sophia</a><a href="/pages/logos.html">Logos</a></nav>
+    <div><b>Contacto</b><a href="mailto:contacto@logodemocracy.tech">contacto@logodemocracy.tech</a><p style="margin-top:8px">Una plataforma en construcción abierta.</p></div>
+    <div class="ix-copy">© 2026 LogoDemocracy</div>
   </div>
 </footer>
 
-
+<script>
+(function () {
+  var els = document.querySelectorAll('.ix-rv');
+  if (!('IntersectionObserver' in window)) { els.forEach(function (e) { e.classList.add('vis'); }); return; }
+  var io = new IntersectionObserver(function (es) {
+    es.forEach(function (x) { if (x.isIntersecting) { x.target.classList.add('vis'); io.unobserve(x.target); } });
+  }, { threshold: 0.12 });
+  els.forEach(function (e) { io.observe(e); });
+  var d = document.getElementById('ixDoc');
+  if (d) { var io2 = new IntersectionObserver(function (es) { if (es[0].isIntersecting) { d.classList.add('go'); io2.disconnect(); } }, { threshold: 0.4 }); io2.observe(d); }
+  var chat = document.getElementById('ixChat');
+  if (chat) {
+    var msgs = [].slice.call(chat.querySelectorAll('.ix-msg'));
+    var calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (calm || !('IntersectionObserver' in window)) { msgs.forEach(function (m) { m.classList.add('show'); }); }
+    else {
+      var io3 = new IntersectionObserver(function (es) {
+        if (!es[0].isIntersecting) return; io3.disconnect();
+        msgs.forEach(function (m, i) { setTimeout(function () { m.classList.add('show'); }, 600 + i * 1700); });
+      }, { threshold: 0.3 });
+      io3.observe(chat);
+    }
+  }
+})();
+</script>
+<script src="/assets/js/menu-pc.js?v=20261216_231207"></script>
 <script src="/assets/js/platform/identity/HeaderAuth.js?v=13"></script>
 </body>
 </html>
-
-<script>
-(function () {
-  'use strict';
-
-  const bootScreen = document.getElementById('boot-screen');
-  const bootText = document.getElementById('boot-text');
-  const bootSkip = document.getElementById('boot-skip');
-  const heroCanvas = document.getElementById('hero-canvas');
-  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-  const bootLines = [
-    { text: 'Salimos perdiendo… Salimos ganando…', pause: 550 },
-    { text: 'Se llevaron el oro y nos dejaron el oro…', pause: 550 },
-    { text: 'Se lo llevaron todo y nos dejaron todo…', pause: 700 },
-    { text: 'Nos dejaron las palabras.', pause: 900, cls: 'boot-highlight' },
-    { text: '', pause: 200, cls: 'boot-spacer' },
-    { text: '', pause: 200, cls: 'boot-spacer' },
-    { text: 'Confieso que he vivido', pause: 100, cls: 'boot-signature' },
-    { text: '— Pablo Neruda', pause: 0, cls: 'boot-author' } 
-  ];
-
-  let heroBgStarted = false;
-
-  function startHeroBackground() {
-    if (heroBgStarted || !heroCanvas || prefersReducedMotion) return;
-    heroBgStarted = true;
-
-    const ctx = heroCanvas.getContext('2d');
-    let w, h;
-
-    function resize() {
-      w = heroCanvas.width = heroCanvas.offsetWidth;
-      h = heroCanvas.height = heroCanvas.offsetHeight;
-    }
-    resize();
-    window.addEventListener('resize', resize);
-
-    const palette = ['242,181,68', '139,92,246', '34,197,94'];
-    const nodes = [];
-    const nodeCount = window.innerWidth < 700 ? 26 : 48;
-
-    for (let i = 0; i < nodeCount; i++) {
-      nodes.push({
-        x: Math.random() * w,
-        y: Math.random() * h,
-        vx: (Math.random() - 0.5) * 0.5,
-        vy: (Math.random() - 0.5) * 0.5,
-        c: palette[i % palette.length]
-      });
-    }
-
-    function draw() {
-      ctx.clearRect(0, 0, w, h);
-      nodes.forEach(n => {
-        n.x += n.vx;
-        n.y += n.vy;
-        if (n.x < 0 || n.x > w) n.vx *= -1;
-        if (n.y < 0 || n.y > h) n.vy *= -1;
-        ctx.beginPath();
-        ctx.arc(n.x, n.y, 1.5, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(${n.c}, 0.6)`;
-        ctx.fill();
-      });
-      requestAnimationFrame(draw);
-    }
-    draw();
-  }
-
-  let bootSkipped = false;
-  function finishBoot() {
-    if (bootSkipped) return;
-    bootSkipped = true;
-    bootScreen.classList.add('fade-out');
-    setTimeout(() => {
-      heroCanvas.classList.add('is-active');
-      startHeroBackground();
-    }, 900);
-  }
-
-  bootScreen.addEventListener('click', finishBoot);
-  bootSkip.addEventListener('click', (e) => {
-    e.stopPropagation();
-    finishBoot();
-  });
-
-  async function runBootSequence() {
-    bootText.innerHTML = '';
-    for (let i = 0; i < bootLines.length; i++) {
-      if (bootSkipped) return;
-      const lineData = bootLines[i];
-      const span = document.createElement('span');
-      if (lineData.cls) span.className = lineData.cls;
-      bootText.appendChild(span);
-
-      for (let j = 0; j < lineData.text.length; j++) {
-        if (bootSkipped) return;
-        span.textContent += lineData.text[j];
-        await new Promise(r => setTimeout(r, 35));
-      }
-      if (lineData.pause > 0) {
-        await new Promise(r => setTimeout(r, lineData.pause));
-      }
-      if (i < bootLines.length - 1 && !lineData.cls?.includes('spacer')) {
-         bootText.appendChild(document.createElement('br'));
-      }
-    }
-    if (!bootSkipped) {
-      bootSkip.style.opacity = '1';
-      bootSkip.style.pointerEvents = 'auto';
-    }
-  }
-  runBootSequence();
-
-  const observer = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
-      if(entry.isIntersecting) {
-        entry.target.classList.add('is-visible');
-      }
-    });
-  }, { threshold: 0.1 });
-
-  document.querySelectorAll('.js-reveal-node, .js-reveal, .reveal-line').forEach(el => {
-    observer.observe(el);
-  });
-
-})();
-</script>
-
-<script>
-  // Menú hamburguesa para móvil (unificado con base-layout.css?v=13)
-  (function() {
-    const menuBtn = document.getElementById('mobileMenuBtn');
-    const nav = document.querySelector('.topbar .module-nav');
-    if (menuBtn && nav) {
-      menuBtn.addEventListener('click', function(e) {
-        e.stopPropagation();
-        nav.classList.toggle('open');
-      });
-
-      /* Cerrar el menú al tocar cualquier parte fuera de él */
-      document.addEventListener('click', function(e) {
-        if (!nav.classList.contains('open')) return;
-        if (nav.contains(e.target)) return;
-        if (menuBtn.contains(e.target)) return;
-        nav.classList.remove('open');
-      });
-
-      /* Cerrar con Escape (desktop) */
-      document.addEventListener('keydown', function(e) {
-        if (e.key !== 'Escape') return;
-        if (!nav.classList.contains('open')) return;
-        nav.classList.remove('open');
-      });
-    }
-  })();
-</script>
-
-    

@@ -1,7 +1,7 @@
 ---
 library: "Logodemocracia"
 folder: "El Modelo"
-title: "1. El modelo de Logo Democracia"
+title: "1. El modelo de LogoDemocracia (1/2)"
 tags:
 - el-modelo
 - logo-democracia
@@ -11,148 +11,95 @@ tags:
 - congreso-virtual
 - panel-de-expertos
 ---
-
 <div align="justify">
 
 # El modelo de LogoDemocracia
 
 ## Pregunta central
 
-¿Cómo podemos diseñar un sistema democrático que funcione como un ecosistema continuo de deliberación, integrando la representación ciudadana, el conocimiento técnico especializado y la participación informada?
+¿Cómo diseñar un sistema democrático que funcione como un ecosistema continuo de deliberación, integrando la representación ciudadana, el conocimiento técnico especializado y la participación informada?
 
 ## Idea central
 
-La democracia representativa tradicional enfrenta un colapso por saturación de complejidad. La LogoDemocracia no busca destruir la representación política, sino perfeccionarla mediante una **arquitectura institucional de tres pilares** y una **división funcional de las decisiones**.
+La democracia representativa enfrenta una complejidad creciente: los asuntos públicos exigen cada vez más conocimiento técnico, y la ciudadanía dispone de poco tiempo y de pocas herramientas para formarse una opinión informada.
 
-El modelo reconoce que no todas las decisiones públicas son de la misma naturaleza:
-1. **Decisiones de Preferencia y Priorización:** Se resuelven mediante **Voto Cuadrático (QV)** para medir la intensidad del interés público y evitar la tiranía de las mayorías.
-2. **Decisiones de Diseño Legislativo y Factibilidad Técnica:** Se resuelven mediante una **Función de Decisión Ponderada ($R$)** que integra políticos electos, expertos acreditados y ciudadanos comunes capacitados "just-in-time".
+LogoDemocracia propone no destruir la representación política, sino complementarla con una **arquitectura de tres pilares** y una **división funcional de las decisiones**.
 
----
+El modelo parte de que no todas las decisiones públicas son de la misma naturaleza:
 
-## El Mapa no es el Territorio
+1. **Decisiones de preferencia y priorización.** Se propone resolverlas con **voto cuadrático (QV)**, que permite expresar la intensidad del interés.
+2. **Decisiones de diseño legislativo y factibilidad técnica.** Se propone resolverlas con una **función de decisión ponderada (R)** que integra a políticos electos, expertos acreditados y ciudadanos capacitados "justo a tiempo".
 
-Para diagnosticar la crisis del modelo actual, la metáfora epistemológica del mapa y el territorio resulta reveladora:
+## Qué es hoy y qué es propuesta
 
-* **La Democracia Ideal es el "Mapa":** Una abstracción conceptual perfecta basada en la igualdad moral, la deliberación colectiva y la justicia distributiva del poder.
-* **La Democracia Representativa es el "Territorio":** La implementación práctica institucional. En el territorio real operan el sesgo cognitivo, la captura por grupos de interés, el lobby corporativo y la demagogia electoral.
+Este documento describe un **diseño institucional propuesto**. No es un sistema en funcionamiento.
 
-Tratar de arreglar la política culpando al "mapa" es un error. La LogoDemocracia rediseña el "territorio" para que la navegación institucional responda verdaderamente a la voluntad y al bienestar de la sociedad.
+Hoy existen en la plataforma herramientas de análisis y de formación: LOGOS, SOPHIA, la Academia y el Rey Filósofo. El voto cuadrático, el Congreso Virtual, el Panel de Expertos, la función R y el indicador IGDE que se describen aquí son parte del diseño, no funciones disponibles. Por eso el texto usa el condicional y el verbo "proponer".
 
 ---
 
-## Democracia como Comunicación
+## El mapa no es el territorio
 
-Siguiendo la teoría de la acción comunicativa de Jürgen Habermas, la legitimidad democrática solo emerge si existe un espacio público racional donde los ciudadanos debatan libres de coacción. 
+El principio del documento *El mapa no es el territorio* sirve para ordenar este diagnóstico:
 
-La LogoDemocracia concibe el gobierno como una **conversación continua e informada**. Sin embargo, para que esta conversación no degenere en ruido populista, la arquitectura institucional aplica herramientas técnicas diferenciadas según el tipo de decisión.
+- **La democracia ideal es un mapa:** un modelo basado en la igualdad moral, la deliberación colectiva y una distribución justa del poder.
+- **La democracia representativa, tal como se practica, es el territorio:** allí operan los sesgos cognitivos, la captura por grupos de interés, el lobby y la demagogia electoral.
 
----
+Cuando el territorio se aleja del mapa, no basta con defender el mapa. Hay que revisar cómo está construido el territorio, es decir, sus instituciones y procedimientos.
 
-## La Articulación del Sistema: Dos Tipos de Decisiones
-
-El error estructural de las democracias actuales es aplicar el instrumento del voto binario simple ("una persona, un voto") para todos los problemas por igual. La LogoDemocracia establece un flujo en dos fases:
-[ FASE 1: PREFERENCIAS Y AGENDA ]  --->  [ FASE 2: DISEÑO Y APROBACIÓN ]
-Voto Cuadrático (QV)                     Ecuación Ponderada (R)
-(Mide intensidad y prioridades)          (Políticos + Expertos + Congreso Virtual)
-
+El principio se aplica también a este documento. El modelo de LogoDemocracia es a su vez un mapa: una representación simplificada de cómo podría funcionar una democracia mejor. Debe contrastarse con el territorio mediante pilotos, evidencia y crítica.
 
 ---
 
-## Fase 1: Preferencias y Voto Cuadrático (Midiendo Intensidad)
+## Democracia como comunicación
 
-En las decisiones de preferencia (definición de la agenda legislativa, distribución presupuestaria y protección de minorías), el voto simple es "ciego a la intensidad": otorga el mismo peso a un voto de inercia o preferencia leve que a la necesidad vital de una comunidad afectada.
+Jürgen Habermas sostiene que las decisiones colectivas ganan legitimidad cuando pudieron discutirse públicamente, en condiciones de libertad e igualdad y con argumentos que cualquiera puede evaluar.
 
-Para estas decisiones, **LogoDemocracia implementa el Voto Cuadrático (QV)** (desarrollado por E. Glen Weyl, Eric Posner y Steven Lalley).
-
-### Mecánica del Voto Cuadrático
-A cada votante se le asigna un presupuesto fijo de créditos de voto. El costo en créditos para emitir $N$ votos a favor de un tema específico aumenta de forma cuadrática:
-
-$$\text{Costo en Créditos} = N^2$$
-
-* 1 voto = 1 crédito
-* 2 votos = 4 créditos
-* 3 votos = 9 créditos
-* 5 votos = 25 créditos
-
-### Aplicaciones Prácticas del Voto Cuadrático
-1. **Fijación de la Agenda Legislativa:** Evita que las bancadas impongan temas por cálculo electoral mediático. Los ciudadanos y representantes asignan créditos a los proyectos que consideran prioritarios, revelando el verdadero mapa de urgencias sociales.
-2. **Presupuestos Participativos:** Permite a sectores rurales o vulnerables concentrar créditos para obras de alta necesidad local (ej. un puente o red de agua), impidiendo que las mayorías urbanas acaparen los fondos en proyectos estéticos.
-3. **Protección de Minorías:** Otorga un mecanismo defensivo a comunidades afectadas directamente por una norma, permitiéndoles acumular votos sobre esa causa a cambio de sacrificar su participación en temas secundarios.
+LogoDemocracia concibe el gobierno como una conversación continua e informada. Para que esa conversación no degenere en ruido, el diseño propone herramientas distintas según el tipo de decisión.
 
 ---
 
-## Fase 2: Complejidad Técnica e Instrucción Ciudadana
+## Dos tipos de decisiones
 
-Cuando la conversación pasa de *qué priorizar* a *cómo redactar y evaluar una ley compleja* (energía, tributación, bioseguridad, regulación de IA), la mera preferencia de opinión es insuficiente. Se requiere evidencia empírica, viabilidad técnica y deliberación rigurosa.
+Un problema de las democracias actuales es aplicar el mismo instrumento, el voto binario simple ("una persona, un voto"), a problemas de naturaleza muy distinta. El modelo propone un flujo en dos fases:
 
-### Redefiniendo el Éxito: El Indicador de Gestión Democrática y Educativa (IGDE)
-La LogoDemocracia rechaza medir la calidad democrática por el porcentaje de votos emitidos en una urna. Propone el **IGDE**:
-
-> **El éxito de la democracia se mide por la capacidad instalada en la sociedad para ejercer la ciudadanía crítica, formada y deliberativa cuando es convocada a la toma de decisiones.**
-
-El IGDE evalúa tres dimensiones:
-1. **Eficiencia del Aprendizaje Cívico "Just-In-Time":** Tasa de ciudadanos de diversos orígenes que logran comprender los trade-offs de una ley tras interactuar con la formación adaptativa.
-2. **Autonomía Cognitiva:** Resistencia de la población frente a falacias, noticias falsas y manipulación demagógica durante el proceso instructivo.
-3. **Rigurosidad Deliberativa:** Coherencia entre los datos analizados, los argumentos expuestos y el voto final emitido en la cámara virtual.
+```
+FASE 1: PREFERENCIAS Y AGENDA   →   FASE 2: DISEÑO Y APROBACIÓN
+Voto cuadrático (QV)                Función ponderada (R)
+Mide intensidad y prioridades       Políticos + Expertos + Congreso Virtual
+```
 
 ---
 
-## La Arquitectura de Tres Pilares
+## Fase 1: preferencias y voto cuadrático
 
-Para tomar decisiones de diseño legislativo, la LogoDemocracia integra tres fuentes indispensables de legitimidad:
+En decisiones de preferencia, como la agenda legislativa, la distribución del presupuesto o la protección de minorías, el voto simple es ciego a la intensidad. Pesa igual un voto de preferencia leve que el de una comunidad para la cual el asunto es vital.
 
-┌──────────────────────────────┐
-│   RESULTADO LEGISLATIVO (R)  │
-└──────────────┬───────────────┘
-│
-┌───────────────────────┼───────────────────────┐
-▼                       ▼                       ▼
-┌──────────────────┐    ┌──────────────────┐    ┌──────────────────┐
-│  CONGRESO        │    │  PANEL DE        │    │  CONGRESO        │
-│  TRADICIONAL (P) │    │  EXPERTOS (E)    │    │  VIRTUAL (V)     │
-│  Legitimidad     │    │  Rigor           │    │  Deliberación    │
-│  Política        │    │  Técnico         │    │  Capacitada      │
-└──────────────────┘    └──────────────────┘    └──────────────────┘
+Para estas decisiones se propone el **voto cuadrático**. Steven Lalley y E. Glen Weyl lo formalizaron en un artículo de 2018, y Eric Posner y Weyl lo divulgaron en el libro *Radical Markets* (2018).
 
-### 1. Políticos electos ($P$ - Congreso Tradicional)
-Aportan la legitimidad de la representación democrática directa y el pulso de las sensibilidades políticas del país.
+### Cómo funciona
 
-### 2. Panel de Expertos ($E$)
-Aportan el estado del arte científico, la factibilidad empírica y la evaluación de riesgos.
-* **Selección Algorítmica:** La nómina de especialistas no es elegida a dedo por los políticos. Un motor determinista multicapa junto a Inteligencia Artificial evalúa bases de datos técnicas y científicas.
-* **Diversidad Epistémica:** El algoritmo exige la inclusión de pares contrapuestos (escuelas de pensamiento rivales), saberes técnicos aplicados y peritaje territorial de las zonas directamente afectadas.
+A cada votante se le asigna un presupuesto fijo de créditos de voto. El costo de emitir $N$ votos sobre un mismo tema crece de forma cuadrática:
 
-### 3. Congreso Virtual ($V$)
-Ciudadanos comunes insaculados (sorteados por muestreo estratificado) que ejercen la soberanía directa libre de presiones electorales.
-* **Tutor Cognitivo de IA:** Cada ciudadano sorteado es capacitado por una IA que actúa como tutor interactivo, adaptando la explicación del proyecto de ley a su nivel cognitivo previo.
-* **Auditoría Pedagógica y Código Abierto:** El dataset del Tutor Cognitivo es público y auditado por un comité tripartito (tecnólogos, pedagogos e inspectores ciudadanos). Al finalizar, se emite un **reporte de balance argumental** que certifica que el ciudadano recibió un panorama neutral y pluralista antes de votar.
+$$\text{Costo en créditos} = N^2$$
+
+- 1 voto = 1 crédito
+- 2 votos = 4 créditos
+- 3 votos = 9 créditos
+- 5 votos = 25 créditos
+
+Quien se preocupa mucho por un tema puede concentrar créditos en él, a cambio de renunciar a pesar en otros.
+
+### Aplicaciones propuestas
+
+1. **Agenda legislativa.** Ciudadanos y representantes asignarían créditos a los proyectos que consideran prioritarios, lo que mostraría un mapa de urgencias más fino que una simple mayoría.
+2. **Presupuestos participativos.** Permitiría a sectores rurales o vulnerables concentrar créditos en obras de alta necesidad local, como un puente o una red de agua.
+3. **Protección de minorías.** Daría a las comunidades directamente afectadas por una norma un modo de concentrar su voz en esa causa.
+
+Hay que tener presente que el voto cuadrático no resuelve por sí solo los problemas de la democracia. Requiere verificar que cada persona vote una sola vez, y su resultado puede distorsionarse si grupos se coluden o si los créditos se concentran en pocas manos. Medir la intensidad tampoco es lo mismo que medir la importancia. Son problemas abiertos que un piloto debería enfrentar.
 
 ---
 
-## La Función de Decisión Ponderada ($R$)
-
-La integración de las tres cámaras se consolida en la función matemática de agregación:
-
-$$R = \frac{P \cdot nP + E \cdot nE + V \cdot nV}{nP + nE + nV}$$
-
-Donde:
-* $P, E, V$ representan el sentido del voto de cada pilar.
-* $nP, nE, nV$ son las **ponderaciones institucionales**. Sus valores base son de raigambre **constitucional**.
-* La ponderación del Panel de Expertos ($nE$) es **dinámica**: aumenta automáticamente según el índice de complejidad técnica del proyecto de ley.
-
-### Gobernanza Operativa y Salidas de Emergencia
-* **Trabajo por Bloques Temáticos:** El Congreso Virtual no se sortea ley por ley, sino por carteras temáticas durante periodos definidos, optimizando la logística y evitando la fatiga ciudadana.
-* **Válvula de Escape Democrática:** Si el resultado ponderado $R$ entra en conflicto directo con el sentir de la mayoría nacional, la Constitución faculta la activación de un **referéndum revocatorio o veto popular por recolección de firmas**, garantizando que la soberanía última permanezca en el pueblo.
-
----
-
-## Para recordar
-
-La LogoDemocracia no borra el mapa de la democracia; perfecciona la navegación sobre el territorio.
-
-* **Fase 1 (Preferencias):** Se ordenan con **Voto Cuadrático**, midiendo la intensidad real de las prioridades de la sociedad.
-* **Fase 2 (Decisiones Técnicas):** Se resuelven con la **Ecuación Ponderada ($R$)**, articulando la legitimidad política ($P$), la evidencia técnica transparente ($E$) y la ciudadanía capacitada mediante el Tutor Cognitivo ($V$).
-* **Fundamento:** Sustentado por el **IGDE**, un indicador que mide el éxito del país por la madurez y autonomía cívica de su población.
+*Continúa en: «El modelo de LogoDemocracia (2/2)».*
 
 </div>

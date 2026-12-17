@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sophia — LogoDemocracy</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;500&family=IBM+Plex+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/css/base-layout.css?v=4">
+  <link rel="stylesheet" href="/assets/css/sophia.css">
+</head>
+<body>
+
+  <!-- === LOADER FULLSCREEN SOPHIA === -->
+<style>
+  #logos-loader {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background: rgba(15, 23, 42, 0.88) !important;
+    backdrop-filter: blur(5px);
+    z-index: 999999 !important;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    color: #f8fafc;
+    font-family: system-ui, -apple-system, sans-serif;
+    text-align: center;
+    padding: 24px;
+    box-sizing: border-box;
+  }
+
+  .sandglass-box {
+    font-size: 56px;
+    animation: flipHourglass 4s infinite ease-in-out;
+  }
+
+  .sophia-loader-title {
+    margin-top: 18px;
+    font-size: 1.2rem;
+    font-weight: 600;
+    color: #ffffff;
+  }
+
+  .sophia-loader-fact {
+    max-width: 680px;
+    margin-top: 24px;
+    padding-top: 20px;
+    border-top: 1px solid rgba(148, 163, 184, 0.25);
+    color: rgba(229, 231, 235, 0.72);
+    font-size: 0.85rem;
+    line-height: 1.6;
+  }
+
+  .sophia-loader-encouragement {
+    display: none;
+    max-width: 680px;
+    margin: 0 0 30px 0;
+    padding: 16px 24px;
+    border: 1px solid rgba(229, 231, 235, 0.18);
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.06);
+    color: rgba(248, 250, 252, 0.92);
+    font-size: 1rem;
+    line-height: 1.6;
+    font-weight: 400;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.18);
+    animation: sophiaEncouragementIn 0.4s ease-out;
+  }
+
+  .sophia-loader-encouragement strong {
+    color: #ffffff;
+    font-weight: 600;
+  }
+
+  @keyframes flipHourglass {
+    0% {
+      transform: rotate(0deg) scale(1);
+    }
+
+    45% {
+      transform: rotate(180deg) scale(1.1);
+    }
+
+    50% {
+      transform: rotate(180deg) scale(1);
+    }
+
+    95% {
+      transform: rotate(360deg) scale(1.1);
+    }
+
+    100% {
+      transform: rotate(360deg) scale(1);
+    }
+  }
+</style>
+
+<div id="logos-loader">
+
+  <div id="sophia-loader-encouragement"
+       class="sophia-loader-encouragement"
+       aria-live="polite"></div>
+  <div class="sandglass-box">⌛</div>
+
+  <div class="sophia-loader-title">
+    Estamos examinando tu idea…
+  </div>
+
+  <div id="sophia-loader-fact" class="sophia-loader-fact">
+    Preparando el análisis…
+  </div>
+
+
+</div>
+
+
+<!-- === FIN LOADER FULLSCREEN SOPHIA === -->
+  
+
+<div class="page">
+
+<header class="topbar">
+  <a href="/" class="brand">LOGODEMOCRACY</a>
+<nav class="module-nav">
+      <a href="/pages/archive-template.html" class="module-link">Academia</a>
+      <a href="/pages/logos.html" class="module-link">Logos</a>
+      <a href="/pages/sophia.html" class="module-link active">Sophia</a>
+      <a href="/pages/rey-filosofo.html" class="module-link">Rey Filósofo</a>
+  
+    <div class="topbar-right">
+      <div id="ld-header-auth"></div>
+    </div>
+</nav>
+
+  <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Abrir menú">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none"
+         stroke="currentColor" stroke-width="2" stroke-linecap="round">
+      <path d="M4 6H20"/>
+      <path d="M4 12H20"/>
+      <path d="M4 18H20"/>
+    </svg>
+  </button>
+</header>
+
+  <div class="layout">
+
+    <aside class="sidebar">
+
+      <div class="sidebar-content">
+
+        <div class="sophia-module-label">
+          <span class="module-badge">S</span>
+          <span class="module-name">SOPHIA</span>
+          <span class="module-version">v4.0</span>
+        </div>
+
+        <nav class="sophia-nav tree">
+
+          <div class="snav-section">
+            <button class="snav-item active" data-view="analisis">
+              <span class="snav-icon">◉</span> Análisis Sophia
+            </button>
+          </div>
+
+          <div class="snav-section">
+            <button class="snav-item" data-view="ejemplo">
+              <span class="snav-icon">◇</span> Ejemplo
+            </button>
+          </div>
+
+          <div class="snav-section">
+            <button class="snav-item" data-view="inicio">
+              <span class="snav-icon">◈</span>¿Qué es Sophia?
+            </button>
+          </div>
+
+          <div class="snav-section">
+            <button class="snav-item" data-view="opensource">
+              <span class="snav-icon">◇</span> Open Source Cognitivo
+            </button>
+          </div>
+
+          <div class="snav-section">
+            <button class="snav-item" data-view="atomos">
+              <span class="snav-icon">◈</span> Átomos Cognitivos
+            </button>
+          </div>
+
+          <div class="snav-section snav-section--group">
+
+            <div class="snav-group-label">
+              Fases del Protocolo
+            </div>
+
+            <button class="snav-item snav-item--sub"
+                    data-view="fase1">
+              Estructura Lógica
+            </button>
+
+            <button class="snav-item snav-item--sub"
+                    data-view="fase2">
+              Inferencia
+            </button>
+
+            <button class="snav-item snav-item--sub"
+                    data-view="fase3">
+              Calibración Epistémica
+            </button>
+
+            <button class="snav-item snav-item--sub"
+                    data-view="fase4">
+              Transparencia Retórica
+            </button>
+
+            <button class="snav-item snav-item--sub"
+                    data-view="fase5">
+              Pertinencia Deliberativa
+            </button>
+
+          </div>
+
+          <div class="snav-section">
+            <button class="snav-item" data-view="formula">
+              <span class="snav-icon">∑</span>
+              Fórmula de Cálculo
+            </button>
+          </div>
+
+          <div class="snav-section">
+            <button class="snav-item" data-view="academia">
+              <span class="snav-icon">◇</span>
+              Integración con Academia
+            </button>
+          </div>
+
+          <div class="snav-section">
+            <button class="snav-item" data-view="relaciones">
+              <span class="snav-icon">◈</span>
+              Ecosistema Deliberativo
+            </button>
+          </div>
+
+        </nav>
+
+        <div class="epistemic sidebar-status">
+
+          <div class="philosopher sidebar-philosopher" id="rfSidebarTrigger" style="cursor: pointer;" onclick="SOPHIA.openReyFilosofo();">
+
+            <div class="phil-icon">🏛</div>
+
+            <div>
+              <div class="phil-name">
+                Rey Filósofo
+              </div>
+
+              <div class="phil-msg">
+                ¿Dudas sobre cómo mejorar tu adherencia?
+              </div>
+            </div>
+
+          </div>
+
+        </div>
+
+      </div>
+
+      <div class="sidebar-rail">
+        <div class="sidebar-toggle">◂</div>
+      </div>
+
+    </aside>
+
+    <main class="document">
+
+      <div class="document-header" id="viewTitle">
+        Sophia — Protocolo Abierto de Comunicación Deliberativa
+      </div>
+
+      <div class="document-content" id="viewContent">
+      </div>
+
+    </main>
+
+  </div>
+
+<!-- ═══════════════════════════════════════════════════════
+     FOOTER — MÓDULO
+══════════════════════════════════════════════════════════ -->
+<footer class="footer">
+  <div class="container footer-inner">
+    <div class="footer-brand">
+      <span class="footer-logo">LOGODEMOCRACY</span>
+      <p class="footer-tagline">Democracia Aumentada · Pensamiento colectivo asistido</p>
+    </div>
+    <nav class="footer-nav" aria-label="Navegación del ecosistema">
+      <div class="footer-nav-group">
+        <span class="footer-nav-title">Ecosistema</span>
+        <a href="/pages/archive-template.html">Academia</a>
+        <a href="/pages/logos.html">Logos</a>
+        <a href="/pages/sophia.html">Sophia</a>
+        <a href="/pages/archive-template.html">Rey Filósofo</a>
+      </div>
+      <div class="footer-nav-group">
+        <span class="footer-nav-title">En desarrollo</span>
+        <span class="footer-link-disabled">Aletheia</span>
+        <span class="footer-link-disabled">Mythos</span>
+        <span class="footer-link-disabled">Agora</span>
+        <a href="#laboratorio">Laboratorio Cívico</a>
+      </div>
+    </nav>
+    <div class="footer-contact">
+      <span class="footer-nav-title">Contacto</span>
+      <a href="mailto:contacto@logodemocracy.tech" class="footer-email">contacto@logodemocracy.tech</a>
+      <p class="footer-contact-note">Una plataforma en construcción abierta.</p>
+    </div>
+  </div>
+  <div class="container footer-bottom">
+    <span class="footer-copy">© 2026 LogoDemocracy</span>
+    <span class="footer-bottom-text">Democracia Aumentada</span>
+  </div>
+</footer>
+        
+
+</div>
+<script src="/CognitiveSessionFactory.js"></script>
+<script src="/ReyFilosofoChat.js"></script>
+<script src="/assets/js/sophiaEngineV4.js?v=20260721"></script>
+<script src="/assets/js/sophia.js?v=20260904"></script>
+<script src="/assets/js/mobile-menu.js"></script>
+<script src="/assets/js/layout.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.min.js"></script>
+<script>pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.worker.min.js';</script>
+
+<script>
+  window.addEventListener("load", () => {
+    // Le decimos al Rey Filósofo cómo armar una sesión con la última
+    // evaluación de SOPHIA si tocan el ícono flotante sin haber pasado
+    // antes por el botón del sidebar.
+    if (typeof ReyFilosofoChat !== 'undefined' && typeof ReyFilosofoChat.setDefaultSessionProvider === 'function') {
+      ReyFilosofoChat.setDefaultSessionProvider(() => {
+        const evaluation = (typeof SOPHIA !== 'undefined' && typeof SOPHIA.getLastEvaluation === 'function')
+          ? SOPHIA.getLastEvaluation()
+          : null;
+        if (!evaluation || typeof CognitiveSessionFactory === 'undefined') return null;
+        return CognitiveSessionFactory.fromSophia(evaluation);
+      });
+    }
+  });
+</script>
+
+
+
+<script src="/assets/js/platform/identity/HeaderAuth.js?v=4"></script>
+</body>
+</html>

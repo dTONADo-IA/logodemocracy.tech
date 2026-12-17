@@ -1,0 +1,232 @@
+/* LogoDemocracy - temas de color (Papel / Oscuro / Verde)
+   Se carga DESPUES de archive.css y base-layout.css y los sobreescribe. */
+
+:root, [data-theme="papel"] {
+  color-scheme: light;
+  --ld-bg:#f6f3ec; --ld-surface:#ece7db; --ld-card:#fcfaf5; --ld-text:#1f2328; --ld-muted:#57534a;
+  --ld-border:#d3ccbb; --ld-track:#ddd6c5; --ld-accent:#1a7f37; --ld-on-accent:#ffffff;
+  --ld-accent-soft:#d4ead7; --ld-accent-soft-text:#14532d;
+}
+[data-theme="oscuro"] {
+  color-scheme: dark;
+  --ld-bg:#0d1117; --ld-surface:#161b22; --ld-card:#1c2128; --ld-text:#e6edf3; --ld-muted:#9aa4b0;
+  --ld-border:#30363d; --ld-track:#30363d; --ld-accent:#3fb950; --ld-on-accent:#0d1117;
+  --ld-accent-soft:#12301b; --ld-accent-soft-text:#7ee787;
+}
+[data-theme="verde"] {
+  color-scheme: light;
+  --ld-bg:#eef4f0; --ld-surface:#e0ebe4; --ld-card:#f8fbf9; --ld-text:#14231a; --ld-muted:#475a4f;
+  --ld-border:#bfd1c6; --ld-track:#cfdfd5; --ld-accent:#1a7f37; --ld-on-accent:#ffffff;
+  --ld-accent-soft:#c9e6d1; --ld-accent-soft-text:#14532d;
+}
+
+/* ---- Base ---- */
+html, body { background: var(--ld-bg) !important; color: var(--ld-text) !important; }
+.page { background: var(--ld-bg) !important; color: var(--ld-text) !important; }
+
+/* ---- Barra superior ---- */
+.topbar {
+  background: var(--ld-surface) !important;
+  border-bottom: 1px solid var(--ld-border) !important;
+  --header-color: var(--ld-text);
+  --header-border: var(--ld-border);
+  color: var(--ld-text) !important;
+}
+.topbar .brand { color: var(--ld-accent) !important; }
+.module-link { color: var(--ld-muted) !important; }
+.module-link:hover { color: var(--ld-text) !important; }
+.module-link.active { color: var(--ld-accent-soft-text) !important; background: var(--ld-accent-soft) !important; border-radius: 6px; }
+.mobile-menu-btn { color: var(--ld-text) !important; }
+#ld-header-auth, #ld-header-auth * { color: var(--ld-text); }
+
+/* ---- Selector de tema ---- */
+.theme-switch { display: inline-flex; gap: 4px; margin-right: 12px; vertical-align: middle; }
+.theme-switch button {
+  min-height: 40px; padding: 0 12px; border-radius: 6px; cursor: pointer;
+  font: inherit; font-size: 13px; line-height: 1;
+  border: 2px solid transparent; color: #1f2328;
+}
+.theme-switch button[data-theme-set="papel"]  { background: #f6f3ec; color: #1f2328; }
+.theme-switch button[data-theme-set="oscuro"] { background: #0d1117; color: #e6edf3; }
+.theme-switch button[data-theme-set="verde"]  { background: #e2ece6; color: #14231a; }
+.theme-switch button[aria-pressed="true"] { border-color: var(--ld-accent); }
+.theme-switch button:focus-visible { outline: 2px solid var(--ld-accent); outline-offset: 2px; }
+
+/* ---- Sidebar ---- */
+.sidebar, .sidebar-content, .sidebar-rail {
+  background: var(--ld-bg) !important;
+  border-color: var(--ld-border) !important;
+  color: var(--ld-text) !important;
+}
+.sidebar-toggle { color: var(--ld-muted) !important; }
+.module-badge { background: var(--ld-accent) !important; color: var(--ld-on-accent) !important; }
+.module-name { color: var(--ld-accent) !important; }
+.module-version { color: var(--ld-muted) !important; }
+.philosopher, .sophia-score-card {
+  background: var(--ld-card) !important;
+  border: 1px solid var(--ld-border) !important;
+  color: var(--ld-text) !important;
+}
+.philosopher-title { color: var(--ld-text) !important; }
+.philosopher-text, .sophia-card-action { color: var(--ld-muted) !important; }
+.philosopher-btn { background: var(--ld-accent) !important; color: var(--ld-on-accent) !important; border-color: var(--ld-accent) !important; }
+.sophia-card-tag { color: var(--ld-text) !important; }
+.sophia-status-dot { background: var(--ld-accent) !important; }
+.tree, .tree a, .tree li, .tree div, .tree span, .tree button { color: var(--ld-muted) !important; border-color: var(--ld-border) !important; }
+.tree a:hover, .tree li:hover, .tree button:hover { color: var(--ld-text) !important; }
+.tree [class*="active"], .tree [class*="selected"], .tree [class*="current"] {
+  background: var(--ld-accent-soft) !important; color: var(--ld-accent-soft-text) !important; border-radius: 6px;
+}
+
+/* ---- Documento ---- */
+.document, .document-content { background: var(--ld-bg) !important; color: var(--ld-text) !important; }
+.document-header { background: var(--ld-surface) !important; color: var(--ld-muted) !important; border-color: var(--ld-border) !important; }
+.content, .content p, .content li, .content td, .content span { color: var(--ld-text) !important; }
+.content h1, .content h3, .content h4, .content h5, .content h6, .content strong, .content b { color: var(--ld-text) !important; }
+.content h2 { color: var(--ld-accent) !important; }
+.content a { color: var(--ld-accent) !important; }
+.content blockquote { background: var(--ld-surface) !important; border-color: var(--ld-accent) !important; }
+.content blockquote p { color: var(--ld-muted) !important; }
+.content code { background: var(--ld-surface) !important; color: var(--ld-text) !important; }
+.content pre { background: var(--ld-surface) !important; border: 1px solid var(--ld-border) !important; }
+.content table, .content th, .content td { border-color: var(--ld-border) !important; }
+.content th { background: var(--ld-surface) !important; }
+.content hr { border-color: var(--ld-border) !important; background: var(--ld-border) !important; }
+
+/* ---- Pie de pagina ---- */
+.footer { background: var(--ld-surface) !important; color: var(--ld-muted) !important; border-top: 1px solid var(--ld-border) !important; }
+.footer a, .footer-email { color: var(--ld-muted) !important; }
+.footer a:hover { color: var(--ld-accent) !important; }
+.footer-logo { color: var(--ld-accent) !important; }
+.footer-nav-title { color: var(--ld-text) !important; }
+.footer-link-disabled { color: var(--ld-muted) !important; opacity: .6; }
+.footer-tagline, .footer-contact-note, .footer-copy, .footer-bottom-text { color: var(--ld-muted) !important; }
+
+/*TH5-START*/
+/* Dos estilos nuevos: Oceano (claro, azul) y Medianoche (oscuro, ambar) */
+[data-theme="oceano"] {
+  color-scheme: light;
+  --ld-bg:#f2f6fb; --ld-surface:#e3ebf4; --ld-card:#fafcfe; --ld-text:#14202e; --ld-muted:#475869;
+  --ld-border:#c3d0de; --ld-track:#d2dce8; --ld-accent:#0a5cc2; --ld-on-accent:#ffffff;
+  --ld-accent-soft:#d3e4f8; --ld-accent-soft-text:#0a3d7f;
+}
+[data-theme="medianoche"] {
+  color-scheme: dark;
+  --ld-bg:#0e1320; --ld-surface:#151c2d; --ld-card:#1a2236; --ld-text:#e8ecf5; --ld-muted:#a3adc2;
+  --ld-border:#2b364f; --ld-track:#2b364f; --ld-accent:#f2b544; --ld-on-accent:#1a1405;
+  --ld-accent-soft:#3a2f12; --ld-accent-soft-text:#f7d58a;
+}
+[data-theme="medianoche"] #ld-header-auth .auth-error, [data-theme="medianoche"] body #ld-header-auth .auth-error { color: #ff7b72; }
+
+/* Boton unico "Color" */
+.theme-switch .theme-cycle {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px;
+  border: 1px solid var(--ld-border); border-radius: 6px; background: var(--ld-card); color: var(--ld-text);
+  font: 500 14px/1 Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; cursor: pointer;
+}
+.theme-switch .theme-cycle:hover { border-color: var(--ld-accent); }
+.theme-switch .theme-cycle:focus-visible { outline: 2px solid var(--ld-accent); outline-offset: 2px; }
+.theme-switch .ts-dot {
+  width: 18px; height: 18px; border-radius: 50%; border: 1px solid var(--ld-muted);
+  background: linear-gradient(90deg, var(--ld-bg) 50%, var(--ld-accent) 50%); flex: none;
+}
+.theme-switch .ts-live { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/*TH5-END*/
+
+/*PC-START*/
+/* Menu "Protesis cognitiva" + barra de una sola altura */
+.pc-menu { position: relative; }
+.pc-btn { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px; border-radius: 6px; cursor: pointer;
+  border: 1px solid var(--ld-border); background: var(--ld-card); color: var(--ld-text); font: 600 14px/1 Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+.pc-btn:hover, .pc-btn[aria-expanded="true"] { border-color: var(--ld-accent); }
+.pc-btn:focus-visible { outline: 2px solid var(--ld-accent); outline-offset: 2px; }
+.pc-btn > span { white-space: nowrap; }
+.pc-btn svg { flex: none; transition: transform .15s; }
+.pc-btn[aria-expanded="true"] svg { transform: rotate(180deg); }
+.pc-cur { font-weight: 400; color: var(--ld-muted); }
+.pc-list { position: absolute; top: calc(100% + 6px); left: 0; min-width: 280px; z-index: 1500; padding: 6px;
+  background: var(--ld-card); border: 1px solid var(--ld-border); border-radius: 10px; box-shadow: 0 16px 40px rgba(0,0,0,.28); }
+.pc-list[hidden] { display: none !important; }
+.pc-list a { display: block; padding: 10px 12px; border-radius: 6px; color: var(--ld-text) !important; text-decoration: none !important;
+  font: 600 15px/1.3 Inter, system-ui, sans-serif; }
+.pc-list a small { display: block; margin-top: 2px; font-weight: 400; font-size: 13px; color: var(--ld-muted); }
+.pc-list a:hover, .pc-list a:focus-visible { background: var(--ld-surface); outline: none; }
+.pc-list a[aria-current] { background: var(--ld-accent-soft); color: var(--ld-accent-soft-text) !important; }
+.pc-list a[aria-current] small { color: inherit; opacity: .85; }
+.pc-sep { height: 1px; margin: 4px 6px; background: var(--ld-border); }
+
+/* barra de menu: SIEMPRE una sola fila, misma altura en todas las paginas */
+body .md-header, body .ac-header { flex-wrap: nowrap !important; gap: 10px 14px !important; }
+body .md-right, body .ac-right { display: flex !important; flex-wrap: nowrap !important; margin-left: auto; align-items: center; gap: 8px; flex: none; }
+body .md-header .brand, body .ac-header .brand { flex: none; white-space: nowrap; }
+.theme-switch .theme-cycle { white-space: nowrap; }
+
+/* boton "Tutor y herramientas" dentro de la barra de lectura de la Academia */
+.ac-reading-bar .ac-tools-btn { padding: 0 14px; font-size: 14px; }
+.ac-reading-bar .ac-tools-btn[aria-expanded="true"] { border-color: var(--ld-accent); }
+
+/* inicio: misma barra de una sola fila que los modulos */
+body .ix-head .ix-wrap { flex-wrap: nowrap !important; }
+body .ix-head .ix-right { flex-wrap: nowrap; }
+
+@media (max-width: 640px) {
+  body .ix-head .ix-wrap { gap: 8px !important; padding-left: 10px !important; padding-right: 10px !important; }
+  body .ix-head #ld-header-auth .user-menu { display: none; }
+  .pc-menu { position: static; }
+  .pc-list { left: 12px; right: 12px; min-width: 0; }
+  .pc-cur { display: none; }
+  .pc-btn { padding: 0 10px; font-size: 13px; }
+  body .md-header, body .ac-header { gap: 8px !important; padding: 8px 10px !important; }
+  body .md-header .brand, body .ac-header .brand, body .ix-head .ix-brand { display: none; }
+  .theme-switch .theme-cycle { padding: 0; width: 44px; justify-content: center; }
+  .theme-switch .theme-cycle > span:nth-child(2) { display: none; }
+  body #ld-header-auth { margin-left: 0 !important; order: 0 !important; }
+  body #ld-header-auth .auth-btn, body #ld-header-auth #authButton { padding: 0 10px !important; font-size: 13px !important; white-space: nowrap; }
+  body .theme-switch { order: 0 !important; }
+  .footer .container { width: 100% !important; max-width: 100% !important; box-sizing: border-box; padding-left: 16px; padding-right: 16px; }
+}
+@media (max-width: 400px) {
+  body .ix-head .ix-wrap { gap: 6px !important; padding-left: 8px !important; padding-right: 8px !important; }
+  .pc-btn { padding: 0 8px; font-size: 12px; gap: 4px; }
+  body .md-header, body .ac-header { gap: 6px !important; padding: 8px !important; }
+  body #ld-header-auth .auth-btn, body #ld-header-auth #authButton { padding: 0 8px !important; font-size: 12px !important; }
+  body .md-right, body .ac-right { gap: 6px; }
+}
+
+/*PC-END*/
+
+/*LG-START*/
+/* Selector de idioma (globo + codigo). Usa las variables de tema. */
+.lg-menu { position: relative; display: inline-flex; }
+.lg-btn { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 12px; border-radius: 6px; cursor: pointer;
+  border: 1px solid var(--ld-border); background: var(--ld-card); color: var(--ld-text);
+  font: 600 13px/1 Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+.lg-btn:hover, .lg-btn[aria-expanded="true"] { border-color: var(--ld-accent); }
+.lg-btn:focus-visible, .lg-item:focus-visible { outline: 2px solid var(--ld-accent); outline-offset: 2px; }
+.lg-btn svg { flex: none; }
+.lg-list { position: absolute; top: calc(100% + 6px); right: 0; min-width: 220px; max-height: 70vh; overflow: auto; z-index: 1500; padding: 6px;
+  background: var(--ld-card); border: 1px solid var(--ld-border); border-radius: 10px; box-shadow: 0 16px 40px rgba(0,0,0,.28); }
+.lg-list[hidden] { display: none !important; }
+.lg-item { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; padding: 10px 12px; border: 0; border-radius: 6px;
+  background: transparent; color: var(--ld-text); cursor: pointer; text-align: start; font: 600 15px/1.3 Inter, system-ui, sans-serif; }
+.lg-item:hover:not([disabled]), .lg-item:focus-visible { background: var(--ld-surface); outline: none; }
+.lg-item[aria-checked="true"] { background: var(--ld-accent-soft); color: var(--ld-accent-soft-text); }
+.lg-item[disabled] { cursor: default; color: var(--ld-muted); }
+.lg-soon { font-weight: 400; font-size: 12px; color: var(--ld-muted); }
+@media (max-width: 640px) {
+  .lg-menu { position: static; }
+  .lg-btn { padding: 0; width: 44px; justify-content: center; }
+  .lg-btn .lg-code { display: none; }
+  .lg-list { position: fixed; top: 64px; left: 12px; right: 12px; min-width: 0; }
+}
+
+@media (max-width: 400px) {
+  body .md-right, body .ac-right, body .ix-right { gap: 4px !important; }
+  body .md-header, body .ac-header { gap: 4px !important; }
+  .lg-btn, .theme-switch .theme-cycle { width: 34px !important; min-width: 34px; }
+  body .md-header .pc-btn, body .ac-header .pc-btn, body .ix-head .pc-btn { padding: 0 6px; font-size: 12px; gap: 4px; }
+  body .md-header .md-iconbtn, body .ac-header .md-iconbtn { width: 32px; }
+  body .md-header #ld-header-auth .auth-btn, body .ac-header #ld-header-auth .auth-btn, body .ix-head #ld-header-auth .auth-btn { padding-left: 7px !important; padding-right: 7px !important; font-size: 12px !important; }
+}
+/*LG-END*/
