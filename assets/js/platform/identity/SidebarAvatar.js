@@ -71,19 +71,44 @@
     node.dataset.avatarKey = key;
   }
 
+  async function ensurePlatformDependencies() {
+    if (typeof CoreConfig === 'undefined') {
+      await loadScript('/assets/js/config.js');
+      await loadScript('/assets/js/platform/core/CoreConfig.js');
+    }
+    if (typeof EventBus === 'undefined') {
+      await loadScript('/assets/js/platform/events/EventBus.js');
+    }
+    if (typeof IdentityStorage === 'undefined') {
+      await loadScript('/assets/js/platform/identity/IdentityStorage.js');
+    }
+    if (typeof CurrentUser === 'undefined') {
+      await loadScript('/assets/js/platform/identity/CurrentUser.js');
+    }
+    if (typeof LDIdentityProvider === 'undefined') {
+      await loadScript('/assets/js/platform/identity/IdentityProvider.js');
+    }
+    if (typeof ApiClient === 'undefined') {
+      await loadScript('/assets/js/platform/api/ApiClient.js');
+    }
+    if (typeof ProfileService === 'undefined') {
+      await loadScript('/assets/js/platform/services/ProfileService.js?v=26');
+    }
+  }
+
   var refreshing = false;
   async function refresh() {
     var node = badge();
     if (!node) return;
     if (!node.dataset.originalLetter) node.dataset.originalLetter = (node.textContent || '').trim();
     if (refreshing) return;
-    if (typeof CurrentUser === 'undefined' || !CurrentUser.exists || !CurrentUser.exists()) {
-      restoreLetter(node);
-      return;
-    }
     refreshing = true;
     try {
-      if (!window.ProfileService) await loadScript('/assets/js/platform/services/ProfileService.js?v=1');
+      await ensurePlatformDependencies();
+      if (typeof CurrentUser === 'undefined' || !CurrentUser.exists || !CurrentUser.exists()) {
+        restoreLetter(node);
+        return;
+      }
       var info = await ProfileService.getUserInfo();
       renderAvatar(info || {});
     } catch (error) {
