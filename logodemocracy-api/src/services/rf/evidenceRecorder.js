@@ -153,6 +153,16 @@ function describe(ev) {
     }
     case 'matematica_autoexplicacion':
       return 'Explicaste con tus palabras una idea matemática en Principia.';
+    case 'parecido_comparacion': {
+      const N = { 1: 'superficie', 2: 'estructura', 3: 'pauta que conecta' };
+      return 'Comparaste «' + (o.a || '') + '» con «' + (o.b || '') + '» en ¿En qué se parece?' +
+        (N[o.nivel_intuicion] ? ' Tu intuición inicial estaba en el nivel ' + o.nivel_intuicion + ' (' + N[o.nivel_intuicion] + ').' : '');
+    }
+    case 'parecido_formulacion': {
+      const N = { 1: 'superficie', 2: 'estructura', 3: 'pauta que conecta' };
+      return 'Formulaste con tus palabras qué conecta a «' + (o.a || '') + '» y «' + (o.b || '') + '»' +
+        (N[o.nivel] ? ': nivel ' + o.nivel + ' (' + N[o.nivel] + ')' : '') + (o.preguntas ? ', después de ' + o.preguntas + ' pregunta(s) al chat.' : '.');
+    }
     case 'cuestionamiento':
       return 'Marcaste una hipótesis como «esto no me representa».';
     case 'cuestionamiento_retirado':

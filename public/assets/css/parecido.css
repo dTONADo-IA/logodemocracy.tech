@@ -77,3 +77,15 @@ body.parecido-page .module-badge { font-size: 15px; }
 #pq-loader .pq-ld-f { max-width: 620px; margin-top: 22px; padding-top: 18px; border-top: 1px solid rgba(148,163,184,.25); color: rgba(229,231,235,.75); font-size: .9rem; line-height: 1.6; }
 @keyframes pq-turn { 50% { transform: scale(1.15) rotate(8deg); } }
 @media (prefers-reduced-motion: reduce) { #pq-loader .pq-ld-ic, #viewContent .pq-pens { animation: none; } }
+
+/* --- v2: perfil de aprendizaje, formulación, dudas --- */
+#viewContent .pq-form .lr-note { font-size: 14px; margin-top: 10px; color: var(--ld-muted, #9aa4b0); }
+#viewContent .pq-form .lr-note.warn { color: #c2410c; font-weight: 600; }
+#viewContent .pq-perfil { margin-top: 14px !important; padding: 10px 14px; border-radius: 10px; background: var(--lr-surface); border: 1px dashed var(--lr-border); font-size: 15px !important; }
+#viewContent .pq-perfil a { color: var(--lr-accent); font-weight: 600; }
+#viewContent .pq-dudar { margin-top: 12px; min-height: 36px !important; padding: 4px 0 !important; border: 0 !important; background: transparent !important; background-image: none !important; color: var(--lr-accent) !important; font: 500 14px Inter, system-ui, sans-serif !important; cursor: pointer; text-decoration: underline dotted; }
+#viewContent .pq-evalbox { margin-top: 14px; padding: 14px; border-radius: 12px; border: 1px solid var(--lr-border); background: var(--lr-surface); }
+#viewContent .pq-evalbox p { font-size: 15px !important; margin: 8px 0 0 !important; }
+#viewContent .pq-sube { color: var(--lr-soft-text); font-weight: 600; }
+#viewContent .pq-esc em.pq-ant { color: var(--lr-muted); }
+#viewContent .pq-msg b { font-weight: 700; }

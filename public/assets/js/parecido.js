@@ -15,8 +15,10 @@
   function reduced() { try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } }
   function rv(html, i) { return '<div class="lr-rv" style="--i:' + i + '">' + html + '</div>'; }
   function token() { try { return window.LDIdentityProvider && LDIdentityProvider.getToken ? LDIdentityProvider.getToken() : null; } catch (e) { return null; } }
+  function sesionId() { try { return window.LDIdentityProvider && typeof LDIdentityProvider.getSessionId === 'function' ? LDIdentityProvider.getSessionId() : null; } catch (e) { return null; } }
   function api(ruta, cuerpo) {
     var h = { 'Content-Type': 'application/json' }, t = token(); if (t) h.Authorization = 'Bearer ' + t;
+    var sid = sesionId(); if (sid && cuerpo && !cuerpo.sessionId) cuerpo.sessionId = sid;
     return fetch('/api/parecido' + ruta, { method: 'POST', headers: h, body: JSON.stringify(cuerpo) })
       .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) { var e = new Error(j.error || ('El servidor respondió ' + r.status)); e.datos = j; throw e; } return j; }); });
   }
@@ -25,6 +27,13 @@
     if (b) b.click(); else alert('Inicia sesión desde el botón de arriba a la derecha.');
   }
 
+  function tituloPar(a, b) {
+    var bb = String(b || '').replace(/^(El|La|Los|Las|Un|Una|Unos|Unas) /, function (m) { return m.toLowerCase(); });
+    return esc(a) + ' <span class="pq-y">y</span> ' + esc(bb);
+  }
+  function md(t) { return esc(t).replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>').replace(/(^|[^*])\*([^*\n]+)\*/g, '$1<i>$2</i>').replace(/\n/g, '<br>'); }
+  function dudar(tema, i) { return rv('<button type="button" class="pq-dudar" data-act="dudar" data-tema="' + esc(tema) + '">¿Algo no se entiende? Pregúntale al chat →</button>', i); }
+  var RF_URL = '/pages/rey-filosofo.html';
   var EST = {
     DATO: { cls: 'exp', txt: 'Dato verificable' },
     INTERPRETACION: { cls: 'inf', txt: 'Interpretación' },
@@ -132,12 +141,13 @@
     var e = d.entrada || {};
     return card('apertura', 'Inicio',
       rv('<p class="lr-kicker">¿En qué se parece? · la mirada de Bateson</p>', 0) +
-      rv('<h2>' + esc(e.a) + ' <span class="pq-y">y</span> ' + esc(e.b) + '</h2>', 1) +
+      rv('<h2>' + tituloPar(e.a, e.b) + '</h2>', 1) +
       rv('<p>Comparar no es poner etiquetas. Es buscar <b>qué relación</b> hay entre dos cosas: dónde se separan, en qué se parecen y si hay una <b>pauta</b> más profunda que las conecta.</p>', 2) +
       rv('<div class="lr-route">' + RUTA.map(function (f, i) { return (i ? '<span class="lr-arrow">→</span>' : '') + '<span class="lr-step"><b>' + (i + 1) + '</b> ' + esc(f) + '</span>'; }).join('') + '</div>', 3) +
       rv('<div class="lr-layers pq-layers3"><div class="lr-layer lr-l1"><b>Dato verificable</b><span>Conocimiento establecido. Se puede comprobar.</span></div>' +
         '<div class="lr-layer lr-l2"><b>Interpretación</b><span>Una lectura razonable, pero discutible.</span></div>' +
-        '<div class="lr-layer pq-l3"><b>Metáfora</b><span>Un parecido que sirve para pensar, no para concluir.</span></div></div>', 4));
+        '<div class="lr-layer pq-l3"><b>Metáfora</b><span>Un parecido que sirve para pensar, no para concluir.</span></div></div>', 4) +
+      (d.registrado ? rv('<p class="pq-perfil">🏛 Esta comparación se suma a tu <a href="' + RF_URL + '">perfil de aprendizaje</a> en Rey Filósofo. Ahí puedes verla y cuestionarla.</p>', 5) : ''));
   }
 
   function cIntuicion(d) {
@@ -159,7 +169,7 @@
       rv('<h2>Qué es cada una por sus relaciones</h2><p class="lr-muted">Bateson proponía describir las cosas por lo que hacen y con qué se conectan, no solo por su material. La trompa del elefante es su «nariz» porque está entre los ojos.</p>', 1) +
       rv('<div class="pq-two">' + lado('A', e.a, d.a) + lado('B', e.b, d.b) + '</div>', 2) +
       (tl.advertencia ? rv('<div class="pq-warn"><b>Ojo con los tipos lógicos.</b> ' + esc(tl.advertencia) + '</div>', 3)
-        : rv('<p class="lr-note ok">✓ Son del mismo tipo lógico: la comparación es directa.</p>', 3)));
+        : rv('<p class="lr-note ok">✓ Son del mismo tipo lógico: la comparación es directa.</p>', 3)) + dudar('Cada una en su contexto', 4));
   }
 
   function cDiferencias(d) {
@@ -168,7 +178,7 @@
       rv(tag('Paso 3 · Diferencias que hacen una diferencia'), 0) +
       rv('<h2>' + (ds.length ? 'Lo que las separa, y por qué importa' : 'No aparecieron diferencias relevantes') + '</h2><p class="lr-muted">Para Bateson, la información es «una diferencia que hace una diferencia». No todas cuentan: solo las que cambian algo.</p>', 1) +
       (ds.length ? rv('<ul class="lr-pills">' + ds.map(function (x) { return '<li>' + esc(x.texto) + (x.por_que_importa ? '<span class="pq-why">→ ' + esc(x.por_que_importa) + '</span>' : '') + '</li>'; }).join('') + '</ul>', 2) : '') +
-      rv('<div class="lr-ask"><small>Pregunta para pensar</small>¿Cuál de estas diferencias te parece la más decisiva? ¿Qué pasaría si desapareciera?</div>', 3));
+      rv('<div class="lr-ask"><small>Pregunta para pensar</small>¿Cuál de estas diferencias te parece la más decisiva? ¿Qué pasaría si desapareciera?</div>', 3) + dudar('Las diferencias', 4));
   }
 
   function cNiveles(d) {
@@ -203,7 +213,7 @@
         return '<div class="pq-rel"><p class="pq-rel-t">' + chip(p.estatus) + esc(p.texto) + '</p>' +
           ((p.en_a || p.en_b) ? '<div class="pq-two pq-two-sm"><div class="pq-side"><span class="pq-sl">A</span><b>' + esc(e.a) + '</b><p>' + esc(p.en_a || '—') + '</p></div><div class="pq-side"><span class="pq-sl">B</span><b>' + esc(e.b) + '</b><p>' + esc(p.en_b || '—') + '</p></div></div>' : '') + '</div>';
       }).join(''), 2) : rv('<p class="lr-muted">El motor prefirió no forzar una estructura común. Puedes preguntarle en la conversación por qué.</p>', 2)) +
-      rv('<div class="lr-ask"><small>Pregunta para pensar</small>¿Podrías dibujar esta relación con flechas, sin dibujar las cosas?</div>', 3));
+      rv('<div class="lr-ask"><small>Pregunta para pensar</small>¿Podrías dibujar esta relación con flechas, sin dibujar las cosas?</div>', 3) + dudar('La estructura (nivel 2)', 4));
   }
 
   function cPauta(d) {
@@ -220,7 +230,7 @@
       rv('<h2>Un parecido entre parecidos</h2>', 1) +
       rv('<div class="pq-pauta">' + chip(p.estatus) + '<p>' + esc(p.texto) + '</p></div>', 2) +
       (arr(p.otros_ejemplos).length ? rv('<h3>Otras cosas que siguen esta misma pauta</h3><ul class="lr-pills">' + p.otros_ejemplos.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>', 3) : '') +
-      rv('<p class="lr-muted">Si una pauta vale de verdad, debería aparecer también en otros casos. Esa es una forma de ponerla a prueba.</p>', 4));
+      rv('<p class="lr-muted">Si una pauta vale de verdad, debería aparecer también en otros casos. Esa es una forma de ponerla a prueba.</p>', 4) + dudar('La pauta que conecta', 5));
   }
 
   function cSilogismo(d) {
@@ -231,7 +241,7 @@
       rv('<h2>Así razona la metáfora</h2><p class="lr-muted">Bateson recordaba un silogismo «incorrecto» para la lógica clásica: <i>los hombres mueren; la hierba muere; los hombres son hierba</i>. Es la lógica de la poesía y de lo vivo: une cosas por lo que comparten. Es creativa, pero puede engañar.</p>', 1) +
       rv('<ol class="pq-sil"><li>' + esc(s.premisa_a) + '</li><li>' + esc(s.premisa_b) + '</li><li class="pq-sil-c">' + esc(s.conclusion) + '</li></ol>', 2) +
       rv('<div class="lr-ask"><small>Antes de abrir</small>¿Dónde crees que se rompe esta metáfora?</div>', 3) +
-      (s.donde_se_rompe ? rv('<details><summary>Ver dónde se rompe</summary><div class="lr-in"><p>' + esc(s.donde_se_rompe) + '</p></div></details>', 4) : ''));
+      (s.donde_se_rompe ? rv('<details><summary>Ver dónde se rompe</summary><div class="lr-in"><p>' + esc(s.donde_se_rompe) + '</p></div></details>', 4) : '') + dudar('El silogismo de la hierba', 5));
   }
 
   function cVision(d) {
@@ -240,7 +250,7 @@
       rv(tag('Paso 7 · Doble descripción'), 0) +
       rv('<h2>Lo que solo se ve mirando las dos</h2><p class="lr-muted">Con un ojo vemos plano; con dos aparece la profundidad. Comparar es mirar con dos ojos.</p>', 1) +
       (d.vision_doble ? rv('<div class="lr-quote">' + esc(d.vision_doble) + '</div>', 2) : '') +
-      (d.mapa_territorio ? rv('<h3>El mapa no es el territorio</h3><p>' + esc(d.mapa_territorio) + '</p>', 3) : ''));
+      (d.mapa_territorio ? rv('<h3>El mapa no es el territorio</h3><p>' + esc(d.mapa_territorio) + '</p>', 3) : '') + dudar('La doble descripción', 4));
   }
 
   function cTuNivel(d) {
@@ -264,7 +274,9 @@
       rv(tag('Paso 8 · Tu turno'), 0) +
       rv('<h2>Ahora dilo tú</h2><p>Escribe con tus palabras qué conecta a <b>' + esc((d.entrada || {}).a) + '</b> y <b>' + esc((d.entrada || {}).b) + '</b>. No hace falta copiar al motor: puedes discrepar.</p>', 1) +
       rv('<textarea id="pqTurno" placeholder="Para mí, lo que las conecta es…">' + esc(guardado) + '</textarea>' +
-        '<div class="lr-act"><button type="button" class="lr-btn pri" data-act="revisar">Conversar sobre mi formulación →</button></div>', 2) +
+        '<div class="lr-act"><button type="button" class="lr-btn pri" data-act="evaluar">Revisar mi formulación →</button>' +
+        '<button type="button" class="lr-btn" data-act="revisar">Conversarla con la IA</button></div>' +
+        '<div id="pqEval">' + evalHtml(ctx) + '</div>', 2) +
       (pr.length ? rv('<h3>Preguntas para seguir pensando</h3><div class="pq-sug">' + pr.map(function (q) { return '<button type="button" class="pq-q" data-preg="' + esc(q) + '">' + esc(q) + '</button>'; }).join('') + '</div>', 3) : '') +
       rv('<div class="pq-chat" id="pqChat">' + chatHtml(ctx) + '</div>', 4) +
       rv('<details><summary>Cómo se produjo este análisis</summary><div class="lr-in"><dl>' +
@@ -275,11 +287,32 @@
       rv('<div class="lr-act"><button type="button" class="lr-btn" data-act="otra">Comparar otras dos cosas</button></div>', 6));
   }
 
+  /* ---------- formulación propia ---------- */
+  function evalHtml(ctx) {
+    if (ctx.evaluando) return '<p class="lr-note">Revisando tu formulación…</p>';
+    if (ctx.evalError) return '<p class="lr-note warn">' + esc(ctx.evalError) + '</p>';
+    var f = ctx.formulacion; if (!f) return '<p class="lr-note">Al revisarla, verás en qué nivel está. Si es tu comparación, se suma a tu perfil de aprendizaje.</p>';
+    var e = (ctx.data && ctx.data.tu_intuicion) || {};
+    var esc3 = NIVELES.map(function (n) {
+      var marcas = (n.n === f.nivel ? '<em>tu formulación</em>' : '') + (n.n === e.nivel && n.n !== f.nivel ? '<em class="pq-ant">tu intuición</em>' : '');
+      return '<div class="pq-esc' + (n.n === f.nivel ? ' on' : '') + '"><b>' + n.n + '</b><span>' + esc(n.nombre) + '</span>' + marcas + '</div>';
+    }).reverse().join('');
+    var sube = e.nivel && f.nivel > e.nivel;
+    return '<div class="pq-evalbox">' +
+      (sube ? '<p class="pq-sube">↑ Subiste del nivel ' + e.nivel + ' al nivel ' + f.nivel + '.</p>' : '') +
+      '<div class="pq-escalera">' + esc3 + '</div>' +
+      (f.lo_valioso ? '<p><b>Lo valioso:</b> ' + esc(f.lo_valioso) + '</p>' : '') +
+      (f.para_afinar ? '<p><b>Para afinar:</b> ' + esc(f.para_afinar) + '</p>' : '') +
+      (f.registrado ? '<p class="pq-perfil">🏛 Quedó en tu <a href="' + RF_URL + '">perfil de aprendizaje</a> («Razonamiento por comparación»).</p>'
+        : (ctx.ejemplo ? '<p class="lr-note">Es un ejemplo: esta revisión no se guarda en tu perfil.</p>' : '')) +
+      '</div>';
+  }
+
   /* ---------- conversación ---------- */
   function chatHtml(ctx) {
     var h = ctx.chat || [];
     var msgs = h.map(function (m) {
-      return '<div class="pq-msg ' + (m.rol === 'ia' ? 'ia' : 'yo') + '">' + esc(m.texto).replace(/\n/g, '<br>') + '</div>';
+      return '<div class="pq-msg ' + (m.rol === 'ia' ? 'ia' : 'yo') + '">' + (m.rol === 'ia' ? md(m.texto) : esc(m.texto).replace(/\n/g, '<br>')) + '</div>';
     }).join('');
     return '<h3>Conversa sobre esta comparación</h3>' +
       '<p class="lr-muted">Pregunta lo que no entiendas, o pídele que te ayude a subir de nivel. La IA te acompaña a razonar; no piensa por ti.</p>' +
@@ -343,6 +376,7 @@
       var lista = box.querySelector('.pq-msgs'); if (lista) lista.scrollTop = lista.scrollHeight;
       if (foco && ta) ta.focus();
     }
+    function pintarEval() { var b = root.querySelector('#pqEval'); if (b) b.innerHTML = evalHtml(ctx); }
     function enviar(texto) {
       if (ctx.pensando) return;
       texto = String(texto || '').trim();
@@ -373,6 +407,22 @@
       var a = t.closest('[data-act]'); if (!a || a.disabled) return;
       var k = a.dataset.act;
       if (k === 'enviar') enviar((root.querySelector('#pqPreg') || {}).value);
+      else if (k === 'evaluar') {
+        var txt = ((root.querySelector('#pqTurno') || {}).value || '').trim();
+        if (txt.length < 12) { ctx.evalError = 'Escribe al menos una frase con lo que, para ti, conecta a las dos.'; pintarEval(); var t0 = root.querySelector('#pqTurno'); if (t0) t0.focus(); return; }
+        ctx.evaluando = true; ctx.evalError = null; pintarEval(); a.disabled = true;
+        var preguntas = (ctx.chat || []).filter(function (m) { return m.rol !== 'ia'; }).length;
+        var cuerpoF = { texto: txt, comparacion: ctx.data, preguntas: preguntas };
+        if (ctx.ejemplo) cuerpoF.ejemplo = true;
+        api('/formulacion', cuerpoF)
+          .then(function (r) { ctx.formulacion = r; if (ctx.ejemplo) ctx.formulacion.registrado = false; })
+          .catch(function (er) { ctx.evalError = er.message || 'No se pudo revisar ahora.'; })
+          .then(function () { ctx.evaluando = false; a.disabled = false; guardar(ctx); pintarEval(); });
+      }
+      else if (k === 'dudar') {
+        var ia = target('cierre'); if (ia >= 0) { if (root.dataset.mode === 'all') cards[ia].scrollIntoView({ behavior: 'smooth', block: 'start' }); else go(ia); }
+        var tp = root.querySelector('#pqPreg'); if (tp) { tp.value = 'No entendí bien la parte «' + a.dataset.tema + '». ¿Me la explicas con un ejemplo?'; setTimeout(function () { tp.focus(); }, 300); }
+      }
       else if (k === 'revisar') {
         var mio = ((root.querySelector('#pqTurno') || {}).value || '').trim();
         if (!mio) { var tt = root.querySelector('#pqTurno'); if (tt) tt.focus(); return; }
@@ -405,7 +455,7 @@
 
   function guardar(ctx) {
     if (ctx.ejemplo || !ctx.data) return;
-    lsSet('ld-pq-ultima', JSON.stringify({ data: ctx.data, chat: (ctx.chat || []).slice(-20), quedan: ctx.quedan, conCuenta: ctx.conCuenta }));
+    lsSet('ld-pq-ultima', JSON.stringify({ data: ctx.data, chat: (ctx.chat || []).slice(-20), quedan: ctx.quedan, conCuenta: ctx.conCuenta, formulacion: ctx.formulacion || null }));
   }
   function recuperar() { try { var j = JSON.parse(lsGet('ld-pq-ultima') || 'null'); return j && j.data && j.data.entrada ? j : null; } catch (e) { return null; } }
 
@@ -458,6 +508,7 @@
           '<div class="view-body"><p>Es un gimnasio para una habilidad básica del pensamiento: <strong>comparar</strong>. Casi todo lo que entendemos lo entendemos comparando, pero solemos quedarnos en el primer parecido que salta a la vista.</p>' +
           '<p>El módulo te propone un recorrido en ocho pasos: escribes tu intuición, miras cada cosa en su contexto, separas las diferencias que importan, recorres tres niveles de parecido, examinas la metáfora y, al final, formulas tú la pauta que conecta.</p>' +
           '<p>La IA propone un análisis y un <strong>motor determinista</strong> lo revisa: obliga a marcar cada afirmación como <em>dato</em>, <em>interpretación</em> o <em>metáfora</em>, calcula la profundidad alcanzada y prefiere abstenerse antes que inventar una conexión.</p>' +
+          '<p>Cada comparación se suma a tu <strong>perfil de aprendizaje</strong> en Rey Filósofo: se compara el nivel al que llegas por tu cuenta (tu intuición) con el que alcanzas con apoyo (tu formulación final, después del análisis y del chat). Esa distancia es tu zona de desarrollo próximo, y puedes verla y cuestionarla.</p>' +
           '<p>No decide qué cosa es mejor ni reemplaza tu juicio. <strong>Te da un mapa para que pienses mejor la relación entre dos cosas.</strong></p></div>';
       }
     },
@@ -543,7 +594,7 @@
       if (u) {
         $('pq-a').value = u.data.entrada.a || ''; $('pq-b').value = u.data.entrada.b || '';
         out.innerHTML = '';
-        this.ctx = { chat: u.chat || [], quedan: u.quedan, conCuenta: u.conCuenta };
+        this.ctx = { chat: u.chat || [], quedan: u.quedan, conCuenta: u.conCuenta, formulacion: u.formulacion || null };
         var aviso2 = document.createElement('p'); aviso2.className = 'lr-note'; aviso2.textContent = 'Tu última comparación:';
         montar(out, u.data, this.ctx); out.insertBefore(aviso2, out.firstChild);
       } else this.ctx = null;

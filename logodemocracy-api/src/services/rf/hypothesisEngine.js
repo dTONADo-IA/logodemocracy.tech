@@ -20,6 +20,7 @@
 
 var RULE_VERSION = 'hipotesis-1.1.0';
 var mathHypothesis = require('./mathHypothesis');
+var comparisonHypothesis = require('./comparisonHypothesis');
 
 // ─────────────────────────────────────────────────────────────
 // Catálogo de dimensiones (alineado con la metadata de Microtests)
@@ -561,7 +562,8 @@ function build(evidence) {
   var hipotesis = applyContests(
     buildFormaHypotheses(evs, episodes)
       .concat(buildZdpHypotheses(episodes))
-      .concat(mathHypothesis.build(evs, { fecha: fecha, zoneByMajority: zoneByMajority, ZONES: ZONES, uniq: uniq })),
+      .concat(mathHypothesis.build(evs, { fecha: fecha, zoneByMajority: zoneByMajority, ZONES: ZONES, uniq: uniq }))
+      .concat(comparisonHypothesis.build(evs, { fecha: fecha, ZONES: ZONES, uniq: uniq })),
     evs
   ).map(function (h) {
     var out = Object.assign({}, h);

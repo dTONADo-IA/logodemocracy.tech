@@ -193,7 +193,8 @@
     var d = state.data;
     var hip = d.hipotesis || [];
     var formas = hip.filter(function (h) { return h.tipo === 'forma'; });
-    var zdps = hip.filter(function (h) { return h.tipo === 'zdp' && h.ambito !== 'matematica'; });
+    var zdps = hip.filter(function (h) { return h.tipo === 'zdp' && h.ambito !== 'matematica' && h.ambito !== 'comparacion'; });
+    var comps = hip.filter(function (h) { return h.ambito === 'comparacion'; });
     var mats = hip.filter(function (h) { return h.ambito === 'matematica'; });
     var zonas = d.zonas || {};
 
@@ -234,6 +235,16 @@
         ? mats.map(hypothesisCard).join('')
         : emptyState('Se llena cuando haces el diagnóstico o practicas en Principia Matemática.')) +
       '<p class="rf-hip-small"><a href="/pages/principia.html">Ir a Principia Matemática →</a></p>' +
+    '</section>';
+
+    html += '<section class="rf-hip-section rf-step-section" id="rf-comp">' +
+      '<div class="rf-step-label">5 · Razonamiento por comparación</div>' +
+      '<h2 class="rf-hip-h2">Cómo comparas dos ideas</h2>' +
+      '<p>Viene de «¿En qué se parece?». Se compara el nivel al que llegas por tu cuenta (tu intuición, antes del análisis) con el que alcanzas con apoyo (tu formulación final). Los niveles son tres: superficie, estructura y la pauta que conecta.</p>' +
+      (comps.length
+        ? comps.map(hypothesisCard).join('')
+        : '<p class="rf-hip-small">Se llena cuando comparas dos cosas en «¿En qué se parece?» y, al final, escribes tu formulación.</p>') +
+      '<p class="rf-hip-small"><a href="/pages/en-que-se-parece.html">Ir a ¿En qué se parece? →</a></p>' +
     '</section>';
 
     html += evidenceSection();

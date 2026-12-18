@@ -6,9 +6,9 @@
    ========================================================= */
 'use strict';
 const crypto = require('crypto');
-const { pedirJSON, pedirTexto } = require('./groq');
+const { pedirJSON, pedirTexto } = require('./proveedores');
 
-const VERSION = 'parecido-bateson-v1';
+const VERSION = 'parecido-bateson-v2';
 const ESTATUS = ['DATO', 'INTERPRETACION', 'METAFORA'];
 const TIPOS = ['ser vivo', 'objeto', 'proceso', 'idea', 'persona', 'obra', 'institucion', 'lugar', 'otro'];
 
@@ -17,7 +17,7 @@ const arr = x => (Array.isArray(x) ? x : []);
 const norm = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 
 function sistemaAnalisis() {
-  return `Eres el motor de «¿En qué se parece?», un módulo de LogoDemocracy para ejercitar el razonamiento. Comparas dos cosas (seres, objetos, ideas, autores, procesos) con la mirada epistemológica de Gregory Bateson. Escribes en español de Chile, claro, sin tecnicismos innecesarios, para una persona curiosa sin formación filosófica.
+  return `Eres el motor de «¿En qué se parece?», un módulo de LogoDemocracy para ejercitar el razonamiento. Comparas dos cosas (seres, objetos, ideas, autores, procesos) con la mirada epistemológica de Gregory Bateson. Escribes en español de Chile (con ortografía cuidada: «inmanencia», no «immanencia»). Usa los conceptos técnicos precisos cuando sean los correctos (por ejemplo «inmanencia», «teleología», «monismo»): no los evites ni los simplifiques de más, porque la persona tiene un chat para preguntar lo que no entienda. Prioriza siempre la exactitud.
 
 Principios de Bateson que guían tu trabajo:
 1. «La información es una diferencia que hace una diferencia»: no listas todas las diferencias, solo las que cambian algo importante.
@@ -32,6 +32,8 @@ Principios de Bateson que guían tu trabajo:
 7. El mapa no es el territorio: tu comparación es un mapa; di qué deja fuera.
 
 Reglas de honestidad:
+- La intuición previa de la persona NO es un dato: no la copies, no la repitas como hallazgo ni la uses como premisa. Solo la evalúas en "tu_intuicion". Si coincide con algo verdadero, formúlalo con tus propias palabras y con el estatus que corresponda a su contenido, nunca por haberlo dicho la persona.
+- "DATO" exige que sea verificable y que esté bien atribuido: si dices que un autor sostuvo algo, debe ser algo que ese autor sostuvo explícitamente. Si es una lectura posible de su obra, es INTERPRETACION.
 - Marca cada afirmación con un estatus: "DATO" (conocimiento establecido y verificable), "INTERPRETACION" (lectura razonable pero discutible) o "METAFORA" (parecido por predicado compartido, útil para pensar, no para concluir).
 - Si no encuentras un parecido real en algún nivel, deja la lista vacía o la pauta en null. Es mejor abstenerse que inventar.
 - Si la comparación es entre autores o posiciones filosóficas, no atribuyas a un autor algo que no sostuvo; si dudas, márcalo como INTERPRETACION.
@@ -41,12 +43,12 @@ Responde SOLO un objeto JSON con esta forma exacta:
 {
  "a": {"tipo": uno de ${JSON.stringify(TIPOS)}, "en_relacion": "qué es A descrito por sus relaciones y su contexto (máx. 50 palabras)"},
  "b": {"tipo": ..., "en_relacion": "..."},
- "tipos_logicos": {"mismo_nivel": true o false, "advertencia": null o "frase corta si son de distinto tipo lógico o si la comparación confunde nombre y cosa"},
+ "tipos_logicos": {"mismo_nivel": true o false, "advertencia": null o "si son de distinto tipo lógico o la comparación confunde nombre y cosa: una o dos oraciones completas que digan de qué tipo es cada una y qué cambia en la comparación por eso"},
  "diferencias": [{"texto": "una diferencia", "por_que_importa": "qué cambia por esa diferencia"}],  (2 a 4)
  "superficie": [{"texto": "...", "estatus": "DATO|INTERPRETACION|METAFORA"}],  (0 a 3)
  "estructura": [{"texto": "la relación compartida", "en_a": "cómo se da en A", "en_b": "cómo se da en B", "estatus": "..."}],  (0 a 3)
  "pauta": null o {"texto": "la pauta que conecta (máx. 45 palabras)", "estatus": "INTERPRETACION|METAFORA", "otros_ejemplos": ["1 o 2 cosas distintas que también siguen esta pauta"]},
- "silogismo_hierba": {"premisa_a": "A ...", "premisa_b": "B ...", "conclusion": "por lo tanto A es (como) B", "donde_se_rompe": "en qué punto la metáfora deja de servir"},
+ "silogismo_hierba": {"premisa_a": "A ... (con un predicado que A comparte con B, formulado por ti)", "premisa_b": "B ...", "conclusion": "por lo tanto A es (como) B", "donde_se_rompe": "en qué punto la metáfora deja de servir"},
  "vision_doble": "qué se ve al mirar ambas juntas que no se ve mirando cada una por separado (máx. 60 palabras)",
  "mapa_territorio": "qué deja fuera esta comparación (máx. 40 palabras)",
  "tu_intuicion": {"nivel": 0, 1, 2 o 3, "comentario": "comentario amable y concreto sobre la intuición de la persona, sin juzgarla (máx. 45 palabras)"},
@@ -58,6 +60,26 @@ En "tu_intuicion": nivel 1 si la persona señaló rasgos de superficie, 2 si se�
 function usuarioAnalisis(e) {
   const lado = (L, x) => `${L}: ${x.nombre}${x.contexto ? `\nContexto que aporta la persona sobre ${L}: """${x.contexto}"""` : ''}`;
   return `${lado('A', e.a)}\n\n${lado('B', e.b)}\n\nIntuición previa de la persona (lo que cree que tienen en común): """${e.intuicion}"""`;
+}
+
+/* ---------- correcciones deterministas de forma ---------- */
+const ORTO = [[/\b([Ii])mmanen/g, (m, i) => (i === 'I' ? 'In' : 'in') + 'manen'], [/\bcoche(s?)\b/g, 'auto$1']];
+function orto(t) {
+  let x = String(t || '');
+  ORTO.forEach(([re, rep]) => { x = x.replace(re, rep); });
+  return x ? x.charAt(0).toUpperCase() + x.slice(1) : x;
+}
+function palabras(t) { return new Set(norm(t).replace(/[^a-z0-9ñ\s]/g, ' ').split(/\s+/).filter(w => w.length > 3)); }
+function parecida(a, b) {
+  const A = palabras(a), B = palabras(b); if (!A.size || !B.size) return false;
+  let comun = 0; A.forEach(w => { if (B.has(w)) comun++; });
+  return comun / Math.min(A.size, B.size) >= 0.7;
+}
+// Recorre el resultado y corrige ortografía y mayúscula inicial en todos los textos.
+function pulir(o) {
+  if (Array.isArray(o)) return o.map(pulir);
+  if (o && typeof o === 'object') { const r = {}; Object.keys(o).forEach(k => { r[k] = (k === 'estatus' || k === 'tipo') ? o[k] : pulir(o[k]); }); return r; }
+  return typeof o === 'string' ? orto(o) : o;
 }
 
 /* ---------- validación determinista ---------- */
@@ -72,10 +94,11 @@ function tipo(v) { const t = norm(v); return TIPOS.find(x => t.indexOf(norm(x)) 
 function lista(x, max, fn) { return arr(x).map(fn).filter(Boolean).slice(0, max); }
 
 function validar(bruto, entrada) {
-  const o = bruto && typeof bruto === 'object' ? bruto : {};
+  let o = bruto && typeof bruto === 'object' ? bruto : {};
   const lado = x => ({ tipo: tipo(x && x.tipo), en_relacion: corto(x && x.en_relacion, 400) });
   const a = lado(o.a), b = lado(o.b);
   const tl = o.tipos_logicos || {};
+  o = pulir(o);
   const superficie = lista(o.superficie, 3, p => { const t = corto(p && p.texto, 300); return t ? { texto: t, estatus: estatus(p.estatus, 'DATO') } : null; });
   const estructura = lista(o.estructura, 3, p => {
     const t = corto(p && p.texto, 320); if (!t) return null;
@@ -99,8 +122,15 @@ function validar(bruto, entrada) {
   // - si no hay pauta, el resultado se declara como abstención parcial.
   const mismoTipo = a.tipo === b.tipo;
   const mismoNivel = typeof tl.mismo_nivel === 'boolean' ? tl.mismo_nivel : mismoTipo;
-  let advertencia = corto(tl.advertencia, 300) || null;
-  if (!mismoNivel && !advertencia) advertencia = `Comparas un(a) ${a.tipo} con un(a) ${b.tipo}: son de distinto tipo lógico. Se pueden comparar, pero el parecido será más de relación o de metáfora que de sustancia.`;
+  let advertencia = corto(tl.advertencia, 400) || null;
+  const explicacion = `Comparas un(a) ${a.tipo} con un(a) ${b.tipo}: son de distinto tipo lógico. Se pueden comparar, pero el parecido será más de relación o de metáfora que de sustancia.`;
+  if (!mismoNivel && (!advertencia || advertencia.length < 60)) advertencia = explicacion;
+
+  // La intuición de la persona nunca entra como dato: si un hallazgo la repite, baja a interpretación.
+  let ecos = 0;
+  superficie.concat(estructura).forEach(p => {
+    if (p.estatus === 'DATO' && parecida(p.texto, entrada.intuicion)) { p.estatus = 'INTERPRETACION'; ecos++; }
+  });
   const profundidad = pauta ? 3 : (estructura.length ? 2 : (superficie.length ? 1 : 0));
   const conteo = { superficie: superficie.length, estructura: estructura.length, pauta: pauta ? 1 : 0 };
   const metaforas = superficie.concat(estructura).filter(p => p.estatus === 'METAFORA').length + (pauta && pauta.estatus === 'METAFORA' ? 1 : 0);
@@ -117,7 +147,7 @@ function validar(bruto, entrada) {
     mapa_territorio: corto(o.mapa_territorio, 320) || null,
     tu_intuicion: { nivel, comentario: corto(ti.comentario, 360) },
     preguntas: lista(o.preguntas, 3, s => corto(s, 220) || null),
-    motor: { profundidad, conteo, metaforas, abstencion_pauta: !pauta }
+    motor: { profundidad, conteo, metaforas, abstencion_pauta: !pauta, ecos_intuicion: ecos }
   };
 }
 
@@ -138,7 +168,7 @@ function huella(e) {
 
 async function analizar(body) {
   const e = limpiarEntrada(body);
-  const { datos, modelo } = await pedirJSON([
+  const { datos, modelo, proveedor } = await pedirJSON([
     { role: 'system', content: sistemaAnalisis() },
     { role: 'user', content: usuarioAnalisis(e) }
   ], { max_tokens: 2600, temperature: 0.2 });
@@ -146,7 +176,7 @@ async function analizar(body) {
   if (!r.diferencias.length && !r.superficie.length && !r.estructura.length && !r.pauta) {
     throw Object.assign(new Error('La IA no devolvió una comparación utilizable. Intenta de nuevo o describe un poco más cada cosa.'), { status: 502 });
   }
-  r.traza = { huella: huella(e), modelo, fecha: new Date().toISOString(), version: VERSION };
+  r.traza = { huella: huella(e), modelo, proveedor, fecha: new Date().toISOString(), version: VERSION };
   return r;
 }
 
@@ -169,7 +199,8 @@ function sistemaChat(c) {
   return `Eres el compañero de pensamiento de «¿En qué se parece?» (LogoDemocracy). Acompañas a una persona a comprender una comparación hecha con la mirada epistemológica de Gregory Bateson (diferencias que hacen una diferencia, tres niveles de parecido, la pauta que conecta, tipos lógicos, silogismo de la hierba, doble descripción, el mapa no es el territorio).
 
 Cómo conversas:
-- Español de Chile, cálido, claro, máximo 110 palabras por respuesta. Sin tecnicismos; si usas un concepto de Bateson, explícalo con un ejemplo cotidiano.
+- Español de Chile (decimos «auto», no «coche»), cálido y claro, máximo 120 palabras por respuesta. Cuando la persona pregunte por un concepto, explícalo «con peras y manzanas»: una definición simple y un ejemplo cotidiano, sin perder la precisión.
+- Puedes usar **negritas** para el concepto clave; no uses títulos ni tablas.
 - Tu objetivo es que la persona razone, no darle conclusiones cerradas. Cuando sea útil, termina con UNA pregunta que la haga avanzar un nivel (de la superficie a la estructura, de la estructura a la pauta).
 - Si la persona propone su propia formulación de la pauta, señala qué tiene de valioso y qué nivel alcanza, y sugiere cómo afinarla; no la reemplaces por la tuya.
 - Distingue siempre lo que es dato de lo que es interpretación o metáfora. Si no sabes algo, dilo.
@@ -186,8 +217,25 @@ async function conversar({ mensaje, historial, comparacion }) {
   const msgs = [{ role: 'system', content: sistemaChat(comparacion) }]
     .concat(arr(historial).slice(-10).map(x => ({ role: x && x.rol === 'ia' ? 'assistant' : 'user', content: corto(x && x.texto, 1200) })).filter(x => x.content))
     .concat([{ role: 'user', content: m }]);
-  const { texto, modelo } = await pedirTexto(msgs, { max_tokens: 900, temperature: 0.4 });
+  const { texto, modelo } = await pedirTexto(msgs, { max_tokens: 1200, temperature: 0.4 });
   return { respuesta: String(texto || '').trim().slice(0, 1600) || 'No alcancé a responder. ¿Me lo preguntas de otra forma?', modelo };
 }
 
-module.exports = { analizar, conversar, VERSION, _validar: validar, _limpiarEntrada: limpiarEntrada, _sistemaAnalisis: sistemaAnalisis };
+/* ---------- evaluación de la formulación propia ---------- */
+async function evaluarFormulacion({ texto, comparacion }) {
+  const t = corto(texto, 600);
+  if (t.length < 12) throw Object.assign(new Error('Escribe al menos una frase con tu formulación.'), { status: 400 });
+  const msgs = [
+    { role: 'system', content: `Evalúas, con la mirada de Gregory Bateson, la formulación que una persona escribió sobre qué conecta dos cosas. Niveles: 1 = parecido de superficie (apariencia, material, rasgos sueltos); 2 = estructura (la misma forma de relacionar partes); 3 = pauta que conecta (un principio general del que ambas son variaciones, que valdría también para otros casos). 0 = no se puede clasificar o no responde a la pregunta.
+No juzgas si la persona coincide con el análisis: una formulación distinta pero bien razonada puede ser nivel 3. Escribes en español de Chile, cálido y concreto.
+Responde SOLO un JSON: {"nivel": 0-3, "lo_valioso": "qué está bien logrado (máx. 35 palabras)", "para_afinar": "una sugerencia concreta para subir o precisar (máx. 35 palabras), o null si ya es nivel 3 y está precisa"}
+La comparación:
+${resumenParaChat(comparacion)}` },
+    { role: 'user', content: 'Formulación de la persona:  + t + ' }
+  ];
+  const { datos, modelo, proveedor } = await pedirJSON(msgs, { max_tokens: 1200, temperature: 0.1 });
+  let nivel = parseInt(datos && datos.nivel, 10); if (![0, 1, 2, 3].includes(nivel)) nivel = 0;
+  return { nivel, lo_valioso: orto(corto(datos && datos.lo_valioso, 300)), para_afinar: datos && datos.para_afinar ? orto(corto(datos.para_afinar, 300)) : null, texto: t, modelo, proveedor };
+}
+
+module.exports = { analizar, conversar, evaluarFormulacion, VERSION, _validar: validar, _limpiarEntrada: limpiarEntrada, _sistemaAnalisis: sistemaAnalisis };
