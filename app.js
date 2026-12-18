@@ -128,6 +128,9 @@ app.use("/api/reyfilosofo", mongooseServerless, rfRoutes);
 // Clío · Investigar (fuentes en vivo, cuaderno por cuenta y revisión editorial)
 const clioRoutes = require("./logodemocracy-api/src/routes/clioRoutes");
 app.use("/api/clio", clioRoutes);
+// ¿En qué se parece? · comparar con la mirada de Bateson
+const parecidoRoutes = require("./logodemocracy-api/src/routes/parecidoRoutes");
+app.use("/api/parecido", parecidoRoutes);
 
 // ─── Utilidad para normalizar texto ───────────────────
 function normalizeTextForHash(text) {

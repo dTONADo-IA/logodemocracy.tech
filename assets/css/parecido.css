@@ -1,0 +1,79 @@
+/* ¿En qué se parece? — se apoya en sophia.css (estructura), los temas
+   y logos-recorrido.css (tarjetas .lr). Aquí solo lo propio del módulo. */
+body.parecido-page { --c-parecido: #a78bfa; }
+body.parecido-page .module-badge { font-size: 15px; }
+
+/* --- formulario --- */
+#viewContent .pq-form { max-width: 760px; margin: 18px 0 0; font-family: Inter, system-ui, sans-serif; color: var(--ld-text, #e6edf3); }
+#viewContent .pq-ej { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 16px; }
+#viewContent .pq-q { min-height: 36px !important; padding: 6px 12px !important; border-radius: 999px !important; border: 1px solid var(--ld-border, #30363d) !important; background: var(--ld-surface, #161b22) !important; background-image: none !important; color: var(--ld-text, #e6edf3) !important; font: 500 14px Inter, system-ui, sans-serif !important; cursor: pointer; text-align: left; }
+#viewContent .pq-q:hover { border-color: var(--ld-accent, #3fb950) !important; }
+#viewContent .pq-two { display: grid; gap: 12px; }
+@media (min-width: 640px) { #viewContent .pq-two { grid-template-columns: 1fr 1fr; } }
+#viewContent .pq-side { border: 1px solid var(--ld-border, #30363d); border-radius: 12px; padding: 14px; background: var(--ld-card, #1c2128); position: relative; }
+#viewContent .pq-side p { font-size: 15px; line-height: 1.55; margin: 6px 0 0; }
+#viewContent .pq-side h3 { margin: 4px 0 6px !important; }
+#viewContent .pq-sl { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 50%; background: var(--ld-accent-soft, #12301b); color: var(--ld-accent-soft-text, #7ee787); font: 700 12px Inter, system-ui, sans-serif; margin-right: 6px; vertical-align: middle; }
+#viewContent .pq-lbl { display: block; font: 600 15px Inter, system-ui, sans-serif; margin-bottom: 8px; color: var(--ld-text, #e6edf3); }
+#viewContent .pq-form input, #viewContent .pq-form textarea { width: 100%; box-sizing: border-box; padding: 12px; border-radius: 10px; border: 1px solid var(--ld-border, #30363d); background: var(--ld-bg, #0d1117); color: var(--ld-text, #e6edf3); font: 16px/1.5 Inter, system-ui, sans-serif; }
+#viewContent .pq-form textarea { min-height: 90px; resize: vertical; margin-top: 8px; }
+#viewContent .pq-form input:focus, #viewContent .pq-form textarea:focus { outline: 2px solid var(--ld-accent, #3fb950); outline-offset: 1px; }
+#viewContent .pq-ctx { margin-top: 8px; }
+#viewContent .pq-ctx summary { cursor: pointer; font-size: 14px; color: var(--ld-muted, #9aa4b0); min-height: 36px; display: flex; align-items: center; }
+#viewContent .pq-gate { margin-top: 18px; padding: 16px; border-radius: 12px; border: 1px dashed var(--ld-accent, #3fb950); background: var(--ld-surface, #161b22); }
+#viewContent .pq-gate p { margin: 0 0 4px; }
+#viewContent #pq-msg { min-height: 1.2em; }
+#viewContent #pq-ultima { margin-top: 26px; }
+
+/* --- tarjetas propias --- */
+#viewContent .pq .pq-y { color: var(--lr-muted); font-style: italic; font-weight: 500; }
+#viewContent .pq .lr-b.met { background: rgba(167,139,250,.16); color: #a78bfa; }
+#viewContent .pq .pq-l3 { border-left: 3px solid #a78bfa; }
+@media (min-width: 640px) { #viewContent .pq .pq-layers3 { grid-template-columns: 1fr 1fr 1fr; } }
+#viewContent .pq .pq-why { display: block; margin-top: 6px; font-size: 14px; color: var(--lr-muted); }
+#viewContent .pq-warn { margin: 14px 0 0; padding: 12px 14px; border-radius: 12px; background: rgba(212,167,44,.13); color: var(--lr-text); border-left: 3px solid var(--lr-warn); font-size: 15px; line-height: 1.55; }
+#viewContent .pq-rel { border: 1px solid var(--lr-border); border-radius: 12px; padding: 12px 14px; background: var(--lr-surface); margin-bottom: 10px; }
+#viewContent .pq .pq-rel-t { font-size: 16px !important; margin: 0 0 8px !important; }
+#viewContent .pq-two-sm .pq-side { background: var(--lr-card); padding: 10px 12px; }
+#viewContent .pq-two-sm .pq-side p { font-size: 14px; }
+#viewContent .pq-pauta { padding: 18px; border-radius: 14px; background: var(--lr-soft); border: 1px solid var(--lr-accent); }
+#viewContent .pq .pq-pauta p { font: 500 19px/1.55 Fraunces, Georgia, serif; margin: 8px 0 0; color: var(--lr-text); }
+#viewContent .pq-sil { margin: 12px 0; padding-left: 22px; }
+#viewContent .pq-sil li { font-size: 17px !important; margin-bottom: 6px; }
+#viewContent .pq-sil .pq-sil-c { font-weight: 600; border-top: 1px solid var(--lr-border); padding-top: 8px; list-style: none; margin-left: -22px; }
+#viewContent .pq-escalera { display: grid; gap: 8px; margin: 14px 0; }
+#viewContent .pq-esc { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--lr-border); background: var(--lr-surface); color: var(--lr-muted); }
+#viewContent .pq-esc b { width: 28px; height: 28px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; background: var(--lr-border); color: var(--lr-text); font-size: 14px; }
+#viewContent .pq-esc.done b { background: var(--lr-muted); color: var(--lr-card); }
+#viewContent .pq-esc.on { border-color: var(--lr-accent); background: var(--lr-soft); color: var(--lr-soft-text); font-weight: 600; }
+#viewContent .pq-esc.on b { background: var(--lr-accent); color: var(--lr-on); }
+#viewContent .pq-esc em { margin-left: auto; font-size: 12px; font-style: normal; text-transform: uppercase; letter-spacing: .06em; }
+#viewContent .pq-sug { display: flex; flex-direction: column; gap: 8px; margin: 8px 0 4px; }
+
+/* --- conversación --- */
+#viewContent .pq-chat { margin-top: 22px; padding-top: 6px; border-top: 1px solid var(--lr-border); }
+#viewContent .pq-msgs { display: flex; flex-direction: column; gap: 10px; max-height: 420px; overflow: auto; padding: 4px 2px; margin: 10px 0; }
+#viewContent .pq-msg { max-width: 88%; padding: 10px 14px; border-radius: 14px; font-size: 15px; line-height: 1.55; word-break: break-word; }
+#viewContent .pq-msg.yo { align-self: flex-end; background: var(--lr-accent); color: var(--lr-on); border-bottom-right-radius: 4px; }
+#viewContent .pq-msg.ia { align-self: flex-start; background: var(--lr-surface); border: 1px solid var(--lr-border); color: var(--lr-text); border-bottom-left-radius: 4px; }
+#viewContent .pq-pens { opacity: .7; animation: pq-pulse 1.2s ease-in-out infinite; }
+@keyframes pq-pulse { 50% { opacity: .35; } }
+#viewContent .pq-in { display: flex; gap: 8px; align-items: flex-end; }
+#viewContent .pq .pq-in textarea { min-height: 52px; flex: 1; }
+#viewContent .pq code { font: 13px ui-monospace, Menlo, monospace; }
+
+/* --- vistas informativas --- */
+#viewContent .pq-ideas { display: grid; gap: 12px; margin: 16px 0; max-width: 820px; }
+@media (min-width: 760px) { #viewContent .pq-ideas { grid-template-columns: 1fr 1fr; } }
+#viewContent .pq-idea { border: 1px solid var(--ld-border, #30363d); border-radius: 14px; padding: 16px; background: var(--ld-card, #1c2128); }
+#viewContent .pq-idea h3 { margin: 6px 0 6px !important; font: 600 17px Inter, system-ui, sans-serif !important; color: var(--ld-text, #e6edf3); }
+#viewContent .pq-idea p { margin: 0; font-size: 15px; line-height: 1.6; color: var(--ld-text, #e6edf3); }
+#viewContent .pq-n { display: inline-flex; width: 28px; height: 28px; border-radius: 50%; align-items: center; justify-content: center; background: var(--ld-accent-soft, #12301b); color: var(--ld-accent-soft-text, #7ee787); font-weight: 700; font-size: 14px; }
+
+/* --- cargando --- */
+#pq-loader { display: none; position: fixed; inset: 0; background: rgba(15,23,42,.88); backdrop-filter: blur(5px); z-index: 999999; flex-direction: column; justify-content: center; align-items: center; color: #f8fafc; font-family: Inter, system-ui, sans-serif; text-align: center; padding: 24px; box-sizing: border-box; }
+#pq-loader .pq-ld-ic { font-size: 52px; animation: pq-turn 3s ease-in-out infinite; }
+#pq-loader .pq-ld-t { margin-top: 16px; font-size: 1.15rem; font-weight: 600; }
+#pq-loader .pq-ld-f { max-width: 620px; margin-top: 22px; padding-top: 18px; border-top: 1px solid rgba(148,163,184,.25); color: rgba(229,231,235,.75); font-size: .9rem; line-height: 1.6; }
+@keyframes pq-turn { 50% { transform: scale(1.15) rotate(8deg); } }
+@media (prefers-reduced-motion: reduce) { #pq-loader .pq-ld-ic, #viewContent .pq-pens { animation: none; } }
