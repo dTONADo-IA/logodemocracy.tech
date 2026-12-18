@@ -34,6 +34,12 @@ function requireJwtSecret() {
 const app = express();
 const PORT = process.env.PORT || 3000;
 
+// IP del cliente detrás del proxy de Vercel (primera de x-forwarded-for).
+function clientIp(req) {
+  const xff = String(req.headers["x-forwarded-for"] || "");
+  return (xff.split(",")[0] || "").trim() || req.socket?.remoteAddress || "desconocida";
+}
+
 // ─── LOGS de inicio ──────────────────────────────────
 console.log("🚀 Iniciando servidor SOPHIA...");
 console.log(`📁 Directorio actual: ${__dirname}`);
@@ -53,10 +59,17 @@ async function startServer() {
         `🚀 Servidor SOPHIA ejecutándose y escuchando en el puerto ${PORT}`
       );
 
-      // Auditoría automática que se ejecuta una única vez al arrancar
-      setTimeout(() => {
-        runAutomaticAuditOnce();
-      }, 3000);
+      // Auditoría automática al arrancar: SOLO si se pide explícitamente.
+      // Llama a SOPHIA (consume créditos de IA) y escribe en MongoDB, así
+      // que un "npm start" de prueba no debe dispararla por sorpresa.
+      // Para activarla: SOPHIA_AUTO_AUDIT=1 npm start
+      if (process.env.SOPHIA_AUTO_AUDIT === "1") {
+        setTimeout(() => {
+          runAutomaticAuditOnce();
+        }, 3000);
+      } else {
+        console.log("ℹ️  Auditoría automática desactivada (SOPHIA_AUTO_AUDIT=1 para activarla).");
+      }
     });
   } catch (error) {
     console.error(
@@ -74,7 +87,41 @@ if (require.main === module) {
 }
 
 // ─── Middleware ────────────────────────────────────────
-app.use(cors());
+// CORS: el sitio llama a la API desde su mismo dominio (eso no necesita
+// CORS). Solo se permite además a los orígenes propios conocidos; se
+// pueden sumar otros con CORS_ORIGINS="https://a.cl,https://b.cl".
+const CORS_ORIGINS = new Set(
+  [
+    "https://logodemocracy.tech",
+    "https://www.logodemocracy.tech",
+    "https://logodemocracia.tech",
+    "https://www.logodemocracia.tech",
+    "http://localhost:3000",
+    "http://127.0.0.1:3000"
+  ].concat(
+    String(process.env.CORS_ORIGINS || "")
+      .split(",")
+      .map(o => o.trim())
+      .filter(Boolean)
+  )
+);
+app.use(cors({
+  origin(origin, cb) {
+    // Sin cabecera Origin (mismo sitio, curl, servidor a servidor): se permite.
+    if (!origin || CORS_ORIGINS.has(origin)) return cb(null, true);
+    return cb(null, false);
+  }
+}));
+
+// Cabeceras de seguridad básicas (equivalente prudente a Helmet, sin
+// política de contenido que pueda romper scripts existentes del sitio).
+app.use((req, res, next) => {
+  res.setHeader("X-Content-Type-Options", "nosniff");
+  res.setHeader("X-Frame-Options", "SAMEORIGIN");
+  res.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
+  res.setHeader("Permissions-Policy", "camera=(), microphone=(), geolocation=()");
+  next();
+});
 app.use(express.json({ limit: "10mb" }));
 // express.static(__dirname) servía también el código fuente y la configuración.
 // Se bloquean antes de servir estáticos (los assets públicos siguen igual).
@@ -87,11 +134,38 @@ app.use((req, res, next) => {
 });
 app.use(express.static(__dirname));
 
+// Depuración remota desde el navegador.
+// Antes: público, sin límite y sin validar (cualquiera podía inundar los
+// logs o escribir líneas falsas). Ahora:
+//   - en producción está APAGADO salvo DEBUG_LOG_ENABLED=1,
+//   - el mensaje se recorta y se le quitan saltos de línea,
+//   - máximo DEBUG_LOG_MAX_PER_MIN mensajes por minuto por IP (por instancia).
+const DEBUG_LOG_ENABLED =
+  process.env.DEBUG_LOG_ENABLED === "1" ||
+  (process.env.NODE_ENV !== "production" && !process.env.VERCEL);
+const DEBUG_LOG_MAX_PER_MIN = Number(process.env.DEBUG_LOG_MAX_PER_MIN || "30");
+const debugLogHits = new Map();
+
 app.post("/api/debug-log", (req, res) => {
-  const { level, message } = req.body;
-  const ts = new Date().toISOString();
+  if (!DEBUG_LOG_ENABLED) return res.sendStatus(204);
+
+  const ip = clientIp(req);
+  const minuto = Math.floor(Date.now() / 60000);
+  const clave = ip + ":" + minuto;
+  const n = (debugLogHits.get(clave) || 0) + 1;
+  debugLogHits.set(clave, n);
+  if (debugLogHits.size > 5000) debugLogHits.clear();
+  if (n > DEBUG_LOG_MAX_PER_MIN) return res.sendStatus(429);
+
+  const body = req.body || {};
+  const level = ["log", "info", "warn", "error", "debug"].includes(body.level) ? body.level : "log";
+  const message = String(body.message == null ? "" : body.message)
+    .replace(/[\r\n\t]+/g, " ")
+    .replace(/[\u0000-\u001f\u007f]/g, "")
+    .slice(0, 500);
+
   console.log(
-    `📱 [REMOTE-${(level || "log").toUpperCase()}] ${ts} — ${message}`
+    `📱 [REMOTE-${level.toUpperCase()}] ${new Date().toISOString()} — ${message}`
   );
   res.sendStatus(204);
 });
@@ -102,8 +176,11 @@ app.post("/api/debug-log", (req, res) => {
 app.use((req, res, next) => {
   req.headers["x-request-id"] = crypto.randomUUID();
 
+  // Solo la ruta, nunca la query: los avatares usan URLs firmadas con
+  // ?token=... y el restablecimiento de clave usa reset_token. Ninguna
+  // credencial debe quedar escrita en los logs.
   console.log(
-    `📥 [${req.headers["x-request-id"]}] ${req.method} ${req.url}`
+    `📥 [${req.headers["x-request-id"]}] ${req.method} ${req.path}`
   );
 
   res.setHeader("X-Request-ID", req.headers["x-request-id"]);
@@ -923,6 +1000,14 @@ app.post(
           ok: false,
           code: "AI_DAILY_LIMIT_REACHED",
           resetAt: error.resetAt
+        });
+      }
+
+      if (error?.code === "LOGOS_INVALID_AI_RESPONSE") {
+        return res.status(502).json({
+          ok: false,
+          code: error.code,
+          error: error.message
         });
       }
 

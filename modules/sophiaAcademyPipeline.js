@@ -11,7 +11,7 @@
 // que un GET pueda disparar Gemini.
 
 const SophiaEngineV4 = require("../assets/js/sophiaEngineV4");
-const { extractClaims } = require("./claimExtractor");
+const { extractClaims, extractionCoverage } = require("./claimExtractor");
 const { normalizeClaims } = require("./claimNormalizer");
 const { verifyClaims } = require("./evidencePipeline");
 
@@ -193,7 +193,26 @@ async function generateAcademyAnalysis({ docId, text }) {
       confiabilidadFactual = confiabilidadFactualVacia();
       // 0 claims -> 0 llamadas de Fact Checking, tal como pide la regla 7.
     }
+
+    // Declarar qué se verificó realmente (no cambia el contrato de status:
+    // el tope de 5 y el truncado son el presupuesto documentado de Academia).
+    const cobertura = extractionCoverage(text);
+    const conError = etapas_fallidas.filter(e => e.startsWith("factual_verification:")).length;
+    const verificables = claimsNormalizados.filter(c => c.verificable).length;
+    confiabilidadFactual.estado_verificacion =
+      verificables === 0 && !cobertura.truncado ? "sin_afirmaciones"
+      : conError > 0 && conError === claimsSeleccionados.length ? "no_realizada"
+      : (conError > 0 || claimsSeleccionados.length < verificables || cobertura.truncado) ? "incompleta"
+      : "verificada";
+    confiabilidadFactual.cobertura = {
+      ...cobertura,
+      afirmaciones_detectadas: verificables,
+      afirmaciones_seleccionadas: claimsSeleccionados.length,
+      afirmaciones_con_error_tecnico: conError
+    };
   } catch (err) {
+    // Desde la corrección de claimExtractor, una falla de extracción llega
+    // aquí (antes devolvía [] y el análisis podía quedar "complete").
     console.error("[SOPHIA-ACADEMY] Pipeline factual falló:", err.message);
     etapas_fallidas.push("claim_extraction");
     confiabilidadFactual = null;

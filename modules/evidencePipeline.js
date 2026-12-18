@@ -59,6 +59,24 @@ Devuelve EXCLUSIVAMENTE un JSON, sin texto adicional, sin comillas de markdown:
   return evaluation;
 }
 
+// Cuántas verificaciones con búsqueda corren a la vez. Antes eran todas
+// juntas (Promise.all sin tope): un documento con muchas afirmaciones
+// disparaba decenas de llamadas simultáneas al proveedor.
+const FACTUAL_CONCURRENCY = Math.max(1, Number(process.env.FACTUAL_CONCURRENCY || "3"));
+
+async function mapConLimite(items, limite, fn) {
+  const resultados = new Array(items.length);
+  let siguiente = 0;
+  async function trabajador() {
+    while (siguiente < items.length) {
+      const i = siguiente++;
+      resultados[i] = await fn(items[i], i);
+    }
+  }
+  await Promise.all(Array.from({ length: Math.min(limite, items.length) }, trabajador));
+  return resultados;
+}
+
 async function verifyClaims(claims, timeoutMs = 50000) {
   const results = {
     claims_verificados: [],
@@ -67,10 +85,11 @@ async function verifyClaims(claims, timeoutMs = 50000) {
     claims_evidencia_insuficiente: []
   };
 
-  // Todas las afirmaciones se verifican EN PARALELO (no una por una),
-  // para que el tiempo total sea el de la más lenta, no la suma de todas.
-  const evaluaciones = await Promise.all(
-    claims.map(async (claim) => {
+  // En paralelo, pero con tope (FACTUAL_CONCURRENCY) y conservando el orden.
+  const evaluaciones = await mapConLimite(
+    claims,
+    FACTUAL_CONCURRENCY,
+    async (claim) => {
       console.log(`   🔎 Verificando con búsqueda real (Vertex grounding): "${claim.canonical_text.substring(0, 80)}..."`);
       try {
         const evaluation = await evaluateClaim(claim, timeoutMs);
@@ -88,7 +107,7 @@ async function verifyClaims(claims, timeoutMs = 50000) {
           }
         };
       }
-    })
+    }
   );
 
   for (const { claim, evaluation } of evaluaciones) {

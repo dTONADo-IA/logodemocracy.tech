@@ -4,6 +4,25 @@
 
 const { askVertex } = require("./vertexClient");
 
+// Caracteres del documento que se envían al extractor.
+// Lo que quede fuera NO se verifica: los pipelines lo informan
+// en estado_verificacion / cobertura para no dar una falsa sensación
+// de verificación completa.
+const EXTRACTION_CHAR_LIMIT = Number(process.env.CLAIM_EXTRACTION_CHAR_LIMIT || "8000");
+
+/**
+ * Cobertura del extractor para un texto: cuánto se analizó realmente.
+ */
+function extractionCoverage(text) {
+  const total = (text || "").length;
+  const analizados = Math.min(total, EXTRACTION_CHAR_LIMIT);
+  return {
+    caracteres_totales: total,
+    caracteres_analizados: analizados,
+    truncado: total > EXTRACTION_CHAR_LIMIT
+  };
+}
+
 async function extractClaims(text) {
   const prompt = `
 Eres un extractor de datos empíricos y evidencia del sistema SOPHIA. Tu única función es identificar en el texto enunciados con pretensión de verdad empírica o estadística QUE PUEDAN SER CONTRASTADOS con fuentes externas.
@@ -22,7 +41,7 @@ REGLAS ABSOLUTAS:
 
 Texto del documento:
 """
-${text.substring(0, 8000)}
+${text.substring(0, EXTRACTION_CHAR_LIMIT)}
 """
 
 Devuelve EXCLUSIVAMENTE un array JSON con este formato, sin texto adicional ni explicaciones:
@@ -34,27 +53,39 @@ Devuelve EXCLUSIVAMENTE un array JSON con este formato, sin texto adicional ni e
   }
 ]`;
 
+  // IMPORTANTE: si la IA falla o responde algo ilegible, se LANZA el
+  // error. Antes se devolvía [], y eso era indistinguible de "el
+  // documento no tiene afirmaciones verificables". En SOPHIA la
+  // ausencia de evidencia encontrada no es evidencia de ausencia.
+  const response = await askVertex(prompt, undefined, undefined, undefined, "claim_extraction");
+
+  let cleaned = String(response || "").replace(/```json\s?/g, '').replace(/```\s?/g, '').trim();
+  // Tolerar texto alrededor del array.
+  const ini = cleaned.indexOf("[");
+  const fin = cleaned.lastIndexOf("]");
+  if (ini !== -1 && fin > ini) cleaned = cleaned.slice(ini, fin + 1);
+
+  let parsed;
   try {
-    const response = await askVertex(prompt, undefined, undefined, undefined, "claim_extraction");
-    // Limpiar marcas de código Markdown
-    let cleaned = response.replace(/```json\s?/g, '').replace(/```\s?/g, '').trim();
-    
-    // Intentar parsear
-    const parsed = JSON.parse(cleaned);
-    if (!Array.isArray(parsed)) {
-      console.warn("claimExtractor: respuesta no es un array, devolviendo array vacío");
-      return [];
-    }
-    
-    // Filtro defensivo: conservar únicamente los marcados como verificables y con tipo empírico
-    return parsed.filter(item => 
-      item.verificable === true && 
-      ["estadístico", "factual", "histórico", "científico"].includes(item.tipo)
-    );
-  } catch (error) {
-    console.error("Error en extractClaims:", error.message);
-    return [];
+    parsed = JSON.parse(cleaned);
+  } catch (e) {
+    const err = new Error("claimExtractor: la respuesta de la IA no es JSON válido");
+    err.code = "CLAIM_EXTRACTION_INVALID";
+    throw err;
   }
+
+  if (!Array.isArray(parsed)) {
+    const err = new Error("claimExtractor: la respuesta de la IA no es un array");
+    err.code = "CLAIM_EXTRACTION_INVALID";
+    throw err;
+  }
+
+  // Filtro defensivo: conservar únicamente los marcados como verificables y con tipo empírico
+  return parsed.filter(item =>
+    item && typeof item.claim_text === "string" &&
+    item.verificable === true &&
+    ["estadístico", "factual", "histórico", "científico"].includes(item.tipo)
+  );
 }
 
-module.exports = { extractClaims };
+module.exports = { extractClaims, extractionCoverage, EXTRACTION_CHAR_LIMIT };

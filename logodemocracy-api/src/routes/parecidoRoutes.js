@@ -9,12 +9,39 @@ const motor = require('../services/parecido/bateson');
 const ia = require('../services/parecido/proveedores');
 const recorder = require('../services/rf/evidenceRecorder');
 const comparacion = require('../services/rf/comparisonHypothesis');
+const { limitar, clientIp, num } = require('../middlewares/rateLimit');
 
 // Preguntas al chat por comparación: sin sesión, pocas; con sesión, más.
 const MAX_INVITADO = parseInt(process.env.PARECIDO_CHAT_INVITADO || '6', 10);
 const MAX_CUENTA = parseInt(process.env.PARECIDO_CHAT_CUENTA || '30', 10);
 const err = (res, e) => res.status(e.status || 500).json({ error: e.message || 'Error interno' });
-const conIdentidad = [mongooseServerless, optionalAuth];
+
+// Cupo DIARIO de uso de IA, contado en el servidor (MongoDB).
+// El tope por comparación (MAX_INVITADO / MAX_CUENTA) se sigue calculando
+// con el historial del navegador, porque es solo una guía de la
+// conversación: empezar una comparación nueva es legítimo. Lo que no se
+// puede eludir borrando el historial es este cupo diario:
+//   - con cuenta: por usuario,
+//   - sin cuenta: por conexión (IP); es más generoso que el tope por
+//     comparación porque un curso entero puede compartir la misma IP.
+const UN_DIA = 24 * 60 * 60;
+const cupoDiarioIA = limitar([
+  {
+    nombre: 'parecido_ia_cuenta', ventanaSeg: UN_DIA,
+    max: num(process.env.PARECIDO_IA_DIA_CUENTA, 300),
+    clave: req => (req.user ? String(req.user._id || req.user.id) : null)
+  },
+  {
+    nombre: 'parecido_ia_invitado', ventanaSeg: UN_DIA,
+    max: num(process.env.PARECIDO_IA_DIA_INVITADO, 80),
+    clave: req => (req.user ? null : clientIp(req))
+  }
+], req => (req.user
+  ? 'Llegaste al uso diario de IA de «¿En qué se parece?». Vuelve mañana.'
+  : 'Se alcanzó el uso diario sin cuenta desde esta conexión. Inicia sesión para seguir.'),
+req => ({ conCuenta: !!req.user }));
+
+const conIdentidad = [mongooseServerless, optionalAuth, cupoDiarioIA];
 
 // Registrar evidencia nunca rompe la experiencia: si falla, la respuesta sigue.
 async function registrar(req, data) {

@@ -12,7 +12,9 @@ const FALLBACK_MODELS = [
 
 const db = require("./database");
 const {
-  canUseAI
+  estimateCallCostUsd,
+  reserveAIBudget,
+  releaseAIBudget
 } = require("./aiUsageGuard");
 
 let vertex = null;
@@ -49,7 +51,8 @@ function getCostRates() {
 
 function calculateEstimatedCostUsd(
   inputTokens,
-  outputTokens
+  outputTokens,
+  thoughtsTokens = 0
 ) {
   const {
     inputRate,
@@ -59,8 +62,10 @@ function calculateEstimatedCostUsd(
   const input =
     Number(inputTokens) || 0;
 
+  // Gemini factura los tokens de "pensamiento" como salida.
   const output =
-    Number(outputTokens) || 0;
+    (Number(outputTokens) || 0) +
+    (Number(thoughtsTokens) || 0);
 
   return (
     (input / 1000000) * inputRate +
@@ -82,7 +87,10 @@ async function logAIUsage({
   thoughtsTokens,
   totalTokens,
   durationMs,
-  searchEnabled = false
+  searchEnabled = false,
+  success = true,
+  costEstimatedOnly = false,
+  overrideCostUsd = null
 }) {
   try {
     const normalizedInputTokens =
@@ -98,10 +106,13 @@ async function logAIUsage({
       Number(totalTokens) || 0;
 
     const estimatedCostUsd =
-      calculateEstimatedCostUsd(
-        normalizedInputTokens,
-        normalizedOutputTokens
-      );
+      overrideCostUsd !== null
+        ? Number(overrideCostUsd) || 0
+        : calculateEstimatedCostUsd(
+            normalizedInputTokens,
+            normalizedOutputTokens,
+            normalizedThoughtsTokens
+          );
 
     const record = {
       timestamp:
@@ -138,6 +149,14 @@ async function logAIUsage({
 
       searchEnabled:
         Boolean(searchEnabled),
+
+      success:
+        Boolean(success),
+
+      // true = no hubo respuesta (timeout/cancelación) y se cobra la
+      // estimación pesimista, porque Google pudo haber facturado igual.
+      costEstimatedOnly:
+        Boolean(costEstimatedOnly),
 
       metadata: {
         recordedAt:
@@ -209,53 +228,123 @@ function getVertex() {
 ============================================================ */
 
 /**
- * Verifica el límite ANTES de cualquier llamada a Gemini.
- *
- * Si el límite fue alcanzado:
- *
- *   - NO se inicializa Vertex
- *   - NO se ejecuta generateContent()
- *   - NO se consume IA
+ * Cada INTENTO de llamada a Gemini:
+ *   1. reserva su costo estimado (atómico, ver aiUsageGuard),
+ *   2. sale con un AbortSignal que cancela la petición si vence el
+ *      tiempo (Promise.race no cancelaba nada: la petición seguía
+ *      corriendo y facturando mientras empezaba otro intento),
+ *   3. registra el costo real (o la estimación si se canceló),
+ *   4. libera la reserva.
  */
-async function enforceAILimit(stage) {
-  const status =
-    await canUseAI();
 
-  if (status.allowed)
-    return status;
+const SEARCH_COST_USD = Number(
+  process.env.AI_SEARCH_COST_USD || "0"
+);
 
-  const error =
-    new Error(
-      "AI_DAILY_LIMIT_REACHED"
-    );
-
-  error.code =
-    "AI_DAILY_LIMIT_REACHED";
-
-  error.stage =
-    stage;
-
-  error.limitUsd =
-    status.limitUsd;
-
-  error.usedUsd =
-    status.usedUsd;
-
-  error.remainingUsd =
-    status.remainingUsd;
-
-  error.date =
-    status.date;
-
-  console.warn(
-    `[AI-GUARD] BLOQUEADO` +
-    ` stage=${stage}` +
-    ` used_usd=${status.usedUsd}` +
-    ` limit_usd=${status.limitUsd}` +
-    ` date=${status.date}`
+function isAbortError(err) {
+  const msg = (err && err.message) || "";
+  return (
+    (err && (err.name === "AbortError" || err.code === "ABORT_ERR")) ||
+    msg.indexOf("aborted") !== -1 ||
+    msg.indexOf("abort") !== -1
   );
+}
 
-  throw error;
+async function guardedGenerate({
+  client,
+  model,
+  prompt,
+  config,
+  timeoutMs,
+  stage,
+  searchEnabled = false
+}) {
+  const promptChars =
+    typeof prompt === "string"
+      ? prompt.length
+      : JSON.stringify(prompt || "").length;
+
+  const estimateUsd =
+    estimateCallCostUsd({
+      promptChars,
+      maxOutputTokens: config && config.maxOutputTokens
+    }) + (searchEnabled ? SEARCH_COST_USD : 0);
+
+  const reservation =
+    await reserveAIBudget({ stage, estimateUsd });
+
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  const startTime = Date.now();
+
+  try {
+    const response = await client.models.generateContent({
+      model,
+      contents: prompt,
+      config: {
+        ...(config || {}),
+        httpOptions: {
+          ...((config && config.httpOptions) || {}),
+          timeout: timeoutMs
+        },
+        abortSignal: controller.signal
+      }
+    });
+
+    const usage = response?.usageMetadata || {};
+
+    await logAIUsage({
+      stage,
+      model,
+      modelVersion: response?.modelVersion || model,
+      inputTokens: usage.promptTokenCount ?? 0,
+      outputTokens: usage.candidatesTokenCount ?? 0,
+      thoughtsTokens: usage.thoughtsTokenCount ?? 0,
+      totalTokens: usage.totalTokenCount ?? 0,
+      durationMs: Date.now() - startTime,
+      searchEnabled,
+      overrideCostUsd: searchEnabled && SEARCH_COST_USD > 0
+        ? calculateEstimatedCostUsd(
+            usage.promptTokenCount ?? 0,
+            usage.candidatesTokenCount ?? 0,
+            usage.thoughtsTokenCount ?? 0
+          ) + SEARCH_COST_USD
+        : null
+    });
+
+    return response;
+
+  } catch (err) {
+    const timedOut = controller.signal.aborted || isAbortError(err);
+
+    if (timedOut) {
+      // Sin respuesta no sabemos cuánto facturó Google: se cobra la
+      // estimación pesimista para que el límite siga siendo estricto.
+      await logAIUsage({
+        stage,
+        model,
+        modelVersion: model,
+        durationMs: Date.now() - startTime,
+        searchEnabled,
+        success: false,
+        costEstimatedOnly: true,
+        overrideCostUsd: estimateUsd
+      });
+
+      const e = new Error(
+        `Google AI Studio Timeout por intento (${timeoutMs}ms)`
+      );
+      e.code = "AI_TIMEOUT";
+      throw e;
+    }
+
+    throw err;
+
+  } finally {
+    clearTimeout(timer);
+    // Siempre después de registrar el costo (ver aiUsageGuard).
+    await releaseAIBudget(reservation);
+  }
 }
 
 
@@ -271,13 +360,7 @@ async function askVertex(
   stage = "unknown"
 ) {
 
-  /*
-   * ==========================================================
-   * LÍMITE DIARIO — ANTES DE GEMINI
-   * ==========================================================
-   */
-  await enforceAILimit(stage);
-
+  // El límite diario se controla por intento dentro de guardedGenerate.
   console.log(
     `[SOPHIA-GENAI] CALL stage=${stage} model=${model}`
   );
@@ -298,27 +381,15 @@ async function askVertex(
   const MAX_ATTEMPTS = 3;
   const DELAYS_MS = [800, 2000];
 
-  const _attemptGeminiWithModel = (attemptNum, currentModel) => {
-    const request = client.models.generateContent({
+  const _attemptGeminiWithModel = (attemptNum, currentModel) =>
+    guardedGenerate({
+      client,
       model: currentModel,
-      contents: prompt,
-      config: requestConfig
+      prompt,
+      config: requestConfig,
+      timeoutMs: PER_ATTEMPT_TIMEOUT,
+      stage
     });
-
-    const timeout = new Promise((_, reject) =>
-      setTimeout(
-        () =>
-          reject(
-            new Error(
-              `Google AI Studio Timeout por intento (${PER_ATTEMPT_TIMEOUT}ms)`
-            )
-          ),
-        PER_ATTEMPT_TIMEOUT
-      )
-    );
-
-    return Promise.race([request, timeout]);
-  };
 
   // Cadena de modelos: empezamos con el solicitado, después los fallback.
   const modelChain = [model].concat(
@@ -351,6 +422,11 @@ async function askVertex(
           msg.indexOf('high demand') !== -1 ||
           msg.indexOf('overloaded') !== -1;
 
+        // El límite diario nunca se reintenta.
+        if (err && err.code === 'AI_DAILY_LIMIT_REACHED') {
+          throw err;
+        }
+
         if (!isTransient || attempt === MAX_ATTEMPTS - 1) {
           throw err;
         }
@@ -369,33 +445,16 @@ async function askVertex(
     throw lastError || new Error('Error desconocido en llamadas a Gemini');
   };
 
-  const requestPromise = _callGemini();
-
-  // Red de seguridad: si algo se cuelga más allá del presupuesto total
-  // (3 intentos × PER_ATTEMPT_TIMEOUT + delays), forzamos el fallo.
-  const GLOBAL_TIMEOUT = PER_ATTEMPT_TIMEOUT * MAX_ATTEMPTS + 8000;
-  const timeoutPromise = new Promise((_, reject) =>
-    setTimeout(
-      () =>
-        reject(
-          new Error(
-            `Google AI Studio Timeout global (${GLOBAL_TIMEOUT}ms)`
-          )
-        ),
-      GLOBAL_TIMEOUT
-    )
-  );
-
+  // Ya no hace falta un timeout global con Promise.race: cada intento
+  // se cancela solo con su AbortSignal, así que _callGemini termina
+  // como máximo en MAX_ATTEMPTS × PER_ATTEMPT_TIMEOUT + esperas.
   const startTime =
     Date.now();
 
   try {
 
     const response =
-      await Promise.race([
-        requestPromise,
-        timeoutPromise
-      ]);
+      await _callGemini();
 
     const candidates =
       response?.candidates;
@@ -456,24 +515,7 @@ async function askVertex(
       ` model=${responseModel}`
     );
 
-    await logAIUsage({
-      stage,
-      model,
-      modelVersion:
-        responseModel,
-      inputTokens:
-        inTokens,
-      outputTokens:
-        outTokens,
-      thoughtsTokens:
-        thoughtsTokens,
-      totalTokens:
-        totalTokens,
-      durationMs:
-        duration,
-      searchEnabled:
-        false
-    });
+    // El consumo ya quedó registrado en guardedGenerate.
 
     return textResponse;
 
@@ -504,13 +546,6 @@ async function askVertexWithSearch(
   stage = "unknown"
 ) {
 
-  /*
-   * ==========================================================
-   * LÍMITE DIARIO — ANTES DE GEMINI
-   * ==========================================================
-   */
-  await enforceAILimit(stage);
-
   console.log(
     `[SOPHIA-GENAI] CALL stage=${stage} model=${model} search=true`
   );
@@ -522,44 +557,22 @@ async function askVertexWithSearch(
     googleSearch: {}
   };
 
-  /*
-   * ==========================================================
-   * TIMEOUT NATIVO + CANCELACIÓN REAL DEL SDK
-   * ==========================================================
-   *
-   * @google/genai soporta:
-   *   - httpOptions.timeout
-   *   - abortSignal
-   *
-   * Promise.race() NO cancela la petición subyacente.
-   * El SDK sí puede hacerlo mediante AbortSignal.
-   */
-  const abortController =
-    new AbortController();
-
-  const requestPromise =
-    client.models.generateContent({
-      model,
-      contents: prompt,
-      config: {
-        tools: [
-          googleSearchTool
-        ],
-        httpOptions: {
-          timeout: timeoutMs
-        },
-        abortSignal:
-          abortController.signal
-      }
-    });
-
   const startTime =
     Date.now();
 
   try {
 
+    // Presupuesto, timeout con cancelación real y registro de consumo.
     const response =
-      await requestPromise;
+      await guardedGenerate({
+        client,
+        model,
+        prompt,
+        config: { tools: [googleSearchTool] },
+        timeoutMs,
+        stage,
+        searchEnabled: true
+      });
 
     const candidates =
       response?.candidates;
@@ -659,24 +672,7 @@ async function askVertexWithSearch(
       ` model=${responseModel}`
     );
 
-    await logAIUsage({
-      stage,
-      model,
-      modelVersion:
-        responseModel,
-      inputTokens:
-        inTokens,
-      outputTokens:
-        outTokens,
-      thoughtsTokens:
-        thoughtsTokens,
-      totalTokens:
-        totalTokens,
-      durationMs:
-        duration,
-      searchEnabled:
-        true
-    });
+    // El consumo ya quedó registrado en guardedGenerate.
 
     return {
       text:

@@ -30,6 +30,11 @@ exports.register = async (req, res, next) => {
       return res.status(400).json({ error: 'Email, contraseña y nombre son obligatorios.' });
     }
 
+    // Misma regla que el restablecimiento de contraseña.
+    if (String(password).length < 8) {
+      return res.status(400).json({ error: 'La contraseña debe tener al menos 8 caracteres.' });
+    }
+
     const normalizedEmail = normalizeEmail(email);
 
     const existingUser = await User.findOne({ email: normalizedEmail });

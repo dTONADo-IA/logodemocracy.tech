@@ -13,9 +13,93 @@
 
 const { askVertex } = require("./vertexClient");
 
-function extractJson(rawText) {
-  const cleaned = rawText.replace(/```json\s?/g, "").replace(/```\s?/g, "").trim();
-  return JSON.parse(cleaned);
+function extractJson(rawText, etapa = "logos") {
+  let cleaned = String(rawText || "").replace(/```json\s?/g, "").replace(/```\s?/g, "").trim();
+  // Tolerar texto antes o después del objeto.
+  const ini = cleaned.indexOf("{");
+  const fin = cleaned.lastIndexOf("}");
+  if (ini !== -1 && fin > ini) cleaned = cleaned.slice(ini, fin + 1);
+  try {
+    const obj = JSON.parse(cleaned);
+    if (!obj || typeof obj !== "object" || Array.isArray(obj)) throw new Error("no es un objeto");
+    return obj;
+  } catch (e) {
+    const err = new Error(`LOGOS (${etapa}): la IA devolvió una respuesta con formato inválido. Intenta de nuevo.`);
+    err.code = "LOGOS_INVALID_AI_RESPONSE";
+    err.status = 502;
+    throw err;
+  }
+}
+
+// ─── Validación estructural ────────────────────────────────────────────
+// Garantiza al frontend la forma exacta del contrato aunque el modelo
+// omita campos o cambie tipos. Lo esencial faltante es un error claro;
+// lo accesorio faltante queda vacío (nunca inventado).
+const txt = v => (typeof v === "string" ? v.trim() : "");
+const lista = v => (Array.isArray(v) ? v : []);
+const ORIGENES = ["explicito", "inferido"];
+const TIPOS_DESACUERDO = ["factual", "causal", "conceptual", "normativo", "metodologico", "estrategico"];
+
+function itemOrigen(x) {
+  if (typeof x === "string") return { texto: x.trim(), origen: "inferido" };
+  const texto = txt(x && x.texto);
+  if (!texto) return null;
+  // Si el modelo no declara el origen, se marca como inferido (lo más prudente).
+  return { texto, origen: ORIGENES.includes(x.origen) ? x.origen : "inferido" };
+}
+
+function validarReconstruccion(r, etiqueta) {
+  const afirmacion = txt(r.afirmacion_central);
+  if (!afirmacion) {
+    const err = new Error(`LOGOS: no se pudo reconstruir la afirmación central de la Posición ${etiqueta}. Intenta de nuevo.`);
+    err.code = "LOGOS_INVALID_AI_RESPONSE";
+    err.status = 502;
+    throw err;
+  }
+  return {
+    afirmacion_central: afirmacion,
+    argumentos: lista(r.argumentos).map(itemOrigen).filter(Boolean),
+    evidencia: lista(r.evidencia).map(itemOrigen).filter(Boolean),
+    supuestos: lista(r.supuestos)
+      .map(x => (typeof x === "string" ? { texto: x.trim() } : { texto: txt(x && x.texto) }))
+      .filter(x => x.texto)
+  };
+}
+
+function validarRelacional(r) {
+  const cc = r.comprension_cruzada || {};
+  const st = r.steelman || {};
+  return {
+    comprension_cruzada: { a_sobre_b: txt(cc.a_sobre_b), b_sobre_a: txt(cc.b_sobre_a) },
+    steelman: { a: txt(st.a), b: txt(st.b) },
+    acuerdos: lista(r.acuerdos).map(x => (typeof x === "string" ? x.trim() : txt(x && x.texto))).filter(Boolean),
+    desacuerdos: lista(r.desacuerdos).map(x => {
+      if (typeof x === "string") return { texto: x.trim(), tipo: [] };
+      const texto = txt(x && x.texto);
+      if (!texto) return null;
+      const tipos = (Array.isArray(x.tipo) ? x.tipo : [x.tipo]).filter(t => TIPOS_DESACUERDO.includes(t));
+      return { texto, tipo: tipos };
+    }).filter(Boolean),
+    supuestos_compartidos: lista(r.supuestos_compartidos).map(x => (typeof x === "string" ? x.trim() : txt(x && x.texto))).filter(Boolean),
+    convergencias: lista(r.convergencias).map(x => {
+      if (typeof x === "string") return { texto: x.trim(), estado: "posible" };
+      const texto = txt(x && x.texto);
+      if (!texto) return null;
+      return { texto, estado: x.estado === "encontrada" ? "encontrada" : "posible" };
+    }).filter(Boolean)
+  };
+}
+
+function validarSintesis(r) {
+  return {
+    sintesis_relacional: txt(r.sintesis_relacional),
+    sintesis_generativa: lista(r.sintesis_generativa).map(x => {
+      const texto = txt(x && x.texto);
+      if (!texto) return null;
+      return { tipo: x.tipo === "problema" ? "problema" : "solucion", texto };
+    }).filter(Boolean),
+    preguntas_deliberativas: lista(r.preguntas_deliberativas).map(x => (typeof x === "string" ? x.trim() : txt(x && x.texto))).filter(Boolean)
+  };
 }
 
 // ─── ETAPA 1 — Reconstrucción (síntesis descriptiva) ──────────────────
@@ -59,7 +143,7 @@ Devuelve EXCLUSIVAMENTE un JSON, sin texto adicional:
 }`;
 
   const raw = await askVertex(prompt, "gemini-3.6-flash", 50000, { temperature: 0.15 }, `reconstruction_${etiqueta}`);
-  return extractJson(raw);
+  return validarReconstruccion(extractJson(raw, `reconstrucción ${etiqueta}`), etiqueta);
 }
 
 // ─── ETAPA 2 — Análisis relacional unificado (Comprensión Cruzada + Steelman + Mapeo) ───
@@ -118,7 +202,7 @@ Devuelve EXCLUSIVAMENTE un JSON con esta estructura exacta:
 }`;
 
   const raw = await askVertex(prompt, "gemini-3.6-flash", 50000, { temperature: 0.25 }, "relational_analysis");
-  return extractJson(raw);
+  return validarRelacional(extractJson(raw, "análisis relacional"));
 }
 
 // ─── ETAPA 3 — Síntesis relacional + generativa + preguntas ──────────
@@ -155,7 +239,7 @@ Devuelve EXCLUSIVAMENTE un JSON:
 }`;
 
   const raw = await askVertex(prompt, "gemini-3.6-flash", 50000, { temperature: 0.4 }, "synthesis");
-  return extractJson(raw);
+  return validarSintesis(extractJson(raw, "síntesis"));
 }
 
 // ─── ENSAMBLADO DEL PIPELINE COMPLETO ──────────────────────────────────
