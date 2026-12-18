@@ -1,7 +1,7 @@
 ---
-library: "Joe Pino"
-folder: ""
-title: "1. Deporte, Voluntad Colectiva y Geopolítica (3/3)"
+library: "Logodemocracia"
+folder: "Fundamentos del Modelo"
+title: "4. Deporte, Voluntad Colectiva y Geopolítica (3/3)"
 tags:
 - deporte
 - geopolitica

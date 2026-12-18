@@ -13,259 +13,63 @@ tags:
   - sophia
   - democracia-aumentada
 ---
+<div align="justify">
+
 # ¿Qué es la Academia y cuál es su función en LogoDemocracy? — parte 2 de 2
 
 *Viene de: «¿Qué es la Academia y cuál es su función en LogoDemocracy? (1/2)».*
 
-## 8. El papel del motor determinista
+## 5. El tutor al costado
 
-Una característica fundamental de SOPHIA es que su motor determinista mantiene una separación respecto del análisis posterior realizado mediante inteligencia artificial.
+A la derecha de la lectura hay un panel de herramientas con el **Rey Filósofo**. Puedes preguntarle lo que no te quede claro y, si quieres, marcar antes la parte del texto de donde surge tu duda: marcar es opcional. El tutor recibe el documento que estás leyendo, así que responde sobre ese texto y no en el vacío.
 
-El motor aplica criterios previamente definidos y registra las señales que detecta.
+Si pides ayuda, el tutor la gradúa: primero una pista, luego un ejemplo, una comparación, la idea general o un paso a paso, y solo al final la explicación completa. Cuánta ayuda hizo falta para que expliques la idea con tus palabras es la evidencia con que se arma tu hipótesis de aprendizaje. El Rey Filósofo tiene su propio documento.
 
-Puede equivocarse.
+El análisis de SOPHIA ya no se presenta como una tarjeta dentro de la lectura. SOPHIA sigue siendo un módulo aparte para examinar cómo está construido un razonamiento, y el tutor puede usar sus puntos de atención cuando se lo consulta desde allí.
 
-Pero ese posible error no invalida su función.
+## 6. Biblioteca personal
 
-Su valor está también en permitir que el proceso sea trazable:
+Quien tiene sesión iniciada y crea un curso con el Rey Filósofo lo ve aparecer en el árbol como **«Biblioteca personal»**, junto a las bibliotecas públicas. Esos documentos se leen con la misma pantalla y con el mismo tutor. Son generados con inteligencia artificial para la persona que los pidió, y no forman parte del contenido que el proyecto publica ni revisa.
 
-> texto → criterio → átomo cognitivo → señal → punto de atención
+## 7. Publicar no significa validar
 
-La inteligencia artificial puede posteriormente interpretar estos resultados y ayudar a contextualizarlos.
+Los documentos de la Academia no son verdades establecidas. Los que contienen hipótesis del autor lo declaran, y los ensayos de opinión llevan una advertencia al comienzo. Los documentos revisados incluyen un apartado sobre lo que es hoy y lo que es propuesta, preguntas abiertas y referencias.
 
-Pero la interpretación posterior no debe borrar ni modificar aquello que el motor determinista detectó originalmente.
+> Publicar una idea no significa que la plataforma la considere verdadera.
 
-Esto permite distinguir entre:
+Esto vale incluso para las herramientas: el Rey Filósofo y SOPHIA usan modelos de lenguaje y pueden equivocarse. Por eso la persona conserva el juicio final.
 
-- lo que el instrumento detectó
-- y la interpretación que posteriormente se hace de esa detección.
+## 8. Autonomía ciudadana
 
-Esta separación es fundamental para poder auditar y mejorar el propio instrumento.
+La Academia no debe convertirse en una autoridad que dicte qué pensar. Puede entregar conceptos, mostrar distintas posiciones, señalar problemas de razonamiento y hacer visible la incertidumbre, pero la construcción del juicio corresponde a cada persona.
 
----
-
-## 9. SOPHIA no sustituye el pensamiento crítico
-
-El objetivo de SOPHIA no es crear dependencia de una inteligencia artificial.
-
-Si una persona termina pensando:
-
-> "No sé si mi razonamiento es correcto; SOPHIA debe decírmelo",
-
-el instrumento habría fracasado en uno de sus objetivos pedagógicos.
-
-La finalidad es justamente la contraria.
-
-SOPHIA debe ayudar a desarrollar preguntas que el ciudadano pueda aprender a formular por sí mismo:
-
-- ¿Cuál es realmente la afirmación?
-- ¿Qué evidencia la sostiene?
-- ¿Qué estoy infiriendo?
-- ¿La conclusión se desprende de las premisas?
-- ¿Estoy confundiendo correlación con causalidad?
-- ¿Qué supuestos estoy utilizando?
-- ¿Qué información falta?
-- ¿Estoy expresando más certeza de la que permite la evidencia?
-- ¿Qué otra explicación podría existir?
-
-Así, la herramienta no reemplaza el pensamiento crítico.
-
-Lo ejercita.
+> Educar para la autonomía no es educar para la obediencia.
 
 ---
 
-## 10. El papel del Rey Filósofo
+## Preguntas abiertas
 
-SOPHIA y el Rey Filósofo cumplen funciones diferentes y complementarias.
+- **¿Funciona?** No hay evidencia propia de que leer estos documentos con ayuda del tutor mejore la comprensión o el pensamiento crítico. Definir cómo medirlo es una tarea pendiente.
+- **¿Cinco minutos bastan?** Un texto breve favorece la lectura, pero algunas ideas necesitan más espacio. Hoy se resuelve dividiendo en partes; no sabemos si es lo mejor.
+- **¿Cómo se abre a la comunidad?** Cualquier mecanismo para que otras personas aporten documentos exige criterios de ingreso, responsables de aplicarlos y formas de evitar sesgos. Hoy no existe.
+- **¿Hay un riesgo de autoridad?** Aunque la Academia diga que no impone conclusiones, lo que elige mostrar y cómo lo presenta orienta el pensamiento. Hacerlo visible y discutible es parte del problema.
+- **¿Y el progreso?** Hoy la pantalla solo muestra el avance de lectura del documento abierto. Lo que se acumula entre documentos es tu hipótesis de aprendizaje, en el Rey Filósofo.
 
-**SOPHIA** examina el razonamiento.
+## Conexiones
 
-**El Rey Filósofo** acompaña el aprendizaje.
+- **Introducción a la Academia:** cómo está organizada y cómo se navega.
+- **¿Qué es LogoDemocracy? Arquitectura de la plataforma tecnológica:** el ecosistema del que forma parte.
+- **¿Qué es SOPHIA y cuál es su función?:** el instrumento que examina cómo está construido un razonamiento.
+- **Rey Filósofo: tutor cognitivo para el desarrollo del pensamiento crítico:** el tutor que acompaña la lectura.
+- **Pensar con IA sin dejar que la IA piense por ti:** la misma preocupación por la autonomía, aplicada al uso de la IA.
 
-SOPHIA puede mostrar:
+## Para recordar
 
-> "Aquí hay algo que vale la pena examinar."
+La Academia es el lugar donde LogoDemocracy enseña a comprender antes de decidir. Ofrece documentos breves y un tutor que conoce el texto y se adapta a cómo lees. Hoy no mide si funciona, y esa es su pregunta pendiente más importante.
 
-El Rey Filósofo puede ayudar al usuario a comprender:
+## Referencias
 
-> "¿Por qué podría ser importante examinarlo?"
+1. Brysbaert, M. (2019). How many words do we read per minute? A review and meta-analysis of reading rate. *Journal of Memory and Language, 109*, 104047. https://doi.org/10.1016/j.jml.2019.104047
+2. Roediger, H. L., & Karpicke, J. D. (2006). Test-enhanced learning: Taking memory tests improves long-term retention. *Psychological Science, 17*(3), 249-255. https://doi.org/10.1111/j.1467-9280.2006.01693.x
 
-Puede explicar conceptos, formular preguntas, utilizar ejemplos y analogías, adaptar la dificultad y acompañar al usuario en la construcción de su propia comprensión.
-
-La relación puede resumirse así:
-
-```text
-DOCUMENTO
-│
-├──────────────► SOPHIA
-│                  │
-│                  ▼
-│              VPA
-│                  │
-│           puntos de atención
-│                  │
-▼                  ▼
-LECTURA ───────► REY FILÓSOFO
-│
-▼
-COMPRENSIÓN
-│
-▼
-PENSAMIENTO CRÍTICO
-│
-▼
-AUTONOMÍA
-```
-
-
-
----
-
-## 11. Aprender no significa solamente saber más
-
-La Academia entiende el aprendizaje como un aumento progresivo de capacidades.
-
-Aprender también significa poder:
-
-- distinguir;
-- relacionar;
-- preguntar;
-- inferir;
-- evaluar;
-- explicar;
-- reconocer incertidumbre;
-- detectar errores;
-- revisar una conclusión;
-- cambiar de opinión cuando corresponde.
-
-Por eso, el objetivo de la Academia no es solamente aumentar la cantidad de información disponible.
-
-Es aumentar la capacidad del ciudadano para utilizar esa información de manera responsable.
-
----
-
-## 12. Publicar no significa validar
-
-La Academia debe mantener una separación clara entre producir una idea y establecer su validez.
-
-Una hipótesis puede ser publicada, discutida y examinada sin convertirse por ello en conocimiento establecido.
-
-El proceso puede representarse así:
-
-```text
-IDEA
-│
-▼
-PROPUESTA
-│
-▼
-EXAMEN
-│
-├── SOPHIA
-├── evidencia
-└── discusión
-│
-▼
-REVISIÓN
-│
-▼
-CONOCIMIENTO
-```
-
-
-No todas las ideas llegarán al mismo lugar.
-
-Precisamente por eso resulta importante mantener visible su condición epistemológica.
-
----
-
-## 13. La Academia y la autonomía ciudadana
-
-La Academia no debe convertirse en una autoridad que determine qué debe pensar el ciudadano.
-
-Puede entregar conceptos.
-
-Puede presentar evidencia.
-
-Puede mostrar diferentes posiciones.
-
-Puede señalar problemas de razonamiento.
-
-Puede hacer visible la incertidumbre.
-
-Pero la construcción del juicio corresponde finalmente a la persona.
-
-Esto establece un principio fundamental:
-
-> "Educar para la autonomía no es educar para la obediencia."
-
-La inteligencia artificial debe aumentar las capacidades del ciudadano, no sustituirlas.
-
----
-
-## 14. La Academia dentro de la democracia aumentada
-
-LogoDemocracy utiliza el concepto de **democracia aumentada** para describir una democracia en la que la tecnología amplía determinadas capacidades humanas sin reemplazar la autonomía ciudadana.
-
-La Academia contribuye a esa ampliación mediante:
-
-- conocimiento;
-- aprendizaje;
-- alfabetización epistemológica;
-- pensamiento crítico;
-- metacognición;
-- comprensión de evidencia;
-- capacidad argumentativa;
-- capacidad de aprender continuamente.
-
-La inteligencia artificial proporciona herramientas.
-
-El ciudadano continúa siendo el sujeto de la democracia.
-
----
-
-## 15. El principio fundamental
-
-La Academia puede resumirse mediante una idea sencilla:
-
-> "Un ciudadano no aprende democracia solamente estudiando sobre democracia. Aprende democracia desarrollando las capacidades necesarias para comprender, deliberar y participar."
-
-En este proceso:
-
-- La Academia proporciona conocimiento.
-- SOPHIA ayuda a examinar el razonamiento.
-- El Rey Filósofo acompaña el aprendizaje.
-- La comunidad aporta preguntas, ideas y discusión.
-- Y el ciudadano conserva la responsabilidad final de formar su propio juicio.
-
----
-
-## 16. Conclusión
-
-La Academia constituye la infraestructura de aprendizaje y conocimiento de LogoDemocracy.
-
-Su propósito no es acumular información ni entregar respuestas definitivas.
-
-Es crear un entorno en el que las personas puedan:
-
-- aprender;
-- comprender;
-- cuestionar;
-- examinar argumentos;
-- desarrollar pensamiento crítico;
-- producir conocimiento;
-- y participar con mayor autonomía.
-
-SOPHIA aporta una capacidad particularmente importante: hacer visibles aquellos aspectos del razonamiento que vale la pena examinar con mayor atención.
-
-El Rey Filósofo transforma esos puntos de atención en oportunidades de aprendizaje.
-
-La Academia articula ambos procesos alrededor de una finalidad común:
-
-> aumentar la capacidad de los ciudadanos para pensar por sí mismos.
-
-Por eso, la Academia no debe entenderse simplemente como una biblioteca dentro de LogoDemocracy.
-
-Debe entenderse como una infraestructura de aprendizaje ciudadano y desarrollo del pensamiento crítico.
-
-> "Aquí no se exige geometría, solo el deseo de pensar como Ciudadano."
+</div>

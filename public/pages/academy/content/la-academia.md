@@ -13,220 +13,70 @@ tags:
   - sophia
   - democracia-aumentada
 ---
+<div align="justify">
+
 # ¿Qué es la Academia y cuál es su función en LogoDemocracy?
 
-## 1. Pregunta central
+## Pregunta central
 
-¿Cómo puede una plataforma democrática transformar el aprendizaje, el conocimiento y el pensamiento crítico en capacidades que formen parte de la propia experiencia democrática?
+¿Cómo puede una plataforma democrática ayudar a que sus participantes comprendan mejor lo que leen, antes de pedirles que decidan juntos?
 
----
+## Idea central
 
-## 2. Idea central
+La Academia es el espacio de lectura y aprendizaje de LogoDemocracy: una biblioteca de documentos breves, con un tutor a un costado, para leer y comprender. No es solo un repositorio de textos. Su principio es este:
 
-La Academia es la infraestructura educativa y de conocimiento de LogoDemocracy.
+> La Academia no existe solo para enseñar democracia. Existe para que las personas desarrollen, leyendo, las capacidades que la democracia necesita.
 
-No es solamente una biblioteca digital.
-
-Es un espacio diseñado para que las personas puedan aprender, comprender conceptos, formular preguntas, examinar argumentos, desarrollar pensamiento crítico y participar de manera más autónoma en la vida pública.
-
-Su principio fundamental es sencillo:
-
-> "La Academia no existe solamente para enseñar democracia. Existe para que el ciudadano pueda aprender mientras participa en ella."
+El punto de partida es la comprensión de lectura. Para pensar bien juntos, primero hay que comprender bien lo que se lee, y por eso los documentos son breves: de unos cinco minutos cada uno.
 
 ---
 
-## 3. El problema que aborda
+## 1. Qué es hoy y qué es propuesta
 
-Una democracia necesita ciudadanos capaces de comprender información, evaluar argumentos, reconocer incertidumbre y formar sus propios criterios.
+**Funcionando hoy.**
 
-Sin embargo, la participación política no siempre está acompañada por las herramientas necesarias para examinar aquello que se piensa y aquello que se escucha.
+- **Tres bibliotecas** con documentos breves, organizadas en carpetas y navegables desde un árbol.
+- **Una pantalla de lectura** con indicador de avance, tiempo estimado y ajustes de tamaño, ancho y color.
+- **Una pregunta de comprensión** al final de cada documento, cuyo resultado se suma a tu hipótesis de aprendizaje.
+- **El Rey Filósofo**, tutor cognitivo personalizado que conoce el documento que estás leyendo, con una escalera de ayuda.
+- **Una «Biblioteca personal»** que aparece en el árbol cuando una persona con sesión iniciada ha creado cursos con el Rey Filósofo.
 
-Una persona puede:
+**Propuesta, aún no implementada.**
 
-- confundir un hecho con una interpretación;
-- extraer una conclusión que no se desprende de sus premisas;
-- utilizar evidencia insuficiente;
-- presentar una hipótesis como si fuera un hecho;
-- pasar por alto un supuesto importante;
-- interpretar una correlación como causalidad;
-- cambiar de opinión sin advertir qué evidencia produjo ese cambio.
+- Medir si todo esto mejora la comprensión (hoy no se mide).
+- Preguntas de comprensión adaptadas a cada documento (hoy es la misma para todos).
+- Una forma abierta de que la comunidad aporte documentos.
 
-La Academia busca proporcionar un entorno donde estas capacidades puedan desarrollarse progresivamente.
+## 2. El problema que aborda
 
-No pretende formar ciudadanos que piensen todos de la misma manera.
+Una democracia necesita personas capaces de comprender información, evaluar argumentos, reconocer incertidumbre y formar criterio propio. Pero participar no trae consigo las herramientas para examinar lo que se piensa y lo que se escucha: es fácil confundir un hecho con una interpretación, aceptar una conclusión que no se desprende de sus premisas, o tomar una hipótesis por un dato.
 
-Pretende formar ciudadanos capaces de pensar mejor por sí mismos.
+La Academia ofrece un lugar donde esas capacidades se ejercitan de a poco. No pretende que todos piensen igual, sino que cada persona piense mejor por sí misma.
 
----
+## 3. Las bibliotecas
 
-## 4. La Academia como espacio de aprendizaje
+La regla editorial es **un documento, una idea central**. Los textos más largos se dividen en partes de unos cinco minutos. Hoy hay tres bibliotecas:
 
-La Academia organiza contenidos en documentos breves, conectados entre sí mediante conceptos y temas comunes.
+**Logodemocracia.** El modelo, la plataforma y sus fundamentos: qué problema aborda LogoDemocracy, qué significa democracia aumentada y cómo se relacionan sus módulos. Incluye también ensayos que exploran hipótesis del proyecto.
 
-Cada documento debe tener una idea central claramente identificable y permitir al lector:
+**Todo Ciudadano Sabe.** Una propuesta abierta, inspirada en el pensamiento de Gregory Bateson, de ideas con alto poder explicativo para comprender el mundo: la pauta que conecta, la diferencia que hace una diferencia, el mapa y el territorio, causalidad y retroalimentación, tipos lógicos, evolución y aprendizaje.
 
-- comprender un concepto;
-- relacionarlo con otros;
-- reconocer sus límites;
-- formular preguntas;
-- utilizarlo para interpretar situaciones concretas.
+**Alfabetización Digital para humanistas.** Para que una persona de las humanidades comprenda y use inteligencia artificial y herramientas técnicas sin convertirse en ingeniera. LogoDemocracy es el principal caso práctico.
 
-La regla editorial fundamental es:
+En el árbol se puede navegar por carpetas o buscar por etiquetas (por ejemplo, *lógica* o *atención*), porque los documentos se relacionan entre sí por conceptos y no solo por la biblioteca en que están.
 
-> "Un documento, una idea central."
+## 4. Cómo se lee en la Academia
 
-La Academia no busca que el ciudadano memorice una colección interminable de información.
+La pantalla organiza la lectura en dos pasos visibles: **leer y comprender**.
 
-Busca aumentar su capacidad para comprender y construir modelos del mundo.
+Mientras lees, la página muestra cuánto llevas y cuánto falta. Ese tiempo se calcula con unas 200 palabras por minuto, algo por debajo del promedio de lectura silenciosa de no ficción medido en inglés (unas 238) [1]; en un texto denso puede tomar más. Puedes cambiar el tamaño de la letra, elegir un ancho cómodo o amplio, y escoger entre tres temas de color: papel, oscuro o verde. Las fórmulas matemáticas se muestran bien escritas.
 
----
+Al final aparece **«Comprueba tu comprensión»**: se te pide explicar con tus palabras la idea central del texto. Lo que escribes se guarda en tu dispositivo mientras redactas. Con un botón lo envías al tutor, que te dice si captaste la idea, y ese resultado se suma a tu hipótesis de aprendizaje.
 
-## 5. Las bibliotecas de la Academia
-
-La Academia se organiza inicialmente en cuatro bibliotecas.
-
-### 5.1. Logodemocracia
-
-Presenta los conceptos, principios y componentes fundamentales de LogoDemocracy.
-
-Permite comprender:
-
-- qué problema intenta abordar el proyecto;
-- qué significa democracia aumentada;
-- cómo se relacionan sus distintos módulos;
-- qué papel cumplen la inteligencia artificial, la deliberación y la participación ciudadana.
-
-### 5.2. Todo Ciudadano Sabe
-
-Busca identificar conceptos fundamentales que permitan a una persona comprender mejor el mundo natural, social, tecnológico y político que la rodea.
-
-La pregunta que orienta esta biblioteca es:
-
-> "¿Qué debería comprender una persona para construir modelos suficientemente adecuados del mundo en el que vive y participar autónomamente en él?"
-
-No pretende ser una enciclopedia ni un currículo escolar cerrado.
-
-Es una propuesta abierta de conceptos con alto poder explicativo, conectivo o instrumental.
-
-Entre ellos pueden encontrarse:
-
-- causalidad;
-- probabilidad;
-- incertidumbre;
-- inferencia;
-- sistemas;
-- información;
-- evolución;
-- incentivos;
-- sesgos cognitivos;
-- inteligencia artificial.
-
-La selección puede cambiar a medida que aparezcan nuevos conocimientos y necesidades.
-
-### 5.3. Joe Pino
-
-Es el espacio destinado a la producción abierta de conocimiento.
-
-Los usuarios pueden presentar:
-
-- hipótesis;
-- investigaciones;
-- ensayos;
-- análisis;
-- reflexiones;
-- modelos conceptuales;
-- propuestas.
-
-Publicar una idea no significa que la plataforma la considere verdadera.
-
-El principio es:
-
-> "Toda persona puede proponer una idea; toda idea puede ser examinada."
-
-Esta distinción permite mantener abierto el espacio de producción intelectual sin confundir publicación con validación.
-
-### 5.4. Alfabetización Digital para Humanistas
-
-Busca desarrollar la capacidad de comprender y utilizar sistemas tecnológicos de manera crítica y productiva.
-
-No pretende convertir al lector en ingeniero de software.
-
-Busca que pueda comprender suficientemente conceptos como:
-
-- pensamiento computacional;
-- código;
-- arquitectura;
-- bases de datos;
-- APIs;
-- inteligencia artificial;
-- seguridad;
-- evaluación de sistemas;
-- desarrollo tecnológico.
-
-LogoDemocracy constituye el principal caso práctico de esta biblioteca.
-
----
-
-## 6. La Academia como red de conocimiento
-
-Las bibliotecas organizan los contenidos, pero los documentos también pueden relacionarse entre sí mediante conceptos compartidos.
-
-Por ejemplo:
-
-```text
-Todo Ciudadano Sabe
-│
-Probabilidad
-│
-┌──────┼──────┐
-▼      ▼      ▼
-Inferencia  Evidencia  Incertidumbre
-│
-▼
-Logodemocracia
-│
-▼
-Razonamiento público
-```
-
-
-De esta manera, la Academia no es una colección de documentos aislados.
-
-Es una red de conocimiento que permite descubrir conexiones entre conceptos y áreas diferentes.
-
----
-
-## 7. SOPHIA y el pensamiento crítico
-
-SOPHIA cumple una función especialmente importante dentro de la Academia.
-
-Su propósito no es decirle al ciudadano qué debe pensar.
-
-Su propósito es ayudarle a examinar cómo está construido aquello que piensa o aquello que está leyendo.
-
-SOPHIA puede señalar puntos que vale la pena examinar con mayor atención, por ejemplo:
-
-- una inferencia que parece ir más allá de la evidencia;
-- una relación causal insuficientemente sustentada;
-- una ambigüedad relevante;
-- una premisa que requiere mayor apoyo;
-- una diferencia entre lo que se sabe y lo que se está suponiendo;
-- una generalización que puede exceder la información disponible.
-
-El resultado se expresa mediante:
-
-**VPA — Vale la Pena Prestar Atención.**
-
-VPA no es una nota.
-
-No representa una medida de inteligencia, verdad o calidad personal.
-
-Indica que el análisis encontró uno o más aspectos que pueden ser útiles para una revisión más cuidadosa.
-
-Por eso:
-
-> "SOPHIA no dice qué pensar. Ayuda a decidir dónde vale la pena mirar con más atención."
+Esa pregunta no es un adorno. Intentar recordar y explicar lo leído, en vez de releerlo, mejora la retención a largo plazo [2], y se hace más útil cuando alguien retroalimenta la respuesta. Hoy, eso sí, la pregunta es **la misma en todos los documentos**; una pregunta pensada para cada texto está entre las mejoras pendientes.
 
 ---
 
 *Continúa en: «¿Qué es la Academia y cuál es su función en LogoDemocracy? (2/2)».*
+
+</div>

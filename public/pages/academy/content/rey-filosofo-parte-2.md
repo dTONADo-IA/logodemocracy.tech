@@ -13,164 +13,60 @@ tags:
   - academia
   - inteligencia-artificial
 ---
+<div align="justify">
+
 # Rey Filósofo: tutor cognitivo para el desarrollo del pensamiento crítico — parte 2 de 2
 
 *Viene de: «Rey Filósofo: tutor cognitivo para el desarrollo del pensamiento crítico (1/2)».*
 
-## 7. Una personalización que aprende
+## 5. Lo que cuenta la teoría y lo que la contradice
 
-El Rey Filósofo no debería asumir que una persona tiene un determinado estilo de aprendizaje simplemente porque respondió de una determinada manera a un test.
+La **zona de desarrollo próximo** es un concepto de Lev Vygotsky: la distancia entre lo que una persona puede hacer sola y lo que puede lograr con ayuda [1]. Aquí se mide de una manera simple y observable, cuánta ayuda hizo falta. Es una aproximación y no una medición de capacidad.
 
-El perfil debe ser dinámico y revisable.
+La parte de forma tiene una tensión que conviene reconocer. La idea de adaptar la enseñanza a un «estilo» de aprendizaje preferido no ha encontrado respaldo en la investigación: una revisión importante concluyó que casi no hay evidencia de que enseñar según el formato preferido mejore los resultados [2]. El diseño intenta esquivar el problema con tres decisiones: la preferencia es solo un punto de partida; la práctica pesa más que el cuestionario; y la persona puede rechazar la hipótesis. Aun así, que adaptarse a la forma de entrada ayude a aprender no está demostrado.
 
-A medida que el usuario aprende, el sistema puede observar:
+## 6. La persona tiene la última palabra
 
-- qué explicaciones facilitan la comprensión;
-- qué conceptos requieren mayor andamiaje;
-- qué tipos de preguntas producen mejores respuestas;
-- qué ejemplos resultan más útiles;
-- cuándo el usuario puede avanzar hacia una mayor abstracción;
-- cuándo necesita regresar a conocimientos previos.
+- **Ver:** en «Mi perfil de aprendizaje» lees tu hipótesis, su porqué y tu expediente de evidencia en lenguaje simple.
+- **Cuestionar:** puedes decir que una hipótesis no te representa, con un motivo si quieres. Entonces pasa a *cuestionada por ti* y **el tutor no la usa**. Si después aparece evidencia nueva, vuelve a *en revisión*, y puedes retirar tu cuestionamiento.
+- **Borrar:** puedes borrar una evidencia o todas.
 
-La experiencia pedagógica puede representarse como un proceso:
+Es la respuesta a una preocupación concreta: que un perfil de aprendizaje se sienta como los datos que una red social acumula sobre ti. Además, el sistema recorta lo que guarda (el fragmento a 400 caracteres, la pregunta a 300 y la explicación a 600), y los registros del servidor no incluyen tu mensaje ni el documento.
 
-> evaluación inicial → hipótesis pedagógica → interacción → observación → adaptación → nueva interacción
+Hay un límite que conviene saber: el tutor funciona con un modelo de lenguaje de un tercero (Gemini, de Google, mediante Vertex AI), de modo que lo que escribes en el chat y el documento activo se envían a ese servicio. El perfil se asocia a tu cuenta o, si no tienes cuenta, a una sesión de invitado, que pasa a tu cuenta cuando inicias sesión.
 
-De esta manera, la personalización no consiste solamente en elegir contenidos diferentes para cada persona.
+## 7. La Librería personal
 
-Consiste también en modificar la manera en que esos contenidos son enseñados.
+Quien inicia sesión puede pedirle al Rey Filósofo un **curso de cinco documentos** sobre cualquier tema. Primero se genera un esquema y luego los cinco textos. Tú ajustas el propósito (desde cero, profundizar, curiosidad o aplicar), la dificultad, el registro (divulgativo o técnico), tu conocimiento previo, el estilo (neutro, o inspirado en autores como Borges, Bolaño, Vargas Llosa o Saramago) y si quieres referencias. Si las pides, el modelo recibe la instrucción de usar fuentes reales y no inventarlas.
 
----
+Los cursos aparecen en la Academia como «Biblioteca personal», y en «Mi biblioteca» puedes renombrarlos, moverlos, ordenarlos en carpetas o borrarlos. Una advertencia necesaria: los escribe un modelo de lenguaje, que puede inventar datos y referencias aunque se le indique lo contrario. **Conviene verificar cualquier cita.** A diferencia de los documentos de la Academia, el equipo del proyecto no los revisa.
 
-## 8. Metacognición
+## Preguntas abiertas
 
-El pensamiento crítico requiere también la capacidad de observar el propio pensamiento.
+- **¿Mejora la comprensión?** Falta medir si leer con el tutor mejora la comprensión y el pensamiento crítico, comparado con leer sin él.
+- **¿Puede la IA juzgar si entendiste?** Hoy el veredicto de «logrado» lo propone el modelo. Falta contrastarlo con una regla fija y con evaluadores humanos.
+- **¿Responder directo basta?** El tutor prefiere explicar a preguntar. Un experimento con estudiantes de secundaria encontró que un chat de IA sin salvaguardas mejoraba el rendimiento durante la práctica, pero lo empeoraba en la prueba posterior sin ayuda; un tutor con salvaguardas mitigaba ese daño [3]. La escalera de ayuda es una salvaguarda, pero no está probado que baste.
+- **¿Adaptar a qué?** Si la forma de entrada no mejora el aprendizaje, ¿qué parte de la adaptación sí lo hace?
+- **¿Quién juzga a la IA?** El veredicto del tutor queda registrado como inferencia de la IA, pero la persona rara vez tendrá cómo comprobarlo.
 
-Por ello, el Rey Filósofo incorporará progresivamente mecanismos de metacognición.
+## Conexiones
 
-Al finalizar una interacción, por ejemplo, podrá preguntar:
+- **¿Qué es la Academia y cuál es su función en LogoDemocracy?:** el espacio de lectura donde el tutor acompaña.
+- **¿Qué es SOPHIA y cuál es su función?:** el análisis cuyos puntos de atención el tutor ayuda a comprender.
+- **¿Qué es LOGOS y cuál es su función?:** el instrumento sobre desacuerdos con el que el tutor también colabora.
+- **Principia Matemática:** el módulo que ya aporta evidencia a la hipótesis.
+- **Pensar con IA sin dejar que la IA piense por ti:** la misma preocupación por no delegar el pensamiento.
 
-- ¿Qué fue lo más difícil?
-- ¿Qué cambió en tu comprensión?
-- ¿Qué evidencia te resultó más convincente?
-- ¿Qué supuesto estabas dando por cierto?
-- ¿Cambiarías ahora tu posición?
-- ¿Qué necesitarías saber para estar más seguro?
+## Para recordar
 
-Estas interacciones cumplen una doble función.
+El Rey Filósofo es un tutor que conoce el texto que lees, se adapta a la evidencia que produces y deja que tú veas, cuestiones y borres lo que cree de ti. Hoy funcionan la conversación, la escalera de ayuda, los microtests, la hipótesis y la Librería personal; falta, sobre todo, medir si ayuda.
 
-Por una parte, ayudan al usuario a tomar conciencia de su propio proceso cognitivo.
+> Leer, preguntar, pensar y volver al texto: el aprendizaje sigue siendo tuyo.
 
-Por otra, proporcionan información al sistema para mejorar futuras experiencias de aprendizaje.
+## Referencias
 
-Por ello, el cierre de una sesión no debería entenderse simplemente como el momento en que termina una conversación.
+1. Vygotsky, L. S. (1978). *Mind in Society: The Development of Higher Psychological Processes*. Harvard University Press.
+2. Pashler, H., McDaniel, M., Rohrer, D., & Bjork, R. (2008). Learning styles: Concepts and evidence. *Psychological Science in the Public Interest, 9*(3), 105-119. https://doi.org/10.1111/j.1539-6053.2009.01038.x
+3. Bastani, H., Bastani, O., Sungu, A., Ge, H., Kabakcı, Ö., & Mariman, R. (2025). Generative AI without guardrails can harm learning: Evidence from high school mathematics. *Proceedings of the National Academy of Sciences, 122*(26), e2422633122. https://doi.org/10.1073/pnas.2422633122
 
-Puede convertirse en una nueva fuente de información pedagógica.
-
----
-
-## 9. Trayectoria de aprendizaje
-
-Con el tiempo, la interacción entre el usuario, la Academia y el Rey Filósofo permitirá construir una trayectoria de aprendizaje.
-
-Esta trayectoria podrá registrar, de acuerdo con las reglas de privacidad y gobernanza que defina la plataforma:
-
-- documentos consultados;
-- conceptos trabajados;
-- dificultades encontradas;
-- progresos observados;
-- interacciones pedagógicas;
-- resultados de microtests;
-- reflexiones metacognitivas;
-- áreas que requieren profundización.
-
-El objetivo no es acumular datos sobre el ciudadano por sí mismos.
-
-El propósito es utilizar la trayectoria para mejorar el proceso educativo y favorecer una progresión hacia una mayor autonomía cognitiva.
-
-A largo plazo, esta trayectoria podría contribuir también a mecanismos de reconocimiento o certificación de determinadas competencias cívicas, siempre que estos sistemas sean desarrollados con criterios explícitos y transparentes.
-
----
-
-## 10. El Rey Filósofo dentro de LogoDemocracy
-
-El Rey Filósofo constituye el componente pedagógico del ecosistema.
-
-Su relación con los demás módulos puede resumirse así:
-
-- **SOPHIA** — Audita la robustez del conocimiento y de los argumentos.
-- **ACADEMIA** — Organiza y proporciona conocimiento.
-- **REY FILÓSOFO** — Transforma ese conocimiento en experiencias de aprendizaje orientadas al pensamiento crítico.
-- **LOGOS** — Facilita la comprensión de desacuerdos y la deliberación.
-- **ALETHEIA** — Ayuda a reconocer mecanismos de manipulación y vulnerabilidad cognitiva.
-- **AGORA** — Permite practicar deliberación y participación política.
-- **MYTHOS** — Amplía la memoria colectiva mediante sistemas capaces de recuperar y relacionar información relevante.
-
-En este ecosistema, el Rey Filósofo cumple una función específica:
-
-> "Transformar conocimiento disponible en capacidad cognitiva desarrollada."
-
----
-
-## 11. Desarrollo progresivo
-
-El Rey Filósofo no será construido como un sistema completamente terminado desde el comienzo.
-
-Su desarrollo será progresivo.
-
-La primera versión podrá ofrecer acompañamiento sobre los documentos de la Academia.
-
-Posteriormente podrán incorporarse:
-
-- autenticación de usuarios;
-- microtests;
-- perfil pedagógico;
-- estimación inicial de la Zona de Desarrollo Próximo;
-- memoria tutorial;
-- cierres metacognitivos;
-- adaptación de explicaciones;
-- seguimiento de trayectoria de aprendizaje;
-- integración más profunda con SOPHIA y la Academia.
-
-Esta evolución permitirá que el diseño pedagógico se construya también a partir de la experiencia real de los usuarios.
-
-El sistema deberá aprender qué formas de acompañamiento favorecen efectivamente el aprendizaje, en lugar de asumirlas de antemano.
-
----
-
-## 12. Principio rector
-
-LogoDemocracy no pretende construir una inteligencia artificial que piense por los ciudadanos.
-
-Pretende construir una inteligencia artificial que contribuya a que los ciudadanos aprendan a pensar mejor.
-
-El Rey Filósofo no debe optimizar la persuasión.
-
-Debe favorecer el aprendizaje.
-
-No debe buscar la obediencia del usuario.
-
-Debe favorecer su autonomía.
-
-No debe eliminar la dificultad intelectual.
-
-Debe proporcionar el andamiaje necesario para que el usuario pueda enfrentar progresivamente dificultades mayores.
-
-Por ello:
-
-> "El mejor resultado del Rey Filósofo no es que el ciudadano necesite cada vez más al tutor, sino que necesite cada vez menos ayuda para pensar por sí mismo."
-
----
-
-## 13. Principio pedagógico definitivo
-
-El Rey Filósofo existe para desarrollar pensamiento crítico y autonomía cognitiva.
-
-- La Academia proporciona el conocimiento.
-- El Rey Filósofo proporciona el andamiaje.
-- La interacción proporciona la experiencia.
-- La metacognición permite observar el propio aprendizaje.
-- La personalización adapta el camino.
-- Y el ciudadano realiza el acto fundamental:
-
-> "pensar por sí mismo."
+</div>
