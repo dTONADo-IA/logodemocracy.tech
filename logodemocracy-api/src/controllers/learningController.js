@@ -137,3 +137,66 @@ exports.deleteAll = async (req, res, next) => {
     next(error);
   }
 };
+
+// ─────────────────────────────────────────────────────────────
+// Principia Matemática: el módulo informa diagnóstico, ejercicios y
+// autoexplicaciones. El servidor valida, calcula el nivel de ayuda y
+// guarda; la hipótesis se recalcula siempre desde la evidencia.
+// ─────────────────────────────────────────────────────────────
+const mathHypothesis = require('../services/rf/mathHypothesis');
+const MATH_IDS = mathHypothesis.CAPS.map(function (c) { return c.id; });
+const OBJETIVOS = ['entender', 'universidad', 'recuperar', 'acompanar', 'disfrutar'];
+
+function entero(v, min, max) {
+  const n = parseInt(v, 10);
+  if (isNaN(n)) return min;
+  return Math.max(min, Math.min(max, n));
+}
+
+exports.recordPrincipia = async (req, res, next) => {
+  try {
+    const owner = await requireOwner(req, res);
+    if (!owner) return;
+    const b = req.body || {};
+    let data = null;
+
+    if (b.tipo === 'diagnostico') {
+      const intentos = (Array.isArray(b.intentos) ? b.intentos : []).slice(0, 12)
+        .filter(function (a) { return a && MATH_IDS.indexOf(a.cap) !== -1; })
+        .map(function (a) { return { cap: a.cap, ok: a.ok === true }; });
+      if (!intentos.length) return res.status(400).json({ error: 'Diagnóstico vacío.' });
+      const objetivos = (Array.isArray(b.objetivos) ? b.objetivos : [])
+        .filter(function (o) { return OBJETIVOS.indexOf(o) !== -1; });
+      data = {
+        kind: 'matematica_diagnostico',
+        observation: { intentos: intentos, base: mathHypothesis.baseFromAttempts(intentos), objetivos: objetivos }
+      };
+    } else if (b.tipo === 'ejercicio') {
+      if (MATH_IDS.indexOf(b.cap) === -1) return res.status(400).json({ error: 'Capítulo desconocido.' });
+      const obs = {
+        cap: b.cap,
+        ok: b.ok === true,
+        intentos: entero(b.intentos, 1, 3),
+        pistas: entero(b.pistas, 0, 5),
+        repaso: b.repaso === true
+      };
+      data = { kind: 'matematica_ejercicio', observation: obs, help_level: mathHypothesis.helpLevel(obs) };
+    } else if (b.tipo === 'autoexplicacion') {
+      if (MATH_IDS.indexOf(b.cap) === -1) return res.status(400).json({ error: 'Capítulo desconocido.' });
+      const texto = recorder.clip(b.texto, 600);
+      if (!texto) return res.status(400).json({ error: 'Texto vacío.' });
+      data = { kind: 'matematica_autoexplicacion', observation: { cap: b.cap, texto: texto } };
+    } else {
+      return res.status(400).json({ error: 'Tipo de evidencia desconocido.' });
+    }
+
+    const doc = await recorder.record(owner, Object.assign({
+      source: 'principia',
+      judge: 'regla',
+      context: { module: 'principia' }
+    }, data));
+    res.json({ ok: !!doc, id: doc ? String(doc._id) : null });
+  } catch (error) {
+    next(error);
+  }
+};

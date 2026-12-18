@@ -138,6 +138,21 @@ function describe(ev) {
       const v = { logrado: 'lo lograste', parcial: 'lo lograste en parte', no_logrado: 'todavía no' }[o.verdict] || 'sin veredicto';
       return 'Explicaste una idea con tus palabras' + doc + ': ' + v + ' (según el tutor).';
     }
+    case 'matematica_diagnostico': {
+      const math = require('./mathHypothesis');
+      const base = math.baseFromAttempts(o.intentos);
+      const sig = math.CAPS[base + 1];
+      return 'Hiciste el diagnóstico de Principia Matemática' +
+        (sig ? ': tu punto de partida quedó en «' + sig.titulo + '».' : ': resolviste toda la ruta.');
+    }
+    case 'matematica_ejercicio': {
+      const math = require('./mathHypothesis');
+      const como = ['sin ayuda', 'con una pista o un segundo intento', 'con varias pistas o intentos', 'después de ver la solución'][math.helpLevel(o)];
+      return (o.ok ? 'Resolviste un ejercicio de «' + math.titulo(o.cap) + '» ' + como
+        : 'Un ejercicio de «' + math.titulo(o.cap) + '» no salió; viste la solución') + ' (Principia).';
+    }
+    case 'matematica_autoexplicacion':
+      return 'Explicaste con tus palabras una idea matemática en Principia.';
     case 'cuestionamiento':
       return 'Marcaste una hipótesis como «esto no me representa».';
     case 'cuestionamiento_retirado':

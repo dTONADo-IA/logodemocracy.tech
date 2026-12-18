@@ -8,6 +8,7 @@ const { optionalAuth } = require('../middlewares/auth');
 router.get('/hipotesis', optionalAuth, c.getHypothesis);
 router.get('/evidencia', optionalAuth, c.listEvidence);
 router.post('/cuestionar', optionalAuth, c.contest);
+router.post('/principia', optionalAuth, c.recordPrincipia);
 router.post('/retirar-cuestionamiento', optionalAuth, c.withdrawContest);
 router.delete('/evidencia/:id', optionalAuth, c.deleteOne);
 // Borrado total por POST para poder exigir confirmación en el cuerpo.

@@ -45,7 +45,9 @@
   }
   function fmtTex(n, dec) { return fmt(n, dec).replace(',', '{,}'); }
   function parseNum(s) {
-    s = String(s || '').trim().replace(/\u2212/g, '-').replace(/\s+/g, '').replace(',', '.');
+    s = String(s || '').trim().replace(/\u2212/g, '-').replace(/\s+/g, '').replace(/^\$/, '');
+    if (/^-?\d{1,3}(\.\d{3})+(,\d+)?$/.test(s)) s = s.replace(/\./g, ''); /* 6.000 = seis mil (es-CL) */
+    s = s.replace(',', '.');
     if (!s) return NaN;
     var m = s.match(/^(-?\d+(?:\.\d+)?)\/(-?\d+(?:\.\d+)?)$/);
     if (m) { var d = parseFloat(m[2]); return d === 0 ? NaN : parseFloat(m[1]) / d; }
@@ -83,11 +85,12 @@
     return out || '0';
   }
   function par(n) { return n < 0 ? '(' + n + ')' : String(n); }
+  function gcd(a, b) { a = Math.abs(a); b = Math.abs(b); while (b) { var t = b; b = a % b; a = t; } return a || 1; }
 
   /* ---------------- estado (localStorage protegido) ---------------- */
   var S = cargar();
   function base() {
-    return { xp: 0, racha: { ultimo: null, dias: 0 }, caps: {}, sellos: {}, dict: {}, evidencias: [], predicciones: [], prefs: { escala: 1, gramatica: true } };
+    return { xp: 0, racha: { ultimo: null, dias: 0 }, caps: {}, sellos: {}, dict: {}, evidencias: [], predicciones: [], prefs: { escala: 1, gramatica: true }, objetivos: [], diag: null, pendientes: [], hipServidor: null, vioBienvenida: false };
   }
   function cargar() {
     try {
@@ -269,6 +272,68 @@
   }
 
   var GEN = {
+    numeros: [
+      function () {
+        var a = rnd(-9, 9) || 4, b = rnd(2, 5), c = pick([-6, -5, -4, -3, -2, 2, 3, 4]), r = a + b * c;
+        return {
+          enunciado: 'Calcula respetando el orden de las operaciones.', formula: a + ' + ' + b + '\\cdot(' + c + ')', tipo: 'num', respuesta: r,
+          errores: [{ v: (a + b) * c, msg: 'Sumaste primero. La multiplicación va antes que la suma.' },
+            { v: a - b * c, msg: 'Revisa el signo: ' + (c < 0 ? 'más por menos da menos.' : 'más por más da más.') }],
+          pistas: ['Primero la multiplicación: ' + T(b + '\\cdot(' + c + ')') + '.', T(b + '\\cdot(' + c + ') = ' + b * c) + '. Ahora súmale ' + par(a) + '.'],
+          solucion: T(a + ' + ' + par(b * c) + ' = ' + r)
+        };
+      },
+      function () {
+        var q = pick([2, 3, 4, 5, 6]), s = pick([2, 3, 4, 6]), p = rnd(1, q - 1), r2 = rnd(1, s - 1);
+        var den = q * s / gcd(q, s), num = p * den / q + r2 * den / s, g = gcd(num, den);
+        return {
+          enunciado: 'Suma las fracciones. Puedes responder con fracción (ej.: 5/6) o con decimal.', formula: '\\frac{' + p + '}{' + q + '} + \\frac{' + r2 + '}{' + s + '}', tipo: 'num', respuesta: num / den,
+          errores: [{ v: (p + r2) / (q + s), msg: 'Sumaste numeradores y denominadores por separado. Media pizza más media pizza no es 2/4: es una pizza entera.' }],
+          pistas: ['Solo se pueden sumar trozos del mismo tamaño: busca un denominador común.', 'Usa ' + den + ' como denominador común: ' + T('\\frac{' + p * den / q + '}{' + den + '} + \\frac{' + r2 * den / s + '}{' + den + '}') + '.'],
+          solucion: T('\\frac{' + p * den / q + '}{' + den + '} + \\frac{' + r2 * den / s + '}{' + den + '} = \\frac{' + num + '}{' + den + '}' + (g > 1 ? ' = \\frac{' + num / g + '}{' + den / g + '}' : ''))
+        };
+      },
+      function () {
+        var d = pick([3, 4, 5]), n = pick([1, d - 1]), total = d * rnd(3, 30) * 100, r = total / d * n, miles = function (x) { return String(x).replace(/\B(?=(\d{3})+(?!\d))/g, '.'); };
+        return {
+          enunciado: 'Una tienda descuenta ' + (n === 1 ? 'un ' : 'los ') + n + '/' + d + ' del precio de un producto de $' + miles(total) + '. ¿De cuántos pesos es el descuento?', formula: '\\frac{' + n + '}{' + d + '}\\ \\text{de}\\ ' + total, tipo: 'num', respuesta: r,
+          errores: [{ v: total * d / n, msg: 'Lo hiciste al revés: «' + n + '/' + d + ' de» significa dividir en ' + d + ' partes y tomar ' + n + '.' },
+            { v: total - r, msg: 'Ese es el precio final. La pregunta es cuánto es el descuento.' }],
+          pistas: ['Divide el total en ' + d + ' partes iguales.', 'Cada parte vale ' + total / d + '. Toma ' + n + ' de esas partes.'],
+          solucion: T(total + ' \\div ' + d + ' = ' + total / d + ',\\quad ' + total / d + '\\cdot ' + n + ' = ' + r)
+        };
+      }
+    ],
+    potencias: [
+      function () {
+        var a = rnd(2, 5), n = a === 5 ? rnd(2, 3) : rnd(2, 4), r = Math.pow(a, n);
+        return {
+          enunciado: '¿Cuánto vale esta potencia?', formula: a + '^{' + n + '}', tipo: 'num', respuesta: r,
+          errores: [{ v: a * n, msg: 'Multiplicaste la base por el exponente. El exponente dice cuántas veces se multiplica ' + a + ' por sí mismo.' }],
+          pistas: [T(a + '^{' + n + '}') + ' significa multiplicar ' + a + ' por sí mismo ' + n + ' veces.', T(Array(n + 1).join(a + '\\cdot').slice(0, -5)) + '.'],
+          solucion: T(Array(n + 1).join(a + '\\cdot').slice(0, -5) + ' = ' + r)
+        };
+      },
+      function () {
+        var a = rnd(1, 9), b = rnd(2, 5), c = rnd(2, 4), r = a + b * c * c;
+        return {
+          enunciado: 'Calcula respetando el orden de las operaciones.', formula: a + ' + ' + b + '\\cdot ' + c + '^2', tipo: 'num', respuesta: r,
+          errores: [{ v: (a + b) * c * c, msg: 'Sumaste antes de multiplicar. El orden es: potencias, luego multiplicaciones, al final sumas.' },
+            { v: a + (b * c) * (b * c), msg: 'El cuadrado afecta solo al ' + c + ', no a ' + T(b + '\\cdot ' + c) + '.' }],
+          pistas: ['Orden: primero potencias, después multiplicación, al final la suma.', T(c + '^2 = ' + c * c) + '; luego ' + T(b + '\\cdot ' + c * c) + '.'],
+          solucion: T(a + ' + ' + b + '\\cdot ' + c * c + ' = ' + a + ' + ' + b * c * c + ' = ' + r)
+        };
+      },
+      function () {
+        var k = rnd(2, 6), conPar = Math.random() < 0.5;
+        return {
+          enunciado: 'Ojo con el paréntesis: ¿cuánto vale?', formula: conPar ? '(-' + k + ')^2' : '-' + k + '^2', tipo: 'num', respuesta: conPar ? k * k : -k * k,
+          errores: [{ v: conPar ? -k * k : k * k, msg: conPar ? 'Con paréntesis, lo que se eleva es el ' + T('-' + k) + ' completo: menos por menos da más.' : 'Sin paréntesis, el exponente afecta solo al ' + k + '; el signo menos se aplica después.' }],
+          pistas: ['El exponente afecta solo a lo que tiene inmediatamente a su izquierda.', conPar ? T('(-' + k + ')\\cdot(-' + k + ')') : T('-(' + k + '\\cdot ' + k + ')')],
+          solucion: conPar ? T('(-' + k + ')^2 = (-' + k + ')\\cdot(-' + k + ') = ' + k * k) : T('-' + k + '^2 = -(' + k + '\\cdot ' + k + ') = ' + (-k * k))
+        };
+      }
+    ],
     lenguaje: [
       function () {
         var k = rnd(2, 5), x = rnd(3, 9), b = rnd(1, Math.min(9, k * x - 1)), c = k * x - b;
@@ -558,7 +623,72 @@
   /* ---------------- capítulos ---------------- */
   var CAPS = [
     {
-      id: 'lenguaje', titulo: 'El lenguaje', sub: 'Leer una fórmula como una oración', sim: 'x',
+      id: 'numeros', titulo: 'Números con signo y fracciones', sub: 'Deudas, partes y repartos', sim: '\\tfrac{a}{b}', sello: 'Sello de Brahmagupta',
+      ejemplo: '¿Cuánto descuentan si rebajan 3/4 de un precio? ¿Cuál es tu saldo si debías y pagaste?',
+      palabras: [{ t: '-a', lee: '«menos a»: el opuesto de a; en la vida diaria, una deuda' }, { t: '\\frac{a}{b}', lee: '«a partido por b»: un entero dividido en b partes iguales, de las que tomas a' }],
+      historia: {
+        epoca: 'c. 1650 a. C. · Egipto   ·   628 · India', titulo: 'El papiro de Rhind y Brahmagupta',
+        texto: 'El escriba egipcio Ahmes copió en un papiro decenas de problemas para repartir pan y cerveza: usaban fracciones como 1/2, 1/3 o 1/7 para que nadie recibiera de menos. Siglos después, en la India, Brahmagupta escribió reglas para operar con el cero y con los números negativos, a los que llamó «deudas» frente a las «fortunas». Europa tardó casi mil años en aceptar que un número pudiera ser menos que nada.',
+        impacto: 'El saldo de una cuenta, la temperatura bajo cero, una receta para la mitad de personas o un descuento del 25 %: todo es esta aritmética.'
+      },
+      lab: {
+        pregunta: 'Debes $3 y pides prestados $5 más. ¿Cuál es tu saldo?',
+        opciones: ['−8 (debes 8)', '−2 (debes 2)', '+2 (tienes 2)'], correcta: 0,
+        explicacion: 'Una deuda que crece te aleja más del cero: −3 + (−5) = −8. En la recta numérica, sumar un negativo es caminar hacia la izquierda.',
+        montar: function (lab) {
+          var cv = lienzo(lab, 0.42), out = document.createElement('div'), a = -3, b = -5;
+          out.className = 'pm-readout'; lab.appendChild(out);
+          function dib() {
+            if (!document.body.contains(cv.canvas)) return false;
+            cv.ajustar(); cv.vista({ x0: -11, x1: 11, y0: -1, y1: 3 }); cv.ejes(1, 10);
+            cv.linea(0, 1, a, 1, cv.col.var, 3); cv.punto(a, 1, cv.col.var, 5);
+            cv.linea(a, 2, a + b, 2, cv.col.op, 3); cv.punto(a + b, 2, cv.col.op, 6);
+            cv.linea(a + b, 0, a + b, 2, cv.col.suave, 1, true);
+          }
+          redibujos.push(dib);
+          deslizador(lab, { etiqueta: 'Saldo inicial a', min: -5, max: 5, paso: 1, valor: -3 }, function (v) { a = v; dib(); upd(); });
+          deslizador(lab, { etiqueta: 'Lo que sumas b', min: -6, max: 6, paso: 1, valor: -5 }, function (v) { b = v; dib(); upd(); });
+          function upd() { out.innerHTML = T(par(a) + ' + ' + par(b) + ' = ' + (a + b), true); }
+        }
+      }
+    },
+    {
+      id: 'potencias', titulo: 'Potencias y orden', sub: 'Multiplicar muchas veces y en qué orden', sim: 'a^n', sello: 'Sello del Contador de Arena',
+      ejemplo: 'Si una noticia la reenvían dos personas cada hora, ¿cuántas la habrán recibido en 10 horas?',
+      palabras: [{ t: 'a^n', lee: '«a elevado a n»: a multiplicado por sí mismo n veces' }, { t: '(\\;)', lee: 'paréntesis: «haz esto primero»' }],
+      historia: {
+        epoca: 'c. 250 a. C. · Siracusa   ·   1637 · Leiden', titulo: 'Arquímedes y René Descartes',
+        texto: 'En <i>El contador de arena</i>, Arquímedes se propuso calcular cuántos granos de arena cabrían en todo el universo. Los números de su época no alcanzaban, así que inventó una manera de nombrar cantidades gigantescas agrupándolas por potencias. Casi dos mil años después, Descartes popularizó la forma de escribirlas que usamos hoy: un número pequeño arriba, como en <b>x³</b>.',
+        impacto: 'La distancia a las estrellas, el tamaño de un virus, el interés compuesto de un crédito y la velocidad de contagio de una epidemia se escriben con potencias.'
+      },
+      lab: {
+        pregunta: 'Doblas una hoja por la mitad, y otra vez, y otra… 10 veces. ¿Cuántas capas de papel tienes?',
+        opciones: ['20', '100', '1024'], correcta: 2,
+        explicacion: 'Cada doblez duplica las capas: 2 · 2 · 2 … diez veces = 2¹⁰ = 1024. Las potencias crecen mucho más rápido de lo que la intuición espera.',
+        montar: function (lab) {
+          var cv = lienzo(lab, 0.62), out = document.createElement('div'), n = 4;
+          out.className = 'pm-readout'; lab.appendChild(out);
+          function dib() {
+            if (!document.body.contains(cv.canvas)) return false;
+            cv.ajustar(); cv.vista({ x0: -0.8, x1: 10.8, y0: 0, y1: 1100 }); cv.ejes(1, 200);
+            var g = cv.ctx;
+            for (var k = 0; k <= n; k++) {
+              var h = Math.pow(2, k);
+              g.fillStyle = k === n ? cv.col.op : cv.col.var; g.globalAlpha = k === n ? 0.9 : 0.35;
+              g.fillRect(cv.X(k - 0.35), cv.Y(h), cv.X(k + 0.35) - cv.X(k - 0.35), cv.Y(0) - cv.Y(h));
+            }
+            g.globalAlpha = 1;
+          }
+          redibujos.push(dib);
+          deslizador(lab, { etiqueta: 'Dobleces', min: 0, max: 10, paso: 1, valor: 4 }, function (v) {
+            n = v; dib();
+            out.innerHTML = T('2^{' + n + '} = ' + (n ? Array(n + 1).join('2\\cdot').slice(0, -5) : '1') + (n > 1 ? ' = ' + Math.pow(2, n) : ''), true);
+          });
+        }
+      }
+    },
+    {
+      id: 'lenguaje', ejemplo: 'Un taxi cobra $500 de bajada y $300 por kilómetro. Si pagaste $3.200, ¿cuántos kilómetros recorriste?', titulo: 'El lenguaje', sub: 'Leer una fórmula como una oración', sim: 'x',
       sello: 'Sello de Recorde',
       palabras: [{ t: '=', lee: '«es igual a»: lo de la izquierda y lo de la derecha nombran la misma cantidad' }, { t: 'x', lee: 'un número que todavía no conocemos (una incógnita)' }],
       historia: {
@@ -595,7 +725,7 @@
       }
     },
     {
-      id: 'funciones', titulo: 'Funciones', sub: 'Máquinas que transforman números', sim: 'f(x)', sello: 'Sello de Descartes',
+      id: 'funciones', ejemplo: '¿Cuánto pagarás de luz según los kWh que consumas? Una cuenta es una función.', titulo: 'Funciones', sub: 'Máquinas que transforman números', sim: 'f(x)', sello: 'Sello de Descartes',
       palabras: [{ t: 'f(x)', lee: '«f de x»: lo que la máquina f entrega cuando le das x' }],
       historia: {
         epoca: '1637 · Leiden   ·   1734 · San Petersburgo', titulo: 'René Descartes y Leonhard Euler',
@@ -627,7 +757,7 @@
       }
     },
     {
-      id: 'pendiente', titulo: 'Razón de cambio', sub: 'Cuánto cambia algo por cada paso', sim: '\\Delta', sello: 'Sello de Oresme',
+      id: 'pendiente', ejemplo: '¿A qué velocidad media fuiste si recorriste 120 km entre las 10:00 y las 11:30?', titulo: 'Razón de cambio', sub: 'Cuánto cambia algo por cada paso', sim: '\\Delta', sello: 'Sello de Oresme',
       palabras: [{ t: '\\Delta', lee: '«delta»: cuánto cambió algo (final menos inicial)' }, { t: '\\frac{\\Delta y}{\\Delta x}', lee: 'pendiente: cuánto cambia y por cada unidad que avanza x' }],
       historia: {
         epoca: 'c. 1350 · París', titulo: 'Nicole Oresme',
@@ -661,7 +791,7 @@
       }
     },
     {
-      id: 'limites', titulo: 'Límites', sub: 'Acercarse tanto como se quiera', sim: '\\lim', sello: 'Sello de Arquímedes',
+      id: 'limites', ejemplo: '¿Por qué π vale 3,14159…? Lo vas a calcular como Arquímedes, con polígonos.', titulo: 'Límites', sub: 'Acercarse tanto como se quiera', sim: '\\lim', sello: 'Sello de Arquímedes',
       palabras: [{ t: '\\lim_{x\\to a}', lee: '«límite cuando x tiende a a»: hacia dónde se acerca algo, aunque nunca llegue' }, { t: '\\infty', lee: '«infinito»: crecer sin tope' }],
       historia: {
         epoca: 'c. 450 a. C. · Elea   ·   c. 250 a. C. · Siracusa', titulo: 'Zenón y Arquímedes',
@@ -696,7 +826,7 @@
       }
     },
     {
-      id: 'derivada', titulo: 'La derivada', sub: 'La pendiente en un instante', sim: 'f\'', sello: 'Sello de Leibniz',
+      id: 'derivada', ejemplo: '¿Qué marca el velocímetro en un instante exacto, y no en promedio?', titulo: 'La derivada', sub: 'La pendiente en un instante', sim: 'f\'', sello: 'Sello de Leibniz',
       palabras: [{ t: 'f\'(x)', lee: '«f prima de x»: la pendiente de f justo en el punto x' }, { t: '\\frac{dy}{dx}', lee: 'notación de Leibniz: un cambio infinitamente pequeño de y sobre uno de x' }],
       historia: {
         epoca: '1666 · Woolsthorpe   ·   1684 · Leipzig', titulo: 'Isaac Newton y Gottfried Leibniz',
@@ -728,7 +858,7 @@
       }
     },
     {
-      id: 'reglas', titulo: 'Reglas para derivar', sub: 'El cálculo se vuelve algoritmo', sim: 'x^n', sello: 'Sello de L\'Hôpital',
+      id: 'reglas', ejemplo: 'Derivar cualquier polinomio en segundos, como lo hace un computador.', titulo: 'Reglas para derivar', sub: 'El cálculo se vuelve algoritmo', sim: 'x^n', sello: 'Sello de L\'Hôpital',
       palabras: [{ t: '(x^n)\' = n\\,x^{n-1}', lee: 'regla de la potencia: el exponente baja como factor y se le resta uno' }, { t: '(c)\' = 0', lee: 'lo que no cambia tiene derivada cero' }],
       historia: {
         epoca: '1684 · Leipzig   ·   1696 · París', titulo: 'Leibniz, Bernoulli y L\'Hôpital',
@@ -758,7 +888,7 @@
       }
     },
     {
-      id: 'optimizar', titulo: 'Optimizar', sub: 'Encontrar lo mejor posible', sim: '\\max', sello: 'Sello de Kepler',
+      id: 'optimizar', ejemplo: '¿Qué corte de una lámina de cartón da la caja que guarda más?', titulo: 'Optimizar', sub: 'Encontrar lo mejor posible', sim: '\\max', sello: 'Sello de Kepler',
       palabras: [{ t: 'f\'(x) = 0', lee: 'en una cima o en un valle la pendiente es cero: ahí se busca lo óptimo' }],
       historia: {
         epoca: '1615 · Linz   ·   c. 1636 · Toulouse', titulo: 'Johannes Kepler y Pierre de Fermat',
@@ -794,7 +924,7 @@
       }
     },
     {
-      id: 'integral', titulo: 'La integral', sub: 'Sumar infinitas franjas', sim: '\\int', sello: 'Sello de Riemann',
+      id: 'integral', ejemplo: '¿Cuánta agua salió de un grifo si conoces su caudal minuto a minuto?', titulo: 'La integral', sub: 'Sumar infinitas franjas', sim: '\\int', sello: 'Sello de Riemann',
       palabras: [{ t: '\\int_a^b f(x)\\,dx', lee: '«integral de a a b»: la suma de infinitas franjas finísimas, es decir, el área bajo f' }],
       historia: {
         epoca: 'c. 250 a. C. · Siracusa   ·   1854 · Gotinga', titulo: 'Arquímedes y Bernhard Riemann',
@@ -830,7 +960,7 @@
       }
     },
     {
-      id: 'fundamental', titulo: 'El teorema fundamental', sub: 'Cambiar y acumular son inversos', sim: '\\int\\!d', sello: 'Sello de Newton y Leibniz',
+      id: 'fundamental', ejemplo: 'Calcular un área curva exacta sin dibujar un solo rectángulo.', titulo: 'El teorema fundamental', sub: 'Cambiar y acumular son inversos', sim: '\\int\\!d', sello: 'Sello de Newton y Leibniz',
       palabras: [{ t: '\\int_a^b f(x)\\,dx = F(b) - F(a)', lee: 'si F\' = f, el área bajo f es lo que F acumuló entre a y b' }],
       historia: {
         epoca: '1670 · Cambridge   ·   1666-1686', titulo: 'Isaac Barrow, Newton y Leibniz',
@@ -889,51 +1019,303 @@
     if (h) { h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); }
   }
 
+  /* ---------------- punto de partida y zona de desarrollo próximo ---------------- */
+  var OBJETIVOS = [
+    { id: 'entender', t: 'Entender para qué sirve la matemática', r: 'Cada capítulo parte con la historia de para qué se inventó esa idea y qué cambió en el mundo.' },
+    { id: 'universidad', t: 'Prepararme para Cálculo en la universidad', r: 'La ruta termina en el teorema fundamental del cálculo: el corazón de Cálculo 1.' },
+    { id: 'recuperar', t: 'Recuperar lo que olvidé del colegio', r: 'Empiezas en tu punto, no desde cero: lo que ya sabes queda marcado y puedes repasarlo cuando quieras.' },
+    { id: 'acompanar', t: 'Acompañar a alguien con sus tareas', r: 'Las pistas y las soluciones paso a paso sirven también para explicarle a otra persona.' },
+    { id: 'disfrutar', t: 'Por curiosidad y por el gusto de resolver', r: 'Laboratorios, rachas y sellos: resolver por el gusto de hacerlo.' }
+  ];
+  /* Ejercicio de cada capítulo que se usa en el diagnóstico. */
+  var DIAG = { numeros: 0, potencias: 1, lenguaje: 1, funciones: 1, pendiente: 0, limites: 0, derivada: 0, reglas: 1, optimizar: 0, integral: 1, fundamental: 0 };
+  var RONDAS_DIAG = 5;
+
+  /* El nivel más alto resuelto sin fallar uno más fácil (misma regla que el servidor). */
+  function baseDe(intentos) {
+    var base = -1;
+    intentos.forEach(function (a) {
+      if (!a.ok) return;
+      var falla = intentos.some(function (b) { return !b.ok && idx(b.cap) <= idx(a.cap); });
+      if (!falla && idx(a.cap) > base) base = idx(a.cap);
+    });
+    return base;
+  }
+  function inicioRuta() { return S.diag ? S.diag.base + 1 : 0; }
+  /* ZDP local: los dos primeros capítulos desde el punto de partida que aún no son competentes.
+     Si la hipótesis del servidor indica otro capítulo, se parte desde ese. */
+  function capsZdp() {
+    var desde = inicioRuta();
+    if (S.hipServidor && S.hipServidor.capitulo && idx(S.hipServidor.capitulo) >= 0 && S.hipServidor.estado !== 'cuestionada') desde = idx(S.hipServidor.capitulo);
+    var out = [];
+    for (var i = desde; i < CAPS.length && out.length < 2; i++) if (NIVELES.indexOf(cap(CAPS[i].id).nivel) < 3) out.push(CAPS[i]);
+    return out;
+  }
+
+  /* ---------------- sincronización con la hipótesis de aprendizaje ---------------- */
+  var enviando = false;
+  function sid() {
+    try { if (window.LDIdentityProvider && typeof LDIdentityProvider.getSessionId === 'function') return LDIdentityProvider.getSessionId(); } catch (e) { /* sin sesión */ }
+    return null;
+  }
+  function enviar(body) {
+    S.pendientes = S.pendientes || [];
+    S.pendientes.push(body);
+    if (S.pendientes.length > 150) S.pendientes = S.pendientes.slice(-150);
+    guardar();
+    return vaciar();
+  }
+  function vaciar() {
+    if (enviando || !S.pendientes || !S.pendientes.length || !window.ApiClient || typeof ApiClient.request !== 'function') return Promise.resolve();
+    enviando = true;
+    var b = S.pendientes[0], s = sid();
+    return ApiClient.request({ service: 'reyfilosofo', endpoint: '/aprendizaje/principia', method: 'POST', body: Object.assign({}, b, s ? { sessionId: s } : {}) })
+      .then(function () { S.pendientes.shift(); guardar(); enviando = false; return vaciar(); })
+      .catch(function () {
+        b._fallos = (b._fallos || 0) + 1;
+        if (b._fallos >= 4) S.pendientes.shift();
+        guardar(); enviando = false;
+      });
+  }
+  function cargarHipotesis() {
+    if (!window.ApiClient || typeof ApiClient.request !== 'function') return Promise.resolve(null);
+    var s = sid();
+    return vaciar().then(function () {
+      return ApiClient.request({ service: 'reyfilosofo', endpoint: '/aprendizaje/hipotesis', method: 'GET', query: s ? { sessionId: s } : null });
+    }).then(function (d) {
+      var hs = (d && d.hipotesis || []).filter(function (h) { return h.ambito === 'matematica'; });
+      var g = hs.filter(function (h) { return h.key === 'zdp:matematica'; })[0] || null;
+      S.hipServidor = g ? { capitulo: g.capitulo || null, estado: g.estado } : null;
+      guardar();
+      return { global: g, todas: hs };
+    }).catch(function () { return null; });
+  }
+  var ESTADO_TXT = { inicial: 'Inicial', sostenida: 'Sostenida', en_revision: 'En revisión', cuestionada: 'Cuestionada por ti' };
+  function tarjetaHipotesis(host) {
+    var box = document.createElement('div');
+    box.className = 'pm-card pm-hip';
+    box.innerHTML = '<p class="pm-kicker">Tu hipótesis de aprendizaje</p><p class="pm-muted">Consultando a Rey Filósofo…</p>';
+    host.appendChild(box);
+    cargarHipotesis().then(function (r) {
+      if (!document.body.contains(box)) return;
+      if (!r || !r.global) {
+        box.innerHTML = '<p class="pm-kicker">Tu hipótesis de aprendizaje</p><p class="pm-muted">Todavía no hay una hipótesis guardada en tu perfil' + (r ? '' : ' (no pudimos conectarnos ahora; tu avance queda guardado y se enviará después)') + '.</p>';
+        return;
+      }
+      var g = r.global;
+      box.innerHTML = '<p class="pm-kicker">Tu hipótesis de aprendizaje · Rey Filósofo</p>' +
+        '<p><span class="pm-nivel n-competente">' + esc(g.zona_nombre || '') + '</span> <span class="pm-nivel">' + esc(ESTADO_TXT[g.estado] || g.estado) + '</span></p>' +
+        '<p>' + esc(g.afirmacion) + '</p>' +
+        '<details><summary>¿Por qué lo creemos?</summary><ul>' + (g.porque || []).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></details>' +
+        '<p class="pm-muted" style="font-size:14px;margin-top:10px">Es una hipótesis, no una nota: cambia con cada ejercicio. Si no te representa, puedes <a href="/pages/rey-filosofo.html">revisarla o cuestionarla en Rey Filósofo</a>.</p>';
+      actualizarLateral();
+    });
+  }
+
+  /* ---------------- bienvenida: objetivos + ejemplos ---------------- */
+  function bienvenida(c) {
+    vistaActual = 'bienvenida';
+    var sel = (S.objetivos || []).slice();
+    c.innerHTML =
+      '<section class="pm-hero"><p class="pm-kicker">Prótesis cognitiva · beta</p><h1>Principia Matemática</h1>' +
+      '<p>En el colegio aprendimos a resolver ejercicios, pero pocas veces nos dijeron para qué. La matemática es un <b>lenguaje</b>: tiene sustantivos, verbos y oraciones, y con él la humanidad aprendió a medir lo que cambia y a calcular lo que nadie puede ver.</p>' +
+      '<div class="pm-hero-formula pm-gramatica"><div data-f></div><p class="pm-hero-trad">«La distancia recorrida es la suma de todas las velocidades por cada instante.»</p></div></section>' +
+      '<h2>1 · ¿Qué te gustaría lograr?</h2><p class="pm-muted">Elige uno o varios. Con esto armamos tu propuesta.</p><div class="pm-opts" data-obj></div>' +
+      '<h2>2 · Lo que vas a poder resolver</h2><ul class="pm-ejemplos" data-ej></ul>' +
+      '<h2>3 · Tu punto de partida</h2>' +
+      '<p>Para proponerte ejercicios a tu medida —ni tan fáciles que aburran, ni tan difíciles que frustren— necesitamos saber desde dónde partes. Son <b>' + RONDAS_DIAG + ' rondas</b>: en cada una ves varios ejercicios de distinta dificultad y eliges <b>el más difícil que creas poder resolver</b>. Equivocarse también sirve: nos dice dónde está tu próximo paso. Toma unos 5 minutos.</p>' +
+      '<div class="pm-row"><button type="button" class="pm-btn" data-diag>Encontrar mi punto de partida</button><button type="button" class="pm-btn sec" data-saltar>Prefiero ver la ruta completa</button></div>';
+    c.querySelector('[data-f]').innerHTML = T('d = \\int_{t_0}^{t_1} v(t)\\,dt', true);
+    var box = c.querySelector('[data-obj]');
+    OBJETIVOS.forEach(function (o) {
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'pm-opt'; b.textContent = o.t;
+      b.setAttribute('aria-pressed', String(sel.indexOf(o.id) !== -1));
+      b.addEventListener('click', function () {
+        var i = sel.indexOf(o.id);
+        if (i === -1) sel.push(o.id); else sel.splice(i, 1);
+        b.setAttribute('aria-pressed', String(i === -1));
+        S.objetivos = sel.slice(); guardar();
+      });
+      box.appendChild(b);
+    });
+    var ej = c.querySelector('[data-ej]');
+    ['potencias', 'lenguaje', 'pendiente', 'limites', 'optimizar', 'integral'].forEach(function (id) {
+      var k = capPorId(id);
+      ej.insertAdjacentHTML('beforeend', '<li><span class="pm-cap-sym pm-mini">' + T(k.sim) + '</span><span>' + k.ejemplo + ' <small class="pm-muted">· ' + k.titulo + '</small></span></li>');
+    });
+    c.querySelector('[data-diag]').addEventListener('click', function () { irA(diagnostico); });
+    c.querySelector('[data-saltar]').addEventListener('click', function () { S.vioBienvenida = true; guardar(); irA(portada); });
+  }
+
+  /* ---------------- diagnóstico: «resuelve el más difícil que puedas» ---------------- */
+  function opcionesRonda(r, intentos) {
+    if (r === 0) return [1, 3, 6, 9];
+    var f = baseDe(intentos) + 1;
+    var s = Math.max(0, Math.min(CAPS.length - 4, f - 1));
+    return [s, s + 1, s + 2, s + 3];
+  }
+  function diagnostico(c) {
+    vistaActual = 'diagnostico';
+    var intentos = [], ronda = 0;
+    c.innerHTML = '<div class="pm-row" style="margin-top:0"><button type="button" class="pm-btn sec" data-volver>← Volver</button></div>' +
+      '<p class="pm-kicker">Tu punto de partida</p><h1>Diagnóstico</h1><div class="pm-steps" data-steps aria-hidden="true"></div><div data-d></div>';
+    c.querySelector('[data-volver]').addEventListener('click', function () { irA(S.diag ? portada : bienvenida); });
+    var host = c.querySelector('[data-d]'), steps = c.querySelector('[data-steps]');
+    function pintarPasos() {
+      var h = '';
+      for (var i = 0; i < RONDAS_DIAG; i++) h += '<span class="' + (i < ronda ? 'on' : '') + '"></span>';
+      steps.innerHTML = h;
+    }
+    function elegir() {
+      pintarPasos();
+      if (ronda >= RONDAS_DIAG) { terminar(); return; }
+      var niveles = opcionesRonda(ronda, intentos);
+      var items = niveles.map(function (n) { var k = CAPS[n]; return { k: k, n: n, e: GEN[k.id][DIAG[k.id]]() }; });
+      host.innerHTML = '<p><b>Ronda ' + (ronda + 1) + ' de ' + RONDAS_DIAG + '.</b> Elige el ejercicio <b>más difícil</b> que creas poder resolver.</p>' +
+        '<p class="pm-muted" style="font-size:14px">Aquí no hay pistas ni puntos: solo queremos ver desde dónde partes.</p><div class="pm-ladder pm-gramatica"></div>' +
+        '<div class="pm-row"><button type="button" class="pm-btn sec" data-ninguno>No sé resolver ninguno</button></div>';
+      var lad = host.querySelector('.pm-ladder');
+      items.slice().reverse().forEach(function (it) {
+        var b = document.createElement('button');
+        b.type = 'button'; b.className = 'pm-step';
+        var est = Math.round(1 + 4 * it.n / (CAPS.length - 1));
+        b.innerHTML = '<span class="pm-step-lvl" aria-label="Dificultad ' + est + ' de 5">' + '★★★★★'.slice(0, est) + '<i>' + '★★★★★'.slice(est) + '</i></span>' +
+          '<span class="pm-step-f">' + T(it.e.formula) + '</span><small>' + it.k.titulo + '</small>';
+        b.addEventListener('click', function () { resolver(it); });
+        lad.appendChild(b);
+      });
+      host.querySelector('[data-ninguno]').addEventListener('click', function () {
+        intentos.push({ cap: items[0].k.id, ok: false, nose: true });
+        ronda++; elegir();
+      });
+      pintarTex(host);
+    }
+    function resolver(it) {
+      var e = it.e;
+      if (window.Principia) window.Principia._actual = e; /* para pruebas automáticas */
+      host.innerHTML = '<div class="pm-card pm-ex"><p class="pm-kicker">' + it.k.titulo + '</p><p>' + e.enunciado + '</p>' +
+        '<div class="pm-ex-formula">' + T(e.formula, true) + '</div>' +
+        '<form class="pm-answer" novalidate><input class="pm-input" inputmode="decimal" autocomplete="off" aria-label="Tu respuesta" placeholder="Tu respuesta"><button type="submit" class="pm-btn">Responder</button></form>' +
+        '<div class="pm-row"><button type="button" class="pm-btn sec" data-nose>No sé</button><button type="button" class="pm-hint-btn" data-otro>Elegir otro ejercicio</button></div><div data-fb aria-live="polite"></div></div>';
+      var form = host.querySelector('form'), inp = form.querySelector('input'), fb = host.querySelector('[data-fb]');
+      setTimeout(function () { try { inp.focus({ preventScroll: true }); } catch (x) { inp.focus(); } }, 50);
+      function cerrar(ok, nose) {
+        intentos.push({ cap: it.k.id, ok: ok, nose: !!nose });
+        host.querySelectorAll('input,button').forEach(function (x) { x.disabled = true; });
+        fb.innerHTML = '<div class="pm-fb ' + (ok ? 'ok' : 'info') + '">' + (ok ? '<b>Resuelto.</b> Anotado.' : '<b>Anotado.</b> Así se resolvía:<div class="pm-sol">' + e.solucion + '</div>') + '</div>' +
+          '<div class="pm-row"><button type="button" class="pm-btn" data-sig>' + (ronda + 1 < RONDAS_DIAG ? 'Siguiente ronda →' : 'Ver mi propuesta') + '</button></div>';
+        var nb = fb.querySelector('[data-sig]'); nb.disabled = false; nb.focus();
+        nb.addEventListener('click', function () { ronda++; elegir(); });
+      }
+      form.addEventListener('submit', function (ev) {
+        ev.preventDefault();
+        var v = parseNum(inp.value);
+        if (isNaN(v)) { fb.innerHTML = '<div class="pm-fb info">Escribe un número (puede ser con coma o una fracción como 7/2), o toca «No sé».</div>'; return; }
+        cerrar(igual(v, e.respuesta), false);
+      });
+      host.querySelector('[data-nose]').addEventListener('click', function () { cerrar(false, true); });
+      host.querySelector('[data-otro]').addEventListener('click', function () { elegir(); });
+    }
+    function terminar() {
+      var base = baseDe(intentos);
+      S.diag = { fecha: new Date().toISOString(), intentos: intentos, base: base };
+      S.vioBienvenida = true;
+      guardar();
+      evidencia('diagnostico', { base: base, intentos: intentos.length });
+      enviar({ tipo: 'diagnostico', intentos: intentos.map(function (a) { return { cap: a.cap, ok: a.ok }; }), objetivos: S.objetivos || [] });
+      irA(propuesta);
+    }
+    elegir();
+  }
+
+  /* ---------------- propuesta a la medida (ZDP) ---------------- */
+  function propuesta(c) {
+    vistaActual = 'propuesta';
+    var d = S.diag, base = d.base, zdp = capsZdp();
+    var sabe = CAPS.slice(0, base + 1), viene = CAPS.slice(idx((zdp[zdp.length - 1] || CAPS[CAPS.length - 1]).id) + 1);
+    var obj = OBJETIVOS.filter(function (o) { return (S.objetivos || []).indexOf(o.id) !== -1; });
+    c.innerHTML =
+      '<p class="pm-kicker">Tu propuesta</p><h1>Tu punto de partida</h1>' +
+      '<p>Lo explicamos con peras y manzanas: hay cosas que ya resuelves solo, cosas que todavía no, y entremedio una franja donde, con un poco de ayuda, <b>sí lo logras</b>. El psicólogo Lev Vygotsky la llamó <b>zona de desarrollo próximo</b>: ahí es donde más se aprende. Tu ruta parte exactamente ahí.</p>' +
+      '<div class="pm-zonas">' +
+      '<div class="pm-zona z-sabe"><b>Ya lo resuelves</b>' + (sabe.length ? '<ul>' + sabe.map(function (k) { return '<li>' + k.titulo + '</li>'; }).join('') + '</ul>' : '<p class="pm-muted">Partimos desde el principio, sin apuro.</p>') + '</div>' +
+      '<div class="pm-zona z-zdp"><b>Tu zona de desarrollo próximo</b>' + (zdp.length ? '<ul>' + zdp.map(function (k) { return '<li>' + k.titulo + '</li>'; }).join('') + '</ul>' : '<p>¡Resolviste toda la ruta! Te queda el repaso mezclado para dominarla.</p>') + '</div>' +
+      '<div class="pm-zona z-viene"><b>Lo que viene después</b>' + (viene.length ? '<ul>' + viene.map(function (k) { return '<li>' + k.titulo + '</li>'; }).join('') + '</ul>' : '<p class="pm-muted">La meta: Cálculo 1.</p>') + '</div></div>' +
+      (zdp.length ? '<h2>Tu próximo paso</h2>' + zdp.map(function (k, i) {
+        return '<div class="pm-card"><p class="pm-kicker">' + (i === 0 ? 'Empieza aquí' : 'Y después') + '</p><h3>' + k.titulo + '</h3><p>' + k.sub + '. Al terminar podrás responder: <i>' + k.ejemplo + '</i></p>' +
+          (i === 0 ? '<button type="button" class="pm-btn" data-empezar="' + k.id + '">Empezar con ' + k.titulo + ' →</button>' : '') + '</div>';
+      }).join('') : '') +
+      (obj.length ? '<h2>Cómo te ayuda con lo que quieres lograr</h2><ul class="pm-legend">' + obj.map(function (o) { return '<li><b>' + o.t + '.</b> ' + o.r + '</li>'; }).join('') + '</ul>' : '') +
+      '<details class="pm-card"><summary>¿Cómo llegamos a esto?</summary><ul>' + d.intentos.map(function (a) {
+        return '<li>' + capPorId(a.cap).titulo + ': ' + (a.ok ? 'resuelto ✓' : (a.nose ? 'dijiste que no sabías' : 'no salió')) + '</li>';
+      }).join('') + '</ul><p class="pm-muted" style="font-size:14px">Tu punto de partida es el ejercicio más difícil que resolviste sin fallar uno más fácil. Es una regla prudente: preferimos empezar un paso antes que dejarte un vacío.</p></details>' +
+      '<div data-hip></div>' +
+      '<div class="pm-row"><button type="button" class="pm-btn sec" data-ruta>Ver toda la ruta</button><button type="button" class="pm-btn sec" data-rehacer>Rehacer el diagnóstico</button></div>';
+    var b = c.querySelector('[data-empezar]');
+    if (b) b.addEventListener('click', function () { var k = capPorId(b.getAttribute('data-empezar')); irA(function (x) { capitulo(x, k, cap(k.id).historia ? 'explorar' : 'historia'); }); });
+    c.querySelector('[data-ruta]').addEventListener('click', function () { irA(portada); });
+    c.querySelector('[data-rehacer]').addEventListener('click', function () { irA(diagnostico); });
+    tarjetaHipotesis(c.querySelector('[data-hip]'));
+  }
+
   function portada(c) {
     vistaActual = 'portada';
-    var empezado = CAPS.some(function (k) { return S.caps[k.id] && S.caps[k.id].historia; });
+    if (!S.diag && !S.vioBienvenida) { bienvenida(c); return; }
+    var zdp = capsZdp(), zdpIds = zdp.map(function (k) { return k.id; }), base = S.diag ? S.diag.base : -1;
+    var sig = zdp[0];
     c.innerHTML =
-      '<section class="pm-hero"><p class="pm-kicker">Prótesis cognitiva · beta</p>' +
-      '<h1>Principia Matemática</h1>' +
-      '<p>En el colegio aprendimos a resolver ejercicios, pero pocas veces nos dijeron para qué. La matemática es un <b>lenguaje</b>: tiene sustantivos, verbos y oraciones, y con él la humanidad aprendió a describir el movimiento de los planetas, a medir lo que cambia y a calcular lo que nadie puede ver.</p>' +
-      '<div class="pm-hero-formula pm-gramatica"><div data-f></div><p class="pm-hero-trad">«La distancia recorrida es la suma de todas las velocidades por cada instante.»</p></div>' +
-      '<p>Aquí vas a aprender a leerlo y a hablarlo, paso a paso, desde la primera ecuación hasta el teorema fundamental del cálculo (Cálculo 1). Cada capítulo tiene tres momentos: <b>una historia</b>, <b>un laboratorio</b> donde primero predices y después compruebas, y <b>una práctica</b> con pistas y explicaciones de tus errores.</p>' +
-      '<div class="pm-row"><button type="button" class="pm-btn" data-go>' + (empezado ? 'Seguir mi ruta' : 'Empezar la ruta') + '</button>' +
-      (puedeRepasar() ? '<button type="button" class="pm-btn sec" data-rep>Repaso mezclado</button>' : '') + '</div></section>' +
+      '<section class="pm-hero"><p class="pm-kicker">Prótesis cognitiva · beta</p><h1>Principia Matemática</h1>' +
+      '<p>La matemática es un lenguaje. Aquí aprendes a leerlo y a hablarlo, desde la aritmética hasta el teorema fundamental del cálculo, siempre desde tu zona de desarrollo próximo.</p>' +
+      (sig ? '<div class="pm-card"><p class="pm-kicker">Tu próximo paso</p><h3>' + sig.titulo + '</h3><p class="pm-muted">' + sig.ejemplo + '</p>' +
+        '<div class="pm-row"><button type="button" class="pm-btn" data-go>Seguir con ' + sig.titulo + ' →</button>' +
+        (puedeRepasar() ? '<button type="button" class="pm-btn sec" data-rep>Repaso mezclado</button>' : '') + '</div></div>' : '') +
+      (S.diag ? '<p><button type="button" class="pm-hint-btn" data-prop>Ver mi propuesta y mi punto de partida</button></p>'
+        : '<div class="pm-card"><p>Todavía no sabemos desde dónde partes. <b>Haz el diagnóstico</b> (5 rondas) para que la ruta se ajuste a tu nivel.</p><button type="button" class="pm-btn" data-diag>Encontrar mi punto de partida</button></div>') +
+      '</section><div data-hip></div>' +
       '<h2>Tu ruta hacia Cálculo 1</h2><ol class="pm-map" data-map></ol>' +
-      '<div class="pm-meta">Meta: cuando domines el último capítulo, sabrás leer, escribir y usar las dos ideas centrales del cálculo —la derivada y la integral— y entenderás por qué cambiaron la historia.</div>' +
+      '<div class="pm-meta">Meta: cuando seas competente en el último capítulo, sabrás leer, escribir y usar las dos ideas centrales del cálculo —la derivada y la integral— y entenderás por qué cambiaron la historia.</div>' +
       '<h2>Sellos</h2><div class="pm-sellos" data-sellos></div>' +
-      '<p class="pm-muted" style="margin-top:18px;font-size:13px">Tu progreso se guarda en este navegador. Cada respuesta queda como evidencia de aprendizaje para tu perfil en Rey Filósofo.</p>';
-    c.querySelector('[data-f]').innerHTML = T('d = \\int_{t_0}^{t_1} v(t)\\,dt', true);
+      '<p class="pm-muted" style="margin-top:18px;font-size:13px">Cada ejercicio se suma a tu hipótesis de aprendizaje en Rey Filósofo, donde puedes verla, cuestionarla o borrarla.</p>';
     var map = c.querySelector('[data-map]');
     CAPS.forEach(function (k, i) {
-      var st = cap(k.id), previo = i > 0 ? cap(CAPS[i - 1].id).nivel : 'competente';
-      var sugerido = i > 0 && NIVELES.indexOf(previo) < 2;
+      var st = cap(k.id), grupo = null;
+      if (S.diag) {
+        if (i === 0 && base >= 0) grupo = 'Ya lo resuelves · repásalo cuando quieras';
+        if (zdpIds[0] === k.id) grupo = 'Tu zona de desarrollo próximo';
+        if (zdp.length && i === idx(zdp[zdp.length - 1].id) + 1) grupo = 'Lo que viene';
+      }
+      if (grupo) map.insertAdjacentHTML('beforeend', '<li class="pm-map-grupo">' + grupo + '</li>');
+      var sabe = S.diag && i <= base && st.nivel === 'sin-empezar';
+      var enZdp = zdpIds.indexOf(k.id) !== -1;
+      var etiqueta = sabe ? 'Ya lo sabes' : NIVEL_TXT[st.nivel];
       var li = document.createElement('li');
-      li.innerHTML = '<button type="button" class="pm-cap' + (sugerido ? ' pm-sugerido' : '') + '" data-nivel="' + st.nivel + '">' +
+      li.innerHTML = '<button type="button" class="pm-cap' + (enZdp ? ' pm-en-zdp' : '') + (sabe ? ' pm-sabe' : '') + '" data-nivel="' + st.nivel + '">' +
         '<span class="pm-cap-sym">' + T(k.sim) + '</span>' +
-        '<span class="pm-cap-txt"><b>' + (i) + ' · ' + k.titulo + '</b><small>' + k.sub + '' + '</small></span>' +
-        '<span class="pm-nivel n-' + st.nivel + '">' + NIVEL_TXT[st.nivel] + '</span></button>';
+        '<span class="pm-cap-txt"><b>' + (i + 1) + ' · ' + k.titulo + '</b><small>' + k.sub + '</small></span>' +
+        '<span class="pm-nivel n-' + (sabe ? 'familiar' : st.nivel) + '">' + etiqueta + '</span></button>';
       li.querySelector('button').addEventListener('click', function () { irA(function (cc) { capitulo(cc, k, 'historia'); }); });
       map.appendChild(li);
     });
     var sel = c.querySelector('[data-sellos]');
     CAPS.forEach(function (k) { sel.insertAdjacentHTML('beforeend', '<span class="' + (S.sellos[k.id] ? 'on' : '') + '">' + k.sello + '</span>'); });
     sel.insertAdjacentHTML('beforeend', '<span class="' + (S.sellos.aquiles ? 'on' : '') + '">Sello de Aquiles (5 seguidas)</span>');
-    c.querySelector('[data-go]').addEventListener('click', function () {
-      var sig = CAPS[0];
-      for (var i = 0; i < CAPS.length; i++) { if (NIVELES.indexOf(cap(CAPS[i].id).nivel) < 3) { sig = CAPS[i]; break; } }
-      irA(function (cc) { capitulo(cc, sig, cap(sig.id).historia ? (cap(sig.id).explorado ? 'practica' : 'explorar') : 'historia'); });
+    var go = c.querySelector('[data-go]');
+    if (go) go.addEventListener('click', function () {
+      var st = cap(sig.id);
+      irA(function (cc) { capitulo(cc, sig, st.historia ? (st.explorado ? 'practica' : 'explorar') : 'historia'); });
     });
-    var rep = c.querySelector('[data-rep]');
-    if (rep) rep.addEventListener('click', function () { irA(repaso); });
+    var rep = c.querySelector('[data-rep]'); if (rep) rep.addEventListener('click', function () { irA(repaso); });
+    var pr = c.querySelector('[data-prop]'); if (pr) pr.addEventListener('click', function () { irA(propuesta); });
+    var dg = c.querySelector('[data-diag]'); if (dg) dg.addEventListener('click', function () { irA(bienvenida); });
+    if (S.diag) tarjetaHipotesis(c.querySelector('[data-hip]'));
   }
 
   function encabezado(c, k, paso) {
     var pasos = ['historia', 'explorar', 'practica'];
     var h = document.createElement('div');
     h.innerHTML = '<div class="pm-row" style="margin-top:0"><button type="button" class="pm-btn sec" data-volver>← Ruta</button></div>' +
-      '<p class="pm-kicker">Capítulo ' + idx(k.id) + ' · ' + ['Historia', 'Laboratorio', 'Práctica'][pasos.indexOf(paso)] + '</p>' +
+      '<p class="pm-kicker">Capítulo ' + (idx(k.id) + 1) + ' · ' + ['Historia', 'Laboratorio', 'Práctica'][pasos.indexOf(paso)] + '</p>' +
       '<h1>' + k.titulo + '</h1><div class="pm-steps" aria-hidden="true">' + pasos.map(function (p, i) { return '<span class="' + (i <= pasos.indexOf(paso) ? 'on' : '') + '"></span>'; }).join('') + '</div>';
     c.appendChild(h);
     h.querySelector('[data-volver]').addEventListener('click', function () { irA(portada); });
@@ -947,6 +1329,7 @@
     if (paso === 'historia') {
       cuerpo.innerHTML = '<article class="pm-hist"><p class="pm-hist-epoca">' + esc(k.historia.epoca) + '</p><h2>' + esc(k.historia.titulo) + '</h2>' +
         '<p>' + k.historia.texto + '</p><p class="pm-hist-impacto"><b>Por qué importa hoy.</b> ' + k.historia.impacto + '</p></article>' +
+        '<div class="pm-card"><p class="pm-kicker">Al terminar este capítulo podrás</p><p style="margin:0">' + k.ejemplo + '</p></div>' +
         '<h2>Palabras nuevas para tu diccionario</h2><div class="pm-palabra pm-gramatica">' +
         k.palabras.map(function (p) { return '<div><span class="pm-palabra-sym">' + T(p.t) + '</span><span>' + p.lee + '</span></div>'; }).join('') + '</div>' +
         '<div class="pm-row"><button type="button" class="pm-btn" data-sig>Ir al laboratorio →</button></div>';
@@ -980,7 +1363,7 @@
     var i = 0, combo = 0, res = [];
     function siguiente() {
       if (i >= items.length) { alTerminar(res); return; }
-      var it = items[i], e = it.gen(), intentos = 0, pistas = 0, cerrado = false, t0 = Date.now();
+      var it = items[i], e = it.gen(); if (window.Principia) window.Principia._actual = e; var intentos = 0, pistas = 0, cerrado = false, t0 = Date.now();
       host.innerHTML =
         '<div class="pm-top"><span>Ejercicio ' + (i + 1) + ' de ' + items.length + (items.length && it.etiqueta ? ' · ' + it.etiqueta : '') + '</span><span class="pm-combo" aria-live="polite">' + (combo >= 2 ? 'Racha ×' + combo : '') + '</span></div>' +
         '<div class="pm-card pm-ex' + (combo >= 5 ? ' pm-combo-5' : combo >= 3 ? ' pm-combo-3' : '') + '"><div class="pm-burst" aria-hidden="true"></div>' +
@@ -1009,6 +1392,7 @@
         }
         res.push({ cap: it.cap, ok: ok, intentos: intentos, pistas: pistas });
         evidencia('ejercicio', { cap: it.cap, ok: ok, intentos: intentos, pistas: pistas, ms: Date.now() - t0, repaso: !!it.etiqueta });
+        enviar({ tipo: 'ejercicio', cap: it.cap, ok: ok, intentos: intentos, pistas: pistas, repaso: !!it.etiqueta });
         pistaBtn.remove();
         resp.querySelectorAll('input,button').forEach(function (x) { x.disabled = true; });
         acc.innerHTML = '<button type="button" class="pm-btn" data-next>' + (i + 1 < items.length ? 'Siguiente →' : 'Ver resultado') + '</button>';
@@ -1087,10 +1471,10 @@
     if (NIVELES.indexOf(st.nivel) >= 3 && !S.sellos[k.id]) { S.sellos[k.id] = true; selloNuevo = true; }
     marcarRacha(); guardar();
     evidencia('ronda', { cap: k.id, pct: pct, nivelAntes: antes, nivel: st.nivel });
-    var sig = CAPS[idx(k.id) + 1];
+    var sig = capsZdp().filter(function (x) { return x.id !== k.id; })[0] || CAPS[idx(k.id) + 1];
     irA(function (cc) {
       vistaActual = k.id;
-      cc.innerHTML = '<section class="pm-summary"><p class="pm-kicker">Capítulo ' + idx(k.id) + ' · ' + k.titulo + '</p><h1>Ronda terminada</h1>' +
+      cc.innerHTML = '<section class="pm-summary"><p class="pm-kicker">Capítulo ' + (idx(k.id) + 1) + ' · ' + k.titulo + '</p><h1>Ronda terminada</h1>' +
         '<div class="pm-big-num">' + aciertos + ' / ' + res.length + '</div><p class="pm-muted">resueltos en máximo dos intentos</p>' +
         '<p>Nivel: <span class="pm-nivel n-' + st.nivel + '">' + NIVEL_TXT[st.nivel] + '</span></p>' +
         (selloNuevo ? '<div class="pm-sello">✦ Ganaste el ' + k.sello + '</div>' : '') +
@@ -1101,13 +1485,14 @@
         '<textarea class="pm-reflect" maxlength="600" placeholder="Como si se lo contaras a alguien que nunca lo ha visto"></textarea>' +
         '<div class="pm-row"><button type="button" class="pm-btn sec" data-guardar>Guardar mi explicación</button><span class="pm-muted" data-ok></span></div></div>' +
         '<div class="pm-row"><button type="button" class="pm-btn" data-otra>Otra ronda</button>' +
-        (sig ? '<button type="button" class="pm-btn sec" data-sig>Capítulo siguiente: ' + sig.titulo + '</button>' : '') +
+        (sig ? '<button type="button" class="pm-btn sec" data-sig>Tu siguiente paso: ' + sig.titulo + '</button>' : '') +
         (puedeRepasar() ? '<button type="button" class="pm-btn sec" data-rep>Repaso mezclado</button>' : '') +
         '<button type="button" class="pm-btn sec" data-ruta>Ruta</button></div>';
       cc.querySelector('[data-guardar]').addEventListener('click', function () {
         var txt = cc.querySelector('.pm-reflect').value.trim();
         if (!txt) return;
         evidencia('autoexplicacion', { cap: k.id, texto: txt });
+        enviar({ tipo: 'autoexplicacion', cap: k.id, texto: txt });
         cc.querySelector('[data-ok]').textContent = 'Guardada. Rey Filósofo la tendrá en cuenta.';
       });
       cc.querySelector('[data-otra]').addEventListener('click', function () { irA(function (x) { capitulo(x, k, 'practica'); }); });
@@ -1165,6 +1550,7 @@
       '<div class="pm-stat"><b>' + S.xp + '</b><span>puntos</span></div>' +
       '<div class="pm-stat"><b>' + (S.racha.dias || 0) + '</b><span>' + (S.racha.dias === 1 ? 'día seguido' : 'días seguidos') + '</span></div>' +
       '<div class="pm-stat"><b>' + dominados + '/' + CAPS.length + '</b><span>capítulos competentes</span></div>' +
+      (capsZdp()[0] ? '<div class="pm-stat" style="grid-column:1/-1"><b style="font-size:16px">' + capsZdp()[0].titulo + '</b><span>tu zona de desarrollo próximo' + (S.diag ? '' : ' (haz el diagnóstico para ajustarla)') + '</span></div>' : '') +
       '<div class="pm-stat"><b>' + dict.length + '</b><span>palabras en tu diccionario</span></div></div>' +
       '<p class="pm-muted" style="font-size:12px;margin:8px 0 0">La racha mide constancia, no talento. Un día sin practicar no borra lo aprendido.</p></section>' +
       '<section class="pm-side-block"><h2 class="pm-side-title">Cómo se ve</h2><div class="pm-tools">' +
@@ -1199,6 +1585,7 @@
     if (!app) return;
     aplicarPrefs();
     irA(portada);
+    setTimeout(vaciar, 1500);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar); else iniciar();
 

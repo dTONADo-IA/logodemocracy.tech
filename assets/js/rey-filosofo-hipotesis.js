@@ -193,7 +193,8 @@
     var d = state.data;
     var hip = d.hipotesis || [];
     var formas = hip.filter(function (h) { return h.tipo === 'forma'; });
-    var zdps = hip.filter(function (h) { return h.tipo === 'zdp'; });
+    var zdps = hip.filter(function (h) { return h.tipo === 'zdp' && h.ambito !== 'matematica'; });
+    var mats = hip.filter(function (h) { return h.ambito === 'matematica'; });
     var zonas = d.zonas || {};
 
     var html = '<div class="rf-hip">' +
@@ -223,6 +224,16 @@
         : emptyState(abiertos
             ? 'Tienes ' + abiertos + ' ' + (abiertos === 1 ? 'pregunta abierta' : 'preguntas abiertas') + ' con el tutor. Para que cuenten, termina explicando la idea con tus palabras.'
             : 'Se llena cuando lees en la Academia, le preguntas al tutor y explicas una idea con tus palabras.')) +
+    '</section>';
+
+    html += '<section class="rf-hip-section rf-step-section" id="rf-mat">' +
+      '<div class="rf-step-label">4 · Razonamiento matemático</div>' +
+      '<h2 class="rf-hip-h2">Tu punto de partida en matemática</h2>' +
+      '<p>Viene de Principia Matemática: el diagnóstico abre la hipótesis y cada ejercicio que resuelves (sin ayuda, con pistas o viendo la solución) la confirma o la corrige.</p>' +
+      (mats.length
+        ? mats.map(hypothesisCard).join('')
+        : emptyState('Se llena cuando haces el diagnóstico o practicas en Principia Matemática.')) +
+      '<p class="rf-hip-small"><a href="/pages/principia.html">Ir a Principia Matemática →</a></p>' +
     '</section>';
 
     html += evidenceSection();

@@ -209,3 +209,43 @@ body[data-module="principia"] {
   .pm-hist, .pm-card { padding: 14px; }
   .pm-palabra div { grid-template-columns: 70px 1fr; }
 }
+
+/* ---------- Bienvenida, diagnóstico y propuesta ---------- */
+.pm-ejemplos { list-style: none; padding: 0; margin: 10px 0; display: grid; gap: 10px; }
+.pm-ejemplos li { display: grid; grid-template-columns: 44px 1fr; gap: 12px; align-items: center; background: var(--ld-card); border: 1px solid var(--ld-border); border-radius: 10px; padding: 10px 12px; }
+.pm-cap-sym.pm-mini { width: 44px; height: 44px; font-size: 15px; }
+.pm-ladder { display: grid; gap: 10px; margin: 12px 0; }
+.pm-step {
+  display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; column-gap: 14px; align-items: center;
+  text-align: left; padding: 12px 14px; min-height: 64px; border-radius: 10px; border: 1px solid var(--ld-border);
+  background: var(--ld-card); color: var(--ld-text); font: inherit; cursor: pointer; overflow-x: auto;
+}
+.pm-step:hover { border-color: var(--ld-accent); }
+.pm-step:focus-visible { outline: 2px solid var(--ld-accent); outline-offset: 2px; }
+.pm-step-lvl { grid-row: 1 / span 2; color: var(--pm-gold); font-size: 13px; letter-spacing: 1px; white-space: nowrap; }
+.pm-step-lvl i { font-style: normal; color: var(--ld-track); }
+.pm-step-f { font-size: calc(18px * var(--pm-escala)); }
+.pm-step small { color: var(--ld-muted); font-size: 12px; }
+.pm-zonas { display: grid; gap: 10px; margin: 16px 0; }
+.pm-zona { border-radius: 10px; padding: 12px 14px; border: 1px solid var(--ld-border); background: var(--ld-card); }
+.pm-zona ul { margin: 6px 0 0; padding-left: 18px; }
+.pm-zona p { margin: 6px 0 0; }
+.pm-zona.z-sabe { border-left: 5px solid var(--pm-var); }
+.pm-zona.z-zdp { border-left: 5px solid var(--ld-accent); background: var(--ld-accent-soft); color: var(--ld-accent-soft-text); }
+.pm-zona.z-viene { border-left: 5px solid var(--ld-track); color: var(--ld-muted); }
+.pm-map-grupo { font: 600 12px "IBM Plex Mono", monospace; letter-spacing: .05em; text-transform: uppercase; color: var(--ld-muted); margin: 18px 0 8px 70px; position: relative; }
+.pm-cap.pm-en-zdp .pm-cap-sym { border-color: var(--ld-accent); box-shadow: 0 0 0 4px var(--ld-accent-soft); }
+.pm-cap.pm-en-zdp .pm-cap-txt b { color: var(--ld-accent); }
+.pm-cap.pm-sabe { opacity: .75; }
+.pm-hip details { margin-top: 8px; font-size: 14px; }
+.pm-hip summary { cursor: pointer; color: var(--ld-accent); }
+details.pm-card summary { cursor: pointer; font-weight: 600; }
+.pm-step-f .katex { white-space: nowrap; }
+
+/* ---------- Homenaje a Newton (barra lateral) ---------- */
+.pm-newton { border-top: 1px solid var(--ld-border); padding-top: 12px; font-size: 13px; line-height: 1.5; color: var(--ld-muted); }
+.pm-newton p { margin: 0 0 8px; }
+.pm-newton-titulo { font-family: "Fraunces", serif; font-size: 15px; color: var(--ld-text); line-height: 1.3; }
+.pm-newton-meta { font: 500 11px "IBM Plex Mono", monospace; color: var(--pm-gold); letter-spacing: .04em; }
+.pm-newton-cita { font-family: "Fraunces", serif; font-style: italic; color: var(--ld-text); border-left: 3px solid var(--pm-gold); padding-left: 10px; }
+.pm-newton-cita span { display: block; font: normal 11px "IBM Plex Sans", sans-serif; color: var(--ld-muted); margin-top: 4px; }
