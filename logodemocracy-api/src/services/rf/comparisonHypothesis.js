@@ -62,7 +62,7 @@ function build(evs, util) {
 
   var todos = nivelesC.concat(nivelesF);
   var total = winC.length + winF.length;
-  var estado = total <= 1 ? 'inicial'
+  var estado = (total <= 1 || !todos.length) ? 'inicial'
     : (todos.length && Math.max.apply(null, todos) - Math.min.apply(null, todos) <= 1 ? 'sostenida' : 'en_revision');
 
   var porque = [];

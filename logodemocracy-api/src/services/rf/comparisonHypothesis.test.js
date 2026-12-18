@@ -20,4 +20,6 @@ h = hip([ev('parecido_comparacion', 1, { nivel_intuicion: 1 }), ev('parecido_com
 assert.strictEqual(h.estado, 'en_revision');
 const a = engine.build([ev('parecido_comparacion', 1, { nivel_intuicion: 2 })]), b = engine.build([ev('parecido_comparacion', 1, { nivel_intuicion: 2 })]);
 assert.deepStrictEqual(a.hipotesis.map(x => x.afirmacion), b.hipotesis.map(x => x.afirmacion), 'determinista');
+h = hip([ev('parecido_comparacion', 1, { nivel_intuicion: 0 }), ev('parecido_formulacion', 2, { nivel: 0 })]);
+assert.strictEqual(h.estado, 'inicial', 'sin niveles válidos no puede quedar en revisión');
 console.log('comparisonHypothesis: todas las pruebas pasan');

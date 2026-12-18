@@ -8,7 +8,7 @@
 const crypto = require('crypto');
 const { pedirJSON, pedirTexto } = require('./proveedores');
 
-const VERSION = 'parecido-bateson-v2';
+const VERSION = 'parecido-bateson-v2.1';
 const ESTATUS = ['DATO', 'INTERPRETACION', 'METAFORA'];
 const TIPOS = ['ser vivo', 'objeto', 'proceso', 'idea', 'persona', 'obra', 'institucion', 'lugar', 'otro'];
 
@@ -113,7 +113,7 @@ function validar(bruto, entrada) {
   const silogismo = (sh.premisa_a && sh.premisa_b && sh.conclusion)
     ? { premisa_a: corto(sh.premisa_a, 200), premisa_b: corto(sh.premisa_b, 200), conclusion: corto(sh.conclusion, 200), donde_se_rompe: corto(sh.donde_se_rompe, 320) }
     : null;
-  const ti = o.tu_intuicion || {};
+  const ti = o.tu_intuicion || o['tu_intuición'] || o.intuicion || {};
   let nivel = parseInt(ti.nivel, 10); if (![0, 1, 2, 3].includes(nivel)) nivel = 0;
 
   // Reglas deterministas (no dependen de la IA):
@@ -176,6 +176,13 @@ async function analizar(body) {
   if (!r.diferencias.length && !r.superficie.length && !r.estructura.length && !r.pauta) {
     throw Object.assign(new Error('La IA no devolvió una comparación utilizable. Intenta de nuevo o describe un poco más cada cosa.'), { status: 502 });
   }
+  if (!r.tu_intuicion.nivel) {
+    try {
+      const c = await clasificarNivel(e.intuicion, e.a.nombre, e.b.nombre, null);
+      r.tu_intuicion.nivel = c.nivel;
+      if (!r.tu_intuicion.comentario) r.tu_intuicion.comentario = [c.lo_valioso, c.para_afinar].filter(Boolean).map(x => /[.!?]$/.test(x) ? x : x + '.').join(' ');
+    } catch (er) { /* si falla, queda sin nivel; el análisis igual se entrega */ }
+  }
   r.traza = { huella: huella(e), modelo, proveedor, fecha: new Date().toISOString(), version: VERSION };
   return r;
 }
@@ -221,21 +228,38 @@ async function conversar({ mensaje, historial, comparacion }) {
   return { respuesta: String(texto || '').trim().slice(0, 1600) || 'No alcancé a responder. ¿Me lo preguntas de otra forma?', modelo };
 }
 
+/* ---------- clasificador de nivel (una sola tarea, con ejemplos) ---------- */
+const CLASIFICADOR = `Clasificas UNA frase escrita por una persona sobre qué tienen en común dos cosas, según los niveles de Gregory Bateson:
+1 = superficie: rasgos visibles, materiales, apariencia o datos sueltos («los dos tienen caparazón», «ambos son animales»).
+2 = estructura: la misma forma de relacionar partes o la misma relación, aunque las partes sean distintas («los dos repiten segmentos con un par de patas cada uno», «ambos se ramifican desde un eje central»).
+3 = pauta que conecta: un principio general del que ambas son variaciones y que valdría para otros casos («son variaciones de un mismo plan que se transforma según la función»).
+0 = no responde a la pregunta o está vacía.
+Una frase distinta del análisis pero bien razonada puede ser nivel 3. Clasifica lo que la frase DICE, no lo que pudo querer decir.
+Responde SOLO un JSON: {"nivel": 0|1|2|3, "lo_valioso": "qué está bien logrado, en segunda persona (tú), máx. 30 palabras", "para_afinar": "una sugerencia concreta en segunda persona (tú) para subir de nivel o precisar, máx. 30 palabras, o null si ya es nivel 3 y precisa"}`;
+
+async function clasificarNivel(texto, a, b, referencia) {
+  const t = corto(texto, 600);
+  const user = `Las dos cosas: «${corto(a, 120)}» y «${corto(b, 120)}».` +
+    (referencia ? `\nPauta propuesta por el análisis (solo como referencia, no es la única respuesta válida): ${corto(referencia, 300)}` : '') +
+    `\n\nFRASE DE LA PERSONA A CLASIFICAR:\n${t}`;
+  for (let intento = 0; intento < 2; intento++) {
+    try {
+      const { datos } = await pedirJSON([{ role: 'system', content: CLASIFICADOR }, { role: 'user', content: user }], { max_tokens: 900, temperature: 0 });
+      const n = parseInt(datos && (datos.nivel !== undefined ? datos.nivel : datos.level), 10);
+      if ([1, 2, 3].includes(n)) return { nivel: n, lo_valioso: orto(corto(datos.lo_valioso, 300)), para_afinar: datos.para_afinar ? orto(corto(datos.para_afinar, 300)) : null };
+      if (n === 0 && intento === 1) return { nivel: 0, lo_valioso: orto(corto(datos.lo_valioso, 300)), para_afinar: datos.para_afinar ? orto(corto(datos.para_afinar, 300)) : null };
+    } catch (e) { if (intento === 1) throw e; }
+  }
+  return { nivel: 0, lo_valioso: '', para_afinar: null };
+}
+
 /* ---------- evaluación de la formulación propia ---------- */
 async function evaluarFormulacion({ texto, comparacion }) {
   const t = corto(texto, 600);
   if (t.length < 12) throw Object.assign(new Error('Escribe al menos una frase con tu formulación.'), { status: 400 });
-  const msgs = [
-    { role: 'system', content: `Evalúas, con la mirada de Gregory Bateson, la formulación que una persona escribió sobre qué conecta dos cosas. Niveles: 1 = parecido de superficie (apariencia, material, rasgos sueltos); 2 = estructura (la misma forma de relacionar partes); 3 = pauta que conecta (un principio general del que ambas son variaciones, que valdría también para otros casos). 0 = no se puede clasificar o no responde a la pregunta.
-No juzgas si la persona coincide con el análisis: una formulación distinta pero bien razonada puede ser nivel 3. Escribes en español de Chile, cálido y concreto.
-Responde SOLO un JSON: {"nivel": 0-3, "lo_valioso": "qué está bien logrado (máx. 35 palabras)", "para_afinar": "una sugerencia concreta para subir o precisar (máx. 35 palabras), o null si ya es nivel 3 y está precisa"}
-La comparación:
-${resumenParaChat(comparacion)}` },
-    { role: 'user', content: 'Formulación de la persona:  + t + ' }
-  ];
-  const { datos, modelo, proveedor } = await pedirJSON(msgs, { max_tokens: 1200, temperature: 0.1 });
-  let nivel = parseInt(datos && datos.nivel, 10); if (![0, 1, 2, 3].includes(nivel)) nivel = 0;
-  return { nivel, lo_valioso: orto(corto(datos && datos.lo_valioso, 300)), para_afinar: datos && datos.para_afinar ? orto(corto(datos.para_afinar, 300)) : null, texto: t, modelo, proveedor };
+  const c = comparacion || {}, e = c.entrada || {};
+  const r = await clasificarNivel(t, e.a, e.b, c.pauta && c.pauta.texto);
+  return Object.assign(r, { texto: t });
 }
 
-module.exports = { analizar, conversar, evaluarFormulacion, VERSION, _validar: validar, _limpiarEntrada: limpiarEntrada, _sistemaAnalisis: sistemaAnalisis };
+module.exports = { analizar, conversar, evaluarFormulacion, clasificarNivel, VERSION, _validar: validar, _limpiarEntrada: limpiarEntrada, _sistemaAnalisis: sistemaAnalisis };

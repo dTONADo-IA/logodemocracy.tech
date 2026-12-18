@@ -89,8 +89,15 @@ async function llamar(msgs, { json, max_tokens, temperature }) {
   const fallos = [];
   for (const p of orden) {
     const modelo = await modeloDe(p);
-    const r = await pedir(p.base + '/chat/completions', p.clave(),
+    let r = await pedir(p.base + '/chat/completions', p.clave(),
       Object.assign({ model: modelo, messages: msgs, temperature, max_tokens }, p.extra(modelo, json)));
+    // A veces el modo JSON estricto rechaza una respuesta válida (400): se repite sin ese modo
+    // y el JSON se extrae del texto.
+    if (r.status === 400 && json) {
+      const sinModo = p.extra(modelo, json); delete sinModo.response_format;
+      r = await pedir(p.base + '/chat/completions', p.clave(),
+        Object.assign({ model: modelo, messages: msgs, temperature, max_tokens: Math.round(max_tokens * 1.5) }, sinModo));
+    }
     if (r.status === 200) {
       const txt = r.j && r.j.choices && r.j.choices[0] && r.j.choices[0].message && r.j.choices[0].message.content;
       if (txt) {
@@ -102,7 +109,7 @@ async function llamar(msgs, { json, max_tokens, temperature }) {
       fallos.push(p.nombre + ': respuesta vacía'); continue;
     }
     const e = estado[p.id] || (estado[p.id] = {});
-    if (r.status === 404 || r.status === 400) e.modelo = null;          // modelo retirado: volver a elegir
+    if (r.status === 404) e.modelo = null;          // modelo retirado: volver a elegir
     if (r.status === 429 || r.status >= 500 || r.status === 0) e.hasta = Date.now() + DESCANSO_MS;
     fallos.push(p.nombre + ': ' + (r.status === 429 ? 'muchas peticiones' : (r.error || ('código ' + r.status))));
   }
