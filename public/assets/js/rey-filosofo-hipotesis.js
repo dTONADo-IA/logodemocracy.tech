@@ -68,75 +68,27 @@
   }
 
   // ─────────────────────────────────────────────────────────
-  // Vista: Cómo te acompaña
+  // Microtests: cuáles hizo la persona
   // ─────────────────────────────────────────────────────────
 
-  function renderComoFunciona(root) {
-    var pasos = [
-      {
-        t: 'Una primera intuición: los microtests',
-        p: 'Los microtests te preguntan cómo prefieres entrar a un contenido: por un ejemplo, por la idea general, comparándolo con algo que ya conoces o paso a paso. Con eso se abre una <strong>hipótesis inicial</strong>. Es solo un punto de partida: lo que una persona dice preferir no siempre es lo que mejor le funciona.'
-      },
-      {
-        t: 'La prueba de verdad: leer',
-        p: 'En la Academia lees documentos de unos cinco minutos. Cuando un fragmento no te queda claro, lo marcas y se lo preguntas al tutor. Esa pregunta abre un pequeño <strong>episodio de comprensión</strong>.'
-      },
-      {
-        t: 'Tú eliges cuánta ayuda',
-        p: 'El tutor no te entrega la respuesta de inmediato: primero te orienta y te da una pista. Si la necesitas, puedes pedir más: un ejemplo, una comparación, la idea general, el razonamiento paso a paso o, al final, la explicación completa. Cada peldaño es un poco más de ayuda.'
-      },
-      {
-        t: 'Lo dices con tus palabras',
-        p: 'El episodio se cierra cuando explicas la idea a tu manera. El tutor compara tu explicación con el texto y te dice qué captaste y qué falta. No hay notas ni puntajes.'
-      },
-      {
-        t: 'Tu zona de desarrollo próximo',
-        p: 'El psicólogo Lev Vygotsky llamó así a la distancia entre lo que logras solo y lo que logras con ayuda. Por eso importa <em>cuánta</em> ayuda necesitaste: si lo lograste sin ayuda, hay <strong>autonomía</strong>; si lo lograste con una pista o un ejemplo, estás en tu <strong>zona de desarrollo próximo</strong>, que es donde más se aprende; si necesitaste la explicación completa, hoy necesitas <strong>apoyo alto</strong>. No es una calificación: es un mapa de dónde conviene acompañarte, y cambia con cada texto.'
-      },
-      {
-        t: 'La hipótesis se ajusta',
-        p: 'Si lo que haces leyendo confirma lo que dijeron los microtests, la hipótesis queda <strong>sostenida</strong>. Si lo contradice, entra <strong>en revisión</strong> y el tutor sigue a la práctica, no al cuestionario. Los estados se dicen en palabras, nunca en porcentajes inventados.'
-      },
-      {
-        t: 'Tú tienes la última palabra',
-        p: 'Puedes ver cada hipótesis con su porqué y la evidencia que la sostiene. Si no te representa, la marcas y el tutor deja de usarla. Puedes borrar cualquier evidencia, o toda. No eres un dato: eres quien decide qué dice tu perfil.'
-      },
-      {
-        t: 'Para qué sirve todo esto',
-        p: 'Para pensar bien juntos, primero hay que pensar bien individualmente. Comprender un texto, reconstruir un argumento y descubrir lo que da por supuesto son la base del pensamiento crítico. Todo lo que hagas en LogoDemocracy (leer en la Academia y, más adelante, historietas, comparar autores en «En qué se parece» o aprender matemáticas jugando) alimentará esta misma hipótesis. Así te acompaña en tu camino como <strong>ciudadano aumentado</strong>.'
-      }
-    ];
-
-    root.innerHTML =
-      '<div class="rf-hip">' +
-        '<p class="rf-hip-lead">El Rey Filósofo no te pone una nota ni te etiqueta. Construye una hipótesis sobre cómo aprendes, la pone a prueba con lo que haces y te la muestra para que la discutas. Así funciona, paso a paso.</p>' +
-        '<ol class="rf-hip-steps">' +
-          pasos.map(function (paso, i) {
-            return '<li class="rf-hip-step">' +
-              '<div class="rf-hip-step-num">' + (i + 1) + '</div>' +
-              '<div class="rf-hip-step-body">' +
-                '<h3 class="rf-hip-step-title">' + esc(paso.t) + '</h3>' +
-                '<p>' + paso.p + '</p>' +
-              '</div>' +
-            '</li>';
-          }).join('') +
-        '</ol>' +
-        '<div class="rf-hip-note">' +
-          '<strong>Lo que todavía no hace.</strong> Por ahora, decidir si tu explicación captó la idea lo hace el tutor (una IA), y así se indica cada vez. ' +
-          'El siguiente paso es comprobarlo también contra las ideas clave de cada documento, con una regla fija que se pueda repetir.' +
-        '</div>' +
-        '<div class="rf-hip-actions">' +
-          '<a class="rf2-btn rf2-btn--primary" href="' + ACADEMIA_URL + '">Ir a la Academia →</a>' +
-          '<button class="rf2-btn" data-rf-hip-nav="perfil-aprendizaje">Ver mi hipótesis</button>' +
-        '</div>' +
-      '</div>';
+  function microtestStatus() {
+    var lista = window.RF_MICROTESTS || [];
+    if (!window.LearningProfileService || typeof LearningProfileService.getFullContext !== 'function') {
+      return Promise.resolve({ lista: lista, hechos: null });
+    }
+    return Promise.resolve(LearningProfileService.getFullContext())
+      .then(function (ctx) {
+        var hechos = (ctx && Array.isArray(ctx.completedTests)) ? ctx.completedTests : [];
+        return { lista: lista, hechos: hechos };
+      })
+      .catch(function () { return { lista: lista, hechos: null }; });
   }
 
   // ─────────────────────────────────────────────────────────
-  // Vista: Hipótesis de aprendizaje
+  // Mi perfil de aprendizaje (una sola página, tres momentos)
   // ─────────────────────────────────────────────────────────
 
-  var state = { data: null, evidencia: null, contesting: null, showEvidence: false };
+  var state = { data: null, evidencia: null, contesting: null, showEvidence: false, mt: null };
 
   function hypothesisCard(h) {
     var contestOpen = state.contesting === h.key;
@@ -177,7 +129,6 @@
     return '<div class="rf-hip-empty">' +
       '<p>' + texto + '</p>' +
       '<div class="rf-hip-actions">' +
-        '<button class="rf2-btn" data-rf-hip-nav="microtests">Hacer un microtest</button>' +
         '<a class="rf2-btn rf2-btn--primary" href="' + ACADEMIA_URL + '">Leer en la Academia →</a>' +
       '</div>' +
     '</div>';
@@ -185,9 +136,9 @@
 
   function evidenceSection() {
     if (!state.showEvidence) {
-      return '<section class="rf-hip-section">' +
+      return '<section class="rf-hip-section" id="rf-expediente">' +
         '<h2 class="rf-hip-h2">Tu expediente</h2>' +
-        '<p class="rf-hip-small">Cada hipótesis se calcula desde estas evidencias. Puedes revisarlas y borrarlas; si las borras, la hipótesis cambia.</p>' +
+        '<p class="rf-hip-small">Todo lo anterior se calcula desde estas evidencias: tus microtests y tus explicaciones al leer. Puedes revisarlas y borrarlas; si borras una, tu perfil se recalcula sin ella.</p>' +
         '<button class="rf2-btn" data-rf-hip-evidence="1">Ver mi evidencia</button>' +
       '</section>';
     }
@@ -206,75 +157,125 @@
         }).join('') + '</ul>'
       : '<p class="rf-hip-small">No hay evidencia registrada.</p>';
 
-    return '<section class="rf-hip-section">' +
+    return '<section class="rf-hip-section" id="rf-expediente">' +
       '<h2 class="rf-hip-h2">Tu expediente</h2>' +
       items +
       (list.length ? '<button class="rf-hip-link rf-hip-link--danger" data-rf-hip-delete-all="1">Borrar toda mi evidencia</button>' : '') +
     '</section>';
   }
 
+
+  function seccionMicrotests() {
+    var mt = state.mt || { lista: [], hechos: null };
+    var total = mt.lista.length || 5;
+    var hechos = mt.hechos || [];
+    var n = mt.hechos ? mt.lista.filter(function (t) { return hechos.indexOf(t.id) !== -1; }).length : null;
+    var chips = mt.lista.map(function (t) {
+      var ok = hechos.indexOf(t.id) !== -1;
+      return '<li class="rf-mt-chip' + (ok ? ' rf-mt-chip--ok' : '') + '">' + (ok ? '✓ ' : '') + esc(t.title) + '</li>';
+    }).join('');
+    var estado = n === null ? ''
+      : (n === total ? '<p class="rf-hip-small">Completaste los ' + total + '. Tu punto de partida está listo.</p>'
+                     : '<p class="rf-hip-small">Llevas ' + n + ' de ' + total + '.</p>');
+    var boton = (n === null || n < total)
+      ? '<button class="rf2-btn' + (n === 0 ? ' rf2-btn--primary' : '') + '" data-rf-hip-nav="microtests">' + (n === 0 ? 'Hacer el primer microtest' : (n === null ? 'Ver los microtests' : 'Hacer el siguiente')) + '</button>'
+      : '<button class="rf2-btn" data-rf-hip-nav="microtests">Ver mis microtests</button>';
+    return '<section class="rf-hip-section rf-step-section">' +
+      '<div class="rf-step-label">1 · Cómo empezamos</div>' +
+      '<h2 class="rf-hip-h2">Una primera intuición</h2>' +
+      '<p>Cinco actividades breves preguntan cómo prefieres entrar a un contenido nuevo. Son opcionales y no tienen puntaje: solo abren tu perfil.</p>' +
+      (chips ? '<ul class="rf-mt-chips">' + chips + '</ul>' : '') + estado +
+      '<div class="rf-hip-actions">' + boton + '</div>' +
+    '</section>';
+  }
+
   function renderPerfil(root) {
     var d = state.data;
-    var formas = (d.hipotesis || []).filter(function (h) { return h.tipo === 'forma'; });
-    var zdps = (d.hipotesis || []).filter(function (h) { return h.tipo === 'zdp'; });
+    var hip = d.hipotesis || [];
+    var formas = hip.filter(function (h) { return h.tipo === 'forma'; });
+    var zdps = hip.filter(function (h) { return h.tipo === 'zdp'; });
+    var zonas = d.zonas || {};
 
     var html = '<div class="rf-hip">' +
-      '<p class="rf-hip-lead">Esto es lo que el Rey Filósofo cree, por ahora, sobre cómo aprendes. Cada afirmación trae su porqué. Si algo no te representa, dilo: tu palabra pesa más que la inferencia.</p>';
+      '<p class="rf-hip-lead">Tu perfil se arma en tres momentos: una primera intuición, lo que vamos viendo cuando lees y dónde estás creciendo. Cada cosa trae su porqué, y si algo no te representa, lo puedes decir.</p>';
 
-    if (!formas.length && !zdps.length) {
-      html += emptyState('Todavía no hay evidencia. Empieza por un microtest o abre un documento de la Academia, pregúntale al tutor y explica una idea con tus palabras.');
-    } else {
-      if (formas.length) {
-        html += '<section class="rf-hip-section"><h2 class="rf-hip-h2">Cómo abordas un contenido</h2>' +
-          formas.map(hypothesisCard).join('') + '</section>';
-      }
-      if (zdps.length) {
-        var lectura = zdps.filter(function (h) { return h.ambito === 'lectura'; });
-        html += '<section class="rf-hip-section"><h2 class="rf-hip-h2">Comprensión lectora</h2>' +
-          lectura.map(hypothesisCard).join('') +
-          '<button class="rf2-btn" data-rf-hip-nav="zdp">Ver mi ZDP por documento</button>' +
-          '</section>';
-      }
-    }
+    html += seccionMicrotests();
 
-    html += evidenceSection() + '</div>';
+    html += '<section class="rf-hip-section rf-step-section">' +
+      '<div class="rf-step-label">2 · Lo que vamos viendo</div>' +
+      '<h2 class="rf-hip-h2">Cómo abordas un contenido</h2>' +
+      (formas.length
+        ? formas.map(hypothesisCard).join('')
+        : '<p class="rf-hip-small">Aparecerá aquí cuando hagas el primer microtest. Después se pone a prueba con lo que haces al leer.</p>') +
+    '</section>';
+
+    var leyenda = ['autonomia', 'zdp', 'apoyo_alto'].map(function (z) {
+      return zonas[z] ? '<li><span class="rf-hip-zone rf-hip-zone--' + z + '">' + esc(zonas[z].nombre) + '</span> ' + esc(zonas[z].texto) + '</li>' : '';
+    }).join('');
+    var abiertos = d.episodios && d.episodios.abiertos;
+    html += '<section class="rf-hip-section rf-step-section" id="rf-zdp">' +
+      '<div class="rf-step-label">3 · Dónde estás creciendo</div>' +
+      '<h2 class="rf-hip-h2">Tu zona de desarrollo próximo</h2>' +
+      '<p>Es la distancia entre lo que ya logras solo y lo que logras con un poco de ayuda (la idea es del psicólogo Lev Vygotsky). Se calcula con cuánta ayuda del tutor necesitaste para explicar con tus palabras la idea de un texto. No es una nota: cambia con cada lectura.</p>' +
+      (leyenda ? '<ul class="rf-zone-list">' + leyenda + '</ul>' : '') +
+      (zdps.length
+        ? zdps.map(hypothesisCard).join('')
+        : emptyState(abiertos
+            ? 'Tienes ' + abiertos + ' ' + (abiertos === 1 ? 'pregunta abierta' : 'preguntas abiertas') + ' con el tutor. Para que cuenten, termina explicando la idea con tus palabras.'
+            : 'Se llena cuando lees en la Academia, le preguntas al tutor y explicas una idea con tus palabras.')) +
+    '</section>';
+
+    html += evidenceSection();
+
+    html += '<details class="rf-hip-why rf-legend-details"><summary>¿Qué significan los estados?</summary><ul>' +
+      Object.keys(ESTADOS).map(function (k) { return '<li>' + badge(k) + ' ' + esc(ESTADOS[k].help) + '</li>'; }).join('') +
+      '</ul></details>';
+
+    html += '</div>';
     root.innerHTML = html;
   }
 
   // ─────────────────────────────────────────────────────────
-  // Vista: ZDP
+  // Inicio: el siguiente paso de cada persona
   // ─────────────────────────────────────────────────────────
 
-  function renderZdp(root) {
-    var d = state.data;
-    var zdps = (d.hipotesis || []).filter(function (h) { return h.tipo === 'zdp'; });
-    var zonas = d.zonas || {};
+  function renderSiguientePaso(el, data, mt) {
+    var hip = (data && data.hipotesis) || [];
+    var tieneForma = hip.some(function (h) { return h.tipo === 'forma'; });
+    var tieneZdp = hip.some(function (h) { return h.tipo === 'zdp'; });
+    var hechos = mt && mt.hechos ? mt.hechos.length : null;
+    var titulo, texto, botones;
 
-    var leyenda = '<div class="rf-hip-legend">' +
-      ['autonomia', 'zdp', 'apoyo_alto', 'fuera_de_alcance'].map(function (z) {
-        return zonas[z]
-          ? '<div class="rf-hip-legend-item"><span class="rf-hip-zone rf-hip-zone--' + z + '">' + esc(zonas[z].nombre) + '</span> ' + esc(zonas[z].texto) + '</div>'
-          : '';
-      }).join('') +
-    '</div>';
-
-    var html = '<div class="rf-hip">' +
-      '<p class="rf-hip-lead">Tu zona de desarrollo próximo es lo que todavía no logras solo, pero sí con un poco de ayuda. Aquí se calcula con cuánta ayuda lograste explicar con tus palabras las ideas de cada documento.</p>' +
-      leyenda;
-
-    if (!zdps.length) {
-      var abiertos = d.episodios && d.episodios.abiertos;
-      html += emptyState(
-        abiertos
-          ? 'Tienes ' + abiertos + ' ' + (abiertos === 1 ? 'pregunta abierta' : 'preguntas abiertas') + ' con el tutor. Para que cuenten, cierra el episodio con «Lo digo con mis palabras».'
-          : 'Todavía no hay evidencia. Abre un documento de la Academia, marca un fragmento, pregúntale al tutor y termina explicando la idea con tus palabras.'
-      );
+    if (!data && hechos === null) {
+      titulo = 'Por dónde seguir';
+      texto = 'Lee un texto en la Academia y conversa con el tutor, o revisa tu perfil de aprendizaje.';
+      botones = '<a class="rf2-btn rf2-btn--primary" href="' + ACADEMIA_URL + '">Ir a la Academia →</a><button class="rf2-btn" data-rf-nav="perfil-aprendizaje">Ver mi perfil</button>';
+    } else if (!tieneForma && !hechos) {
+      titulo = 'Tu primer paso: un microtest';
+      texto = 'Cinco preguntas breves sobre cómo prefieres entrar a un contenido nuevo. Con eso se abre tu perfil de aprendizaje.';
+      botones = '<button class="rf2-btn rf2-btn--primary" data-rf-nav="microtests">Hacer el primer microtest</button><a class="rf2-btn" href="' + ACADEMIA_URL + '">O empieza leyendo →</a>';
+    } else if (!tieneZdp) {
+      titulo = 'Ahora, lo importante: leer';
+      texto = 'Ya hay una primera intuición sobre cómo aprendes. Ponla a prueba: lee un texto en la Academia, pregúntale al tutor lo que no entiendas y explica una idea con tus palabras.';
+      botones = '<a class="rf2-btn rf2-btn--primary" href="' + ACADEMIA_URL + '">Ir a la Academia →</a><button class="rf2-btn" data-rf-nav="perfil-aprendizaje">Ver mi perfil</button>';
     } else {
-      html += zdps.map(hypothesisCard).join('');
+      titulo = 'Tu perfil ya aprende de tus lecturas';
+      texto = 'Revisa lo que hemos visto de ti y dinos si te representa. Cada lectura nueva lo ajusta.';
+      botones = '<button class="rf2-btn rf2-btn--primary" data-rf-nav="perfil-aprendizaje">Ver mi perfil</button><a class="rf2-btn" href="' + ACADEMIA_URL + '">Seguir leyendo →</a>';
     }
+    el.innerHTML = '<div class="rf-next-label">Tu siguiente paso</div>' +
+      '<div class="rf-next-title">' + titulo + '</div>' +
+      '<p class="rf-next-text">' + texto + '</p>' +
+      '<div class="rf2-actions">' + botones + '</div>';
+  }
 
-    html += '</div>';
-    root.innerHTML = html;
+  function mountNext(el) {
+    if (!el) return;
+    el.innerHTML = '<p class="mt-hint">Preparando tu siguiente paso…</p>';
+    Promise.all([
+      api('GET', '/hipotesis').catch(function () { return null; }),
+      microtestStatus()
+    ]).then(function (r) { if (document.body.contains(el)) renderSiguientePaso(el, r[0], r[1]); });
   }
 
   // ─────────────────────────────────────────────────────────
@@ -285,13 +286,11 @@
 
   function rerender() {
     if (!current.root || !state.data) return;
-    if (current.view === 'zdp') renderZdp(current.root);
-    else renderPerfil(current.root);
+    renderPerfil(current.root);
   }
 
   var LEADS = {
-    'perfil-aprendizaje': 'Esto es lo que el Rey Filósofo cree, por ahora, sobre cómo aprendes. Cada afirmación trae su porqué, y si algo no te representa, puedes decirlo.',
-    zdp: 'Tu zona de desarrollo próximo es lo que todavía no logras solo, pero sí con un poco de ayuda. Aquí se calcula con cuánta ayuda lograste explicar con tus palabras las ideas de cada documento.'
+    'perfil-aprendizaje': 'Tu perfil se arma en tres momentos: una primera intuición, lo que vamos viendo cuando lees y dónde estás creciendo.'
   };
 
   function showError() {
@@ -308,10 +307,11 @@
 
   function load() {
     if (!current.root) return Promise.resolve();
-    current.root.innerHTML = '<p class="mt-hint">Cargando tu hipótesis de aprendizaje…</p>';
-    return api('GET', '/hipotesis')
-      .then(function (data) {
-        state.data = data;
+    current.root.innerHTML = '<p class="mt-hint">Cargando tu perfil de aprendizaje…</p>';
+    return Promise.all([api('GET', '/hipotesis'), microtestStatus()])
+      .then(function (r) {
+        state.data = r[0];
+        state.mt = r[1];
         rerender();
       })
       .catch(function (err) {
@@ -393,9 +393,9 @@
     }
   }
 
-  function mount(view, root) {
+  function mount(view, root, opts) {
     if (!root) return;
-    current.view = view;
+    current.view = 'perfil-aprendizaje';
     current.root = root;
     state.contesting = null;
     state.showEvidence = false;
@@ -405,11 +405,14 @@
       root.addEventListener('click', onClick);
     }
 
-    if (view === 'aprendizaje') {
-      renderComoFunciona(root);
-      return;
+    var p = load();
+    if (opts && opts.focus === 'expediente') {
+      p.then(function () { return loadEvidence(); }).then(function () {
+        var el = document.getElementById('rf-expediente'); if (el) el.scrollIntoView({ behavior: 'smooth' });
+      }).catch(function () {});
+    } else if (opts && opts.focus === 'zdp') {
+      p.then(function () { var el = document.getElementById('rf-zdp'); if (el) el.scrollIntoView({ behavior: 'smooth' }); });
     }
-    load();
   }
 
   function unmount() {
@@ -421,13 +424,14 @@
   try {
     if (window.EventBus && typeof EventBus.on === 'function') {
       EventBus.on('microtest:completed', function () {
-        if (current.root && current.view !== 'aprendizaje') load();
+        if (current.root) load();
       });
     }
   } catch (e) {}
 
   window.ReyFilosofoHipotesis = {
     mount: mount,
+    mountNext: mountNext,
     unmount: unmount,
     reload: load
   };

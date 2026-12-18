@@ -439,13 +439,15 @@ const MICROTESTS = [
   }
 ];
 
-const MT_FINAL_MESSAGE = `Gracias por dedicar este tiempo. Con esto se abre tu hipótesis de aprendizaje: una primera intuición sobre cómo prefieres aprender. Se irá ajustando con lo que hagas al leer en la Academia, y siempre podrás verla y cuestionarla.`;
+const MT_FINAL_MESSAGE = `Gracias por dedicar este tiempo. Con esto se abre tu perfil de aprendizaje: una primera intuición sobre cómo prefieres aprender. Se irá ajustando con lo que hagas al leer en la Academia, y siempre podrás verlo y cuestionarlo.`;
 
 const MT_DESCRIPTIONS = {
   brujula: 'Cómo prefieres entrar a un contenido nuevo.',
   reconstruccion_function: 'Reconocer qué función cumple una parte de un texto.',
   premisa_oculta: 'Descubrir lo que un razonamiento da por supuesto.'
 };
+
+window.RF_MICROTESTS = MICROTESTS.map(function (t) { return { id: t.id, title: t.title }; });
 
 const MT_ENGINE = {
   profile: { completed: {}, variables: {} },
@@ -794,7 +796,7 @@ const MT_ENGINE = {
         <div class="mt-done-check">✓</div>
         <p class="mt-done-text">${MT_FINAL_MESSAGE}</p>
         <div class="mt-actions">
-          <button type="button" class="mt-btn-continue" data-rf-nav="perfil-aprendizaje">Ver mi hipótesis</button>
+          <button type="button" class="mt-btn-continue" data-rf-nav="perfil-aprendizaje">Ver mi perfil</button>
           <button type="button" class="mt-btn-secondary" data-action="back-to-list">Volver a los microtests</button>
         </div>
       </div>`;
@@ -841,8 +843,8 @@ function renderLoginForm(root) {
     <div class="view rf2">
       <header class="rf2-head">
         <div class="view-eyebrow">Tu espacio</div>
-        <h1 class="view-title">Usuario</h1>
-        <p class="rf2-lead">Puedes usar el Rey Filósofo como invitado. Con una cuenta, tu biblioteca y tu hipótesis de aprendizaje quedan guardadas para que las retomes cuando quieras.</p>
+        <h1 class="view-title">Mi cuenta</h1>
+        <p class="rf2-lead">Puedes usar el Rey Filósofo como invitado. Con una cuenta, tu biblioteca y tu perfil de aprendizaje quedan guardados para que los retomes cuando quieras.</p>
       </header>
 
       <div class="rf2-panel rf2-auth">
@@ -873,7 +875,7 @@ function renderLoginForm(root) {
       </div>
 
       <ul class="rf2-list rf2-list--small">
-        <li>Tu hipótesis de aprendizaje se puede ver, cuestionar y borrar en cualquier momento.</li>
+        <li>Tu perfil de aprendizaje se puede ver, cuestionar y borrar en cualquier momento.</li>
         <li>No mostramos tu perfil a otras personas ni lo usamos para compararte.</li>
       </ul>
     </div>
@@ -1218,7 +1220,7 @@ function renderAuthenticatedUser(root, user) {
   root.innerHTML = `
     <div class="view rf2">
       <div class="view-eyebrow">Tu espacio</div>
-      <h1 class="view-title">Usuario</h1>
+      <h1 class="view-title">Mi cuenta</h1>
       <p class="mt-hint">Cargando tu perfil…</p>
     </div>
   `;
@@ -1272,7 +1274,7 @@ function renderProfileView(root) {
   root.innerHTML = `
     <div class="view rf2">
       <div class="view-eyebrow">Tu espacio</div>
-      <h1 class="view-title">Usuario</h1>
+      <h1 class="view-title">Mi cuenta</h1>
 
       <section class="rf2-panel rf2-profile-head">
         <div class="profile-view-avatar">${avatarHtml}</div>
@@ -1295,6 +1297,12 @@ function renderProfileView(root) {
           ${row('Intereses', interestsHtml)}
         </dl>
         <p class="rf2-small">Estos datos son opcionales. Ayudan al tutor a elegir ejemplos cercanos; no se muestran a otras personas.</p>
+      </section>
+
+      <section class="rf2-panel">
+        <h2 class="rf2-h2">Tu privacidad</h2>
+        <p>Tu perfil de aprendizaje y la evidencia que lo sostiene son tuyos. No se muestran a otras personas ni se usan para compararte.</p>
+        <button type="button" class="rf2-btn" data-rf-nav="expediente">Ver y borrar mi evidencia</button>
       </section>
 
       <div id="profileMessage" class="profile-message"></div>
@@ -1727,8 +1735,9 @@ function navigateTo(viewName) {
   }
 
   function updateNavbarActiveState() {
+    var parent = { microtests: 'perfil-aprendizaje', zdp: 'perfil-aprendizaje', expediente: 'perfil-aprendizaje', aprende: 'biblioteca', aprendizaje: 'inicio' }[currentView] || currentView;
     navbarLinks.forEach(link => {
-      if (link.dataset.view === currentView) {
+      if (link.dataset.view === parent) {
         link.classList.add('active');
       } else {
         link.classList.remove('active');
@@ -1738,9 +1747,9 @@ function navigateTo(viewName) {
 
 var views = {
     usuario: {
-      title: 'Rey Filósofo — Usuario',
+      title: 'Rey Filósofo — Mi cuenta',
       render: function() {
-        return '<div class="view rf2"><div class="view-eyebrow">Tu espacio</div><h1 class="view-title">Usuario</h1><p class="mt-hint">Cargando…</p></div>';
+        return '<div class="view rf2"><div class="view-eyebrow">Tu espacio</div><h1 class="view-title">Mi cuenta</h1><p class="mt-hint">Cargando…</p></div>';
       },
       onEnter: function() {
         setupAuthView();
@@ -1748,18 +1757,20 @@ var views = {
     },
 
     inicio: {
-      title: 'Rey Filósofo — ¿Quién es el Rey Filósofo?',
+      title: 'Rey Filósofo — Inicio',
       onEnter: function() {
         var updateCta = function() {
           if (typeof CurrentUser === 'undefined') return;
           var cta = document.getElementById('rf-cta-crear-cuenta');
-          if (!cta) return;
-          cta.style.display = CurrentUser.exists() ? 'none' : '';
+          if (cta) cta.style.display = CurrentUser.exists() ? 'none' : '';
         };
         updateCta();
         if (!window._rfCtaBound && typeof EventBus !== 'undefined' && EventBus.on) {
           window._rfCtaBound = true;
           EventBus.on('identity:changed', updateCta);
+        }
+        if (window.ReyFilosofoHipotesis && window.ReyFilosofoHipotesis.mountNext) {
+          window.ReyFilosofoHipotesis.mountNext(document.getElementById('rf-next'));
         }
       },
       render: function() {
@@ -1768,59 +1779,32 @@ var views = {
             <header class="rf2-head">
               <div class="view-eyebrow">Tutor cognitivo · beta</div>
               <h1 class="view-title">Rey Filósofo eres tú</h1>
-              <p class="rf2-lead">Rey Filósofo es un tutor que te acompaña a leer y a comprender mejor. No decide qué debes pensar: te ayuda a gobernar tu propio entendimiento.</p>
+              <p class="rf2-lead">Un tutor que te acompaña a leer y a comprender mejor. No decide qué debes pensar: te ayuda a gobernar tu propio entendimiento.</p>
             </header>
 
-            <section class="rf2-section">
-              <h2 class="rf2-h2">De dónde viene el nombre</h2>
-              <p>En <em>La República</em>, Platón imaginó al filósofo-rey: alguien preparado para gobernar no por su poder, sino por su capacidad de conocer y examinar la realidad. LogoDemocracy invierte esa idea: ya no hay un rey que gobierna a su pueblo, sino personas que aprenden a <strong>gobernar su propio entendimiento</strong>.</p>
-              <blockquote class="rf2-quote">Si tu atención es tu reino, ¿quién la gobierna?</blockquote>
-            </section>
+            <section class="rf-next" id="rf-next" aria-live="polite"></section>
 
             <section class="rf2-section">
-              <h2 class="rf2-h2">Cómo funciona, en cuatro ideas</h2>
-              <div class="rf2-cards">
-                <a class="rf2-card" href="/pages/archive-template.html">
-                  <span class="rf2-card-num">1</span>
-                  <span class="rf2-card-title">Lees con un tutor al lado</span>
-                  <span class="rf2-card-text">En la Academia lees textos de unos cinco minutos. Si un fragmento no te queda claro, lo marcas y se lo preguntas al tutor.</span>
-                  <span class="rf2-card-go">Ir a la Academia →</span>
-                </a>
-                <button type="button" class="rf2-card" data-rf-nav="aprendizaje">
-                  <span class="rf2-card-num">2</span>
-                  <span class="rf2-card-title">Pides la ayuda que necesitas</span>
-                  <span class="rf2-card-text">Primero una pista. Si hace falta, un ejemplo, una comparación o la explicación completa. Al final, explicas la idea con tus palabras.</span>
-                  <span class="rf2-card-go">Cómo te acompaña →</span>
-                </button>
-                <button type="button" class="rf2-card" data-rf-nav="perfil-aprendizaje">
-                  <span class="rf2-card-num">3</span>
-                  <span class="rf2-card-title">Una hipótesis, no una etiqueta</span>
-                  <span class="rf2-card-text">Con los microtests y con lo que haces al leer, el tutor arma una hipótesis sobre cómo aprendes. Puedes verla, cuestionarla y borrar su evidencia.</span>
-                  <span class="rf2-card-go">Ver mi hipótesis →</span>
-                </button>
-                <button type="button" class="rf2-card" data-rf-nav="aprende">
-                  <span class="rf2-card-num">4</span>
-                  <span class="rf2-card-title">Una biblioteca a tu medida</span>
-                  <span class="rf2-card-text">Eliges un tema y el Rey Filósofo prepara cinco documentos breves para empezar por donde tú quieras.</span>
-                  <span class="rf2-card-go">Crear mi biblioteca →</span>
-                </button>
-              </div>
+              <h2 class="rf2-h2">Cómo funciona</h2>
+              <ol class="rf-flow">
+                <li><strong>Lees.</strong> En la Academia hay textos de unos cinco minutos. Puedes preguntarle al tutor por cualquier parte, y marcar un fragmento solo si quieres algo puntual.</li>
+                <li><strong>Pides la ayuda que necesitas.</strong> Primero una pista; si hace falta, un ejemplo, una comparación o la explicación completa.</li>
+                <li><strong>Lo dices con tus palabras.</strong> Al final explicas la idea a tu manera. Eso, y no una nota, es lo que cuenta.</li>
+                <li><strong>Tu perfil se ajusta, y tú lo puedes discutir.</strong> Con lo que haces, el tutor arma una hipótesis sobre cómo aprendes. Siempre puedes verla, cuestionarla o borrarla.</li>
+              </ol>
             </section>
 
-            <section class="rf2-section">
-              <h2 class="rf2-h2">Lo que no hace</h2>
-              <ul class="rf2-list">
-                <li>No te pone notas ni te compara con otras personas.</li>
-                <li>No decide qué debes pensar ni qué es verdad.</li>
-                <li>No intenta retenerte. En una red social, un algoritmo decide qué ves; aquí decides tú qué quieres comprender.</li>
-              </ul>
-              <blockquote class="rf2-quote">No queremos capturar tu atención. Queremos devolvértela.</blockquote>
-            </section>
+            <details class="rf2-more">
+              <summary>Saber más</summary>
+              <p><strong>De dónde viene el nombre.</strong> En <em>La República</em>, Platón imaginó al filósofo-rey: alguien preparado para gobernar por su capacidad de examinar la realidad. LogoDemocracy invierte la idea: no hay un rey que gobierna a su pueblo, sino personas que aprenden a gobernar su propio entendimiento.</p>
+              <p><strong>Lo que no hace.</strong> No te pone notas, no te compara con nadie y no intenta retenerte. En una red social un algoritmo decide qué ves; aquí decides tú qué quieres comprender.</p>
+              <p><strong>Lo que todavía no hace.</strong> Por ahora, decidir si tu explicación captó la idea lo hace el tutor (una IA), y así se indica cada vez. El siguiente paso es comprobarlo también contra las ideas clave de cada documento, con una regla fija que se pueda repetir.</p>
+            </details>
 
             <section class="rf2-cta" id="rf-cta-crear-cuenta">
               <div>
                 <div class="rf2-cta-title">Guarda tu recorrido</div>
-                <p class="rf2-cta-text">Puedes usar el Rey Filósofo como invitado. Con una cuenta, tu biblioteca y tu hipótesis de aprendizaje quedan guardadas.</p>
+                <p class="rf2-cta-text">Puedes usar el Rey Filósofo como invitado. Con una cuenta, tu biblioteca y tu perfil quedan guardados.</p>
               </div>
               <button type="button" class="rf2-btn rf2-btn--primary" data-rf-nav="usuario">Crear cuenta o iniciar sesión</button>
             </section>
@@ -1829,52 +1813,23 @@ var views = {
       }
     },
 
+    // Vistas antiguas: hoy viven dentro de Inicio y de Mi perfil.
     aprendizaje: {
-      title: 'Rey Filósofo — Cómo te acompaña',
-      render: function() {
-        return '<div class="view rf2">' +
-          '<div class="view-eyebrow">Paso a paso</div>' +
-          '<h1 class="view-title">Cómo te acompaña el Rey Filósofo</h1>' +
-          '<div id="rf-hip-root"></div>' +
-        '</div>';
-      },
-      onEnter: function() {
-        // Contrato hipotesis-aprendizaje v1 (rey-filosofo-hipotesis.js)
-        if (window.ReyFilosofoHipotesis && typeof window.ReyFilosofoHipotesis.mount === 'function') {
-          window.ReyFilosofoHipotesis.mount('aprendizaje', document.getElementById('rf-hip-root'));
-        } else {
-          console.error('[RF] ReyFilosofoHipotesis no está cargado.');
-        }
-      },
-      onExit: function() {
-        if (window.ReyFilosofoHipotesis && typeof window.ReyFilosofoHipotesis.unmount === 'function') {
-          window.ReyFilosofoHipotesis.unmount();
-        }
-      }
+      title: 'Rey Filósofo — Inicio',
+      render: function() { return ''; },
+      onEnter: function() { setTimeout(function () { navigateTo('inicio'); }, 0); }
     },
 
     zdp: {
-      title: 'Rey Filósofo — Zona de Desarrollo Próximo',
-      render: function() {
-        return '<div class="view rf2">' +
-          '<div class="view-eyebrow">Tu aprendizaje</div>' +
-          '<h1 class="view-title">Zona de desarrollo próximo</h1>' +
-          '<div id="rf-hip-root"></div>' +
-        '</div>';
-      },
-      onEnter: function() {
-        // Contrato hipotesis-aprendizaje v1 (rey-filosofo-hipotesis.js)
-        if (window.ReyFilosofoHipotesis && typeof window.ReyFilosofoHipotesis.mount === 'function') {
-          window.ReyFilosofoHipotesis.mount('zdp', document.getElementById('rf-hip-root'));
-        } else {
-          console.error('[RF] ReyFilosofoHipotesis no está cargado.');
-        }
-      },
-      onExit: function() {
-        if (window.ReyFilosofoHipotesis && typeof window.ReyFilosofoHipotesis.unmount === 'function') {
-          window.ReyFilosofoHipotesis.unmount();
-        }
-      }
+      title: 'Rey Filósofo — Mi perfil de aprendizaje',
+      render: function() { return ''; },
+      onEnter: function() { window._rfFocus = 'zdp'; setTimeout(function () { navigateTo('perfil-aprendizaje'); }, 0); }
+    },
+
+    expediente: {
+      title: 'Rey Filósofo — Mi perfil de aprendizaje',
+      render: function() { return ''; },
+      onEnter: function() { window._rfFocus = 'expediente'; setTimeout(function () { navigateTo('perfil-aprendizaje'); }, 0); }
     },
 
         prueba: {
@@ -1918,7 +1873,8 @@ var views = {
           <div class="view rf2">
             <div class="view-eyebrow">Tu espacio</div>
             <h1 class="view-title">Mi biblioteca</h1>
-            <p class="rf2-lead">Aquí quedan los cursos que creas con el Rey Filósofo. Cada curso son cinco documentos breves; puedes ordenarlos en carpetas y moverlos a tu gusto.</p>
+            <p class="rf2-lead">Aquí quedan los cursos que creas con el Rey Filósofo. Cada curso son cinco documentos breves sobre el tema que elijas; puedes ordenarlos en carpetas.</p>
+            <div class="rf2-actions rf2-actions--top"><button type="button" class="rf2-btn rf2-btn--primary" data-rf-nav="aprende">+ Crear un curso nuevo</button></div>
             <div id="rf-biblioteca-root"></div>
           </div>
         `;
@@ -2040,18 +1996,19 @@ var views = {
       }
     },
   'perfil-aprendizaje': {
-      title: 'Rey Filósofo — Hipótesis de aprendizaje',
+      title: 'Rey Filósofo — Mi perfil de aprendizaje',
       render: function() {
         return '<div class="view rf2">' +
           '<div class="view-eyebrow">Tu aprendizaje</div>' +
-          '<h1 class="view-title">Mi hipótesis de aprendizaje</h1>' +
+          '<h1 class="view-title">Mi perfil de aprendizaje</h1>' +
           '<div id="rf-hip-root"></div>' +
         '</div>';
       },
       onEnter: function() {
         // Contrato hipotesis-aprendizaje v1 (rey-filosofo-hipotesis.js)
         if (window.ReyFilosofoHipotesis && typeof window.ReyFilosofoHipotesis.mount === 'function') {
-          window.ReyFilosofoHipotesis.mount('perfil-aprendizaje', document.getElementById('rf-hip-root'));
+          var focus = window._rfFocus; window._rfFocus = null;
+          window.ReyFilosofoHipotesis.mount('perfil-aprendizaje', document.getElementById('rf-hip-root'), { focus: focus });
         } else {
           console.error('[RF] ReyFilosofoHipotesis no está cargado.');
         }
@@ -2069,7 +2026,8 @@ var views = {
       return `
         <div class="view rf2">
           <header class="rf2-head">
-            <div class="view-eyebrow">Tu aprendizaje</div>
+            <button type="button" class="rf2-link rf2-back" data-rf-nav="perfil-aprendizaje">← Mi perfil de aprendizaje</button>
+            <div class="view-eyebrow">Cómo empezamos</div>
             <h1 class="view-title">Microtests</h1>
             <p class="rf2-lead">Cinco actividades breves que abren tu hipótesis de aprendizaje. Preguntan cómo prefieres entrar a un contenido nuevo y cómo reconstruyes lo que dice un texto.</p>
             <ul class="rf2-tags" aria-label="Condiciones">
@@ -2082,7 +2040,7 @@ var views = {
             Lo que una persona dice preferir no siempre es lo que mejor le funciona. Por eso tu hipótesis se pone a prueba después, cuando lees en la Academia y conversas con el tutor.
           </aside>
           <div class="rf2-actions">
-            <button type="button" class="rf2-btn" data-rf-nav="perfil-aprendizaje">Ver mi hipótesis</button>
+            <button type="button" class="rf2-btn" data-rf-nav="perfil-aprendizaje">Volver a mi perfil</button>
           </div>
         </div>
       `;
