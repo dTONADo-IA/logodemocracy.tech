@@ -65,14 +65,17 @@ function titulo(capId) {
 
 /** Punto de partida del diagnóstico: el nivel más alto resuelto sin fallar uno más fácil. */
 function baseFromAttempts(intentos) {
-  var list = (Array.isArray(intentos) ? intentos : [])
-    .filter(function (a) { return a && INDEX[a.cap] !== undefined; })
-    .map(function (a) { return { i: INDEX[a.cap], ok: !!a.ok }; });
+  // Cuenta el intento MÁS RECIENTE de cada nivel: si alguien falló y después acertó, vale el acierto.
+  var ultimo = {};
+  (Array.isArray(intentos) ? intentos : []).forEach(function (a) {
+    if (a && INDEX[a.cap] !== undefined) ultimo[INDEX[a.cap]] = !!a.ok;
+  });
   var base = -1;
-  list.forEach(function (a) {
-    if (!a.ok) return;
-    var fallaAbajo = list.some(function (b) { return !b.ok && b.i <= a.i; });
-    if (!fallaAbajo && a.i > base) base = a.i;
+  Object.keys(ultimo).forEach(function (k) {
+    var i = +k;
+    if (!ultimo[i]) return;
+    var fallaAbajo = Object.keys(ultimo).some(function (j) { return !ultimo[j] && +j <= i; });
+    if (!fallaAbajo && i > base) base = i;
   });
   return base;
 }

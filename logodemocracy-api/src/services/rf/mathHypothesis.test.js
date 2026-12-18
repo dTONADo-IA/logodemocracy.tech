@@ -38,6 +38,11 @@ test('punto de partida: el más alto resuelto sin fallar uno más fácil', funct
   assert.strictEqual(math.baseFromAttempts([{ cap: 'numeros', ok: false }]), -1);
 });
 
+test('si falló un nivel y después lo acertó, vale el acierto', function () {
+  assert.strictEqual(math.baseFromAttempts([{ cap: 'lenguaje', ok: true }, { cap: 'funciones', ok: false }, { cap: 'funciones', ok: true }, { cap: 'pendiente', ok: true }]), 4);
+  assert.strictEqual(math.baseFromAttempts([{ cap: 'funciones', ok: true }, { cap: 'funciones', ok: false }]), -1);
+});
+
 test('sin evidencia matemática no hay hipótesis matemática', function () {
   const r = engine.build([]);
   assert.strictEqual(r.hipotesis.filter(function (h) { return h.ambito === 'matematica'; }).length, 0);

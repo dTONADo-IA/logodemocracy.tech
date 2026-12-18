@@ -190,6 +190,14 @@ exports.recordPrincipia = async (req, res, next) => {
       return res.status(400).json({ error: 'Tipo de evidencia desconocido.' });
     }
 
+    // Evita duplicados si el navegador reintenta el mismo envío.
+    const cid = recorder.clip(b.cid, 60);
+    if (cid) {
+      data.observation.cid = cid;
+      const ya = await LearningEvidence.findOne(Object.assign({ 'observation.cid': cid }, recorder.ownerQuery(owner))).select('_id').lean();
+      if (ya) return res.json({ ok: true, id: String(ya._id), repetida: true });
+    }
+
     const doc = await recorder.record(owner, Object.assign({
       source: 'principia',
       judge: 'regla',

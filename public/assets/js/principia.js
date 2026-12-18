@@ -66,7 +66,7 @@
   function T(s, display) {
     if (window.katex && typeof window.katex.renderToString === 'function') {
       try {
-        return window.katex.renderToString(s, { throwOnError: false, displayMode: !!display, strict: false });
+        return window.katex.renderToString(display ? s : s.replace(/\\frac\{/g, '\\dfrac{'), { throwOnError: false, displayMode: !!display, strict: false });
       } catch (e) { /* cae al texto */ }
     }
     return '<code>' + esc(s) + '</code>';
@@ -1033,11 +1033,14 @@
 
   /* El nivel más alto resuelto sin fallar uno más fácil (misma regla que el servidor). */
   function baseDe(intentos) {
+    var ultimo = {};
+    intentos.forEach(function (a) { ultimo[idx(a.cap)] = !!a.ok; });
     var base = -1;
-    intentos.forEach(function (a) {
-      if (!a.ok) return;
-      var falla = intentos.some(function (b) { return !b.ok && idx(b.cap) <= idx(a.cap); });
-      if (!falla && idx(a.cap) > base) base = idx(a.cap);
+    Object.keys(ultimo).forEach(function (k) {
+      var i = +k;
+      if (!ultimo[i]) return;
+      var falla = Object.keys(ultimo).some(function (j) { return !ultimo[j] && +j <= i; });
+      if (!falla && i > base) base = i;
     });
     return base;
   }
@@ -1053,34 +1056,45 @@
   }
 
   /* ---------------- sincronización con la hipótesis de aprendizaje ---------------- */
-  var enviando = false;
+  var enviandoP = null;
   function sid() {
     try { if (window.LDIdentityProvider && typeof LDIdentityProvider.getSessionId === 'function') return LDIdentityProvider.getSessionId(); } catch (e) { /* sin sesión */ }
     return null;
   }
+  function token() {
+    try { if (window.LDIdentityProvider && typeof LDIdentityProvider.getToken === 'function') return LDIdentityProvider.getToken(); } catch (e) { /* invitado */ }
+    return null;
+  }
   function enviar(body) {
+    body.cid = 'pm-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8);
     S.pendientes = S.pendientes || [];
     S.pendientes.push(body);
     if (S.pendientes.length > 150) S.pendientes = S.pendientes.slice(-150);
     guardar();
     return vaciar();
   }
+  /* Envía la cola en orden. keepalive: la petición termina aunque la persona cambie de página.
+     Solo se descarta una evidencia si el servidor la rechaza (400); si falla la red, se reintenta después. */
   function vaciar() {
-    if (enviando || !S.pendientes || !S.pendientes.length || !window.ApiClient || typeof ApiClient.request !== 'function') return Promise.resolve();
-    enviando = true;
-    var b = S.pendientes[0], s = sid();
-    return ApiClient.request({ service: 'reyfilosofo', endpoint: '/aprendizaje/principia', method: 'POST', body: Object.assign({}, b, s ? { sessionId: s } : {}) })
-      .then(function () { S.pendientes.shift(); guardar(); enviando = false; return vaciar(); })
-      .catch(function () {
-        b._fallos = (b._fallos || 0) + 1;
-        if (b._fallos >= 4) S.pendientes.shift();
-        guardar(); enviando = false;
-      });
+    if (enviandoP) return enviandoP;
+    if (!S.pendientes || !S.pendientes.length || typeof fetch !== 'function') return Promise.resolve();
+    var b = S.pendientes[0], s = sid(), t = token();
+    var headers = { 'Content-Type': 'application/json', 'Accept': 'application/json' };
+    if (t) headers.Authorization = 'Bearer ' + t;
+    var cuerpo = {}; for (var k in b) if (k !== '_fallos') cuerpo[k] = b[k];
+    if (s) cuerpo.sessionId = s;
+    enviandoP = fetch('/api/reyfilosofo/aprendizaje/principia', { method: 'POST', headers: headers, body: JSON.stringify(cuerpo), keepalive: true })
+      .then(function (r) {
+        if (r.ok || r.status === 400) { S.pendientes.shift(); guardar(); enviandoP = null; return vaciar(); }
+        throw new Error('HTTP ' + r.status);
+      })
+      .catch(function () { enviandoP = null; });
+    return enviandoP;
   }
   function cargarHipotesis() {
     if (!window.ApiClient || typeof ApiClient.request !== 'function') return Promise.resolve(null);
     var s = sid();
-    return vaciar().then(function () {
+    return vaciar().then(function () { return vaciar(); }).then(function () {
       return ApiClient.request({ service: 'reyfilosofo', endpoint: '/aprendizaje/hipotesis', method: 'GET', query: s ? { sessionId: s } : null });
     }).then(function (d) {
       var hs = (d && d.hipotesis || []).filter(function (h) { return h.ambito === 'matematica'; });
@@ -1179,9 +1193,8 @@
       items.slice().reverse().forEach(function (it) {
         var b = document.createElement('button');
         b.type = 'button'; b.className = 'pm-step';
-        var est = Math.round(1 + 4 * it.n / (CAPS.length - 1));
-        b.innerHTML = '<span class="pm-step-lvl" aria-label="Dificultad ' + est + ' de 5">' + '★★★★★'.slice(0, est) + '<i>' + '★★★★★'.slice(est) + '</i></span>' +
-          '<span class="pm-step-f">' + T(it.e.formula) + '</span><small>' + it.k.titulo + '</small>';
+        b.innerHTML = '<span class="pm-step-lvl" aria-label="Nivel ' + (it.n + 1) + ' de ' + CAPS.length + '"><b>' + (it.n + 1) + '</b><i>/' + CAPS.length + '</i></span>' +
+          '<span class="pm-step-f">' + T(it.e.formula) + '</span><small>' + it.k.titulo + ' · ' + it.e.enunciado + '</small>';
         b.addEventListener('click', function () { resolver(it); });
         lad.appendChild(b);
       });
@@ -1200,10 +1213,13 @@
         '<div class="pm-row"><button type="button" class="pm-btn sec" data-nose>No sé</button><button type="button" class="pm-hint-btn" data-otro>Elegir otro ejercicio</button></div><div data-fb aria-live="polite"></div></div>';
       var form = host.querySelector('form'), inp = form.querySelector('input'), fb = host.querySelector('[data-fb]');
       setTimeout(function () { try { inp.focus({ preventScroll: true }); } catch (x) { inp.focus(); } }, 50);
+      var valor = null;
       function cerrar(ok, nose) {
         intentos.push({ cap: it.k.id, ok: ok, nose: !!nose });
         host.querySelectorAll('input,button').forEach(function (x) { x.disabled = true; });
-        fb.innerHTML = '<div class="pm-fb ' + (ok ? 'ok' : 'info') + '">' + (ok ? '<b>Resuelto.</b> Anotado.' : '<b>Anotado.</b> Así se resolvía:<div class="pm-sol">' + e.solucion + '</div>') + '</div>' +
+        var pista = '';
+        if (!ok && !nose && valor !== null) (e.errores || []).forEach(function (er) { if (!pista && igual(valor, er.v)) pista = er.msg + ' '; });
+        fb.innerHTML = '<div class="pm-fb ' + (ok ? 'ok' : 'info') + '">' + (ok ? '<b>Resuelto.</b> Anotado.' : '<b>Anotado.</b> ' + pista + 'Así se resolvía:<div class="pm-sol">' + e.solucion + '</div>') + '</div>' +
           '<div class="pm-row"><button type="button" class="pm-btn" data-sig>' + (ronda + 1 < RONDAS_DIAG ? 'Siguiente ronda →' : 'Ver mi propuesta') + '</button></div>';
         var nb = fb.querySelector('[data-sig]'); nb.disabled = false; nb.focus();
         nb.addEventListener('click', function () { ronda++; elegir(); });
@@ -1212,6 +1228,7 @@
         ev.preventDefault();
         var v = parseNum(inp.value);
         if (isNaN(v)) { fb.innerHTML = '<div class="pm-fb info">Escribe un número (puede ser con coma o una fracción como 7/2), o toca «No sé».</div>'; return; }
+        valor = v;
         cerrar(igual(v, e.respuesta), false);
       });
       host.querySelector('[data-nose]').addEventListener('click', function () { cerrar(false, true); });
@@ -1329,7 +1346,7 @@
     if (paso === 'historia') {
       cuerpo.innerHTML = '<article class="pm-hist"><p class="pm-hist-epoca">' + esc(k.historia.epoca) + '</p><h2>' + esc(k.historia.titulo) + '</h2>' +
         '<p>' + k.historia.texto + '</p><p class="pm-hist-impacto"><b>Por qué importa hoy.</b> ' + k.historia.impacto + '</p></article>' +
-        '<div class="pm-card"><p class="pm-kicker">Al terminar este capítulo podrás</p><p style="margin:0">' + k.ejemplo + '</p></div>' +
+        '<div class="pm-card"><p class="pm-kicker">Al terminar este capítulo podrás responder</p><p style="margin:0">' + k.ejemplo + '</p></div>' +
         '<h2>Palabras nuevas para tu diccionario</h2><div class="pm-palabra pm-gramatica">' +
         k.palabras.map(function (p) { return '<div><span class="pm-palabra-sym">' + T(p.t) + '</span><span>' + p.lee + '</span></div>'; }).join('') + '</div>' +
         '<div class="pm-row"><button type="button" class="pm-btn" data-sig>Ir al laboratorio →</button></div>';
@@ -1585,7 +1602,7 @@
     if (!app) return;
     aplicarPrefs();
     irA(portada);
-    setTimeout(vaciar, 1500);
+    vaciar();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar); else iniciar();
 

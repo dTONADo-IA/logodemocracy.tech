@@ -12,3 +12,5 @@ __pycache__/
 # respaldos de instaladores
 backup_*/
 .backup_*/
+.vercel
+.env*
