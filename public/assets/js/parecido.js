@@ -56,7 +56,43 @@
     '¿Sabías que…? «Los hombres mueren; la hierba muere; los hombres son hierba»: así razona la metáfora, según Bateson.'
   ];
 
-  /* ---------- ejemplo precargado (el caso clásico de Bateson) ---------- */
+
+  /* ---------- ejemplo principal: el espíritu en Hegel y el Dios de Spinoza ---------- */
+  var EJEMPLO_HEGEL = {
+    version: 'ejemplo',
+    entrada: { a: 'El espíritu en Hegel', b: 'El Dios de Spinoza', intuicion: 'Los dos hablan de algo divino que está en todas las cosas, no fuera del mundo.' },
+    a: { tipo: 'idea', en_relacion: 'Para Hegel, lo absoluto es espíritu: una realidad que se desarrolla en la historia, sale de sí en la naturaleza y en la cultura (el arte, la religión, el Estado, la filosofía) y vuelve a sí al reconocerse en todo eso.' },
+    b: { tipo: 'idea', en_relacion: 'Para Spinoza, Dios es la única sustancia: infinita, causa de sí misma e idéntica a la naturaleza («Dios o la Naturaleza»). Todo lo que existe es una manera de ser de Dios y se sigue de su naturaleza con necesidad.' },
+    tipos_logicos: { mismo_nivel: true, advertencia: null },
+    diferencias: [
+      { texto: 'Hegel escribió que lo verdadero debe pensarse «no solo como sustancia, sino también como sujeto». Es una crítica directa a Spinoza.', por_que_importa: 'El Dios de Spinoza no tiene conciencia de sí ni propósito; el espíritu de Hegel llega a saberse a sí mismo. Cambia lo que significa que el todo «piense».' },
+      { texto: 'Spinoza piensa lo absoluto en la eternidad, con un orden de razones parecido a la geometría; Hegel lo piensa en el tiempo, como historia.', por_que_importa: 'Para Spinoza el todo es; para Hegel el todo se hace. Esa diferencia decide si la historia humana es algo esencial o algo secundario.' },
+      { texto: 'Los dos dan importancia a la negación, pero de distinto modo: Hegel atribuye a Spinoza la idea de que «toda determinación es negación», y la convierte en el motor del desarrollo.', por_que_importa: 'En Hegel lo que algo no es lo empuja a transformarse; en Spinoza la sustancia no se transforma.' }
+    ],
+    superficie: [
+      { texto: 'Ambos son el nombre que cada filósofo da a lo absoluto: lo que abarca todo lo que existe.', estatus: 'DATO' },
+      { texto: 'A ambos sistemas se les ha leído como panteísmo, una etiqueta discutida en los dos casos.', estatus: 'DATO' }
+    ],
+    estructura: [
+      { texto: 'Inmanencia: lo infinito no está fuera del mundo creándolo desde afuera, sino que se expresa en las cosas finitas.', en_a: 'Las personas, los pueblos y las obras son momentos del desarrollo del espíritu.', en_b: 'Las cosas son modos de la sustancia: no hay nada fuera de Dios.', estatus: 'DATO' },
+      { texto: 'La realidad es racional en su totalidad: todo puede comprenderse, nada ocurre por azar.', en_a: '«Lo racional es real y lo real es racional» (Filosofía del derecho).', en_b: 'Todo se sigue de la naturaleza de Dios con necesidad, como las propiedades de un triángulo se siguen de su definición.', estatus: 'DATO' },
+      { texto: 'La libertad no es escapar de la necesidad, sino comprenderla desde dentro.', en_a: 'El espíritu es libre cuando se reconoce en su mundo y en su historia.', en_b: 'Es libre quien actúa por la necesidad de su propia naturaleza y entiende las cosas desde Dios (el «amor intelectual de Dios»).', estatus: 'INTERPRETACION' }
+    ],
+    pauta: { texto: 'Los dos piensan lo absoluto como una totalidad que se expresa en sus partes y que solo se comprende desde dentro: cuando entendemos el mundo, es el todo el que se entiende a través de nosotros. Spinoza lo piensa en la eternidad; Hegel, en la historia.', estatus: 'INTERPRETACION', otros_ejemplos: ['La idea de Bateson de una mente que es el sistema entero, no algo situado fuera de él', 'Un ecosistema entendido como un todo que se regula a sí mismo'] },
+    silogismo_hierba: { premisa_a: 'El Dios de Spinoza es la totalidad de lo que existe.', premisa_b: 'El espíritu de Hegel es la totalidad de lo que existe.', conclusion: 'Por lo tanto, el espíritu de Hegel es el Dios de Spinoza.', donde_se_rompe: 'Hegel mismo lo rechazaría: para él la sustancia de Spinoza es rígida, le falta el movimiento de la negación y la conciencia de sí. Compartir el predicado «ser el todo» esconde la diferencia más importante: cómo es ese todo.' },
+    vision_doble: 'Hegel dijo que, para empezar a filosofar, hay que ser primero spinozista; y a la vez, que hay que ir más allá de Spinoza. Mirarlos juntos muestra que la pregunta de fondo no es si Dios existe, sino si el todo puede cambiar y saberse a sí mismo: eternidad o historia.',
+    mapa_territorio: 'Esta comparación simplifica dos sistemas enormes. Deja fuera la ética y la política de Spinoza, la lógica de Hegel y el debate de especialistas sobre si la lectura que Hegel hizo de Spinoza es justa.',
+    tu_intuicion: { nivel: 2, comentario: 'Tu intuición ya apunta a la estructura: lo absoluto está dentro de las cosas, no fuera. Para subir al nivel 3, pregúntate qué cambia si ese todo tiene historia o no.' },
+    preguntas: [
+      '¿Puede un todo cambiar sin dejar de ser el todo?',
+      'Si el mundo se comprende a sí mismo a través de nosotros, ¿qué papel tiene una persona que piensa?',
+      '¿Qué se gana y qué se pierde al pasar de la eternidad a la historia?'
+    ],
+    motor: { profundidad: 3, conteo: { superficie: 2, estructura: 3, pauta: 1 }, metaforas: 0, abstencion_pauta: false },
+    traza: { huella: 'ejemplo-hegel-spinoza', modelo: 'escrito a mano para la demostración', fecha: null, version: 'ejemplo' }
+  };
+
+  /* ---------- ejemplo clásico de Bateson ---------- */
   var EJEMPLO = {
     version: 'ejemplo',
     entrada: { a: 'Un cangrejo', b: 'Una langosta', intuicion: 'Los dos son animales de mar con caparazón y tenazas.' },
@@ -245,9 +281,6 @@
     var msgs = h.map(function (m) {
       return '<div class="pq-msg ' + (m.rol === 'ia' ? 'ia' : 'yo') + '">' + esc(m.texto).replace(/\n/g, '<br>') + '</div>';
     }).join('');
-    if (ctx.ejemplo) {
-      return '<h3>Conversa sobre esta comparación</h3><p class="lr-muted">En el ejemplo la conversación está desactivada. Haz tu propia comparación para conversar con la IA.</p>';
-    }
     return '<h3>Conversa sobre esta comparación</h3>' +
       '<p class="lr-muted">Pregunta lo que no entiendas, o pídele que te ayude a subir de nivel. La IA te acompaña a razonar; no piensa por ti.</p>' +
       '<div class="pq-msgs" aria-live="polite">' + (msgs || '<p class="lr-muted pq-vacio">Aún no hay mensajes.</p>') + (ctx.pensando ? '<div class="pq-msg ia pq-pens">Pensando…</div>' : '') + '</div>' +
@@ -311,7 +344,7 @@
       if (foco && ta) ta.focus();
     }
     function enviar(texto) {
-      if (ctx.ejemplo || ctx.pensando) return;
+      if (ctx.pensando) return;
       texto = String(texto || '').trim();
       if (!texto) { ctx.chatError = 'Escribe tu pregunta antes de enviar.'; ctx.pedirLogin = false; return repintarChat(true); }
       var historial = (ctx.chat || []).slice();
@@ -336,14 +369,13 @@
       var m = t.closest('[data-mode]'); if (m && m.closest('.lr-mode')) return setMode(m.dataset.mode);
       var n = t.closest('[data-nav]'); if (n) return go(cur + Number(n.dataset.nav));
       var g = t.closest('[data-goto]'); if (g) { var i = target(g.dataset.goto); if (i >= 0) { if (root.dataset.mode === 'all') cards[i].scrollIntoView({ behavior: 'smooth', block: 'start' }); else go(i); } return; }
-      var q = t.closest('[data-preg]'); if (q) { var ta = root.querySelector('#pqPreg'); if (ta && !ctx.ejemplo) { ta.value = q.dataset.preg; ta.focus(); } return; }
+      var q = t.closest('[data-preg]'); if (q) { var ta = root.querySelector('#pqPreg'); if (ta) { ta.value = q.dataset.preg; ta.focus(); } return; }
       var a = t.closest('[data-act]'); if (!a || a.disabled) return;
       var k = a.dataset.act;
       if (k === 'enviar') enviar((root.querySelector('#pqPreg') || {}).value);
       else if (k === 'revisar') {
         var mio = ((root.querySelector('#pqTurno') || {}).value || '').trim();
         if (!mio) { var tt = root.querySelector('#pqTurno'); if (tt) tt.focus(); return; }
-        if (ctx.ejemplo) { alert('En el ejemplo la conversación está desactivada. Haz tu propia comparación para conversar.'); return; }
         enviar('Esta es mi formulación de la pauta que conecta: «' + mio + '». ¿En qué nivel está y cómo podría afinarla?');
       } else if (k === 'otra') PARECIDO.navigate('comparar', { limpio: true });
       else if (k === 'login') pedirSesion();
@@ -417,7 +449,8 @@
           '<div id="pq-ultima"></div>';
       }
     },
-    ejemplo: { title: 'Ejemplo: el cangrejo y la langosta', render: function () { return '<div class="view-eyebrow">El ejemplo clásico de Bateson</div><h1 class="view-title">Un cangrejo y una langosta</h1><div class="view-body"><p>Bateson pedía a sus estudiantes comparar estos dos animales. Este recorrido está escrito a mano para mostrar cómo funciona el módulo.</p></div><div id="pq-out"></div>'; } },
+    ejemplo: { title: 'Ejemplo: Hegel y Spinoza', render: function () { return '<div class="view-eyebrow">Ejemplo guiado · comparar dos ideas</div><h1 class="view-title">El espíritu en Hegel y el Dios de Spinoza</h1><div class="view-body"><p>Así se desarrolla una comparación completa en este módulo. Recórrela paso a paso: empieza con una intuición, separa las diferencias que importan, sube por los tres niveles de parecido y termina formulando tú la pauta que conecta. Al final puedes conversar con la IA sobre este ejemplo.</p><p class="lr-muted">Este recorrido está escrito a mano y revisado, para que sirva de modelo.</p></div><div id="pq-out"></div>'; } },
+    'ejemplo-cangrejo': { title: 'Ejemplo: el cangrejo y la langosta', render: function () { return '<div class="view-eyebrow">El ejemplo clásico de Bateson</div><h1 class="view-title">Un cangrejo y una langosta</h1><div class="view-body"><p>Bateson pedía a sus estudiantes comparar estos dos animales. Este recorrido está escrito a mano para mostrar cómo funciona el módulo.</p></div><div id="pq-out"></div>'; } },
     'que-es': {
       title: '¿Qué es este módulo?',
       render: function () {
@@ -470,7 +503,8 @@
       [].forEach.call(document.querySelectorAll('.snav-item'), function (b) { b.classList.toggle('active', b.dataset.view === viewId); });
       this.current = viewId;
       if (viewId === 'comparar') this._bindForm(opts);
-      if (viewId === 'ejemplo') montar(document.getElementById('pq-out'), EJEMPLO, { ejemplo: true, chat: [] });
+      if (viewId === 'ejemplo') montar(document.getElementById('pq-out'), EJEMPLO_HEGEL, { ejemplo: true, chat: [] });
+      if (viewId === 'ejemplo-cangrejo') montar(document.getElementById('pq-out'), EJEMPLO, { ejemplo: true, chat: [] });
       try { window.scrollTo({ top: 0, behavior: 'auto' }); } catch (e) {}
     },
     conversar: function () {
