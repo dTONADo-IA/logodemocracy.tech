@@ -160,19 +160,11 @@
     $("acBack").addEventListener("click", function () { window.scrollTo({ top: 0, behavior: "smooth" }); });
     $("acReview").addEventListener("click", function () {
       var txt = el.answer.value.trim();
-      try {
-        if (window.AcademyCartero && typeof window.AcademyCartero.open === "function") {
-          window.AcademyCartero.open();
-          setTimeout(function () {
-            var q = $("academy-cartero-question");
-            if (q && txt) {
-              q.value = "Mi respuesta a «¿Cuál es la idea central de este texto?»: " + txt + " — ¿La comprendí bien?";
-              q.dispatchEvent(new Event("input", { bubbles: true }));
-            }
-            window.scrollTo({ top: 0, behavior: "smooth" });
-          }, 150);
-        }
-      } catch (e) {}
+      if (!txt) { el.answer.focus(); return; }
+      if (window.AcademyCartero && typeof window.AcademyCartero.checkComprehension === "function") {
+        var pregunta = (document.querySelector('label[for="acAnswer"]') || {}).textContent || "";
+        window.AcademyCartero.checkComprehension(txt, pregunta.trim());
+      }
     });
   }
 

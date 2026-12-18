@@ -256,6 +256,18 @@
       });
   }
 
+  // Copia del activo del documento, sin el texto completo, con datos extra.
+  function tutorAsset(asset, extra) {
+    var copy = JSON.parse(JSON.stringify(asset));
+    copy.asset = copy.asset || {};
+    delete copy.asset.content;
+    Object.keys(extra || {}).forEach(function (k) {
+      if (extra[k] !== undefined) copy.asset[k] = extra[k];
+    });
+    copy.conversation = [];
+    return copy;
+  }
+
   function buildPackage() {
     var asset = getAsset();
 
@@ -319,10 +331,21 @@
         );
       }
 
+      if (state.selection) {
+        lines.push(
+          'FRAGMENTO SELECCIONADO',
+          state.selection,
+          ''
+        );
+      } else {
+        lines.push(
+          'FRAGMENTO SELECCIONADO',
+          '(La persona no marcó un fragmento: la pregunta es sobre el documento en general.)',
+          ''
+        );
+      }
+
       lines.push(
-        'FRAGMENTO SELECCIONADO',
-        state.selection,
-        '',
         'PREGUNTA DEL USUARIO',
         state.question.trim()
       );
@@ -339,46 +362,6 @@
     });
   }
 
-  function copyPackage() {
-    buildPackage()
-      .then(function (text) {
-        return navigator.clipboard.writeText(text);
-      })
-      .then(function () {
-        alert(
-          'Paquete copiado. Ahora puedes pegarlo en ChatGPT, Gemini, DeepSeek u otra IA.'
-        );
-      })
-      .catch(function (error) {
-        console.error('Cartero:', error);
-        alert('No fue posible preparar el paquete.');
-      });
-  }
-
-  function sharePackage() {
-    buildPackage()
-      .then(function (text) {
-        if (navigator.share) {
-          return navigator.share({
-            title: 'Paquete Rey Filósofo',
-            text: text
-          });
-        }
-
-        return navigator.clipboard.writeText(text).then(function () {
-          alert(
-            'Paquete copiado. Tu dispositivo no ofrece el menú Enviar desde esta página.'
-          );
-        });
-      })
-      .catch(function (error) {
-        if (error && error.name === 'AbortError') return;
-
-        console.error('Cartero:', error);
-        alert('No fue posible preparar el paquete.');
-      });
-  }
-
   function render() {
     var panel = document.getElementById('academy-cartero');
 
@@ -387,11 +370,7 @@
     var documentMain = document.querySelector('main.document');
 
     if (documentMain) {
-      if (state.open) {
-        documentMain.classList.add('cartero-open');
-      } else {
-        documentMain.classList.remove('cartero-open');
-      }
+      documentMain.classList.toggle('cartero-open', !!state.open);
     }
 
     if (!state.open) {
@@ -402,103 +381,70 @@
 
     panel.style.display = 'block';
 
+    var fragmento = state.selection
+      ? '<div class="ac-ask-frag">' +
+          '<div class="ac-ask-frag-head">' +
+            '<span>Fragmento elegido</span>' +
+            '<button type="button" class="ac-ask-link" id="academy-cartero-clear">Quitar</button>' +
+          '</div>' +
+          '<div class="ac-ask-quote">' + escapeHtml(state.selection) + '</div>' +
+        '</div>'
+      : '<p class="ac-ask-hint">Opcional: si tu pregunta surge de una parte concreta, selecci&oacute;nala en el texto y aparecer&aacute; aqu&iacute;.</p>';
+
     panel.innerHTML =
-      '<div class="academy-cartero-box">' +
-        '<div class="academy-cartero-header">' +
-          '<strong>Rey Filósofo</strong>' +
-          '<button type="button" id="academy-cartero-close">×</button>' +
+      '<section class="ac-ask" aria-labelledby="acAskT">' +
+        '<div class="ac-ask-head">' +
+          '<div>' +
+            '<span class="ac-eyebrow">REY FIL&Oacute;SOFO &middot; TUTOR</span>' +
+            '<h2 id="acAskT">Preg&uacute;ntale al tutor</h2>' +
+          '</div>' +
+          '<button type="button" class="ac-iconbtn ac-flat" id="academy-cartero-close" aria-label="Cerrar">&times;</button>' +
         '</div>' +
-
-        '<p class="academy-cartero-instruction">' +
-          'Selecciona en el documento el párrafo o fragmento del que surge tu pregunta.' +
-        '</p>' +
-
-        '<div class="academy-cartero-selection">' +
-          (
-            state.selection
-              ? '<div class="academy-cartero-label">Fragmento seleccionado</div>' +
-                '<div class="academy-cartero-quote">' +
-                  escapeHtml(state.selection) +
-                '</div>' +
-                '<p class="academy-cartero-helper">' +
-                  'Si quieres cambiar el fragmento, selecciona otro en el documento.' +
-                '</p>'
-              : '<div class="academy-cartero-empty">' +
-                  'Todavía no has seleccionado ningún fragmento.' +
-                '</div>'
-          ) +
+        fragmento +
+        '<label class="ac-ask-label" for="academy-cartero-question">Tu pregunta</label>' +
+        '<textarea id="academy-cartero-question" rows="3" placeholder="&iquest;Qu&eacute; no te queda claro?"></textarea>' +
+        '<div class="ac-actions">' +
+          '<button type="button" class="ac-primary" id="academy-cartero-send">Preguntar al tutor</button>' +
+          '<button type="button" class="ac-ghost" id="academy-cartero-cancel">Cancelar</button>' +
+          '<button type="button" class="ac-ask-link ac-ask-info" id="academy-cartero-about">&#9432; Sobre esta IA</button>' +
         '</div>' +
+      '</section>';
 
-        '<textarea id="academy-cartero-question" ' +
-          'placeholder="Escribe tu pregunta..."></textarea>' +
-
-        '<div class="academy-cartero-actions">' +
-          '<button type="button" id="academy-cartero-copy"' +
-            (!state.selection ? ' disabled' : '') +
-            '>Copiar para IA externa</button>' +
-
-          '<button type="button" id="academy-cartero-share"' +
-            (!state.selection ? ' disabled' : '') +
-            '>IA Interna</button>' +
-
-          '<button type="button" id="academy-cartero-info"' +
-            ' title="Advertencia sobre IA interna" ' +
-            ' aria-label="Advertencia sobre IA interna">ⓘ</button>' +
-        '</div>' +
-      '</div>';
-
-    var question =
-      document.getElementById('academy-cartero-question');
+    var question = document.getElementById('academy-cartero-question');
 
     if (question) {
       question.value = state.question;
-
       question.addEventListener('input', function () {
         state.question = question.value;
       });
     }
 
-    var close =
-      document.getElementById('academy-cartero-close');
+    var cerrar = function () { state.open = false; render(); };
+    var close = document.getElementById('academy-cartero-close');
+    if (close) close.addEventListener('click', cerrar);
+    var cancel = document.getElementById('academy-cartero-cancel');
+    if (cancel) cancel.addEventListener('click', cerrar);
 
-    if (close) {
-      close.addEventListener('click', function () {
-        state.open = false;
+    var clear = document.getElementById('academy-cartero-clear');
+    if (clear) {
+      clear.addEventListener('click', function () {
+        state.selection = '';
         render();
       });
     }
 
-    var copyBtn =
-      document.getElementById('academy-cartero-copy');
-
-    if (copyBtn) {
-      copyBtn.addEventListener('click', function () {
-        if (!state.selection || !state.question.trim()) {
-          alert('Selecciona un fragmento y escribe una pregunta.');
+    var send = document.getElementById('academy-cartero-send');
+    if (send) {
+      send.addEventListener('click', function () {
+        if (!state.question.trim()) {
+          if (question) question.focus();
           return;
         }
-
-        copyPackage();
-      });
-    }
-
-    var iaBtn =
-      document.getElementById('academy-cartero-share');
-
-    if (iaBtn) {
-      iaBtn.addEventListener('click', function () {
-        if (!state.selection || !state.question.trim()) {
-          alert('Selecciona un fragmento y escribe una pregunta.');
-          return;
-        }
-
         openInternalChat();
       });
     }
 
-    var infoBtn =
-      document.getElementById('academy-cartero-info');
-
+    var infoBtn = document.getElementById('academy-cartero-about');
     if (infoBtn) {
       infoBtn.addEventListener('click', function () {
         showInternalAiDisclaimer();
@@ -519,14 +465,6 @@
       return;
     }
 
-    if (
-      !window.CognitiveSessionFactory ||
-      typeof window.CognitiveSessionFactory.fromAcademy !== 'function'
-    ) {
-      alert('La fábrica de sesiones cognitivas no está disponible.');
-      return;
-    }
-
     var asset = getAsset();
 
     if (!asset || !asset.asset) {
@@ -534,31 +472,24 @@
       return;
     }
 
-    // El paquete del Cartero (el mismo string que se copia para la IA externa)
-    // se convierte en el input idéntico para la IA interna.
+    // El paquete del Cartero (contexto del documento + fragmento opcional
+    // + pregunta) es el primer mensaje que recibe el tutor.
     buildPackage()
       .then(function (packageText) {
-        // Asset reducido: solo metadatos para trazabilidad.
-        // Quitamos el content crudo del documento (nunca se envía a la IA).
-        var enrichedAsset = JSON.parse(JSON.stringify(asset));
-        enrichedAsset.asset = enrichedAsset.asset || {};
-        delete enrichedAsset.asset.content;
-        enrichedAsset.asset.selectedFragment = state.selection;
-        enrichedAsset.asset.userQuestion = state.question.trim();
+        // Activo del documento sin el texto crudo (nunca se envía a la IA).
+        // Se envía tal cual (no envuelto en otra sesión) para que el
+        // servidor sepa de qué documento se trata y lo anote en la
+        // evidencia de aprendizaje.
+        var session = tutorAsset(asset, {
+          selectedFragment: state.selection || null,
+          userQuestion: state.question.trim()
+        });
 
-        var session;
-
-        try {
-          session = window.CognitiveSessionFactory.fromAcademy(enrichedAsset);
-        } catch (e) {
-          console.error('Cartero IA Interna:', e);
-          alert('No se pudo preparar el contexto del chat.');
-          return;
-        }
-
-        // Cerramos el Cartero y abrimos el chat con el paquete completo
-        // como primer mensaje (oculto al usuario, ya lo vio en el Cartero).
+        // Cerramos el panel y abrimos el chat con el paquete completo
+        // como primer mensaje (oculto al usuario, ya lo vio en el panel).
         state.open = false;
+        state.question = '';
+        state.selection = '';
         render();
 
         try {
@@ -572,6 +503,61 @@
         console.error('Cartero IA Interna: no se pudo armar el paquete.', error);
         alert('No se pudo preparar el paquete para la IA interna.');
       });
+  }
+
+  /* ============================================================
+     COMPRUEBA TU COMPRENSIÓN · la respuesta de la persona se envía
+     al tutor en modo «reformulación». El servidor guarda el
+     veredicto (logrado / parcial / todavía no) como evidencia, y esa
+     evidencia actualiza la hipótesis de aprendizaje.
+  ============================================================ */
+  function checkComprehension(answer, questionText) {
+    var texto = String(answer || '').trim();
+
+    if (!texto) return Promise.resolve(false);
+
+    if (
+      !window.ReyFilosofoChat ||
+      typeof window.ReyFilosofoChat.open !== 'function'
+    ) {
+      alert('El tutor no está disponible en este momento.');
+      return Promise.resolve(false);
+    }
+
+    var asset = getAsset();
+
+    if (!asset || !asset.asset) {
+      alert('No hay un documento activo en Academia.');
+      return Promise.resolve(false);
+    }
+
+    return getDocumentContext().then(function (doc) {
+      var extra = {
+        selectedFragment: null,
+        userQuestion: questionText || '¿Cuál es la idea central de este texto?'
+      };
+      if (doc && doc.available) {
+        if (doc.summary) extra.summary = doc.summary;
+        if (doc.ideas && doc.ideas.length) extra.ideas_fuerza = doc.ideas;
+      }
+
+      var session = tutorAsset(asset, extra);
+
+      state.open = false;
+      render();
+
+      window.ReyFilosofoChat.open(session);
+
+      setTimeout(function () {
+        window.ReyFilosofoChat.sendMessage(texto, { mode: 'reformulacion' });
+      }, 300);
+
+      return true;
+    }).catch(function (error) {
+      console.error('Comprueba tu comprensión:', error);
+      alert('No se pudo enviar tu respuesta al tutor.');
+      return false;
+    });
   }
 
   /* ============================================================
@@ -674,6 +660,7 @@
     open: open,
     close: close,
     buildPackage: buildPackage,
+    checkComprehension: checkComprehension,
 
     getState: function () {
       return {

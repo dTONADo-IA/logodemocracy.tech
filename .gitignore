@@ -8,3 +8,7 @@ node_modules/
 .backup*/
 *.bak
 __pycache__/
+
+# respaldos de instaladores
+backup_*/
+.backup_*/
