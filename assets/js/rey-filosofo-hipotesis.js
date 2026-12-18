@@ -126,8 +126,8 @@
           'El siguiente paso es comprobarlo también contra las ideas clave de cada documento, con una regla fija que se pueda repetir.' +
         '</div>' +
         '<div class="rf-hip-actions">' +
-          '<a class="rf-cta-button rf-cta-button--light" href="' + ACADEMIA_URL + '">Ir a la Academia →</a>' +
-          '<button class="rfl-btn rfl-btn--ghost" data-rf-hip-nav="perfil-aprendizaje">Ver mi hipótesis</button>' +
+          '<a class="rf2-btn rf2-btn--primary" href="' + ACADEMIA_URL + '">Ir a la Academia →</a>' +
+          '<button class="rf2-btn" data-rf-hip-nav="perfil-aprendizaje">Ver mi hipótesis</button>' +
         '</div>' +
       '</div>';
   }
@@ -147,8 +147,8 @@
               '<label class="rf-hip-small" for="rf-hip-motivo">¿Qué no te representa? (opcional)</label>' +
               '<textarea id="rf-hip-motivo" class="rf-hip-textarea" maxlength="300" placeholder="Ej: en realidad prefiero partir por la teoría."></textarea>' +
               '<div class="rf-hip-row">' +
-                '<button class="rfl-btn rfl-btn--ghost" data-rf-hip-cancel="1">Cancelar</button>' +
-                '<button class="rf-cta-button rf-cta-button--light" data-rf-hip-send-contest="' + esc(h.key) + '">Marcar</button>' +
+                '<button class="rf2-btn" data-rf-hip-cancel="1">Cancelar</button>' +
+                '<button class="rf2-btn rf2-btn--primary" data-rf-hip-send-contest="' + esc(h.key) + '">Marcar</button>' +
               '</div>' +
             '</div>'
           : '<button class="rf-hip-link" data-rf-hip-contest="' + esc(h.key) + '">Esto no me representa</button>');
@@ -177,8 +177,8 @@
     return '<div class="rf-hip-empty">' +
       '<p>' + texto + '</p>' +
       '<div class="rf-hip-actions">' +
-        '<button class="rfl-btn rfl-btn--ghost" data-rf-hip-nav="microtests">Hacer un microtest</button>' +
-        '<a class="rf-cta-button rf-cta-button--light" href="' + ACADEMIA_URL + '">Leer en la Academia →</a>' +
+        '<button class="rf2-btn" data-rf-hip-nav="microtests">Hacer un microtest</button>' +
+        '<a class="rf2-btn rf2-btn--primary" href="' + ACADEMIA_URL + '">Leer en la Academia →</a>' +
       '</div>' +
     '</div>';
   }
@@ -188,7 +188,7 @@
       return '<section class="rf-hip-section">' +
         '<h2 class="rf-hip-h2">Tu expediente</h2>' +
         '<p class="rf-hip-small">Cada hipótesis se calcula desde estas evidencias. Puedes revisarlas y borrarlas; si las borras, la hipótesis cambia.</p>' +
-        '<button class="rfl-btn rfl-btn--ghost" data-rf-hip-evidence="1">Ver mi evidencia</button>' +
+        '<button class="rf2-btn" data-rf-hip-evidence="1">Ver mi evidencia</button>' +
       '</section>';
     }
 
@@ -232,7 +232,7 @@
         var lectura = zdps.filter(function (h) { return h.ambito === 'lectura'; });
         html += '<section class="rf-hip-section"><h2 class="rf-hip-h2">Comprensión lectora</h2>' +
           lectura.map(hypothesisCard).join('') +
-          '<button class="rfl-btn rfl-btn--ghost" data-rf-hip-nav="zdp">Ver mi ZDP por documento</button>' +
+          '<button class="rf2-btn" data-rf-hip-nav="zdp">Ver mi ZDP por documento</button>' +
           '</section>';
       }
     }
@@ -289,9 +289,21 @@
     else renderPerfil(current.root);
   }
 
-  function showError(msg) {
+  var LEADS = {
+    'perfil-aprendizaje': 'Esto es lo que el Rey Filósofo cree, por ahora, sobre cómo aprendes. Cada afirmación trae su porqué, y si algo no te representa, puedes decirlo.',
+    zdp: 'Tu zona de desarrollo próximo es lo que todavía no logras solo, pero sí con un poco de ayuda. Aquí se calcula con cuánta ayuda lograste explicar con tus palabras las ideas de cada documento.'
+  };
+
+  function showError() {
     if (!current.root) return;
-    current.root.innerHTML = '<div class="mt-done-panel"><p class="mt-done-text">' + esc(msg) + '</p></div>';
+    current.root.innerHTML =
+      '<div class="rf-hip">' +
+        (LEADS[current.view] ? '<p class="rf-hip-lead">' + LEADS[current.view] + '</p>' : '') +
+        '<div class="rf-hip-empty">' +
+          '<p>No pudimos cargar tus datos en este momento. Intenta de nuevo en unos segundos.</p>' +
+          '<div class="rf-hip-actions"><button class="rf2-btn" data-rf-hip-retry="1">Reintentar</button></div>' +
+        '</div>' +
+      '</div>';
   }
 
   function load() {
@@ -303,7 +315,8 @@
         rerender();
       })
       .catch(function (err) {
-        showError('No fue posible cargar tu hipótesis de aprendizaje. ' + (err && err.message ? err.message : ''));
+        console.warn('[RF] No se pudo cargar la hipótesis:', err && err.message);
+        showError();
       });
   }
 
@@ -316,9 +329,10 @@
   }
 
   function onClick(ev) {
-    var t = ev.target.closest('[data-rf-hip-nav],[data-rf-hip-contest],[data-rf-hip-cancel],[data-rf-hip-send-contest],[data-rf-hip-withdraw],[data-rf-hip-evidence],[data-rf-hip-delete],[data-rf-hip-delete-all]');
+    var t = ev.target.closest('[data-rf-hip-retry],[data-rf-hip-nav],[data-rf-hip-contest],[data-rf-hip-cancel],[data-rf-hip-send-contest],[data-rf-hip-withdraw],[data-rf-hip-evidence],[data-rf-hip-delete],[data-rf-hip-delete-all]');
     if (!t) return;
 
+    if (t.dataset.rfHipRetry) { load(); return; }
     if (t.dataset.rfHipNav) {
       if (window.ReyFilosofo && window.ReyFilosofo.navigateTo) window.ReyFilosofo.navigateTo(t.dataset.rfHipNav);
       return;

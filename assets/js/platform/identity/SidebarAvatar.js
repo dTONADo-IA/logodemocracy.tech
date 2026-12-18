@@ -30,6 +30,9 @@
     node.removeAttribute('data-avatar-key');
   }
 
+  var PHOTO_IDS = {"bosque":10, "montana":29, "rio":28, "valle":62, "colinas":46, "costa":16, "nube":38, "gotas":41, "cactus":35, "pinas":80, "flores":82, "uvas":75, "libro":24, "faro":58, "puerta":78, "cafe":63};
+  var LEGACY_GALLERY = ['fox','owl','cat','dog','wolf','bear','rabbit','turtle','octopus','whale','butterfly','leaf'];
+
   function renderAvatar(info) {
     var node = badge();
     if (!node) return;
@@ -43,7 +46,10 @@
       src = info.avatar_url;
       key = 'upload:' + avatar.value;
     } else if (avatar && avatar.kind === 'preset' && avatar.value) {
-      src = '/assets/avatares/gallery/' + encodeURIComponent(avatar.value) + '.svg';
+      // Galería anterior (ilustraciones SVG) o galería actual de fotos (JPG).
+      src = LEGACY_GALLERY.indexOf(avatar.value) !== -1
+        ? '/assets/avatares/gallery/' + encodeURIComponent(avatar.value) + '.svg'
+        : '/assets/avatares/fotos/' + encodeURIComponent(avatar.value) + '.jpg';
       key = 'preset:' + avatar.value;
     } else if (legacyId) {
       // Compatibilidad con perfiles guardados antes del avatar global.
@@ -65,7 +71,13 @@
     img.alt = '';
     img.decoding = 'async';
     img.src = src;
-    img.onerror = function () { restoreLetter(node); };
+    var fallback = null;
+    var m = /\/assets\/avatares\/fotos\/([a-z]+)\.jpg$/.exec(src);
+    if (m && PHOTO_IDS[m[1]]) fallback = 'https://picsum.photos/id/' + PHOTO_IDS[m[1]] + '/256/256.jpg';
+    img.onerror = function () {
+      if (fallback) { var f = fallback; fallback = null; img.src = f; return; }
+      restoreLetter(node);
+    };
     node.textContent = '';
     node.appendChild(img);
     node.classList.add('module-badge--avatar');

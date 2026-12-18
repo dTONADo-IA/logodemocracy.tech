@@ -439,7 +439,13 @@ const MICROTESTS = [
   }
 ];
 
-const MT_FINAL_MESSAGE = `Gracias por dedicar este tiempo. Ahora Rey Filósofo conoce un poco mejor tu forma de aprender y podrá acompañarte con explicaciones, ejemplos y preguntas más afines a vos. Cada pequeño paso que diste aquí ayuda a que tu camino de formación cívica sea más personalizado. Podés continuar cuando quieras, retomar más adelante o simplemente dejarlo así; el tutor siempre estará listo para acompañarte.`;
+const MT_FINAL_MESSAGE = `Gracias por dedicar este tiempo. Con esto se abre tu hipótesis de aprendizaje: una primera intuición sobre cómo prefieres aprender. Se irá ajustando con lo que hagas al leer en la Academia, y siempre podrás verla y cuestionarla.`;
+
+const MT_DESCRIPTIONS = {
+  brujula: 'Cómo prefieres entrar a un contenido nuevo.',
+  reconstruccion_function: 'Reconocer qué función cumple una parte de un texto.',
+  premisa_oculta: 'Descubrir lo que un razonamiento da por supuesto.'
+};
 
 const MT_ENGINE = {
   profile: { completed: {}, variables: {} },
@@ -700,21 +706,15 @@ const MT_ENGINE = {
             <div class="mt-card-num">${String(index + 1).padStart(2, '0')}</div>
             <div class="mt-card-body">
               <div class="mt-card-title">${t.title}</div>
+              <div class="mt-card-desc">${MT_DESCRIPTIONS[t.id.replace(/_\d+$/, '')] || ''}</div>
             </div>
             <div class="mt-card-status ${done ? 'mt-status--done' : ''}">
-              ${done ? '✓ Completado' : 'Sin iniciar'}
+              ${done ? '✓ Hecho' : 'Pendiente'}
             </div>
           </div>`;
       }).join('');
 
-      return `
-        <p class="mt-intro">
-          Estas actividades cortas ayudan al Rey Filósofo a comprender cómo aprendés.
-          Son completamente <strong>opcionales</strong>: podés hacer una, varias,
-          todas, o ninguna. Nunca vas a ver puntuaciones ni comparaciones.
-        </p>
-        <div class="mt-list">${cards}</div>
-      `;
+      return `<div class="mt-list">${cards}</div>`;
     },
 
     renderQuestion() {
@@ -782,7 +782,7 @@ const MT_ENGINE = {
         <div class="mt-done-check">✓</div>
         <p class="mt-done-text">Listo. "${test.title}" quedó registrado — esto ayuda a que el Rey Filósofo afine tu acompañamiento.</p>
         <div class="mt-actions">
-          <button type="button" class="mt-btn-continue" data-action="back-to-list">Volver a Perfil de Aprendizaje</button>
+          <button type="button" class="mt-btn-continue" data-action="back-to-list">Volver a los microtests</button>
           ${next ? `<button type="button" class="mt-btn-secondary" data-action="open-test" data-test-id="${next.id}">Siguiente microtest →</button>` : ''}
         </div>
       </div>`;
@@ -791,10 +791,11 @@ const MT_ENGINE = {
   renderFinal() {
     return `
       <div class="mt-done-panel">
-        <div class="mt-done-check">🏛</div>
+        <div class="mt-done-check">✓</div>
         <p class="mt-done-text">${MT_FINAL_MESSAGE}</p>
         <div class="mt-actions">
-          <button type="button" class="mt-btn-continue" data-action="back-to-list">Ver Perfil de Aprendizaje</button>
+          <button type="button" class="mt-btn-continue" data-rf-nav="perfil-aprendizaje">Ver mi hipótesis</button>
+          <button type="button" class="mt-btn-secondary" data-action="back-to-list">Volver a los microtests</button>
         </div>
       </div>`;
   },
@@ -837,60 +838,44 @@ function setupAuthView() {
 
 function renderLoginForm(root) {
   root.innerHTML = `
-    <div class="view">
-      <div class="view-eyebrow">Cuenta</div>
-      <h1 class="view-title">Usuario</h1>
+    <div class="view rf2">
+      <header class="rf2-head">
+        <div class="view-eyebrow">Tu espacio</div>
+        <h1 class="view-title">Usuario</h1>
+        <p class="rf2-lead">Puedes usar el Rey Filósofo como invitado. Con una cuenta, tu biblioteca y tu hipótesis de aprendizaje quedan guardadas para que las retomes cuando quieras.</p>
+      </header>
 
-      <div class="view-body" style="max-width:520px;">
-        <form id="authForm" style="display:flex;flex-direction:column;gap:14px;">
-
-          <div id="authNameGroup" style="display:none;">
-            <label for="authName">Usuario</label>
-            <input
-              id="authName"
-              type="text"
-              autocomplete="name"
-              style="width:100%;box-sizing:border-box;padding:10px;margin-top:5px;"
-            >
+      <div class="rf2-panel rf2-auth">
+        <form id="authForm" class="rf2-form" novalidate>
+          <div id="authNameGroup" class="rf2-field" style="display:none;">
+            <label for="authName">Nombre de usuario</label>
+            <input id="authName" type="text" autocomplete="username">
           </div>
 
-          <div>
+          <div class="rf2-field">
             <label for="authEmail">Correo electrónico</label>
-            <input
-              id="authEmail"
-              type="email"
-              autocomplete="email"
-              required
-              style="width:100%;box-sizing:border-box;padding:10px;margin-top:5px;"
-            >
+            <input id="authEmail" type="email" autocomplete="email" required>
           </div>
 
-          <div>
+          <div class="rf2-field">
             <label for="authPassword">Contraseña</label>
-            <input
-              id="authPassword"
-              type="password"
-              autocomplete="current-password"
-              required
-              style="width:100%;box-sizing:border-box;padding:10px;margin-top:5px;"
-            >
+            <input id="authPassword" type="password" autocomplete="current-password" required>
           </div>
 
-          <button type="submit" id="authSubmit">
-            Iniciar sesión
-          </button>
+          <button type="submit" id="authSubmit" class="rf2-btn rf2-btn--primary rf2-btn--block">Iniciar sesión</button>
+          <div id="authMessage" class="rf2-form-msg" role="status" aria-live="polite"></div>
 
-          <button type="button" id="authToggle" style="background:transparent; border:none; color:inherit; cursor:pointer;">
-            ¿No tienes cuenta? Crear cuenta
-          </button>
-
-          <button type="button" id="authGuest" style="background:transparent; border:none; color:inherit; cursor:pointer;">
-            Continuar como invitado
-          </button>
-
-          <div id="authMessage" style="min-height:24px;"></div>
+          <div class="rf2-auth-alt">
+            <button type="button" id="authToggle" class="rf2-link">¿No tienes cuenta? Crear cuenta</button>
+            <button type="button" id="authGuest" class="rf2-link rf2-link--muted">Seguir como invitado</button>
+          </div>
         </form>
       </div>
+
+      <ul class="rf2-list rf2-list--small">
+        <li>Tu hipótesis de aprendizaje se puede ver, cuestionar y borrar en cualquier momento.</li>
+        <li>No mostramos tu perfil a otras personas ni lo usamos para compararte.</li>
+      </ul>
     </div>
   `;
 
@@ -909,6 +894,8 @@ function renderLoginForm(root) {
 
     nameGroup.style.display = registerMode ? 'block' : 'none';
     nameInput.required = registerMode;
+    var pwd = document.getElementById('authPassword');
+    if (pwd) pwd.setAttribute('autocomplete', registerMode ? 'new-password' : 'current-password');
 
     submit.textContent = registerMode
       ? 'Crear cuenta'
@@ -934,7 +921,7 @@ function renderLoginForm(root) {
   form.addEventListener('submit', async (event) => {
     event.preventDefault();
 
-    message.textContent = 'Procesando...';
+    message.textContent = 'Procesando…';
     submit.disabled = true;
     toggle.disabled = true;
     guest.disabled = true;
@@ -1045,20 +1032,33 @@ var PRONOUN_LABELS = {
   el: 'Él', ella: 'Ella', elle: 'Elle', prefiero_no_decir: 'Prefiero no decir'
 };
 
+// Galería de fotos (Unsplash, sin personas). Créditos en /assets/avatares/fotos/CREDITOS.md
 var AVATARS = [
-  { id: 'fox', file: '/assets/avatares/gallery/fox.svg', label: 'Zorro' },
-  { id: 'owl', file: '/assets/avatares/gallery/owl.svg', label: 'Búho' },
-  { id: 'cat', file: '/assets/avatares/gallery/cat.svg', label: 'Gato' },
-  { id: 'dog', file: '/assets/avatares/gallery/dog.svg', label: 'Perro' },
-  { id: 'wolf', file: '/assets/avatares/gallery/wolf.svg', label: 'Lobo' },
-  { id: 'bear', file: '/assets/avatares/gallery/bear.svg', label: 'Oso' },
-  { id: 'rabbit', file: '/assets/avatares/gallery/rabbit.svg', label: 'Conejo' },
-  { id: 'turtle', file: '/assets/avatares/gallery/turtle.svg', label: 'Tortuga' },
-  { id: 'octopus', file: '/assets/avatares/gallery/octopus.svg', label: 'Pulpo' },
-  { id: 'whale', file: '/assets/avatares/gallery/whale.svg', label: 'Ballena' },
-  { id: 'butterfly', file: '/assets/avatares/gallery/butterfly.svg', label: 'Mariposa' },
-  { id: 'leaf', file: '/assets/avatares/gallery/leaf.svg', label: 'Hoja' }
+  { id: 'bosque', pid: 10, file: '/assets/avatares/fotos/bosque.jpg', label: 'Bosque' },
+  { id: 'montana', pid: 29, file: '/assets/avatares/fotos/montana.jpg', label: 'Montaña' },
+  { id: 'rio', pid: 28, file: '/assets/avatares/fotos/rio.jpg', label: 'Río' },
+  { id: 'valle', pid: 62, file: '/assets/avatares/fotos/valle.jpg', label: 'Valle' },
+  { id: 'colinas', pid: 46, file: '/assets/avatares/fotos/colinas.jpg', label: 'Colinas' },
+  { id: 'costa', pid: 16, file: '/assets/avatares/fotos/costa.jpg', label: 'Costa' },
+  { id: 'nube', pid: 38, file: '/assets/avatares/fotos/nube.jpg', label: 'Nube' },
+  { id: 'gotas', pid: 41, file: '/assets/avatares/fotos/gotas.jpg', label: 'Gotas' },
+  { id: 'cactus', pid: 35, file: '/assets/avatares/fotos/cactus.jpg', label: 'Cactus' },
+  { id: 'pinas', pid: 80, file: '/assets/avatares/fotos/pinas.jpg', label: 'Piñas' },
+  { id: 'flores', pid: 82, file: '/assets/avatares/fotos/flores.jpg', label: 'Flores' },
+  { id: 'uvas', pid: 75, file: '/assets/avatares/fotos/uvas.jpg', label: 'Uvas' },
+  { id: 'libro', pid: 24, file: '/assets/avatares/fotos/libro.jpg', label: 'Libro' },
+  { id: 'faro', pid: 58, file: '/assets/avatares/fotos/faro.jpg', label: 'Faro' },
+  { id: 'puerta', pid: 78, file: '/assets/avatares/fotos/puerta.jpg', label: 'Puerta' },
+  { id: 'cafe', pid: 63, file: '/assets/avatares/fotos/cafe.jpg', label: 'Café' }
 ];
+
+// Si la foto local aún no está en el servidor, se carga desde Picsum (misma foto de Unsplash).
+function _photoFallback(a) {
+  return a && a.pid ? ' onerror="this.onerror=null;this.src=\'https://picsum.photos/id/' + a.pid + '/256/256.jpg\'"' : '';
+}
+
+// Galería anterior: ya no se ofrece, pero se sigue mostrando a quien la eligió.
+var LEGACY_GALLERY = ['fox','owl','cat','dog','wolf','bear','rabbit','turtle','octopus','whale','butterfly','leaf'];
 
 function _normalize(str) {
   return String(str || '').toLowerCase()
@@ -1111,7 +1111,10 @@ function _avatarDisplayHtml(avatarValue, size, displayName) {
   if (value.indexOf('preset:') === 0) {
     var presetId = value.slice(7);
     var a = _avatarById(presetId);
-    if (a) return '<img src="' + a.file + '" alt="" class="profile-avatar-img ' + cls + '">';
+    if (a) return '<img src="' + a.file + '"' + _photoFallback(a) + ' alt="" class="profile-avatar-img ' + cls + '">';
+    if (LEGACY_GALLERY.indexOf(presetId) !== -1) {
+      return '<img src="/assets/avatares/gallery/' + presetId + '.svg" alt="" class="profile-avatar-img ' + cls + '">';
+    }
     // Mantener visibles los avatares antiguos hasta que la persona elija uno nuevo.
     if (/^[a-z0-9_]+$/.test(presetId)) {
       return '<img src="/assets/avatares/' + presetId + '.svg" alt="" class="profile-avatar-img ' + cls + '">';
@@ -1213,12 +1216,10 @@ function renderAuthenticatedUser(root, user) {
   profileState.pendingAvatar = null;
 
   root.innerHTML = `
-    <div class="view">
-      <div class="view-eyebrow">Cuenta</div>
+    <div class="view rf2">
+      <div class="view-eyebrow">Tu espacio</div>
       <h1 class="view-title">Usuario</h1>
-      <div class="view-body">
-        <p>Cargando tu perfil…</p>
-      </div>
+      <p class="mt-hint">Cargando tu perfil…</p>
     </div>
   `;
 
@@ -1264,71 +1265,43 @@ function renderProfileView(root) {
   var avatarValue = data.avatar && data.avatar.kind !== 'initial' ? data.avatar : (data.avatar_id ? { kind: 'preset', value: data.avatar_id } : 'initial');
   var avatarHtml = _avatarDisplayHtml(avatarValue, 'large', data.display_name || data.name);
 
+  function row(label, value) {
+    return '<div class="profile-view-row"><dt class="profile-view-label">' + label + '</dt><dd class="profile-view-value">' + value + '</dd></div>';
+  }
+
   root.innerHTML = `
-    <div class="view">
-      <div class="view-eyebrow">Cuenta</div>
+    <div class="view rf2">
+      <div class="view-eyebrow">Tu espacio</div>
       <h1 class="view-title">Usuario</h1>
-      <div class="view-body">
 
+      <section class="rf2-panel rf2-profile-head">
         <div class="profile-view-avatar">${avatarHtml}</div>
-
-        <div class="profile-view-row">
-          <div class="profile-view-label">Nombre para mostrar</div>
-          <div class="profile-view-value">${escapeAuthHtml(displayName)}</div>
+        <div class="rf2-profile-id">
+          <div class="rf2-profile-name">${escapeAuthHtml(displayName !== '—' ? displayName : name)}</div>
+          <div class="rf2-profile-mail">${escapeAuthHtml(email)}</div>
         </div>
+        <button type="button" id="profileEdit" class="rf2-btn">Editar perfil</button>
+      </section>
 
-        <div class="profile-view-row">
-          <div class="profile-view-label">Sobre ti</div>
-          <div class="profile-view-value profile-view-value--multiline">${escapeAuthHtml(bio)}</div>
-        </div>
+      <section class="rf2-panel">
+        <h2 class="rf2-h2">Sobre ti</h2>
+        <p class="profile-view-value--multiline">${escapeAuthHtml(bio)}</p>
+        <dl class="rf2-dl">
+          ${row('Pronombres', escapeAuthHtml(pronounsLabel))}
+          ${row('Edad', escapeAuthHtml(ageLabel))}
+          ${row('Nivel educacional', escapeAuthHtml(eduLabel))}
+          ${row('Nacionalidad', escapeAuthHtml(nationality))}
+          ${row('País de residencia', escapeAuthHtml(country))}
+          ${row('Intereses', interestsHtml)}
+        </dl>
+        <p class="rf2-small">Estos datos son opcionales. Ayudan al tutor a elegir ejemplos cercanos; no se muestran a otras personas.</p>
+      </section>
 
-        <div class="profile-view-row">
-          <div class="profile-view-label">Pronombres</div>
-          <div class="profile-view-value">${escapeAuthHtml(pronounsLabel)}</div>
-        </div>
+      <div id="profileMessage" class="profile-message"></div>
 
-        <div class="profile-view-row">
-          <div class="profile-view-label">Edad</div>
-          <div class="profile-view-value">${escapeAuthHtml(ageLabel)}</div>
-        </div>
-
-        <div class="profile-view-row">
-          <div class="profile-view-label">Nivel educacional</div>
-          <div class="profile-view-value">${escapeAuthHtml(eduLabel)}</div>
-        </div>
-
-        <div class="profile-view-row">
-          <div class="profile-view-label">Nacionalidad</div>
-          <div class="profile-view-value">${escapeAuthHtml(nationality)}</div>
-        </div>
-
-        <div class="profile-view-row">
-          <div class="profile-view-label">País de residencia</div>
-          <div class="profile-view-value">${escapeAuthHtml(country)}</div>
-        </div>
-
-        <div class="profile-view-row">
-          <div class="profile-view-label">Intereses</div>
-          <div class="profile-view-value">${interestsHtml}</div>
-        </div>
-
-        <div class="profile-actions">
-          <button type="button" id="profileEdit" class="profile-save-btn">
-            Editar perfil
-          </button>
-        </div>
-
-        <div id="profileMessage" class="profile-message"></div>
-
-        <hr class="profile-sep">
-
-        <p class="profile-session-info">
-          Sesión iniciada como <strong>${escapeAuthHtml(name)}</strong>${email ? ' · ' + escapeAuthHtml(email) : ''}
-        </p>
-
-        <button type="button" id="authLogout" class="profile-logout-btn">
-          Cerrar sesión
-        </button>
+      <div class="rf2-session">
+        <span class="profile-session-info">Sesión iniciada como <strong>${escapeAuthHtml(name)}</strong></span>
+        <button type="button" id="authLogout" class="rf2-link rf2-link--muted">Cerrar sesión</button>
       </div>
     </div>
   `;
@@ -1399,21 +1372,21 @@ function renderProfileForm(root) {
     var sel = pendingAvatar === token ? ' selected' : '';
     return '<button type="button" class="profile-avatar-option' + sel +
       '" data-avatar-id="' + token + '">' +
-      '<img src="' + a.file + '" alt=""><small>' + escapeAuthHtml(a.label) + '</small>' +
+      '<img src="' + a.file + '"' + _photoFallback(a) + ' alt="" loading="lazy"><small>' + escapeAuthHtml(a.label) + '</small>' +
       '</button>';
   }).join('');
 
   root.innerHTML = `
-    <div class="view">
-      <div class="view-eyebrow">Cuenta</div>
-      <h1 class="view-title">Usuario</h1>
-      <div class="view-body">
+    <div class="view rf2">
+      <div class="view-eyebrow">Tu espacio</div>
+      <h1 class="view-title">Editar perfil</h1>
+      <div class="view-body rf2-panel">
 
         <div class="profile-avatar-block">
           ${avatarHtml}
           <div class="profile-avatar-actions">
-            <button type="button" id="profileToggleAvatarGrid" class="profile-avatar-btn">Elegir imagen</button>
-            <label class="profile-avatar-btn profile-avatar-upload-label" for="profileAvatarUpload">Subir foto</label>
+            <button type="button" id="profileToggleAvatarGrid" class="profile-avatar-btn">Elegir de la galería</button>
+            <label class="profile-avatar-btn profile-avatar-upload-label" for="profileAvatarUpload">Subir una foto</label>
             <input type="file" id="profileAvatarUpload" accept="image/jpeg,image/png,image/webp" hidden>
           </div>
           <div id="profileAvatarGrid" class="profile-avatar-grid" hidden>
@@ -1428,7 +1401,7 @@ function renderProfileForm(root) {
 
         <div class="profile-field">
           <label for="profileBio">Sobre ti</label>
-          <textarea id="profileBio" class="profile-input profile-textarea" maxlength="300" rows="4" placeholder="Podés escribir una breve descripción si querés.">${escapeAuthHtml(bio)}</textarea>
+          <textarea id="profileBio" class="profile-input profile-textarea" maxlength="300" rows="4" placeholder="Si quieres, escribe una breve descripción.">${escapeAuthHtml(bio)}</textarea>
         </div>
 
         <div class="profile-field">
@@ -1456,7 +1429,7 @@ function renderProfileForm(root) {
         <div class="profile-field">
           <label for="profileNationality">Nacionalidad</label>
           <div class="profile-autocomplete-wrap">
-            <input type="text" id="profileNationality" class="profile-input" autocomplete="off" maxlength="60" placeholder="Empezá a escribir…" value="${escapeAuthHtml(nationality)}">
+            <input type="text" id="profileNationality" class="profile-input" autocomplete="off" maxlength="60" placeholder="Empieza a escribir…" value="${escapeAuthHtml(nationality)}">
             <div class="profile-autocomplete-dropdown" hidden></div>
           </div>
         </div>
@@ -1464,7 +1437,7 @@ function renderProfileForm(root) {
         <div class="profile-field">
           <label for="profileCountry">País de residencia</label>
           <div class="profile-autocomplete-wrap">
-            <input type="text" id="profileCountry" class="profile-input" autocomplete="off" maxlength="60" placeholder="Empezá a escribir…" value="${escapeAuthHtml(country)}">
+            <input type="text" id="profileCountry" class="profile-input" autocomplete="off" maxlength="60" placeholder="Empieza a escribir…" value="${escapeAuthHtml(country)}">
             <div class="profile-autocomplete-dropdown" hidden></div>
           </div>
         </div>
@@ -1484,16 +1457,11 @@ function renderProfileForm(root) {
         </div>
 
         <div id="profileMessage" class="profile-message"></div>
+      </div>
 
-        <hr class="profile-sep">
-
-        <p class="profile-session-info">
-          Sesión iniciada como <strong>${escapeAuthHtml(name)}</strong>${email ? ' · ' + escapeAuthHtml(email) : ''}
-        </p>
-
-        <button type="button" id="authLogout" class="profile-logout-btn">
-          Cerrar sesión
-        </button>
+      <div class="rf2-session">
+        <span class="profile-session-info">Sesión iniciada como <strong>${escapeAuthHtml(name)}</strong></span>
+        <button type="button" id="authLogout" class="rf2-link rf2-link--muted">Cerrar sesión</button>
       </div>
     </div>
   `;
@@ -1770,9 +1738,9 @@ function navigateTo(viewName) {
 
 var views = {
     usuario: {
-      title: 'Usuario',
+      title: 'Rey Filósofo — Usuario',
       render: function() {
-        return '<div class="view"><div class="view-eyebrow">Cuenta</div><h1 class="view-title">Usuario</h1><p>Cargando...</p></div>';
+        return '<div class="view rf2"><div class="view-eyebrow">Tu espacio</div><h1 class="view-title">Usuario</h1><p class="mt-hint">Cargando…</p></div>';
       },
       onEnter: function() {
         setupAuthView();
@@ -1780,13 +1748,13 @@ var views = {
     },
 
     inicio: {
-      title: 'Rey Filósofo — Tú eres el Rey Filósofo',
+      title: 'Rey Filósofo — ¿Quién es el Rey Filósofo?',
       onEnter: function() {
         var updateCta = function() {
           if (typeof CurrentUser === 'undefined') return;
           var cta = document.getElementById('rf-cta-crear-cuenta');
           if (!cta) return;
-          cta.style.display = CurrentUser.exists() ? 'none' : 'block';
+          cta.style.display = CurrentUser.exists() ? 'none' : '';
         };
         updateCta();
         if (!window._rfCtaBound && typeof EventBus !== 'undefined' && EventBus.on) {
@@ -1796,43 +1764,66 @@ var views = {
       },
       render: function() {
         return `
-          <div class="view">
-            <div class="view-eyebrow">Tu espacio de aprendizaje</div>
-            <h1 class="view-title">Rey Filósofo eres tú</h1>
-            <div class="view-body">
-              <p>El nombre viene de <strong>Platón</strong>. En <em>La República</em> imaginó al filósofo-rey: alguien cuya preparación para gobernar no venía del poder, sino de la capacidad de conocer, comprender y examinar la realidad.</p>
+          <div class="view rf2">
+            <header class="rf2-head">
+              <div class="view-eyebrow">Tutor cognitivo · beta</div>
+              <h1 class="view-title">Rey Filósofo eres tú</h1>
+              <p class="rf2-lead">Rey Filósofo es un tutor que te acompaña a leer y a comprender mejor. No decide qué debes pensar: te ayuda a gobernar tu propio entendimiento.</p>
+            </header>
 
-              <p>LogoDemocracy invierte el sueño de Platón: ya no hay un rey que gobierne a su pueblo, sino personas que aprenden a <strong>gobernar su propio entendimiento</strong>.</p>
+            <section class="rf2-section">
+              <h2 class="rf2-h2">De dónde viene el nombre</h2>
+              <p>En <em>La República</em>, Platón imaginó al filósofo-rey: alguien preparado para gobernar no por su poder, sino por su capacidad de conocer y examinar la realidad. LogoDemocracy invierte esa idea: ya no hay un rey que gobierna a su pueblo, sino personas que aprenden a <strong>gobernar su propio entendimiento</strong>.</p>
+              <blockquote class="rf2-quote">Si tu atención es tu reino, ¿quién la gobierna?</blockquote>
+            </section>
 
-              <div class="view-question-block">
-                <p class="view-question">¿Qué hace un rey con su poder?</p>
-                <p class="view-question view-question--light">Si tu atención es tu reino, ¿Quién la gobierna?</p>
-              </div>
-
-              <div class="rf-cta-inline" id="rf-cta-crear-cuenta">
-                <button class="rf-cta-button rf-cta-button--light" onclick="event.stopPropagation();(function(){var nav=document.querySelector('.module-nav');if(nav&&!nav.classList.contains('open'))nav.classList.add('open');var p=document.querySelector('#ld-header-auth .auth-panel');if(p)p.hidden=false;var t=document.querySelector('#ld-header-auth .auth-toggle');if(t&&t.textContent.indexOf('Crear')>-1)t.click();})()">
-                  Crear cuenta →
+            <section class="rf2-section">
+              <h2 class="rf2-h2">Cómo funciona, en cuatro ideas</h2>
+              <div class="rf2-cards">
+                <a class="rf2-card" href="/pages/archive-template.html">
+                  <span class="rf2-card-num">1</span>
+                  <span class="rf2-card-title">Lees con un tutor al lado</span>
+                  <span class="rf2-card-text">En la Academia lees textos de unos cinco minutos. Si un fragmento no te queda claro, lo marcas y se lo preguntas al tutor.</span>
+                  <span class="rf2-card-go">Ir a la Academia →</span>
+                </a>
+                <button type="button" class="rf2-card" data-rf-nav="aprendizaje">
+                  <span class="rf2-card-num">2</span>
+                  <span class="rf2-card-title">Pides la ayuda que necesitas</span>
+                  <span class="rf2-card-text">Primero una pista. Si hace falta, un ejemplo, una comparación o la explicación completa. Al final, explicas la idea con tus palabras.</span>
+                  <span class="rf2-card-go">Cómo te acompaña →</span>
+                </button>
+                <button type="button" class="rf2-card" data-rf-nav="perfil-aprendizaje">
+                  <span class="rf2-card-num">3</span>
+                  <span class="rf2-card-title">Una hipótesis, no una etiqueta</span>
+                  <span class="rf2-card-text">Con los microtests y con lo que haces al leer, el tutor arma una hipótesis sobre cómo aprendes. Puedes verla, cuestionarla y borrar su evidencia.</span>
+                  <span class="rf2-card-go">Ver mi hipótesis →</span>
+                </button>
+                <button type="button" class="rf2-card" data-rf-nav="aprende">
+                  <span class="rf2-card-num">4</span>
+                  <span class="rf2-card-title">Una biblioteca a tu medida</span>
+                  <span class="rf2-card-text">Eliges un tema y el Rey Filósofo prepara cinco documentos breves para empezar por donde tú quieras.</span>
+                  <span class="rf2-card-go">Crear mi biblioteca →</span>
                 </button>
               </div>
+            </section>
 
-              <p>Rey Filósofo no es una autoridad que decide qué debes pensar. No es una máquina que intenta retenerte.</p>
+            <section class="rf2-section">
+              <h2 class="rf2-h2">Lo que no hace</h2>
+              <ul class="rf2-list">
+                <li>No te pone notas ni te compara con otras personas.</li>
+                <li>No decide qué debes pensar ni qué es verdad.</li>
+                <li>No intenta retenerte. En una red social, un algoritmo decide qué ves; aquí decides tú qué quieres comprender.</li>
+              </ul>
+              <blockquote class="rf2-quote">No queremos capturar tu atención. Queremos devolvértela.</blockquote>
+            </section>
 
-              <p>En una red social convencional, un algoritmo decide qué ves. Aquí ocurre lo contrario: <strong>tú decides qué quieres comprender y en qué invertir tu atención</strong>.</p>
-
-              <p class="view-question">No queremos capturar tu atención. Queremos devolvértela.</p>
-
-              <p>Leer es pensar. Y también entretiene. Cuando lees con atención, no solo recibes información: comparas ideas, dudas, vuelves sobre lo que no entendiste, reconstruyes lo que el texto propone. Esa práctica te ayuda a pensar mejor.</p>
-
-              <p>Hay un mundo esperándote para leer.</p>
-
-              <p class="view-question view-question--light">Crea tu propia librería y empieza por donde tú quieras.</p>
-
-              <div class="rf-cta-inline">
-                <button class="rf-cta-button rf-cta-button--light" onclick="window.ReyFilosofo.navigateTo('aprende')">
-                  Crear mi librería →
-                </button>
+            <section class="rf2-cta" id="rf-cta-crear-cuenta">
+              <div>
+                <div class="rf2-cta-title">Guarda tu recorrido</div>
+                <p class="rf2-cta-text">Puedes usar el Rey Filósofo como invitado. Con una cuenta, tu biblioteca y tu hipótesis de aprendizaje quedan guardadas.</p>
               </div>
-            </div>
+              <button type="button" class="rf2-btn rf2-btn--primary" data-rf-nav="usuario">Crear cuenta o iniciar sesión</button>
+            </section>
           </div>
         `;
       }
@@ -1841,7 +1832,7 @@ var views = {
     aprendizaje: {
       title: 'Rey Filósofo — Cómo te acompaña',
       render: function() {
-        return '<div class="view">' +
+        return '<div class="view rf2">' +
           '<div class="view-eyebrow">Paso a paso</div>' +
           '<h1 class="view-title">Cómo te acompaña el Rey Filósofo</h1>' +
           '<div id="rf-hip-root"></div>' +
@@ -1865,9 +1856,9 @@ var views = {
     zdp: {
       title: 'Rey Filósofo — Zona de Desarrollo Próximo',
       render: function() {
-        return '<div class="view">' +
-          '<div class="view-eyebrow">Perfil de aprendizaje</div>' +
-          '<h1 class="view-title">Zona de Desarrollo Próximo</h1>' +
+        return '<div class="view rf2">' +
+          '<div class="view-eyebrow">Tu aprendizaje</div>' +
+          '<h1 class="view-title">Zona de desarrollo próximo</h1>' +
           '<div id="rf-hip-root"></div>' +
         '</div>';
       },
@@ -1921,12 +1912,13 @@ var views = {
     },
 
     biblioteca: {
-      title: 'Rey Filósofo — Mi Biblioteca',
+      title: 'Rey Filósofo — Mi biblioteca',
       render: function() {
         return `
-          <div class="view">
-            <div class="view-eyebrow">Biblioteca personal</div>
-            <h1 class="view-title">Mi Biblioteca</h1>
+          <div class="view rf2">
+            <div class="view-eyebrow">Tu espacio</div>
+            <h1 class="view-title">Mi biblioteca</h1>
+            <p class="rf2-lead">Aquí quedan los cursos que creas con el Rey Filósofo. Cada curso son cinco documentos breves; puedes ordenarlos en carpetas y moverlos a tu gusto.</p>
             <div id="rf-biblioteca-root"></div>
           </div>
         `;
@@ -2050,8 +2042,8 @@ var views = {
   'perfil-aprendizaje': {
       title: 'Rey Filósofo — Hipótesis de aprendizaje',
       render: function() {
-        return '<div class="view">' +
-          '<div class="view-eyebrow">Perfil de aprendizaje</div>' +
+        return '<div class="view rf2">' +
+          '<div class="view-eyebrow">Tu aprendizaje</div>' +
           '<h1 class="view-title">Mi hipótesis de aprendizaje</h1>' +
           '<div id="rf-hip-root"></div>' +
         '</div>';
@@ -2075,27 +2067,22 @@ var views = {
     title: 'Rey Filósofo — Microtests',
     render: function() {
       return `
-        <div class="view">
-          <div class="view-eyebrow">Perfil de aprendizaje</div>
-          <h1 class="view-title">Microtests</h1>
-          <div class="view-body">
-            <p>
-              Estas actividades cortas ayudan al Rey Filósofo a comprender
-              cómo aprendes y a adaptar progresivamente su acompañamiento.
-            </p>
-            <p>
-              Son completamente opcionales: puedes hacer una, varias,
-              todas o ninguna. No hay puntuaciones ni comparaciones.
-            </p>
-            <div id="mtRoot"></div>
-          </div>
-          <div class="view-actions">
-            <button
-              class="btn btn-secondary"
-              onclick="window.ReyFilosofo.navigateTo('inicio')"
-            >
-              Volver al Inicio
-            </button>
+        <div class="view rf2">
+          <header class="rf2-head">
+            <div class="view-eyebrow">Tu aprendizaje</div>
+            <h1 class="view-title">Microtests</h1>
+            <p class="rf2-lead">Cinco actividades breves que abren tu hipótesis de aprendizaje. Preguntan cómo prefieres entrar a un contenido nuevo y cómo reconstruyes lo que dice un texto.</p>
+            <ul class="rf2-tags" aria-label="Condiciones">
+              <li>Opcionales</li><li>Sin puntajes</li><li>Sin comparaciones</li>
+            </ul>
+          </header>
+          <div id="mtRoot"></div>
+          <aside class="rf2-note">
+            <strong>Un punto de partida, no un veredicto.</strong>
+            Lo que una persona dice preferir no siempre es lo que mejor le funciona. Por eso tu hipótesis se pone a prueba después, cuando lees en la Academia y conversas con el tutor.
+          </aside>
+          <div class="rf2-actions">
+            <button type="button" class="rf2-btn" data-rf-nav="perfil-aprendizaje">Ver mi hipótesis</button>
           </div>
         </div>
       `;
@@ -2277,6 +2264,18 @@ var views = {
         if (item && item.dataset.view) navigateTo(item.dataset.view);
       });
     });
+
+    // Enlaces internos del contenido: cualquier elemento con data-rf-nav="vista".
+    if (mainContent && !mainContent._rfNavBound) {
+      mainContent._rfNavBound = true;
+      mainContent.addEventListener('click', function (event) {
+        var target = event.target.closest('[data-rf-nav]');
+        if (!target) return;
+        event.preventDefault();
+        navigateTo(target.getAttribute('data-rf-nav'));
+        window.scrollTo(0, 0);
+      });
+    }
 
     sessionId = getOrCreateSessionId(); // Obtener o crear sessionId
 

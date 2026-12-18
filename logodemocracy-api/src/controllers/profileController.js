@@ -150,7 +150,7 @@ exports.updateUserInfo = async (req, res, next) => {
       if (!avatar || typeof avatar !== 'object' || !validKinds.includes(avatar.kind)) {
         return res.status(400).json({ error: 'Configuración de avatar inválida.' });
       }
-      if (avatar.kind === 'preset' && !/^(fox|owl|cat|dog|wolf|bear|rabbit|turtle|octopus|whale|butterfly|leaf)$/.test(avatar.value || '')) {
+      if (avatar.kind === 'preset' && !/^(bosque|montana|rio|valle|colinas|costa|nube|gotas|cactus|pinas|flores|uvas|libro|faro|puerta|cafe|fox|owl|cat|dog|wolf|bear|rabbit|turtle|octopus|whale|butterfly|leaf)$/.test(avatar.value || '')) {
         return res.status(400).json({ error: 'Avatar preconfigurado no válido.' });
       }
       update.avatar = { kind: avatar.kind, value: avatar.kind === 'preset' ? avatar.value : null };

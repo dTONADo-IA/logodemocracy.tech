@@ -232,7 +232,7 @@
     // Opciones: todos los cursos menos el actual
     var targets = state.libraries.filter(function (l) { return l._id !== libId; });
     if (!targets.length) {
-      alert('No hay otros cursos para mover este documento. Creá uno primero.');
+      alert('No hay otros cursos para mover este documento. Crea uno primero.');
       return;
     }
 
@@ -241,7 +241,7 @@
     }).join('\n');
 
     var sel = prompt(
-      'Mover este documento a otro curso.\n\nElegí el número:\n' + options,
+      'Mover este documento a otro curso.\n\nElige el número:\n' + options,
       '1'
     );
     if (sel === null) return;
@@ -310,14 +310,12 @@
     if (state.guest) {
       root.innerHTML = '' +
         '<div class="rfb-guest">' +
-          '<div class="rfb-guest-mark">📚</div>' +
-          '<h2 class="rfb-guest-title">Tu biblioteca personal</h2>' +
+          '<h2 class="rfb-guest-title">Tu biblioteca se guarda en tu cuenta</h2>' +
           '<p class="rfb-guest-text">' +
-            'Inicia sesión para crear y organizar tu propia biblioteca de cursos. ' +
-            'Cada curso son cinco documentos breves, y podés moverlos entre carpetas a tu gusto.' +
+            'Inicia sesión para crear cursos y ordenarlos en carpetas. Como invitado puedes leer en la Academia y hacer los microtests.' +
           '</p>' +
           '<button class="rfb-btn rfb-btn--primary" data-action="open-auth">' +
-            'Iniciar sesión o crear cuenta →' +
+            'Iniciar sesión o crear cuenta' +
           '</button>' +
         '</div>';
       return;
@@ -331,8 +329,9 @@
     if (!state.libraries.length && !state.folders.length) {
       root.innerHTML = '' +
         '<div class="rfb-empty">' +
-          '<p>Todavía no tenés cursos.</p>' +
-          '<p class="rfb-empty-hint">Creá uno desde <strong>Crea tu propia librería</strong>.</p>' +
+          '<p>Todavía no tienes cursos.</p>' +
+          '<p class="rfb-empty-hint">Elige un tema y el Rey Filósofo prepara cinco documentos breves para empezar.</p>' +
+          '<button class="rfb-btn rfb-btn--primary" data-action="go-libreria">Crear mi primer curso</button>' +
         '</div>';
       return;
     }
@@ -449,6 +448,10 @@
         } else {
           window.location.href = '/pages/rey-filosofo.html';
         }
+        return;
+      }
+      if (action === 'go-libreria') {
+        if (window.ReyFilosofo && window.ReyFilosofo.navigateTo) window.ReyFilosofo.navigateTo('aprende');
         return;
       }
       if (action === 'new-folder') return createFolder();
