@@ -1,0 +1,211 @@
+/* =========================================================
+   Principia Matemática · prótesis cognitiva de LogoDemocracy
+   La matemática como lenguaje: leer, traducir y calcular.
+   Depende de base-layout.css y themes.css (variables --ld-*)
+   ========================================================= */
+
+:root, [data-theme="papel"], [data-theme="verde"] {
+  --pm-var: #0969da;      /* sustantivos: variables      */
+  --pm-op: #8250df;       /* verbos: operaciones         */
+  --pm-rel: #1a7f37;      /* «es»: relaciones            */
+  --pm-big: #bc4c00;      /* instrucciones: ∫ lim Σ      */
+  --pm-gold: #9a6700;
+  --pm-bad: #cf222e;
+  --pm-bad-bg: #ffebe9;
+  --pm-good-bg: #dafbe1;
+  --pm-hist-bg: #fff8e6;
+}
+[data-theme="oscuro"] {
+  --pm-var: #58a6ff;
+  --pm-op: #bc8cff;
+  --pm-rel: #3fb950;
+  --pm-big: #ffa657;
+  --pm-gold: #e3b341;
+  --pm-bad: #f85149;
+  --pm-bad-bg: #3a1214;
+  --pm-good-bg: #12301b;
+  --pm-hist-bg: #2a2110;
+}
+
+body[data-module="principia"] {
+  --accent: var(--ld-accent);
+  --pm-escala: 1;
+  font-family: "IBM Plex Sans", system-ui, sans-serif;
+}
+
+/* ---------- Sidebar ---------- */
+.pm-label { display: flex; gap: 10px; align-items: center; padding: 12px 4px 4px; color: var(--ld-text); }
+.pm-label small { color: var(--ld-muted); }
+.pm-badge {
+  width: 34px; height: 34px; border-radius: 8px; display: grid; place-items: center;
+  font: 600 18px "Fraunces", serif; background: var(--ld-accent-soft); color: var(--ld-accent-soft-text);
+}
+.pm-side-block { padding: 4px; margin-top: 10px; }
+.pm-side-title { font: 600 11px "IBM Plex Mono", monospace; letter-spacing: .06em; text-transform: uppercase; color: var(--ld-muted); margin: 8px 0; }
+.pm-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.pm-stat { background: var(--ld-card); border: 1px solid var(--ld-border); border-radius: 8px; padding: 8px 10px; }
+.pm-stat b { display: block; font: 600 20px "Fraunces", serif; color: var(--ld-text); }
+.pm-stat span { font-size: 12px; color: var(--ld-muted); }
+.pm-tools { display: flex; flex-wrap: wrap; gap: 6px; }
+.pm-tool {
+  min-height: 36px; padding: 0 10px; border-radius: 6px; border: 1px solid var(--ld-border);
+  background: var(--ld-card); color: var(--ld-text); font: inherit; font-size: 13px; cursor: pointer;
+}
+.pm-tool[aria-pressed="true"] { background: var(--ld-accent-soft); color: var(--ld-accent-soft-text); border-color: var(--ld-accent); }
+.pm-legend { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; font-size: 13px; color: var(--ld-muted); }
+.pm-legend i { font-style: normal; font-weight: 600; }
+.pm-legend .l-var { color: var(--pm-var); } .pm-legend .l-op { color: var(--pm-op); }
+.pm-legend .l-rel { color: var(--pm-rel); } .pm-legend .l-big { color: var(--pm-big); }
+.pm-dict { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; }
+.pm-dict li { display: grid; grid-template-columns: 64px 1fr; gap: 8px; align-items: center; font-size: 13px; color: var(--ld-muted); }
+.pm-dict .pm-dict-sym { text-align: center; color: var(--ld-text); }
+.pm-dict-empty { font-size: 13px; color: var(--ld-muted); margin: 0; }
+
+/* ---------- Contenedor ---------- */
+.pm { max-width: 720px; margin: 0 auto; color: var(--ld-text); font-size: calc(16px * var(--pm-escala)); line-height: 1.6; }
+.pm h1 { font: 600 calc(30px * var(--pm-escala))/1.15 "Fraunces", serif; margin: 8px 0 6px; }
+.pm h2 { font: 600 calc(22px * var(--pm-escala))/1.2 "Fraunces", serif; margin: 26px 0 8px; }
+.pm h3 { font-size: calc(16px * var(--pm-escala)); margin: 0 0 6px; }
+.pm p { margin: 0 0 12px; }
+.pm h1:focus, .pm h2:focus { outline: none; }
+.pm-muted { color: var(--ld-muted); }
+.pm-kicker { font: 600 12px "IBM Plex Mono", monospace; letter-spacing: .08em; text-transform: uppercase; color: var(--ld-accent); }
+
+.pm-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  min-height: 44px; padding: 0 18px; border-radius: 8px; border: 1px solid var(--ld-accent);
+  background: var(--ld-accent); color: var(--ld-on-accent); font: 600 15px "IBM Plex Sans", sans-serif; cursor: pointer;
+}
+.pm-btn:disabled { opacity: .45; cursor: not-allowed; }
+.pm-btn.sec { background: transparent; color: var(--ld-text); border-color: var(--ld-border); }
+.pm-btn:focus-visible, .pm-tool:focus-visible, .pm-opt:focus-visible, .pm-cap:focus-visible { outline: 2px solid var(--ld-accent); outline-offset: 2px; }
+.pm-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 14px 0; }
+
+/* ---------- Portada ---------- */
+.pm-hero { padding: 8px 0 4px; }
+.pm-hero-formula { margin: 18px 0; padding: 18px; border-radius: 12px; background: var(--ld-card); border: 1px solid var(--ld-border); text-align: center; font-size: calc(26px * var(--pm-escala)); overflow-x: auto; }
+.pm-hero-trad { font-size: 15px; color: var(--ld-muted); margin-top: 8px; }
+
+/* ---------- Mapa (ruta) ---------- */
+.pm-map { list-style: none; padding: 0; margin: 12px 0 0; position: relative; }
+.pm-map::before { content: ""; position: absolute; left: 27px; top: 10px; bottom: 10px; width: 2px; background: var(--ld-border); }
+.pm-cap {
+  position: relative; display: grid; grid-template-columns: 56px 1fr auto; gap: 12px; align-items: center;
+  width: 100%; text-align: left; margin: 0 0 10px; padding: 10px 12px 10px 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer;
+}
+.pm-cap-sym {
+  z-index: 1; width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center;
+  background: var(--ld-card); border: 2px solid var(--ld-border); font-size: 18px; overflow: hidden;
+}
+.pm-cap[data-nivel="familiar"] .pm-cap-sym { border-color: var(--pm-var); }
+.pm-cap[data-nivel="competente"] .pm-cap-sym { border-color: var(--ld-accent); background: var(--ld-accent-soft); }
+.pm-cap[data-nivel="dominado"] .pm-cap-sym { border-color: var(--pm-gold); background: var(--pm-hist-bg); box-shadow: 0 0 0 4px color-mix(in srgb, var(--pm-gold) 25%, transparent); }
+.pm-cap-txt b { display: block; font-size: calc(16px * var(--pm-escala)); }
+.pm-cap-txt small { color: var(--ld-muted); font-size: 13px; }
+.pm-cap.pm-sugerido .pm-cap-txt small { opacity: .75; }
+.pm-nivel { font: 500 11px "IBM Plex Mono", monospace; padding: 3px 8px; border-radius: 999px; background: var(--ld-surface); color: var(--ld-muted); white-space: nowrap; }
+.pm-nivel.n-familiar { color: var(--pm-var); }
+.pm-nivel.n-competente { background: var(--ld-accent-soft); color: var(--ld-accent-soft-text); }
+.pm-nivel.n-dominado { background: var(--pm-hist-bg); color: var(--pm-gold); }
+.pm-meta { margin-top: 14px; padding: 14px 16px; border-radius: 10px; border: 1px dashed var(--ld-border); color: var(--ld-muted); font-size: 14px; }
+
+/* ---------- Pasos del capítulo ---------- */
+.pm-steps { display: flex; gap: 6px; margin: 10px 0 18px; }
+.pm-steps span { flex: 1; height: 6px; border-radius: 3px; background: var(--ld-track); }
+.pm-steps span.on { background: var(--ld-accent); }
+
+/* ---------- Historia ---------- */
+.pm-hist { background: var(--pm-hist-bg); border: 1px solid var(--ld-border); border-radius: 12px; padding: 18px; }
+.pm-hist-epoca { font: 600 12px "IBM Plex Mono", monospace; color: var(--pm-gold); letter-spacing: .05em; }
+.pm-hist h2 { margin-top: 6px; }
+.pm-hist-impacto { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--ld-border); font-size: 15px; }
+.pm-hist-impacto b { color: var(--pm-gold); }
+.pm-palabra { margin: 16px 0 0; display: grid; gap: 8px; }
+.pm-palabra div { display: grid; grid-template-columns: 90px 1fr; gap: 12px; align-items: center; background: var(--ld-card); border: 1px solid var(--ld-border); border-radius: 8px; padding: 10px; }
+.pm-palabra .pm-palabra-sym { text-align: center; font-size: 1.25em; }
+
+/* ---------- Explorar ---------- */
+.pm-card { background: var(--ld-card); border: 1px solid var(--ld-border); border-radius: 12px; padding: 16px; margin: 12px 0; }
+.pm-predict-q { font-weight: 600; }
+.pm-opts { display: grid; gap: 8px; margin: 10px 0; }
+.pm-opt {
+  text-align: left; min-height: 48px; padding: 10px 14px; border-radius: 8px; border: 1px solid var(--ld-border);
+  background: var(--ld-bg); color: var(--ld-text); font: inherit; cursor: pointer; overflow-x: auto;
+}
+.pm-opt:hover:not(:disabled) { border-color: var(--ld-accent); }
+.pm-opt[aria-pressed="true"] { border-color: var(--ld-text); border-width: 2px; background: var(--ld-surface); }
+.pm-opt.ok { border-color: var(--ld-accent); background: var(--pm-good-bg); }
+.pm-opt.mal { border-color: var(--pm-bad); background: var(--pm-bad-bg); }
+.pm-opt:disabled { cursor: default; }
+.pm-lab { opacity: .45; pointer-events: none; transition: opacity .3s; }
+.pm-lab.on { opacity: 1; pointer-events: auto; }
+.pm-canvas { width: 100%; height: auto; display: block; border-radius: 8px; background: var(--ld-bg); border: 1px solid var(--ld-border); touch-action: none; }
+.pm-slider { display: grid; gap: 4px; margin: 12px 0 4px; }
+.pm-slider label { font-size: 14px; color: var(--ld-muted); display: flex; justify-content: space-between; }
+.pm-slider label output { font: 600 14px "IBM Plex Mono", monospace; color: var(--ld-text); }
+.pm-slider input[type="range"] { width: 100%; accent-color: var(--ld-accent); min-height: 32px; }
+.pm-readout { font-size: calc(18px * var(--pm-escala)); text-align: center; margin: 10px 0; overflow-x: auto; }
+.pm-reveal { margin-top: 12px; padding: 12px 14px; border-radius: 8px; background: var(--ld-surface); }
+
+/* ---------- Práctica ---------- */
+.pm-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 14px; color: var(--ld-muted); }
+.pm-combo { font: 600 13px "IBM Plex Mono", monospace; color: var(--pm-gold); min-height: 1em; }
+.pm-ex { position: relative; }
+.pm-ex-formula {
+  margin: 14px 0; padding: 18px 10px; text-align: center; border-radius: 10px; background: var(--ld-bg);
+  font-size: calc(24px * var(--pm-escala)); overflow-x: auto; transition: transform .35s cubic-bezier(.2,1.6,.4,1), font-size .3s;
+}
+.pm-combo-3 .pm-ex-formula { font-size: calc(28px * var(--pm-escala)); }
+.pm-combo-5 .pm-ex-formula { font-size: calc(32px * var(--pm-escala)); box-shadow: inset 0 0 0 2px var(--pm-gold); }
+.pm-combo-5 .pm-ex-formula .katex { color: var(--pm-gold); }
+.pm-ex-formula.pulse { transform: scale(1.08); }
+.pm-answer { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.pm-input {
+  flex: 1 1 160px; min-height: 48px; padding: 0 14px; border-radius: 8px; border: 1px solid var(--ld-border);
+  background: var(--ld-bg); color: var(--ld-text); font: 500 calc(18px * var(--pm-escala)) "IBM Plex Mono", monospace;
+}
+.pm-input:focus { outline: 2px solid var(--ld-accent); outline-offset: 1px; }
+.pm-fb { margin-top: 12px; padding: 12px 14px; border-radius: 8px; font-size: 15px; }
+.pm-fb.ok { background: var(--pm-good-bg); }
+.pm-fb.mal { background: var(--pm-bad-bg); }
+.pm-fb.info { background: var(--ld-surface); }
+.pm-sol { margin-top: 10px; padding: 12px 14px; border-left: 3px solid var(--ld-accent); background: var(--ld-surface); border-radius: 0 8px 8px 0; overflow-x: auto; }
+.pm-hint-btn { background: none; border: 0; color: var(--ld-accent); font: inherit; font-size: 14px; cursor: pointer; padding: 6px 0; min-height: 40px; }
+
+/* ---------- Resumen ---------- */
+.pm-summary { text-align: center; }
+.pm-big-num { font: 600 calc(54px * var(--pm-escala))/1 "Fraunces", serif; color: var(--ld-accent); }
+.pm-sello { display: inline-flex; align-items: center; gap: 10px; margin: 12px auto; padding: 10px 16px; border-radius: 999px; background: var(--pm-hist-bg); color: var(--pm-gold); font-weight: 600; border: 1px solid var(--pm-gold); }
+.pm-reflect { width: 100%; min-height: 80px; padding: 10px; border-radius: 8px; border: 1px solid var(--ld-border); background: var(--ld-bg); color: var(--ld-text); font: inherit; resize: vertical; }
+.pm-sellos { display: flex; flex-wrap: wrap; gap: 8px; }
+.pm-sellos span { font-size: 12px; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--ld-border); color: var(--ld-muted); }
+.pm-sellos span.on { border-color: var(--pm-gold); color: var(--pm-gold); background: var(--pm-hist-bg); }
+
+/* ---------- Gramática por colores (KaTeX) ---------- */
+.pm-gramatica .katex .mathnormal { color: var(--pm-var); }
+.pm-gramatica .katex .mbin { color: var(--pm-op); }
+.pm-gramatica .katex .mrel { color: var(--pm-rel); }
+.pm-gramatica .katex .mop { color: var(--pm-big); }
+.pm-gramatica .katex .mop .mathnormal { color: var(--pm-big); }
+
+/* ---------- Lluvia de símbolos ---------- */
+.pm-burst { position: absolute; inset: 0; pointer-events: none; overflow: visible; }
+.pm-burst span {
+  position: absolute; left: 50%; top: 40%; font: 600 20px "Fraunces", serif; color: var(--pm-gold);
+  animation: pm-fly .9s ease-out forwards;
+}
+@keyframes pm-fly {
+  from { transform: translate(-50%, -50%) scale(.6); opacity: 1; }
+  to { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1.3) rotate(var(--rot)); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pm-burst { display: none; }
+  .pm-ex-formula, .pm-lab { transition: none; }
+  .pm-ex-formula.pulse { transform: none; }
+}
+
+.pm-footer { text-align: center; }
+@media (max-width: 600px) {
+  .pm-hist, .pm-card { padding: 14px; }
+  .pm-palabra div { grid-template-columns: 70px 1fr; }
+}
