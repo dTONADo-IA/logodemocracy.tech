@@ -208,6 +208,9 @@ app.use("/api/clio", clioRoutes);
 // ¿En qué se parece? · comparar con la mirada de Bateson
 const parecidoRoutes = require("./logodemocracy-api/src/routes/parecidoRoutes");
 app.use("/api/parecido", parecidoRoutes);
+// Ágora · participación democrática (base de datos comunitaria aparte: ld_comunidad)
+const agoraRoutes = require("./logodemocracy-api/src/routes/agoraRoutes");
+app.use("/api/agora", agoraRoutes);
 
 // ─── Utilidad para normalizar texto ───────────────────
 function normalizeTextForHash(text) {
