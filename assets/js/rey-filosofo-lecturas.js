@@ -21,7 +21,9 @@
   function leer(k, def) { try { return JSON.parse(localStorage.getItem(k) || 'null') || def; } catch (e) { return def; } }
   function escribir(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* sin espacio */ } }
   function lenguaInicial() {
-    var l = (document.documentElement.lang || 'es').slice(0, 2);
+    var l = '';
+    try { l = (window.LDI18N && LDI18N.current && LDI18N.current()) || ''; } catch (e) { /* sin i18n */ }
+    l = String(l || document.documentElement.lang || 'es').slice(0, 2);
     return LENGUAS.some(function (x) { return x[0] === l; }) ? l : 'es';
   }
 
@@ -218,6 +220,7 @@
       e.preventDefault();
       var s = st[f.getAttribute('data-f')];
       s.q = f.q.value.trim();
+      if (s.lang !== f.lang.value) s.elegido = true;
       s.lang = f.lang.value;
       if (f.getAttribute('data-f') === 'libros') cargarLibros(false); else cargarHistorias(false);
     });
@@ -257,6 +260,19 @@
     if (st.estantes.indexOf('historias') >= 0) cargarHistorias(false);
     vaciar();
   }
+
+  // Si la página cambia de idioma, los estantes siguen ese idioma (salvo que la persona haya elegido otro).
+  document.addEventListener('ld:langchange', function () {
+    if (!root || !document.body.contains(root) || !st) return;
+    var l = lenguaInicial();
+    ['libros', 'historias'].forEach(function (k) {
+      if (st[k].elegido || st[k].lang === l) return;
+      st[k].lang = l;
+      var sel = root.querySelector('form[data-f="' + k + '"] select[name="lang"]');
+      if (sel) sel.value = l;
+      if (st.estantes.indexOf(k) >= 0) { if (k === 'libros') cargarLibros(false); else cargarHistorias(false); }
+    });
+  });
 
   window.ReyFilosofoLecturas = { mount: mount };
 })();
