@@ -102,7 +102,7 @@
     nav.className = 'ac-spaces';
     nav.setAttribute('aria-label', 'Espacios de la Academia');
     nav.innerHTML = ESPACIOS.map(function (e) {
-      return '<button type="button" data-espacio="' + e.id + '"><span class="ac-long">' + e.titulo + '</span><span class="ac-short">' + e.corto + '</span></button>';
+      return '<button type="button" data-espacio="' + e.id + '"><span class="acs-long">' + e.titulo + '</span><span class="acs-short">' + e.corto + '</span></button>';
     }).join('');
     var wrap = document.createElement('section');
     wrap.className = 'md-main ac-space';

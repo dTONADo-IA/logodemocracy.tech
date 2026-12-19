@@ -12,8 +12,8 @@
 }
 .ac-spaces button:hover { border-color: var(--ld-accent); }
 .ac-spaces button.is-on { background: var(--ld-accent-soft); color: var(--ld-accent-soft-text); border-color: transparent; font-weight: 600; }
-.ac-spaces .ac-short { display: none; }
-@media (max-width: 520px) { .ac-spaces .ac-long { display: none; } .ac-spaces .ac-short { display: inline; } }
+.ac-spaces .acs-short { display: none; }
+@media (max-width: 520px) { .ac-spaces .acs-long { display: none; } .ac-spaces .acs-short { display: inline; } }
 
 /* El espacio ocupa el lugar del documento */
 .ac-space.md-main { padding: 0 !important; flex: none !important; background: transparent !important; max-width: 960px; margin: 0 auto; }
