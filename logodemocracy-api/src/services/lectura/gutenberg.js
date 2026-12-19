@@ -122,7 +122,7 @@ function palabras(s) {
 function esTitulo(p) {
   if (p.indexOf('\n') >= 0) return false;
   // «Capítulo primero. Que trata de la condición y ejercicio del famoso hidalgo…» puede ser largo.
-  if (RE_TITULO.test(p)) return p.length <= 170;
+  if (RE_TITULO.test(p)) return p.length <= 260;
   return p.length <= 90 && RE_ROMANO.test(p);
 }
 
