@@ -15,7 +15,7 @@ const HERRAMIENTAS = [
   { id: 'linea', nombre: 'Línea de tiempo', para: 'Cada paso oficial del proyecto, ordenado por fecha.' },
   { id: 'preguntas', nombre: 'Preguntas abiertas', para: 'Reúne las preguntas que dejan los cálculos, las zonas oscuras y tu receta.' },
   { id: 'lobby', nombre: 'Cruce con lobby', para: 'Búsqueda guiada de audiencias de lobby (InfoLobby, desde fines de 2014) de los autores y sobre la materia del proyecto. Coincidencias, no culpas.' },
-  { id: 'prensa', nombre: 'Prensa de la época', para: 'Noticias de medios chilenos publicadas cerca de un hito o una votación (desde 2015; antes, búsquedas guiadas).' },
+  { id: 'prensa', nombre: 'Prensa de la época', para: 'Noticias de medios chilenos publicadas alrededor de un hito o una votación (por defecto, un mes y medio antes y después).' },
   { id: 'texto', nombre: 'Texto inicial y final', para: 'Qué cambió entre lo que se propuso y lo que se aprobó.', proximamente: true }
 ];
 const IDS = HERRAMIENTAS.map(h => h.id);

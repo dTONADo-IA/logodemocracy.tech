@@ -53,7 +53,7 @@ router.get('/estante', (req, res) => { res.set('Cache-Control', 'public, max-age
 /* ---------- Salud (solo sí/no; nunca muestra valores) ---------- */
 router.get('/salud', (req, res) => {
   res.set('Cache-Control', 'no-store');
-  res.json({ groq: !!process.env.GROQ_API_KEY, mongo: !!(process.env.MONGODB_URI || process.env.MONGO_URI), indice: (() => { try { return require('../services/clio/data/indice-proyectos.json').proyectos.length; } catch (e) { return 0; } })() });
+  res.json({ groq: !!process.env.GROQ_API_KEY, tavily: !!process.env.TAVILY_API_KEY, mongo: !!(process.env.MONGODB_URI || process.env.MONGO_URI), indice: (() => { try { return require('../services/clio/data/indice-proyectos.json').proyectos.length; } catch (e) { return 0; } })() });
 });
 
 /* ---------- Fuentes en vivo (sin base de datos) ---------- */
@@ -85,7 +85,7 @@ router.post('/senado/leer', (req, res) => {
 router.get('/prensa', async (req, res) => {
   try {
     const terminos = String(req.query.q || '').split(/[,;]/).map(x => x.trim()).filter(Boolean).slice(0, 5);
-    res.set('Cache-Control', 'public, s-maxage=21600');
+    res.set('Cache-Control', 'public, s-maxage=604800'); // las noticias pasadas no cambian: 7 días en la CDN ahorra créditos
     res.json(await require('../services/clio/prensa').buscarPrensa({ terminos, fecha: req.query.fecha, dias: req.query.dias }));
   } catch (e) { res.status(e.status || 500).json({ error: e.message, guiadas: e.guiadas || null }); }
 });

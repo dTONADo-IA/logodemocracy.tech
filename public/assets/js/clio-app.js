@@ -315,14 +315,15 @@
     var h = '<h2>Prensa de la época</h2><p class="ca-muted">Busca noticias de medios chilenos publicadas cerca de un momento del proyecto. Una noticia prueba que un medio publicó algo, no que lo publicado sea cierto.</p>';
     h += '<div class="ca-nb-block"><label class="ca-lab" for="caPrM">Momento</label><select id="caPrM">' + momentos.map(function (m) { return '<option value="' + m.f + '"' + (P.fecha === m.f ? ' selected' : '') + '>' + fecha(m.f) + ' · ' + esc(String(m.d).slice(0, 70)) + '</option>'; }).join('') + '</select>' +
       '<label class="ca-lab" for="caPrQ">Palabras para buscar (separadas por comas)</label><input type="text" id="caPrQ" value="' + esc(palabras) + '">' +
-      '<label class="ca-lab" for="caPrD">Período</label><select id="caPrD">' + [7, 15, 30].map(function (n) { return '<option value="' + n + '"' + ((P.dias || 15) === n ? ' selected' : '') + '>' + n + ' días antes y después</option>'; }).join('') + '</select>' +
+      '<label class="ca-lab" for="caPrD">Período</label><select id="caPrD">' + [[15, '15 días antes y después'], [45, 'Un mes y medio antes y después'], [90, 'Tres meses antes y después']].map(function (o) { return '<option value="' + o[0] + '"' + ((P.dias || 45) === o[0] ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select>' +
       '<div class="ca-actions"><button class="clio-btn clio-btn--primary" data-act="prensa-buscar">Buscar noticias</button></div><p class="ca-save" id="caPrMsg" aria-live="polite" style="text-align:left"></p>';
     var r = P.res;
     if (r) {
+      if (r.desde) h += '<p class="ca-help">Buscado entre el ' + fecha(r.desde) + ' y el ' + fecha(r.hasta) + (r.motor ? ' · con ' + esc(r.motor) : '') + '.</p>';
       if (r.aviso) h += '<div class="ca-note ' + (r.cobertura ? '' : 'ca-note--warn') + '">' + esc(r.aviso) + '</div>';
       (r.articulos || []).forEach(function (a, k) {
         var ya = S.inv && S.inv.notas.some(function (n) { return n.url === a.url; });
-        h += '<div class="ca-row"><div class="ca-row-main"><div class="ca-row-head"><span class="ca-date">' + fecha(a.fecha) + ' · ' + esc(a.medio) + '</span></div><a href="' + esc(a.url) + '" target="_blank" rel="noopener">' + esc(a.titulo) + ' ↗</a></div>' +
+        h += '<div class="ca-row"><div class="ca-row-main"><div class="ca-row-head"><span class="ca-date">' + (a.fecha ? fecha(a.fecha) + ' · ' : '') + esc(a.medio) + '</span></div><a href="' + esc(a.url) + '" target="_blank" rel="noopener">' + esc(a.titulo) + ' ↗</a>' + (a.resumen ? '<p>' + esc(a.resumen) + '…</p>' : '') + '</div>' +
           (S.inv ? '<button class="ca-pin" data-prensa="' + k + '" aria-pressed="' + !!ya + '" aria-label="Guardar como hecho en el cuaderno"' + (editable() && !ya ? '' : ' disabled') + '>' + (ya ? '✓' : '+') + '</button>' : '') + '</div>';
       });
       if (r.guiadas) h += '<p class="ca-kicker" style="margin-top:12px">Búsquedas guiadas (las haces tú)</p><div class="ca-ex">' + r.guiadas.map(function (g) { return '<a class="ca-chip" href="' + esc(g.url) + '" target="_blank" rel="noopener">' + esc(g.nombre) + ' ↗</a>'; }).join('') + '</div><p class="ca-help">Si encuentras algo útil, agrégalo en tu cuaderno como hecho, con su enlace.</p>';
@@ -542,7 +543,7 @@
     if (t.hasAttribute('data-aplicar')) { var pr = S.inv.chat[+t.getAttribute('data-aplicar')].propuesta; if (pr && editable()) { S.tab = 'exp'; guardarConfig(JSON.parse(JSON.stringify(pr))); window.scrollTo(0, 0); } return; }
     if (t.hasAttribute('data-prensa')) {
       var ar = S.prensa.res.articulos[+t.getAttribute('data-prensa')]; if (!ar || !editable()) return;
-      S.inv.notas.push({ id: 'n' + Date.now().toString(36), capa: 'HECHO', texto: 'Noticia del ' + fecha(ar.fecha) + ': «' + ar.titulo + '»', url: ar.url, fuente: ar.medio, contraste: '' });
+      S.inv.notas.push({ id: 'n' + Date.now().toString(36), capa: 'HECHO', texto: 'Noticia' + (ar.fecha ? ' del ' + fecha(ar.fecha) : '') + ': «' + ar.titulo + '»', url: ar.url, fuente: ar.medio, contraste: '' });
       var y7 = window.scrollY; pintarMesa(); window.scrollTo(0, y7); guardar(true); return;
     }
     if (t.hasAttribute('data-preg')) {

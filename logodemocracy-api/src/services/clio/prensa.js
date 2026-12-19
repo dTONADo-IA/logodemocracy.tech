@@ -9,7 +9,14 @@
    ========================================================= */
 'use strict';
 const GDELT = 'https://api.gdeltproject.org/api/v2/doc/doc';
-const DESDE_COBERTURA = '2015-03-01';
+const TAVILY = 'https://api.tavily.com/search';
+// Medios chilenos (y salas de prensa del Congreso) donde Tavily busca. Lista fija y revisable.
+const MEDIOS_CL = ['latercera.com', 'emol.com', 'biobiochile.cl', 'cooperativa.cl', 'elmostrador.cl', 'ciperchile.cl', 'theclinic.cl',
+  'df.cl', 'eldesconcierto.cl', '24horas.cl', 'cnnchile.com', 't13.cl', 'meganoticias.cl', 'lanacion.cl', 'elciudadano.com',
+  'radio.uchile.cl', 'interferencia.cl', 'ex-ante.cl', 'lasegunda.com', 'elsiglo.cl', 'chilevision.cl', 'adnradio.cl',
+  'publimetro.cl', 'lacuarta.com', 'eldinamo.cl', 'elpais.com', 'camara.cl', 'senado.cl', 'diarioconstitucional.cl', 'ladiscusion.cl',
+  'diariofinanciero.cl', 'elsur.cl', 'australtemuco.cl', 'mercuriovalpo.cl', 'soychile.cl', 'radioagricultura.cl', 'tvn.cl'];
+const DESDE_COBERTURA = '2015-03-01'; // GDELT
 const cache = new Map();
 
 const dt = (iso, fin) => iso.replace(/-/g, '') + (fin ? '235959' : '000000');
@@ -33,16 +40,49 @@ function busquedasGuiadas(terminos, desde, hasta) {
   ];
 }
 
-async function buscarPrensa({ terminos, fecha, dias = 15 }) {
+async function buscarTavily(terminos, desde, hasta) {
+  const ctl = new AbortController(); const tm = setTimeout(() => ctl.abort(), 25000);
+  try {
+    const r = await fetch(TAVILY, {
+      method: 'POST', signal: ctl.signal,
+      headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + process.env.TAVILY_API_KEY },
+      body: JSON.stringify({ query: terminos.join(' ') + ' Chile', search_depth: 'basic', topic: 'general', max_results: 20,
+        start_date: desde, end_date: hasta, include_domains: MEDIOS_CL, include_answer: false, include_raw_content: false })
+    });
+    const txt = await r.text();
+    if (r.status === 401 || r.status === 403) throw new Error('la clave de Tavily no es válida');
+    if (r.status === 429 || r.status === 432 || r.status === 433) throw new Error('se agotaron los créditos de Tavily de este mes');
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const j = JSON.parse(txt);
+    return (j.results || []).map(a => {
+      let medio = ''; try { medio = new URL(a.url).hostname.replace(/^www\./, ''); } catch (e) {}
+      return { titulo: String(a.title || '').trim(), url: a.url, medio, fecha: (a.published_date || '').slice(0, 10) || null, resumen: String(a.content || '').slice(0, 220) };
+    });
+  } finally { clearTimeout(tm); }
+}
+
+async function buscarPrensa({ terminos, fecha, dias = 45 }) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(String(fecha || ''))) throw Object.assign(new Error('Fecha no válida'), { status: 400 });
-  dias = Math.max(3, Math.min(60, parseInt(dias, 10) || 15));
+  dias = Math.max(3, Math.min(120, parseInt(dias, 10) || 45));
   const desde = sumarDias(fecha, -dias), hasta = sumarDias(fecha, dias);
   const guiadas = busquedasGuiadas(terminos, desde, hasta);
-  if (hasta < DESDE_COBERTURA) return { desde, hasta, cobertura: false, articulos: [], guiadas, aviso: 'El archivo de noticias abierto empieza cerca de 2015. Para estas fechas, usa las búsquedas guiadas.' };
+  if (!terminos.length) throw Object.assign(new Error('Faltan palabras para buscar'), { status: 400 });
+  const clave = terminos.join('|') + desde + hasta; const c = cache.get(clave);
+  if (c && Date.now() - c.t < 24 * 3600e3) return c.v;
+  // 1) Tavily (si hay clave): rango exacto de fechas y solo medios chilenos
+  let avisoTavily = null;
+  if (process.env.TAVILY_API_KEY) {
+    try {
+      const vistos = new Set();
+      const articulos = (await buscarTavily(terminos, desde, hasta)).filter(a => a.titulo && /^https?:\/\//.test(a.url || '') && !vistos.has(a.url) && vistos.add(a.url))
+        .sort((a, b) => String(a.fecha || '9').localeCompare(String(b.fecha || '9')));
+      if (articulos.length) { const v = { desde, hasta, cobertura: true, motor: 'Tavily', articulos, guiadas, aviso: null }; cache.set(clave, { t: Date.now(), v }); return v; }
+      avisoTavily = 'Tavily no encontró noticias en esos medios y fechas.';
+    } catch (e) { avisoTavily = 'Tavily no respondió (' + (e.name === 'AbortError' ? 'tiempo de espera' : e.message) + ').'; }
+  }
+  // 2) GDELT (desde 2015)
+  if (hasta < DESDE_COBERTURA) return { desde, hasta, cobertura: false, articulos: [], guiadas, aviso: (avisoTavily ? avisoTavily + ' ' : '') + 'Para estas fechas, usa las búsquedas guiadas.' };
   const q = consulta(terminos);
-  if (!q) throw Object.assign(new Error('Faltan palabras para buscar'), { status: 400 });
-  const clave = q + desde + hasta; const c = cache.get(clave);
-  if (c && Date.now() - c.t < 6 * 3600e3) return c.v;
   const url = `${GDELT}?query=${encodeURIComponent(q)}&mode=ArtList&format=json&maxrecords=60&sort=DateAsc&startdatetime=${dt(desde)}&enddatetime=${dt(hasta, true)}`;
   // GDELT a veces tarda o limita por ritmo: hasta 2 intentos, 22 s cada uno (la función tiene 60 s)
   let j, ultimo = null;
@@ -61,7 +101,7 @@ async function buscarPrensa({ terminos, fecha, dias = 15 }) {
   const vistos = new Set();
   const articulos = (j.articles || []).map(a => ({ titulo: String(a.title || '').trim(), url: a.url, medio: a.domain, fecha: fechaGdelt(a.seendate), idioma: a.language }))
     .filter(a => a.titulo && /^https?:\/\//.test(a.url || '') && !vistos.has(a.titulo.toLowerCase()) && vistos.add(a.titulo.toLowerCase()));
-  const v = { desde, hasta, cobertura: true, consulta: q, articulos, guiadas, aviso: articulos.length ? null : 'No encontré noticias con esas palabras en esas fechas. Prueba con otras palabras o amplía el período.' };
+  const v = { desde, hasta, cobertura: true, motor: 'GDELT', consulta: q, articulos, guiadas, aviso: articulos.length ? (avisoTavily ? avisoTavily + ' Te muestro lo que encontró GDELT.' : null) : 'No encontré noticias con esas palabras en esas fechas. Prueba con otras palabras o amplía el período.' };
   cache.set(clave, { t: Date.now(), v });
   return v;
 }
