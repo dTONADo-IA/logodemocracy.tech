@@ -29,6 +29,8 @@ function cumpleCond(v, cond) {
       if (op === '$gt') return v != null && num(v) > num(c);
       if (op === '$gte') return v != null && num(v) >= num(c);
       if (op === '$lte') return v != null && num(v) <= num(c);
+      if (op === '$nin') return !c.some(x => Array.isArray(v) ? v.some(y => igual(y, x)) : igual(v, x));
+      if (op === '$exists') return c ? v !== undefined : v === undefined;
       throw new Error('operador no simulado: ' + op);
     });
   }
@@ -137,6 +139,7 @@ function crearModelo(nombre, schema) {
     static async create(obj) { return docDe(insertar(obj)); }
     static async exists(f) { const d = datos.find(x => cumple(x, f)); return d ? { _id: d._id } : null; }
     static async countDocuments(f) { return datos.filter(d => cumple(d, f)).length; }
+    static async deleteMany(f) { let n = 0; for (let i = datos.length - 1; i >= 0; i--) if (cumple(datos[i], f)) { datos.splice(i, 1); n++; } return { deletedCount: n }; }
     static async deleteOne(f) { const i = datos.findIndex(d => cumple(d, f)); if (i >= 0) datos.splice(i, 1); return { deletedCount: i >= 0 ? 1 : 0 }; }
     static async updateOne(f, upd, o) {
       const d = datos.find(x => cumple(x, f));

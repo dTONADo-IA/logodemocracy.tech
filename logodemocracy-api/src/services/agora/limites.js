@@ -4,16 +4,16 @@
 'use strict';
 
 const LIMITES = {
-  asunto: { max: 5, ventana: 3600 },          // 5 asuntos por hora
-  intervencion: { max: 30, ventana: 3600 },    // 30 intervenciones por hora
-  propuesta: { max: 10, ventana: 3600 },
-  version: { max: 30, ventana: 3600 },
-  reporte: { max: 20, ventana: 3600 },
-  voto: { max: 20, ventana: 3600 },
-  apoyo: { max: 120, ventana: 3600 },
-  ia: { max: 10, ventana: 86400 },             // borradores de síntesis con IA por día
-  unirse: { max: 20, ventana: 3600 },
-  admin: { max: 60, ventana: 3600 }
+  mensaje: { max: 60, ventana: 600 },          // 60 mensajes cada 10 minutos
+  ia: { max: 40, ventana: 3600 },              // ayudas de LOGOS por hora
+  reporte: { max: 10, ventana: 3600 },
+  voto: { max: 10, ventana: 3600 },
+  espera: { max: 60, ventana: 3600 },          // entrar a la sala de espera
+  perfil: { max: 30, ventana: 3600 },
+  verificacion: { max: 6, ventana: 86400 },    // intentos de verificación por día
+  consulta: { max: 60, ventana: 3600 },
+  webhook: { max: 300, ventana: 3600 },
+  admin: { max: 120, ventana: 3600 }
 };
 
 function quien(req) {

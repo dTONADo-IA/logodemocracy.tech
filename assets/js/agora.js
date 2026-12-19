@@ -1,45 +1,34 @@
-/* Ágora — participación democrática y construcción colectiva (LogoDemocracy).
-   Ciclo: PROBLEMA → CONVERSACIÓN → DEBATE → PROPUESTAS → PARTICIPACIÓN → SEGUIMIENTO.
-   La interfaz refleja permisos; cada acción se vuelve a autorizar en el servidor. */
+/* Ágora — conversaciones uno a uno entre personas según sus valores (LogoDemocracy).
+   Esto es para conversar, no para debatir. Regla central: antes de responder,
+   cada persona cuenta con sus palabras lo que entendió de la otra.
+   La interfaz refleja reglas; todas se vuelven a comprobar en el servidor. */
 (function () {
   'use strict';
 
   var BASE = '/api/agora';
-  var root = null, titulo = null;
-  var S = { espacioId: lsGet('agora.espacio'), voto: null, tabs: {} };
+  var POLL_MS = 2500, POLL_OCULTA_MS = 8000;
+  var root = null, titulo = null, timer = null;
+  var S = { yo: null, estado: null, prep: null, chat: null };
 
   /* ---------- utilidades ---------- */
   function esc(v) {
     return String(v === null || v === undefined ? '' : v)
       .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
   }
-  function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
-  function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
   function $(id) { return document.getElementById(id); }
   function val(id) { var e = $(id); return e ? String(e.value || '').trim() : ''; }
-  function fecha(d) { if (!d) return ''; try { return new Date(d).toLocaleDateString('es-CL', { day: 'numeric', month: 'short', year: 'numeric' }); } catch (e) { return ''; } }
-  function fechaHora(d) { if (!d) return ''; try { return new Date(d).toLocaleString('es-CL', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }); } catch (e) { return ''; } }
-  function hace(d) {
-    var s = (Date.now() - new Date(d).getTime()) / 1000;
-    if (s < 60) return 'recién'; if (s < 3600) return 'hace ' + Math.floor(s / 60) + ' min';
-    if (s < 86400) return 'hace ' + Math.floor(s / 3600) + ' h'; if (s < 86400 * 30) return 'hace ' + Math.floor(s / 86400) + ' d';
-    return fecha(d);
-  }
-  function plural(n, uno, varios) { n = n || 0; return n + ' ' + (n === 1 ? uno : varios); }
-  function parrafos(t) { return esc(t).replace(/\n{2,}/g, '</p><p>').replace(/\n/g, '<br>'); }
   function token() { try { return window.LDIdentityProvider && LDIdentityProvider.getToken ? LDIdentityProvider.getToken() : null; } catch (e) { return null; } }
   function sesion() { return !!token(); }
-
   function api(metodo, ruta, cuerpo) {
     var h = { 'Content-Type': 'application/json' }, t = token();
     if (t) h.Authorization = 'Bearer ' + t;
     return fetch(BASE + ruta, { method: metodo, headers: h, body: cuerpo ? JSON.stringify(cuerpo) : undefined })
       .then(function (r) {
         return r.json().catch(function () { return {}; }).then(function (j) {
-          if (!r.ok) { var e = new Error(j.error || ('Error ' + r.status)); e.status = r.status; throw e; }
+          if (!r.ok) { var e = new Error(j.error || ('Error ' + r.status)); e.status = r.status; e.codigo = j.codigo; throw e; }
           return j;
         });
-      }, function () { throw new Error('No hay conexión con el servidor. Revisa tu internet e intenta de nuevo.'); });
+      }, function () { var e = new Error('No hay conexión con el servidor. Revisa tu internet.'); e.red = true; throw e; });
   }
   function pedirSesion() {
     var b = document.querySelector('#ld-header-auth button, #ld-header-auth a');
@@ -48,12 +37,11 @@
   function mensaje(id, texto, tipo) { var e = $(id); if (e) { e.textContent = texto || ''; e.className = 'msg ' + (tipo || ''); } }
   function ocupado(btn, si, texto) {
     if (!btn) return;
-    if (si) { btn.dataset.txt = btn.textContent; btn.disabled = true; btn.textContent = texto || 'Guardando…'; }
+    if (si) { btn.dataset.txt = btn.textContent; btn.disabled = true; btn.textContent = texto || 'Un momento…'; }
     else { btn.disabled = false; if (btn.dataset.txt) btn.textContent = btn.dataset.txt; }
   }
-  // Ejecuta una acción con botón ocupado y mensaje de error en el lugar indicado.
-  function accion(btn, msgId, fn) {
-    ocupado(btn, true);
+  function accion(btn, msgId, fn, texto) {
+    ocupado(btn, true, texto);
     mensaje(msgId, '');
     return Promise.resolve().then(fn).catch(function (e) {
       if (e.status === 401) { mensaje(msgId, 'Inicia sesión para continuar.', 'err'); pedirSesion(); }
@@ -61,1005 +49,703 @@
     }).then(function () { ocupado(btn, false); });
   }
   function ir(hash) { if (location.hash === hash) render(); else location.hash = hash; }
-  function pintar(t, html) { if (titulo) titulo.textContent = t; root.innerHTML = '<div class="ag">' + html + '</div>'; window.scrollTo(0, 0); }
+  function parar() { if (timer) { clearTimeout(timer); timer = null; } }
+  function cada(fn, ms) {
+    parar();
+    var vuelta = function () {
+      timer = setTimeout(function () {
+        Promise.resolve().then(fn).catch(function () {}).then(function () { if (timer) vuelta(); });
+      }, document.visibilityState === 'hidden' ? POLL_OCULTA_MS : (ms || POLL_MS));
+    };
+    vuelta();
+  }
+  function pintar(t, html) { if (titulo) titulo.textContent = 'Ágora'; root.innerHTML = '<div class="ag">' + html + '</div>'; window.scrollTo(0, 0); }
   function cargando(t) { pintar(t, '<div class="cargando">Cargando…</div>'); }
   function falla(t, e) {
     pintar(t, '<div class="panel warn"><h3>No se pudo cargar</h3><p>' + esc(e.message) + '</p><button class="btn" data-act="recargar">Intentar de nuevo</button> <a class="btn link" href="#/">Volver al inicio</a></div>');
   }
+  function horaLocal(d) { try { return new Date(d).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }); } catch (e) { return ''; } }
+  function diaLocal(d) { try { return new Date(d).toLocaleDateString('es', { weekday: 'long', day: 'numeric', month: 'long' }); } catch (e) { return ''; } }
+  function mmss(ms) { ms = Math.max(0, ms); var m = Math.floor(ms / 60000), s = Math.floor(ms % 60000 / 1000); return m + ':' + (s < 10 ? '0' : '') + s; }
 
   /* ---------- vocabulario ---------- */
-  var ETAPAS = [
-    { id: 'conversacion', corto: 'Conversación', ic: '💬' },
-    { id: 'debate', corto: 'Debate', ic: '⚖️' },
-    { id: 'propuestas', corto: 'Propuestas', ic: '📝' },
-    { id: 'participacion', corto: 'Participación', ic: '🗳️' },
-    { id: 'seguimiento', corto: 'Seguimiento', ic: '📌' },
-    { id: 'cerrado', corto: 'Cerrado', ic: '✔' }
+  var PAISES = { ARG: 'Argentina', BOL: 'Bolivia', BRA: 'Brasil', CAN: 'Canadá', CHL: 'Chile', COL: 'Colombia', CRI: 'Costa Rica', CUB: 'Cuba', DOM: 'República Dominicana',
+    ECU: 'Ecuador', SLV: 'El Salvador', ESP: 'España', USA: 'Estados Unidos', FRA: 'Francia', GTM: 'Guatemala', HND: 'Honduras', ITA: 'Italia', MEX: 'México', NIC: 'Nicaragua',
+    PAN: 'Panamá', PRY: 'Paraguay', PER: 'Perú', PRT: 'Portugal', PRI: 'Puerto Rico', GBR: 'Reino Unido', DEU: 'Alemania', URY: 'Uruguay', VEN: 'Venezuela' };
+  function pais(c) { return PAISES[c] || c || 'otro país'; }
+  var VALORES = { autodireccion: 'Autonomía', estimulacion: 'Novedad', hedonismo: 'Disfrute', logro: 'Logro', poder: 'Influencia', seguridad: 'Seguridad', conformidad: 'Normas', tradicion: 'Tradición', benevolencia: 'Cuidado de los cercanos', universalismo: 'Igualdad y naturaleza' };
+  var DIMS = { apertura: 'Apertura al cambio', conservacion: 'Conservación', autotrascendencia: 'Cuidado de los demás y del mundo', autopromocion: 'Logro e influencia personal' };
+  var MODOS = [
+    { id: 'afin', t: 'Alguien afín', d: 'Valores parecidos a los tuyos. Para profundizar con alguien que mira el mundo de forma cercana.' },
+    { id: 'distinto', t: 'Alguien distinto', d: 'Valores distintos a los tuyos. Para entender otra mirada y que entiendan la tuya.' },
+    { id: 'sorpresa', t: 'Sorpréndeme', d: 'Cualquiera de las dos. Te contamos al empezar si sus valores son cercanos o distintos.' }
   ];
-  var NOMBRE_ETAPA = { conversacion: 'En conversación', debate: 'En debate', propuestas: 'En propuestas', participacion: 'En participación', seguimiento: 'En seguimiento', cerrado: 'Cerrado' };
-  var TIPOS = {
-    opinion: { t: 'Opinión', c: '' }, pregunta: { t: 'Pregunta', c: '' }, experiencia: { t: 'Experiencia', c: '' },
-    argumento_favor: { t: 'A favor', c: 'on' }, argumento_contra: { t: 'En contra', c: 'bad' }, evidencia: { t: 'Evidencia', c: 'warn' },
-    respuesta: { t: 'Respuesta', c: '' }, respuesta_institucional: { t: 'Respuesta institucional', c: 'inst' }
-  };
-  var CATEGORIAS = { seguridad: 'Seguridad', espacio_publico: 'Espacio público', transporte: 'Transporte', medioambiente: 'Medioambiente', educacion: 'Educación', salud: 'Salud comunitaria', presupuesto: 'Presupuesto', cultura: 'Cultura', infraestructura: 'Infraestructura y servicios', otro: 'Otro' };
-  var ESTADO_PROP = { borrador: 'Borrador', abierta: 'Abierta a mejoras', congelada: 'Texto fijado para votar', presentada: 'Presentada', retirada: 'Retirada' };
-  var ESTADO_VOT = { programada: 'Programada', abierta: 'Abierta', por_cerrar: 'Contando votos', cerrada: 'Cerrada', anulada: 'Anulada' };
-  var ESTADO_COMP = { anunciado: 'Anunciado', en_curso: 'En curso', cumplido: 'Cumplido', parcial: 'Cumplido en parte', incumplido: 'Incumplido', reformulado: 'Reformulado' };
-  var MOTIVOS = { acoso: 'Acoso', amenaza: 'Amenaza', suplantacion: 'Suplantación', spam: 'Spam', datos_personales: 'Expone datos personales', discriminacion: 'Discriminación', ilegal: 'Contenido ilegal', otro: 'Otro' };
-
-  function etapaTag(e) { return '<span class="tag' + (e === 'cerrado' ? '' : ' on') + '">' + esc(NOMBRE_ETAPA[e] || e) + '</span>'; }
-  function autor(a) {
-    if (!a) return '';
-    var s = '<span class="quien">' + esc(a.organizacion ? a.organizacion.nombre : a.nombre) + '</span>';
-    if (a.organizacion) s += ' <span class="tag inst">Institución</span> <span class="small">publicado por ' + esc(a.nombre) + '</span>';
-    if (a.esMio) s += ' <span class="tag">tú</span>';
-    return s;
-  }
-  function ciclo(actual) {
-    var i = ETAPAS.findIndex(function (e) { return e.id === actual; });
-    return '<div class="ciclo" aria-label="Etapas del asunto">' + ETAPAS.map(function (e, j) {
-      var c = j === i ? ' actual' : (j < i ? ' hecho' : '');
-      return '<div class="paso' + c + '"' + (j === i ? ' aria-current="step"' : '') + '><b aria-hidden="true">' + e.ic + '</b>' + e.corto + '</div>';
-    }).join('') + '</div>';
-  }
-  function fuentesLista(f) {
-    if (!f || !f.length) return '';
-    return '<ul class="fuentes-l">' + f.map(function (x) {
-      return '<li>' + (x.url ? '<a href="' + esc(x.url) + '" target="_blank" rel="noopener nofollow">' + esc(x.titulo || x.url) + '</a>' : esc(x.titulo)) + '</li>';
-    }).join('') + '</ul>';
-  }
-  function fuentesInputs(p, n) {
-    var s = '<div class="fuentes">';
-    for (var i = 0; i < (n || 2); i++) s += '<div class="fu"><input type="text" id="' + p + 'ft' + i + '" placeholder="Fuente (título o referencia)" maxlength="200"><input type="url" id="' + p + 'fu' + i + '" placeholder="https://… (opcional)" maxlength="600"></div>';
-    return s + '</div>';
-  }
-  function leerFuentes(p, n) {
-    var out = [];
-    for (var i = 0; i < (n || 2); i++) { var t = val(p + 'ft' + i), u = val(p + 'fu' + i); if (t || u) out.push({ titulo: t, url: u }); }
-    return out;
-  }
-  // «Publicar como»: la persona o una organización en la que tiene ese permiso.
-  function comoSelect(id, orgs, permiso, soloOrg) {
-    var o = (orgs || []).filter(function (x) { return (x.permisos || []).indexOf(permiso) >= 0; });
-    if (!o.length) return '';
-    var ops = (soloOrg ? '' : '<option value="">Yo, como vecina o vecino</option>') + o.map(function (x) { return '<option value="' + esc(x.id) + '">' + esc(x.nombre) + ' (institucional)</option>'; }).join('');
-    return '<label class="f" for="' + id + '">Publicar como</label><select id="' + id + '">' + ops + '</select>';
-  }
-  function reporteBtn(tipo, id) { return sesion() ? '<button class="btn link sm" data-act="reportar" data-tipo="' + tipo + '" data-id="' + esc(id) + '">Reportar</button>' : ''; }
+  var ACUERDOS = ['Converso para entender, no para ganar.', 'Antes de responder, cuento con mis palabras lo que dijo la otra persona.', 'No comparto datos de contacto ni pido los de la otra persona.'];
+  var MOTIVOS = { incomodo: 'Me hizo sentir incómodo/a', sexual: 'Contenido sexual', contacto: 'Pidió o dio datos de contacto', acoso: 'Acoso o amenazas', odio: 'Discriminación u odio', menor: 'Creo que no tiene la edad del grupo', otro: 'Otro motivo' };
+  function relTag(r) { return r === 'afin' ? '<span class="tag on">Valores cercanos a los tuyos</span>' : '<span class="tag otro">Valores distintos a los tuyos</span>'; }
+  var TERM = '¿Qué tan cercano o lejano te sientes de las personas que piensan distinto a ti sobre este tema? (0 = muy lejano, 10 = muy cercano)';
 
   /* ---------- sidebar ---------- */
   function marcarSidebar(vista) {
     [].forEach.call(document.querySelectorAll('.snav-item[data-view]'), function (b) { b.classList.toggle('active', b.dataset.view === vista); });
-  }
-  function mostrarSidebar(permisos) {
-    var mod = document.querySelector('[data-view="moderacion"]'), pla = document.querySelector('[data-view="plataforma"]');
-    if (!permisos) return;
-    if (mod && 'moderar' in permisos) mod.hidden = !permisos.moderar;
-    if (pla && 'operador' in permisos) pla.hidden = !permisos.operador;
+    var eq = document.querySelector('[data-view="equipo"]'); if (eq) eq.hidden = !(S.yo && S.yo.moderador);
   }
 
-  /* =========================================================
-     VISTAS
-     ========================================================= */
+  /* ---------- datos de la persona ---------- */
+  function cargarYo() { return api('GET', '/yo').then(function (y) { S.yo = y; return y; }); }
+  function pasoPendiente(y) {
+    if (!y) return 'verificar';
+    if (y.suspendida) return 'suspendida';
+    if (!y.habilitada) return y.siguientePaso || 'verificar';
+    return null;
+  }
 
-  /* ---------- inicio: espacios ---------- */
+  /* ---------- inicio ---------- */
   function vInicio() {
-    marcarSidebar('inicio');
-    cargando('Ágora');
-    api('GET', '/espacios').then(function (d) {
-      var html = '<h1>Ágora</h1><p class="lead">El espacio donde una comunidad convierte preocupaciones en asuntos comunes, los conversa, los debate, construye propuestas, decide y les hace seguimiento.</p>' +
-        ciclo('') +
-        '<p class="muted">La comunidad no participa en una plataforma del municipio: la municipalidad participa en el espacio de la comunidad.</p>' +
-        '<h2>Espacios comunitarios</h2>';
-      if (d.operador) mostrarSidebar({ operador: true });
-      if (!d.espacios.length) html += '<div class="empty">Todavía no hay espacios abiertos. Cuando el equipo de LogoDemocracy abra el primero con una comunidad, aparecerá aquí.' + (d.operador ? '<div style="margin-top:12px"><a class="btn pri" href="#/plataforma">Abrir el primer espacio</a></div>' : '') + '</div>';
-      html += d.espacios.map(function (e) {
-        return '<div class="card link" tabindex="0" role="link" data-act="ir" data-href="#/espacio/' + esc(e.id) + '"><h3>' + esc(e.nombre) + '</h3>' +
-          (e.territorio ? '<div class="muted">' + esc(e.territorio) + '</div>' : '') +
-          (e.descripcion ? '<p class="small" style="margin:6px 0 0">' + esc(e.descripcion) + '</p>' : '') +
-          '<div class="meta">' + (e.miRol ? '<span class="tag on">Eres ' + esc(e.miRol) + '</span>' : '<span>Puedes leer sin unirte</span>') + '</div></div>';
-      }).join('');
-      html += '<div class="row" style="margin-top:18px"><a class="btn" href="#/que-es">¿Qué es Ágora?</a><a class="btn" href="#/cuadratica">Cómo funciona la votación cuadrática</a></div>';
-      pintar('Ágora', html);
-      if (d.espacios.length === 1 && !S.espacioId) S.espacioId = d.espacios[0].id;
-    }).catch(function (e) { falla('Ágora', e); });
+    var y = S.yo, falta = pasoPendiente(y);
+    var pasos = [
+      { t: '<b>Verifica tu edad.</b> Con tu cédula o pasaporte y una selfie. Solo guardamos si eres mayor o menor de edad y tu país.', hecho: y && y.verificacion && y.verificacion.estado === 'aprobada' },
+      { t: '<b>Conoce tus valores.</b> Un cuestionario corto y validado (21 preguntas).', hecho: y && !!y.perfil },
+      { t: '<b>Elige con quién.</b> Alguien afín, alguien distinto o sorpréndeme. De tu país o de otro.' },
+      { t: '<b>Conversen para entenderse.</b> LOGOS ayuda a reformular y a encontrar lo mejor de lo que dice la otra persona.' }
+    ];
+    var cta;
+    if (!sesion()) cta = '<button class="btn pri full" data-act="login">Iniciar sesión para empezar</button>';
+    else if (falta === 'suspendida') cta = '<div class="panel warn">Tu participación en Ágora está en pausa mientras el equipo de cuidado revisa un reporte.</div>';
+    else if (falta === 'verificar') cta = '<a class="btn pri full" href="#/verificar">Empezar: verificar mi edad</a>';
+    else if (falta === 'valores') cta = '<a class="btn pri full" href="#/valores">Seguir: mis valores</a>';
+    else cta = '<a class="btn pri full" href="#/conversar">Ir a conversar</a>';
+    pintar('Ágora', '<h1>Conversar con quien piensa distinto (o parecido)</h1>' +
+      '<p class="lead">Te emparejamos con otra persona según sus valores y los tuyos. Conversan por escrito, uno a uno, con una regla simple: antes de responder, cada uno muestra que entendió al otro.</p>' +
+      '<ol class="pasos">' + pasos.map(function (p, i) { return '<li class="' + (p.hecho ? 'hecho' : '') + '"><b class="n">' + (p.hecho ? '✓' : i + 1) + '</b><div>' + p.t + '</div></li>'; }).join('') + '</ol>' +
+      cta +
+      '<p class="hint center">Esto es para conversar, no para debatir. Cada conversación es única y anónima: no se comparten nombres ni datos de contacto.</p>' +
+      '<p class="center"><a class="btn link" href="#/como">Cómo funciona y cómo te cuidamos</a></p>');
   }
 
-  /* ---------- espacio: asuntos ---------- */
-  function vEspacio(id, filtro) {
-    S.espacioId = id; lsSet('agora.espacio', id);
-    marcarSidebar('espacio');
-    cargando('Ágora');
-    filtro = filtro || S.filtro || {};
-    var q = '?'; if (filtro.etapa) q += 'etapa=' + encodeURIComponent(filtro.etapa) + '&'; if (filtro.q) q += 'q=' + encodeURIComponent(filtro.q);
-    Promise.all([api('GET', '/espacios/' + id), api('GET', '/espacios/' + id + '/asuntos' + q), api('GET', '/espacios/' + id + '/votaciones')])
+  function vComo() {
+    pintar('Cómo funciona', '<h1>Cómo funciona Ágora</h1>' +
+      '<h2>La idea</h2><p>Ágora se inspira en experiencias como <i>Deutschland spricht</i> y <i>My Country Talks</i>: juntar a dos personas que no se conocen para que conversen con calma. La diferencia es que aquí se emparejan por sus <b>valores</b> —lo que cada una considera importante en la vida— y que LOGOS ayuda a que se entiendan.</p>' +
+      '<h2>La regla de la conversación</h2><p>Antes de responder a la otra persona, cuentas con tus palabras lo que entendiste. Ella confirma («sí, es eso») o precisa. Recién entonces respondes. Al final, cada uno escribe lo mejor de lo que dijo el otro.</p>' +
+      '<h2>Tus valores</h2><p>Usamos el Cuestionario de Valores Humanos de 21 preguntas de Shalom Schwartz, el mismo que aplica la Encuesta Social Europea en más de 30 países desde 2002. A la otra persona solo le decimos si sus valores son cercanos o distintos a los tuyos, nunca tus respuestas.</p>' +
+      '<h2>Cómo te cuidamos</h2><ul>' +
+      '<li>Verificamos la edad de todas las personas con su documento y una selfie. Solo guardamos si es mayor o menor de edad y su país; nunca las imágenes.</li>' +
+      '<li>Las personas de 14 a 17 años conversan <b>solo</b> con personas de 14 a 17 años, en su propio horario.</li>' +
+      '<li>Cada conversación es única y anónima: alias distinto cada vez, sin fotos, sin perfiles y sin forma de volver a contactarse.</li>' +
+      '<li>No se pueden enviar correos, teléfonos, enlaces ni cuentas de redes sociales; tampoco contenido sexual.</li>' +
+      '<li>La IA revisa el patrón de la conversación y puede pausarla y avisar al equipo humano de cuidado.</li>' +
+      '<li>En cualquier momento puedes tocar <b>Reportar y salir</b>: la conversación termina y el equipo la revisa.</li>' +
+      '<li>Los mensajes se borran solos a los 30 días, salvo los de conversaciones reportadas, que el equipo conserva para revisarlas.</li></ul>' +
+      '<h2>Encuentros diarios</h2><p>Todos los días hay un encuentro a las 20:00 (hora de Chile) y uno para adolescentes a las 17:00: dos conversaciones de 20 minutos. También puedes conversar ahora, cuando haya alguien.</p>' +
+      '<h2>El tema de la semana</h2><p>Cada lunes proponemos entre 3 y 5 preguntas de actualidad. La comunidad elige con votación cuadrática: tienes 9 créditos y cada voto extra a una misma pregunta cuesta más (1 voto = 1 crédito, 2 votos = 4, 3 votos = 9). La ganadora es el tema de la semana siguiente.</p>' +
+      '<p><a class="btn" href="#/">Volver</a></p>');
+  }
+
+  /* ---------- verificación ---------- */
+  function vVerificar() {
+    var y = S.yo, v = y.verificacion;
+    var volvio = /[?&]volver=verificacion/.test(location.search);
+    if (v.estado === 'aprobada' && !(v.vence && new Date(v.vence) < new Date())) {
+      return pintar('Verificación', '<h1>Tu edad está verificada</h1><div class="panel ok">Grupo: <b>' + (v.grupo === 'adolescente' ? 'adolescentes (14 a 17 años)' : 'personas adultas') + '</b> · País: <b>' + esc(pais(v.pais)) + '</b>' + (v.modo === 'prueba' ? ' · <span class="tag warn">cuenta de prueba</span>' : '') + '</div>' +
+        '<a class="btn pri full" href="' + (y.perfil ? '#/conversar' : '#/valores') + '">Continuar</a>');
+    }
+    var html = '<h1>Verifica tu edad</h1>' +
+      '<p>Para cuidar a todos, cada persona en Ágora verifica su edad una vez. Necesitas tu <b>cédula de identidad o pasaporte</b> y tomarte una selfie. Lo hace Didit, un servicio especializado; toma unos 2 minutos.</p>' +
+      '<div class="panel"><b>Qué guardamos:</b> si eres mayor o menor de edad y el país de tu documento. <b>Qué no guardamos:</b> fotos, nombre, número de documento ni fecha de nacimiento.</div>' +
+      '<p class="muted">Ágora está abierta desde los ' + esc((S.estado && S.estado.edadMinima) || 14) + ' años. Las personas de 14 a 17 años conversan solo con personas de su misma edad.</p>';
+    if (v.estado === 'rechazada' && v.motivo) html += '<div class="panel bad">' + esc(v.motivo) + '</div>';
+    if (v.estado === 'en_revision') html += '<div class="panel warn">Tu verificación está en revisión. Te avisaremos aquí cuando termine.</div>';
+    if (v.estado === 'pendiente' || volvio) html += '<div class="panel" id="vComprobando">Comprobando tu verificación…</div>';
+    if (y.verificacionDisponible) html += '<button class="btn pri full" data-act="didit">Verificar con mi documento</button>';
+    else html += '<div class="panel warn">La verificación todavía no está activada en el servidor.</div>';
+    if (y.probador) html += '<h2>Modo de prueba (solo equipo)</h2><p class="muted">Las cuentas de prueba conversan solo con otras cuentas de prueba.</p><div class="row"><button class="btn" data-act="prueba" data-grupo="adulto">Probar como adulto</button><button class="btn" data-act="prueba" data-grupo="adolescente">Probar como adolescente</button></div>';
+    html += '<p class="msg" id="vMsg"></p>';
+    pintar('Verificación', html);
+    if (v.estado === 'pendiente' || volvio) comprobarVerificacion(0);
+  }
+  function comprobarVerificacion(n) {
+    api('POST', '/verificacion/comprobar').then(function (y) {
+      S.yo = y;
+      if (/[?&]volver=verificacion/.test(location.search)) history.replaceState(null, '', location.pathname + location.hash);
+      if (y.verificacion.estado === 'aprobada' || y.verificacion.estado === 'rechazada' || y.verificacion.estado === 'en_revision') return vVerificar();
+      if (n < 20) timer = setTimeout(function () { comprobarVerificacion(n + 1); }, 3000);
+      else { var e = $('vComprobando'); if (e) e.textContent = 'Aún no tenemos el resultado. Vuelve a esta página en unos minutos.'; }
+    }).catch(function (e) { var x = $('vComprobando'); if (x) x.textContent = e.status === 404 ? 'No hay una verificación en curso.' : e.message; });
+  }
+
+  /* ---------- valores ---------- */
+  var cuestionario = null;
+  function vValores() {
+    var pinta = function (q) {
+      cuestionario = q;
+      var resp = (S.yo.respuestas || []).slice();
+      S.resp = resp.length === q.items.length ? resp : q.items.map(function () { return 0; });
+      var html = '<h1>Tus valores</h1><p>Te describimos brevemente a distintas personas. Para cada una, indica <b>cuánto se parece a ti</b>. No hay respuestas buenas ni malas.</p>' +
+        '<p class="muted">6 = se parece muchísimo a mí · 1 = no se parece nada a mí</p>' +
+        '<div class="progreso"><div class="barra"><i id="vProg" style="width:0%"></i></div><div class="hint" id="vProgT"></div></div>' +
+        q.items.map(function (it, i) {
+          return '<div class="item" id="it' + i + '"><div class="num">' + (i + 1) + ' de ' + q.items.length + '</div><p>' + esc(it.texto) + '</p><div class="likert" role="group" aria-label="Cuánto se parece a ti">' +
+            [6, 5, 4, 3, 2, 1].map(function (v) { return '<button type="button" data-act="likert" data-i="' + i + '" data-v="' + v + '" aria-pressed="' + (S.resp[i] === v) + '" aria-label="' + esc(q.escala.filter(function (e) { return e.v === v; })[0].t) + '">' + v + '</button>'; }).join('') +
+            '</div><div class="escala"><span>Muchísimo</span><span>Nada</span></div></div>';
+        }).join('') +
+        '<button class="btn pri full" data-act="guardarValores">Ver mi perfil de valores</button><p class="msg" id="valMsg"></p>' +
+        '<p class="hint">' + esc(q.fuente) + '</p>';
+      pintar('Tus valores', html);
+      progreso();
+    };
+    if (cuestionario) return pinta(cuestionario);
+    cargando('Tus valores');
+    api('GET', '/valores/cuestionario').then(pinta).catch(function (e) { falla('Tus valores', e); });
+  }
+  function progreso() {
+    var n = S.resp.filter(Boolean).length, t = S.resp.length;
+    var p = $('vProg'), pt = $('vProgT');
+    if (p) p.style.width = Math.round(n / t * 100) + '%';
+    if (pt) pt.textContent = n + ' de ' + t + ' respondidas';
+  }
+
+  function vPerfil() {
+    var p = S.yo.perfil;
+    if (!p) return ir('#/valores');
+    var vals = Object.keys(p.valores).sort(function (a, b) { return p.valores[b] - p.valores[a]; });
+    var min = Math.min.apply(null, vals.map(function (k) { return p.valores[k]; })), max = Math.max.apply(null, vals.map(function (k) { return p.valores[k]; }));
+    var w = function (x) { return max === min ? 50 : Math.round(8 + (x - min) / (max - min) * 92); };
+    pintar('Tu perfil', '<h1>Tu perfil de valores</h1><p class="lead">' + esc(p.frase) + '</p>' +
+      '<div class="card">' + vals.map(function (k) { return '<div class="valor"><span>' + esc(VALORES[k] || k) + '</span><div class="barra"><i style="width:' + w(p.valores[k]) + '%"></i></div></div>'; }).join('') + '</div>' +
+      '<p class="muted">Las barras muestran la importancia relativa de cada valor para ti, comparada con tus otros valores. Solo tú ves este detalle: a la otra persona solo le diremos si sus valores son cercanos o distintos a los tuyos.</p>' +
+      '<a class="btn pri full" href="#/conversar">Ir a conversar</a> <p class="center"><a class="btn link" href="#/valores">Quiero ajustar mis respuestas</a></p>');
+  }
+
+  /* ---------- conversar (centro) ---------- */
+  function vConversar() {
+    cargando('Conversar');
+    Promise.all([api('GET', '/encuentro'), api('GET', '/temas'), S.yo.verificacion.grupo === 'adulto' ? api('GET', '/mesas') : Promise.resolve({ mesas: [] }), api('GET', '/conversaciones/actual')])
       .then(function (r) {
-        var d = r[0], l = r[1], vs = r[2].votaciones, p = d.permisos, e = d.espacio;
-        S.espacio = d; mostrarSidebar(p);
-        var html = '<a class="back" href="#/">← Todos los espacios</a><h1>' + esc(e.nombre) + '</h1>' +
-          (e.territorio ? '<div class="muted">' + esc(e.territorio) + '</div>' : '') + (e.descripcion ? '<p style="margin-top:8px">' + esc(e.descripcion) + '</p>' : '');
-
-        // Unirse / estado de la persona
-        if (!p.sesion) html += '<div class="panel"><p style="margin:0 0 10px">Puedes leer todo sin cuenta. Para participar, inicia sesión y únete al espacio.</p><button class="btn pri" data-act="login">Iniciar sesión</button></div>';
-        else if (!p.miembro) html += '<div class="panel"><h3>Únete a ' + esc(e.nombre) + '</h3><p class="muted">Antes de participar, lee las reglas de convivencia del espacio.</p>' +
-          '<div class="reglas">' + esc(e.reglas || 'Este espacio aún no publicó reglas propias. Rigen las reglas generales: respeto, nada de amenazas, acoso, suplantación ni datos personales de terceros.') + '</div>' +
-          '<label class="check"><input type="checkbox" id="agAcepto"> Leí y acepto las reglas de convivencia.</label><button class="btn pri" data-act="unirse">Unirme al espacio</button><p class="msg" id="agMsgUnirse"></p></div>';
-        else if (!p.participar) html += '<div class="panel warn"><p style="margin:0">' + esc(p.motivoNoParticipar) + '</p></div>';
-
-        var abiertas = vs.filter(function (v) { return v.estado === 'abierta'; });
-        if (abiertas.length) html += '<div class="panel coord"><h3>Votaciones abiertas</h3>' + abiertas.map(function (v) {
-          return '<div class="row" style="margin-bottom:6px"><a href="#/votacion/' + esc(v.id) + '"><b>' + esc(v.titulo) + '</b></a><span class="muted small">cierra ' + fechaHora(v.cierra) + '</span></div>';
-        }).join('') + '</div>';
-
-        html += '<div class="row" style="margin-top:18px"><h2 style="margin:0">Asuntos</h2><span class="sp"></span>' +
-          (p.participar || p.organizaciones.some(function (o) { return o.permisos.indexOf('publicar') >= 0; }) ? '<button class="btn pri" data-act="nuevoAsunto">Plantear un asunto</button>' : '') + '</div>' +
-          '<div id="agNuevoAsunto"></div>' +
-          '<div class="row" style="margin:12px 0"><input type="text" id="agBuscar" placeholder="Buscar asuntos…" value="' + esc(filtro.q || '') + '" style="flex:1;min-width:180px"><button class="btn sm" data-act="buscar">Buscar</button></div>' +
-          '<div class="row" style="margin-bottom:12px">' + [{ id: '', corto: 'Todos' }].concat(ETAPAS).map(function (x) {
-            return '<button class="btn sm' + ((filtro.etapa || '') === x.id ? ' pri' : '') + '" data-act="filtrar" data-etapa="' + x.id + '">' + esc(x.corto) + '</button>';
-          }).join('') + '</div>';
-
-        html += l.asuntos.length ? l.asuntos.map(tarjetaAsunto).join('') : '<div class="empty">' + (filtro.etapa || filtro.q ? 'No hay asuntos con ese filtro.' : 'Aún no hay asuntos. ¿Qué preocupa a esta comunidad?') + '</div>';
-
-        // Transparencia del poder en el espacio
-        html += '<h2>Quién coordina este espacio</h2>' + (d.coordinacion.length ? '<ul>' + d.coordinacion.map(function (c) {
-          return '<li><b>' + esc(c.nombre) + '</b> · ' + esc(c.rol) + ' <span class="muted small">(' + esc(c.origen) + ')</span></li>';
-        }).join('') + '</ul>' : '<p class="muted">Todavía no hay coordinación nombrada.</p>') +
-          (d.organizaciones.length ? '<h3>Instituciones que participan</h3><p>' + d.organizaciones.map(function (o) { return '<span class="tag inst">' + esc(o.nombre) + '</span>'; }).join(' ') + '</p><p class="muted small">Pueden informar, responder y registrar compromisos. No moderan ni coordinan el espacio.</p>' : '') +
-          '<p><a href="#/registro/' + esc(id) + '">Ver el registro público de acciones de este espacio</a></p>';
-
-        if (p.coordinar || p.asignarRoles) html += panelCoordEspacio(d);
-        if (p.sesion && p.miembro && p.rol === 'miembro') html += '<p><button class="btn link sm" data-act="salir">Salir de este espacio</button></p>';
-        pintar(e.nombre + ' · Ágora', html);
-      }).catch(function (e) { falla('Ágora', e); });
+        var e = r[0], t = r[1], mesas = r[2].mesas, act = r[3];
+        if (act.conversacionId) return ir('#/c/' + act.conversacionId);
+        var adolescente = S.yo.verificacion.grupo === 'adolescente';
+        var html = '<h1>Conversar</h1>';
+        if (S.yo.verificacion.modo === 'prueba') html += '<div class="panel warn">Cuenta de prueba: solo conversas con otras cuentas de prueba.</div>';
+        // Encuentro del día
+        html += '<div class="card hero"><h3>' + (adolescente ? 'Encuentro de adolescentes' : 'Encuentro de hoy') + '</h3>';
+        var horaChile = e.hora + ' en Chile';
+        html += '<p><b>' + esc(diaLocal(e.marcas.inicio)) + ', ' + esc(horaLocal(e.marcas.inicio)) + '</b> <span class="muted">(' + esc(horaChile) + ')</span></p>';
+        html += '<p class="muted">Dos conversaciones de 20 minutos sobre: <b>' + esc(e.tema) + '</b></p>';
+        if (e.abierto) {
+          html += '<div class="panel ok">' + (e.fase === 'sala' ? 'La sala está abierta.' : e.fase === 'pausa' ? 'Pausa entre rondas: entra para la ronda 2.' : 'El encuentro está en curso (ronda ' + e.ronda + ').') +
+            ' Hay ' + e.enSala + ' persona' + (e.enSala === 1 ? '' : 's') + ' en la sala.</div>';
+          html += '<button class="btn pri full" data-act="prepEncuentro" data-sug="' + esc(e.sugerenciaRonda2 || (e.modoInscrito || '')) + '">Entrar al encuentro</button>';
+          if (e.sugerenciaRonda2) html += '<p class="hint">En la ronda 1 conversaste con alguien de valores ' + (e.rondaUno.relacion === 'afin' ? 'cercanos' : 'distintos') + '. Te proponemos ahora alguien ' + (e.sugerenciaRonda2 === 'afin' ? 'afín' : 'distinto') + '.</p>';
+        } else {
+          html += '<p class="muted">' + e.inscritos + ' persona' + (e.inscritos === 1 ? '' : 's') + ' anotada' + (e.inscritos === 1 ? '' : 's') + '. La sala abre 5 minutos antes.</p>';
+          html += e.inscrito
+            ? '<div class="row"><span class="tag on">Estás anotado/a</span><button class="btn sm link" data-act="desinscribir">Ya no podré</button></div>'
+            : '<div class="row">' + MODOS.map(function (m) { return '<button class="btn sm" data-act="inscribir" data-modo="' + m.id + '">Me anoto · ' + esc(m.t.toLowerCase()) + '</button>'; }).join('') + '</div>';
+        }
+        html += '<p><a class="btn sm link" href="' + BASE + '/encuentros/' + esc(e.id) + '/ics">Agregar a mi calendario</a></p><p class="msg" id="encMsg"></p></div>';
+        // Conversar ahora
+        html += '<h2>Conversar ahora</h2><div class="card"><p>Tema de la semana: <b>' + esc(t.vigente.texto) + '</b></p><button class="btn pri full" data-act="prepSemana">Conversar sobre este tema</button>';
+        if (!adolescente) html += '<p class="hint">¿Otro tema? Propón el tuyo y espera a que alguien se sume.</p><button class="btn full" data-act="prepPropio">Proponer mi tema</button>';
+        html += '</div>';
+        if (mesas.length) {
+          html += '<h3>Personas esperando conversar sobre su tema</h3>' + mesas.map(function (m) {
+            return '<div class="card"><p><b>' + esc(m.tema) + '</b></p><div class="row">' + relTag(m.relacion) + '<span class="tag">' + esc(pais(m.pais)) + '</span><span class="sp"></span><button class="btn sm pri" data-act="prepMesa" data-id="' + esc(m.id) + '" data-tema="' + esc(m.tema) + '">Conversar</button></div></div>';
+          }).join('');
+        }
+        // Votación del tema
+        if (t.votacion && t.votacion.estado === 'abierta') {
+          html += '<h2>Elige el tema de la próxima semana</h2><div class="card"><p>' + t.votacion.candidatos.length + ' preguntas · cierra ' + esc(diaLocal(t.votacion.cierra)) + '</p>' +
+            (t.votacion.yaVotaste ? '<span class="tag on">Ya votaste</span>' : '<a class="btn full" href="#/tema">Votar</a>') + '</div>';
+        }
+        html += '<p class="center"><a class="btn link" href="#/resumen">Mi mes en Ágora</a> · <a class="btn link" href="#/perfil">Mis valores</a></p>';
+        pintar('Conversar', html);
+        S.temaSemana = t.vigente.texto;
+      }).catch(function (e) { falla('Conversar', e); });
   }
 
-  function tarjetaAsunto(a) {
-    return '<div class="card link" tabindex="0" role="link" data-act="ir" data-href="#/asunto/' + esc(a.id) + '">' +
-      '<div class="row" style="margin-bottom:4px">' + etapaTag(a.etapa) + '<span class="tag">' + esc(CATEGORIAS[a.categoria] || a.categoria) + '</span>' + (a.autor && a.autor.organizacion ? '<span class="tag inst">Institucional</span>' : '') + (a.oculta ? '<span class="tag bad">Oculto por moderación</span>' : '') + '</div>' +
-      '<h3>' + esc(a.titulo) + '</h3>' +
-      (a.descripcion ? '<p class="small" style="margin:0;color:var(--ag-muted)">' + esc(a.descripcion.slice(0, 180)) + (a.descripcion.length > 180 ? '…' : '') + '</p>' : '') +
-      '<div class="meta"><span>' + plural(a.contadores.intervenciones, 'intervención', 'intervenciones') + '</span><span>' + plural(a.contadores.propuestas, 'propuesta', 'propuestas') + '</span><span>' + plural(a.contadores.seguidores, 'persona sigue', 'personas siguen') + '</span><span>' + hace(a.actividad) + '</span></div></div>';
-  }
-
-  function panelCoordEspacio(d) {
-    var s = '<div class="panel coord"><h3>Coordinación del espacio</h3>';
-    if (d.permisos.asignarRoles) s += '<h3>Nombrar moderación o coordinación</h3><p class="muted small">El motivo queda público (por ejemplo: «elegida en la asamblea del 3 de marzo»).</p>' +
-      '<div class="grid2"><div><label class="f" for="agRolEmail">Correo de la persona</label><input type="email" id="agRolEmail" autocomplete="off"></div>' +
-      '<div><label class="f" for="agRolRol">Rol</label><select id="agRolRol"><option value="moderador">Moderación</option><option value="coordinador">Coordinación</option><option value="miembro">Quitar rol (vuelve a miembro)</option></select></div></div>' +
-      '<label class="f" for="agRolMotivo">Motivo público</label><input type="text" id="agRolMotivo" maxlength="200"><div class="row" style="margin-top:10px"><button class="btn pri" data-act="asignarRol">Guardar rol</button></div><p class="msg" id="agMsgRol"></p>';
-    if (d.permisos.coordinar) s += '<h3>Reglas de convivencia</h3><textarea id="agReglas" maxlength="6000">' + esc(d.espacio.reglas) + '</textarea><div class="row" style="margin-top:8px"><button class="btn" data-act="guardarReglas">Guardar reglas</button></div><p class="msg" id="agMsgReglas"></p>' +
-      '<h3>Votación general del espacio</h3><p class="muted small">Para votar propuestas de un asunto, créala desde el asunto.</p><button class="btn" data-act="formVotacion" data-asunto="">Convocar una votación</button><div id="agFormVot"></div>';
-    return s + '</div>';
-  }
-
-  function formNuevoAsunto() {
-    var p = S.espacio.permisos;
-    var cats = Object.keys(CATEGORIAS).map(function (k) { return '<option value="' + k + '">' + esc(CATEGORIAS[k]) + '</option>'; }).join('');
-    $('agNuevoAsunto').innerHTML = '<div class="panel"><h3>Plantear un asunto</h3><p class="muted small">Un asunto es un problema o tema que afecta a la comunidad. Descríbelo con hechos; las soluciones vendrán después.</p>' +
-      '<label class="f" for="agAT">Título <small>Ej.: «Luminarias apagadas en el pasaje 4»</small></label><input type="text" id="agAT" maxlength="160">' +
-      '<label class="f" for="agAD">¿Cuál es el problema? <small>Qué pasa, dónde, desde cuándo, a quién afecta.</small></label><textarea id="agAD" maxlength="4000"></textarea>' +
-      '<label class="f" for="agAC">Tema</label><select id="agAC">' + cats + '</select>' +
-      '<details class="more"><summary>Agregar contexto y fuentes (opcional)</summary><label class="f" for="agACtx">Contexto o antecedentes</label><textarea id="agACtx" maxlength="4000"></textarea><label class="f">Fuentes</label>' + fuentesInputs('agA', 2) + '</details>' +
-      comoSelect('agAComo', p.organizaciones, 'publicar', !p.participar) +
-      '<div class="row" style="margin-top:12px"><button class="btn pri" data-act="crearAsunto">Publicar asunto</button><button class="btn link" data-act="cerrarForm" data-id="agNuevoAsunto">Cancelar</button></div><p class="msg" id="agMsgAsunto"></p></div>';
-    $('agAT').focus();
-  }
-
-  /* ---------- asunto ---------- */
-  function vAsunto(id, tab) {
-    marcarSidebar('espacio');
-    cargando('Asunto · Ágora');
-    api('GET', '/asuntos/' + id).then(function (d) {
-      var a = d.asunto, p = d.permisos;
-      S.asunto = d; S.espacioId = a.espacioId; lsSet('agora.espacio', a.espacioId); mostrarSidebar(p);
-      tab = tab || S.tabs[id] || (a.etapa === 'debate' ? 'debate' : a.etapa === 'propuestas' ? 'propuestas' : a.etapa === 'participacion' ? 'votacion' : a.etapa === 'seguimiento' || a.etapa === 'cerrado' ? 'seguimiento' : 'conversacion');
-      S.tabs[id] = tab;
-      var html = '<a class="back" href="#/espacio/' + esc(a.espacioId) + '">← ' + esc(d.espacio.nombre) + '</a>' +
-        '<div class="row">' + etapaTag(a.etapa) + '<span class="tag">' + esc(CATEGORIAS[a.categoria] || a.categoria) + '</span>' + (a.oculta ? '<span class="tag bad">Oculto por moderación</span>' : '') + '</div>' +
-        '<h1>' + esc(a.titulo) + '</h1>' +
-        '<div class="muted small">Planteado por ' + autor(a.autor) + ' · ' + fecha(a.creado) + '</div>' +
-        ciclo(a.etapa);
-      if (a.oculta) html += '<div class="panel warn"><b>Oculto por moderación.</b> Regla: ' + esc(a.moderacion.regla) + '. Motivo: ' + esc(a.moderacion.motivo) + '</div>';
-      html += (a.descripcion ? '<p style="margin-top:12px">' + parrafos(a.descripcion) + '</p>' : '') +
-        (a.contexto ? '<details class="more"><summary>Contexto y antecedentes</summary><p>' + parrafos(a.contexto) + '</p></details>' : '') + fuentesLista(a.fuentes) +
-        '<div class="row" style="margin-top:12px">' +
-        (p.sesion ? '<button class="btn sm" data-act="seguir" data-on="' + (d.siguiendo ? '1' : '') + '">' + (d.siguiendo ? '✓ Siguiendo' : 'Seguir este asunto') + '</button>' : '') +
-        reporteBtn('asunto', a.id) + '</div>';
-
-      if (p.coordinar) html += panelCoordAsunto(d);
-
-      var tabs = [['conversacion', 'Conversación', a.contadores.intervenciones], ['debate', 'Debate'], ['propuestas', 'Propuestas', a.contadores.propuestas], ['votacion', 'Votación'], ['seguimiento', 'Seguimiento'], ['historia', 'Historia']];
-      html += '<div class="tabs" role="tablist">' + tabs.map(function (t) {
-        return '<button role="tab" aria-selected="' + (t[0] === tab) + '" data-act="tab" data-tab="' + t[0] + '">' + t[1] + (t[2] ? '<span class="n">' + t[2] + '</span>' : '') + '</button>';
-      }).join('') + '</div><div id="agTab"><div class="cargando">Cargando…</div></div>';
-      pintar(a.titulo + ' · Ágora', html);
-      cargarTab(tab);
-    }).catch(function (e) { falla('Asunto · Ágora', e); });
-  }
-
-  function panelCoordAsunto(d) {
-    var a = d.asunto;
-    var ops = ETAPAS.filter(function (e) { return e.id !== a.etapa; }).map(function (e) { return '<option value="' + e.id + '">' + esc(NOMBRE_ETAPA[e.id]) + '</option>'; }).join('');
-    return '<details class="panel coord"><summary style="cursor:pointer;font-weight:600;min-height:40px;display:flex;align-items:center">Herramientas de coordinación</summary>' +
-      '<h3>Cambiar de etapa</h3><p class="muted small">Se permite avanzar, retroceder una etapa, cerrar o reabrir. El motivo queda público en la historia del asunto.</p>' +
-      '<div class="grid2"><div><label class="f" for="agEtapa">Nueva etapa</label><select id="agEtapa">' + ops + '</select></div><div><label class="f" for="agEtapaMotivo">Motivo</label><input type="text" id="agEtapaMotivo" maxlength="400"></div></div>' +
-      '<div class="row" style="margin-top:10px"><button class="btn pri" data-act="cambiarEtapa">Cambiar etapa</button></div><p class="msg" id="agMsgEtapa"></p>' +
-      '<h3>Síntesis del debate</h3><p class="muted small">Resume acuerdos y desacuerdos sin declarar consensos que nadie expresó. Puedes partir de un borrador con IA y corregirlo.</p>' +
-      '<div class="row"><button class="btn" data-act="formSintesis">Escribir síntesis</button><button class="btn" data-act="borradorIA">Borrador con IA</button></div><div id="agFormSint"></div>' +
-      '<h3>Votación</h3><button class="btn" data-act="formVotacion" data-asunto="' + esc(a.id) + '">Convocar votación de este asunto</button><div id="agFormVot"></div></details>';
-  }
-
-  function cargarTab(tab) {
-    var d = S.asunto, id = d.asunto.id, box = $('agTab');
-    if (!box) return;
-    box.innerHTML = '<div class="cargando">Cargando…</div>';
-    var f = { conversacion: tabConversacion, debate: tabDebate, propuestas: tabPropuestas, votacion: tabVotacion, seguimiento: tabSeguimiento, historia: tabHistoria }[tab];
-    f(d, box).catch(function (e) { box.innerHTML = '<div class="panel warn">' + esc(e.message) + '</div>'; });
-  }
-
-  function arbol(lista) {
-    var porId = {}, raices = [];
-    lista.forEach(function (i) { i.hijos = []; porId[i.id] = i; });
-    lista.forEach(function (i) { if (i.respondeA && porId[i.respondeA]) porId[i.respondeA].hijos.push(i); else raices.push(i); });
-    return raices;
-  }
-  function intervencion(i, puedeResponder) {
-    var t = TIPOS[i.tipo] || { t: i.tipo, c: '' };
-    var s = '<div class="iv' + (i.tipo === 'respuesta_institucional' ? ' inst' : '') + (i.oculta ? ' oculta' : '') + '" id="iv-' + esc(i.id) + '">' +
-      '<div class="cab"><span class="tag ' + t.c + '">' + esc(t.t) + '</span>' + autor(i.autor) + '<span>· ' + hace(i.creada) + (i.editada ? ' · editada' : '') + '</span></div>';
-    if (i.posicion) s += '<div class="pos">Sobre: «' + esc(i.posicion) + '»</div>';
-    if (i.oculta) s += '<div class="small" style="color:var(--ag-bad)">Oculta por moderación · Regla: ' + esc(i.moderacion.regla) + ' · ' + esc(i.moderacion.motivo) + '</div>';
-    if (i.texto) s += '<div class="txt">' + esc(i.texto) + '</div>';
-    s += fuentesLista(i.fuentes);
-    s += '<div class="acc">' + (puedeResponder && !i.oculta ? '<button class="btn link sm" data-act="responder" data-id="' + esc(i.id) + '">Responder</button>' : '') +
-      (!i.autor.esMio ? reporteBtn('intervencion', i.id) : '') +
-      (i.oculta && i.autor.esMio ? '<button class="btn link sm" data-act="apelar" data-tipo="intervencion" data-id="' + esc(i.id) + '">Apelar</button>' : '') + '</div>';
-    s += '<div id="resp-' + esc(i.id) + '"></div>';
-    if (i.hijos && i.hijos.length) s += '<div class="hijos">' + i.hijos.map(function (h) { return intervencion(h, puedeResponder); }).join('') + '</div>';
-    return s + '</div>';
-  }
-  function puedeEscribir(p) { return p.participar || p.organizaciones.length > 0; }
-  function compositor(espacio, p, tipos) {
-    var ops = tipos.filter(function (t) { return t !== 'respuesta_institucional' && t !== 'respuesta'; }).map(function (t) { return '<option value="' + t + '">' + esc(TIPOS[t].t) + '</option>'; }).join('');
-    var inst = p.organizaciones.filter(function (o) { return o.permisos.indexOf('responder') >= 0; });
-    var s = '<div class="panel" id="agComp"><h3>' + (espacio === 'debate' ? 'Aportar al debate' : 'Participar en la conversación') + '</h3>';
-    if (p.participar) s += '<label class="f" for="agIvTipo">Tipo de aporte</label><select id="agIvTipo">' + ops + '</select>';
-    if (espacio === 'debate') s += '<label class="f" for="agIvPos">¿Sobre qué posición o propuesta? <small>Opcional. Ej.: «Instalar luminarias LED».</small></label><input type="text" id="agIvPos" maxlength="160">';
-    s += '<label class="f" for="agIvTxt">Tu aporte</label><textarea id="agIvTxt" maxlength="3000"></textarea>';
-    if (espacio === 'debate') s += '<details class="more"' + '><summary>Fuentes (obligatorias para una evidencia)</summary>' + fuentesInputs('agIv', 2) + '</details>';
-    if (inst.length || p.organizaciones.some(function (o) { return o.permisos.indexOf('publicar') >= 0; })) {
-      s += '<label class="f" for="agIvComo">Publicar como</label><select id="agIvComo">' + (p.participar ? '<option value="">Yo, como vecina o vecino</option>' : '') +
-        p.organizaciones.map(function (o) { return '<option value="' + esc(o.id) + '">' + esc(o.nombre) + (o.permisos.indexOf('responder') >= 0 ? ' — respuesta institucional' : '') + '</option>'; }).join('') + '</select>';
+  /* ---------- preparar: postura, LOGOS, con quién ---------- */
+  function vPreparar() {
+    var p = S.prep;
+    if (!p) return ir('#/conversar');
+    var html = '<a class="back" href="#/conversar">← Volver</a><h1>Antes de conversar</h1>';
+    if (p.tipo === 'propio') {
+      html += '<label class="f" for="pTema">¿Sobre qué quieres conversar?<small>Escríbelo como una pregunta abierta.</small></label><input type="text" id="pTema" maxlength="200" value="' + esc(p.tema || '') + '" placeholder="Por ejemplo: ¿Debería ser obligatorio votar?">';
+    } else {
+      html += '<p>Tema: <b>' + esc(p.tema) + '</b></p>';
     }
-    return s + '<div class="row" style="margin-top:12px"><button class="btn pri" data-act="intervenir" data-espacio="' + espacio + '">Publicar</button></div><p class="msg" id="agMsgIv"></p></div>';
+    html += '<label class="f" for="pPostura">¿Qué piensas tú y por qué?<small>Unas pocas frases bastan. Puedes dictar con el micrófono de tu teclado.</small></label>' +
+      '<textarea id="pPostura" maxlength="1500" placeholder="Yo creo que…">' + esc(p.postura || '') + '</textarea>' +
+      '<button class="btn full" data-act="reconstruir">LOGOS: ¿entendí bien lo que piensas?</button><p class="msg" id="recMsg"></p><div id="recOut">' + reconHtml(p.recon) + '</div>';
+    if (p.tipo !== 'mesa') {
+      html += '<h2>¿Con quién quieres conversar?</h2><div class="opciones">' + MODOS.map(function (m) {
+        return '<button type="button" class="opcion" data-act="modo" data-modo="' + m.id + '" aria-pressed="' + (p.modo === m.id) + '"><b>' + esc(m.t) + '</b><span>' + esc(m.d) + '</span></button>';
+      }).join('') + '</div>';
+      html += '<label class="f" for="pPais">¿De qué país?<small>Es una preferencia: si no hay nadie de ahí, te ofreceremos ampliar.</small></label><select id="pPais"><option value="">Cualquier país</option>' +
+        Object.keys(PAISES).sort(function (a, b) { return PAISES[a].localeCompare(PAISES[b]); }).map(function (k) { return '<option value="' + k + '"' + (p.paisPref === k ? ' selected' : '') + '>' + esc(PAISES[k]) + (k === S.yo.verificacion.pais ? ' (tu país)' : '') + '</option>'; }).join('') + '</select>';
+    }
+    html += '<label class="f" for="pTerm">Una pregunta antes de empezar<small>' + esc(TERM) + '</small></label><input type="range" id="pTerm" min="0" max="10" step="1" value="' + (p.termAntes == null ? 5 : p.termAntes) + '"><div class="escala"><span>0</span><span id="pTermV">' + (p.termAntes == null ? 5 : p.termAntes) + '</span><span>10</span></div>';
+    html += '<button class="btn pri full" data-act="entrarSala" style="margin-top:16px">Buscar a alguien</button><p class="msg" id="prepMsg"></p>';
+    pintar('Antes de conversar', html);
+  }
+  function reconHtml(r) {
+    if (!r) return '';
+    return '<div class="panel"><b>' + esc(r.afirmacion) + '</b>' + (r.razones && r.razones.length ? '<ul>' + r.razones.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' : '') +
+      (r.importa ? '<p class="muted">Lo que parece importarte: ' + esc(r.importa) + '</p>' : '') +
+      (r.confirmada ? '<span class="tag on">Confirmaste que es lo que piensas</span>' : '<div class="row"><button class="btn sm pri" data-act="reconOk">Sí, es lo que pienso</button><button class="btn sm" data-act="reconNo">No del todo: lo precisaré</button></div>') + '</div>';
+  }
+  function guardarPrep() {
+    var p = S.prep; if (!p) return;
+    if ($('pTema')) p.tema = val('pTema');
+    if ($('pPostura')) p.postura = val('pPostura');
+    if ($('pPais')) p.paisPref = val('pPais') || null;
+    if ($('pTerm')) p.termAntes = Number($('pTerm').value);
   }
 
-  function tabConversacion(d, box) {
-    return api('GET', '/asuntos/' + d.asunto.id + '/intervenciones?espacio=conversacion').then(function (r) {
-      var p = d.permisos;
-      var html = '<p class="muted">Espacio libre para compartir experiencias, preguntas y opiniones sobre el asunto.</p>';
-      if (p.conversar && puedeEscribir(p)) html += compositor('conversacion', p, ['opinion', 'pregunta', 'experiencia']);
-      else if (!p.conversar) html += '<p class="muted small">En esta etapa ya no se reciben aportes nuevos en la conversación.</p>';
-      else if (!p.sesion) html += '<p><button class="btn" data-act="login">Inicia sesión para participar</button></p>';
-      html += r.intervenciones.length ? arbol(r.intervenciones).map(function (i) { return intervencion(i, p.conversar && puedeEscribir(p)); }).join('') : '<div class="empty">Todavía nadie ha escrito. ¿Qué sabes de este asunto?</div>';
-      box.innerHTML = html;
-    });
-  }
-
-  function tabDebate(d, box) {
-    return Promise.all([api('GET', '/asuntos/' + d.asunto.id + '/intervenciones?espacio=debate'), api('GET', '/asuntos/' + d.asunto.id + '/sintesis')]).then(function (r) {
-      var p = d.permisos, lista = r[0].intervenciones, sint = r[1].sintesis;
-      var html = '<p class="muted">El debate distingue argumentos a favor, en contra, evidencias y preguntas. No todas las intervenciones valen lo mismo: una evidencia necesita una fuente.</p>';
-      var pub = sint.filter(function (s) { return s.estado === 'publicada'; })[0];
-      if (pub) html += sintesisHTML(pub, p);
-      var borr = sint.filter(function (s) { return s.estado === 'borrador'; });
-      if (borr.length && p.coordinar) html += '<div class="panel coord"><h3>Borradores de síntesis (solo coordinación)</h3>' + borr.map(function (s) {
-        return '<div class="row"><span>Síntesis n.º ' + s.numero + (s.origen === 'ia_revisada' ? ' <span class="tag ia">Con IA</span>' : '') + '</span><button class="btn sm" data-act="publicarSintesis" data-id="' + esc(s.id) + '">Publicar</button></div>';
-      }).join('') + '<p class="msg" id="agMsgPubS"></p></div>';
-      if (p.debatir && puedeEscribir(p)) html += compositor('debate', p, ['argumento_favor', 'argumento_contra', 'evidencia', 'pregunta']);
-      else if (!p.debatir) html += '<div class="panel"><p style="margin:0">' + (d.asunto.etapa === 'conversacion' ? 'El debate estructurado se abre cuando la coordinación pasa el asunto a la etapa de debate.' : 'El debate ya cerró en esta etapa del asunto. Queda como registro de lo discutido.') + '</p></div>';
-      else if (!p.sesion) html += '<p><button class="btn" data-act="login">Inicia sesión para participar</button></p>';
-      var grupos = [
-        { k: ['argumento_favor'], t: 'A favor', c: 'var(--ag-accent)' }, { k: ['argumento_contra'], t: 'En contra', c: 'var(--ag-bad)' },
-        { k: ['evidencia'], t: 'Evidencias', c: 'var(--ag-warn)' }, { k: ['pregunta', 'respuesta', 'respuesta_institucional'], t: 'Preguntas y respuestas', c: 'var(--ag-inst)' }
-      ];
-      var raices = arbol(lista);
-      if (!lista.length) html += '<div class="empty">El debate aún no tiene intervenciones.</div>';
-      else grupos.forEach(function (g) {
-        var items = raices.filter(function (i) { return g.k.indexOf(i.tipo) >= 0; });
-        if (items.length) html += '<div class="col"><h3><span class="dot" style="background:' + g.c + '"></span>' + g.t + ' <span class="muted small">(' + items.length + ')</span></h3>' + items.map(function (i) { return intervencion(i, p.debatir && puedeEscribir(p)); }).join('') + '</div>';
+  /* ---------- sala de espera ---------- */
+  function vSala() {
+    pintar('Buscando', '<div class="center"><div class="pulso" aria-hidden="true"></div><h1>Buscando a alguien</h1><p id="salaTema" class="muted"></p><p id="salaInfo">Conectando…</p><div class="paises" id="salaPaises"></div>' +
+      '<div id="salaExtra"></div><button class="btn link" data-act="salirSala">Salir de la sala</button></div>');
+    var tic = function () {
+      return api('GET', '/espera').then(function (r) {
+        if (r.estado === 'emparejada') { parar(); return ir('#/c/' + r.conversacionId); }
+        if (r.estado === 'fuera') { parar(); return ir('#/conversar'); }
+        var t = $('salaTema'); if (t) t.textContent = 'Tema: ' + r.tema;
+        var i = $('salaInfo');
+        if (i) i.textContent = r.mismoTema > 0 ? 'Hay ' + r.mismoTema + ' persona' + (r.mismoTema === 1 ? '' : 's') + ' más sobre este tema. Buscando a alguien que calce con lo que pediste…' : (r.enSala > 1 ? 'Hay ' + r.enSala + ' personas en la sala. Esperando a alguien para este tema…' : 'Por ahora no hay nadie más. Te avisaremos aquí apenas llegue alguien.');
+        var ps = $('salaPaises'); if (ps) ps.innerHTML = Object.keys(r.paises || {}).map(function (k) { return '<span class="tag">' + esc(pais(k)) + ' · ' + r.paises[k] + '</span>'; }).join('');
+        var x = $('salaExtra'), h = '';
+        if (r.sugerirAmpliarPais) h += '<div class="panel warn">No hay nadie de ' + esc(pais(r.paisPref)) + ' en este momento.<div class="row" style="margin-top:8px"><button class="btn sm pri" data-act="ampliar">Cualquier país</button></div></div>';
+        if (r.modo !== 'sorpresa' && r.sugerirAmpliarPais === false && r.sugerirPractica) h += '<div class="panel">¿Abrir la búsqueda? <button class="btn sm" data-act="modoSorpresa">Sorpréndeme</button></div>';
+        if (r.sugerirPractica) h += '<div class="panel"><b>Mientras esperas</b><p class="small">Puedes practicar con LOGOS. Es una <b>inteligencia artificial</b>, no una persona.</p><a class="btn sm" href="/pages/logos.html" target="_blank" rel="noopener">Practicar con LOGOS (IA)</a></div>';
+        if (x && x.dataset.h !== h) { x.innerHTML = h; x.dataset.h = h; }
       });
-      box.innerHTML = html;
+    };
+    tic().catch(function (e) { var i = $('salaInfo'); if (i) i.textContent = e.message; });
+    cada(tic);
+  }
+
+  /* ---------- conversación ---------- */
+  function vChat(id) {
+    if (!S.chat || S.chat.id !== id) S.chat = { id: id, desde: -1, msgs: [], v: null, firma: '' };
+    cargando('Conversación');
+    var primero = true;
+    var tic = function () {
+      return api('GET', '/conversaciones/' + id + '?desde=' + S.chat.desde).then(function (v) {
+        var C = S.chat; if (!C || C.id !== id) return;
+        v.mensajes.forEach(function (m) { C.msgs.push(m); C.desde = Math.max(C.desde, m.seq); });
+        // Estados de mensajes que cambian (confirmada/precisada) llegan en la siguiente vista completa.
+        var etapa = v.estado === 'activa' || v.estado === 'pausada' ? 'chat' : v.estado;
+        if (primero || etapa !== C.etapa) { C.etapa = etapa; C.v = v; primero = false; return pintarEtapa(v); }
+        C.v = v;
+        if (etapa === 'chat') actualizarChat(v);
+        if (etapa === 'acuerdos') actualizarAcuerdos(v);
+        if (etapa === 'cierre' || etapa === 'terminada') actualizarCierre(v);
+      });
+    };
+    tic().catch(function (e) { falla('Conversación', e); parar(); });
+    cada(tic);
+  }
+  function refrescarEstados() {
+    // Vuelve a pedir todo para actualizar confirmaciones de reformulaciones.
+    var C = S.chat; if (!C) return Promise.resolve();
+    return api('GET', '/conversaciones/' + C.id + '?desde=-1').then(function (v) {
+      C.msgs = v.mensajes; C.desde = v.mensajes.reduce(function (a, m) { return Math.max(a, m.seq); }, -1); C.v = v;
+      if (C.etapa === 'chat') { var b = $('burbujas'); if (b) { b.innerHTML = ''; b.dataset.n = '0'; } actualizarChat(v); }
     });
   }
-
-  function sintesisHTML(s, p) {
-    var l = function (t, xs) { return xs && xs.length ? '<h3>' + t + '</h3><ul>' + xs.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' : ''; };
-    return '<div class="sintesis"><div class="row"><b>Síntesis del debate</b><span class="tag">n.º ' + s.numero + '</span>' + (s.origen === 'ia_revisada' ? '<span class="tag ia">Borrador de IA revisado por una persona</span>' : '') + '</div>' +
-      (s.texto ? '<p style="margin-top:8px">' + parrafos(s.texto) + '</p>' : '') + l('Puntos de acuerdo', s.acuerdos) + l('Puntos de desacuerdo', s.desacuerdos) + l('Preguntas abiertas', s.preguntasAbiertas) +
-      '<p class="small muted">Escrita por ' + esc(s.autor.nombre) + ' · ' + fecha(s.fecha) + '. Una síntesis se puede cuestionar.</p>' +
-      (s.correcciones.length ? '<details class="more"><summary>Observaciones de participantes (' + s.correcciones.length + ')</summary><ul>' + s.correcciones.map(function (c) { return '<li>' + esc(c.texto) + ' <span class="small muted">— ' + esc(c.autor.nombre) + '</span></li>'; }).join('') + '</ul></details>' : '') +
-      (p.participar ? '<details class="more"><summary>Sugerir una corrección</summary><textarea id="agCorr" maxlength="1000" placeholder="¿Qué falta o qué está mal resumido?"></textarea><div class="row" style="margin-top:8px"><button class="btn sm" data-act="corregir" data-id="' + esc(s.id) + '">Enviar observación</button></div><p class="msg" id="agMsgCorr"></p></details>' : '') + '</div>';
+  function pintarEtapa(v) {
+    if (v.estado === 'cancelada') {
+      parar(); S.chat = null;
+      return pintar('Conversación', '<h1>La conversación no empezó</h1><p>La otra persona no llegó o decidió no conversar. Si estabas en la sala, volviste a ella con tu mismo lugar.</p><a class="btn pri full" href="#/sala">Buscar a otra persona</a><p class="center"><a class="btn link" data-act="salirSala" href="#/conversar">Salir</a></p>');
+    }
+    if (v.estado === 'acuerdos') return pintarAcuerdos(v);
+    if (v.estado === 'activa' || v.estado === 'pausada') return pintarChat(v);
+    return pintarCierre(v);
   }
 
-  function tabPropuestas(d, box) {
-    return api('GET', '/asuntos/' + d.asunto.id + '/propuestas').then(function (r) {
-      var p = d.permisos;
-      var html = '<p class="muted">Propuestas concretas para abordar el problema. Se pueden mejorar entre varias personas; cada cambio queda en el historial.</p>';
-      if (p.proponer && puedeEscribir(p)) html += '<div class="row"><button class="btn pri" data-act="formPropuesta">Escribir una propuesta</button></div><div id="agFormProp"></div>';
-      else if (!p.proponer) html += '<p class="muted small">Las propuestas se reciben durante el debate y la etapa de propuestas.</p>';
-      html += r.propuestas.length ? r.propuestas.map(function (x) {
-        return '<div class="card link" tabindex="0" role="link" data-act="ir" data-href="#/propuesta/' + esc(x.id) + '"><div class="row"><span class="tag' + (x.estado === 'abierta' ? ' on' : '') + '">' + esc(ESTADO_PROP[x.estado]) + '</span><span class="tag">v' + x.version + '</span>' + (x.autor.organizacion ? '<span class="tag inst">Institucional</span>' : '') + '</div>' +
-          '<h3 style="margin-top:6px">' + esc(x.titulo) + '</h3><p class="small" style="margin:0;color:var(--ag-muted)">' + esc(x.texto.slice(0, 200)) + (x.texto.length > 200 ? '…' : '') + '</p>' +
-          '<div class="meta"><span>' + plural(x.apoyos, 'apoyo', 'apoyos') + (x.apoyada ? ' (incluye el tuyo)' : '') + '</span><span>' + esc(x.autor.organizacion ? x.autor.organizacion.nombre : x.autor.nombre) + (x.coautores.length > 1 ? ' y ' + (x.coautores.length - 1) + ' más' : '') + '</span></div></div>';
-      }).join('') : '<div class="empty">Todavía no hay propuestas.</div>';
-      box.innerHTML = html;
-    });
+  function pintarAcuerdos(v) {
+    pintar('Encontramos a alguien', '<h1>Encontramos a alguien</h1><div class="card"><div class="row"><span class="quien"><b>' + esc(v.otro.alias) + '</b></span><span class="tag">' + esc(pais(v.otro.pais)) + '</span></div><div style="margin-top:8px">' + relTag(v.relacion) + '</div>' +
+      '<p class="muted" style="margin-top:10px">Tema: <b>' + esc(v.tema) + '</b></p>' + (v.otro.postura ? '<div class="postura-otro"><b>Lo que piensa:</b> ' + esc(v.otro.postura) + '</div>' : '') + '</div>' +
+      '<h3>Antes de empezar, los acuerdos</h3>' + ACUERDOS.map(function (a, i) { return '<label class="check"><input type="checkbox" class="acu" id="acu' + i + '"> <span>' + esc(a) + '</span></label>'; }).join('') +
+      '<button class="btn pri full" data-act="aceptar" disabled id="btnAceptar">Empezar la conversación</button><p class="msg" id="acuMsg"></p><p class="hint center" id="acuEstado"></p>' +
+      '<p class="center"><button class="btn link" data-act="cancelarConv">No quiero conversar ahora</button></p>');
+    actualizarAcuerdos(v);
+  }
+  function actualizarAcuerdos(v) {
+    var e = $('acuEstado'); if (!e) return;
+    e.textContent = v.yo.acepto ? (v.otro.acepto ? 'Empezando…' : 'Aceptaste. Esperando a ' + v.otro.alias + '…') : (v.otro.acepto ? v.otro.alias + ' ya aceptó.' : (v.otro.presente ? v.otro.alias + ' está leyendo los acuerdos.' : 'Esperando que ' + v.otro.alias + ' se conecte.'));
+    if (v.yo.acepto) { var b = $('btnAceptar'); if (b) { b.disabled = true; b.textContent = 'Aceptaste los acuerdos'; } }
   }
 
-  function tabVotacion(d, box) {
-    return api('GET', '/asuntos/' + d.asunto.id + '/votaciones').then(function (r) {
-      var html = '<p class="muted">Las votaciones de Ágora expresan preferencias de la comunidad. No reemplazan las competencias legales de la municipalidad ni de otros órganos públicos.</p>';
-      html += r.votaciones.length ? r.votaciones.map(tarjetaVotacion).join('') : '<div class="empty">Este asunto no tiene votaciones. No todos los asuntos terminan en una votación: también pueden cerrar con una síntesis o una propuesta presentada a una institución.</div>';
-      box.innerHTML = html;
-    });
+  function pintarChat(v) {
+    var html = '<div class="chat-top"><div class="sp"><div class="quien">' + esc(v.otro.alias) + ' · <span class="muted">' + esc(pais(v.otro.pais)) + '</span></div>' + relTag(v.relacion) + '</div><span class="reloj" id="reloj">--:--</span><button class="btn sm bad" data-act="reportar">Reportar</button></div>' +
+      '<div id="reporte"></div><p class="muted small" style="margin:8px 0 0">Tema: <b>' + esc(v.tema) + '</b></p>' +
+      (v.otro.postura ? '<details class="postura-otro"><summary>Lo que piensa ' + esc(v.otro.alias) + '</summary>' + esc(v.otro.postura) + '</details>' : '') +
+      '<div class="burbujas" id="burbujas" aria-live="polite" data-n="0"></div>' +
+      '<div class="compositor"><div id="compEstado"></div><textarea id="txt" maxlength="1500" placeholder="Escribe aquí. Puedes dictar con el micrófono del teclado."></textarea>' +
+      '<div id="compBotones"></div><p class="msg" id="chatMsg"></p>' +
+      '<div class="row"><button class="btn sm link" data-act="terminar">Terminar y pasar al cierre</button></div></div>';
+    pintar('Conversación', html);
+    actualizarChat(v);
   }
-  function tarjetaVotacion(v) {
-    return '<div class="card link" tabindex="0" role="link" data-act="ir" data-href="#/votacion/' + esc(v.id) + '"><div class="row"><span class="tag' + (v.estado === 'abierta' ? ' on' : v.estado === 'anulada' ? ' bad' : '') + '">' + esc(ESTADO_VOT[v.estado]) + '</span><span class="tag">' + (v.metodo === 'cuadratica' ? 'Cuadrática' : 'Simple') + '</span></div>' +
-      '<h3 style="margin-top:6px">' + esc(v.titulo) + '</h3><div class="meta"><span>Abre ' + fechaHora(v.abre) + '</span><span>Cierra ' + fechaHora(v.cierra) + '</span><span>' + v.participantes + ' participantes</span></div></div>';
+  function burbuja(m, v) {
+    if (m.tipo === 'sistema') return '<div class="b sistema">' + esc(m.texto) + '</div>';
+    var c = 'b ' + (m.de === 'yo' ? 'yo' : 'otro') + (m.tipo === 'reformulacion' ? ' reform' : '') + (m.tipo === 'precision' ? ' precision' : '');
+    var et = '';
+    if (m.tipo === 'reformulacion') et = (m.de === 'yo' ? 'Lo que entendiste' : 'Lo que entendió ' + v.otro.alias) + (m.estado === 'confirmada' ? ' · confirmado ✓' : m.estado === 'precisada' ? ' · precisado' : '');
+    if (m.tipo === 'precision') et = m.de === 'yo' ? 'Precisaste' : v.otro.alias + ' precisó';
+    return '<div class="' + c + '">' + (et ? '<span class="et">' + esc(et) + '</span>' : '') + esc(m.texto) + '</div>';
   }
-
-  function tabSeguimiento(d, box) {
-    return api('GET', '/asuntos/' + d.asunto.id + '/compromisos').then(function (r) {
-      var p = d.permisos;
-      var orgsComp = p.organizaciones.filter(function (o) { return o.permisos.indexOf('comprometer') >= 0; });
-      var html = '<p class="muted">Lo que pasó después: compromisos de las instituciones, su avance y lo que observa la comunidad. La participación no termina con una votación.</p>';
-      if (orgsComp.length && p.comprometer) html += '<div class="row"><button class="btn inst" data-act="formCompromiso">Registrar un compromiso institucional</button></div><div id="agFormComp"></div>';
-      html += r.compromisos.length ? r.compromisos.map(function (c) { return compromisoHTML(c, p); }).join('') : '<div class="empty">Aún no hay compromisos registrados.</div>';
-      box.innerHTML = html;
-    });
-  }
-  function compromisoHTML(c, p) {
-    var puedeOrg = p.organizaciones.some(function (o) { return o.id === c.organizacion.id && o.permisos.indexOf('comprometer') >= 0; });
-    var est = Object.keys(ESTADO_COMP).map(function (k) { return '<option value="' + k + '"' + (k === c.estado ? ' selected' : '') + '>' + esc(ESTADO_COMP[k]) + '</option>'; }).join('');
-    return '<div class="panel inst"><div class="row"><span class="tag inst">' + esc(c.organizacion.nombre) + '</span><span class="tag' + (c.estado === 'cumplido' ? ' on' : c.estado === 'incumplido' ? ' bad' : '') + '">' + esc(ESTADO_COMP[c.estado]) + '</span>' + (c.vencido ? '<span class="tag warn">Plazo vencido</span>' : '') + '</div>' +
-      '<p style="margin-top:8px"><b>' + esc(c.descripcion) + '</b></p><div class="muted small">' + (c.responsable ? 'Responsable: ' + esc(c.responsable) + ' · ' : '') + (c.fechaComprometida ? 'Fecha comprometida: ' + fecha(c.fechaComprometida) + ' · ' : '') + 'Registrado por ' + esc(c.autor.nombre) + ' el ' + fecha(c.creado) + '</div>' +
-      (c.actualizaciones.length ? '<ul class="linea">' + c.actualizaciones.map(function (a) {
-        return '<li class="' + a.origen + '"><span class="small muted">' + fecha(a.fecha) + ' · ' + (a.origen === 'institucional' ? 'Informe de ' + esc(a.autor.organizacion ? a.autor.organizacion.nombre : a.autor.nombre) : 'Observación de ' + esc(a.autor.nombre)) + (a.estado ? ' · estado: ' + esc(ESTADO_COMP[a.estado]) : '') + '</span><br>' + esc(a.texto) + fuentesLista(a.evidencias) + '</li>';
-      }).join('') + '</ul>' : '') +
-      ((p.participar || puedeOrg) ? '<details class="more"><summary>' + (puedeOrg ? 'Informar avance' : 'Agregar una observación de la comunidad') + '</summary>' +
-        (puedeOrg ? '<label class="check"><input type="checkbox" id="agCompOrg-' + esc(c.id) + '" checked> Informar en nombre de ' + esc(c.organizacion.nombre) + '</label><label class="f" for="agCompEst-' + esc(c.id) + '">Estado</label><select id="agCompEst-' + esc(c.id) + '">' + est + '</select>' : '') +
-        '<label class="f" for="agCompTxt-' + esc(c.id) + '">' + (puedeOrg ? 'Avance' : 'Lo que observas') + '</label><textarea id="agCompTxt-' + esc(c.id) + '" maxlength="2000"></textarea><label class="f">Evidencias (fotos publicadas, documentos, enlaces)</label>' + fuentesInputs('agCe' + c.id, 2) +
-        '<div class="row" style="margin-top:8px"><button class="btn" data-act="actualizarCompromiso" data-id="' + esc(c.id) + '" data-org="' + (puedeOrg ? esc(c.organizacion.id) : '') + '">Guardar</button></div><p class="msg" id="agMsgComp-' + esc(c.id) + '"></p></details>' : '') + '</div>';
-  }
-
-  function tabHistoria(d, box) {
-    var a = d.asunto;
-    box.innerHTML = '<p class="muted">Cada cambio de etapa queda registrado, con quién lo hizo y por qué.</p><ul class="linea">' + a.historialEtapas.slice().reverse().map(function (h) {
-      return '<li class="comunitaria"><span class="small muted">' + fechaHora(h.fecha) + ' · ' + esc(h.por || '') + '</span><br>' + (h.de ? esc(NOMBRE_ETAPA[h.de] || h.de) + ' → ' : '') + '<b>' + esc(NOMBRE_ETAPA[h.a] || h.a) + '</b>' + (h.motivo ? ' — ' + esc(h.motivo) : '') + '</li>';
-    }).join('') + '</ul>';
-    return Promise.resolve();
-  }
-
-  /* ---------- propuesta ---------- */
-  function vPropuesta(id) {
-    marcarSidebar('espacio');
-    cargando('Propuesta · Ágora');
-    api('GET', '/propuestas/' + id).then(function (d) {
-      var x = d.propuesta, p = d.permisos;
-      S.propuesta = d;
-      var html = '<a class="back" href="#/asunto/' + esc(x.asuntoId) + '">← Volver al asunto</a>' +
-        '<div class="row"><span class="tag' + (x.estado === 'abierta' ? ' on' : '') + '">' + esc(ESTADO_PROP[x.estado]) + '</span><span class="tag">Versión ' + x.version + '</span>' + (x.oculta ? '<span class="tag bad">Oculta por moderación</span>' : '') + '</div>' +
-        '<h1>' + esc(x.titulo) + '</h1><div class="muted small">Propuesta de ' + autor(x.autor) + (x.coautores.length > 1 ? ' · Coautoría: ' + x.coautores.map(function (c) { return esc(c.nombre); }).join(', ') : '') + '</div>' +
-        (x.presentadaA ? '<div class="panel inst" style="margin-top:10px">Presentada a: <b>' + esc(x.presentadaA) + '</b></div>' : '') +
-        '<div class="prop-txt" style="margin-top:14px" id="agPropTxt">' + esc(x.texto) + '</div>' +
-        '<div class="row" style="margin-top:12px">' + (p.apoyar ? '<button class="btn' + (x.apoyada ? '' : ' pri') + '" data-act="apoyar" data-on="' + (x.apoyada ? '1' : '') + '">' + (x.apoyada ? '✓ Apoyas esta propuesta' : 'Apoyar esta propuesta') + '</button>' : '') +
-        '<span class="muted" id="agApoyos">' + plural(x.apoyos, 'apoyo', 'apoyos') + '</span><span class="sp"></span>' + (!x.soyCoautor ? reporteBtn('propuesta', x.id) : '') + '</div><p class="msg" id="agMsgApoyo"></p>';
-      if (p.editar) html += '<details class="panel"><summary style="cursor:pointer;font-weight:600;min-height:40px;display:flex;align-items:center">Mejorar el texto (crea una versión nueva)</summary>' +
-        '<label class="f" for="agPEt">Título</label><input type="text" id="agPEt" maxlength="160" value="' + esc(x.titulo) + '"><label class="f" for="agPEx">Texto</label><textarea id="agPEx" maxlength="8000" style="min-height:220px">' + esc(x.texto) + '</textarea>' +
-        '<label class="f" for="agPEr">¿Qué cambiaste y por qué? <small>Queda en el historial.</small></label><input type="text" id="agPEr" maxlength="400"><div class="row" style="margin-top:10px"><button class="btn pri" data-act="guardarVersion">Guardar versión ' + (x.version + 1) + '</button></div><p class="msg" id="agMsgVer"></p></details>';
-      if (p.gestionar || p.coordinar) {
-        html += '<div class="panel"><h3>Gestionar la propuesta</h3><div class="row">';
-        if (p.gestionar && x.estado === 'borrador') html += '<button class="btn" data-act="estadoProp" data-estado="abierta">Publicar (abrir a mejoras)</button>';
-        if (p.gestionar && ['abierta', 'congelada'].indexOf(x.estado) >= 0) html += '<button class="btn" data-act="presentar">Presentar a una institución</button>';
-        if (p.gestionar && ['borrador', 'abierta'].indexOf(x.estado) >= 0) html += '<button class="btn bad" data-act="estadoProp" data-estado="retirada">Retirar</button>';
-        if (p.gestionar && ['retirada', 'presentada'].indexOf(x.estado) >= 0) html += '<button class="btn" data-act="estadoProp" data-estado="abierta">Reabrir</button>';
-        if (p.coordinar && x.estado === 'abierta') html += '<button class="btn" data-act="estadoProp" data-estado="congelada">Fijar texto para votar</button>';
-        if (p.coordinar && x.estado === 'congelada') html += '<button class="btn" data-act="estadoProp" data-estado="abierta">Descongelar</button>';
-        html += '</div><div id="agPresentar"></div>';
-        if (p.gestionar && x.autor.esMio) html += '<h3>Sumar coautoría</h3><div class="row"><input type="email" id="agCoEmail" placeholder="correo de una persona del espacio" style="flex:1;min-width:200px"><button class="btn" data-act="coautor">Sumar</button></div>';
-        html += '<p class="msg" id="agMsgGest"></p></div>';
+  function actualizarChat(v) {
+    var C = S.chat, b = $('burbujas'); if (!b) return;
+    var n = Number(b.dataset.n || 0);
+    if (C.msgs.length > n) {
+      var abajo = window.innerHeight + window.scrollY >= document.body.scrollHeight - 160;
+      b.insertAdjacentHTML('beforeend', C.msgs.slice(n).map(function (m) { return burbuja(m, v); }).join(''));
+      b.dataset.n = String(C.msgs.length);
+      if (abajo || n === 0) window.scrollTo(0, document.body.scrollHeight);
+    }
+    // Reloj
+    var r = $('reloj');
+    if (r && v.termina) {
+      var desfase = Date.now() - new Date(v.ahora).getTime();
+      var resta = new Date(v.termina).getTime() - (Date.now() - desfase);
+      r.textContent = mmss(resta); r.classList.toggle('poco', resta < 3 * 60000);
+    }
+    // Estado del compositor: solo se repinta si cambió (para no perder lo que se escribe).
+    var t = v.turno || {};
+    var firma = [v.estado, t.puedeResponder, t.debeReformular, t.esperandoConfirmacion, (v.porConfirmar || []).join(','), v.otro.presente, v.otro.salio].join('|');
+    if (firma === C.firma) return;
+    C.firma = firma;
+    var est = '', bot = '';
+    if (v.estado === 'pausada') {
+      est = '<div class="panel warn">' + esc(v.pausa.mensaje) + '</div>';
+    } else {
+      (v.porConfirmar || []).forEach(function (seq) {
+        var m = C.msgs.filter(function (x) { return x.seq === seq; })[0];
+        est += '<div class="confirmar"><b>' + esc(v.otro.alias) + ' resumió lo que dijiste:</b> «' + esc(m ? m.texto : '') + '»<div class="row" style="margin-top:8px"><button class="btn sm pri" data-act="confirmar" data-seq="' + seq + '">Sí, es eso</button><button class="btn sm" data-act="precisar" data-seq="' + seq + '">Quiero precisar</button></div></div>';
+      });
+      if (t.debeReformular) {
+        est += '<div class="gate">Antes de responder, cuenta con tus palabras lo que entendiste de lo último que dijo ' + esc(v.otro.alias) + '.</div>';
+        bot = '<div class="row"><button class="btn pri" data-act="enviar" data-tipo="reformulacion">Enviar lo que entendí</button><button class="btn sm" data-act="ayudaReform">Ayúdame a reformular</button></div>';
+      } else if (t.esperandoConfirmacion) {
+        est += '<div class="gate">Esperando que ' + esc(v.otro.alias) + ' confirme si lo entendiste bien…</div>';
+        bot = '<div class="row"><button class="btn pri" disabled>Enviar</button></div>';
+      } else {
+        bot = '<div class="row"><button class="btn pri" data-act="enviar" data-tipo="mensaje">Enviar</button><button class="btn sm" data-act="ayudaValores">Decirlo desde lo que le importa</button></div>';
       }
-      html += '<h2>Historial de versiones</h2><ul class="vers">' + d.versiones.map(function (v) {
-        return '<li><b>v' + v.numero + '</b><div style="flex:1"><div>' + esc(v.resumenCambio || '—') + '</div><div class="muted small">' + esc(v.autor.nombre) + ' · ' + fechaHora(v.fecha) + '</div></div>' +
-          (v.numero > 1 ? '<button class="btn sm" data-act="verDiff" data-n="' + v.numero + '">Ver cambios</button>' : '') + '</li>';
-      }).join('') + '</ul><div id="agDiff"></div>';
-      pintar(x.titulo + ' · Ágora', html);
-    }).catch(function (e) { falla('Propuesta · Ágora', e); });
-  }
-
-  // Diferencias palabra por palabra entre dos versiones.
-  function diffPalabras(a, b) {
-    var A = a.split(/(\s+)/), B = b.split(/(\s+)/);
-    if (A.length * B.length > 4000000) return '<p class="muted">El texto es demasiado largo para comparar palabra por palabra.</p>';
-    var n = A.length, m = B.length, L = [];
-    for (var i = 0; i <= n; i++) { L.push(new Uint16Array(m + 1)); }
-    for (i = n - 1; i >= 0; i--) for (var j = m - 1; j >= 0; j--) L[i][j] = A[i] === B[j] ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1]);
-    var out = '', x = 0, y = 0;
-    while (x < n && y < m) {
-      if (A[x] === B[y]) { out += esc(A[x]); x++; y++; }
-      else if (L[x + 1][y] >= L[x][y + 1]) { out += '<del>' + esc(A[x]) + '</del>'; x++; }
-      else { out += '<ins>' + esc(B[y]) + '</ins>'; y++; }
+      if (!v.otro.presente) est += '<div class="escribiendo">' + esc(v.otro.alias) + ' no está conectado/a en este momento.</div>';
     }
-    while (x < n) out += '<del>' + esc(A[x++]) + '</del>';
-    while (y < m) out += '<ins>' + esc(B[y++]) + '</ins>';
-    return '<div class="prop-txt diff">' + out + '</div>';
+    var ce = $('compEstado'), cb = $('compBotones');
+    if (ce) ce.innerHTML = est; if (cb) cb.innerHTML = bot;
+    var tx = $('txt'); if (tx) tx.disabled = v.estado === 'pausada';
   }
 
-  /* ---------- votación ---------- */
-  function vVotacion(id) {
-    marcarSidebar('espacio');
-    cargando('Votación · Ágora');
-    api('GET', '/votaciones/' + id).then(function (d) {
-      var v = d.votacion; S.votacion = v;
-      var html = '<a class="back" href="' + (v.asuntoId ? '#/asunto/' + esc(v.asuntoId) : '#/espacio/' + esc(v.espacioId)) + '">← Volver</a>' +
-        '<div class="row"><span class="tag' + (v.estado === 'abierta' ? ' on' : v.estado === 'anulada' ? ' bad' : '') + '">' + esc(ESTADO_VOT[v.estado]) + '</span><span class="tag">' + (v.metodo === 'cuadratica' ? 'Votación cuadrática' : 'Votación simple') + '</span></div>' +
-        '<h1>' + esc(v.titulo) + '</h1><p class="lead">' + esc(v.pregunta) + '</p>' +
-        '<div class="muted small">Abre ' + fechaHora(v.abre) + ' · cierra ' + fechaHora(v.cierra) + ' · ' + plural(v.participantes, 'participante', 'participantes') + ' · convocada por ' + esc(v.creadaPor || '') + '</div>' +
-        '<div class="alcance">' + esc(v.alcance) + '</div>' + (v.reglasTexto ? '<details class="more"><summary>Reglas de esta votación</summary><p>' + parrafos(v.reglasTexto) + '</p></details>' : '');
-      if (v.estado === 'anulada') html += '<div class="panel warn"><b>Votación anulada.</b> ' + esc(v.anulacion.motivo) + ' <span class="small">— ' + esc(v.anulacion.por || '') + ', ' + fecha(v.anulacion.fecha) + '</span></div>';
-      if (v.estado === 'cerrada') html += resultadosHTML(v);
-      else if (v.estado === 'abierta' && v.puedoVotar) html += '<div id="agVoto">' + compuertaHTML(v) + '</div>';
-      else if (v.estado === 'abierta') html += '<div class="panel">' + (v.motivoNoVotar ? esc(v.motivoNoVotar) : 'Inicia sesión y únete al espacio para votar.') + (!sesion() ? ' <button class="btn sm" data-act="login">Iniciar sesión</button>' : '') + '</div>';
-      else if (v.estado === 'programada') html += '<div class="panel">La votación todavía no abre. Mientras tanto, revisa las opciones y <a href="#/cuadratica">cómo funciona</a>.</div>' + opcionesLista(v);
-      if (v.estado !== 'cerrada' && v.estado !== 'anulada') html += '<details class="more"><summary>¿Ya votaste? Verifica tu comprobante</summary>' + verificarHTML() + '</details>';
-      if (v.puedoAnular) html += '<details class="panel coord"><summary style="cursor:pointer;font-weight:600;min-height:40px;display:flex;align-items:center">Anular la votación (coordinación)</summary><p class="muted small">Solo si hay un error grave. El motivo queda público y en el registro.</p><textarea id="agAnular" maxlength="600"></textarea><div class="row" style="margin-top:8px"><button class="btn bad" data-act="anular">Anular votación</button></div><p class="msg" id="agMsgAnular"></p></details>';
-      pintar(v.titulo + ' · Ágora', html);
-    }).catch(function (e) { falla('Votación · Ágora', e); });
+  function pintarCierre(v) {
+    if (v.yo.cierreHecho) return actualizarCierre(v, true);
+    if (v.otro.salio) { parar(); return pintar('Conversación', '<h1>La conversación terminó</h1><p>La otra persona salió de la conversación.</p><a class="btn pri full" href="#/conversar">Volver</a>'); }
+    var html = '<h1>Cierre</h1><p>La conversación con <b>' + esc(v.otro.alias) + '</b> terminó. Para cerrar, una sola pregunta importante:</p>' +
+      '<label class="f" for="steel">¿Qué es lo mejor de lo que dijo ' + esc(v.otro.alias) + '?<small>Escríbelo como lo diría alguien que está de acuerdo con esa postura. ' + esc(v.otro.alias) + ' podrá decir si fue fiel.</small></label>' +
+      '<textarea id="steel" maxlength="1200" placeholder="Lo más valioso de su postura es…"></textarea>' +
+      '<label class="check"><input type="checkbox" id="pensar"> <span>Esta conversación me hizo pensar.</span></label>' +
+      '<label class="f" for="term2">Y la misma pregunta del inicio<small>' + esc(TERM) + '</small></label><input type="range" id="term2" min="0" max="10" step="1" value="5"><div class="escala"><span>0</span><span id="term2V">5</span><span>10</span></div>' +
+      '<button class="btn pri full" data-act="cerrar">Terminar</button><p class="msg" id="cieMsg"></p>';
+    pintar('Cierre', html);
   }
-  function opcionesLista(v) { return '<ul>' + v.opciones.map(function (o) { return '<li>' + esc(o.texto) + (o.propuestaId ? ' <a href="#/propuesta/' + esc(o.propuestaId) + '" class="small">ver propuesta</a>' : '') + '</li>'; }).join('') + '</ul>'; }
-  function verificarHTML() {
-    return '<label class="f" for="agRecibo">Comprobante</label><div class="row"><input type="text" id="agRecibo" placeholder="XXXXXX-XXXXXX-XXXXXX" style="flex:1;min-width:200px;text-transform:uppercase"><button class="btn" data-act="verificarRecibo">Verificar</button></div><p class="msg" id="agMsgRecibo"></p>';
+  function actualizarCierre(v, forzar) {
+    var cont = $('cierreFin');
+    if (!v.yo.cierreHecho) return;
+    var html = '<h1>Gracias por conversar</h1>';
+    if (v.otro.steelmanSobreTi && !v.yo.fidelidadDada) {
+      html += '<div class="card"><p><b>' + esc(v.otro.alias) + ' escribió lo mejor de lo que dijiste:</b></p><p>«' + esc(v.otro.steelmanSobreTi) + '»</p><p>¿Qué tan fiel es a lo que piensas?</p><div class="likert" style="grid-template-columns:repeat(5,1fr)">' +
+        [1, 2, 3, 4, 5].map(function (n) { return '<button data-act="fidelidad" data-v="' + n + '">' + n + '</button>'; }).join('') + '</div><div class="escala"><span>Nada fiel</span><span>Muy fiel</span></div></div>';
+    } else if (v.yo.fidelidadDada) {
+      html += '<div class="panel ok">Gracias. Le contaremos a ' + esc(v.otro.alias) + ' cuán fiel fue su resumen solo en su resumen mensual, sin detalles.</div>';
+    } else if (!v.otro.salio) {
+      html += '<p class="muted">Cuando ' + esc(v.otro.alias) + ' termine su cierre, podrás ver lo que escribió sobre tu postura.</p>';
+    }
+    html += '<p>Esta conversación fue única: no podrán volver a coincidir.</p><a class="btn pri full" href="#/conversar">Volver</a><p class="center"><a class="btn link" href="#/resumen">Mi mes en Ágora</a></p>';
+    if (v.estado === 'terminada') parar(); // ya no cambiará nada más
+    if (!cont || forzar) { pintar('Cierre', '<div id="cierreFin">' + html + '</div>'); return; }
+    if (cont.dataset.h !== html) { cont.innerHTML = html; cont.dataset.h = html; }
   }
-  // Antes de votar: explicación obligatoria del mecanismo.
-  function compuertaHTML(v) {
-    var s = '<div class="panel"><h3>Antes de votar</h3>';
-    if (v.metodo === 'cuadratica') {
-      s += '<p>Tienes <b>' + v.creditos + ' créditos</b> para repartir entre las opciones. Cada voto extra en una misma opción cuesta más:</p>' + tablaCostos(Math.min(v.maxVotosPorOpcion, 6)) +
-        '<p>Así puedes mostrar no solo qué prefieres, sino <b>cuánto te importa</b>. Poner todo en una opción es caro; repartir es más barato.</p>' +
-        '<p class="small muted">Máximo ' + v.maxVotosPorOpcion + ' votos por opción.' + (v.permiteEnContra ? ' También puedes poner votos en contra (cuestan igual).' : '') + ' No tienes que gastar todos tus créditos.</p>';
-    } else s += '<p>Eliges <b>una sola</b> opción.</p>';
-    s += '<p class="small muted">Tu voto es secreto: el sistema registra que votaste (para que nadie vote dos veces) por separado de lo que votaste. Al terminar recibirás un comprobante sin tu nombre. Una vez enviado, el voto no se puede cambiar.</p>' +
-      '<label class="check"><input type="checkbox" id="agEntiendo"> Entendí cómo funciona esta votación.</label><button class="btn pri" data-act="empezarVoto">Ir a votar</button><p class="msg" id="agMsgEnt"></p></div>';
-    return s;
+
+  /* ---------- tema de la semana (votación cuadrática) ---------- */
+  function vTema() {
+    cargando('Tema de la semana');
+    api('GET', '/temas').then(function (t) {
+      var v = t.votacion;
+      if (!v) return pintar('Tema de la semana', '<h1>Tema de la semana</h1><p>Esta semana se conversa sobre: <b>' + esc(t.vigente.texto) + '</b></p><p class="muted">Aún no hay preguntas para votar el tema de la próxima semana.</p><a class="btn" href="#/conversar">Volver</a>');
+      S.voto = S.voto && S.voto.id === v.id ? S.voto : { id: v.id, votos: {} };
+      var html = '<a class="back" href="#/conversar">← Volver</a><h1>Elige el tema de la próxima semana</h1>';
+      if (v.estado === 'cerrada') {
+        html += '<div class="panel ok">Ganó: <b>' + esc(v.ganador) + '</b></div>' + (v.resultado ? v.resultado.opciones.map(function (o) { return '<div class="cand"><span>' + esc(o.texto) + '</span><b>' + o.votos + '</b></div>'; }).join('') + '<p class="hint">Participaron ' + v.resultado.participantes + ' personas. Huella del conteo: ' + esc(v.resultado.huella.slice(0, 16)) + '…</p>' : '');
+      } else if (v.yaVotaste) {
+        html += '<div class="panel ok">Ya votaste. El resultado se conoce el domingo a medianoche (hora de Chile).</div>';
+      } else {
+        html += '<p>Tienes <b>' + v.creditos + ' créditos</b>. Un voto cuesta 1, dos votos a la misma pregunta cuestan 4 y tres cuestan 9. Así puedes mostrar cuánto te importa algo, sin que nadie acapare.</p>' +
+          '<div class="card"><div id="cands"></div><p style="margin-top:12px">Créditos usados: <b id="usados">0</b> de ' + v.creditos + '</p><div class="barra"><i id="usadosB" style="width:0%"></i></div></div>' +
+          '<button class="btn pri full" data-act="votar">Votar</button><p class="msg" id="votoMsg"></p>';
+      }
+      pintar('Tema de la semana', html);
+      S.votacion = v;
+      if (v.estado === 'abierta' && !v.yaVotaste) pintarCands();
+    }).catch(function (e) { falla('Tema de la semana', e); });
   }
-  function tablaCostos(n) {
-    var s = '<table class="costos"><tr><th>Votos en una opción</th>';
-    for (var i = 1; i <= n; i++) s += '<td>' + i + '</td>';
-    s += '</tr><tr><th>Créditos que cuesta</th>';
-    for (i = 1; i <= n; i++) s += '<td>' + i * i + '</td>';
-    return '<div class="scroll-x">' + s + '</tr></table></div>';
-  }
-  function boletaHTML(v) {
-    var s = '';
-    if (v.metodo === 'cuadratica') s += '<div class="creditos" id="agCred"></div>';
-    s += v.opciones.map(function (o) {
-      var link = o.propuestaId ? ' <a href="#/propuesta/' + esc(o.propuestaId) + '" target="_blank" class="small">ver propuesta</a>' : '';
-      if (v.metodo === 'simple') return '<label class="opt" for="agOp-' + esc(o.id) + '"><div><div class="ot">' + esc(o.texto) + link + '</div></div><input type="radio" name="agOp" id="agOp-' + esc(o.id) + '" value="' + esc(o.id) + '"></label>';
-      return '<div class="opt" id="agOpt-' + esc(o.id) + '"><div><div class="ot">' + esc(o.texto) + link + '</div><div class="oc" id="agOc-' + esc(o.id) + '">0 créditos</div></div>' +
-        '<div class="stepper"><button type="button" data-act="paso" data-op="' + esc(o.id) + '" data-d="-1" aria-label="Quitar un voto a ' + esc(o.texto) + '">−</button><output id="agOv-' + esc(o.id) + '" aria-live="polite">0</output><button type="button" data-act="paso" data-op="' + esc(o.id) + '" data-d="1" aria-label="Agregar un voto a ' + esc(o.texto) + '">+</button></div></div>';
+  function pintarCands() {
+    var v = S.votacion, c = $('cands'); if (!c) return;
+    var usados = 0;
+    c.innerHTML = v.candidatos.map(function (o) {
+      var n = S.voto.votos[o.id] || 0; usados += n * n;
+      return '<div class="cand"><span>' + esc(o.texto) + '</span><div class="stepper"><button data-act="menos" data-id="' + esc(o.id) + '" aria-label="Quitar un voto">−</button><b>' + n + '</b><button data-act="mas" data-id="' + esc(o.id) + '" aria-label="Agregar un voto">+</button></div></div>';
     }).join('');
-    return '<div class="panel"><h3>Tu voto</h3>' + s + '<div class="row" style="margin-top:12px"><button class="btn pri" data-act="enviarVoto">Enviar mi voto</button></div><p class="msg" id="agMsgVoto"></p></div>';
-  }
-  function costoTotal() { var t = 0; Object.keys(S.voto).forEach(function (k) { t += S.voto[k] * S.voto[k]; }); return t; }
-  function pintarCreditos() {
-    var v = S.votacion, t = costoTotal(), q = v.creditos - t, box = $('agCred');
-    if (!box) return;
-    box.innerHTML = '<div class="row"><b>Créditos: ' + t + ' de ' + v.creditos + '</b><span class="sp"></span><span class="' + (q < 0 ? 'tag bad' : 'muted small') + '">' + (q < 0 ? 'Te pasaste por ' + (-q) : 'Te quedan ' + q) + '</span></div><div class="barra' + (q < 0 ? ' over' : '') + '"><i style="width:' + Math.min(100, (t / v.creditos) * 100) + '%"></i></div>';
-    v.opciones.forEach(function (o) {
-      var n = S.voto[o.id] || 0;
-      $('agOv-' + o.id).textContent = n;
-      $('agOc-' + o.id).textContent = (n ? n * n + ' créditos' : '0 créditos') + (n < 0 ? ' (en contra)' : '');
-      $('agOpt-' + o.id).classList.toggle('sel', n !== 0);
-    });
-  }
-  function resultadosHTML(v) {
-    var r = v.resultado; if (!r) return '<div class="panel">Contando votos… recarga en un momento.</div>';
-    var max = Math.max.apply(null, r.opciones.map(function (o) { return Math.abs(o.votos); }).concat([1]));
-    var s = '<h2>Resultados</h2><p class="muted small">' + plural(r.participantes, 'persona votó', 'personas votaron') + (r.metodo === 'cuadratica' ? ' · usaron ' + r.creditosUsados + ' de ' + r.creditosDisponibles + ' créditos disponibles' : '') + '.</p>';
-    if (r.empate) s += '<div class="panel warn">Hay un empate en el primer lugar. Las reglas del espacio deben decidir cómo seguir.</div>';
-    s += r.opciones.map(function (o) {
-      return '<div class="res"><div class="rl"><span>' + esc(o.texto) + '</span><b>' + plural(o.votos, 'voto', 'votos') + '</b></div><div class="barra"><i style="width:' + (Math.max(0, o.votos) / max * 100) + '%"></i></div>' +
-        '<div class="small muted">' + plural(o.personas, 'persona le puso votos', 'personas le pusieron votos') + (r.metodo === 'cuadratica' ? ' · ' + o.creditos + ' créditos' + (o.enContra ? ' · ' + o.aFavor + ' a favor y ' + o.enContra + ' en contra' : '') : '') + '</div></div>';
-    }).join('');
-    s += '<div class="panel"><h3>Comprueba el resultado tú mismo</h3><p class="small">Todas las papeletas se publican sin nombres. Tu navegador puede descargarlas, volver a contar y comparar con la huella publicada.</p>' +
-      '<div class="hash">Huella publicada: ' + esc(r.huella) + '</div><div class="row" style="margin-top:10px"><button class="btn" data-act="recontar">Recontar en mi navegador</button></div><div id="agRecuento"></div>' +
-      '<h3>Verifica tu comprobante</h3>' + verificarHTML() + '</div>';
-    return s;
+    $('usados').textContent = usados;
+    $('usadosB').style.width = Math.min(100, usados / v.creditos * 100) + '%';
   }
 
-  // Recuento independiente: mismo cálculo que el servidor, hecho en el navegador.
-  function canonico(x) {
-    if (Array.isArray(x)) return '[' + x.map(canonico).join(',') + ']';
-    if (x && typeof x === 'object') return '{' + Object.keys(x).sort().map(function (k) { return JSON.stringify(k) + ':' + canonico(x[k]); }).join(',') + '}';
-    return JSON.stringify(x === undefined ? null : x);
-  }
-  function sha256(texto) {
-    return crypto.subtle.digest('SHA-256', new TextEncoder().encode(texto)).then(function (b) {
-      return Array.prototype.map.call(new Uint8Array(b), function (x) { return ('0' + x.toString(16)).slice(-2); }).join('');
-    });
-  }
-  function recontar(btn) {
-    var v = S.votacion;
-    ocupado(btn, true, 'Recontando…');
-    api('GET', '/votaciones/' + v.id + '/papeletas').then(function (d) {
-      var tot = {}; d.votacion.opciones.forEach(function (o) { tot[o.id] = 0; });
-      d.papeletas.forEach(function (p) { p.asignacion.forEach(function (a) { if (a.opcionId in tot) tot[a.opcionId] += a.votos; }); });
-      var obj = { votacion: v.id, metodo: d.votacion.metodo, opciones: d.votacion.opciones.map(function (o) { return o.id; }),
-        papeletas: d.papeletas.map(function (p) { return [p.reciboHash, p.asignacion.map(function (a) { return [a.opcionId, a.votos]; })]; }) };
-      return sha256(canonico(obj)).then(function (h) {
-        var okH = h === v.resultado.huella;
-        var okT = v.resultado.opciones.every(function (o) { return tot[o.id] === o.votos; });
-        $('agRecuento').innerHTML = '<div class="panel ' + (okH && okT ? '' : 'warn') + '" style="margin-top:10px"><b>' + (okH && okT ? '✓ Tu recuento coincide con el resultado publicado.' : '✗ Tu recuento NO coincide con el resultado publicado.') + '</b>' +
-          '<p class="small" style="margin:6px 0 0">' + d.papeletas.length + ' papeletas descargadas. ' + d.votacion.opciones.map(function (o) { return esc(o.texto) + ': ' + tot[o.id]; }).join(' · ') + '</p><div class="hash">Huella calculada: ' + esc(h) + '</div></div>';
-      });
-    }).catch(function (e) { $('agRecuento').innerHTML = '<p class="msg err">' + esc(e.message) + '</p>'; }).then(function () { ocupado(btn, false); });
-  }
-
-  /* ---------- formularios de coordinación ---------- */
-  function formVotacion(asuntoId) {
-    var box = $('agFormVot'); if (!box) return;
-    var props = asuntoId ? api('GET', '/asuntos/' + asuntoId + '/propuestas') : Promise.resolve({ propuestas: [] });
-    props.then(function (r) {
-      var ps = r.propuestas.filter(function (p) { return p.estado === 'abierta' || p.estado === 'congelada'; });
-      var manana = new Date(Date.now() + 7 * 86400000); manana.setMinutes(0, 0, 0);
-      var local = new Date(manana.getTime() - manana.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
-      box.innerHTML = '<div class="panel" style="margin-top:10px"><label class="f" for="agVT">Título</label><input type="text" id="agVT" maxlength="160">' +
-        '<label class="f" for="agVP">Pregunta <small>Clara y neutral.</small></label><input type="text" id="agVP" maxlength="600">' +
-        '<label class="f" for="agVM">Método</label><select id="agVM"><option value="cuadratica">Cuadrática (expresar prioridades e intensidad)</option><option value="simple">Simple (una opción por persona)</option></select>' +
-        (ps.length ? '<label class="f">Propuestas que se votan <small>Su texto quedará fijado mientras dure la votación.</small></label>' + ps.map(function (p) { return '<label class="check"><input type="checkbox" class="agVProp" value="' + esc(p.id) + '"> ' + esc(p.titulo) + ' (v' + p.version + ')</label>'; }).join('') : '') +
-        '<label class="f" for="agVO">Otras opciones <small>Una por línea. Ej.: «Ninguna por ahora».</small></label><textarea id="agVO" style="min-height:80px"></textarea>' +
-        '<div class="grid2"><div><label class="f" for="agVC">Créditos por persona</label><input type="number" id="agVC" value="100" min="4" max="10000"></div><div><label class="f" for="agVCi">Cierra</label><input type="datetime-local" id="agVCi" value="' + local + '"></div></div>' +
-        '<label class="check"><input type="checkbox" id="agVEC"> Permitir votos en contra (solo cuadrática)</label>' +
-        '<label class="check"><input type="checkbox" id="agVMP" checked> Solo pueden votar quienes ya eran parte del espacio al abrir</label>' +
-        '<label class="f" for="agVR">Reglas (opcional) <small>Qué pasa con el resultado, cómo se resuelve un empate, etc.</small></label><textarea id="agVR" maxlength="3000" style="min-height:80px"></textarea>' +
-        '<div class="row" style="margin-top:10px"><button class="btn pri" data-act="crearVotacion" data-asunto="' + esc(asuntoId || '') + '">Abrir votación ahora</button></div><p class="msg" id="agMsgVot"></p></div>';
-    }).catch(function (e) { box.innerHTML = '<p class="msg err">' + esc(e.message) + '</p>'; });
-  }
-  function formSintesis(datos, modelo) {
-    var b = datos || {};
-    var lineas = function (x) { return esc((x || []).join('\n')); };
-    $('agFormSint').innerHTML = '<div class="panel" style="margin-top:10px">' + (modelo ? '<p class="tag ia">Borrador generado con IA (' + esc(modelo) + '). Revísalo y corrígelo antes de publicar.</p>' : '') +
-      '<label class="f" for="agSA">Puntos de acuerdo <small>Uno por línea. Solo coincidencias que varias personas expresaron.</small></label><textarea id="agSA">' + lineas(b.acuerdos) + '</textarea>' +
-      '<label class="f" for="agSD">Puntos de desacuerdo <small>Uno por línea.</small></label><textarea id="agSD">' + lineas(b.desacuerdos) + '</textarea>' +
-      '<label class="f" for="agSQ">Preguntas abiertas</label><textarea id="agSQ" style="min-height:70px">' + lineas(b.preguntasAbiertas) + '</textarea>' +
-      '<label class="f" for="agST">Resumen breve</label><textarea id="agST">' + esc(b.texto || '') + '</textarea>' +
-      '<div class="row" style="margin-top:10px"><button class="btn pri" data-act="guardarSintesis" data-publicar="1" data-ia="' + (modelo ? esc(modelo) : '') + '">Publicar síntesis</button><button class="btn" data-act="guardarSintesis" data-publicar="" data-ia="' + (modelo ? esc(modelo) : '') + '">Guardar borrador</button></div><p class="msg" id="agMsgSint"></p></div>';
-  }
-
-  /* ---------- otras vistas ---------- */
-  function vMisAsuntos() {
-    marcarSidebar('mis-asuntos');
-    if (!sesion()) return pintar('Mis asuntos · Ágora', '<h1>Mis asuntos</h1><p>Inicia sesión para ver los asuntos que sigues.</p><button class="btn pri" data-act="login">Iniciar sesión</button>');
-    cargando('Mis asuntos · Ágora');
-    api('GET', '/yo/asuntos').then(function (d) {
-      pintar('Mis asuntos · Ágora', '<h1>Asuntos que sigues</h1>' + (d.asuntos.length ? d.asuntos.map(function (a) {
-        return tarjetaAsunto(a).replace('<h3>', '<div class="muted small">' + esc(a.espacioNombre) + '</div><h3>');
-      }).join('') : '<div class="empty">Todavía no sigues asuntos. Abre uno y toca «Seguir este asunto».</div>'));
-    }).catch(function (e) { falla('Mis asuntos · Ágora', e); });
-  }
-
-  function vRegistro(id) {
-    marcarSidebar('espacio');
-    cargando('Registro público · Ágora');
-    Promise.all([api('GET', '/espacios/' + id + '/auditoria'), api('GET', '/auditoria/verificar')]).then(function (r) {
-      var lista = r[0].entradas, ver = r[1];
-      var NOM = { espacio_creado: 'Espacio creado', espacio_editado: 'Espacio editado', rol_asignado: 'Rol asignado', suspension: 'Suspensión', asunto_creado: 'Asunto planteado', asunto_institucional: 'Asunto institucional', etapa_cambiada: 'Cambio de etapa', respuesta_institucional: 'Respuesta institucional', intervencion_institucional: 'Intervención institucional', sintesis_publicada: 'Síntesis publicada', propuesta_creada: 'Propuesta creada', propuesta_version: 'Nueva versión de propuesta', propuesta_estado: 'Estado de propuesta', votacion_creada: 'Votación convocada', voto: 'Voto emitido (anónimo)', votacion_cerrada: 'Votación cerrada', votacion_anulada: 'Votación anulada', compromiso_registrado: 'Compromiso registrado', compromiso_actualizado: 'Avance de compromiso', moderacion: 'Decisión de moderación', apelacion_resuelta: 'Apelación resuelta' };
-      pintar('Registro público · Ágora', '<a class="back" href="#/espacio/' + esc(id) + '">← Volver al espacio</a><h1>Registro público</h1>' +
-        '<p class="lead">Las acciones con efecto institucional o comunitario quedan aquí. Cada entrada está encadenada a la anterior con una huella digital: si alguien alterara una entrada antigua, la cadena dejaría de cuadrar.</p>' +
-        '<div class="panel ' + (ver.ok ? '' : 'warn') + '"><b>' + (ver.ok ? '✓ La cadena está íntegra' : '✗ La cadena no cuadra en la entrada ' + esc(ver.rotaEn) + ' (' + esc(ver.motivo) + ')') + '</b><div class="small muted">' + ver.revisadas + ' entradas revisadas en toda la plataforma.</div></div>' +
-        (lista.length ? '<ul class="linea">' + lista.map(function (e) {
-          var d = e.datos || {}, det = d.motivo || d.titulo || d.nombre || d.persona || (d.de ? (NOMBRE_ETAPA[d.de] || d.de) + ' → ' + (NOMBRE_ETAPA[d.a] || d.a) : '') || '';
-          return '<li class="' + (/institucional|compromiso|organizacion|credencial/.test(e.tipo) ? 'institucional' : 'comunitaria') + '"><span class="small muted">#' + e.seq + ' · ' + esc(String(e.fecha).slice(0, 16).replace('T', ' ')) + '</span><br><b>' + esc(NOM[e.tipo] || e.tipo) + '</b>' + (det ? ' — ' + esc(det) : '') + '<div class="hash">' + esc(e.hash.slice(0, 24)) + '…</div></li>';
-        }).join('') + '</ul>' : '<div class="empty">Sin entradas todavía.</div>'));
-    }).catch(function (e) { falla('Registro público · Ágora', e); });
-  }
-
-  function vModeracion() {
-    marcarSidebar('moderacion');
-    if (!S.espacioId) return pintar('Moderación · Ágora', '<h1>Moderación</h1><p>Primero entra a un espacio.</p><a class="btn" href="#/">Ver espacios</a>');
-    cargando('Moderación · Ágora');
-    api('GET', '/espacios/' + S.espacioId + '/reportes').then(function (d) {
-      var html = '<a class="back" href="#/espacio/' + esc(S.espacioId) + '">← Volver al espacio</a><h1>Moderación</h1>' +
-        '<p class="lead">Decide según las reglas publicadas del espacio. Ocultar no es borrar: el contenido queda guardado, el motivo es visible y la decisión es apelable ante otra persona.</p>' +
-        '<p class="muted small">No moderes contenido propio. La crítica legítima y el desacuerdo político no son motivo para ocultar.</p>';
-      html += d.reportes.length ? d.reportes.map(function (r) {
-        var apel = r.apelacion;
-        return '<div class="panel"><div class="row"><span class="tag warn">' + esc(MOTIVOS[r.motivo] || r.motivo) + '</span><span class="tag">' + esc(r.objetoTipo) + '</span>' + (apel ? '<span class="tag inst">Apelación pendiente</span>' : '') + '<span class="muted small">' + fecha(r.fecha) + '</span></div>' +
-          '<blockquote style="margin:10px 0;padding:8px 12px;border-left:3px solid var(--ag-border)">' + esc(r.contenido) + '<div class="small muted">— ' + esc(r.autorContenido) + '</div></blockquote>' +
-          (r.detalle ? '<p class="small">Detalle del reporte: ' + esc(r.detalle) + '</p>' : '') +
-          (apel ? '<p class="small"><b>Decisión:</b> ' + esc(r.decision.accion) + ' · ' + esc(r.decision.regla || '') + ' · ' + esc(r.decision.motivo) + ' (' + esc(r.decision.por) + ')</p><p class="small"><b>Apelación:</b> ' + esc(apel.texto) + '</p>' +
-            '<label class="f" for="agApM-' + esc(r.id) + '">Motivo de tu resolución</label><input type="text" id="agApM-' + esc(r.id) + '" maxlength="600"><div class="row" style="margin-top:8px"><button class="btn" data-act="resolverApel" data-id="' + esc(r.id) + '" data-res="mantenida">Mantener</button><button class="btn pri" data-act="resolverApel" data-id="' + esc(r.id) + '" data-res="revertida">Revertir (volver a mostrar)</button></div>'
-            : '<div class="grid2"><div><label class="f" for="agMA-' + esc(r.id) + '">Decisión</label><select id="agMA-' + esc(r.id) + '"><option value="ninguna">No infringe las reglas</option><option value="advertir">Advertir, sin ocultar</option><option value="ocultar">Ocultar</option></select></div><div><label class="f" for="agMR-' + esc(r.id) + '">Regla aplicada</label><input type="text" id="agMR-' + esc(r.id) + '" maxlength="200" placeholder="Ej.: Sin datos personales"></div></div>' +
-            '<label class="f" for="agMM-' + esc(r.id) + '">Motivo (visible)</label><input type="text" id="agMM-' + esc(r.id) + '" maxlength="600"><div class="row" style="margin-top:8px"><button class="btn pri" data-act="decidir" data-id="' + esc(r.id) + '">Guardar decisión</button></div>') +
-          '<p class="msg" id="agMsgMod-' + esc(r.id) + '"></p></div>';
-      }).join('') : '<div class="empty">No hay reportes pendientes.</div>';
-      pintar('Moderación · Ágora', html);
-    }).catch(function (e) { falla('Moderación · Ágora', e); });
-  }
-
-  function vPlataforma() {
-    marcarSidebar('plataforma');
-    cargando('Operación · Ágora');
-    Promise.all([api('GET', '/espacios'), api('GET', '/organizaciones')]).then(function (r) {
-      var es = r[0].espacios, os = r[1].organizaciones;
-      var opE = es.map(function (e) { return '<option value="' + esc(e.id) + '">' + esc(e.nombre) + '</option>'; }).join('');
-      var html = '<h1>Operación de la plataforma</h1><p class="lead">Herramientas del equipo de LogoDemocracy: abrir espacios, verificar instituciones y otorgar credenciales. No sirven para gobernar los debates: eso corresponde a cada comunidad.</p>' +
-        '<div class="panel"><h3>Abrir un espacio comunitario</h3><label class="f" for="agPN">Nombre</label><input type="text" id="agPN" maxlength="120"><label class="f" for="agPS">Identificador corto <small>Se usa en enlaces. Si lo dejas vacío, se genera del nombre.</small></label><input type="text" id="agPS" maxlength="80">' +
-        '<label class="f" for="agPT">Territorio</label><input type="text" id="agPT" maxlength="160"><label class="f" for="agPD">Descripción</label><textarea id="agPD" maxlength="1200" style="min-height:70px"></textarea><label class="f" for="agPR">Reglas de convivencia iniciales</label><textarea id="agPR" maxlength="6000"></textarea>' +
-        '<div class="row" style="margin-top:10px"><button class="btn pri" data-act="crearEspacio">Abrir espacio</button></div><p class="msg" id="agMsgPE"></p></div>' +
-        '<div class="panel"><h3>Nombrar la primera coordinación de un espacio</h3><p class="muted small">Idealmente, la persona elegida por la comunidad. Después, la coordinación nombra a los demás.</p><label class="f" for="agPCE">Espacio</label><select id="agPCE">' + opE + '</select><label class="f" for="agPCM">Correo</label><input type="email" id="agPCM"><label class="f" for="agPCO">Motivo público</label><input type="text" id="agPCO" maxlength="200" placeholder="Ej.: elegida en asamblea vecinal del 5 de abril">' +
-        '<div class="row" style="margin-top:10px"><button class="btn" data-act="primeraCoord">Nombrar coordinación</button></div><p class="msg" id="agMsgPC"></p></div>' +
-        '<div class="panel inst"><h3>Verificar una institución</h3><label class="f" for="agPON">Nombre</label><input type="text" id="agPON" maxlength="160"><label class="f" for="agPOT">Tipo</label><select id="agPOT"><option value="municipalidad">Municipalidad</option><option value="publica">Otra institución pública</option><option value="comunitaria">Organización comunitaria</option><option value="fundacion">Fundación</option><option value="empresa">Empresa</option><option value="otra">Otra</option></select>' +
-        '<label class="f">Espacios donde puede actuar</label>' + (es.map(function (e) { return '<label class="check"><input type="checkbox" class="agPOE" value="' + esc(e.id) + '"> ' + esc(e.nombre) + '</label>'; }).join('') || '<p class="muted small">Primero abre un espacio.</p>') +
-        '<label class="f" for="agPONota">Cómo se verificó</label><input type="text" id="agPONota" maxlength="600"><div class="row" style="margin-top:10px"><button class="btn inst" data-act="crearOrg">Verificar institución</button></div><p class="msg" id="agMsgPO"></p></div>';
-      html += '<h2>Instituciones y credenciales</h2>' + (os.length ? os.map(function (o) {
-        return '<div class="panel inst"><div class="row"><b>' + esc(o.nombre) + '</b><span class="tag inst">' + esc(o.tipo) + '</span>' + (o.verificada ? '<span class="tag on">verificada</span>' : '') + '<span class="sp"></span><button class="btn sm" data-act="verCreds" data-id="' + esc(o.id) + '">Ver credenciales</button></div><div id="agCreds-' + esc(o.id) + '"></div>' +
-          '<details class="more"><summary>Otorgar una credencial</summary><label class="f" for="agCM-' + esc(o.id) + '">Correo de la persona</label><input type="email" id="agCM-' + esc(o.id) + '"><label class="f" for="agCC-' + esc(o.id) + '">Cargo</label><input type="text" id="agCC-' + esc(o.id) + '" maxlength="120">' +
-          '<label class="check"><input type="checkbox" class="agCP-' + esc(o.id) + '" value="publicar"> Publicar información</label><label class="check"><input type="checkbox" class="agCP-' + esc(o.id) + '" value="responder" checked> Responder oficialmente</label><label class="check"><input type="checkbox" class="agCP-' + esc(o.id) + '" value="comprometer"> Registrar compromisos</label>' +
-          '<label class="f" for="agCV-' + esc(o.id) + '">Vigente hasta (opcional)</label><input type="date" id="agCV-' + esc(o.id) + '"><div class="row" style="margin-top:8px"><button class="btn inst" data-act="otorgar" data-id="' + esc(o.id) + '">Otorgar</button></div><p class="msg" id="agMsgCr-' + esc(o.id) + '"></p></details></div>';
-      }).join('') : '<p class="muted">Aún no hay instituciones verificadas.</p>');
-      pintar('Operación · Ágora', html);
-    }).catch(function (e) { falla('Operación · Ágora', e); });
-  }
-
-  function vQueEs() {
-    marcarSidebar('que-es');
-    pintar('¿Qué es Ágora?', '<h1>¿Qué es Ágora?</h1>' +
-      '<p class="lead">Ágora es el espacio de participación democrática de LogoDemocracy. Sirve para que una comunidad transforme preocupaciones individuales en problemas colectivos, los discuta, construya propuestas y les haga seguimiento.</p>' + ciclo('') +
-      '<h2>El recorrido de un asunto</h2><ol>' +
-      '<li><b>Problema.</b> Alguien plantea un asunto: qué pasa, dónde y a quién afecta.</li>' +
-      '<li><b>Conversación.</b> Se comparten experiencias, preguntas y opiniones.</li>' +
-      '<li><b>Debate.</b> Se ordenan argumentos a favor y en contra, evidencias con fuentes y preguntas. La coordinación escribe una síntesis que cualquiera puede cuestionar.</li>' +
-      '<li><b>Propuestas.</b> Se escriben soluciones concretas, que varias personas pueden mejorar. Cada versión queda guardada.</li>' +
-      '<li><b>Participación.</b> Si la comunidad lo decide, se vota. También se puede cerrar con una síntesis o presentar una propuesta a una institución.</li>' +
-      '<li><b>Seguimiento.</b> Las instituciones registran compromisos y avances; la comunidad observa y aporta evidencias.</li></ol>' +
-      '<h2>Quién puede hacer qué</h2><div class="scroll-x"><table class="tabla"><tr><th>Acción</th><th>Miembro</th><th>Moderación</th><th>Coordinación</th><th>Institución</th></tr>' +
-      '<tr><td>Plantear asuntos, conversar, debatir, proponer, apoyar</td><td>Sí</td><td>Sí</td><td>Sí</td><td>Publica y responde en nombre de su institución</td></tr>' +
-      '<tr><td>Votar</td><td>Sí</td><td>Sí</td><td>Sí</td><td>No por ser institución</td></tr>' +
-      '<tr><td>Ocultar contenido que rompe las reglas (con motivo, apelable)</td><td>No</td><td>Sí</td><td>Sí</td><td><b>Nunca</b></td></tr>' +
-      '<tr><td>Cambiar etapas, escribir la síntesis, convocar votaciones</td><td>No</td><td>No</td><td>Sí</td><td><b>Nunca</b></td></tr>' +
-      '<tr><td>Registrar compromisos institucionales</td><td>No</td><td>No</td><td>No</td><td>Sí, con credencial</td></tr>' +
-      '<tr><td>Alterar resultados de votación</td><td colspan="4">Nadie</td></tr></table></div>' +
-      '<h2>Principios</h2><ul>' +
-      '<li><b>La comunidad es la dueña del espacio.</b> La municipalidad participa como actor institucional: informa, responde y se compromete, pero no modera ni controla las conversaciones.</li>' +
-      '<li><b>Transparencia.</b> Quién coordina y por qué es público. Las acciones relevantes quedan en un registro encadenado que cualquiera puede verificar.</li>' +
-      '<li><b>Voto secreto y auditable.</b> El sistema separa quién votó de qué votó. Al cerrar, todas las papeletas se publican sin nombres para que cualquiera recuente.</li>' +
-      '<li><b>Privacidad.</b> Ágora no usa tus datos de aprendizaje de los otros módulos ni los comparte con instituciones.</li>' +
-      '<li><b>La IA ayuda, no decide.</b> Puede proponer un borrador de síntesis a la coordinación, siempre marcado y revisado por una persona.</li>' +
-      '<li><b>Menores de 18 años.</b> Durante el piloto pueden leer, pero no escribir ni votar.</li></ul>' +
-      '<div class="alcance">Una votación de Ágora expresa una preferencia de la comunidad. No reemplaza las decisiones ni las competencias legales de la municipalidad, el concejo u otros órganos públicos.</div>');
-  }
-
-  function vCuadratica() {
-    marcarSidebar('cuadratica');
-    pintar('Votación cuadrática · Ágora', '<h1>¿Cómo funciona la votación cuadrática?</h1>' +
-      '<p class="lead">En una votación común, cada persona marca una opción y todos los votos pesan igual. La votación cuadrática permite además decir <b>cuánto te importa</b> cada cosa.</p>' +
-      '<h2>Con peras y manzanas</h2><p>Imagina que recibes 100 fichas para repartir entre varias ideas para tu barrio. Poner un voto en una idea cuesta 1 ficha. Pero cada voto extra en la <b>misma</b> idea cuesta más:</p>' + tablaCostos(10) +
-      '<p>El costo es el número de votos multiplicado por sí mismo. Por eso conviene repartir: 5 votos en una idea cuestan 25 fichas, pero 5 votos en cinco ideas distintas cuestan solo 5.</p>' +
-      '<div class="panel"><h3>Pruébalo</h3><div class="calc"><label for="agCalc">Votos en una opción: <b id="agCalcV">3</b></label><input type="range" id="agCalc" min="0" max="10" value="3" data-calc="1"><div><span class="big" id="agCalcC">9</span> <span class="muted">créditos de 100</span></div><div class="barra"><i id="agCalcB" style="width:9%"></i></div></div></div>' +
-      '<h2>¿Para qué sirve?</h2><p>Si a la mayoría le da un poco lo mismo y a un grupo le importa muchísimo, la votación común no lo muestra. La cuadrática sí: quien siente algo con fuerza puede concentrar votos, pero le sale caro, así que tiene que elegir qué es lo que más le importa.</p>' +
-      '<h2>Lo que no hace</h2><ul><li>No garantiza por sí sola una decisión más democrática: depende de quién puede votar, de reglas claras y de que no haya trampas.</li><li>No reemplaza las competencias legales de autoridades y órganos públicos.</li><li>En Ágora se usa en pilotos, con reglas publicadas antes de votar y resultados que cualquiera puede recontar.</li></ul>' +
-      '<h2>Cómo cuida Ágora la votación</h2><ul><li>Solo vota quien es parte del espacio (y, si así se configura, quien ya lo era cuando abrió la votación).</li><li>El sistema impide votar dos veces.</li><li>Tu voto es secreto: lo que votaste se guarda sin tu nombre.</li><li>Recibes un comprobante para verificar que tu voto está en el conteo.</li><li>Al cerrar, se publican todas las papeletas anónimas y tu navegador puede recontar.</li></ul>');
-  }
-
-  /* =========================================================
-     ACCIONES (delegación de eventos)
-     ========================================================= */
-  var ACT = {
-    ir: function (el) { ir(el.dataset.href); },
-    recargar: function () { render(); },
-    login: function () { pedirSesion(); },
-    tab: function (el) { S.tabs[S.asunto.asunto.id] = el.dataset.tab; [].forEach.call(document.querySelectorAll('.ag .tabs button'), function (b) { b.setAttribute('aria-selected', String(b === el)); }); cargarTab(el.dataset.tab); },
-    cerrarForm: function (el) { $(el.dataset.id).innerHTML = ''; },
-    filtrar: function (el) { S.filtro = { etapa: el.dataset.etapa, q: val('agBuscar') }; vEspacio(S.espacioId, S.filtro); },
-    buscar: function () { S.filtro = { etapa: (S.filtro || {}).etapa || '', q: val('agBuscar') }; vEspacio(S.espacioId, S.filtro); },
-    unirse: function (el) {
-      if (!$('agAcepto').checked) return mensaje('agMsgUnirse', 'Marca la casilla para aceptar las reglas.', 'err');
-      accion(el, 'agMsgUnirse', function () { return api('POST', '/espacios/' + S.espacioId + '/unirse', { aceptoReglas: true }).then(function () { vEspacio(S.espacioId); }); });
-    },
-    salir: function (el) { if (confirm('¿Salir de este espacio? Podrás volver cuando quieras.')) accion(el, null, function () { return api('POST', '/espacios/' + S.espacioId + '/salir').then(function () { vEspacio(S.espacioId); }); }); },
-    nuevoAsunto: function () { formNuevoAsunto(); },
-    crearAsunto: function (el) {
-      accion(el, 'agMsgAsunto', function () {
-        return api('POST', '/espacios/' + S.espacioId + '/asuntos', { titulo: val('agAT'), descripcion: val('agAD'), categoria: val('agAC'), contexto: val('agACtx'), fuentes: leerFuentes('agA', 2), comoOrganizacion: val('agAComo') || undefined })
-          .then(function (d) { ir('#/asunto/' + d.asunto.id); });
-      });
-    },
-    asignarRol: function (el) {
-      accion(el, 'agMsgRol', function () { return api('POST', '/espacios/' + S.espacioId + '/roles', { email: val('agRolEmail'), rol: val('agRolRol'), motivo: val('agRolMotivo') }).then(function (d) { mensaje('agMsgRol', 'Listo: ' + d.nombre + ' ahora es ' + d.rol + '.', 'ok'); }); });
-    },
-    guardarReglas: function (el) { accion(el, 'agMsgReglas', function () { return api('PUT', '/espacios/' + S.espacioId, { reglas: val('agReglas') }).then(function () { mensaje('agMsgReglas', 'Reglas guardadas.', 'ok'); }); }); },
-    seguir: function (el) {
-      var on = !!el.dataset.on, id = S.asunto.asunto.id;
-      accion(el, null, function () { return api(on ? 'DELETE' : 'POST', '/asuntos/' + id + '/seguir').then(function (d) { el.dataset.on = d.siguiendo ? '1' : ''; el.dataset.txt = d.siguiendo ? '✓ Siguiendo' : 'Seguir este asunto'; }); });
-    },
-    intervenir: function (el) {
-      var esp = el.dataset.espacio, como = val('agIvComo');
-      var tipo = val('agIvTipo') || (esp === 'debate' ? 'pregunta' : 'opinion');
-      var org = como && S.asunto.permisos.organizaciones.filter(function (o) { return o.id === como; })[0];
-      if (org && org.permisos.indexOf('responder') >= 0) tipo = 'respuesta_institucional';
-      var cuerpo = { espacio: esp, tipo: tipo, texto: val('agIvTxt'), posicion: val('agIvPos'), fuentes: esp === 'debate' ? leerFuentes('agIv', 2) : [], comoOrganizacion: como || undefined };
-      accion(el, 'agMsgIv', function () { return api('POST', '/asuntos/' + S.asunto.asunto.id + '/intervenciones', cuerpo).then(function () { cargarTab(esp); }); });
-    },
-    responder: function (el) {
-      var id = el.dataset.id, box = $('resp-' + id), p = S.asunto.permisos;
-      if (box.innerHTML) { box.innerHTML = ''; return; }
-      var orgs = p.organizaciones.filter(function (o) { return o.permisos.indexOf('responder') >= 0; });
-      box.innerHTML = '<div style="margin-top:8px"><textarea id="agR-' + esc(id) + '" maxlength="3000" placeholder="Tu respuesta" style="min-height:80px"></textarea>' +
-        (orgs.length ? '<select id="agRC-' + esc(id) + '" style="margin-top:6px">' + (p.participar ? '<option value="">Responder como yo</option>' : '') + orgs.map(function (o) { return '<option value="' + esc(o.id) + '">' + esc(o.nombre) + ' — respuesta institucional</option>'; }).join('') + '</select>' : '') +
-        '<div class="row" style="margin-top:6px"><button class="btn sm pri" data-act="enviarRespuesta" data-id="' + esc(id) + '">Responder</button></div><p class="msg" id="agRM-' + esc(id) + '"></p></div>';
-      $('agR-' + id).focus();
-    },
-    enviarRespuesta: function (el) {
-      var id = el.dataset.id, como = val('agRC-' + id), tab = S.tabs[S.asunto.asunto.id];
-      var espacio = tab === 'debate' ? 'debate' : 'conversacion';
-      accion(el, 'agRM-' + id, function () {
-        return api('POST', '/asuntos/' + S.asunto.asunto.id + '/intervenciones', { espacio: espacio, tipo: como ? 'respuesta_institucional' : 'respuesta', texto: val('agR-' + id), respondeA: id, comoOrganizacion: como || undefined })
-          .then(function () { cargarTab(espacio); });
-      });
-    },
-    reportar: function (el) {
-      if (!sesion()) return pedirSesion();
-      var motivos = Object.keys(MOTIVOS);
-      var pick = prompt('¿Por qué reportas este contenido? Escribe el número:\n' + motivos.map(function (k, i) { return (i + 1) + '. ' + MOTIVOS[k]; }).join('\n') + '\n\nLa crítica y el desacuerdo no son motivo de reporte.');
-      var i = parseInt(pick, 10) - 1; if (!(i >= 0 && i < motivos.length)) return;
-      var detalle = prompt('Detalle (opcional):') || '';
-      api('POST', '/reportes', { objetoTipo: el.dataset.tipo, objetoId: el.dataset.id, motivo: motivos[i], detalle: detalle })
-        .then(function (d) { alert(d.yaReportado ? 'Ya habías reportado este contenido.' : d.mensaje); }).catch(function (e) { alert(e.message); });
-    },
-    apelar: function (el) {
-      var t = prompt('Explica por qué crees que la decisión es incorrecta (mínimo 20 caracteres). La revisará una persona distinta de quien decidió.');
-      if (!t) return;
-      api('POST', '/apelaciones', { objetoTipo: el.dataset.tipo, objetoId: el.dataset.id, texto: t }).then(function (d) { alert(d.mensaje); }).catch(function (e) { alert(e.message); });
-    },
-    cambiarEtapa: function (el) {
-      accion(el, 'agMsgEtapa', function () { return api('POST', '/asuntos/' + S.asunto.asunto.id + '/etapa', { etapa: val('agEtapa'), motivo: val('agEtapaMotivo') }).then(function () { S.tabs[S.asunto.asunto.id] = null; vAsunto(S.asunto.asunto.id); }); });
-    },
-    formSintesis: function () { formSintesis(); },
-    borradorIA: function (el) {
-      accion(el, null, function () {
-        return api('POST', '/asuntos/' + S.asunto.asunto.id + '/sintesis/borrador-ia').then(function (d) { formSintesis(d.borrador, d.borrador.modelo || 'IA'); })
-          .catch(function (e) { $('agFormSint').innerHTML = '<p class="msg err">' + esc(e.message) + '</p>'; });
-      });
-    },
-    guardarSintesis: function (el) {
-      var cuerpo = { acuerdos: val('agSA'), desacuerdos: val('agSD'), preguntasAbiertas: val('agSQ'), texto: val('agST'), publicar: !!el.dataset.publicar, origen: el.dataset.ia ? 'ia_revisada' : 'humana', modeloIA: el.dataset.ia || undefined };
-      accion(el, 'agMsgSint', function () { return api('POST', '/asuntos/' + S.asunto.asunto.id + '/sintesis', cuerpo).then(function () { mensaje('agMsgSint', cuerpo.publicar ? 'Síntesis publicada en el debate.' : 'Borrador guardado.', 'ok'); if (S.tabs[S.asunto.asunto.id] === 'debate') cargarTab('debate'); }); });
-    },
-    publicarSintesis: function (el) { accion(el, 'agMsgPubS', function () { return api('POST', '/sintesis/' + el.dataset.id + '/publicar').then(function () { cargarTab('debate'); }); }); },
-    corregir: function (el) { accion(el, 'agMsgCorr', function () { return api('POST', '/sintesis/' + el.dataset.id + '/correcciones', { texto: val('agCorr') }).then(function () { cargarTab('debate'); }); }); },
-    formPropuesta: function () {
-      var p = S.asunto.permisos;
-      $('agFormProp').innerHTML = '<div class="panel" style="margin-top:10px"><label class="f" for="agNPt">Título <small>Qué propones, en una línea.</small></label><input type="text" id="agNPt" maxlength="160">' +
-        '<label class="f" for="agNPx">Propuesta <small>Qué se haría, quién, cuándo, con qué recursos. Concreta y comprensible.</small></label><textarea id="agNPx" maxlength="8000" style="min-height:180px"></textarea>' +
-        comoSelect('agNPc', p.organizaciones, 'publicar', !p.participar) +
-        '<label class="check"><input type="checkbox" id="agNPb"> Guardar como borrador (solo lo verás tú y tus coautores)</label>' +
-        '<div class="row" style="margin-top:10px"><button class="btn pri" data-act="crearPropuesta">Publicar propuesta</button><button class="btn link" data-act="cerrarForm" data-id="agFormProp">Cancelar</button></div><p class="msg" id="agMsgNP"></p></div>';
-    },
-    crearPropuesta: function (el) {
-      accion(el, 'agMsgNP', function () {
-        return api('POST', '/asuntos/' + S.asunto.asunto.id + '/propuestas', { titulo: val('agNPt'), texto: val('agNPx'), estado: $('agNPb').checked ? 'borrador' : 'abierta', comoOrganizacion: val('agNPc') || undefined })
-          .then(function (d) { ir('#/propuesta/' + d.propuesta.id); });
-      });
-    },
-    apoyar: function (el) {
-      var on = !!el.dataset.on, id = S.propuesta.propuesta.id;
-      accion(el, 'agMsgApoyo', function () {
-        return api(on ? 'DELETE' : 'POST', '/propuestas/' + id + '/apoyo').then(function (d) {
-          el.dataset.on = d.apoyada ? '1' : ''; el.dataset.txt = d.apoyada ? '✓ Apoyas esta propuesta' : 'Apoyar esta propuesta';
-          el.classList.toggle('pri', !d.apoyada); $('agApoyos').textContent = plural(d.apoyos, 'apoyo', 'apoyos');
-        });
-      });
-    },
-    guardarVersion: function (el) {
-      var x = S.propuesta.propuesta;
-      accion(el, 'agMsgVer', function () { return api('PUT', '/propuestas/' + x.id, { titulo: val('agPEt'), texto: val('agPEx'), resumenCambio: val('agPEr'), versionBase: x.version }).then(function () { vPropuesta(x.id); }); });
-    },
-    verDiff: function (el) {
-      var n = parseInt(el.dataset.n, 10), id = S.propuesta.propuesta.id, box = $('agDiff');
-      box.innerHTML = '<div class="cargando">Comparando…</div>';
-      Promise.all([api('GET', '/propuestas/' + id + '/versiones/' + (n - 1)), api('GET', '/propuestas/' + id + '/versiones/' + n)]).then(function (r) {
-        var a = r[0].version, b = r[1].version;
-        box.innerHTML = '<h3>Cambios de la versión ' + (n - 1) + ' a la ' + n + '</h3><p class="muted small">' + esc(b.resumenCambio) + ' — ' + esc(b.autor.nombre) + '. <ins style="text-decoration:none">Verde</ins>: agregado; <del>rojo</del>: quitado.</p>' +
-          (a.titulo !== b.titulo ? '<p><b>Título:</b> <del>' + esc(a.titulo) + '</del> → <ins>' + esc(b.titulo) + '</ins></p>' : '') + diffPalabras(a.texto, b.texto);
-        box.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      }).catch(function (e) { box.innerHTML = '<p class="msg err">' + esc(e.message) + '</p>'; });
-    },
-    estadoProp: function (el) {
-      var id = S.propuesta.propuesta.id, est = el.dataset.estado;
-      if (est === 'retirada' && !confirm('¿Retirar la propuesta? Podrás reabrirla después.')) return;
-      accion(el, 'agMsgGest', function () { return api('POST', '/propuestas/' + id + '/estado', { estado: est }).then(function () { vPropuesta(id); }); });
-    },
-    presentar: function () {
-      $('agPresentar').innerHTML = '<label class="f" for="agPA">¿A quién se presenta? <small>Ej.: «Concejo Municipal, sesión del 12 de mayo».</small></label><input type="text" id="agPA" maxlength="200"><div class="row" style="margin-top:8px"><button class="btn pri" data-act="confirmarPresentar">Marcar como presentada</button></div>';
-    },
-    confirmarPresentar: function (el) {
-      var id = S.propuesta.propuesta.id;
-      accion(el, 'agMsgGest', function () { return api('POST', '/propuestas/' + id + '/estado', { estado: 'presentada', presentadaA: val('agPA') }).then(function () { vPropuesta(id); }); });
-    },
-    coautor: function (el) {
-      var id = S.propuesta.propuesta.id;
-      accion(el, 'agMsgGest', function () { return api('POST', '/propuestas/' + id + '/coautores', { email: val('agCoEmail') }).then(function () { vPropuesta(id); }); });
-    },
-    formVotacion: function (el) { formVotacion(el.dataset.asunto); },
-    crearVotacion: function (el) {
-      var props = [].map.call(document.querySelectorAll('.agVProp:checked'), function (c) { return c.value; });
-      var ci = val('agVCi');
-      var cuerpo = {
-        asuntoId: el.dataset.asunto || undefined, titulo: val('agVT'), pregunta: val('agVP'), metodo: val('agVM'),
-        propuestaIds: props, opciones: val('agVO').split('\n').map(function (s) { return s.trim(); }).filter(Boolean),
-        creditos: parseInt(val('agVC'), 10) || 100, permiteEnContra: $('agVEC').checked, requiereMembresiaPrevia: $('agVMP').checked,
-        cierra: ci ? new Date(ci).toISOString() : '', reglasTexto: val('agVR')
-      };
-      accion(el, 'agMsgVot', function () { return api('POST', '/espacios/' + S.espacioId + '/votaciones', cuerpo).then(function (d) { ir('#/votacion/' + d.votacion.id); }); });
-    },
-    empezarVoto: function () {
-      if (!$('agEntiendo').checked) return mensaje('agMsgEnt', 'Marca la casilla para confirmar que leíste cómo funciona.', 'err');
-      S.voto = {}; $('agVoto').innerHTML = boletaHTML(S.votacion); pintarCreditos();
-    },
-    paso: function (el) {
-      var v = S.votacion, id = el.dataset.op, d = parseInt(el.dataset.d, 10);
-      var n = (S.voto[id] || 0) + d, min = v.permiteEnContra ? -v.maxVotosPorOpcion : 0;
-      if (n > v.maxVotosPorOpcion || n < min) return;
-      S.voto[id] = n; pintarCreditos();
-    },
-    enviarVoto: function (el) {
-      var v = S.votacion, asig;
-      if (v.metodo === 'simple') { var r = document.querySelector('input[name="agOp"]:checked'); if (!r) return mensaje('agMsgVoto', 'Elige una opción.', 'err'); asig = [{ opcionId: r.value, votos: 1 }]; }
+  /* ---------- resumen mensual ---------- */
+  function vResumen() {
+    cargando('Mi mes');
+    api('GET', '/resumen').then(function (r) {
+      var html = '<a class="back" href="#/conversar">← Volver</a><h1>Tu mes en Ágora</h1>';
+      if (!r.conversaciones) html += '<div class="empty">Este mes aún no has conversado. Cuando lo hagas, aquí verás lo que pasó en tus conversaciones.</div>';
       else {
-        asig = Object.keys(S.voto).filter(function (k) { return S.voto[k]; }).map(function (k) { return { opcionId: k, votos: S.voto[k] }; });
-        if (!asig.length) return mensaje('agMsgVoto', 'Pon al menos un voto.', 'err');
-        if (costoTotal() > v.creditos) return mensaje('agMsgVoto', 'Usaste más créditos de los que tienes.', 'err');
+        html += '<div class="cifras">' +
+          '<div class="cifra"><b>' + r.conversaciones + '</b><span>conversaciones</span></div>' +
+          '<div class="cifra"><b>' + r.distintas + '</b><span>con valores distintos a los tuyos</span></div>' +
+          '<div class="cifra"><b>' + r.paises.length + '</b><span>' + (r.paises.length === 1 ? 'país' : 'países') + (r.paises.length ? ': ' + esc(r.paises.map(pais).join(', ')) : '') + '</span></div>' +
+          (r.fidelidadRecibida != null ? '<div class="cifra"><b>' + r.fidelidadRecibida + ' / 5</b><span>qué tan fiel fue tu resumen de la otra postura, según la otra persona</span></div>' : '') +
+          '<div class="cifra"><b>' + r.hicistePensar + '</b><span>personas dijeron que las hiciste pensar</span></div>' +
+          (r.termometro != null ? '<div class="cifra"><b>' + (r.termometro > 0 ? '+' : '') + r.termometro + '</b><span>cambio en cuán cercano/a te sientes de quienes piensan distinto</span></div>' : '') + '</div>';
       }
-      var resumen = asig.map(function (a) { var o = v.opciones.filter(function (x) { return x.id === a.opcionId; })[0]; return '• ' + o.texto + (v.metodo === 'cuadratica' ? ': ' + a.votos + ' votos' : ''); }).join('\n');
-      if (!confirm('Vas a enviar este voto (no se puede cambiar):\n\n' + resumen)) return;
-      accion(el, 'agMsgVoto', function () {
-        return api('POST', '/votaciones/' + v.id + '/votar', { asignacion: asig, entiendo: true }).then(function (d) {
-          $('agVoto').innerHTML = '<div class="panel"><h3>✓ Tu voto quedó registrado</h3><p>' + esc(d.mensaje) + '</p><div class="recibo" id="agReciboTxt">' + esc(d.recibo) + '</div>' +
-            '<div class="row"><button class="btn" data-act="copiar">Copiar comprobante</button></div><p class="small muted">Si pierdes el comprobante, tu voto igual cuenta; solo no podrás verificarlo.</p></div>';
-        });
-      });
-    },
-    copiar: function (el) {
-      var t = $('agReciboTxt').textContent;
-      (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () { el.textContent = '✓ Copiado'; }, function () { prompt('Copia tu comprobante:', t); });
-    },
-    verificarRecibo: function (el) {
-      accion(el, 'agMsgRecibo', function () {
-        return api('POST', '/votaciones/' + S.votacion.id + '/verificar', { recibo: val('agRecibo') }).then(function (d) {
-          mensaje('agMsgRecibo', d.incluido ? '✓ Tu voto está registrado' + (d.cerrada ? ' y fue contado.' : '. Se contará al cierre.') : 'Ese comprobante no corresponde a ningún voto de esta votación.', d.incluido ? 'ok' : 'err');
-        });
-      });
-    },
-    recontar: function (el) { recontar(el); },
-    anular: function (el) {
-      if (!confirm('¿Anular esta votación? Es irreversible y queda en el registro público.')) return;
-      accion(el, 'agMsgAnular', function () { return api('POST', '/votaciones/' + S.votacion.id + '/anular', { motivo: val('agAnular') }).then(function () { vVotacion(S.votacion.id); }); });
-    },
-    formCompromiso: function () {
-      var orgs = S.asunto.permisos.organizaciones.filter(function (o) { return o.permisos.indexOf('comprometer') >= 0; });
-      $('agFormComp').innerHTML = '<div class="panel inst" style="margin-top:10px"><label class="f" for="agCOrg">Institución</label><select id="agCOrg">' + orgs.map(function (o) { return '<option value="' + esc(o.id) + '">' + esc(o.nombre) + '</option>'; }).join('') + '</select>' +
-        '<label class="f" for="agCD">Compromiso <small>Qué se hará, de forma verificable.</small></label><textarea id="agCD" maxlength="2000"></textarea>' +
-        '<div class="grid2"><div><label class="f" for="agCR">Unidad responsable</label><input type="text" id="agCR" maxlength="160"></div><div><label class="f" for="agCF">Fecha comprometida</label><input type="date" id="agCF"></div></div>' +
-        '<div class="row" style="margin-top:10px"><button class="btn inst" data-act="crearCompromiso">Registrar compromiso</button></div><p class="msg" id="agMsgCN"></p></div>';
-    },
-    crearCompromiso: function (el) {
-      accion(el, 'agMsgCN', function () {
-        return api('POST', '/asuntos/' + S.asunto.asunto.id + '/compromisos', { comoOrganizacion: val('agCOrg'), descripcion: val('agCD'), responsable: val('agCR'), fechaComprometida: val('agCF') || undefined })
-          .then(function () { cargarTab('seguimiento'); });
-      });
-    },
-    actualizarCompromiso: function (el) {
-      var id = el.dataset.id, comoOrg = el.dataset.org && $('agCompOrg-' + id) && $('agCompOrg-' + id).checked;
-      var cuerpo = { texto: val('agCompTxt-' + id), evidencias: leerFuentes('agCe' + id, 2) };
-      if (comoOrg) { cuerpo.comoOrganizacion = el.dataset.org; cuerpo.estado = val('agCompEst-' + id); }
-      accion(el, 'agMsgComp-' + id, function () { return api('POST', '/compromisos/' + id + '/actualizaciones', cuerpo).then(function () { cargarTab('seguimiento'); }); });
-    },
-    decidir: function (el) {
-      var id = el.dataset.id;
-      accion(el, 'agMsgMod-' + id, function () { return api('POST', '/reportes/' + id + '/decision', { accion: val('agMA-' + id), regla: val('agMR-' + id), motivo: val('agMM-' + id) }).then(function () { vModeracion(); }); });
-    },
-    resolverApel: function (el) {
-      var id = el.dataset.id;
-      accion(el, 'agMsgMod-' + id, function () { return api('POST', '/reportes/' + id + '/apelacion', { resultado: el.dataset.res, motivo: val('agApM-' + id) }).then(function () { vModeracion(); }); });
-    },
-    crearEspacio: function (el) {
-      accion(el, 'agMsgPE', function () {
-        return api('POST', '/espacios', { nombre: val('agPN'), slug: val('agPS') || undefined, territorio: val('agPT'), descripcion: val('agPD'), reglas: val('agPR') })
-          .then(function (d) { mensaje('agMsgPE', 'Espacio «' + d.espacio.nombre + '» abierto.', 'ok'); setTimeout(vPlataforma, 900); });
-      });
-    },
-    primeraCoord: function (el) {
-      accion(el, 'agMsgPC', function () { return api('POST', '/espacios/' + val('agPCE') + '/roles', { email: val('agPCM'), rol: 'coordinador', motivo: val('agPCO') }).then(function (d) { mensaje('agMsgPC', d.nombre + ' ahora coordina el espacio.', 'ok'); }); });
-    },
-    crearOrg: function (el) {
-      var es = [].map.call(document.querySelectorAll('.agPOE:checked'), function (c) { return c.value; });
-      accion(el, 'agMsgPO', function () { return api('POST', '/organizaciones', { nombre: val('agPON'), tipo: val('agPOT'), espacios: es, nota: val('agPONota') }).then(function () { vPlataforma(); }); });
-    },
-    verCreds: function (el) {
-      var id = el.dataset.id, box = $('agCreds-' + id);
-      api('GET', '/organizaciones/' + id + '/credenciales').then(function (d) {
-        box.innerHTML = d.credenciales.length ? '<ul>' + d.credenciales.map(function (c) {
-          return '<li>' + esc(c.nombre) + ' &lt;' + esc(c.email) + '&gt; · ' + esc(c.cargo || '') + ' · ' + esc((c.permisos || []).join(', ')) + (c.revocada ? ' <span class="tag bad">revocada</span>' : ' <button class="btn link sm" data-act="revocar" data-id="' + esc(c.id) + '" data-org="' + esc(id) + '">Revocar</button>') + '</li>';
-        }).join('') + '</ul>' : '<p class="muted small">Sin credenciales.</p>';
-      }).catch(function (e) { box.innerHTML = '<p class="msg err">' + esc(e.message) + '</p>'; });
-    },
-    otorgar: function (el) {
-      var id = el.dataset.id, perms = [].map.call(document.querySelectorAll('.agCP-' + id + ':checked'), function (c) { return c.value; });
-      accion(el, 'agMsgCr-' + id, function () {
-        return api('POST', '/organizaciones/' + id + '/credenciales', { email: val('agCM-' + id), cargo: val('agCC-' + id), permisos: perms, vigenteHasta: val('agCV-' + id) || undefined })
-          .then(function () { mensaje('agMsgCr-' + id, 'Credencial otorgada.', 'ok'); ACT.verCreds({ dataset: { id: id } }); });
-      });
-    },
-    revocar: function (el) {
-      var motivo = prompt('Motivo de la revocación (queda en el registro):'); if (!motivo) return;
-      api('POST', '/credenciales/' + el.dataset.id + '/revocar', { motivo: motivo }).then(function () { ACT.verCreds({ dataset: { id: el.dataset.org } }); }).catch(function (e) { alert(e.message); });
+      html += '<p class="hint">Sin rachas ni puntos: esto es solo para ti.</p>';
+      pintar('Mi mes', html);
+    }).catch(function (e) { falla('Mi mes', e); });
+  }
+
+  /* ---------- equipo de cuidado ---------- */
+  function vEquipo() {
+    if (!S.yo.moderador) return ir('#/');
+    cargando('Equipo');
+    Promise.all([api('GET', '/equipo/alertas'), api('GET', '/equipo/temas')]).then(function (r) {
+      var al = r[0], te = r[1];
+      var html = '<h1>Equipo de cuidado</h1><h2>Alertas abiertas (' + al.abiertas + ')</h2>';
+      html += al.alertas.length ? al.alertas.map(function (a) {
+        return '<div class="card"><div class="row"><span class="tag ' + (a.tipo === 'reporte' ? 'warn' : '') + '">' + esc(a.tipo) + '</span><span class="tag">' + esc(a.categoria) + '</span><span class="tag">' + esc(a.grupo === 'adolescente' ? 'adolescentes' : 'adultos') + '</span>' + (a.conversacion && a.conversacion.prueba ? '<span class="tag warn">prueba</span>' : '') + '<span class="sp"></span><span class="small muted">' + esc(new Date(a.fecha).toLocaleString()) + '</span></div>' +
+          '<p style="margin-top:8px">' + esc(a.explicacion || '(sin detalle)') + '</p><p class="small muted">Tema: ' + esc(a.conversacion ? a.conversacion.tema : '') + ' · Señalado: ' + esc(a.señalado || '—') + ' · Conversación: ' + esc(a.conversacion ? a.conversacion.estado : '') + '</p>' +
+          '<div class="row"><button class="btn sm" data-act="verConv" data-id="' + esc(a.conversacionId) + '">Leer conversación</button>' +
+          ['reanudar', 'cerrar', 'suspender', 'descartar'].map(function (x) { return '<button class="btn sm' + (x === 'suspender' ? ' bad' : '') + '" data-act="resolver" data-id="' + esc(a.id) + '" data-accion="' + x + '">' + x[0].toUpperCase() + x.slice(1) + '</button>'; }).join('') + '</div><div id="conv-' + esc(a.conversacionId) + '"></div></div>';
+      }).join('') : '<div class="empty">No hay alertas abiertas.</div>';
+      html += '<p class="msg" id="eqMsg"></p><h2>Temas de la semana</h2><p class="muted">Propón entre 3 y 5 preguntas abiertas y neutrales, una por línea. Lo que se vota en una semana es el tema de la semana siguiente.</p>';
+      html += te.temas.map(function (x) {
+        var k = x.semana + '-' + x.grupo;
+        return '<div class="card"><h3>' + esc(x.semana) + (x.semana === te.semanaActual ? ' (esta semana)' : '') + ' · ' + (x.grupo === 'adolescente' ? 'adolescentes' : 'adultos') + '</h3>' +
+          (x.votacion ? '<p class="small">' + esc(x.votacion.estado) + (x.votacion.ganador ? ' · ganó: ' + esc(x.votacion.ganador) : '') + '</p><ul>' + x.votacion.candidatos.map(function (c) { return '<li>' + esc(c.texto) + '</li>'; }).join('') + '</ul>' : '<p class="muted small">Sin preguntas.</p>') +
+          (x.semana >= te.semanaActual && (!x.votacion || x.votacion.estado === 'abierta') ? '<textarea id="tm-' + esc(k) + '" placeholder="Una pregunta por línea">' + esc(x.votacion ? x.votacion.candidatos.map(function (c) { return c.texto; }).join('\n') : '') + '</textarea><button class="btn sm" data-act="proponer" data-semana="' + esc(x.semana) + '" data-grupo="' + esc(x.grupo) + '">Guardar preguntas</button><p class="msg" id="tmm-' + esc(k) + '"></p>' : '') + '</div>';
+      }).join('');
+      pintar('Equipo', html);
+    }).catch(function (e) { falla('Equipo', e); });
+  }
+
+  /* ---------- acciones ---------- */
+  function alClic(ev) {
+    var b = ev.target.closest('[data-act]'); if (!b || !root.contains(b)) return;
+    var a = b.dataset.act;
+    if (b.tagName === 'A' && a !== 'salirSala') return;
+    ev.preventDefault();
+    var C = S.chat;
+    switch (a) {
+      case 'recargar': render(); break;
+      case 'login': pedirSesion(); break;
+      case 'didit': accion(b, 'vMsg', function () { return api('POST', '/verificacion/iniciar').then(function (r) { location.href = r.url; }); }, 'Abriendo…'); break;
+      case 'prueba': accion(b, 'vMsg', function () { return api('POST', '/verificacion/prueba', { grupo: b.dataset.grupo }).then(function (y) { S.yo = y; ir(y.perfil ? '#/conversar' : '#/valores'); }); }); break;
+      case 'likert': {
+        var i = Number(b.dataset.i); S.resp[i] = Number(b.dataset.v);
+        [].forEach.call(b.parentNode.children, function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+        var it = $('it' + i); if (it) it.classList.remove('falta');
+        progreso();
+        var sig = $('it' + (i + 1)); if (sig && !S.resp[i + 1]) sig.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        break;
+      }
+      case 'guardarValores': {
+        var f = S.resp.indexOf(0);
+        if (f >= 0) { mensaje('valMsg', 'Falta responder la pregunta ' + (f + 1) + '.', 'err'); var it2 = $('it' + f); if (it2) { it2.classList.add('falta'); it2.scrollIntoView({ behavior: 'smooth', block: 'center' }); } break; }
+        accion(b, 'valMsg', function () { return api('POST', '/valores', { respuestas: S.resp }).then(function (y) { S.yo = y; ir('#/perfil'); }); }, 'Calculando…');
+        break;
+      }
+      case 'inscribir': accion(b, 'encMsg', function () { return api('POST', '/encuentro/inscripcion', { modo: b.dataset.modo }).then(vConversar); }); break;
+      case 'desinscribir': accion(b, 'encMsg', function () { return api('DELETE', '/encuentro/inscripcion').then(vConversar); }); break;
+      case 'prepEncuentro': S.prep = { tipo: 'encuentro', tema: S.temaSemana, modo: b.dataset.sug || 'sorpresa' }; ir('#/preparar'); break;
+      case 'prepSemana': S.prep = { tipo: 'semana', tema: S.temaSemana, modo: null }; ir('#/preparar'); break;
+      case 'prepPropio': S.prep = { tipo: 'propio', tema: '', modo: null }; ir('#/preparar'); break;
+      case 'prepMesa': S.prep = { tipo: 'mesa', tema: b.dataset.tema, mesaId: b.dataset.id, modo: 'sorpresa' }; ir('#/preparar'); break;
+      case 'modo': guardarPrep(); S.prep.modo = b.dataset.modo; [].forEach.call(document.querySelectorAll('.opcion'), function (x) { x.setAttribute('aria-pressed', String(x === b)); }); break;
+      case 'reconstruir': {
+        guardarPrep();
+        accion(b, 'recMsg', function () {
+          return api('POST', '/postura/reconstruir', { tema: S.prep.tema, postura: S.prep.postura }).then(function (r) { S.prep.recon = r; $('recOut').innerHTML = reconHtml(r); });
+        }, 'LOGOS está leyendo…');
+        break;
+      }
+      case 'reconOk': S.prep.recon.confirmada = true; $('recOut').innerHTML = reconHtml(S.prep.recon); break;
+      case 'reconNo': S.prep.recon = null; $('recOut').innerHTML = ''; var pp = $('pPostura'); if (pp) pp.focus(); mensaje('recMsg', 'Precisa lo que piensas y vuelve a pedirle a LOGOS que lo resuma.', 'ok'); break;
+      case 'entrarSala': {
+        guardarPrep();
+        var p = S.prep;
+        if (!p.modo) { mensaje('prepMsg', 'Elige con quién quieres conversar.', 'err'); break; }
+        if (p.tipo === 'propio' && p.tema.length < 6) { mensaje('prepMsg', 'Escribe el tema sobre el que quieres conversar.', 'err'); break; }
+        accion(b, 'prepMsg', function () {
+          return api('POST', '/espera', { tipoTema: p.tipo, tema: p.tema, mesaId: p.mesaId, modo: p.modo, paisPref: p.paisPref, postura: p.postura, reconstruccion: p.recon && p.recon.confirmada ? p.recon : null, termAntes: p.termAntes })
+            .then(function (r) { ir(r.estado === 'emparejada' ? '#/c/' + r.conversacionId : '#/sala'); });
+        }, 'Entrando…');
+        break;
+      }
+      case 'ampliar': api('PATCH', '/espera', { paisPref: null }).catch(function () {}); break;
+      case 'modoSorpresa': api('PATCH', '/espera', { modo: 'sorpresa' }).catch(function () {}); break;
+      case 'salirSala': parar(); api('DELETE', '/espera').catch(function () {}).then(function () { ir('#/conversar'); }); break;
+      case 'aceptar': accion(b, 'acuMsg', function () { return api('POST', '/conversaciones/' + C.id + '/acuerdos'); }); break;
+      case 'cancelarConv': parar(); api('POST', '/conversaciones/' + C.id + '/terminar').catch(function () {}).then(function () { S.chat = null; ir('#/conversar'); }); break;
+      case 'enviar': {
+        var tx = val('txt');
+        if (tx.length < 2) { mensaje('chatMsg', 'Escribe algo antes de enviar.', 'err'); break; }
+        accion(b, 'chatMsg', function () {
+          return api('POST', '/conversaciones/' + C.id + '/mensajes', { tipo: b.dataset.tipo, texto: tx }).then(function () { $('txt').value = ''; C.firma = ''; return refrescarEstados(); });
+        }, 'Enviando…');
+        break;
+      }
+      case 'confirmar': accion(b, 'chatMsg', function () { return api('POST', '/conversaciones/' + C.id + '/confirmar', { seq: Number(b.dataset.seq), ok: true }).then(function () { C.firma = ''; return refrescarEstados(); }); }); break;
+      case 'precisar': {
+        var pr = prompt('¿Qué quieres precisar? Escribe lo que faltó o lo que no era así.');
+        if (!pr) break;
+        accion(b, 'chatMsg', function () { return api('POST', '/conversaciones/' + C.id + '/confirmar', { seq: Number(b.dataset.seq), ok: false, precision: pr }).then(function () { C.firma = ''; return refrescarEstados(); }); });
+        break;
+      }
+      case 'ayudaReform': accion(b, 'chatMsg', function () { return api('POST', '/conversaciones/' + C.id + '/ayuda', { tipo: 'reformular' }).then(function (r) { if (r.borrador) $('txt').value = r.borrador; mensaje('chatMsg', 'LOGOS propuso un borrador. Ajústalo con tus palabras antes de enviarlo.', 'ok'); }); }, 'LOGOS…'); break;
+      case 'ayudaValores': {
+        var bo = val('txt');
+        if (bo.length < 5) { mensaje('chatMsg', 'Escribe primero lo que quieres decir; LOGOS te ayudará a decirlo desde lo que le importa a la otra persona.', 'err'); break; }
+        accion(b, 'chatMsg', function () { return api('POST', '/conversaciones/' + C.id + '/ayuda', { tipo: 'valores', texto: bo }).then(function (r) { if (r.propuesta) { $('txt').value = r.propuesta; mensaje('chatMsg', 'Esta es una propuesta de LOGOS. Revísala: tiene que seguir diciendo lo que tú piensas.', 'ok'); } }); }, 'LOGOS…');
+        break;
+      }
+      case 'terminar': if (confirm('¿Terminar la conversación y pasar al cierre?')) api('POST', '/conversaciones/' + C.id + '/terminar').catch(function () {}); break;
+      case 'reportar': {
+        var rp = $('reporte'); if (!rp) break;
+        rp.innerHTML = '<div class="panel bad"><h3>Reportar y salir</h3><p class="small">La conversación termina de inmediato y el equipo de cuidado la revisa. La otra persona no podrá volver a contactarte.</p>' +
+          Object.keys(MOTIVOS).map(function (k, i) { return '<label class="check"><input type="radio" name="motivo" value="' + k + '"' + (i === 0 ? ' checked' : '') + '> <span>' + esc(MOTIVOS[k]) + '</span></label>'; }).join('') +
+          '<label class="f" for="repDet">Si quieres, cuéntanos qué pasó<small>Opcional</small></label><textarea id="repDet" maxlength="600"></textarea>' +
+          '<div class="row" style="margin-top:8px"><button class="btn bad" data-act="reportarOk">Reportar y salir</button><button class="btn link" data-act="reportarNo">Cancelar</button></div></div>';
+        rp.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        break;
+      }
+      case 'reportarNo': { var rp2 = $('reporte'); if (rp2) rp2.innerHTML = ''; break; }
+      case 'reportarOk': {
+        var sel = document.querySelector('input[name="motivo"]:checked');
+        var motivo = sel ? sel.value : 'otro', det = val('repDet');
+        parar();
+        accion(b, 'chatMsg', function () {
+          return api('POST', '/conversaciones/' + C.id + '/reportar', { motivo: motivo, texto: det }).then(function () {
+            S.chat = null;
+            pintar('Gracias', '<h1>Saliste de la conversación</h1><div class="panel ok">Gracias por avisarnos. El equipo de cuidado revisará la conversación. La otra persona no puede volver a contactarte.</div><p>Si sientes que estás en peligro, habla con un adulto de confianza o llama a los servicios de emergencia de tu país.</p><a class="btn pri full" href="#/conversar">Volver</a>');
+          });
+        }, 'Saliendo…');
+        break;
+      }
+      case 'cerrar': {
+        var st = val('steel');
+        if (st.length < 10) { mensaje('cieMsg', 'Escribe al menos una frase con lo mejor de lo que dijo la otra persona.', 'err'); break; }
+        accion(b, 'cieMsg', function () {
+          return api('POST', '/conversaciones/' + C.id + '/cierre', { steelman: st, meHizoPensar: $('pensar').checked, termDespues: Number($('term2').value) }).then(function () { C.v.yo.cierreHecho = true; actualizarCierre(C.v, true); });
+        }, 'Guardando…');
+        break;
+      }
+      case 'fidelidad': api('POST', '/conversaciones/' + C.id + '/fidelidad', { valor: Number(b.dataset.v) }).then(function () { C.v.yo.fidelidadDada = true; actualizarCierre(C.v, true); }).catch(function (e) { alert(e.message); }); break;
+      case 'mas': case 'menos': {
+        var id = b.dataset.id, v = S.votacion, n = S.voto.votos[id] || 0;
+        n = a === 'mas' ? n + 1 : Math.max(0, n - 1);
+        if (n > v.maxVotosPorOpcion) n = v.maxVotosPorOpcion;
+        var prueba = Object.assign({}, S.voto.votos); prueba[id] = n;
+        var costo = Object.keys(prueba).reduce(function (s, k) { return s + prueba[k] * prueba[k]; }, 0);
+        if (costo > v.creditos) { mensaje('votoMsg', 'No te alcanzan los créditos: quita votos de otra pregunta.', 'err'); break; }
+        mensaje('votoMsg', '');
+        S.voto.votos = prueba; pintarCands();
+        break;
+      }
+      case 'votar': {
+        var asig = Object.keys(S.voto.votos).filter(function (k) { return S.voto.votos[k] > 0; }).map(function (k) { return { opcionId: k, votos: S.voto.votos[k] }; });
+        if (!asig.length) { mensaje('votoMsg', 'Pon al menos un voto.', 'err'); break; }
+        accion(b, 'votoMsg', function () { return api('POST', '/temas/' + S.votacion.id + '/votar', { asignacion: asig }).then(function (r) { pintar('Tema de la semana', '<h1>¡Listo!</h1><div class="panel ok">Tu voto quedó registrado de forma anónima.</div><p>Tu comprobante: <b>' + esc(r.recibo) + '</b></p><p class="muted">Guárdalo si quieres verificar después que tu voto se contó.</p><a class="btn pri full" href="#/conversar">Volver</a>'); }); });
+        break;
+      }
+      case 'verConv': api('GET', '/equipo/conversaciones/' + b.dataset.id).then(function (c) {
+        var d = $('conv-' + b.dataset.id); if (!d) return;
+        d.innerHTML = '<div class="panel" style="max-height:360px;overflow:auto">' + c.mensajes.map(function (m) { return '<p class="small"><b>' + esc(m.de) + '</b> <span class="muted">(' + esc(m.tipo) + ')</span>: ' + esc(m.texto) + '</p>'; }).join('') + '</div>';
+      }).catch(function (e) { mensaje('eqMsg', e.message, 'err'); }); break;
+      case 'resolver': {
+        if (b.dataset.accion === 'suspender' && !confirm('¿Suspender la participación de la persona señalada?')) break;
+        var nota = prompt('Nota para el registro (opcional):') || '';
+        accion(b, 'eqMsg', function () { return api('POST', '/equipo/alertas/' + b.dataset.id, { accion: b.dataset.accion, nota: nota }).then(vEquipo); });
+        break;
+      }
+      case 'proponer': {
+        var key = b.dataset.semana + '-' + b.dataset.grupo;
+        accion(b, 'tmm-' + key, function () { return api('POST', '/equipo/temas', { semana: b.dataset.semana, grupo: b.dataset.grupo, candidatos: val('tm-' + key).split('\n') }).then(function () { mensaje('tmm-' + key, 'Guardado.', 'ok'); }); });
+        break;
+      }
     }
-  };
+  }
+  function alCambiar(ev) {
+    var t = ev.target;
+    if (t.classList && t.classList.contains('acu')) { var bt = $('btnAceptar'); if (bt && !(S.chat && S.chat.v && S.chat.v.yo.acepto)) bt.disabled = [].some.call(document.querySelectorAll('.acu'), function (x) { return !x.checked; }); }
+    if (t.id === 'pTerm') $('pTermV').textContent = t.value;
+    if (t.id === 'term2') $('term2V').textContent = t.value;
+  }
 
   /* ---------- enrutador ---------- */
   function render() {
-    var partes = location.hash.replace(/^#\/?/, '').split('/');
-    var v = partes[0] || '', id = partes[1];
-    if (v === 'espacio' && id) return vEspacio(id);
-    if (v === 'asunto' && id) return vAsunto(id, partes[2]);
-    if (v === 'propuesta' && id) return vPropuesta(id);
-    if (v === 'votacion' && id) return vVotacion(id);
-    if (v === 'registro' && id) return vRegistro(id);
-    if (v === 'mis-asuntos') return vMisAsuntos();
-    if (v === 'moderacion') return vModeracion();
-    if (v === 'plataforma') return vPlataforma();
-    if (v === 'que-es') return vQueEs();
-    if (v === 'cuadratica') return vCuadratica();
-    return vInicio();
+    parar();
+    var h = (location.hash || '#/').replace(/^#\/?/, '');
+    var partes = h.split('/'), vista = partes[0] || 'inicio';
+    marcarSidebar(vista === 'c' || vista === 'sala' || vista === 'preparar' ? 'conversar' : vista);
+    if (vista === 'como') return vComo();
+    if (!sesion()) { S.yo = null; return vInicio(); }
+    cargando('Ágora');
+    (S.yo ? Promise.resolve(S.yo) : cargarYo()).then(function (y) {
+      marcarSidebar(vista === 'c' || vista === 'sala' || vista === 'preparar' ? 'conversar' : vista);
+      if (/[?&]volver=verificacion/.test(location.search) && vista !== 'verificar') return ir('#/verificar');
+      var falta = pasoPendiente(y);
+      if (vista === 'inicio') return vInicio();
+      if (vista === 'verificar') return vVerificar();
+      if (vista === 'equipo') return vEquipo();
+      if (falta === 'verificar' || falta === 'suspendida') return vista === 'inicio' ? vInicio() : ir(falta === 'verificar' ? '#/verificar' : '#/');
+      if (vista === 'valores') return vValores();
+      if (falta === 'valores') return ir('#/valores');
+      if (vista === 'perfil') return vPerfil();
+      if (vista === 'conversar') return vConversar();
+      if (vista === 'preparar') return vPreparar();
+      if (vista === 'sala') return vSala();
+      if (vista === 'c' && partes[1]) return vChat(partes[1]);
+      if (vista === 'tema') return vTema();
+      if (vista === 'resumen') return vResumen();
+      return vInicio();
+    }).catch(function (e) {
+      if (e.status === 401) { S.yo = null; return vInicio(); }
+      falla('Ágora', e);
+    });
   }
 
-  var AGORA = {
-    init: function () {
-      root = $('viewContent'); titulo = $('viewTitle');
-      if (!root) return;
-      root.addEventListener('click', function (e) {
-        var el = e.target.closest('[data-act]');
-        if (!el || !root.contains(el)) return;
-        var f = ACT[el.dataset.act]; if (!f) return;
-        if (el.tagName === 'A' || el.dataset.act === 'ir') e.preventDefault();
-        f(el, e);
-      });
-      root.addEventListener('keydown', function (e) {
-        if (e.key !== 'Enter') return;
-        var el = e.target.closest('[data-act="ir"]'); if (el) ir(el.dataset.href);
-      });
-      root.addEventListener('input', function (e) {
-        if (!e.target.dataset || !e.target.dataset.calc) return;
-        var n = parseInt(e.target.value, 10);
-        $('agCalcV').textContent = n; $('agCalcC').textContent = n * n; $('agCalcB').style.width = Math.min(100, n * n) + '%';
-      });
-      [].forEach.call(document.querySelectorAll('.snav-item[data-view]'), function (b) {
-        b.addEventListener('click', function () {
-          var dv = b.dataset.view;
-          ir(dv === 'inicio' ? '#/' : dv === 'espacio' ? (S.espacioId ? '#/espacio/' + S.espacioId : '#/') : '#/' + dv);
-        });
-      });
-      window.addEventListener('hashchange', render);
-      try { if (window.EventBus && EventBus.on) EventBus.on('identity:changed', function () { render(); }); } catch (e) {}
-      // Mostrar «Operación» y «Moderación» si corresponde, aunque se entre por otra vista.
-      if (S.espacioId && sesion()) api('GET', '/espacios/' + S.espacioId).then(function (d) { mostrarSidebar(d.permisos); }).catch(function () {});
-      render();
-    }
-  };
-  window.AGORA = AGORA;
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { AGORA.init(); }); else AGORA.init();
+  function iniciar() {
+    root = $('viewContent'); titulo = $('viewTitle');
+    if (!root) return;
+    root.addEventListener('click', alClic);
+    root.addEventListener('change', alCambiar);
+    root.addEventListener('input', alCambiar);
+    [].forEach.call(document.querySelectorAll('.snav-item[data-view]'), function (b) {
+      b.addEventListener('click', function () { ir('#/' + (b.dataset.view === 'inicio' ? '' : b.dataset.view)); });
+    });
+    window.addEventListener('hashchange', render);
+    try { if (window.EventBus && EventBus.on) EventBus.on('identity:changed', function () { S.yo = null; render(); }); } catch (e) {}
+    api('GET', '/estado').then(function (e) { S.estado = e; }).catch(function () {});
+    render();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar); else iniciar();
 })();

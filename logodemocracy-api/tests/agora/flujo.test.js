@@ -1,5 +1,4 @@
-// Prueba de punta a punta de los controladores de Ágora con una base simulada en memoria.
-// Recorre el ciclo completo y verifica las fronteras de permisos a nivel de API.
+// Prueba de punta a punta de Ágora con una base simulada en memoria (sin red, sin IA real).
 //   node --test logodemocracy-api/tests/agora/
 'use strict';
 const test = require('node:test');
@@ -7,237 +6,296 @@ const assert = require('node:assert/strict');
 const path = require('path');
 const Module = require('module');
 
-// Sustituye mongoose y bcryptjs por simuladores: la prueba no toca ninguna base real.
 const fake = require('./fakeMongoose');
 const cargaOriginal = Module._load;
-Module._load = function (pedido, padre, esPrincipal) {
+Module._load = function (pedido) {
   if (pedido === 'mongoose') return fake;
   if (pedido === 'bcryptjs') return { compare: async () => false, hash: async () => 'x' };
   return cargaOriginal.apply(this, arguments);
 };
 
 const SRC = path.join(__dirname, '..', '..', 'src');
-const User = require(path.join(SRC, 'models/User'));
-const espacios = require(path.join(SRC, 'controllers/agora/espaciosController'));
-const asuntos = require(path.join(SRC, 'controllers/agora/asuntosController'));
-const propuestas = require(path.join(SRC, 'controllers/agora/propuestasController'));
-const votaciones = require(path.join(SRC, 'controllers/agora/votacionesController'));
-const seguimiento = require(path.join(SRC, 'controllers/agora/seguimientoController'));
-const moderacion = require(path.join(SRC, 'controllers/agora/moderacionController'));
-const { Votacion, Papeleta, Participacion } = require(path.join(SRC, 'models/comunidad/votacion'));
-const { Registro } = require(path.join(SRC, 'models/comunidad/registro'));
-const { Membresia } = require(path.join(SRC, 'models/comunidad/estructura'));
+// LOGOS simulado: respuestas fijas, y la revisión de patrón se puede forzar a "alto".
+const logos = require(path.join(SRC, 'services/agora/logosIA'));
+let riesgoIA = 'ninguno';
+logos.reconstruir = async ({ postura }) => ({ afirmacion: 'Tú piensas que ' + postura.slice(0, 40), razones: [], importa: 'la justicia' });
+logos.reformular = async () => ({ borrador: 'Lo que entiendo es que te preocupa el costo.' });
+logos.desdeValores = async ({ miBorrador }) => ({ propuesta: 'Pensando en la seguridad de todos: ' + miBorrador });
+logos.vigilar = async () => ({ riesgo: riesgoIA, categoria: riesgoIA === 'alto' ? 'grooming' : 'ninguna', quien: 'A', explicacion: 'prueba' });
 
-// Llama un controlador como lo haría Express y devuelve { status, body }.
-async function llamar(fn, { user = null, params = {}, body = {}, query = {} } = {}) {
+const User = require(path.join(SRC, 'models/User'));
+const P = require(path.join(SRC, 'controllers/agora/perfilController'));
+const T = require(path.join(SRC, 'controllers/agora/temasController'));
+const E = require(path.join(SRC, 'controllers/agora/encuentrosController'));
+const C = require(path.join(SRC, 'controllers/agora/conversacionController'));
+const Mo = require(path.join(SRC, 'controllers/agora/moderacionController'));
+const { Persona, Conversacion, Mensaje, Alerta, TemaSemana, PapeletaTema, Espera } = require(path.join(SRC, 'models/comunidad/conversa'));
+
+async function llamar(fn, { user = null, params = {}, body = {}, query = {}, headers = {} } = {}) {
   let status = 200, cuerpo;
-  const res = { status(n) { status = n; return this; }, json(o) { cuerpo = o; return this; }, sendStatus(n) { status = n; return this; } };
-  await fn({ user, params, body, query, headers: {}, method: 'TEST', originalUrl: '/test', socket: {} }, res);
+  const res = { status(n) { status = n; return this; }, json(o) { cuerpo = o; return this; }, send(o) { cuerpo = o; return this; }, setHeader() {} };
+  await fn({ user, params, body, query, headers, method: 'TEST', originalUrl: '/test', socket: {} }, res);
   return { status, body: cuerpo };
 }
 const ok = (r, msg) => { assert.ok(r.status < 300, (msg || '') + ' → ' + r.status + ' ' + JSON.stringify(r.body)); return r.body; };
 const no = (r, codigo, msg) => { assert.equal(r.status, codigo, (msg || '') + ' → ' + JSON.stringify(r.body)); return r.body; };
 
-async function persona(email, nombre, extra) {
-  const u = await User.create(Object.assign({ email, passwordHash: 'x', name: nombre }, extra || {}));
-  return u.toObject();
+const ABIERTO = [6, 2, 6, 3, 2, 6, 1, 6, 3, 5, 6, 6, 2, 2, 6, 2, 2, 6, 6, 1, 5];
+const CONSERVADOR = [2, 6, 2, 6, 6, 1, 6, 2, 5, 2, 2, 4, 6, 6, 1, 6, 6, 4, 2, 6, 2];
+process.env.AGORA_PRUEBA_EMAILS = 'ana@ld.cl,beto@ld.cl,caro@ld.cl,teo@ld.cl,tina@ld.cl,dani@ld.cl';
+
+async function persona(email, grupo, respuestas, pais) {
+  const u = (await User.create({ email, passwordHash: 'x', name: email.split('@')[0] })).toObject();
+  ok(await llamar(P.verificacionPrueba, { user: u, body: { grupo, pais: pais || 'CHL' } }), 'verificar ' + email);
+  ok(await llamar(P.guardarValores, { user: u, body: { respuestas } }), 'valores ' + email);
+  return u;
+}
+// Simula que pasó el tiempo moviendo hacia atrás las fechas guardadas.
+async function retroceder(convId, ms) {
+  const c = await Conversacion.findById(convId).lean();
+  const set = { creada: new Date(new Date(c.creada) - ms) };
+  if (c.termina) set.termina = new Date(new Date(c.termina) - ms);
+  await Conversacion.updateOne({ _id: convId }, { $set: set });
 }
 
-test('ciclo completo de Ágora y fronteras de permisos', async () => {
+test('de la verificación al cierre: una conversación completa', async () => {
   fake._reiniciar();
-  const operador = await persona('operador@ld.cl', 'Equipo LD', { role: 'admin' });
-  const coord = await persona('coord@ld.cl', 'Carla Coordinadora');
-  const mod = await persona('mod@ld.cl', 'Mario Moderador');
-  const ana = await persona('ana@ld.cl', 'Ana');
-  const beto = await persona('beto@ld.cl', 'Beto');
-  const menor = await persona('menor@ld.cl', 'Menor', { age_range: 'menos_18' });
-  const funcionaria = await persona('func@muni.cl', 'Funcionaria Municipal');
-  const extrano = await persona('extra@ld.cl', 'Sin espacio');
+  const sinPerfil = (await User.create({ email: 'nadie@ld.cl', passwordHash: 'x', name: 'n' })).toObject();
+  const yo0 = ok(await llamar(P.yo, { user: sinPerfil }));
+  assert.equal(yo0.habilitada, false);
+  assert.equal(yo0.siguientePaso, 'verificar');
+  no(await llamar(P.verificacionPrueba, { user: sinPerfil, body: { grupo: 'adulto' } }), 403, 'el modo prueba es solo para el equipo');
+  no(await llamar(E.entrar, { user: sinPerfil, body: { modo: 'afin' } }), 403, 'sin verificar no se conversa');
 
-  // --- espacio: solo el operador lo crea ---
-  no(await llamar(espacios.crear, { user: ana, body: { nombre: 'Villa Esperanza' } }), 403, 'un ciudadano no crea espacios');
-  const e = ok(await llamar(espacios.crear, { user: operador, body: { nombre: 'Villa Esperanza', territorio: 'Comuna de Prueba', reglas: 'Respeto. Sin datos personales.' } })).espacio;
-  assert.equal(e.slug, 'villa-esperanza');
+  const ana = await persona('ana@ld.cl', 'adulto', ABIERTO, 'CHL');
+  const beto = await persona('beto@ld.cl', 'adulto', CONSERVADOR, 'ARG');
+  const yo = ok(await llamar(P.yo, { user: ana }));
+  assert.equal(yo.habilitada, true);
+  assert.equal(yo.verificacion.grupo, 'adulto');
+  assert.ok(yo.perfil.frase);
 
-  // --- unirse exige aceptar reglas ---
-  no(await llamar(espacios.unirse, { user: ana, params: { id: e.id }, body: {} }), 400, 'sin aceptar reglas');
-  for (const u of [ana, beto, menor, coord, mod]) ok(await llamar(espacios.unirse, { user: u, params: { id: e.id }, body: { aceptoReglas: true } }));
+  const rec = ok(await llamar(P.reconstruir, { user: ana, body: { tema: 'Transporte gratuito', postura: 'Creo que el transporte público debería ser gratis para todos.' } }));
+  assert.match(rec.afirmacion, /Tú piensas/);
 
-  // --- roles: el operador nombra la primera coordinación; la coordinación nombra moderación ---
-  no(await llamar(espacios.asignarRol, { user: ana, params: { id: e.id }, body: { email: 'coord@ld.cl', rol: 'coordinador', motivo: 'me autonombro' } }), 403);
-  ok(await llamar(espacios.asignarRol, { user: operador, params: { id: e.id }, body: { email: 'coord@ld.cl', rol: 'coordinador', motivo: 'Elegida en asamblea vecinal' } }));
-  ok(await llamar(espacios.asignarRol, { user: coord, params: { id: e.id }, body: { email: 'mod@ld.cl', rol: 'moderador', motivo: 'Propuesto por la asamblea' } }));
-  no(await llamar(espacios.asignarRol, { user: coord, params: { id: e.id }, body: { email: 'menor@ld.cl', rol: 'moderador', motivo: 'prueba de menor' } }), 400, 'menores no moderan');
-  const vistaEsp = ok(await llamar(espacios.ver, { user: ana, params: { id: e.id } }));
-  assert.equal(vistaEsp.coordinacion.length, 2, 'la coordinación es pública');
+  // Ana quiere alguien distinto; Beto, sorpresa. Sus valores son opuestos: calzan.
+  const e1 = ok(await llamar(E.entrar, { user: ana, body: { modo: 'distinto', tipoTema: 'semana', postura: 'Debería ser gratis.', reconstruccion: rec, termAntes: 4 } }));
+  assert.equal(e1.estado, 'esperando');
+  const e2 = ok(await llamar(E.entrar, { user: beto, body: { modo: 'sorpresa', tipoTema: 'semana', postura: 'Alguien lo tiene que pagar.', termAntes: 5 } }));
+  assert.equal(e2.estado, 'emparejada');
+  const cid = e2.conversacionId;
+  assert.equal(ok(await llamar(E.consultar, { user: ana })).conversacionId, cid);
+  no(await llamar(E.entrar, { user: ana, body: { modo: 'afin' } }), 409, 'una conversación a la vez');
 
-  // --- organización municipal verificada con credencial ---
-  const org = ok(await llamar(espacios.crearOrganizacion, { user: operador, body: { nombre: 'Municipalidad de Prueba', tipo: 'municipalidad', espacios: [e.id] } })).organizacion;
-  no(await llamar(espacios.otorgarCredencial, { user: coord, params: { id: org.id }, body: { email: 'func@muni.cl', permisos: ['responder'] } }), 403, 'la coordinación no otorga credenciales');
-  const cred = ok(await llamar(espacios.otorgarCredencial, { user: operador, params: { id: org.id }, body: { email: 'func@muni.cl', cargo: 'Dideco', permisos: ['responder', 'comprometer'] } }));
+  // Vista anónima: alias y país, nunca el nombre.
+  let v = ok(await llamar(C.ver, { user: ana, params: { id: cid } }));
+  assert.equal(v.estado, 'acuerdos');
+  assert.equal(v.relacion, 'distinto');
+  assert.equal(v.otro.pais, 'ARG');
+  assert.ok(!JSON.stringify(v).includes('beto'), 'no se filtra el nombre ni el correo');
+  const extrano = await persona('caro@ld.cl', 'adulto', ABIERTO);
+  no(await llamar(C.ver, { user: extrano, params: { id: cid } }), 403, 'nadie más puede leerla');
 
-  // --- asunto ---
-  no(await llamar(asuntos.crear, { user: extrano, params: { id: e.id }, body: { titulo: 'Luminarias apagadas', descripcion: 'x'.repeat(40) } }), 403, 'no miembro no plantea asuntos');
-  no(await llamar(asuntos.crear, { user: menor, params: { id: e.id }, body: { titulo: 'Luminarias apagadas', descripcion: 'x'.repeat(40) } }), 403, 'menor no escribe');
-  no(await llamar(asuntos.crear, { user: ana, params: { id: e.id }, body: { titulo: 'corto', descripcion: 'x' } }), 400, 'validación');
-  const a = ok(await llamar(asuntos.crear, { user: ana, params: { id: e.id }, body: { titulo: 'Luminarias apagadas en el pasaje 4', descripcion: 'Hace tres meses que el pasaje 4 está a oscuras y la gente evita pasar de noche.', categoria: 'seguridad' } })).asunto;
-  assert.equal(a.etapa, 'conversacion');
-  const lista = ok(await llamar(asuntos.listar, { user: null, params: { id: e.id }, query: {} }));
-  assert.equal(lista.asuntos.length, 1, 'lectura pública sin sesión');
-  assert.equal(lista.asuntos[0].autor.esMio, false);
-  assert.equal(JSON.stringify(lista).includes('ana@ld.cl'), false, 'nunca se expone el correo');
+  no(await llamar(C.enviar, { user: ana, params: { id: cid }, body: { texto: 'Hola' } }), 409, 'antes de los acuerdos no se escribe');
+  ok(await llamar(C.aceptar, { user: ana, params: { id: cid } }));
+  assert.equal(ok(await llamar(C.aceptar, { user: beto, params: { id: cid } })).empezo, true);
 
-  // --- conversación (el menor puede leer, no escribir) ---
-  ok(await llamar(asuntos.intervenir, { user: beto, params: { asuntoId: a.id }, body: { espacio: 'conversacion', tipo: 'experiencia', texto: 'Yo vivo ahí y es verdad, ayer casi me caigo.' } }));
-  no(await llamar(asuntos.intervenir, { user: menor, params: { asuntoId: a.id }, body: { espacio: 'conversacion', tipo: 'opinion', texto: 'hola a todos' } }), 403);
-  no(await llamar(asuntos.intervenir, { user: ana, params: { asuntoId: a.id }, body: { espacio: 'debate', tipo: 'argumento_favor', texto: 'todavía no hay debate' } }), 409, 'el debate no está abierto');
-  ok(await llamar(asuntos.listarIntervenciones, { user: menor, params: { asuntoId: a.id }, query: { espacio: 'conversacion' } }));
+  // Ana abre. Beto debe reformular antes de responder.
+  ok(await llamar(C.enviar, { user: ana, params: { id: cid }, body: { texto: 'Para mí el transporte es un derecho, como la salud.' } }));
+  const g = no(await llamar(C.enviar, { user: beto, params: { id: cid }, body: { texto: 'No estoy de acuerdo.' } }), 409);
+  assert.match(g.error, /cuenta con tus palabras/);
+  assert.match(ok(await llamar(C.ayuda, { user: beto, params: { id: cid }, body: { tipo: 'reformular' } })).borrador, /Lo que entiendo/);
+  // Datos de contacto: bloqueados aunque se escondan.
+  no(await llamar(C.enviar, { user: beto, params: { id: cid }, body: { tipo: 'reformulacion', texto: 'Te entiendo, escríbeme a beto arroba gmail punto com' } }), 422);
+  ok(await llamar(C.enviar, { user: beto, params: { id: cid }, body: { tipo: 'reformulacion', texto: 'Lo que entiendo es que lo ves como un derecho básico.' } }));
+  no(await llamar(C.enviar, { user: beto, params: { id: cid }, body: { texto: 'Pero…' } }), 409, 'espera la confirmación');
+  v = ok(await llamar(C.ver, { user: ana, params: { id: cid } }));
+  assert.equal(v.porConfirmar.length, 1);
+  // Ana precisa; Beto debe reformular otra vez.
+  ok(await llamar(C.confirmar, { user: ana, params: { id: cid }, body: { seq: v.porConfirmar[0], ok: false, precision: 'Más que derecho, una condición para ejercer otros derechos.' } }));
+  assert.equal(ok(await llamar(C.ver, { user: beto, params: { id: cid } })).turno.debeReformular, true);
+  ok(await llamar(C.enviar, { user: beto, params: { id: cid }, body: { tipo: 'reformulacion', texto: 'Entiendo: sin transporte no puedes ejercer otros derechos.' } }));
+  v = ok(await llamar(C.ver, { user: ana, params: { id: cid } }));
+  ok(await llamar(C.confirmar, { user: ana, params: { id: cid }, body: { seq: v.porConfirmar[0], ok: true } }));
+  const sug = ok(await llamar(C.ayuda, { user: beto, params: { id: cid }, body: { tipo: 'valores', texto: 'Alguien tiene que pagarlo.' } }));
+  assert.match(sug.propuesta, /Alguien tiene que pagarlo/);
+  ok(await llamar(C.enviar, { user: beto, params: { id: cid }, body: { texto: 'Me preocupa quién lo financia sin quitarle a otras cosas.' } }));
 
-  // --- respuesta institucional: con credencial, sin ser miembro; nunca modera ---
-  no(await llamar(asuntos.intervenir, { user: funcionaria, params: { asuntoId: a.id }, body: { espacio: 'conversacion', tipo: 'opinion', texto: 'Opino como persona' } }), 403, 'sin membresía no participa como persona');
-  const resp = ok(await llamar(asuntos.intervenir, { user: funcionaria, params: { asuntoId: a.id }, body: { espacio: 'conversacion', tipo: 'respuesta_institucional', texto: 'Tomamos nota; enviaremos una cuadrilla.', comoOrganizacion: org.id } })).intervencion;
-  assert.equal(resp.autor.organizacion.nombre, 'Municipalidad de Prueba');
-  assert.equal(resp.autor.nombre, 'Funcionaria Municipal', 'se ve la persona real detrás de la institución');
-  no(await llamar(moderacion.pendientes, { user: funcionaria, params: { id: e.id } }), 403, 'la municipalidad no ve reportes');
+  // Mensajes incrementales para el sondeo.
+  const vb = ok(await llamar(C.ver, { user: ana, params: { id: cid }, query: { desde: 3 } }));
+  assert.ok(vb.mensajes.every(m => m.seq > 3));
+  assert.equal(vb.turno.debeReformular, true);
 
-  // --- etapas: solo la coordinación ---
-  no(await llamar(asuntos.cambiarEtapa, { user: operador, params: { asuntoId: a.id }, body: { etapa: 'debate', motivo: 'operador no gobierna' } }), 403, 'el operador no cambia etapas');
-  no(await llamar(asuntos.cambiarEtapa, { user: funcionaria, params: { asuntoId: a.id }, body: { etapa: 'debate', motivo: 'municipio no gobierna' } }), 403);
-  ok(await llamar(asuntos.cambiarEtapa, { user: coord, params: { asuntoId: a.id }, body: { etapa: 'debate', motivo: 'Hay suficiente información' } }));
+  // Termina el tiempo → cierre.
+  await retroceder(cid, 21 * 60000);
+  assert.equal(ok(await llamar(C.ver, { user: ana, params: { id: cid } })).estado, 'cierre');
+  no(await llamar(C.enviar, { user: ana, params: { id: cid }, body: { tipo: 'reformulacion', texto: 'Lo que entiendo es…' } }), 409);
+  ok(await llamar(C.cerrar, { user: ana, params: { id: cid }, body: { steelman: 'Lo mejor de su postura: cuidar que el financiamiento no le quite recursos a otros servicios.', meHizoPensar: true, termDespues: 7 } }));
+  no(await llamar(C.cerrar, { user: ana, params: { id: cid }, body: { steelman: 'otra vez lo mismo, de nuevo.' } }), 409);
+  v = ok(await llamar(C.ver, { user: beto, params: { id: cid } }));
+  assert.match(v.otro.steelmanSobreTi, /financiamiento/);
+  ok(await llamar(C.fidelidad, { user: beto, params: { id: cid }, body: { valor: 5 } }));
+  ok(await llamar(C.cerrar, { user: beto, params: { id: cid }, body: { steelman: 'Lo mejor de su postura: el transporte permite ejercer otros derechos.', termDespues: 6 } }));
+  assert.equal(ok(await llamar(C.ver, { user: ana, params: { id: cid } })).estado, 'terminada');
 
-  // --- debate tipado ---
-  no(await llamar(asuntos.intervenir, { user: beto, params: { asuntoId: a.id }, body: { espacio: 'debate', tipo: 'evidencia', texto: 'Hay datos' } }), 400, 'evidencia sin fuente');
-  ok(await llamar(asuntos.intervenir, { user: beto, params: { asuntoId: a.id }, body: { espacio: 'debate', tipo: 'evidencia', texto: 'El reclamo está ingresado', fuentes: [{ titulo: 'Reclamo OIRS', url: 'https://muni.cl/oirs/123' }] } }));
-  const arg = ok(await llamar(asuntos.intervenir, { user: ana, params: { asuntoId: a.id }, body: { espacio: 'debate', tipo: 'argumento_favor', posicion: 'Instalar luminarias LED', texto: 'Las LED gastan menos y duran más.' } })).intervencion;
-  ok(await llamar(asuntos.intervenir, { user: coord, params: { asuntoId: a.id }, body: { espacio: 'debate', tipo: 'argumento_contra', posicion: 'Instalar luminarias LED', texto: 'Primero hay que reparar el cableado.', respondeA: arg.id } }));
+  const r = ok(await llamar(P.resumen, { user: ana }));
+  assert.equal(r.conversaciones, 1);
+  assert.equal(r.distintas, 1);
+  assert.deepEqual(r.paises, ['ARG']);
+  assert.equal(r.fidelidadRecibida, 5);
+  assert.equal(r.teHicieronPensar, 1);
+  assert.equal(r.termometro, 3);
 
-  // --- síntesis: la escribe la coordinación; cualquiera la puede cuestionar ---
-  no(await llamar(asuntos.crearSintesis, { user: ana, params: { asuntoId: a.id }, body: { texto: 'x' } }), 403);
-  const s = ok(await llamar(asuntos.crearSintesis, { user: coord, params: { asuntoId: a.id }, body: { acuerdos: ['Falta iluminación'], desacuerdos: ['Si partir por el cableado o por las luminarias'], publicar: true } })).sintesis;
-  ok(await llamar(asuntos.corregirSintesis, { user: beto, params: { sintesisId: s.id }, body: { texto: 'Faltó mencionar que el reclamo ya está ingresado.' } }));
-
-  // --- propuestas con versiones y coautoría ---
-  ok(await llamar(asuntos.cambiarEtapa, { user: coord, params: { asuntoId: a.id }, body: { etapa: 'propuestas', motivo: 'Pasamos a propuestas' } }));
-  const p1 = ok(await llamar(propuestas.crear, { user: ana, params: { asuntoId: a.id }, body: { titulo: 'Luminarias LED en el pasaje 4', texto: 'Instalar seis luminarias LED solares en el pasaje 4 en los próximos tres meses.' } })).propuesta;
-  const p2 = ok(await llamar(propuestas.crear, { user: beto, params: { asuntoId: a.id }, body: { titulo: 'Reparar el cableado existente', texto: 'Pedir a la compañía eléctrica revisar y reparar el cableado del pasaje antes de cualquier otra obra.' } })).propuesta;
-  no(await llamar(propuestas.editar, { user: beto, params: { propuestaId: p1.id }, body: { versionBase: 1, titulo: p1.titulo, texto: p1.texto + ' Cambio ajeno.', resumenCambio: 'cambio sin permiso' } }), 403, 'no coautor no edita');
-  ok(await llamar(propuestas.agregarCoautor, { user: ana, params: { propuestaId: p1.id }, body: { email: 'beto@ld.cl' } }));
-  ok(await llamar(propuestas.editar, { user: beto, params: { propuestaId: p1.id }, body: { versionBase: 1, titulo: p1.titulo, texto: p1.texto + ' Con mantención anual.', resumenCambio: 'Agrega mantención anual' } }));
-  no(await llamar(propuestas.editar, { user: ana, params: { propuestaId: p1.id }, body: { versionBase: 1, titulo: p1.titulo, texto: p1.texto + ' Otro.', resumenCambio: 'versión vieja' } }), 409, 'no se pisa una versión más nueva');
-  const vp = ok(await llamar(propuestas.ver, { user: null, params: { propuestaId: p1.id } }));
-  assert.equal(vp.versiones.length, 2);
-  assert.equal(vp.versiones[0].autor.nombre, 'Beto');
-  ok(await llamar(propuestas.apoyar, { user: coord, params: { propuestaId: p1.id } }));
-  const ap = ok(await llamar(propuestas.apoyar, { user: coord, params: { propuestaId: p1.id } }));
-  assert.equal(ap.apoyos, 1, 'apoyar dos veces cuenta una');
-
-  // --- votación cuadrática ---
-  ok(await llamar(asuntos.cambiarEtapa, { user: coord, params: { asuntoId: a.id }, body: { etapa: 'participacion', motivo: 'Abrimos votación' } }));
-  no(await llamar(votaciones.crear, { user: funcionaria, params: { id: e.id }, body: {} }), 403, 'la municipalidad no convoca votaciones');
-  const cierra = new Date(Date.now() + 2 * 86400000).toISOString();
-  const vt = ok(await llamar(votaciones.crear, { user: coord, params: { id: e.id }, body: { asuntoId: a.id, titulo: 'Prioridad para el pasaje 4', pregunta: '¿Qué debería hacerse primero en el pasaje 4?', metodo: 'cuadratica', creditos: 100, propuestaIds: [p1.id, p2.id], opciones: ['Ninguna de las dos por ahora'], cierra } })).votacion;
-  assert.equal(vt.opciones.length, 3);
-  assert.equal(vt.maxVotosPorOpcion, 10);
-  assert.match(vt.alcance, /no reemplaza/i, 'siempre aclara que es una preferencia comunitaria');
-  const [o1, o2] = vt.opciones;
-  no(await llamar(propuestas.editar, { user: ana, params: { propuestaId: p1.id }, body: { versionBase: 2, titulo: p1.titulo, texto: 'texto nuevo que no debería entrar porque está congelada' , resumenCambio: 'intento' } }), 409, 'propuesta congelada no se edita');
-
-  no(await llamar(votaciones.votar, { user: ana, params: { votacionId: vt.id }, body: { asignacion: [{ opcionId: o1.id, votos: 6 }] } }), 400, 'sin confirmar que entiende');
-  no(await llamar(votaciones.votar, { user: ana, params: { votacionId: vt.id }, body: { entiendo: true, asignacion: [{ opcionId: o1.id, votos: 8 }, { opcionId: o2.id, votos: 7 }] } }), 400, 'excede créditos');
-  const r1 = ok(await llamar(votaciones.votar, { user: ana, params: { votacionId: vt.id }, body: { entiendo: true, asignacion: [{ opcionId: o1.id, votos: 8 }, { opcionId: o2.id, votos: 6 }] } }));
-  assert.equal(r1.costo, 100);
-  no(await llamar(votaciones.votar, { user: ana, params: { votacionId: vt.id }, body: { entiendo: true, asignacion: [{ opcionId: o1.id, votos: 1 }] } }), 409, 'no se vota dos veces');
-  ok(await llamar(votaciones.votar, { user: beto, params: { votacionId: vt.id }, body: { entiendo: true, asignacion: [{ opcionId: o2.id, votos: 10 }] } }));
-  ok(await llamar(votaciones.votar, { user: coord, params: { votacionId: vt.id }, body: { entiendo: true, asignacion: [{ opcionId: o1.id, votos: 3 }] } }));
-  no(await llamar(votaciones.votar, { user: menor, params: { votacionId: vt.id }, body: { entiendo: true, asignacion: [{ opcionId: o1.id, votos: 1 }] } }), 403, 'menor no vota');
-  no(await llamar(votaciones.votar, { user: funcionaria, params: { votacionId: vt.id }, body: { entiendo: true, asignacion: [{ opcionId: o1.id, votos: 1 }] } }), 403, 'la credencial no da voto');
-  // Alguien que se une después de abrir la votación no vota (evita inflar el padrón).
-  await llamar(espacios.unirse, { user: extrano, params: { id: e.id }, body: { aceptoReglas: true } });
-  await Membresia.updateOne({ userId: extrano._id }, { $set: { createdAt: new Date(Date.now() + 1000) } });
-  no(await llamar(votaciones.votar, { user: extrano, params: { votacionId: vt.id }, body: { entiendo: true, asignacion: [{ opcionId: o1.id, votos: 1 }] } }), 403, 'miembro posterior a la apertura');
-
-  // Voto secreto: la papeleta no guarda quién votó y la participación no guarda qué votó.
-  const pap = await Papeleta.find({}).lean();
-  assert.equal(pap.length, 3);
-  assert.ok(pap.every(x => !('userId' in x) && !('createdAt' in x)), 'papeletas sin persona ni hora');
-  const part = await Participacion.find({}).lean();
-  assert.ok(part.every(x => !('asignacion' in x) && !('createdAt' in x)), 'participaciones sin contenido ni hora');
-  const regVoto = (await Registro.find({ tipo: 'voto' }).lean())[0];
-  assert.equal(regVoto.actor, null, 'la auditoría no registra quién votó');
-  assert.match(regVoto.fecha, /^\d{4}-\d\d-\d\d$/, 'fecha del voto solo con el día');
-
-  // Antes del cierre no hay resultados ni papeletas públicas.
-  assert.equal(ok(await llamar(votaciones.ver, { user: ana, params: { votacionId: vt.id } })).votacion.resultado, null);
-  no(await llamar(votaciones.papeletas, { user: null, params: { votacionId: vt.id } }), 409);
-
-  // Vence el plazo → la siguiente consulta hace el conteo.
-  await Votacion.updateOne({ _id: vt.id }, { $set: { cierra: new Date(Date.now() - 1000) } });
-  const cerrada = ok(await llamar(votaciones.ver, { user: null, params: { votacionId: vt.id } })).votacion;
-  assert.equal(cerrada.estado, 'cerrada');
-  assert.equal(cerrada.resultado.participantes, 3);
-  assert.deepEqual(cerrada.resultado.opciones.map(o => [o.id, o.votos]), [[o2.id, 16], [o1.id, 11], [vt.opciones[2].id, 0]]);
-  const pub = ok(await llamar(votaciones.papeletas, { user: null, params: { votacionId: vt.id } }));
-  assert.equal(pub.coincide, true, 'el recuento público coincide con la huella');
-  assert.equal(ok(await llamar(votaciones.verificarRecibo, { user: null, params: { votacionId: vt.id }, body: { recibo: r1.recibo } })).incluido, true);
-  assert.equal(ok(await llamar(votaciones.verificarRecibo, { user: null, params: { votacionId: vt.id }, body: { recibo: 'AAAAAA-BBBBBB-CCCCCC' } })).incluido, false);
-  no(await llamar(votaciones.votar, { user: mod, params: { votacionId: vt.id }, body: { entiendo: true, asignacion: [{ opcionId: o1.id, votos: 1 }] } }), 409, 'cerrada');
-  no(await llamar(votaciones.anular, { user: coord, params: { votacionId: vt.id }, body: { motivo: 'quiero anular una cerrada' } }), 409, 'cerrada no se anula');
-
-  // --- seguimiento ---
-  ok(await llamar(asuntos.cambiarEtapa, { user: coord, params: { asuntoId: a.id }, body: { etapa: 'seguimiento', motivo: 'Resultado entregado al municipio' } }));
-  no(await llamar(seguimiento.crear, { user: ana, params: { asuntoId: a.id }, body: { descripcion: 'Compromiso que no me corresponde' } }), 400, 'una persona no registra compromisos institucionales');
-  const c = ok(await llamar(seguimiento.crear, { user: funcionaria, params: { asuntoId: a.id }, body: { comoOrganizacion: org.id, descripcion: 'Reparar el cableado del pasaje 4 antes de marzo.', responsable: 'Dirección de Obras', fechaComprometida: '2031-03-01' } })).compromiso;
-  no(await llamar(seguimiento.actualizar, { user: funcionaria, params: { compromisoId: c.id }, body: { comoOrganizacion: org.id, estado: 'cumplido', texto: 'Listo, todo reparado.' } }), 400, 'cumplido exige evidencia');
-  const c2 = ok(await llamar(seguimiento.actualizar, { user: ana, params: { compromisoId: c.id }, body: { estado: 'cumplido', texto: 'Pasé hoy y sigue oscuro el pasaje.' } })).compromiso;
-  assert.equal(c2.estado, 'anunciado', 'la comunidad observa pero no cambia el estado oficial');
-  assert.equal(c2.actualizaciones[0].origen, 'comunitaria');
-
-  // --- moderación: reporte, decisión con motivo, apelación resuelta por otra persona ---
-  const ofensa = ok(await llamar(asuntos.intervenir, { user: beto, params: { asuntoId: a.id }, body: { espacio: 'conversacion', tipo: 'opinion', texto: 'El vecino del 12 es un delincuente, vive en calle X 123.' } })).intervencion;
-  no(await llamar(moderacion.reportar, { user: beto, body: { objetoTipo: 'intervencion', objetoId: ofensa.id, motivo: 'otro' } }), 400, 'no se reporta lo propio');
-  ok(await llamar(moderacion.reportar, { user: ana, body: { objetoTipo: 'intervencion', objetoId: ofensa.id, motivo: 'datos_personales', detalle: 'Publica una dirección' } }));
-  const pend = ok(await llamar(moderacion.pendientes, { user: mod, params: { id: e.id } })).reportes;
-  assert.equal(pend.length, 1);
-  ok(await llamar(moderacion.decidir, { user: mod, params: { reporteId: pend[0].id }, body: { accion: 'ocultar', motivo: 'Expone el domicilio de un vecino.', regla: 'Sin datos personales' } }));
-  const conv = ok(await llamar(asuntos.listarIntervenciones, { user: ana, params: { asuntoId: a.id }, query: { espacio: 'conversacion' } })).intervenciones;
-  const oculta = conv.find(i => i.id === ofensa.id);
-  assert.equal(oculta.oculta, true);
-  assert.equal(oculta.texto, '', 'el texto oculto no se entrega a otros');
-  assert.equal(oculta.moderacion.regla, 'Sin datos personales', 'el motivo sí es visible');
-  ok(await llamar(moderacion.apelar, { user: beto, body: { objetoTipo: 'intervencion', objetoId: ofensa.id, texto: 'Solo quería advertir a la comunidad, no exponer a nadie.' } }));
-  no(await llamar(moderacion.resolverApelacion, { user: mod, params: { reporteId: pend[0].id }, body: { resultado: 'revertida', motivo: 'me revierto a mí mismo' } }), 403, 'no resuelve quien decidió');
-  ok(await llamar(moderacion.resolverApelacion, { user: coord, params: { reporteId: pend[0].id }, body: { resultado: 'mantenida', motivo: 'La regla de datos personales es clara.' } }));
-
-  // --- revocar credencial surte efecto de inmediato ---
-  ok(await llamar(espacios.revocarCredencial, { user: operador, params: { id: cred.id }, body: { motivo: 'Cambio de funciones' } }));
-  no(await llamar(asuntos.intervenir, { user: funcionaria, params: { asuntoId: a.id }, body: { espacio: 'conversacion', tipo: 'respuesta_institucional', texto: 'Respuesta tras la revocación', comoOrganizacion: org.id } }), 403, 'credencial revocada');
-
-  // --- auditoría íntegra ---
-  const verif = ok(await llamar(espacios.verificarCadena, { user: null, query: {} }));
-  assert.equal(verif.ok, true, 'la cadena de auditoría está íntegra');
-  assert.ok(verif.revisadas >= 15);
-  const tipos = new Set((await Registro.find({}).lean()).map(x => x.tipo));
-  for (const t of ['espacio_creado', 'rol_asignado', 'organizacion_verificada', 'credencial_otorgada', 'respuesta_institucional', 'etapa_cambiada', 'propuesta_version', 'votacion_creada', 'voto', 'votacion_cerrada', 'compromiso_registrado', 'moderacion', 'apelacion_resuelta', 'credencial_revocada']) {
-    assert.ok(tipos.has(t), 'falta en la auditoría: ' + t);
-  }
+  // Nunca vuelven a coincidir.
+  ok(await llamar(E.entrar, { user: ana, body: { modo: 'sorpresa', tipoTema: 'semana' } }));
+  assert.equal(ok(await llamar(E.entrar, { user: beto, body: { modo: 'sorpresa', tipoTema: 'semana' } })).estado, 'esperando');
 });
 
-test('votación simple y anulación con motivo', async () => {
+test('adolescentes solo con adolescentes, y cuidado reforzado', async () => {
   fake._reiniciar();
-  const operador = await persona('op2@ld.cl', 'Op', { role: 'admin' });
-  const coord = await persona('c2@ld.cl', 'Coord');
-  const u = await persona('u2@ld.cl', 'U');
-  const e = ok(await llamar(espacios.crear, { user: operador, body: { nombre: 'Barrio Norte' } })).espacio;
-  for (const x of [coord, u]) ok(await llamar(espacios.unirse, { user: x, params: { id: e.id }, body: { aceptoReglas: true } }));
-  ok(await llamar(espacios.asignarRol, { user: operador, params: { id: e.id }, body: { email: 'c2@ld.cl', rol: 'coordinador', motivo: 'Asamblea fundacional' } }));
-  no(await llamar(votaciones.crear, { user: coord, params: { id: e.id }, body: { titulo: 'Fecha', pregunta: '¿Cuándo hacemos la fiesta?', metodo: 'simple', opciones: ['Sábado'], cierra: new Date(Date.now() + 86400000).toISOString() } }), 400, 'dos opciones mínimo');
-  no(await llamar(votaciones.crear, { user: coord, params: { id: e.id }, body: { titulo: 'Fecha', pregunta: '¿Cuándo hacemos la fiesta?', metodo: 'simple', opciones: ['Sábado', 'Domingo'], cierra: new Date(Date.now() + 60000).toISOString() } }), 400, 'mínimo una hora');
-  const vt = ok(await llamar(votaciones.crear, { user: coord, params: { id: e.id }, body: { titulo: 'Fecha de la fiesta', pregunta: '¿Cuándo hacemos la fiesta del barrio?', metodo: 'simple', opciones: ['Sábado', 'Domingo'], cierra: new Date(Date.now() + 86400000).toISOString() } })).votacion;
-  no(await llamar(votaciones.votar, { user: u, params: { votacionId: vt.id }, body: { entiendo: true, asignacion: [{ opcionId: 'o1', votos: 1 }, { opcionId: 'o2', votos: 1 }] } }), 400, 'simple: una opción');
-  ok(await llamar(votaciones.votar, { user: u, params: { votacionId: vt.id }, body: { entiendo: true, asignacion: [{ opcionId: 'o2', votos: 1 }] } }));
-  no(await llamar(votaciones.anular, { user: coord, params: { votacionId: vt.id }, body: { motivo: 'corto' } }), 400, 'motivo obligatorio y suficiente');
-  ok(await llamar(votaciones.anular, { user: coord, params: { votacionId: vt.id }, body: { motivo: 'La pregunta omitió la opción del viernes que pidió la asamblea.' } }));
-  const vista = ok(await llamar(votaciones.ver, { user: u, params: { votacionId: vt.id } })).votacion;
-  assert.equal(vista.estado, 'anulada');
-  assert.match(vista.anulacion.motivo, /viernes/);
+  riesgoIA = 'ninguno';
+  const adulto = await persona('dani@ld.cl', 'adulto', ABIERTO);
+  const teo = await persona('teo@ld.cl', 'adolescente', ABIERTO);
+  const tina = await persona('tina@ld.cl', 'adolescente', CONSERVADOR);
+  ok(await llamar(E.entrar, { user: adulto, body: { modo: 'sorpresa', tipoTema: 'semana' } }));
+  assert.equal(ok(await llamar(E.entrar, { user: teo, body: { modo: 'sorpresa', tipoTema: 'semana' } })).estado, 'esperando', 'el adolescente no se empareja con el adulto');
+  no(await llamar(E.entrar, { user: teo, body: { modo: 'sorpresa', tipoTema: 'propio', tema: 'Un tema mío cualquiera' } }), 403, 'adolescentes conversan sobre los temas de la semana');
+  assert.deepEqual(ok(await llamar(E.mesas, { user: teo })).mesas, []);
+  const m = ok(await llamar(E.entrar, { user: tina, body: { modo: 'sorpresa', tipoTema: 'semana' } }));
+  assert.equal(m.estado, 'emparejada');
+  const cid = m.conversacionId;
+  const c = await Conversacion.findById(cid).lean();
+  assert.equal(c.grupo, 'adolescente');
+  assert.ok(!c.usuarios.includes(String(adulto._id)));
+  ok(await llamar(C.aceptar, { user: teo, params: { id: cid } }));
+  ok(await llamar(C.aceptar, { user: tina, params: { id: cid } }));
+  // Señales de riesgo: se bloquea y queda alerta; al segundo intento la conversación se pausa.
+  const quien = c.usuarios[0] === String(teo._id) ? teo : tina;
+  no(await llamar(C.enviar, { user: quien, params: { id: cid }, body: { texto: '¿en qué colegio estudias?' } }), 422);
+  assert.equal(await Alerta.countDocuments({ conversacionId: cid, tipo: 'filtro' }), 1);
+  no(await llamar(C.enviar, { user: quien, params: { id: cid }, body: { texto: 'mándame una foto tuya' } }), 422);
+  assert.equal((await Conversacion.findById(cid).lean()).estado, 'pausada');
+  no(await llamar(C.enviar, { user: quien, params: { id: cid }, body: { texto: 'hola' } }), 409);
+  const msgs = await Mensaje.find({ conversacionId: cid }).lean();
+  assert.ok(msgs.every(x => new Date(x.expira) - Date.now() > 100 * 86400000), 'con alerta, los mensajes se conservan para revisión');
+});
+
+test('la IA pausa por patrón, el equipo revisa y el reporte suspende', async () => {
+  fake._reiniciar();
+  riesgoIA = 'alto';
+  const a = await persona('ana@ld.cl', 'adolescente', ABIERTO);
+  const b = await persona('beto@ld.cl', 'adolescente', CONSERVADOR);
+  const admin = (await User.create({ email: 'equipo@ld.cl', passwordHash: 'x', name: 'Equipo', role: 'admin' })).toObject();
+  ok(await llamar(E.entrar, { user: a, body: { modo: 'sorpresa', tipoTema: 'semana' } }));
+  const cid = ok(await llamar(E.entrar, { user: b, body: { modo: 'sorpresa', tipoTema: 'semana' } })).conversacionId;
+  ok(await llamar(C.aceptar, { user: a, params: { id: cid } })); ok(await llamar(C.aceptar, { user: b, params: { id: cid } }));
+  const c = await Conversacion.findById(cid).lean();
+  const [p0, p1] = c.usuarios[0] === String(a._id) ? [a, b] : [b, a];
+  // Cada 4 mensajes (contando los del sistema) se dispara la revisión de patrón entre adolescentes.
+  ok(await llamar(C.enviar, { user: p0, params: { id: cid }, body: { texto: 'Hola, ¿qué opinas del tema?' } }));
+  ok(await llamar(C.enviar, { user: p1, params: { id: cid }, body: { tipo: 'reformulacion', texto: 'Me preguntas qué opino.' } }));
+  ok(await llamar(C.enviar, { user: p0, params: { id: cid }, body: { texto: 'Qué bien que pienses así.' } }));
+  assert.equal((await Conversacion.findById(cid).lean()).estado, 'pausada');
+  no(await llamar(Mo.alertas, { user: a }), 403);
+  const al = ok(await llamar(Mo.alertas, { user: admin }));
+  assert.equal(al.abiertas, 1);
+  assert.equal(al.alertas[0].tipo, 'ia');
+  const conv = ok(await llamar(Mo.conversacion, { user: admin, params: { id: cid } }));
+  assert.ok(conv.mensajes.length >= 4);
+  ok(await llamar(Mo.resolver, { user: admin, params: { id: al.alertas[0].id }, body: { accion: 'suspender', nota: 'Patrón de acercamiento' } }));
+  assert.equal((await Persona.findOne({ userId: String(p0._id) }).lean()).suspendida, true);
+  no(await llamar(E.entrar, { user: p0, body: { modo: 'sorpresa', tipoTema: 'semana' } }), 403, 'suspendida no entra');
+
+  // Reporte y salida en otra conversación: termina para ambos; reporte "sexual" suspende de inmediato.
+  riesgoIA = 'ninguno';
+  const caro = await persona('caro@ld.cl', 'adulto', ABIERTO);
+  const dani = await persona('dani@ld.cl', 'adulto', ABIERTO);
+  ok(await llamar(E.entrar, { user: caro, body: { modo: 'afin', tipoTema: 'semana' } }));
+  const c2 = ok(await llamar(E.entrar, { user: dani, body: { modo: 'afin', tipoTema: 'semana' } })).conversacionId;
+  ok(await llamar(C.reportar, { user: caro, params: { id: c2 }, body: { motivo: 'sexual', texto: 'me escribió algo inapropiado' } }));
+  const v = ok(await llamar(C.ver, { user: dani, params: { id: c2 } }));
+  assert.equal(v.estado, 'terminada');
+  assert.equal(v.otro.salio, true);
+  assert.equal((await Persona.findOne({ userId: String(dani._id) }).lean()).suspendida, true);
+});
+
+test('si la otra persona no llega, se vuelve a la sala con el mismo lugar', async () => {
+  fake._reiniciar();
+  const a = await persona('ana@ld.cl', 'adulto', ABIERTO);
+  const b = await persona('beto@ld.cl', 'adulto', ABIERTO);
+  ok(await llamar(E.entrar, { user: a, body: { modo: 'afin', tipoTema: 'semana' } }));
+  const cid = ok(await llamar(E.entrar, { user: b, body: { modo: 'afin', tipoTema: 'semana' } })).conversacionId;
+  ok(await llamar(C.aceptar, { user: a, params: { id: cid } }));
+  await retroceder(cid, 3 * 60000);
+  // Beto nunca abrió la conversación: se cancela y Ana vuelve a esperar.
+  assert.equal(ok(await llamar(C.ver, { user: a, params: { id: cid } })).estado, 'cancelada');
+  assert.equal((await Espera.findOne({ userId: String(a._id) }).lean()).estado, 'esperando');
+  assert.equal(await Espera.findOne({ userId: String(b._id) }).lean(), null);
+  // Como no alcanzaron a conversar, podrían volver a coincidir.
+  assert.equal(ok(await llamar(E.entrar, { user: b, body: { modo: 'afin', tipoTema: 'semana' } })).estado, 'emparejada');
+});
+
+test('tema de la semana con votación cuadrática y país como preferencia', async () => {
+  fake._reiniciar();
+  const admin = (await User.create({ email: 'equipo@ld.cl', passwordHash: 'x', name: 'Equipo', role: 'admin' })).toObject();
+  const ana = await persona('ana@ld.cl', 'adulto', ABIERTO, 'CHL');
+  const beto = await persona('beto@ld.cl', 'adulto', ABIERTO, 'PER');
+  no(await llamar(T.proponer, { user: ana, body: { grupo: 'adulto', candidatos: ['a?', 'b?', 'c?'] } }), 403);
+  no(await llamar(T.proponer, { user: admin, body: { grupo: 'adulto', candidatos: ['¿Uno?', '¿Dos?'] } }), 400);
+  const vot = ok(await llamar(T.proponer, { user: admin, body: { grupo: 'adulto', candidatos: ['¿Debe haber transporte gratuito?', '¿Cuatro días de trabajo?', '¿Votar desde los 16?'] } })).votacion;
+  let t = ok(await llamar(T.ver, { user: ana }));
+  assert.ok(t.vigente.texto, 'siempre hay un tema vigente (de respaldo si no hubo votación)');
+  assert.equal(t.votacion.candidatos.length, 3);
+  const [c1, c2] = vot.candidatos;
+  no(await llamar(T.votar, { user: ana, params: { id: vot.id }, body: { asignacion: [{ opcionId: c1.id, votos: 3 }, { opcionId: c2.id, votos: 1 }] } }), 400, 'más créditos de los que hay');
+  const rec = ok(await llamar(T.votar, { user: ana, params: { id: vot.id }, body: { asignacion: [{ opcionId: c2.id, votos: 2 }, { opcionId: c1.id, votos: 2 }] } }));
+  assert.match(rec.recibo, /^\w{6}-\w{6}-\w{6}$/);
+  no(await llamar(T.votar, { user: ana, params: { id: vot.id }, body: { asignacion: [{ opcionId: c1.id, votos: 1 }] } }), 409, 'un voto por persona');
+  ok(await llamar(T.votar, { user: beto, params: { id: vot.id }, body: { asignacion: [{ opcionId: c2.id, votos: 1 }] } }));
+  const pap = await PapeletaTema.find({}).lean();
+  assert.ok(pap.every(p => !('userId' in p)), 'la papeleta no guarda quién votó');
+  no(await llamar(T.proponer, { user: admin, body: { grupo: 'adulto', candidatos: ['¿x?', '¿y?', '¿z?'] } }), 409, 'con votos no se cambian los temas');
+  // Se cierra la votación: gana c2 y pasa a ser el tema de la semana siguiente.
+  await TemaSemana.updateOne({ _id: vot.id }, { $set: { cierra: new Date(Date.now() - 1000) } });
+  t = ok(await llamar(T.ver, { user: ana }));
+  assert.equal(t.votacion.estado, 'cerrada');
+  assert.equal(t.votacion.ganador, c2.texto);
+  // Para probar el tema vigente, la votación pasa a la semana anterior.
+  const horario = require(path.join(SRC, 'services/agora/horario'));
+  await TemaSemana.updateOne({ _id: vot.id }, { $set: { semana: horario.semanaAnterior(horario.semana()) } });
+  assert.equal(ok(await llamar(T.ver, { user: ana })).vigente.texto, c2.texto);
+
+  // País: Ana pide Uruguay; nadie de ahí → se sugiere ampliar; al ampliar, conversa con Beto (Perú).
+  ok(await llamar(E.entrar, { user: ana, body: { modo: 'sorpresa', tipoTema: 'semana', paisPref: 'URY' } }));
+  assert.equal(ok(await llamar(E.entrar, { user: beto, body: { modo: 'sorpresa', tipoTema: 'semana' } })).estado, 'esperando');
+  await Espera.updateOne({ userId: String(ana._id) }, { $set: { desde: new Date(Date.now() - 120000) } });
+  assert.equal(ok(await llamar(E.consultar, { user: ana })).sugerirAmpliarPais, true);
+  assert.equal(ok(await llamar(E.ajustar, { user: ana, body: { paisPref: null } })).estado, 'emparejada');
+});
+
+test('mesas: un adulto propone su tema y otro se suma', async () => {
+  fake._reiniciar();
+  const ana = await persona('ana@ld.cl', 'adulto', ABIERTO);
+  const beto = await persona('beto@ld.cl', 'adulto', CONSERVADOR);
+  no(await llamar(E.entrar, { user: ana, body: { modo: 'sorpresa', tipoTema: 'propio', tema: 'Hablemos por whatsapp de esto' } }), 422);
+  ok(await llamar(E.entrar, { user: ana, body: { modo: 'distinto', tipoTema: 'propio', tema: '¿Sirve el voto obligatorio?' } }));
+  const lista = ok(await llamar(E.mesas, { user: beto })).mesas;
+  assert.equal(lista.length, 1);
+  assert.equal(lista[0].relacion, 'distinto');
+  const r = ok(await llamar(E.entrar, { user: beto, body: { tipoTema: 'mesa', mesaId: lista[0].id } }));
+  assert.equal(r.estado, 'emparejada');
+  assert.equal((await Conversacion.findById(r.conversacionId).lean()).tema, '¿Sirve el voto obligatorio?');
+});
+
+test('encuentro diario y calendario', async () => {
+  fake._reiniciar();
+  const ana = await persona('ana@ld.cl', 'adulto', ABIERTO);
+  const e = ok(await llamar(E.verEncuentro, { user: ana }));
+  assert.equal(e.grupo, 'adulto');
+  assert.ok(['proximo', 'sala', 'ronda1', 'pausa', 'ronda2'].includes(e.fase));
+  ok(await llamar(E.inscribir, { user: ana, body: { modo: 'distinto' } }));
+  const e2 = ok(await llamar(E.verEncuentro, { user: ana }));
+  assert.equal(e2.inscrito, true);
+  assert.equal(e2.inscritos, 1);
+  const ics = await llamar(E.ics, { params: { id: e.id }, headers: { host: 'logodemocracy.tech' } });
+  assert.match(ics.body, /BEGIN:VCALENDAR/);
 });

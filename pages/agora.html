@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Ágora — LogoDemocracy</title>
-  <meta name="description" content="Ágora: el espacio donde una comunidad plantea asuntos, los debate, construye propuestas, vota y hace seguimiento a los compromisos.">
+  <meta name="description" content="Ágora: conversaciones uno a uno con personas de valores distintos o parecidos a los tuyos. Para conversar y entenderse.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;500&family=IBM+Plex+Sans:wght@300;400;500&display=swap" rel="stylesheet">
@@ -16,7 +16,7 @@
   <link rel="stylesheet" href="/assets/css/auth-v2.css?v=20261215_131510">
   <script src="/assets/js/theme.js?v=20261216_231207"></script>
   <script src="/assets/js/menu-pc.js?v=20261216_231207" defer></script>
-  <link rel="stylesheet" href="/assets/css/agora.css?v=1">
+  <link rel="stylesheet" href="/assets/css/agora.css?v=2">
   <meta name="ld-i18n" content="common,agora">
   <script src="/assets/js/i18n.js?v=20261216_233514" defer></script>
 </head>
@@ -29,7 +29,7 @@
     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4V20"/></svg>
   </button>
   <a href="/" class="brand">LOGODEMOCRACY</a>
-  <!--PC-START--><div class="pc-menu" data-pc><button type="button" class="pc-btn" aria-haspopup="true" aria-expanded="false" aria-controls="pcList"><span>Pr&oacute;tesis cognitiva</span><span class="pc-cur">&middot; &Aacute;gora</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="pc-list" id="pcList" role="menu" hidden><a role="menuitem" href="/">Inicio</a><div class="pc-sep" aria-hidden="true"></div><a role="menuitem" href="/pages/archive-template.html">Academia<small>Biblioteca para leer y comprender</small></a><a role="menuitem" href="/pages/logos.html">Logos<small>Entender un desacuerdo</small></a><a role="menuitem" href="/pages/sophia.html">Sophia<small>Examinar tu razonamiento</small></a><a role="menuitem" href="/pages/rey-filosofo.html">Rey Fil&oacute;sofo<small>Tu perfil y tu progreso</small></a><a role="menuitem" href="/pages/clio.html">Cl&iacute;o<small>Investigar el origen de una ley</small></a><a role="menuitem" href="/pages/principia.html">Principia Matem&aacute;tica<small>La matem&aacute;tica como lenguaje</small></a><a role="menuitem" href="/pages/en-que-se-parece.html">&iquest;En qu&eacute; se parece?<small>Comparar con la mirada de Bateson</small></a><div class="pc-sep" aria-hidden="true"></div><a role="menuitem" href="/pages/agora.html" aria-current="page">&Aacute;gora<small>Debatir y decidir en comunidad</small></a></div></div><!--PC-END-->
+  <!--PC-START--><div class="pc-menu" data-pc><button type="button" class="pc-btn" aria-haspopup="true" aria-expanded="false" aria-controls="pcList"><span>Pr&oacute;tesis cognitiva</span><span class="pc-cur">&middot; &Aacute;gora</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="pc-list" id="pcList" role="menu" hidden><a role="menuitem" href="/">Inicio</a><div class="pc-sep" aria-hidden="true"></div><a role="menuitem" href="/pages/archive-template.html">Academia<small>Biblioteca para leer y comprender</small></a><a role="menuitem" href="/pages/logos.html">Logos<small>Entender un desacuerdo</small></a><a role="menuitem" href="/pages/sophia.html">Sophia<small>Examinar tu razonamiento</small></a><a role="menuitem" href="/pages/rey-filosofo.html">Rey Fil&oacute;sofo<small>Tu perfil y tu progreso</small></a><a role="menuitem" href="/pages/clio.html">Cl&iacute;o<small>Investigar el origen de una ley</small></a><a role="menuitem" href="/pages/principia.html">Principia Matem&aacute;tica<small>La matem&aacute;tica como lenguaje</small></a><a role="menuitem" href="/pages/en-que-se-parece.html">&iquest;En qu&eacute; se parece?<small>Comparar con la mirada de Bateson</small></a><div class="pc-sep" aria-hidden="true"></div><a role="menuitem" href="/pages/agora.html" aria-current="page">&Aacute;gora<small>Conversar con quien piensa distinto</small></a></div></div><!--PC-END-->
   <div class="md-right">
     <div class="lg-menu" data-lang-switch></div><div class="theme-switch"><button type="button" class="theme-cycle" data-theme-cycle aria-label="Cambiar color de la p&aacute;gina"><span class="ts-dot" aria-hidden="true"></span><span data-no-i18n>Color</span><span class="ts-live" role="status" aria-live="polite"></span></button></div>
     <div id="ld-header-auth" data-no-i18n></div>
@@ -47,23 +47,23 @@
           <span class="module-version">piloto</span>
         </div>
         <nav class="sophia-nav tree">
-          <div class="snav-section"><button class="snav-item active" data-view="inicio"><span class="snav-icon">&#9673;</span> Espacios</button></div>
-          <div class="snav-section"><button class="snav-item" data-view="espacio"><span class="snav-icon">&#9671;</span> Asuntos de mi espacio</button></div>
-          <div class="snav-section"><button class="snav-item" data-view="mis-asuntos"><span class="snav-icon">&#9671;</span> Asuntos que sigo</button></div>
+          <div class="snav-section"><button class="snav-item active" data-view="inicio"><span class="snav-icon">&#9673;</span> Inicio</button></div>
+          <div class="snav-section"><button class="snav-item" data-view="conversar"><span class="snav-icon">&#9671;</span> Conversar</button></div>
+          <div class="snav-section"><button class="snav-item" data-view="tema"><span class="snav-icon">&#9671;</span> Tema de la semana</button></div>
+          <div class="snav-section"><button class="snav-item" data-view="perfil"><span class="snav-icon">&#9671;</span> Mis valores</button></div>
+          <div class="snav-section"><button class="snav-item" data-view="resumen"><span class="snav-icon">&#9671;</span> Mi mes</button></div>
           <div class="snav-section snav-section--group">
-            <div class="snav-group-label">Cómo funciona</div>
-            <button class="snav-item snav-item--sub" data-view="que-es">&iquest;Qu&eacute; es &Aacute;gora?</button>
-            <button class="snav-item snav-item--sub" data-view="cuadratica">La votaci&oacute;n cuadr&aacute;tica</button>
+            <div class="snav-group-label">C&oacute;mo funciona</div>
+            <button class="snav-item snav-item--sub" data-view="como">C&oacute;mo funciona y c&oacute;mo te cuidamos</button>
           </div>
-          <div class="snav-section"><button class="snav-item" data-view="moderacion" hidden><span class="snav-icon">&#9872;</span> Moderaci&oacute;n</button></div>
-          <div class="snav-section"><button class="snav-item" data-view="plataforma" hidden><span class="snav-icon">&#9881;</span> Operaci&oacute;n</button></div>
+          <div class="snav-section"><button class="snav-item" data-view="equipo" hidden><span class="snav-icon">&#9872;</span> Equipo de cuidado</button></div>
         </nav>
         <div class="epistemic sidebar-status">
-          <div class="philosopher sidebar-philosopher" style="cursor: pointer;" role="button" tabindex="0" onclick="location.hash='#/que-es';" onkeydown="if(event.key==='Enter'){location.hash='#/que-es';}">
+          <div class="philosopher sidebar-philosopher" style="cursor: pointer;" role="button" tabindex="0" onclick="location.hash='#/como';" onkeydown="if(event.key==='Enter'){location.hash='#/como';}">
             <div class="phil-icon">&#128483;</div>
             <div>
-              <div class="phil-name">La comunidad decide</div>
-              <div class="phil-msg">La municipalidad participa en el espacio de la comunidad, no al rev&eacute;s.</div>
+              <div class="phil-name">Conversar para entender</div>
+              <div class="phil-msg">Antes de responder, cuenta con tus palabras lo que entendiste del otro.</div>
             </div>
           </div>
         </div>
@@ -75,7 +75,7 @@
       <div class="document-content" id="viewContent"></div>
     </main>
   </div>
-  <footer class="footer clio-footer">LogoDemocracy &middot; &Aacute;gora &middot; Conversar, debatir, proponer, decidir y hacer seguimiento, en comunidad.</footer>
+  <footer class="footer clio-footer">LogoDemocracy &middot; &Aacute;gora &middot; Conversaciones por valores, para entendernos.</footer>
 </div>
 <script src="/assets/js/layout.js"></script>
 <script src="/assets/js/mobile-menu.js"></script>
@@ -87,7 +87,7 @@
 <script src="/assets/js/platform/identity/IdentityProvider.js"></script>
 <script src="/assets/js/platform/identity/AuthService.js"></script>
 <script src="/assets/js/platform/api/ApiClient.js"></script>
-<script src="/assets/js/agora.js?v=1"></script>
+<script src="/assets/js/agora.js?v=2"></script>
 <script src="/assets/js/platform/identity/HeaderAuth.js?v=13"></script>
 <script src="/assets/js/modulos-v2.js?v=20261215_131510"></script>
 <script src="/assets/js/platform/ui/RFTutorDock.js?v=20261220" defer></script>

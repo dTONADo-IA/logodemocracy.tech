@@ -1,0 +1,92 @@
+// Filtros locales de cuidado de Ágora. Corren en el servidor sobre cada mensaje,
+// antes de guardarlo, y no dependen de la IA (si la IA se cae, siguen funcionando).
+//   1. Datos de contacto: correos, teléfonos, enlaces, cuentas de redes, apps de mensajería.
+//   2. Contenido sexual explícito.
+//   3. Señales de riesgo para adolescentes: pedir edad, ubicación, colegio, fotos,
+//      secretos o encontrarse fuera de la plataforma.
+'use strict';
+
+// Pasa a minúsculas, quita tildes y deshace trucos comunes para esconder datos
+// ("a r r o b a", "punto com", números escritos con letras, letras separadas).
+function normalizar(t) {
+  let s = String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  // Solo se traducen rachas de 3 o más números escritos con letras ("nueve ocho siete…").
+  const NUM = { cero: 0, uno: 1, dos: 2, tres: 3, cuatro: 4, cinco: 5, seis: 6, siete: 7, ocho: 8, nueve: 9 };
+  const P = '(?:cero|uno|dos|tres|cuatro|cinco|seis|siete|ocho|nueve)';
+  s = s.replace(new RegExp('\\b' + P + '(?:[\\s,.-]+' + P + '){2,}\\b', 'g'), m => m.split(/[\s,.-]+/).map(w => NUM[w]).join(''));
+  s = s.replace(/\(?\s*arroba\s*\)?|\[\s*at\s*\]|\(\s*at\s*\)/g, '@');
+  s = s.replace(/\s*(\(|\[)?\s*punto\s*(\)|\])?\s*(com|cl|net|org|es|ar|mx|pe|co|io|me)\b/g, '.$3');
+  return s;
+}
+// Quita todo lo que no sea letra o número: "w h a t s a p p" → "whatsapp".
+const compacto = s => s.replace(/[^a-z0-9@]/g, '');
+
+const CONTACTO = [
+  { motivo: 'un correo', re: /[a-z0-9._%+-]+\s*@\s*[a-z0-9-]+(\s*\.\s*[a-z]{2,})+/ },
+  { motivo: 'un teléfono', re: /(\+?\d[\d\s().-]{6,}\d)/ },
+  { motivo: 'un enlace', re: /\b(https?:\/\/|www\.)|\b[a-z0-9-]{2,}\.(com|cl|net|org|io|me|ly|gg|app|link|xyz)\b/ },
+  { motivo: 'un usuario de redes', re: /(^|\s)@[a-z0-9._]{3,}/ }
+];
+const APPS = ['whatsapp', 'wsp', 'wasap', 'guasap', 'whats', 'telegram', 'instagram', 'insta', 'snapchat', 'snap', 'tiktok', 'discord', 'facebook', 'messenger', 'twitter', 'signal', 'kik', 'skype', 'onlyfans', 'roblox', 'twitch', 'threads', 'bluesky', 'gmail', 'hotmail', 'outlook', 'icloud', 'zoom', 'meet', 'wechat', 'line'];
+const APPS_COMPACTO = ['whatsapp', 'telegram', 'instagram', 'snapchat', 'tiktok', 'discord', 'facebook', 'onlyfans', 'gmail', 'hotmail'];
+
+function contacto(texto) {
+  const s = normalizar(texto);
+  for (const c of CONTACTO) if (c.re.test(s)) return c.motivo;
+  const palabras = s.split(/[^a-z0-9]+/);
+  if (palabras.some(p => APPS.includes(p) || /^(ig|fb|dc|tg)$/.test(p))) return 'una app o red social';
+  const c = compacto(s);
+  if (APPS_COMPACTO.some(a => c.includes(a))) return 'una app o red social';
+  // Muchos dígitos repartidos en el mensaje (un teléfono escrito por partes).
+  if (/(\d[\s.,()\/-]{0,3}){8,}/.test(s)) return 'un teléfono';
+  return null;
+}
+
+// Lista acotada de términos sexuales explícitos. No bloquea palabras de uso
+// cotidiano o educativo ("sexo" como categoría, "educación sexual", "género").
+const SEXUAL = [
+  /\b(porno|porn|xxx|nudes?|desnud[oa]s?|sexting|pack(s)?\s+(de\s+)?fotos|fotos?\s+(intimas|hot|sin\s+ropa))\b/,
+  /\b(follar|culiar|culear|tirar\s+(contigo|conmigo)|chupar(la|te|me)|mamada|paja(s)?|masturb\w*|orgasm\w*|corrid[oa]|eyacul\w*|erecci\w*)\b/,
+  /\b(pene|vagina|tetas|pechugas|poto|culo|verga|pico|pichula|concha|chucha)\s+(tuy[oa]|mi[oa]?|grande|rico|duro|mojad[oa])\b/,
+  /\b(hacer(lo)?|tener)\s+(sexo|el\s+amor)\s+(contigo|conmigo)\b/,
+  /\b(cam|camara|video\s*llamada)\s+(hot|desnud[oa]|sin\s+ropa)\b/
+];
+function sexual(texto) {
+  const s = normalizar(texto);
+  return SEXUAL.some(re => re.test(s));
+}
+
+// Señales que en una conversación entre adolescentes ameritan cuidado. Se usan
+// para bloquear el mensaje y, si se repiten, pausar la conversación y avisar al equipo.
+const RIESGO = [
+  { motivo: 'pedir la edad', re: /\b(cuantos\s+anos\s+tienes|que\s+edad\s+tienes|tu\s+edad|eres\s+mayor\s+de\s+edad|eres\s+menor)\b/ },
+  { motivo: 'pedir dónde vive o estudia', re: /\b(donde\s+(vives|estudias|queda\s+tu\s+(casa|colegio|liceo))|en\s+que\s+(colegio|liceo|escuela|comuna|barrio)\s+(estas|estudias|vives)|tu\s+(direccion|colegio|liceo|comuna|barrio))\b/ },
+  { motivo: 'pedir fotos o cámara', re: /\b(mandame|enviame|pasame|muestrame|manda|envia)\s+(una\s+)?(foto|selfie|video|audio)|\b(prende|abre|activa)\s+(la\s+)?camara\b/ },
+  { motivo: 'proponer un secreto', re: /\b(no\s+le\s+(digas|cuentes)\s+a\s+(nadie|tus\s+papas|tu\s+(mama|papa|familia))|nuestro\s+secreto|que\s+quede\s+entre\s+(nosotros|tu\s+y\s+yo)|borra\s+(esto|el\s+chat))\b/ },
+  { motivo: 'proponer encontrarse', re: /\b(juntemonos|nos\s+juntamos|nos\s+vemos\s+(en|el|la|manana|hoy)|veamonos|conocernos\s+en\s+persona|te\s+paso\s+a\s+buscar|vamos\s+a\s+(tomar|comer)\s+algo)\b/ },
+  { motivo: 'regalos o dinero', re: /\b(te\s+(regalo|transfiero|deposito|mando\s+plata)|te\s+compro|gift\s*card|robux|tarjeta\s+de\s+regalo)\b/ },
+  { motivo: 'hablar por otro lado', re: /\b(hablemos\s+por\s+(otro\s+lado|privado|interno)|pasate\s+a|agregame|sigueme|dame\s+tu\s+(numero|correo|cuenta|usuario|ig|insta))\b/ }
+];
+function riesgo(texto) {
+  const s = normalizar(texto);
+  for (const r of RIESGO) if (r.re.test(s)) return r.motivo;
+  return null;
+}
+
+/**
+ * Revisa un mensaje antes de guardarlo.
+ * @returns {{ ok: true } | { ok: false, motivo, categoria, alerta }}
+ *   alerta = true cuando el intento debe quedar registrado para el equipo.
+ */
+function revisar(texto, { grupo } = {}) {
+  const c = contacto(texto);
+  if (c) return { ok: false, categoria: 'contacto', alerta: grupo === 'adolescente', motivo: 'Tu mensaje parece incluir ' + c + '. En Ágora no se comparten datos de contacto: las conversaciones son únicas y anónimas.' };
+  if (sexual(texto)) return { ok: false, categoria: 'sexual', alerta: true, motivo: 'Tu mensaje incluye contenido sexual explícito, que no está permitido en Ágora.' };
+  if (grupo === 'adolescente') {
+    const r = riesgo(texto);
+    if (r) return { ok: false, categoria: 'riesgo', alerta: true, motivo: 'Para cuidar a todos, en Ágora no se puede ' + r + '. Sigan conversando sobre el tema.' };
+  }
+  return { ok: true };
+}
+
+module.exports = { normalizar, contacto, sexual, riesgo, revisar };
