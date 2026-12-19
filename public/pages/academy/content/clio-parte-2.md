@@ -46,7 +46,7 @@ El piloto es la reforma al Código de Aguas: la Ley 21.435, publicada el 6 de ab
 
 - **¿Ayuda a investigar mejor?** Que Clío funcione no prueba que mejore el periodismo o la comprensión ciudadana. Falta medirlo.
 - **¿Quién revisa, y con qué criterio?** La revisión previa protege la calidad, pero concentra una decisión en pocas personas. Falta definir cómo se vuelve más abierta.
-- **¿Cómo se parte de una inquietud?** La entrada por boletín exige saber lo que se quiere encontrar. Falta una entrada por tema o pregunta.
+- **¿Cómo se parte de una inquietud?** Hoy Clío busca por tema en los títulos y materias de los proyectos. Falta medir si encuentra lo que una persona realmente busca cuando sus palabras no coinciden con las del Congreso.
 - **¿Qué hacer con el Senado?** El pegado manual es una solución parcial. Falta una forma que no dependa de que cada persona copie los datos.
 - **¿Más países?** El esquema está pensado para adaptadores de otros congresos, pero hoy solo existe Chile.
 

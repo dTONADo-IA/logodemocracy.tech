@@ -146,3 +146,7 @@ button.ca-item[disabled] { opacity: .6; cursor: default; }
 .ca-step p { margin: 4px 0 10px; font-size: 14px; color: var(--ld-muted); }
 .ca-step-n { flex: none; width: 30px; height: 30px; border-radius: 50%; background: var(--ld-accent); color: var(--ld-on-accent); display: grid; place-items: center; font-weight: 700; }
 .ca-bigbtn { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 18px; font-size: 15px; text-align: center; text-decoration: none; width: 100%; box-sizing: border-box; }
+
+/* Auditoría: citas de hechos */
+.ca-cita{font-family:inherit;text-decoration:underline dotted}
+.ca-row--marca{outline:2px solid var(--clio-accent,#c58b2a);outline-offset:2px;transition:outline-color .3s}

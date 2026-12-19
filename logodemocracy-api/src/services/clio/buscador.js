@@ -67,24 +67,26 @@ function buscarTema(texto, limite = 20) {
   const res = [];
   const hayTema = grupos.some(g => !g.generico);
   I.proyectos.forEach((p, i) => {
-    const toks = TOKS[i]; let puntaje = 0, grupos_ok = 0, tema_ok = !hayTema;
+    const toks = TOKS[i]; let puntaje = 0, grupos_ok = 0, tema_ok = !hayTema; const coinc = [];
+    let textoNorm = null; // título + materias, para expresiones de varias palabras
     grupos.forEach(g => {
-      let mejor = 0;
+      let mejor = 0, cual = null;
       g.variantes.forEach((v, k) => {
         const partes = v.split(' ');
-        const esta = partes.length > 1 ? norm(p[1]).includes(v) : toks.has(v);
-        if (esta) mejor = Math.max(mejor, (k === 0 ? 1.4 : 1) * (partes.length > 1 ? 4 : idf(v)));
+        const esta = partes.length > 1 ? (textoNorm || (textoNorm = norm(p[1] + ' ' + (p[4] || '')))).includes(v) : toks.has(v);
+        const peso = esta ? (k === 0 ? 1.4 : 1) * (partes.length > 1 ? 4 : idf(v)) : 0;
+        if (peso > mejor) { mejor = peso; cual = v; }
       });
-      if (mejor) { puntaje += g.generico ? mejor * 0.5 : mejor; grupos_ok++; if (!g.generico) tema_ok = true; }
+      if (mejor) { puntaje += g.generico ? mejor * 0.5 : mejor; grupos_ok++; if (!g.generico) tema_ok = true; coinc.push({ palabra: g.palabra, variante: cual }); }
     });
     // Títulos cortos y centrados en el tema pesan más que menciones de pasada en títulos largos
-    if (grupos_ok && tema_ok) res.push({ i, puntaje: puntaje * (1 + 0.6 * (grupos_ok - 1)) / Math.pow(Math.max(3, toks.size), 0.35) + (p[2] ? (parseInt(p[2], 10) - 2000) * 0.01 : 0) });
+    if (grupos_ok && tema_ok) res.push({ i, coinc, puntaje: puntaje * (1 + 0.6 * (grupos_ok - 1)) / Math.pow(Math.max(3, toks.size), 0.35) + (p[2] ? (parseInt(p[2], 10) - 2000) * 0.01 : 0) });
   });
   res.sort((a, b) => b.puntaje - a.puntaje);
   return {
     disponible: true, generado: I.generado, total: res.length,
     terminos: grupos.map(g => ({ palabra: g.palabra, variantes: g.variantes })),
-    resultados: res.slice(0, limite).map(r => { const p = I.proyectos[r.i]; return { boletin: p[0], titulo: p[1], fecha_ingreso: p[2], iniciativa: p[3], materias: p[4], fuente: 'Cámara' }; })
+    resultados: res.slice(0, limite).map(r => { const p = I.proyectos[r.i]; return { boletin: p[0], titulo: p[1], fecha_ingreso: p[2], iniciativa: p[3], materias: p[4], fuente: 'Cámara', coincidencias: r.coinc }; })
   };
 }
 module.exports = { buscarTema, interpretar, _tokens: tokens };

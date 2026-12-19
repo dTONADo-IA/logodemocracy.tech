@@ -113,7 +113,7 @@
       if (!d.resultados.length && !(d.avisos || []).length) h += '<div class="ca-note">No encontré proyectos para «' + esc(q) + '». Prueba describiéndolo de otra forma.</div>';
       else h += '<ul class="ca-list">' + d.resultados.map(function (r) {
         return '<li><a class="ca-item" href="#exp/' + encodeURIComponent(r.boletin) + '"><span class="ca-item-t">' + esc(r.titulo) + '</span><span class="ca-item-m">Boletín ' + esc(r.boletin) +
-          (r.ley ? ' · Ley ' + esc(r.ley) : '') + (r.estado ? ' · ' + esc(r.estado) : '') + (r.iniciativa ? ' · ' + esc(r.iniciativa) : '') + (r.fecha_ingreso ? ' · ingresó ' + fecha(r.fecha_ingreso) : '') + '</span></a></li>';
+          (r.ley ? ' · Ley ' + esc(r.ley) : '') + (r.estado ? ' · ' + esc(r.estado) : '') + (r.iniciativa ? ' · ' + esc(r.iniciativa) : '') + (r.fecha_ingreso ? ' · ingresó ' + fecha(r.fecha_ingreso) : '') + '</span>' + (r.coincidencias && r.coincidencias.length ? '<span class="ca-item-m">Apareció por: ' + r.coincidencias.map(function (c) { return c.variante === c.palabra ? '«' + esc(c.palabra) + '»' : '«' + esc(c.variante) + '» (por ' + esc(c.palabra) + ')'; }).join(', ') + '</span>' : '') + '</a></li>';
       }).join('') + '</ul>';
       box.innerHTML = h;
     }).catch(function (e) { var box = document.getElementById('caRes'); if (box) box.innerHTML = '<div class="ca-note ca-note--err">' + esc(e.message) + '</div>'; });
@@ -176,9 +176,24 @@
       (f.materias && f.materias.length ? '<dt>Materias</dt><dd>' + f.materias.map(esc).join('; ') + '</dd>' : '') +
       '</dl><div class="ca-src">Fuentes: ' + e.meta.fuentes.map(function (s) { return '<a href="' + esc(s.humano) + '" target="_blank" rel="noopener">' + esc(s.nombre) + ' ↗</a>'; }).join('') +
       (f.link_mocion ? '<a href="' + esc(f.link_mocion) + '" target="_blank" rel="noopener">Texto original ↗</a>' : '') +
-      (f.link_ley ? '<a href="' + esc(f.link_ley) + '" target="_blank" rel="noopener">La ley en LeyChile ↗</a>' : '') + '</div></div>';
+      (f.link_ley ? '<a href="' + esc(f.link_ley) + '" target="_blank" rel="noopener">La ley en LeyChile ↗</a>' : '') + '</div>' + estadoFuentes() + '</div>';
 
     return h;
+  }
+  var NOMBRE_ESTADO = { consultada: 'consultada', sin_registros: 'consultada, sin registros', error: 'no respondió', pendiente: 'falta tu copia', copia_incorporada: 'copia incorporada', copia_incompleta: 'copia incompleta' };
+  function estadoFuentes() {
+    var ef = S.exp.meta.estado_fuentes; if (!ef) return '';
+    var li = [['Cámara', ef.camara], ['BCN', ef.bcn], ['Senado', ef.senado]];
+    if (S.prensa && S.prensa.res) li.push(['Prensa', S.prensa.res.articulos && S.prensa.res.articulos.length ? 'consultada' : 'sin_registros']);
+    var h = '<p class="ca-help" style="margin-top:8px">Estado de las fuentes: ' + li.map(function (x) { return esc(x[0]) + ' <strong>' + esc(NOMBRE_ESTADO[x[1]] || x[1]) + '</strong>'; }).join(' · ') + '.</p>';
+    if (ef.senado === 'copia_incompleta') h += '<div class="ca-note ca-note--warn">La copia del Senado parece cortada: puede faltar parte de la tramitación. Vuelve a copiarla completa cuando puedas.</div>';
+    return h;
+  }
+  function citas(ids) {
+    if (!ids || !ids.length) return '';
+    var e = S.exp, todos = e.hitos.concat(e.votaciones);
+    var t = ids.slice(0, 8).map(function (id) { var x = todos.filter(function (y) { return y.id === id; })[0]; return x ? '<a href="#" class="ca-cita" data-cita="' + esc(id) + '">' + esc(id) + '</a> (' + fecha(x.fecha) + ')' : esc(id); });
+    return '<p class="ca-date">Hechos usados: ' + t.join(', ') + (ids.length > 8 ? ' y ' + (ids.length - 8) + ' más' : '') + '</p>';
   }
   function secCalculos() {
     var e = S.exp, f = e.ficha, h = '';
@@ -188,7 +203,7 @@
         h += '<div class="ca-row ca-row--PATRON"><div class="ca-row-main"><div class="ca-row-head">' + capa('PATRON') + '<span class="ca-row-t">' + esc(p.titulo) + (p.valor ? ': ' + esc(p.valor) : '') + '</span></div>' +
           (p.detalle ? '<p>' + esc(p.detalle) + '</p>' : '') +
           (p.etapas ? '<div class="ca-stages">' + p.etapas.map(function (s) { var max = Math.max.apply(null, p.etapas.map(function (x) { return x.dias; })) || 1; return '<div class="ca-stage"><span>' + esc(s.etapa) + '</span><span class="ca-date">' + s.dias + ' días</span><i style="width:' + Math.max(2, Math.round(100 * s.dias / max)) + '%"></i></div>'; }).join('') + '</div>' : '') +
-          (p.pregunta ? '<p class="ca-q">' + esc(p.pregunta) + '</p>' : '') + '<p class="ca-date">Cálculo: ' + esc(p.formula) + '</p></div>' + pinBtn(p.id) + '</div>';
+          (p.pregunta ? '<p class="ca-q">' + esc(p.pregunta) + '</p>' : '') + '<p class="ca-date">Cálculo: ' + esc(p.formula) + '</p>' + citas(p.entradas) + '</div>' + pinBtn(p.id) + '</div>';
       });
     }
     return h;
@@ -214,7 +229,7 @@
         h += '<div class="ca-etapa"><span>' + esc(g.k) + '</span><span>' + g.items.length + '</span></div>';
         vis.forEach(function (v) {
           var t = (v.si || 0) + (v.no || 0) + (v.abst || 0) || 1, nom = v.nominal && v.nominal.length ? v.nominal : S.nominal[v.idCamara];
-          h += '<div class="ca-row"><div class="ca-row-main"><div class="ca-row-head">' + capa('HECHO') + '<span class="ca-date">' + fecha(v.fecha) + ' · ' + esc(v.camara) + (v.resultado ? ' · ' + esc(v.resultado) : '') + '</span></div>' +
+          h += '<div class="ca-row" id="h-' + esc(v.id) + '"><div class="ca-row-main"><div class="ca-row-head">' + capa('HECHO') + '<span class="ca-date">' + esc(v.id) + ' · ' + fecha(v.fecha) + ' · ' + esc(v.camara) + (v.resultado ? ' · ' + esc(v.resultado) : '') + '</span></div>' +
             '<div>' + esc(String(v.tema || v.tipo || 'Votación').slice(0, 220)) + (String(v.tema || '').length > 220 ? '…' : '') + '</div>' +
             '<div class="ca-bar" aria-hidden="true"><span class="f" style="width:' + (100 * (v.si || 0) / t) + '%"></span><span class="c" style="width:' + (100 * (v.no || 0) / t) + '%"></span><span class="a" style="width:' + (100 * (v.abst || 0) / t) + '%"></span></div>' +
             '<p>' + v.si + ' a favor · ' + v.no + ' en contra · ' + (v.abst || 0) + ' abstenciones' + (v.pct_favor != null ? ' · ' + v.pct_favor + '% a favor' : '') + (v.quorum ? ' · quórum ' + esc(v.quorum) : '') + '</p>' +
@@ -237,7 +252,8 @@
       var abierta = S.abiertas[gi], vis = abierta ? g.items : g.items.slice(0, 6);
       h += '<div class="ca-etapa"><span>' + esc(g.etapa) + '</span><span>' + g.items.length + '</span></div>';
       vis.forEach(function (x) {
-        h += '<div class="ca-row"><div class="ca-row-main"><div class="ca-row-head"><span class="ca-date">' + fecha(x.fecha) + (x.camara ? ' · ' + esc(x.camara) : '') + '</span></div><div>' + esc(x.titulo) + '</div></div>' + pinBtn(x.id) + '</div>';
+        h += '<div class="ca-row" id="h-' + esc(x.id) + '"><div class="ca-row-main"><div class="ca-row-head">' + capa('HECHO') + '<span class="ca-date">' + fecha(x.fecha) + (x.camara ? ' · ' + esc(x.camara) : '') + '</span></div><div>' + esc(x.titulo) + '</div>' +
+          '<p class="ca-date">' + esc(x.id) + (x.origen ? ' · fuente: ' + (x.fuente && x.fuente.humano ? '<a href="' + esc(x.fuente.humano) + '" target="_blank" rel="noopener">' + esc(x.origen) + ' ↗</a>' : esc(x.origen)) : '') + '</p></div>' + pinBtn(x.id) + '</div>';
       });
       if (g.items.length > 6) h += '<button class="ca-more" data-etapa="' + gi + '">' + (abierta ? 'Mostrar menos' : 'Ver los ' + (g.items.length - 6) + ' trámites restantes') + '</button>';
     });
@@ -245,18 +261,25 @@
   }
   function nominalDe(v) { return v.nominal && v.nominal.length ? v.nominal : (v.idCamara ? S.nominal[v.idCamara] : null); }
   function normNombre(n) { return String(n || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z ]/g, ' ').split(/\s+/).filter(Boolean).sort().join(' '); }
-  function votoCorto(v) { v = String(v || ''); return /^s[ií]$|afirm/i.test(v) ? 'Sí' : /^no$|contra|negat/i.test(v) ? 'No' : /absten/i.test(v) ? 'Abstención' : v || '—'; }
+  function votoCorto(v) { v = String(v || ''); return /^s[ií]$|afirm/i.test(v) ? 'Sí' : /^no$|contra|negat/i.test(v) ? 'No' : /absten/i.test(v) ? 'Abstención' : /pareo/i.test(v) ? 'Pareo' : /dispens/i.test(v) ? 'Dispensado' : v || '—'; }
+  // Clave estable: el identificador del diputado si la Cámara lo entrega; si no, el nombre normalizado.
+  function clavePar(x) { return x.id ? 'id:' + x.id : 'n:' + normNombre(x.nombre); }
+  var CATEG = [['si_no', 'De Sí a No'], ['no_si', 'De No a Sí'], ['a_abst', 'Votó y luego se abstuvo'], ['desde_abst', 'Se abstuvo y luego votó'], ['pareo', 'Pareo o dispensa en una de las dos'], ['otro', 'Otro cambio'], ['entro', 'Solo en la segunda (se incorporó o no votó antes)'], ['salio', 'Solo en la primera (dejó de participar o no votó después)']];
   function compararVotos(a, b) {
-    var ma = {}, mb = {}, res = { cambiaron: [], iguales: 0, soloA: [], soloB: [] };
-    nominalDe(a).forEach(function (x) { ma[normNombre(x.nombre)] = x; });
-    nominalDe(b).forEach(function (x) { mb[normNombre(x.nombre)] = x; });
+    var ma = {}, mb = {}, res = { cambiaron: [], iguales: 0, soloA: [], soloB: [], por: {}, porId: 0 };
+    CATEG.forEach(function (c) { res.por[c[0]] = []; });
+    nominalDe(a).forEach(function (x) { ma[clavePar(x)] = x; });
+    nominalDe(b).forEach(function (x) { mb[clavePar(x)] = x; });
     Object.keys(ma).forEach(function (k) {
-      if (!mb[k]) { res.soloA.push(ma[k].nombre); return; }
+      if (!mb[k]) { res.soloA.push(ma[k].nombre); res.por.salio.push({ nombre: ma[k].nombre }); return; }
+      if (k.indexOf('id:') === 0) res.porId++;
       var va = votoCorto(ma[k].voto), vb = votoCorto(mb[k].voto);
-      if (va === vb) res.iguales++; else res.cambiaron.push({ nombre: ma[k].nombre, de: va, a: vb });
+      if (va === vb) { res.iguales++; return; }
+      var c = va === 'Sí' && vb === 'No' ? 'si_no' : va === 'No' && vb === 'Sí' ? 'no_si' : (va === 'Sí' || va === 'No') && vb === 'Abstención' ? 'a_abst' : va === 'Abstención' && (vb === 'Sí' || vb === 'No') ? 'desde_abst' : /Pareo|Dispensado/.test(va + vb) ? 'pareo' : 'otro';
+      var item = { nombre: ma[k].nombre, de: va, a: vb, cat: c }; res.cambiaron.push(item); res.por[c].push(item);
     });
-    Object.keys(mb).forEach(function (k) { if (!ma[k]) res.soloB.push(mb[k].nombre); });
-    res.cambiaron.sort(function (x, y) { return (x.de + x.a).localeCompare(y.de + y.a) || x.nombre.localeCompare(y.nombre); });
+    Object.keys(mb).forEach(function (k) { if (!ma[k]) { res.soloB.push(mb[k].nombre); res.por.entro.push({ nombre: mb[k].nombre }); } });
+    res.cambiaron.sort(function (x, y) { return x.cat.localeCompare(y.cat) || x.nombre.localeCompare(y.nombre); });
     return res;
   }
   function etiquetaVot(v) { return fecha(v.fecha) + ' · ' + v.camara + ' · ' + String(v.tema || v.tipo || 'Votación').slice(0, 70) + ' (' + v.si + '–' + v.no + ')'; }
@@ -270,11 +293,14 @@
       '<label class="ca-lab" for="caCvB">Segunda votación</label><select id="caCvB">' + opts(defB) + '</select>' +
       '<div class="ca-actions"><button class="clio-btn clio-btn--primary" data-act="cv-comparar">Comparar</button></div><p class="ca-save" id="caCvMsg" aria-live="polite"></p>';
     if (cv.res) {
-      var r = cv.res, ref = 'CV:' + cv.a + ':' + cv.b;
-      h += '<div class="ca-row ca-row--PATRON"><div class="ca-row-main"><div class="ca-row-head">' + capa('PATRON') + '<span class="ca-row-t">' + r.cambiaron.length + ' cambiaron su voto · ' + r.iguales + ' votaron igual</span></div>' +
-        '<p>' + (r.soloA.length + r.soloB.length) + ' votaron solo en una de las dos (no estaban, o no eran parlamentarios en ese momento).</p>' +
-        (r.cambiaron.length ? '<ul class="ca-nominal">' + r.cambiaron.map(function (x) { return '<li>' + esc(x.nombre) + ': <span class="ca-v-' + (x.de === 'Sí' ? 'Si' : x.de === 'No' ? 'No' : '') + '">' + esc(x.de) + '</span> → <span class="ca-v-' + (x.a === 'Sí' ? 'Si' : x.a === 'No' ? 'No' : '') + '">' + esc(x.a) + '</span></li>'; }).join('') + '</ul>' : '') +
-        '<p class="ca-q">Un cambio de voto no prueba nada por sí solo. ¿Qué cambió en el texto o en el contexto entre ambas votaciones?</p><p class="ca-date">Cálculo: mismo nombre en ambas votaciones, voto distinto</p></div>' + pinBtn(ref) + '</div>';
+      var r = cv.res, ref = 'CV:' + cv.a + ':' + cv.b, cls = function (v) { return v === 'Sí' ? 'Si' : v === 'No' ? 'No' : ''; };
+      h += '<div class="ca-row ca-row--PATRON"><div class="ca-row-main"><div class="ca-row-head">' + capa('PATRON') + '<span class="ca-row-t">' + r.cambiaron.length + ' cambiaron su voto · ' + r.iguales + ' votaron igual</span></div>';
+      CATEG.forEach(function (c) {
+        var xs = r.por[c[0]]; if (!xs.length) return;
+        h += '<details' + (c[0] === 'si_no' || c[0] === 'no_si' ? ' open' : '') + '><summary class="ca-more">' + esc(c[1]) + ' (' + xs.length + ')</summary><ul class="ca-nominal">' +
+          xs.map(function (x) { return '<li>' + esc(x.nombre) + (x.de ? ': <span class="ca-v-' + cls(x.de) + '">' + esc(x.de) + '</span> → <span class="ca-v-' + cls(x.a) + '">' + esc(x.a) + '</span>' : '') + '</li>'; }).join('') + '</ul></details>';
+      });
+      h += '<p class="ca-q">Un cambio de voto no prueba nada por sí solo. ¿Qué cambió en el texto o en el contexto entre ambas votaciones?</p><p class="ca-date">Cálculo: misma persona en ambas votaciones (' + (r.porId ? 'por identificador de la Cámara' : 'por nombre') + '), voto distinto. Hechos usados: ' + esc(cv.a) + ', ' + esc(cv.b) + '</p></div>' + pinBtn(ref) + '</div>';
     }
     return h + '</div>';
   }
@@ -323,7 +349,7 @@
       if (r.aviso) h += '<div class="ca-note ' + (r.cobertura ? '' : 'ca-note--warn') + '">' + esc(r.aviso) + '</div>';
       (r.articulos || []).forEach(function (a, k) {
         var ya = S.inv && S.inv.notas.some(function (n) { return n.url === a.url; });
-        h += '<div class="ca-row"><div class="ca-row-main"><div class="ca-row-head"><span class="ca-date">' + (a.fecha ? fecha(a.fecha) + ' · ' : '') + esc(a.medio) + '</span></div><a href="' + esc(a.url) + '" target="_blank" rel="noopener">' + esc(a.titulo) + ' ↗</a>' + (a.resumen ? '<p>' + esc(a.resumen) + '…</p>' : '') + '</div>' +
+        h += '<div class="ca-row"><div class="ca-row-main"><div class="ca-row-head">' + capa('HECHO') + '<span class="ca-date">' + (a.fecha ? (a.tipo_fecha === 'registro_gdelt' ? 'registrada por GDELT el ' : 'publicada el ') + fecha(a.fecha) + ' · ' : 'sin fecha de publicación · ') + esc(a.medio) + '</span></div><a href="' + esc(a.url) + '" target="_blank" rel="noopener">' + esc(a.titulo) + ' ↗</a>' + (a.resumen ? '<p>' + esc(a.resumen) + '…</p>' : '') + '</div>' +
           (S.inv ? '<button class="ca-pin" data-prensa="' + k + '" aria-pressed="' + !!ya + '" aria-label="Guardar como hecho en el cuaderno"' + (editable() && !ya ? '' : ' disabled') + '>' + (ya ? '✓' : '+') + '</button>' : '') + '</div>';
       });
       if (r.guiadas) h += '<p class="ca-kicker" style="margin-top:12px">Búsquedas guiadas (las haces tú)</p><div class="ca-ex">' + r.guiadas.map(function (g) { return '<a class="ca-chip" href="' + esc(g.url) + '" target="_blank" rel="noopener">' + esc(g.nombre) + ' ↗</a>'; }).join('') + '</div><p class="ca-help">Si encuentras algo útil, agrégalo en tu cuaderno como hecho, con su enlace.</p>';
@@ -533,6 +559,8 @@
     var y = window.scrollY; pintarMesa(); window.scrollTo(0, y); guardar(true);
   }
   root.addEventListener('click', function (ev) {
+    var ci = ev.target.closest('[data-cita]');
+    if (ci && root.contains(ci)) { ev.preventDefault(); var dest = document.getElementById('h-' + ci.getAttribute('data-cita')); if (dest) { dest.scrollIntoView({ behavior: 'smooth', block: 'center' }); dest.classList.add('ca-row--marca'); setTimeout(function () { dest.classList.remove('ca-row--marca'); }, 1800); } else { ci.title = 'Ese hecho está en una sección oculta o colapsada.'; } return; }
     var t = ev.target.closest('button'); if (!t || !root.contains(t)) return;
     if (t.hasAttribute('data-tab')) { S.tab = t.getAttribute('data-tab'); pintarMesa(); return; }
     if (t.hasAttribute('data-pin')) { togglePin(t.getAttribute('data-pin')); return; }
@@ -578,6 +606,7 @@
       var ia = document.getElementById('caCvA').value, ib = document.getElementById('caCvB').value, cm = document.getElementById('caCvMsg');
       if (ia === ib) { cm.textContent = 'Elige dos votaciones distintas.'; return; }
       var va = S.exp.votaciones.filter(function (v) { return v.id === ia; })[0], vb = S.exp.votaciones.filter(function (v) { return v.id === ib; })[0];
+      if (va.camara !== vb.camara) { cm.textContent = 'Esas votaciones son de cámaras distintas (' + va.camara + ' y ' + vb.camara + '). Compara dos de la misma cámara: son personas distintas.'; return; }
       t.disabled = true; cm.textContent = 'Consultando el voto de cada parlamentario…';
       var traer = function (v) { return nominalDe(v) ? Promise.resolve() : api('/votacion/' + encodeURIComponent(v.idCamara)).then(function (d) { S.nominal[v.idCamara] = d.votos || []; }); };
       Promise.all([traer(va), traer(vb)]).then(function () {

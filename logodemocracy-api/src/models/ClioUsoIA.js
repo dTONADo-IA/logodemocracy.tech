@@ -2,8 +2,8 @@
 'use strict';
 const mongoose = require('mongoose');
 const uso = new mongoose.Schema({
-  userId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
-  dia: { type: String, required: true },   // AAAA-MM-DD (hora de Chile)
+  userId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },   // null: contadores anónimos (prensa por IP cifrada, tope mensual de Tavily)
+  dia: { type: String, required: true },   // AAAA-MM-DD (hora de Chile) o una clave de contador
   n: { type: Number, default: 0 }
 });
 uso.index({ userId: 1, dia: 1 }, { unique: true });

@@ -25,7 +25,7 @@ function limpiarSenado(x) {
   const votaciones = (Array.isArray(x.votaciones) ? x.votaciones : []).slice(0, 200).map((v, i) => ({ id: 'VS' + (i + 1), camara: 'Senado', fecha: f(v.fecha), tema: corto(v.tema, 400), etapa: corto(v.etapa, 120), tipo: corto(v.tipo, 80), quorum: corto(v.quorum, 80), si: n(v.si), no: n(v.no), abst: n(v.abst), pareo: n(v.pareo),
     nominal: (Array.isArray(v.nominal) ? v.nominal : []).slice(0, 60).map(z => ({ nombre: corto(z.nombre, 120), voto: corto(z.voto, 30) })) })).filter(v => v.fecha && v.si != null);
   if (!tramites.length && !votaciones.length) return null;
-  return { formato: x.formato === 'xml' ? 'xml' : 'texto', boletin: corto(x.boletin, 20), titulo: corto(x.titulo, 600), fecha_ingreso: f(x.fecha_ingreso), iniciativa: corto(x.iniciativa, 60), camara_origen: corto(x.camara_origen, 60),
+  return { formato: x.formato === 'xml' ? 'xml' : 'texto', incompleto: !!x.incompleto, boletin: corto(x.boletin, 20), titulo: corto(x.titulo, 600), fecha_ingreso: f(x.fecha_ingreso), iniciativa: corto(x.iniciativa, 60), camara_origen: corto(x.camara_origen, 60),
     etapa: corto(x.etapa, 200), subetapa: corto(x.subetapa, 200), estado: corto(x.estado, 120), ley: corto(x.ley, 20), fecha_publicacion: f(x.fecha_publicacion), urgencia: corto(x.urgencia, 80), link_mocion: /^https?:\/\//.test(x.link_mocion || '') ? corto(x.link_mocion, 400) : null,
     autores: (Array.isArray(x.autores) ? x.autores : []).slice(0, 40).map(a => corto(a, 120)), tramites, votaciones, pegadoAt: x.pegadoAt ? corto(x.pegadoAt, 30) : new Date().toISOString() };
 }
@@ -73,20 +73,41 @@ router.post('/senado/leer', (req, res) => {
     const texto = String((req.body && req.body.texto) || '');
     if (texto.trim().length < 20) return res.status(400).json({ error: 'Pega el contenido completo de la página del Senado.' });
     const r = fuentes.leerSenadoPegado(texto);
-    const b = fuentes.normalizarBoletin(req.body.boletin);
-    const rb = fuentes.normalizarBoletin(r.boletin);
-    if (b && rb && b.numero !== rb.numero) return res.status(400).json({ error: `Lo que pegaste corresponde al boletín ${r.boletin}, no a este proyecto.` });
+    const bol = String((req.body && req.body.boletin) || '');
+    if (!fuentes.normalizarBoletin(bol)) return res.status(400).json({ error: 'Falta el boletín del proyecto que estás investigando.' });
+    // Integridad: el texto pegado tiene que decir de qué boletín es, y tiene que ser este.
+    if (!r.boletin) return res.status(400).json({ error: 'No encuentro el número de boletín en lo que pegaste, así que no puedo comprobar que sea este proyecto. Copia la página completa, incluido el encabezado.' });
+    if (!fuentes.mismoBoletin(r.boletin, bol)) return res.status(400).json({ error: `Lo que pegaste corresponde al boletín ${r.boletin}, no al ${bol}.` });
     if (!r.tramites.length && !r.votaciones.length) return res.status(400).json({ error: 'No encontré trámites con fecha en lo que pegaste. Copia toda la página, desde el principio hasta el final.' });
     const limpio = limpiarSenado({ ...r, pegadoAt: new Date().toISOString() });
     if (!limpio) return res.status(400).json({ error: 'No encontré trámites con fecha en lo que pegaste. Copia toda la página, desde el principio hasta el final.' });
     res.json({ ...limpio, incompleto: !!r.incompleto });
   } catch (e) { err(res, e); }
 });
-router.get('/prensa', async (req, res) => {
+const LIM_PRENSA_IP_DIA = parseInt(process.env.CLIO_PRENSA_IP_DIA || '40', 10);       // búsquedas nuevas por persona (IP) al día
+const LIM_TAVILY_MES = parseInt(process.env.CLIO_TAVILY_MES || '900', 10);            // tope mensual de consultas a Tavily (el plan gratis trae 1.000)
+// Sin base de datos la prensa sigue funcionando: solo se pierden los contadores de uso de ese momento.
+const dbOpcional = (req, res, next) => { require('../config/mongooseServerless').connectMongoServerless().then(() => next(), () => next()); };
+router.get('/prensa', dbOpcional, async (req, res) => {
   try {
-    const terminos = String(req.query.q || '').split(/[,;]/).map(x => x.trim()).filter(Boolean).slice(0, 5);
+    const q = String(req.query.q || '');
+    if (q.length > 200) return res.status(400).json({ error: 'Demasiadas palabras: usa como máximo 200 caracteres.' });
+    const terminos = q.split(/[,;]/).map(x => x.trim().slice(0, 60)).filter(Boolean).slice(0, 5);
+    const fecha = String(req.query.fecha || '');
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(fecha) || !fuentes.fechaValida(...fecha.split('-'))) return res.status(400).json({ error: 'Fecha no válida' });
+    const ip = String(req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim();
+    const dia = hoyChile(), mes = dia.slice(0, 7);
+    const quien = crypto.createHash('sha256').update(ip + '|' + dia).digest('hex').slice(0, 24);   // la IP no se guarda
+    const mongoListo = require('mongoose').connection.readyState === 1;
+    const u = !mongoListo ? null : await ClioUsoIA.findOneAndUpdate({ userId: null, dia: 'prensa:' + quien + ':' + dia }, { $inc: { n: 1 } }, { upsert: true, new: true }).catch(() => null);
+    if (u && u.n > LIM_PRENSA_IP_DIA) return res.status(429).json({ error: `Llegaste al límite de ${LIM_PRENSA_IP_DIA} búsquedas de prensa por hoy. Mañana se renueva.` });
+    const permitirTavily = async () => {
+      if (!mongoListo) return true;
+      const g = await ClioUsoIA.findOneAndUpdate({ userId: null, dia: 'tavily:' + mes }, { $inc: { n: 1 } }, { upsert: true, new: true }).catch(() => null);
+      return !g || g.n <= LIM_TAVILY_MES;
+    };
     res.set('Cache-Control', 'public, s-maxage=604800'); // las noticias pasadas no cambian: 7 días en la CDN ahorra créditos
-    res.json(await require('../services/clio/prensa').buscarPrensa({ terminos, fecha: req.query.fecha, dias: req.query.dias }));
+    res.json(await require('../services/clio/prensa').buscarPrensa({ terminos, fecha, dias: req.query.dias, permitirTavily }));
   } catch (e) { res.status(e.status || 500).json({ error: e.message, guiadas: e.guiadas || null }); }
 });
 router.get('/votacion/:id', async (req, res) => {
@@ -145,7 +166,11 @@ router.put('/investigaciones/:id', db, async (req, res) => {
     if ('titulo' in b) inv.titulo = corto(b.titulo, 160);
     if ('pregunta' in b) inv.pregunta = corto(b.pregunta, 400);
     if ('conclusion' in b) inv.conclusion = corto(b.conclusion, 4000);
-    if ('senado' in b) { inv.senado = limpiarSenado(b.senado); inv.markModified('senado'); }
+    if ('senado' in b) {
+      const sen = limpiarSenado(b.senado);
+      if (sen && !fuentes.mismoBoletin(sen.boletin, inv.boletin)) return res.status(400).json({ error: 'Los datos del Senado no corresponden al boletín de esta investigación.' });
+      inv.senado = sen; inv.markModified('senado');
+    }
     if ('config' in b) { inv.config = estante.validarConfig(b.config); inv.markModified('config'); }
     if (Array.isArray(b.pistas)) inv.pistas = b.pistas.slice(0, 80).map(p => ({
       ref: corto(p.ref, 60), tipo: ['hito', 'votacion', 'patron', 'opacidad'].includes(p.tipo) ? p.tipo : 'hito',

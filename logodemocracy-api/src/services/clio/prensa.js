@@ -56,12 +56,12 @@ async function buscarTavily(terminos, desde, hasta) {
     const j = JSON.parse(txt);
     return (j.results || []).map(a => {
       let medio = ''; try { medio = new URL(a.url).hostname.replace(/^www\./, ''); } catch (e) {}
-      return { titulo: String(a.title || '').trim(), url: a.url, medio, fecha: (a.published_date || '').slice(0, 10) || null, resumen: String(a.content || '').slice(0, 220) };
+      const f = (a.published_date || '').slice(0, 10); return { titulo: String(a.title || '').trim(), url: a.url, medio, fecha: /^\d{4}-\d{2}-\d{2}$/.test(f) ? f : null, tipo_fecha: f ? 'publicacion' : null, resumen: String(a.content || '').slice(0, 220) };
     });
   } finally { clearTimeout(tm); }
 }
 
-async function buscarPrensa({ terminos, fecha, dias = 45 }) {
+async function buscarPrensa({ terminos, fecha, dias = 45, permitirTavily = async () => true }) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(String(fecha || ''))) throw Object.assign(new Error('Fecha no válida'), { status: 400 });
   dias = Math.max(3, Math.min(120, parseInt(dias, 10) || 45));
   const desde = sumarDias(fecha, -dias), hasta = sumarDias(fecha, dias);
@@ -71,10 +71,15 @@ async function buscarPrensa({ terminos, fecha, dias = 45 }) {
   if (c && Date.now() - c.t < 24 * 3600e3) return c.v;
   // 1) Tavily (si hay clave): rango exacto de fechas y solo medios chilenos
   let avisoTavily = null;
-  if (process.env.TAVILY_API_KEY) {
+  if (process.env.TAVILY_API_KEY && !(await permitirTavily())) avisoTavily = 'Se alcanzó el tope mensual de búsquedas con Tavily; uso el archivo de respaldo.';
+  else if (process.env.TAVILY_API_KEY) {
     try {
       const vistos = new Set();
-      const articulos = (await buscarTavily(terminos, desde, hasta)).filter(a => a.titulo && /^https?:\/\//.test(a.url || '') && !vistos.has(a.url) && vistos.add(a.url))
+      const deMedioChileno = m => MEDIOS_CL.some(d => m === d || m.endsWith('.' + d));
+      const articulos = (await buscarTavily(terminos, desde, hasta))
+        .filter(a => a.titulo && /^https?:\/\//.test(a.url || '') && deMedioChileno(a.medio))                 // solo medios de la lista
+        .filter(a => !a.fecha || (a.fecha >= desde && a.fecha <= hasta))                                       // fecha dentro del período
+        .filter(a => !vistos.has(a.url) && vistos.add(a.url))
         .sort((a, b) => String(a.fecha || '9').localeCompare(String(b.fecha || '9')));
       if (articulos.length) { const v = { desde, hasta, cobertura: true, motor: 'Tavily', articulos, guiadas, aviso: null }; cache.set(clave, { t: Date.now(), v }); return v; }
       avisoTavily = 'Tavily no encontró noticias en esos medios y fechas.';
@@ -99,7 +104,7 @@ async function buscarPrensa({ terminos, fecha, dias = 45 }) {
   }
   if (!j) throw Object.assign(new Error('El archivo de noticias no respondió (' + (ultimo && ultimo.name === 'AbortError' ? 'tiempo de espera' : ultimo ? ultimo.message : 'sin detalle') + '). Usa las búsquedas guiadas o intenta de nuevo en un rato.'), { status: 502, guiadas });
   const vistos = new Set();
-  const articulos = (j.articles || []).map(a => ({ titulo: String(a.title || '').trim(), url: a.url, medio: a.domain, fecha: fechaGdelt(a.seendate), idioma: a.language }))
+  const articulos = (j.articles || []).map(a => ({ titulo: String(a.title || '').trim(), url: a.url, medio: a.domain, fecha: fechaGdelt(a.seendate), tipo_fecha: 'registro_gdelt', idioma: a.language }))
     .filter(a => a.titulo && /^https?:\/\//.test(a.url || '') && !vistos.has(a.titulo.toLowerCase()) && vistos.add(a.titulo.toLowerCase()));
   const v = { desde, hasta, cobertura: true, motor: 'GDELT', consulta: q, articulos, guiadas, aviso: articulos.length ? (avisoTavily ? avisoTavily + ' Te muestro lo que encontró GDELT.' : null) : 'No encontré noticias con esas palabras en esas fechas. Prueba con otras palabras o amplía el período.' };
   cache.set(clave, { t: Date.now(), v });

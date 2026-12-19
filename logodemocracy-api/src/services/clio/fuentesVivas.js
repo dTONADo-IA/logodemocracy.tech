@@ -39,12 +39,23 @@ function campo(xml, ...nombres) {
   return '';
 }
 function num(s) { const n = parseInt(String(s || '').replace(/[^\d-]/g, ''), 10); return Number.isFinite(n) ? n : null; }
+function fechaValida(y, mo, d) {
+  const f = new Date(Date.UTC(+y, +mo - 1, +d));
+  return f.getUTCFullYear() === +y && f.getUTCMonth() === +mo - 1 && f.getUTCDate() === +d && +y >= 1900 && +y <= 2100;
+}
+// Devuelve AAAA-MM-DD solo si la fecha existe en el calendario (31/02 o 30/02 se rechazan).
 function fechaISO(s) {
   s = String(s || '').trim();
   let m = s.match(/^(\d{1,2})[\/-](\d{1,2})[\/-](\d{4})/);
-  if (m) return `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}`;
+  if (m) return fechaValida(m[3], m[2], m[1]) ? `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}` : null;
   m = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
-  return m ? `${m[1]}-${m[2]}-${m[3]}` : null;
+  return m && fechaValida(m[1], m[2], m[3]) ? `${m[1]}-${m[2]}-${m[3]}` : null;
+}
+// ¿El boletín «b» es el mismo proyecto que «full» (AAAA-NN)? Si «b» trae sufijo, se compara completo.
+function mismoBoletin(b, full) {
+  const x = normalizarBoletin(b), y = normalizarBoletin(full);
+  if (!x || !y) return false;
+  return x.numero === y.numero && (!x.sufijo || !y.sufijo || String(+x.sufijo) === String(+y.sufijo));
 }
 const dias = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 864e5);
 
@@ -108,7 +119,7 @@ function leerSenadoXML(xml) {
 function leerSenadoTexto(texto) {
   const t = String(texto).replace(/\r/g, '').replace(/[ \t]+/g, ' ');
   const RE = /(\d{1,2})\/(\d{1,2})\/(\d{4})/g; const marcas = []; let m;
-  while ((m = RE.exec(t))) { if (+m[1] <= 31 && +m[2] <= 12 && +m[3] >= 1950 && +m[3] <= 2100) marcas.push({ i: m.index, fin: RE.lastIndex, fecha: fechaISO(m[0]) }); }
+  while ((m = RE.exec(t))) { const f = fechaISO(m[0]); if (f && +m[3] >= 1950) marcas.push({ i: m.index, fin: RE.lastIndex, fecha: f }); }
   const vistos = new Set(), out = [];
   marcas.forEach((k, j) => {
     let desc = t.slice(k.fin, j + 1 < marcas.length ? marcas[j + 1].i : t.length)
@@ -176,8 +187,8 @@ async function camaraVotacionDetalle(id) {
   if (!/^\d{1,9}$/.test(String(id))) throw Object.assign(new Error('Votación no válida'), { status: 400 });
   const url = `${CAMARA_WS}/retornarVotacionDetalle?prmVotacionID=${id}`;
   const xml = await traer(url);
-  let votos = bloques(xml, 'Voto').map(v => ({ nombre: nombreDiputado(bloques(v, 'Diputado')[0] || v), voto: campo(v, 'OpcionVoto', 'Opcion', 'Seleccion') }));
-  votos = votos.filter(v => v.nombre && v.voto).map(v => ({ ...v, voto: /afirm|^s[ií]$/i.test(v.voto) ? 'Si' : /negat|contra|^no$/i.test(v.voto) ? 'No' : v.voto }));
+  let votos = bloques(xml, 'Voto').map(v => { const d = bloques(v, 'Diputado')[0] || v; return { id: campo(d, 'Id') || null, nombre: nombreDiputado(d), voto: campo(v, 'OpcionVoto', 'Opcion', 'Seleccion') }; });
+  votos = votos.filter(v => v.nombre && v.voto).map(v => ({ ...v, voto: /afirm|^s[ií]$/i.test(v.voto) ? 'Si' : /negat|contra|^no$/i.test(v.voto) ? 'No' : /absten/i.test(v.voto) ? 'Abstención' : /pareo/i.test(v.voto) ? 'Pareo' : /dispens/i.test(v.voto) ? 'Dispensado' : v.voto }));
   return { url, votos };
 }
 // compatibilidad con el nombre anterior
@@ -222,32 +233,35 @@ async function buscar(texto) {
 /* ---------- Patrones y zonas oscuras (deterministas) ---------- */
 function pctFavor(v) { const t = (v.si || 0) + (v.no || 0) + (v.abst || 0); return t ? Math.round(100 * (v.si || 0) / t) : null; }
 
-function calcularPatrones(s, votaciones) {
+// Cada patrón declara su fórmula y los IDENTIFICADORES de los hechos que usó (hitos «H-…» o votaciones «VC…/VS…»).
+function calcularPatrones(s, votaciones, hitos) {
   const P = [];
-  const ultima = s.tramites.map(t => t.fecha).sort().pop();
-  const fin = s.fecha_publicacion || ultima;
-  if (s.fecha_ingreso && fin) {
-    const d = dias(s.fecha_ingreso, fin);
-    P.push({ id: 'P-DURACION', capa: 'PATRON', titulo: s.fecha_publicacion ? 'Duración total' : 'Del ingreso a la última actividad registrada',
-      valor: `${d} días (${(d / 365.25).toFixed(1)} años)`, formula: s.fecha_publicacion ? 'fecha de publicación − fecha de ingreso' : 'último trámite o votación conocida − fecha de ingreso',
-      detalle: s.fecha_publicacion ? null : 'La fecha de publicación de la ley está en los datos del Senado.', entradas: [s.fecha_ingreso, fin] });
+  const H = hitos.slice().sort((a, b) => a.fecha.localeCompare(b.fecha));
+  if (!H.length) return P;
+  const ini = H.find(h => h.fecha === s.fecha_ingreso) || H[0];
+  const pub = s.fecha_publicacion ? (H.find(h => h.fecha === s.fecha_publicacion && /publicaci/i.test(h.titulo)) || H.find(h => h.fecha === s.fecha_publicacion)) : null;
+  const fin = pub || H[H.length - 1];
+  if (ini && fin && fin.fecha > ini.fecha) {
+    const d = dias(ini.fecha, fin.fecha);
+    P.push({ id: 'P-DURACION', capa: 'PATRON', titulo: pub ? 'Duración total' : 'Del ingreso a la última actividad registrada',
+      valor: `${d} días (${(d / 365.25).toFixed(1)} años)`, formula: 'fecha del último hecho − fecha del primero',
+      detalle: pub ? null : 'No hay un hecho de publicación de la ley en las fuentes consultadas.', entradas: [ini.id, fin.id] });
   }
-  const tr = s.tramites.slice().sort((a, b) => a.fecha.localeCompare(b.fecha));
   let mejor = null;
-  for (let i = 1; i < tr.length; i++) { const g = dias(tr[i - 1].fecha, tr[i].fecha); if (!mejor || g > mejor.g) mejor = { g, a: tr[i - 1], b: tr[i] }; }
+  for (let i = 1; i < H.length; i++) { const g = dias(H[i - 1].fecha, H[i].fecha); if (!mejor || g > mejor.g) mejor = { g, a: H[i - 1], b: H[i] }; }
   if (mejor && mejor.g >= 60) P.push({ id: 'P-PAUSA', capa: 'PATRON', titulo: 'La pausa más larga', valor: `${mejor.g} días sin movimiento`,
-    detalle: `Entre «${mejor.a.descripcion}» (${mejor.a.fecha}) y «${mejor.b.descripcion}» (${mejor.b.fecha}).`, formula: 'mayor diferencia entre dos trámites seguidos', entradas: [mejor.a.fecha, mejor.b.fecha], pregunta: '¿Qué pasó en el país o en el Congreso durante esa pausa?' });
+    detalle: `Entre «${mejor.a.titulo}» (${mejor.a.fecha}) y «${mejor.b.titulo}» (${mejor.b.fecha}).`, formula: 'mayor diferencia entre dos hechos seguidos de la línea de tiempo', entradas: [mejor.a.id, mejor.b.id], pregunta: '¿Qué pasó en el país o en el Congreso durante esa pausa?' });
   const etapas = [];
-  tr.forEach(t => { const k = t.etapa || 'Sin etapa'; let e = etapas.find(x => x.etapa === k); if (!e) etapas.push(e = { etapa: k, desde: t.fecha, hasta: t.fecha, n: 0 }); e.hasta = t.fecha; e.n++; });
-  if (etapas.length > 1 && etapas.some(e => dias(e.desde, e.hasta) > 0)) P.push({ id: 'P-ETAPAS', capa: 'PATRON', titulo: 'Tiempo por etapa', etapas: etapas.map(e => ({ ...e, dias: dias(e.desde, e.hasta) })), formula: 'último − primer trámite de cada etapa' });
-  const urg = tr.filter(t => /urgencia/i.test(t.descripcion) && !/retira/i.test(t.descripcion));
-  if (urg.length) P.push({ id: 'P-URGENCIAS', capa: 'PATRON', titulo: 'Urgencias del Ejecutivo', valor: urg.length === 1 ? '1 vez' : `${urg.length} veces`, formula: 'trámites que mencionan una urgencia (sin contar retiros)', entradas: urg.slice(0, 40).map(u => u.fecha), pregunta: '¿En qué momentos el Gobierno apuró el proyecto y cuándo dejó de hacerlo?' });
+  H.forEach(t => { const k = t.etapa || 'Sin etapa'; let e = etapas.find(x => x.etapa === k); if (!e) etapas.push(e = { etapa: k, desde: t.fecha, hasta: t.fecha, ids: [] }); if (t.fecha < e.desde) e.desde = t.fecha; if (t.fecha > e.hasta) e.hasta = t.fecha; e.ids.push(t.id); });
+  if (etapas.length > 1 && etapas.some(e => dias(e.desde, e.hasta) > 0)) P.push({ id: 'P-ETAPAS', capa: 'PATRON', titulo: 'Tiempo por etapa', etapas: etapas.map(e => ({ etapa: e.etapa, desde: e.desde, hasta: e.hasta, dias: dias(e.desde, e.hasta), entradas: e.ids })), formula: 'último − primer hecho de cada etapa', entradas: etapas.flatMap(e => e.ids) });
+  const urg = H.filter(t => /urgencia/i.test(t.titulo) && !/retira/i.test(t.titulo));
+  if (urg.length) P.push({ id: 'P-URGENCIAS', capa: 'PATRON', titulo: 'Urgencias del Ejecutivo', valor: urg.length === 1 ? '1 vez' : `${urg.length} veces`, formula: 'hechos de la línea de tiempo que mencionan una urgencia (sin contar retiros)', entradas: urg.map(u => u.id), pregunta: '¿En qué momentos el Gobierno apuró el proyecto y cuándo dejó de hacerlo?' });
   const vg = votaciones.filter(v => pctFavor(v) != null).sort((a, b) => a.fecha.localeCompare(b.fecha));
   if (vg.length >= 2) {
     const a = vg[0], b = vg[vg.length - 1];
     const dif = pctFavor(b) - pctFavor(a);
     if (Math.abs(dif) >= 10) P.push({ id: 'P-APOYO', capa: 'PATRON', titulo: 'Cambio en el apoyo', valor: `${pctFavor(a)}% → ${pctFavor(b)}% a favor`,
-      detalle: `Primera votación registrada (${a.camara}, ${a.fecha}) y última (${b.camara}, ${b.fecha}).`, formula: 'sí ÷ (sí + no + abstenciones)', entradas: [a.id, b.id], pregunta: '¿Qué cambió en el texto, o en el contexto, entre esas dos votaciones?' });
+      detalle: `Primera votación registrada (${a.camara}, ${a.fecha}) y última (${b.camara}, ${b.fecha}). Pueden ser votaciones de distinto alcance (en general, en particular, un artículo).`, formula: 'sí ÷ (sí + no + abstenciones), primera y última votación', entradas: [a.id, b.id], pregunta: '¿Qué cambió en el texto, o en el contexto, entre esas dos votaciones?' });
   }
   const estrechas = vg.filter(v => v.si != null && v.no != null && Math.abs(v.si - v.no) <= 5 && (v.si + v.no) > 10);
   if (estrechas.length) P.push({ id: 'P-ESTRECHAS', capa: 'PATRON', titulo: 'Votaciones estrechas', valor: `${estrechas.length} con 5 votos de diferencia o menos`, formula: '|sí − no| ≤ 5', entradas: estrechas.map(v => v.id), pregunta: '¿Quiénes definieron esas votaciones?' });
@@ -274,15 +288,27 @@ function calcularOpacidades(s, fuentesCaidas, senadoPegado, conBCN) {
   return O;
 }
 
-/* ---------- Expediente: Cámara automática + Senado pegado por una persona ---------- */
+/* ---------- Expediente: Cámara + BCN automáticas, Senado pegado por una persona ----------
+   La línea de tiempo INTEGRA las fuentes (nunca una reemplaza a otra): el ingreso (Cámara),
+   la tramitación de ambas cámaras (BCN) y lo que la persona copió del Senado. Cada hecho
+   conserva su procedencia y un identificador estable que los cálculos citan. */
+const crypto = require('crypto');
+const idHecho = (fecha, origen, texto) => 'H-' + crypto.createHash('sha1').update(fecha + '|' + origen + '|' + texto).digest('hex').slice(0, 7);
+const normTxt = t => String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
 const cache = new Map(); // por instancia serverless, solo la parte de la Cámara
 async function armarExpediente(boletinTexto, senadoPegado) {
   const b = normalizarBoletin(boletinTexto);
   if (!b) throw Object.assign(new Error('Número de boletín no válido'), { status: 400 });
   if (!b.sufijo) throw Object.assign(new Error('Escribe el boletín completo, con el número después del guion (ej. 7543-12).'), { status: 400 });
   const full = `${b.numero}-${b.sufijo}`;
-  // La BCN se consulta en paralelo; si no responde, el expediente sigue con la Cámara.
-  const pBCN = require('./bcn').proyectoBCN(full).catch(() => null);
+  // Integridad: lo pegado del Senado tiene que ser de ESTE proyecto; si no se puede verificar, no entra.
+  if (senadoPegado && !mismoBoletin(senadoPegado.boletin, full)) {
+    throw Object.assign(new Error(senadoPegado.boletin ? `Los datos del Senado son del boletín ${senadoPegado.boletin}, no del ${full}. No se incorporaron.` : 'Los datos del Senado no indican a qué boletín pertenecen, así que no se incorporaron. Vuelve a copiarlos, incluido el encabezado.'), { status: 400 });
+  }
+  const estado = { camara: 'consultada', bcn: 'consultada', senado: 'pendiente' };
+  const caidas = [];
+  const pBCN = require('./bcn').proyectoBCN(full).then(v => { if (!v || !v.tramites.length) estado.bcn = 'sin_registros'; return v; })
+    .catch(e => { estado.bcn = 'error'; caidas.push({ id: 'BCN', nombre: 'La Biblioteca del Congreso (BCN)', error: e.name === 'AbortError' ? 'tiempo de espera' : e.message }); return null; });
   let cam; const c = cache.get(full);
   if (c && Date.now() - c.t < 30 * 60e3) cam = c.v;
   else {
@@ -294,23 +320,28 @@ async function armarExpediente(boletinTexto, senadoPegado) {
   const consultado = ahora();
   const fC = { nombre: 'Cámara · datos abiertos', url: cam.url, humano: urlCamaraHumano(full), consultado, oficial: true };
   const sp = senadoPegado && ((senadoPegado.tramites || []).length || (senadoPegado.votaciones || []).length) ? senadoPegado : null;
+  if (sp) estado.senado = sp.incompleto ? 'copia_incompleta' : 'copia_incorporada';
   const bcn = await pBCN;
   const fB = bcn && bcn.tramites.length ? { nombre: 'BCN · datos abiertos', url: bcn.recurso, humano: bcn.recurso, consultado, oficial: true } : null;
   const fS = { nombre: sp ? 'Senado · copiado por una persona' : 'Senado', url: urlSenadoXML(b.numero), humano: urlSenadoHumano(full), consultado: sp ? (sp.pegadoAt || consultado) : null, oficial: !!sp, manual: true };
 
-  // Hitos: lo que la persona copió del Senado (trae descripciones más ricas); si no, la tramitación de la BCN
-  // (ambas cámaras); si tampoco, el ingreso y cada jornada de votación en la Cámara.
-  let tramites;
-  if (sp && sp.tramites && sp.tramites.length) tramites = sp.tramites.map(t => ({ ...t, fuente: fS }));
-  else if (fB) tramites = [{ fecha: cam.fecha_ingreso, descripcion: `Ingreso del proyecto (${(cam.iniciativa || '').toLowerCase() || 'iniciativa'}) en ${cam.camara_origen || 'el Congreso'}`, etapa: 'Ingreso', camara: cam.camara_origen, fuente: fC }]
-    .concat(bcn.tramites.map(t => ({ ...t, fuente: t.doc ? { ...fB, humano: t.doc } : fB })));
-  else {
-    const dias_ = new Map();
-    cam.votaciones.forEach(v => { const k = v.fecha + '|' + v.etapa; if (!dias_.has(k)) dias_.set(k, { fecha: v.fecha, etapa: v.etapa, n: 0 }); dias_.get(k).n++; });
-    tramites = [{ fecha: cam.fecha_ingreso, descripcion: `Ingreso del proyecto (${(cam.iniciativa || '').toLowerCase() || 'iniciativa'}) en ${cam.camara_origen || 'el Congreso'}`, etapa: 'Ingreso', camara: cam.camara_origen, fuente: fC }]
-      .concat([...dias_.values()].map(d => ({ fecha: d.fecha, descripcion: d.n === 1 ? 'Votación en la Sala de la Cámara' : `${d.n} votaciones en la Sala de la Cámara`, etapa: d.etapa, camara: 'Cámara', fuente: fC })));
+  // Línea de tiempo integrada
+  const crudos = [{ fecha: cam.fecha_ingreso, descripcion: `Ingreso del proyecto (${(cam.iniciativa || '').toLowerCase() || 'iniciativa'}) en ${cam.camara_origen || 'el Congreso'}`, etapa: 'Ingreso', camara: cam.camara_origen, fuente: fC, origen: 'Cámara' }];
+  if (fB) bcn.tramites.forEach(t => crudos.push({ ...t, fuente: t.doc ? { ...fB, humano: t.doc } : fB, origen: 'BCN' }));
+  if (sp) (sp.tramites || []).forEach(t => crudos.push({ ...t, fuente: fS, origen: 'Senado (copia)' }));
+  if (!fB && !(sp && (sp.tramites || []).length)) {
+    const d_ = new Map();
+    cam.votaciones.forEach(v => { const k = v.fecha + '|' + v.etapa; if (!d_.has(k)) d_.set(k, { fecha: v.fecha, etapa: v.etapa, n: 0 }); d_.get(k).n++; });
+    [...d_.values()].forEach(d => crudos.push({ fecha: d.fecha, descripcion: d.n === 1 ? 'Votación en la Sala de la Cámara' : `${d.n} votaciones en la Sala de la Cámara`, etapa: d.etapa, camara: 'Cámara', fuente: fC, origen: 'Cámara' }));
   }
-  tramites = tramites.filter(t => t.fecha).map((t, i) => ({ ...t, i }));
+  const vistos = new Set();
+  const hitos = crudos.filter(t => t.fecha && t.descripcion)
+    .filter(t => { const k = t.fecha + '|' + normTxt(t.camara) + '|' + normTxt(t.descripcion).slice(0, 40); if (vistos.has(k)) return false; vistos.add(k); return true; })
+    .sort((x, y) => x.fecha.localeCompare(y.fecha))
+    .map(t => ({ id: idHecho(t.fecha, t.origen, t.descripcion), capa: 'HECHO', fecha: t.fecha, titulo: t.descripcion, etapa: t.etapa, camara: t.camara, sesion: t.sesion, origen: t.origen, fuente: t.fuente }));
+  // Si dos hechos comparten identificador (mismo día, origen y texto), se numeran para que sigan siendo únicos
+  const usados = {}; hitos.forEach(h => { if (usados[h.id]) h.id += '-' + (++usados[h.id]); else usados[h.id] = 1; });
+
   const ficha = {
     capa: 'HECHO', titulo: cam.titulo || (sp && sp.titulo) || '', fecha_ingreso: cam.fecha_ingreso || (sp && sp.fecha_ingreso),
     iniciativa: cam.iniciativa || (sp && sp.iniciativa), camara_origen: cam.camara_origen || (sp && sp.camara_origen),
@@ -319,20 +350,19 @@ async function armarExpediente(boletinTexto, senadoPegado) {
     urgencia: sp && sp.urgencia, autores: cam.autores.length ? cam.autores : (sp && sp.autores) || [], materias: cam.materias.length ? cam.materias : (bcn ? bcn.materias : []), link_mocion: sp && sp.link_mocion,
     link_ley: bcn && bcn.leychile || null, fuente: fC
   };
-  const base = { fecha_ingreso: ficha.fecha_ingreso, fecha_publicacion: ficha.fecha_publicacion, tramites };
-  const hitos = tramites.slice().sort((x, y) => x.fecha.localeCompare(y.fecha) || x.i - y.i).map((t, i) => ({
-    id: 'H' + (i + 1), capa: 'HECHO', fecha: t.fecha, titulo: t.descripcion, etapa: t.etapa, camara: t.camara, sesion: t.sesion, fuente: t.fuente
-  }));
   const votaciones = cam.votaciones.map(v => ({ ...v, capa: 'HECHO', pct_favor: pctFavor(v), fuente: fC }))
     .concat(sp ? (sp.votaciones || []).map(v => ({ ...v, capa: 'HECHO', pct_favor: pctFavor(v), fuente: fS })) : [])
     .sort((x, y) => x.fecha.localeCompare(y.fecha));
+  const base = { fecha_ingreso: ficha.fecha_ingreso, fecha_publicacion: ficha.fecha_publicacion };
   return {
-    meta: { boletin: full, pais: 'CL', version: 'vivo-3', consultado, fuentes: [fC, fB, fS].filter(Boolean), bcn: fB ? { tramites: bcn.tramites.length } : null, senado: sp ? { formato: sp.formato, tramites: (sp.tramites || []).length, votaciones: (sp.votaciones || []).length, pegadoAt: sp.pegadoAt || null } : null },
+    meta: { boletin: full, pais: 'CL', version: 'vivo-4', consultado, fuentes: [fC, fB, fS].filter(Boolean), estado_fuentes: estado,
+      bcn: fB ? { tramites: bcn.tramites.length } : null,
+      senado: sp ? { formato: sp.formato, tramites: (sp.tramites || []).length, votaciones: (sp.votaciones || []).length, pegadoAt: sp.pegadoAt || null, incompleto: !!sp.incompleto } : null },
     ficha, hitos, votaciones,
-    patrones: calcularPatrones(base, votaciones),
-    opacidades: calcularOpacidades(base, [], sp, !!fB),
-    pendientes: ['Cruce con InfoLobby (coincidencias temporales)', 'Aportes de campaña (Servel)']
+    patrones: calcularPatrones(base, votaciones, hitos),
+    opacidades: calcularOpacidades(base, caidas, sp, !!fB),
+    pendientes: ['Cruce automático con InfoLobby (hoy guiado)', 'Aportes de campaña (Servel)']
   };
 }
 
-module.exports = { normalizarBoletin, senadoProyecto, leerSenadoPegado, camaraProyecto, camaraVotaciones, camaraVotacionDetalle, buscar, armarExpediente, calcularPatrones, calcularOpacidades, urlSenadoXML, _xml: { bloques, campo, fechaISO } };
+module.exports = { normalizarBoletin, mismoBoletin, fechaValida, fechaISO, senadoProyecto, leerSenadoPegado, camaraProyecto, camaraVotaciones, camaraVotacionDetalle, buscar, armarExpediente, calcularPatrones, calcularOpacidades, urlSenadoXML, _xml: { bloques, campo, fechaISO } };

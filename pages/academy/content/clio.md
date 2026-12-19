@@ -56,13 +56,13 @@ Esta separación viene de SOPHIA: la calidad de un razonamiento y la veracidad d
 
 ## 3. Cómo se investiga
 
-**La entrada.** En «Investigar» buscas un proyecto de ley. La búsqueda acepta un tema (que consulta los datos abiertos de la Biblioteca del Congreso Nacional) o el número de boletín. Hoy la caja de búsqueda sugiere escribir un boletín, aunque la idea del módulo es que la investigación parta de una inquietud tuya, y no de un número.
+**La entrada.** En «Investigar» empiezas por una inquietud, escrita con tus palabras (por ejemplo, «la cuenta de la luz»). Clío la busca en un índice de los proyectos de ley que registra la Cámara de Diputados desde 2006, suma sinónimos y te dice por qué apareció cada resultado. Si ya conoces el número de boletín, también puedes escribirlo.
 
 **El expediente.** Con el boletín, Clío arma un expediente en vivo con herramientas fijas: ficha del proyecto, datos del Senado, lo que Clío calculó, zonas oscuras, votaciones, quién cambió su voto, línea de tiempo y preguntas abiertas.
 
 **Los cálculos.** Son siempre los mismos y se pueden repetir: duración total, la pausa más larga, tiempo por etapa, urgencias del Ejecutivo, cambio en el apoyo entre la primera y la última votación, y votaciones estrechas (cinco votos de diferencia o menos). Cada uno trae su fórmula y los hechos que usó.
 
-**El acceso a las fuentes.** Las votaciones de la Cámara se consultan automáticamente. El Senado exige comprobar que eres humano, y eso impide consultarlo de forma automática. Clío resuelve esto con un mecanismo híbrido: te entrega el enlace, tú entras como persona, copias la página y la pegas, y Clío la lee. Además muestra esa barrera como una zona oscura, porque la dificultad de acceder a información pública también dice algo sobre la calidad de la democracia.
+**El acceso a las fuentes.** Las votaciones de la Cámara y la tramitación en ambas cámaras, desde los datos abiertos de la Biblioteca del Congreso Nacional, se consultan automáticamente. La línea de tiempo junta todas las fuentes sin que una borre a otra, y cada hecho indica de dónde viene. El Senado exige comprobar que eres humano, y eso impide consultarlo de forma automática. Clío resuelve esto con un mecanismo híbrido: te entrega el enlace, tú entras como persona, copias la página y la pegas, y Clío la lee. Además muestra esa barrera como una zona oscura, porque la dificultad de acceder a información pública también dice algo sobre la calidad de la democracia.
 
 ## 4. Las zonas oscuras
 
