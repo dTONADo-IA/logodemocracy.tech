@@ -34,7 +34,7 @@ const csv = 'Text#,Type,Issued,Title,Language,Authors,Subjects,LoCC,Bookshelves\
   '20000,Sound,2006-01-01,Audio,en,"Dickens, Charles",x,PR,y\n';
 const cat = g.indexar(csv);
 assert.strictEqual(cat.en.length, 2, 'solo textos'); assert.strictEqual(cat.es.length, 1);
-assert.deepStrictEqual(cat.en[1].authors, ['Charles Dickens', 'Hablot K. Browne']);
+assert.deepStrictEqual(cat.en[1].authors, ['Charles Dickens'], 'sin ilustradores ni editores');
 assert.strictEqual(g.buscarEnCatalogo(cat, 'dickens', 'en', 1)[0].id, 98, 'orden por número');
 assert.strictEqual(g.buscarEnCatalogo(cat, 'great dickens', 'en', 1).length, 1);
 assert.strictEqual(g.buscarEnCatalogo(cat, 'GALDOS', 'es', 1)[0].title, 'Marianela', 'sin tildes ni mayúsculas');

@@ -94,7 +94,11 @@ function filasCSV(txt, alFila) {
 
 // «Dickens, Charles, 1812-1870; Browne, Hablot K. [Illustrator]» → ['Charles Dickens']
 function autoresCSV(s) {
-  return String(s || '').split(';').map(function (a) {
+  return String(s || '').split(';').filter(function (a) {
+    // Solo autores: fuera editores, traductores, ilustradores, prologuistas…
+    const rol = /\[([^\]]+)\]/.exec(a);
+    return !rol || /author/i.test(rol[1]);
+  }).map(function (a) {
     a = a.replace(/\[[^\]]*\]/g, '').replace(/,?\s*-?\d{3,4}\??\s*-\s*\d{0,4}\??/g, '').replace(/,?\s*(BCE|CE|active|fl\.).*$/i, '').trim().replace(/,$/, '');
     return nombre(a);
   }).filter(Boolean).slice(0, 3);
