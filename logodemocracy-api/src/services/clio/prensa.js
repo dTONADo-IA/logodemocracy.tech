@@ -44,16 +44,19 @@ async function buscarPrensa({ terminos, fecha, dias = 15 }) {
   const clave = q + desde + hasta; const c = cache.get(clave);
   if (c && Date.now() - c.t < 6 * 3600e3) return c.v;
   const url = `${GDELT}?query=${encodeURIComponent(q)}&mode=ArtList&format=json&maxrecords=60&sort=DateAsc&startdatetime=${dt(desde)}&enddatetime=${dt(hasta, true)}`;
-  const ctl = new AbortController(); const tm = setTimeout(() => ctl.abort(), 8500);
-  let j;
-  try {
-    const r = await fetch(url, { signal: ctl.signal, headers: { 'User-Agent': 'LogoDemocracy-Clio/1.0' } });
-    const txt = await r.text();
-    if (!r.ok) throw new Error('HTTP ' + r.status);
-    try { j = JSON.parse(txt); } catch (e) { throw new Error(txt.slice(0, 120) || 'respuesta vacía'); }
-  } catch (e) {
-    throw Object.assign(new Error('El archivo de noticias no respondió (' + (e.name === 'AbortError' ? 'tiempo de espera' : e.message) + '). Usa las búsquedas guiadas o intenta de nuevo.'), { status: 502, guiadas });
-  } finally { clearTimeout(tm); }
+  // GDELT a veces tarda o limita por ritmo: hasta 2 intentos, 22 s cada uno (la función tiene 60 s)
+  let j, ultimo = null;
+  for (let intento = 1; intento <= 2 && !j; intento++) {
+    const ctl = new AbortController(); const tm = setTimeout(() => ctl.abort(), 22000);
+    try {
+      const r = await fetch(url, { signal: ctl.signal, headers: { 'User-Agent': 'LogoDemocracy-Clio/1.0' } });
+      const txt = await r.text();
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      try { j = JSON.parse(txt); } catch (e) { throw new Error(txt.slice(0, 120) || 'respuesta vacía'); }
+    } catch (e) { ultimo = e; if (intento === 1) await new Promise(r => setTimeout(r, 5500)); }
+    finally { clearTimeout(tm); }
+  }
+  if (!j) throw Object.assign(new Error('El archivo de noticias no respondió (' + (ultimo && ultimo.name === 'AbortError' ? 'tiempo de espera' : ultimo ? ultimo.message : 'sin detalle') + '). Usa las búsquedas guiadas o intenta de nuevo en un rato.'), { status: 502, guiadas });
   const vistos = new Set();
   const articulos = (j.articles || []).map(a => ({ titulo: String(a.title || '').trim(), url: a.url, medio: a.domain, fecha: fechaGdelt(a.seendate), idioma: a.language }))
     .filter(a => a.titulo && /^https?:\/\//.test(a.url || '') && !vistos.has(a.titulo.toLowerCase()) && vistos.add(a.titulo.toLowerCase()));

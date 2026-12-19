@@ -547,7 +547,7 @@
     var act = t.getAttribute('data-act');
     if (act === 'prensa-buscar') {
       var pf = document.getElementById('caPrM').value, pq = document.getElementById('caPrQ').value, pd = +document.getElementById('caPrD').value, pm = document.getElementById('caPrMsg');
-      S.prensa = { fecha: pf, palabras: pq, dias: pd, res: null }; t.disabled = true; pm.textContent = 'Buscando en el archivo de noticias…';
+      S.prensa = { fecha: pf, palabras: pq, dias: pd, res: null }; t.disabled = true; pm.textContent = 'Buscando en el archivo de noticias (puede tardar hasta un minuto)…';
       api('/prensa?fecha=' + encodeURIComponent(pf) + '&dias=' + pd + '&q=' + encodeURIComponent(pq)).then(function (r) { S.prensa.res = r; var y5 = window.scrollY; pintarMesa(); window.scrollTo(0, y5); })
         .catch(function (e) { S.prensa.res = { cobertura: true, articulos: [], aviso: e.message, guiadas: e.data && e.data.guiadas }; var y6 = window.scrollY; pintarMesa(); window.scrollTo(0, y6); });
       return;
