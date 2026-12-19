@@ -375,6 +375,26 @@
     }
   };
 
+  /* idioma de la IA: toda llamada a /api/ lleva el idioma elegido y la IA responde en ese idioma */
+  try {
+    var __f = window.fetch;
+    if (__f && !window.__ldFetchLang) {
+      window.__ldFetchLang = true;
+      window.fetch = function (input, init) {
+        try {
+          var url = typeof input === 'string' ? input : ((input && input.url) || '');
+          if (current !== SOURCE && (url.charAt(0) === '/' || url.indexOf(location.origin) === 0) && url.indexOf('/api/') !== -1) {
+            init = init || {};
+            var h = new Headers(init.headers || (typeof input !== 'string' && input && input.headers) || {});
+            h.set('X-LD-Lang', current);
+            init.headers = h;
+          }
+        } catch (e) { /* sigue sin la cabecera */ }
+        return __f.call(this, input, init);
+      };
+    }
+  } catch (e) { /* ignore */ }
+
   function init() {
     Array.prototype.forEach.call(document.querySelectorAll('[data-lang-switch]'), buildSwitch);
     /* el boton de color reescribe sus etiquetas (atributos) al cambiar de tema: se vuelven a traducir */
@@ -388,5 +408,11 @@
     if (want !== SOURCE) setLang(want, false); else applyTitle();
   }
 
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+  function start() { if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init(); }
+  /* idiomas activados por la traduccion automatica: /assets/i18n/ready.json */
+  try {
+    fetch(BASE + 'ready.json', { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : {}; })
+      .then(function (j) { (j.ready || []).forEach(function (c) { var l = langInfo(c); if (l) l.ready = true; }); })
+      .catch(function () { /* sin ready.json: solo es y en */ }).then(start);
+  } catch (e) { start(); }
 })();

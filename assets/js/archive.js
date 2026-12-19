@@ -224,6 +224,8 @@ document.addEventListener("DOMContentLoaded", () => {
     window.openSophiaModal();
   };
 
+  document.addEventListener('ld:langchange', function () { if (window.__ldLastDoc) loadDocument(window.__ldLastDoc); });
+
   async function loadDocument(name) {
     if (!content) return;
 
@@ -301,7 +303,13 @@ document.addEventListener("DOMContentLoaded", () => {
     try {
       content.innerHTML = "Cargando...";
       const filePath = `/pages/academy/content/${name}`;
-      const res = await fetch(filePath);
+      window.__ldLastDoc = name;
+      let res = null;
+      const __lang = (window.LDI18N && window.LDI18N.current && window.LDI18N.current()) || 'es';
+      if (__lang !== 'es') {
+        try { const r2 = await fetch(`/pages/academy/content-i18n/${__lang}/${name}`); if (r2.ok) res = r2; } catch (e) { /* se muestra el espanol */ }
+      }
+      if (!res) res = await fetch(filePath);
       if (!res.ok) throw new Error("No se pudo cargar: " + filePath);
 
       const rawText = await res.text();

@@ -6,7 +6,7 @@
   "scripts": {
     "start": "node app.js",
     "dev": "nodemon app.js",
-    "test": "node --test tests/auditoria/*.test.js",
+    "test": "node --test tests/auditoria/*.test.js tests/sitio/*.test.js",
     "test:rf": "node logodemocracy-api/tests/rf.kernel.test.js",
     "test:agora": "node --test logodemocracy-api/tests/agora/agora.test.js logodemocracy-api/tests/agora/flujo.test.js"
   },

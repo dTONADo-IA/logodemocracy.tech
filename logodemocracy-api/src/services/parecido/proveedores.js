@@ -79,7 +79,8 @@ function extraerJSON(txt) {
   return null;
 }
 
-async function llamar(msgs, { json, max_tokens, temperature }) {
+async function llamar(msgs, { json, max_tokens, temperature, idioma }) {
+  if (idioma !== false) msgs = require('../../../../modules/idiomaIA').aplicarAMensajes(msgs);
   const lista = activos();
   if (!lista.length) throw Object.assign(new Error('La IA de este módulo aún no está activada en el servidor.'), { status: 503 });
   // Primero los que no están descansando; si todos descansan, se intenta igual.

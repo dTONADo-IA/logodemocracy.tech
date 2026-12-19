@@ -1,0 +1,4613 @@
+{
+"academia": {
+"1. El modelo de LogoDemocracia (1/2)": {
+"round": 1,
+"status": "ok"
+},
+"1. El modelo de LogoDemocracia (2/2)": {
+"round": 1,
+"status": "ok"
+},
+"1. Inteligencia artificial: qué es y qué no es (1/3)": {
+"round": 1,
+"status": "ok"
+},
+"1. Inteligencia artificial: qué es y qué no es (2/3)": {
+"round": 1,
+"status": "ok"
+},
+"1. Inteligencia artificial: qué es y qué no es (3/3)": {
+"round": 1,
+"status": "ok"
+},
+"1. Introducción": {
+"round": 2,
+"status": "ok"
+},
+"1. Todo Ciudadano Sabe: un currículum universal para comprender el mundo (1/2)": {
+"round": 2,
+"status": "ok"
+},
+"1. Todo Ciudadano Sabe: un currículum universal para comprender el mundo (2/2)": {
+"round": 2,
+"status": "ok"
+},
+"1. Voluntad colectiva: pensar juntos aquello que nos importa (1/3)": {
+"round": 1,
+"status": "ok"
+},
+"1. Voluntad colectiva: pensar juntos aquello que nos importa (2/3)": {
+"round": 1,
+"status": "ok"
+},
+"1. Voluntad colectiva: pensar juntos aquello que nos importa (3/3)": {
+"round": 1,
+"status": "ok"
+},
+"2. La Hipótesis del Relato (1/3)": {
+"round": 1,
+"status": "ok"
+},
+"2. La Hipótesis del Relato (2/3)": {
+"round": 1,
+"status": "ok"
+},
+"2. La Hipótesis del Relato (3/3)": {
+"round": 1,
+"status": "ok"
+},
+"2. La pauta que conecta": {
+"round": 2,
+"status": "ok"
+},
+"2. Más allá de una persona, un voto (1/2)": {
+"round": 1,
+"status": "ok"
+},
+"2. Más allá de una persona, un voto (2/2)": {
+"round": 1,
+"status": "ok"
+},
+"2. Pensar con IA sin dejar que la IA piense por ti (1/3)": {
+"round": 1,
+"status": "ok"
+},
+"2. Pensar con IA sin dejar que la IA piense por ti (2/3)": {
+"round": 1,
+"status": "ok"
+},
+"2. Pensar con IA sin dejar que la IA piense por ti (3/3)": {
+"round": 1,
+"status": "ok"
+},
+"2. ¿Qué es LogoDemocracy? Arquitectura de la plataforma tecnológica (1/3)": {
+"round": 2,
+"status": "ok"
+},
+"2. ¿Qué es LogoDemocracy? Arquitectura de la plataforma tecnológica (2/3)": {
+"round": 2,
+"status": "ok"
+},
+"2. ¿Qué es LogoDemocracy? Arquitectura de la plataforma tecnológica (3/3)": {
+"round": 2,
+"status": "ok"
+},
+"3. Conversar con una IA: del prompt a la colaboración (1/3)": {
+"round": 1,
+"status": "ok"
+},
+"3. Conversar con una IA: del prompt a la colaboración (2/3)": {
+"round": 1,
+"status": "ok"
+},
+"3. Conversar con una IA: del prompt a la colaboración (3/3)": {
+"round": 1,
+"status": "ok"
+},
+"3. La Hipótesis del nivel de atención para el diálogo": {
+"round": 1,
+"status": "ok"
+},
+"3. La diferencia que hace una diferencia": {
+"round": 2,
+"status": "ok"
+},
+"3. Votación Cuadrática (1/2)": {
+"round": 1,
+"status": "ok"
+},
+"3. Votación Cuadrática (2/2)": {
+"round": 1,
+"status": "ok"
+},
+"3. ¿Qué es la Academia y cuál es su función en LogoDemocracy? (1/2)": {
+"round": 2,
+"status": "ok"
+},
+"3. ¿Qué es la Academia y cuál es su función en LogoDemocracy? (2/2)": {
+"round": 2,
+"status": "ok"
+},
+"4. Deporte, Voluntad Colectiva y Geopolítica (1/3)": {
+"round": 2,
+"status": "ok"
+},
+"4. Deporte, Voluntad Colectiva y Geopolítica (2/3)": {
+"round": 2,
+"status": "ok"
+},
+"4. Deporte, Voluntad Colectiva y Geopolítica (3/3)": {
+"round": 2,
+"status": "ok"
+},
+"4. El Algoritmo del Cartero (1/5)": {
+"round": 1,
+"status": "ok"
+},
+"4. El Algoritmo del Cartero (2/5)": {
+"round": 1,
+"status": "ok"
+},
+"4. El Algoritmo del Cartero (3/5)": {
+"round": 1,
+"status": "ok"
+},
+"4. El Algoritmo del Cartero (4/5)": {
+"round": 1,
+"status": "ok"
+},
+"4. El Algoritmo del Cartero (5/5)": {
+"round": 1,
+"status": "ok"
+},
+"4. El mapa no es el territorio": {
+"round": 2,
+"status": "ok"
+},
+"4. Gobernanza Constitucional: Pesos, Enmiendas y Válvulas de Escape": {
+"round": 1,
+"status": "ok"
+},
+"4. ¿Qué es SOPHIA y cuál es su función? (1/3)": {
+"round": 2,
+"status": "ok"
+},
+"4. ¿Qué es SOPHIA y cuál es su función? (2/3)": {
+"round": 2,
+"status": "ok"
+},
+"4. ¿Qué es SOPHIA y cuál es su función? (3/3)": {
+"round": 2,
+"status": "ok"
+},
+"5. Causalidad y retroalimentación": {
+"round": 2,
+"status": "ok"
+},
+"5. Crear con IA: del texto al proyecto (1/4)": {
+"round": 1,
+"status": "ok"
+},
+"5. Crear con IA: del texto al proyecto (2/4)": {
+"round": 1,
+"status": "ok"
+},
+"5. Crear con IA: del texto al proyecto (3/4)": {
+"round": 1,
+"status": "ok"
+},
+"5. Crear con IA: del texto al proyecto (4/4)": {
+"round": 1,
+"status": "ok"
+},
+"5. Incentivos, Anti-Captura y Economía del Modelo": {
+"round": 1,
+"status": "ok"
+},
+"5. ¿Qué es LOGOS y cuál es su función? (1/4)": {
+"round": 2,
+"status": "ok"
+},
+"5. ¿Qué es LOGOS y cuál es su función? (2/4)": {
+"round": 2,
+"status": "ok"
+},
+"5. ¿Qué es LOGOS y cuál es su función? (3/4)": {
+"round": 2,
+"status": "ok"
+},
+"5. ¿Qué es LOGOS y cuál es su función? (4/4)": {
+"round": 2,
+"status": "ok"
+},
+"6. Herramientas de Desarrollo (1/3)": {
+"round": 1,
+"status": "ok"
+},
+"6. Herramientas de Desarrollo (2/3)": {
+"round": 1,
+"status": "ok"
+},
+"6. Herramientas de Desarrollo (3/3)": {
+"round": 1,
+"status": "ok"
+},
+"6. Rey Filósofo: tutor cognitivo para el desarrollo del pensamiento crítico (1/2)": {
+"round": 2,
+"status": "ok"
+},
+"6. Rey Filósofo: tutor cognitivo para el desarrollo del pensamiento crítico (2/2)": {
+"round": 2,
+"status": "ok"
+},
+"6. Tipos lógicos y niveles de abstracción (1/2)": {
+"round": 2,
+"status": "ok"
+},
+"6. Tipos lógicos y niveles de abstracción (2/2)": {
+"round": 1,
+"status": "ok"
+},
+"7. Desarrollo con un equipo de inteligencias artificiales (1/4)": {
+"round": 1,
+"status": "ok"
+},
+"7. Desarrollo con un equipo de inteligencias artificiales (2/4)": {
+"round": 1,
+"status": "ok"
+},
+"7. Desarrollo con un equipo de inteligencias artificiales (3/4)": {
+"round": 1,
+"status": "ok"
+},
+"7. Desarrollo con un equipo de inteligencias artificiales (4/4)": {
+"round": 1,
+"status": "ok"
+},
+"7. Evolución, aprendizaje y cambio (1/2)": {
+"round": 1,
+"status": "ok"
+},
+"7. Evolución, aprendizaje y cambio (2/2)": {
+"round": 1,
+"status": "ok"
+},
+"7. ¿En qué se parece? Comparar para comprender": {
+"round": 2,
+"status": "ok"
+},
+"8. Clío: investigar cómo llegó a ser ley lo que hoy rige (1/2)": {
+"round": 2,
+"status": "ok"
+},
+"8. Clío: investigar cómo llegó a ser ley lo que hoy rige (2/2)": {
+"round": 2,
+"status": "ok"
+},
+"8. Crear tu primer proyecto con inteligencia artificial (1/4)": {
+"round": 1,
+"status": "ok"
+},
+"8. Crear tu primer proyecto con inteligencia artificial (2/4)": {
+"round": 1,
+"status": "ok"
+},
+"8. Crear tu primer proyecto con inteligencia artificial (3/4)": {
+"round": 1,
+"status": "ok"
+},
+"8. Crear tu primer proyecto con inteligencia artificial (4/4)": {
+"round": 1,
+"status": "ok"
+},
+"9. Principia Matemática: aprender la matemática como un lenguaje (1/2)": {
+"round": 2,
+"status": "ok"
+},
+"9. Principia Matemática: aprender la matemática como un lenguaje (2/2)": {
+"round": 2,
+"status": "ok"
+},
+"Alfabetización Digital para humanistas": {
+"round": 1,
+"status": "ok"
+},
+"Construir con inteligencia artificial": {
+"round": 1,
+"status": "ok"
+},
+"El Modelo": {
+"round": 1,
+"status": "ok"
+},
+"Fundamentos del Modelo": {
+"round": 1,
+"status": "ok"
+},
+"Plataforma Tecnológica": {
+"round": 2,
+"status": "ok"
+},
+"Todo Ciudadano Sabe": {
+"round": 2,
+"status": "ok"
+}
+},
+"agora": {
+"<b aria-hidden=\"true\">⚖️</b>Debate": {
+"round": 2,
+"status": "ok"
+},
+"<b aria-hidden=\"true\">✔</b>Cerrado": {
+"round": 2,
+"status": "ok"
+},
+"<b aria-hidden=\"true\">💬</b>Conversación": {
+"round": 2,
+"status": "ok"
+},
+"<b aria-hidden=\"true\">📌</b>Seguimiento": {
+"round": 2,
+"status": "ok"
+},
+"<b aria-hidden=\"true\">📝</b>Propuestas": {
+"round": 2,
+"status": "ok"
+},
+"<b aria-hidden=\"true\">🗳️</b>Participación": {
+"round": 2,
+"status": "ok"
+},
+"<b>Conversación.</b> Se comparten experiencias, preguntas y opiniones.": {
+"round": 2,
+"status": "ok"
+},
+"<b>Debate.</b> Se ordenan argumentos a favor y en contra, evidencias con fuentes y preguntas. La coordinación escribe una síntesis que cualquiera puede cuestionar.": {
+"round": 2,
+"status": "ok"
+},
+"<b>La IA ayuda, no decide.</b> Puede proponer un borrador de síntesis a la coordinación, siempre marcado y revisado por una persona.": {
+"round": 2,
+"status": "ok"
+},
+"<b>La comunidad es la dueña del espacio.</b> La municipalidad participa como actor institucional: informa, responde y se compromete, pero no modera ni controla las conversaciones.": {
+"round": 2,
+"status": "ok"
+},
+"<b>Menores de 18 años.</b> Durante el piloto pueden leer, pero no escribir ni votar.": {
+"round": 2,
+"status": "ok"
+},
+"<b>Nunca</b>": {
+"round": 2,
+"status": "ok"
+},
+"<b>Participación.</b> Si la comunidad lo decide, se vota. También se puede cerrar con una síntesis o presentar una propuesta a una institución.": {
+"round": 2,
+"status": "ok"
+},
+"<b>Privacidad.</b> Ágora no usa tus datos de aprendizaje de los otros módulos ni los comparte con instituciones.": {
+"round": 2,
+"status": "ok"
+},
+"<b>Problema.</b> Alguien plantea un asunto: qué pasa, dónde y a quién afecta.": {
+"round": 2,
+"status": "ok"
+},
+"<b>Propuestas.</b> Se escriben soluciones concretas, que varias personas pueden mejorar. Cada versión queda guardada.": {
+"round": 2,
+"status": "ok"
+},
+"<b>Seguimiento.</b> Las instituciones registran compromisos y avances; la comunidad observa y aporta evidencias.": {
+"round": 2,
+"status": "ok"
+},
+"<b>Transparencia.</b> Quién coordina y por qué es público. Las acciones relevantes quedan en un registro encadenado que cualquiera puede verificar.": {
+"round": 2,
+"status": "ok"
+},
+"<b>Voto secreto y auditable.</b> El sistema separa quién votó de qué votó. Al cerrar, todas las papeletas se publican sin nombres para que cualquiera recuente.": {
+"round": 2,
+"status": "ok"
+},
+"<span class=\"big\" id=\"agCalcC\">9</span> <span class=\"muted\">créditos de 100</span>": {
+"round": 2,
+"status": "ok"
+},
+"<span class=\"snav-icon\">◇</span> Asuntos de mi espacio": {
+"round": 2,
+"status": "ok"
+},
+"<span class=\"snav-icon\">◇</span> Asuntos que sigo": {
+"round": 2,
+"status": "ok"
+},
+"<span class=\"snav-icon\">◉</span> Espacios": {
+"round": 2,
+"status": "ok"
+},
+"<span class=\"snav-icon\">⚐</span> Moderación": {
+"round": 2,
+"status": "ok"
+},
+"<span class=\"snav-icon\">⚙</span> Operación": {
+"round": 2,
+"status": "ok"
+},
+"Acción": {
+"round": 2,
+"status": "ok"
+},
+"Al cerrar, se publican todas las papeletas anónimas y tu navegador puede recontar.": {
+"round": 2,
+"status": "ok"
+},
+"Alterar resultados de votación": {
+"round": 2,
+"status": "ok"
+},
+"Cambiar etapas, escribir la síntesis, convocar votaciones": {
+"round": 2,
+"status": "ok"
+},
+"Con peras y manzanas": {
+"round": 2,
+"status": "ok"
+},
+"Coordinación": {
+"round": 2,
+"status": "ok"
+},
+"Créditos que cuesta": {
+"round": 2,
+"status": "ok"
+},
+"Cómo cuida Ágora la votación": {
+"round": 2,
+"status": "ok"
+},
+"Cómo funciona": {
+"round": 2,
+"status": "ok"
+},
+"El costo es el número de votos multiplicado por sí mismo. Por eso conviene repartir: 5 votos en una idea cuestan 25 fichas, pero 5 votos en cinco ideas distintas cuestan solo 5.": {
+"round": 2,
+"status": "ok"
+},
+"El recorrido de un asunto": {
+"round": 2,
+"status": "ok"
+},
+"El sistema impide votar dos veces.": {
+"round": 2,
+"status": "ok"
+},
+"En una votación común, cada persona marca una opción y todos los votos pesan igual. La votación cuadrática permite además decir <b>cuánto te importa</b> cada cosa.": {
+"round": 2,
+"status": "ok"
+},
+"En Ágora se usa en pilotos, con reglas publicadas antes de votar y resultados que cualquiera puede recontar.": {
+"round": 1,
+"status": "ok"
+},
+"Error 401": {
+"round": 1,
+"status": "ok"
+},
+"Etapas del asunto": {
+"round": 1,
+"status": "ok"
+},
+"Imagina que recibes 100 fichas para repartir entre varias ideas para tu barrio. Poner un voto en una idea cuesta 1 ficha. Pero cada voto extra en la <b>misma</b> idea cuesta más:": {
+"round": 1,
+"status": "ok"
+},
+"Inicia sesión para ver los asuntos que sigues.": {
+"round": 1,
+"status": "ok"
+},
+"Iniciar sesión": {
+"round": 1,
+"status": "ok"
+},
+"Institución": {
+"round": 1,
+"status": "ok"
+},
+"Intentar de nuevo": {
+"round": 1,
+"status": "ok"
+},
+"LOGODEMOCRACY": {
+"round": 1,
+"status": "ok"
+},
+"La comunidad decide": {
+"round": 1,
+"status": "ok"
+},
+"La municipalidad participa en el espacio de la comunidad, no al revés.": {
+"round": 1,
+"status": "ok"
+},
+"La votación cuadrática": {
+"round": 1,
+"status": "ok"
+},
+"Lo que no hace": {
+"round": 1,
+"status": "ok"
+},
+"LogoDemocracy · Ágora · Conversar, debatir, proponer, decidir y hacer seguimiento, en comunidad.": {
+"round": 2,
+"status": "ok"
+},
+"Miembro": {
+"round": 1,
+"status": "ok"
+},
+"Mis asuntos": {
+"round": 1,
+"status": "ok"
+},
+"Mis asuntos · Ágora": {
+"round": 1,
+"status": "ok"
+},
+"Moderación": {
+"round": 1,
+"status": "ok"
+},
+"Moderación · Ágora": {
+"round": 1,
+"status": "ok"
+},
+"Nadie": {
+"round": 1,
+"status": "ok"
+},
+"No": {
+"round": 1,
+"status": "ok"
+},
+"No garantiza por sí sola una decisión más democrática: depende de quién puede votar, de reglas claras y de que no haya trampas.": {
+"round": 1,
+"status": "ok"
+},
+"No por ser institución": {
+"round": 1,
+"status": "ok"
+},
+"No reemplaza las competencias legales de autoridades y órganos públicos.": {
+"round": 1,
+"status": "ok"
+},
+"No se pudo cargar": {
+"round": 1,
+"status": "ok"
+},
+"Ocultar contenido que rompe las reglas (con motivo, apelable)": {
+"round": 1,
+"status": "ok"
+},
+"Operación · Ágora": {
+"round": 1,
+"status": "ok"
+},
+"Plantear asuntos, conversar, debatir, proponer, apoyar": {
+"round": 1,
+"status": "ok"
+},
+"Primero entra a un espacio.": {
+"round": 1,
+"status": "ok"
+},
+"Principios": {
+"round": 1,
+"status": "ok"
+},
+"Pruébalo": {
+"round": 1,
+"status": "ok"
+},
+"Publica y responde en nombre de su institución": {
+"round": 1,
+"status": "ok"
+},
+"Quién puede hacer qué": {
+"round": 1,
+"status": "ok"
+},
+"Recibes un comprobante para verificar que tu voto está en el conteo.": {
+"round": 1,
+"status": "ok"
+},
+"Registrar compromisos institucionales": {
+"round": 1,
+"status": "ok"
+},
+"Si a la mayoría le da un poco lo mismo y a un grupo le importa muchísimo, la votación común no lo muestra. La cuadrática sí: quien siente algo con fuerza puede concentrar votos, pero le sale caro, así que tiene que elegir qué es lo que más le importa.": {
+"round": 1,
+"status": "ok"
+},
+"Solo vota quien es parte del espacio (y, si así se configura, quien ya lo era cuando abrió la votación).": {
+"round": 1,
+"status": "ok"
+},
+"Sí": {
+"round": 1,
+"status": "ok"
+},
+"Sí, con credencial": {
+"round": 1,
+"status": "ok"
+},
+"Tu voto es secreto: lo que votaste se guarda sin tu nombre.": {
+"round": 1,
+"status": "ok"
+},
+"Una votación de Ágora expresa una preferencia de la comunidad. No reemplaza las decisiones ni las competencias legales de la municipalidad, el concejo u otros órganos públicos.": {
+"round": 1,
+"status": "ok"
+},
+"Ver espacios": {
+"round": 1,
+"status": "ok"
+},
+"Volver al inicio": {
+"round": 1,
+"status": "ok"
+},
+"Votación cuadrática · Ágora": {
+"round": 1,
+"status": "ok"
+},
+"Votar": {
+"round": 1,
+"status": "ok"
+},
+"Votos en una opción": {
+"round": 1,
+"status": "ok"
+},
+"Votos en una opción: <b id=\"agCalcV\">3</b>": {
+"round": 1,
+"status": "ok"
+},
+"piloto": {
+"round": 1,
+"status": "ok"
+},
+"· Ágora": {
+"round": 1,
+"status": "ok"
+},
+"¿Cómo funciona la votación cuadrática?": {
+"round": 1,
+"status": "ok"
+},
+"¿En qué se parece?<small>Comparar con la mirada de Bateson</small>": {
+"round": 1,
+"status": "ok"
+},
+"¿Para qué sirve?": {
+"round": 1,
+"status": "ok"
+},
+"¿Qué es Ágora?": {
+"round": 1,
+"status": "ok"
+},
+"ÁGORA": {
+"round": 1,
+"status": "ok"
+},
+"Ágora": {
+"round": 1,
+"status": "ok"
+},
+"Ágora es el espacio de participación democrática de LogoDemocracy. Sirve para que una comunidad transforme preocupaciones individuales en problemas colectivos, los discuta, construya propuestas y les haga seguimiento.": {
+"round": 1,
+"status": "ok"
+},
+"Ágora — LogoDemocracy": {
+"round": 1,
+"status": "ok"
+},
+"Ágora<small>Debatir y decidir en comunidad</small>": {
+"round": 1,
+"status": "ok"
+}
+},
+"clio": {
+". Después de publicada, la ley ya fue ajustada tres veces.": {
+"round": 2,
+"status": "ok"
+},
+". Necesitaba 89 votos por contener": {
+"round": 2,
+"status": "ok"
+},
+". Termina la tramitación en el Congreso, casi once años después de la": {
+"round": 2,
+"status": "ok"
+},
+"1.122 de 1981, dictado durante la dictadura. No hubo Congreso, ni debate público, ni votaciones que se puedan revisar.": {
+"round": 2,
+"status": "ok"
+},
+"11 años, repartidos así": {
+"round": 2,
+"status": "ok"
+},
+"128 a favor, 2 en contra, 2 abstenciones": {
+"round": 2,
+"status": "ok"
+},
+"2016 · Cámara": {
+"round": 2,
+"status": "ok"
+},
+"2022 · Cámara": {
+"round": 2,
+"status": "ok"
+},
+"3 leyes de ajuste en 4,5 años": {
+"round": 2,
+"status": "ok"
+},
+"36 a favor, 0 en contra, 0 abstenciones": {
+"round": 2,
+"status": "ok"
+},
+"6 a favor, 0 en contra, 1 abstenciones": {
+"round": 2,
+"status": "ok"
+},
+"63 a favor, 32 en contra, 3 abstenciones": {
+"round": 2,
+"status": "ok"
+},
+"64% a favor": {
+"round": 2,
+"status": "ok"
+},
+"7543-12 para reformar el Código de Aguas. Su objetivo declarado: más seguridad y equidad en el acceso al agua.": {
+"round": 2,
+"status": "ok"
+},
+"7543-12 · Código de Aguas": {
+"round": 2,
+"status": "ok"
+},
+"97% a favor": {
+"round": 2,
+"status": "ok"
+},
+": reemplaza por completo la": {
+"round": 2,
+"status": "ok"
+},
+"; obtuvo 128 según el registro oficial.": {
+"round": 2,
+"status": "ok"
+},
+"<a class=\"ca-item\" href=\"/pages/clio-caso.html\"><span class=\"ca-item-t\">El agua en Chile: once años para cambiar una ley</span><span class=\"ca-item-m\">Boletín 7543-12 · Equipo LogoDemocracy</span></a>": {
+"round": 2,
+"status": "ok"
+},
+"<a href=\"#\" aria-current=\"page\">Inicio de Clío</a><a href=\"#buscar\">Investigar</a>": {
+"round": 3,
+"status": "ok"
+},
+"<a href=\"#\">Inicio de Clío</a><a href=\"#buscar\" aria-current=\"page\">Investigar</a>": {
+"round": 3,
+"status": "ok"
+},
+"<a href=\"/pages/clio.html\">← Inicio de Clío</a><a href=\"/pages/clio.html#buscar\">Investigar</a>": {
+"round": 3,
+"status": "ok"
+},
+"<a href=\"https://cepal.org/sites/default/files/events/files/presentacion_del_sr._carlos_estevez_valencia.pdf\" target=\"_blank\" rel=\"noopener\">Presentación de Carlos Estévez (DGA) sobre la indicación sustitutiva</a> · CEPAL": {
+"round": 2,
+"status": "ok"
+},
+"<a href=\"https://derechoadministrativoeconomico.uc.cl/images/publicaciones/mirada_administrativa/mirada_administrativa_n7.pdf\" target=\"_blank\" rel=\"noopener\">Reforma al Código de Aguas: crónica de una propuesta</a> · Programa de Derecho Administrativo Económico UC": {
+"round": 1,
+"status": "ok"
+},
+"<a href=\"https://derechopublico.udp.cl/cms/wp-content/uploads/2025/05/Anuario-2022.19-Boettiger-y-Crocco.pdf\" target=\"_blank\" rel=\"noopener\">Leer un análisis del código de 1981 y su reforma (UDP)</a>": {
+"round": 1,
+"status": "ok"
+},
+"<a href=\"https://derechopublico.udp.cl/cms/wp-content/uploads/2025/05/Anuario-2022.19-Boettiger-y-Crocco.pdf\" target=\"_blank\" rel=\"noopener\">Nuevo Código de Aguas 2022: los ejes del cambio</a> · Anuario de Derecho Público UDP": {
+"round": 1,
+"status": "ok"
+},
+"<a href=\"https://eldesconcierto.cl/2014/10/15/el-agua-un-bien-de-uso-publico-o-solo-un-bien\" target=\"_blank\" rel=\"noopener\">El agua: ¿un bien de uso público o solo un bien?</a> · El Desconcierto": {
+"round": 1,
+"status": "ok"
+},
+"<a href=\"https://radio.uchile.cl/2016/11/22/tribunal-constitucional-resolvera-futuro-de-la-reforma-al-codigo-de-aguas/\" target=\"_blank\" rel=\"noopener\">Tribunal Constitucional resolverá futuro de la reforma</a> · Radio Universidad de Chile": {
+"round": 1,
+"status": "ok"
+},
+"<a href=\"https://radio.uchile.cl/2017/05/09/aprueban-prioridad-del-agua-para-consumo-humano/\" target=\"_blank\" rel=\"noopener\">Aprueban prioridad del agua para consumo humano</a> · Radio Universidad de Chile": {
+"candidate": "<a href=\"https://radio.uchile.cl/2017/05/09/aprueban-prioridad-del-agua-para-consumo-humano/\" target=\"_blank\" rel=\"noopener\">Approve water priority for human consumption</a> · Radio Universidad de Chile",
+"es": "<a href=\"https://radio.uchile.cl/2017/05/09/aprueban-prioridad-del-agua-para-consumo-humano/\" target=\"_blank\" rel=\"noopener\">Aprueban prioridad del agua para consumo humano</a> · Radio Universidad de Chile",
+"problem": "certificador: Mistranslation of verb tense and voice; 'Aprueban' is present tense active (They approve), while 'Approve' is imperative or present active without subject, failing to capture the news headline style (",
+"status": "review"
+},
+"<a href=\"https://tramitacion.senado.cl/appsenado/templates/tramitacion/index.php?boletin_ini=7543-12\" target=\"_blank\" rel=\"noopener\">Tramitación en el Senado</a>": {
+"round": 2,
+"status": "ok"
+},
+"<a href=\"https://www.bcn.cl/historiadelaley/fileadmin/file_ley/7988/HLD_7988_f1a0ad63af56380b5233d77bd3d1270e.pdf\" target=\"_blank\" rel=\"noopener\">Historia de la Ley N° 21.435 (informe Comisión de Recursos Hídricos)</a> · BCN<span class=\"clio-official\">OFICIAL</span>": {
+"round": 2,
+"status": "ok"
+},
+"<a href=\"https://www.bcn.cl/historiadelaley/fileadmin/file_ley/7988/HLD_7988_f1a0ad63af56380b5233d77bd3d1270e.pdf\" target=\"_blank\" rel=\"noopener\">Leer el informe de comisión (BCN)</a>": {
+"round": 2,
+"status": "ok"
+},
+"<a href=\"https://www.bcn.cl/historiadelaley/nc/historia-de-la-ley/7988\" target=\"_blank\" rel=\"noopener\">Revisar la indicación en la Historia de la Ley</a>": {
+"round": 2,
+"status": "ok"
+},
+"<a href=\"https://www.bcn.cl/historiadelaley/nc/historia-de-la-ley/7988\" target=\"_blank\" rel=\"noopener\">Ver la Historia de la Ley en la BCN</a>": {
+"round": 2,
+"status": "ok"
+},
+"<a href=\"https://www.bcn.cl/leychile/navegar?idLey=21435\" target=\"_blank\" rel=\"noopener\">Ley 21.435 — Reforma el Código de Aguas</a> · LeyChile / BCN<span class=\"clio-official\">OFICIAL</span>": {
+"round": 2,
+"status": "ok"
+},
+"<a href=\"https://www.bcn.cl/leychile/navegar?idNorma=1174443\" target=\"_blank\" rel=\"noopener\">Resumen Ley 21.435</a> · LeyChile / BCN<span class=\"clio-official\">OFICIAL</span>": {
+"candidate": "",
+"es": "<a href=\"https://www.bcn.cl/leychile/navegar?idNorma=1174443\" target=\"_blank\" rel=\"noopener\">Resumen Ley 21.435</a> · LeyChile / BCN<span class=\"clio-official\">OFICIAL</span>",
+"problem": "no devolvio este texto",
+"status": "review"
+},
+"<a href=\"https://www.bcn.cl/leychile/navegar?idNorma=1174443\" target=\"_blank\" rel=\"noopener\">Texto vigente en LeyChile</a>": {
+"round": 2,
+"status": "ok"
+},
+"<a href=\"https://www.bcn.cl/leychile/navegar?idNorma=1211166\" target=\"_blank\" rel=\"noopener\">Ley 21.727 en LeyChile</a>": {
+"round": 2,
+"status": "ok"
+},
+"<a href=\"https://www.bcn.cl/leychile/navegar?idNorma=1211166\" target=\"_blank\" rel=\"noopener\">Ley 21.727</a> · LeyChile / BCN<span class=\"clio-official\">OFICIAL</span>": {
+"round": 2,
+"status": "ok"
+},
+"<a href=\"https://www.camara.cl/cms/2021/09/07/a-comision-mixta-reforma-al-codigo-de-aguas/\" target=\"_blank\" rel=\"noopener\">A comisión mixta reforma al Código de Aguas</a> · Cámara (prensa)": {
+"candidate": "",
+"es": "<a href=\"https://www.camara.cl/cms/2021/09/07/a-comision-mixta-reforma-al-codigo-de-aguas/\" target=\"_blank\" rel=\"noopener\">A comisión mixta reforma al Código de Aguas</a> · Cámara (prensa)",
+"problem": "no devolvio este texto",
+"status": "review"
+},
+"<a href=\"https://www.camara.cl/cms/2021/09/07/a-comision-mixta-reforma-al-codigo-de-aguas/\" target=\"_blank\" rel=\"noopener\">Nota de la Cámara</a>": {
+"round": 2,
+"status": "ok"
+},
+"<a href=\"https://www.camara.cl/cms/2022/01/11/reforma-al-codigo-de-agua-avanza-a-sus-pasos-finales-tras-su-aprobacion-en-la-camara/\" target=\"_blank\" rel=\"noopener\">Reforma al Código de Agua avanza a sus pasos finales</a> · Cámara (prensa)": {
+"round": 2,
+"status": "ok"
+},
+"<a href=\"https://www.camara.cl/cms/?p=83250\" target=\"_blank\" rel=\"noopener\">Regularización de derechos de agua se extenderá hasta abril de 2027</a> · Cámara (prensa)": {
+"round": 2,
+"status": "ok"
+},
+"<a href=\"https://www.camara.cl/legislacion/sala_sesiones/votacion_detalle.aspx?prmIdVotacion=21860\" target=\"_blank\" rel=\"noopener\">Detalle de votación 11-01-2022, boletín 7543-12</a> · Cámara de Diputadas y Diputados<span class=\"clio-official\">OFICIAL</span>": {
+"round": 2,
+"status": "ok"
+},
+"<a href=\"https://www.camara.cl/legislacion/sala_sesiones/votacion_detalle.aspx?prmIdVotacion=21860\" target=\"_blank\" rel=\"noopener\">Ver voto nominal oficial</a>": {
+"round": 2,
+"status": "ok"
+},
+"<a href=\"https://www.camara.cl/prensa/noticias_detalle.aspx?prmid=130962\" target=\"_blank\" rel=\"noopener\">Nota de la Cámara</a>": {
+"round": 2,
+"status": "ok"
+},
+"<a href=\"https://www.camara.cl/prensa/noticias_detalle.aspx?prmid=130962\" target=\"_blank\" rel=\"noopener\">Reforma al Código de Aguas fue aprobada en la Cámara</a> · Cámara (prensa)": {
+"round": 2,
+"status": "ok"
+},
+"<a href=\"https://www.camara.cl/prensa/sala_de_prensa_detalle.aspx?prmId=129790\" target=\"_blank\" rel=\"noopener\">Comisión de Agricultura despachó proyecto</a> · Cámara (prensa)": {
+"round": 2,
+"status": "ok"
+},
+"<a href=\"https://www.camara.cl/prensa/sala_de_prensa_detalle.aspx?prmId=129790\" target=\"_blank\" rel=\"noopener\">Nota de la Cámara</a>": {
+"round": 2,
+"status": "ok"
+},
+"<a href=\"https://www.chilevision.cl/noticias/nacional/tras-11-anos-en-el-congreso-senado-aprobo-reforma-al-codigo-de-aguas-y-es-despachada-a-ley/\" target=\"_blank\" rel=\"noopener\">Tras 11 años en el Congreso: Senado aprobó reforma</a> · Chilevisión": {
+"round": 2,
+"status": "ok"
+},
+"<a href=\"https://www.cnnchile.com/pais/senado-aprobo-reforma-codigo-de-aguas/\" target=\"_blank\" rel=\"noopener\">Nota de CNN Chile</a>": {
+"round": 2,
+"status": "ok"
+},
+"<a href=\"https://www.cnnchile.com/pais/senado-aprobo-reforma-codigo-de-aguas/\" target=\"_blank\" rel=\"noopener\">Senado aprobó reforma al Código de Aguas</a> · CNN Chile": {
+"round": 2,
+"status": "ok"
+},
+"<a href=\"https://www.consejotransparencia.cl/wp-content/uploads/2020/11/Minuta-InfoLobby-2020_PDF.pdf\" target=\"_blank\" rel=\"noopener\">Minuta registros InfoLobby</a> · Consejo para la Transparencia<span class=\"clio-official\">OFICIAL</span>": {
+"round": 2,
+"status": "ok"
+},
+"<a href=\"https://www.diariooficial.interior.gob.cl/publicaciones/2023/07/13/43600/01/2343676.pdf\" target=\"_blank\" rel=\"noopener\">Diario Oficial</a>": {
+"round": 2,
+"status": "ok"
+},
+"<a href=\"https://www.diariooficial.interior.gob.cl/publicaciones/2023/07/13/43600/01/2343676.pdf\" target=\"_blank\" rel=\"noopener\">Ley 21.586</a> · Diario Oficial<span class=\"clio-official\">OFICIAL</span>": {
+"round": 2,
+"status": "ok"
+},
+"<a href=\"https://www.diariooficial.interior.gob.cl/publicaciones/2026/10/09/44570/01/2884094.pdf\" target=\"_blank\" rel=\"noopener\">Diario Oficial</a>": {
+"round": 2,
+"status": "ok"
+},
+"<a href=\"https://www.diariooficial.interior.gob.cl/publicaciones/2026/10/09/44570/01/2884094.pdf\" target=\"_blank\" rel=\"noopener\">Ley que modifica la Ley 21.435 y el Código de Aguas</a> · Diario Oficial<span class=\"clio-official\">OFICIAL</span>": {
+"round": 2,
+"status": "ok"
+},
+"<a href=\"https://www.emol.com/noticias/Economia/2021/07/27/1027974/senado-aprueba-general-codigo-aguas.html\" target=\"_blank\" rel=\"noopener\">Nota de Emol</a>": {
+"round": 2,
+"status": "ok"
+},
+"<a href=\"https://www.emol.com/noticias/Economia/2021/07/27/1027974/senado-aprueba-general-codigo-aguas.html\" target=\"_blank\" rel=\"noopener\">Sala del Senado aprueba en general la reforma</a> · Emol": {
+"round": 2,
+"status": "ok"
+},
+"<a href=\"https://www.infolobby.cl\" target=\"_blank\" rel=\"noopener\">Buscar audiencias en InfoLobby</a>": {
+"round": 2,
+"status": "ok"
+},
+"<a href=\"https://www.infoprobidad.cl\" target=\"_blank\" rel=\"noopener\">Declaraciones de patrimonio (InfoProbidad)</a>": {
+"round": 2,
+"status": "ok"
+},
+"<span class=\"capa capa--HECHO\">Hecho</span> Consta en una fuente que puedes abrir.": {
+"round": 2,
+"status": "ok"
+},
+"<span class=\"capa capa--HECHO\">Hecho</span><span class=\"clio-date\">11 de enero de 2022</span>": {
+"round": 2,
+"status": "ok"
+},
+"<span class=\"capa capa--HECHO\">Hecho</span><span class=\"clio-date\">12 de enero de 2022</span>": {
+"round": 2,
+"status": "ok"
+},
+"<span class=\"capa capa--HECHO\">Hecho</span><span class=\"clio-date\">13 de julio de 2023</span>": {
+"round": 2,
+"status": "ok"
+},
+"<span class=\"capa capa--HECHO\">Hecho</span><span class=\"clio-date\">17 de marzo de 2011</span>": {
+"round": 2,
+"status": "ok"
+},
+"<span class=\"capa capa--HECHO\">Hecho</span><span class=\"clio-date\">18 de febrero de 2025</span>": {
+"round": 2,
+"status": "ok"
+},
+"<span class=\"capa capa--HECHO\">Hecho</span><span class=\"clio-date\">20 de octubre de 2015</span>": {
+"round": 2,
+"status": "ok"
+},
+"<span class=\"capa capa--HECHO\">Hecho</span><span class=\"clio-date\">21 de junio de 2016</span>": {
+"round": 2,
+"status": "ok"
+},
+"<span class=\"capa capa--HECHO\">Hecho</span><span class=\"clio-date\">22 de noviembre de 2016</span>": {
+"round": 2,
+"status": "ok"
+},
+"<span class=\"capa capa--HECHO\">Hecho</span><span class=\"clio-date\">27 de julio de 2021</span>": {
+"round": 2,
+"status": "ok"
+},
+"<span class=\"capa capa--HECHO\">Hecho</span><span class=\"clio-date\">28 de noviembre de 2014</span>": {
+"round": 2,
+"status": "ok"
+},
+"<span class=\"capa capa--HECHO\">Hecho</span><span class=\"clio-date\">6 de abril de 2022</span>": {
+"round": 2,
+"status": "ok"
+},
+"<span class=\"capa capa--HECHO\">Hecho</span><span class=\"clio-date\">7 de septiembre de 2021</span>": {
+"round": 2,
+"status": "ok"
+},
+"<span class=\"capa capa--HECHO\">Hecho</span><span class=\"clio-date\">8 de octubre de 2014</span>": {
+"round": 2,
+"status": "ok"
+},
+"<span class=\"capa capa--HECHO\">Hecho</span><span class=\"clio-date\">9 de mayo de 2017</span>": {
+"round": 2,
+"status": "ok"
+},
+"<span class=\"capa capa--HECHO\">Hecho</span><span class=\"clio-date\">9 de octubre de 2026</span>": {
+"round": 2,
+"status": "ok"
+},
+"<span class=\"capa capa--HIPOTESIS\">Hipótesis</span> Una explicación posible. No está probada.": {
+"round": 1,
+"status": "ok"
+},
+"<span class=\"capa capa--OPACIDAD\">Zona oscura</span> Información que no existe o no es pública.": {
+"round": 1,
+"status": "ok"
+},
+"<span class=\"capa capa--OPACIDAD\">Zona oscura</span><span class=\"clio-date\">1981</span>": {
+"round": 1,
+"status": "ok"
+},
+"<span class=\"capa capa--PATRON\">Patrón</span> Un cálculo con esos hechos. Siempre da lo mismo.": {
+"round": 2,
+"status": "ok"
+},
+"<span class=\"clio-badge\">CL</span> <span><strong>Clío</strong><br><small>Investigación publicada</small></span>": {
+"round": 1,
+"status": "ok"
+},
+"<span class=\"clio-badge\">CL</span> <span><strong>Clío</strong><br><small>Investigación pública · beta</small></span>": {
+"round": 1,
+"status": "ok"
+},
+"<span class=\"s1\" style=\"width:52.713178294573645%\">Cámara · 68 m</span><span class=\"s2\" style=\"width:44.18604651162791%\">Senado · 57 m</span><span class=\"s3\" style=\"width:3.10077519379845%\">4 m</span>": {
+"round": 1,
+"status": "ok"
+},
+"<span><i style=\"background:var(--c-favor)\"></i>128 a favor</span><span><i style=\"background:var(--c-contra)\"></i>2 en contra</span><span><i style=\"background:var(--c-abst)\"></i>2 abstenciones</span>": {
+"round": 1,
+"status": "ok"
+},
+"<span><i style=\"background:var(--c-favor)\"></i>36 a favor</span><span><i style=\"background:var(--c-contra)\"></i>0 en contra</span><span><i style=\"background:var(--c-abst)\"></i>0 abstenciones</span>": {
+"round": 1,
+"status": "ok"
+},
+"<span><i style=\"background:var(--c-favor)\"></i>6 a favor</span><span><i style=\"background:var(--c-contra)\"></i>0 en contra</span><span><i style=\"background:var(--c-abst)\"></i>1 abstenciones</span>": {
+"round": 2,
+"status": "ok"
+},
+"<span><i style=\"background:var(--c-favor)\"></i>63 a favor</span><span><i style=\"background:var(--c-contra)\"></i>32 en contra</span><span><i style=\"background:var(--c-abst)\"></i>3 abstenciones</span>": {
+"round": 2,
+"status": "ok"
+},
+"<span>Pista 1 de 16</span><span>Origen</span>": {
+"round": 2,
+"status": "ok"
+},
+"<span>Pista 10 de 16</span><span>Tercer trámite · Cámara</span>": {
+"round": 2,
+"status": "ok"
+},
+"<span>Pista 11 de 16</span><span>Comisión mixta · Cámara</span>": {
+"round": 2,
+"status": "ok"
+},
+"<span>Pista 12 de 16</span><span>Comisión mixta · Senado</span>": {
+"round": 2,
+"status": "ok"
+},
+"<span>Pista 13 de 16</span><span>Publicación</span>": {
+"round": 2,
+"status": "ok"
+},
+"<span>Pista 14 de 16</span><span>Después</span>": {
+"round": 2,
+"status": "ok"
+},
+"<span>Pista 15 de 16</span><span>Después</span>": {
+"round": 2,
+"status": "ok"
+},
+"<span>Pista 16 de 16</span><span>Después</span>": {
+"round": 2,
+"status": "ok"
+},
+"<span>Pista 2 de 16</span><span>Primer trámite · Cámara</span>": {
+"round": 2,
+"status": "ok"
+},
+"<span>Pista 3 de 16</span><span>Primer trámite · Cámara</span>": {
+"round": 2,
+"status": "ok"
+},
+"<span>Pista 4 de 16</span><span>Contexto</span>": {
+"round": 2,
+"status": "ok"
+},
+"<span>Pista 5 de 16</span><span>Primer trámite · Cámara</span>": {
+"round": 2,
+"status": "ok"
+},
+"<span>Pista 6 de 16</span><span>Primer trámite · Cámara</span>": {
+"round": 2,
+"status": "ok"
+},
+"<span>Pista 7 de 16</span><span>Primer trámite · Cámara</span>": {
+"round": 2,
+"status": "ok"
+},
+"<span>Pista 8 de 16</span><span>Segundo trámite · Senado</span>": {
+"round": 2,
+"status": "ok"
+},
+"<span>Pista 9 de 16</span><span>Segundo trámite · Senado</span>": {
+"round": 2,
+"status": "ok"
+},
+"Ahora tú: ¿qué cambió? →": {
+"round": 2,
+"status": "ok"
+},
+"Ajustes después de publicada": {
+"round": 3,
+"status": "ok"
+},
+"Aprobado por unanimidad. El total de votos no consta en las fuentes revisadas.": {
+"round": 1,
+"status": "ok"
+},
+"Beta": {
+"round": 1,
+"status": "ok"
+},
+"Boletín 7543-12 · datos v0.1.0 · 16 pistas · sha256 c12b0e70eac2…": {
+"round": 1,
+"status": "ok"
+},
+"Boletín completo, ej. 7543-12": {
+"round": 1,
+"status": "ok"
+},
+"Boletín o tema": {
+"round": 1,
+"status": "ok"
+},
+"Buscar": {
+"round": 1,
+"status": "ok"
+},
+"Cada investigación pasa por revisión antes de publicarse. Así se cuida que cada afirmación tenga su fuente.": {
+"round": 1,
+"status": "ok"
+},
+"Campañas mayormente secretas": {
+"round": 1,
+"status": "ok"
+},
+"Casi nadie vota en contra": {
+"round": 1,
+"status": "ok"
+},
+"Caso abierto": {
+"round": 1,
+"status": "ok"
+},
+"Caso abierto · Boletín 7543-12 · Ley 21.435": {
+"round": 1,
+"status": "ok"
+},
+"Casos cerrados y revisados. Se leen en unos cinco minutos, pista por pista.": {
+"round": 1,
+"status": "ok"
+},
+"Catastro Público de Aguas": {
+"round": 1,
+"status": "ok"
+},
+"Cerrar": {
+"round": 1,
+"status": "ok"
+},
+"Clío": {
+"round": 1,
+"status": "ok"
+},
+"Clío separa lo que consta en una fuente de lo que se sospecha. Puedes leer investigaciones ya cerradas o abrir la tuya con datos oficiales del Congreso.": {
+"round": 1,
+"status": "ok"
+},
+"Clío · investigación pública de las leyes": {
+"round": 1,
+"status": "ok"
+},
+"Clío — LogoDemocracy": {
+"round": 1,
+"status": "ok"
+},
+"Comisión de Recursos Hídricos (Cámara) · Aprobación en general": {
+"round": 1,
+"status": "ok"
+},
+"Comisión mixta": {
+"round": 1,
+"status": "ok"
+},
+"Compara este texto con la moción de 2011: ¿qué promesas sobrevivieron y cuáles no?": {
+"round": 1,
+"status": "ok"
+},
+"Contadas desde la publicación de la Ley 21.435 hasta el último ajuste registrado.": {
+"round": 1,
+"status": "ok"
+},
+"Cámara 68 meses, Senado 57 meses, Acuerdo 4 meses": {
+"round": 1,
+"status": "ok"
+},
+"Cómo leer Clío": {
+"round": 1,
+"status": "ok"
+},
+"DFL": {
+"round": 1,
+"status": "ok"
+},
+"Datos": {
+"round": 1,
+"status": "ok"
+},
+"De 64% a 97% de apoyo": {
+"round": 1,
+"status": "ok"
+},
+"Descargar con fuentes (.md)": {
+"round": 1,
+"status": "ok"
+},
+"Diez diputados presentan una moción": {
+"round": 1,
+"status": "ok"
+},
+"El Congreso despacha la ley": {
+"round": 1,
+"status": "ok"
+},
+"El Código de Aguas de 1981 se dictó sin Congreso. Una": {
+"round": 1,
+"status": "ok"
+},
+"El Código de Aguas vigente hasta 2022 es el": {
+"round": 1,
+"status": "ok"
+},
+"El Ejecutivo ingresa una": {
+"round": 1,
+"status": "ok"
+},
+"El Senado aprueba por unanimidad": {
+"round": 1,
+"status": "ok"
+},
+"El Senado aprueba por unanimidad el informe de la": {
+"round": 1,
+"status": "ok"
+},
+"El Senado recibe 91 indicaciones": {
+"round": 2,
+"status": "ok"
+},
+"El agua en Chile · Clío — LogoDemocracy": {
+"round": 1,
+"status": "ok"
+},
+"El agua en Chile: once años para cambiar una ley": {
+"round": 1,
+"status": "ok"
+},
+"El boletín está en la ficha de cada proyecto en camara.cl o senado.cl.": {
+"round": 1,
+"status": "ok"
+},
+"El gobierno reescribe el proyecto": {
+"round": 1,
+"status": "ok"
+},
+"Elige un proyecto de ley. Clío arma su expediente con datos oficiales y tú construyes la investigación.": {
+"round": 1,
+"status": "ok"
+},
+"Empezar a investigar →": {
+"round": 1,
+"status": "ok"
+},
+"Empieza a existir el registro de lobby": {
+"round": 1,
+"status": "ok"
+},
+"En 2016 la reforma pasó la Cámara 63 votos contra 32. En 2022, casi nadie votó en contra: 128 a 2. ¿Qué cambió?": {
+"round": 1,
+"status": "ok"
+},
+"En 2016 votaron 98 diputados; en 2022, 132. El apoyo pasó de 64% a 97% de quienes votaron.": {
+"round": 2,
+"status": "ok"
+},
+"Entra en vigencia la Ley del Lobby. Desde este día, las reuniones de autoridades con quienes defienden intereses particulares quedan registradas en InfoLobby. Todo lo anterior de esta tramitación no tiene registro.": {
+"round": 2,
+"status": "ok"
+},
+"Error 401": {
+"round": 1,
+"status": "ok"
+},
+"Escribe el número de boletín completo del proyecto, como «7543-12». Es el número que el Congreso le da a cada proyecto; lo encuentras en camara.cl o senado.cl.": {
+"round": 1,
+"status": "ok"
+},
+"Firmantes: Alejandra Sepúlveda, Fernando Meza, Andrea Molina, Enrique Jaramillo, Roberto León, Leopoldo Pérez, Guillermo Teillier, Patricio Vallespín, Enrique Accorsi, Alfonso de Urresti": {
+"round": 2,
+"status": "ok"
+},
+"Fuentes (1)": {
+"round": 2,
+"status": "ok"
+},
+"Fuentes (2)": {
+"round": 2,
+"status": "ok"
+},
+"Fuentes (3)": {
+"round": 2,
+"status": "ok"
+},
+"Grupo de diputados y senadores que busca un acuerdo cuando las cámaras no coinciden.": {
+"round": 3,
+"status": "ok"
+},
+"Guardar esta pista": {
+"round": 2,
+"status": "ok"
+},
+"Integrantes: Daniella Cicardini, Juan Antonio Coloma, Frank Sauerbaum, Diego Ibáñez, Gabriel Ascencio": {
+"candidate": "Members: Daniella Cicardini, Juan Antonio Coloma, Frank Sauerbaum, Diego Ibáñez, Gabriel Ascencio",
+"es": "Integrantes: Daniella Cicardini, Juan Antonio Coloma, Frank Sauerbaum, Diego Ibáñez, Gabriel Ascencio",
+"problem": "caracteres solo del espanol (n, ¿, ¡)",
+"status": "review"
+},
+"Investigaciones publicadas": {
+"round": 2,
+"status": "ok"
+},
+"Investigar": {
+"round": 2,
+"status": "ok"
+},
+"LOGODEMOCRACY": {
+"round": 2,
+"status": "ok"
+},
+"La Comisión de Agricultura despacha el proyecto. En total pasó por tres comisiones de la Cámara: Recursos Hídricos, Agricultura y Hacienda.": {
+"round": 3,
+"status": "ok"
+},
+"La Comisión de Recursos Hídricos aprueba el proyecto en general: 6 votos a favor y 1 abstención. Seis días antes, el gobierno le había puesto urgencia 'suma'.": {
+"candidate": "The Water Resources Committee approves the bill in general: 6 votes in favor and 1 abstention. Six days earlier, the government had given it 'sum' urgency.",
+"es": "La Comisión de Recursos Hídricos aprueba el proyecto en general: 6 votos a favor y 1 abstención. Seis días antes, el gobierno le había puesto urgencia 'suma'.",
+"problem": "certificador: Mistranslation of 'urgencia suma' as 'sum' urgency; it should be 'highest urgency' or 'sum urgency' (legal term), not 'sum'.",
+"status": "review"
+},
+"La Comisión de Recursos Hídricos del Senado empieza a votar las 91 indicaciones presentadas al texto de la Cámara. El proyecto se quedará en el Senado más de cuatro años.": {
+"round": 2,
+"status": "ok"
+},
+"La Cámara aprueba la propuesta de la": {
+"round": 2,
+"status": "ok"
+},
+"La Cámara aprueba, dividida": {
+"round": 2,
+"status": "ok"
+},
+"La Cámara rechaza parte de los cambios": {
+"round": 2,
+"status": "ok"
+},
+"La Ley 21.586 amplía el plazo para inscribir": {
+"round": 2,
+"status": "ok"
+},
+"La Ley 21.727 da dos años más a pequeños agricultores y comunidades rurales para inscribir sus derechos en el": {
+"round": 2,
+"status": "ok"
+},
+"La Sala aprueba en general: 63 a favor, 32 en contra, 3 abstenciones. Algunos diputados": {
+"round": 2,
+"status": "ok"
+},
+"La Sala del Senado aprueba en general la reforma: 36 votos a favor, ninguno en contra. Introduce 130 enmiendas al texto que había despachado la Cámara.": {
+"round": 1,
+"status": "ok"
+},
+"La indicación del gobierno se escribió siete semanas antes de este día. ¿Con quién se reunieron quienes la redactaron?": {
+"round": 1,
+"status": "ok"
+},
+"Leer el contrato de Clío": {
+"round": 1,
+"status": "ok"
+},
+"Lobby sin registro": {
+"round": 1,
+"status": "ok"
+},
+"LogoDemocracy · Clío · Cada dato con su fuente. Lo que no se sabe, también se muestra.": {
+"round": 2,
+"status": "ok"
+},
+"Los primeros 3 años y 8 meses de la tramitación, incluida la indicación sustitutiva del gobierno, ocurrieron antes de que existiera el registro de lobby.": {
+"round": 1,
+"status": "ok"
+},
+"Meses entre la moción, la votación de la Cámara, el regreso desde el Senado y el despacho final.": {
+"round": 1,
+"status": "ok"
+},
+"Mi cuaderno": {
+"round": 1,
+"status": "ok"
+},
+"Mi cuaderno, 0 elementos": {
+"round": 1,
+"status": "ok"
+},
+"Moción": {
+"round": 1,
+"status": "ok"
+},
+"Pasa por Agricultura y Hacienda": {
+"round": 1,
+"status": "ok"
+},
+"Patrón": {
+"round": 1,
+"status": "ok"
+},
+"Pista 10: La Cámara rechaza parte de los cambios": {
+"round": 1,
+"status": "ok"
+},
+"Pista 11: Casi nadie vota en contra": {
+"round": 1,
+"status": "ok"
+},
+"Pista 12: El Congreso despacha la ley": {
+"round": 1,
+"status": "ok"
+},
+"Pista 13: Se publica la Ley 21.435": {
+"round": 1,
+"status": "ok"
+},
+"Pista 14: Primer ajuste: más plazo": {
+"round": 1,
+"status": "ok"
+},
+"Pista 15: Segundo ajuste: pequeños agricultores": {
+"round": 1,
+"status": "ok"
+},
+"Pista 16: Tercer ajuste": {
+"round": 1,
+"status": "ok"
+},
+"Pista 1: Un código sin Congreso": {
+"round": 1,
+"status": "ok"
+},
+"Pista 2: Diez diputados presentan una moción": {
+"round": 1,
+"status": "ok"
+},
+"Pista 3: El gobierno reescribe el proyecto": {
+"round": 1,
+"status": "ok"
+},
+"Pista 4: Empieza a existir el registro de lobby": {
+"round": 1,
+"status": "ok"
+},
+"Pista 5: Primera comisión aprueba la idea": {
+"round": 1,
+"status": "ok"
+},
+"Pista 6: Pasa por Agricultura y Hacienda": {
+"round": 1,
+"status": "ok"
+},
+"Pista 7: La Cámara aprueba, dividida": {
+"round": 1,
+"status": "ok"
+},
+"Pista 8: El Senado recibe 91 indicaciones": {
+"round": 1,
+"status": "ok"
+},
+"Pista 9: El Senado aprueba por unanimidad": {
+"round": 1,
+"status": "ok"
+},
+"Primer ajuste: más plazo": {
+"round": 1,
+"status": "ok"
+},
+"Primera comisión aprueba la idea": {
+"round": 1,
+"status": "ok"
+},
+"Promulgada el 25 de marzo y publicada el 6 de abril de 2022. Reconoce el acceso al agua como derecho humano y los nuevos": {
+"round": 1,
+"status": "ok"
+},
+"Proyecto de ley presentado por parlamentarios. Si lo presenta el Presidente, se llama mensaje.": {
+"round": 1,
+"status": "ok"
+},
+"Quienes votaron hasta 2018 fueron elegidos con un sistema donde, según CIPER (2014), el 90% de los aportes privados a campañas era reservado.": {
+"candidate": "",
+"es": "Quienes votaron hasta 2018 fueron elegidos con un sistema donde, según CIPER (2014), el 90% de los aportes privados a campañas era reservado.",
+"problem": "no devolvio este texto",
+"status": "review"
+},
+"Sala de la Cámara · Aprobación en general": {
+"round": 1,
+"status": "ok"
+},
+"Sala de la Cámara · Informe de comisión mixta (quórum LOC: 89)": {
+"round": 1,
+"status": "ok"
+},
+"Sala del Senado · Aprobación en general": {
+"round": 1,
+"status": "ok"
+},
+"Sala del Senado · Informe de comisión mixta": {
+"round": 1,
+"status": "ok"
+},
+"Se calcula así, siempre igual:": {
+"round": 1,
+"status": "ok"
+},
+"Se publica la Ley 21.435": {
+"round": 1,
+"status": "ok"
+},
+"Se publica otra ley, nacida de mociones refundidas, que vuelve a modificar la Ley 21.435 y el Código de Aguas.": {
+"round": 1,
+"status": "ok"
+},
+"Segundo ajuste: pequeños agricultores": {
+"round": 1,
+"status": "ok"
+},
+"Senado y Cámara de Diputadas y Diputados · datos abiertos oficiales": {
+"round": 1,
+"status": "ok"
+},
+"Si el texto se reemplazó entero, ¿de quién es la ley: de los diputados que la propusieron o del gobierno que la reescribió?": {
+"round": 1,
+"status": "ok"
+},
+"Si los más pequeños no alcanzan a inscribirse, ¿a quién protege el plazo original?": {
+"round": 1,
+"status": "ok"
+},
+"Si una ley nace sin votaciones, ¿cómo se puede saber cuál era su intención?": {
+"round": 1,
+"status": "ok"
+},
+"Siguiente →": {
+"round": 1,
+"status": "ok"
+},
+"Sin Congreso": {
+"round": 1,
+"status": "ok"
+},
+"Tercer ajuste": {
+"round": 1,
+"status": "ok"
+},
+"Todavía no guardas pistas. Toca «Guardar esta pista» en las que quieras seguir investigando.": {
+"round": 1,
+"status": "ok"
+},
+"Tras 28 votaciones, la Cámara rechaza parte de las 130 enmiendas del Senado. Las diferencias pasan a una": {
+"round": 1,
+"status": "ok"
+},
+"Tres ajustes en cuatro años: ¿la ley estaba mal hecha o la realidad era más difícil de lo previsto?": {
+"round": 1,
+"status": "ok"
+},
+"Tu desafío": {
+"round": 1,
+"status": "ok"
+},
+"Tu investigación · se guarda solo en este navegador": {
+"round": 1,
+"status": "ok"
+},
+"Un código sin Congreso": {
+"round": 1,
+"status": "ok"
+},
+"Un grupo transversal de diputados ingresa el": {
+"round": 1,
+"status": "ok"
+},
+"Unanimidad en 2021, división en 2016. ¿Es el mismo proyecto?": {
+"round": 1,
+"status": "ok"
+},
+"Usa estos hechos del expediente: Se publica la Ley 21.435 · Primer ajuste: más plazo · Segundo ajuste: pequeños agricultores · Tercer ajuste.": {
+"round": 1,
+"status": "ok"
+},
+"Zona oscura": {
+"round": 1,
+"status": "ok"
+},
+"boletín": {
+"round": 1,
+"status": "ok"
+},
+"comisión mixta": {
+"round": 1,
+"status": "ok"
+},
+"conteo de hitos tipo 'modificacion' posteriores a la publicación": {
+"round": 1,
+"status": "ok"
+},
+"de 2011 buscó reformarlo. Tomó once años, dos gobiernos que reescribieron el proyecto, 130 enmiendas del Senado y una": {
+"round": 1,
+"status": "ok"
+},
+"de diputados y senadores.": {
+"round": 1,
+"status": "ok"
+},
+"de los diputados. El proyecto debe discutirse de nuevo, artículo por artículo.": {
+"round": 1,
+"status": "ok"
+},
+"dejan de ser perpetuos.": {
+"round": 1,
+"status": "ok"
+},
+"derechos de aprovechamiento": {
+"round": 1,
+"status": "ok"
+},
+"indicación sustitutiva": {
+"round": 3,
+"status": "ok"
+},
+"moción": {
+"round": 1,
+"status": "ok"
+},
+"normas orgánicas constitucionales": {
+"round": 1,
+"status": "ok"
+},
+"por ser dueños de derechos de agua.": {
+"round": 1,
+"status": "ok"
+},
+"se inhabilitaron": {
+"round": 1,
+"status": "ok"
+},
+"y crea un procedimiento para perfeccionar títulos.": {
+"round": 2,
+"status": "ok"
+},
+"· Clío": {
+"round": 2,
+"status": "ok"
+},
+"¿Cuántos de los 32 que votaron en contra en 2016 seguían en la Cámara en 2022, y cómo votaron?": {
+"round": 2,
+"status": "ok"
+},
+"¿Cómo nació esa ley, quién la cambió y quién la votó?": {
+"round": 3,
+"status": "ok"
+},
+"¿Cómo se calculó?": {
+"round": 2,
+"status": "ok"
+},
+"¿En qué se parece?<small>Comparar con la mirada de Bateson</small>": {
+"round": 3,
+"status": "ok"
+},
+"¿Por qué un proyecto se detiene cuatro años en una cámara? ¿Quién controla la tabla?": {
+"round": 2,
+"status": "ok"
+},
+"¿Quién se abstuvo y por qué? Las actas de comisión suelen guardar las razones.": {
+"round": 2,
+"status": "ok"
+},
+"¿Quiénes no alcanzaron a inscribir sus derechos a tiempo?": {
+"round": 2,
+"status": "ok"
+},
+"¿Quiénes se inhabilitaron? ¿Y hubo otros con derechos de agua que sí votaron?": {
+"round": 2,
+"status": "ok"
+},
+"¿Qué cambió entre la versión de Recursos Hídricos y la de Agricultura? Ahí suele aparecer la deriva.": {
+"round": 2,
+"status": "ok"
+},
+"¿Qué cedió cada parte en la comisión mixta para llegar a la unanimidad?": {
+"round": 2,
+"status": "ok"
+},
+"¿Qué enmiendas del Senado rechazó la Cámara? Ahí está el desacuerdo de fondo.": {
+"round": 2,
+"status": "ok"
+},
+"¿Qué prometía exactamente la moción original? Esa es la 'intención declarada' contra la que se mide todo lo demás.": {
+"round": 2,
+"status": "ok"
+},
+"Ágora<small>Debatir y decidir en comunidad</small>": {
+"round": 2,
+"status": "ok"
+},
+"← Anterior": {
+"round": 2,
+"status": "ok"
+},
+"← Clío": {
+"round": 2,
+"status": "ok"
+},
+"← Inicio": {
+"round": 2,
+"status": "ok"
+},
+"← Volver": {
+"round": 2,
+"status": "ok"
+},
+"📓 Cuaderno": {
+"round": 2,
+"status": "ok"
+}
+},
+"common": {},
+"docs": {
+"d001cd9441ddead37": {
+"round": 2,
+"status": "ok"
+},
+"d003b035165c5af97": {
+"round": 2,
+"status": "ok"
+},
+"d0065a96b7cc099ca": {
+"round": 2,
+"status": "ok"
+},
+"d00965ce68e3bbfaa": {
+"round": 1,
+"status": "ok"
+},
+"d00c6efb7be80af72": {
+"round": 2,
+"status": "ok"
+},
+"d00e7504b37c656c7": {
+"round": 2,
+"status": "ok"
+},
+"d00f69d45e05c4fd4": {
+"round": 2,
+"status": "ok"
+},
+"d0134d6e2ad0c5455": {
+"round": 1,
+"status": "ok"
+},
+"d01663ca6c4b3b6e8": {
+"round": 2,
+"status": "ok"
+},
+"d0242dd8dc8f44b46": {
+"round": 2,
+"status": "ok"
+},
+"d02a46d89595d2bb1": {
+"round": 2,
+"status": "ok"
+},
+"d02a57db17d390834": {
+"round": 1,
+"status": "ok"
+},
+"d02a5ee7bf411caeb": {
+"round": 1,
+"status": "ok"
+},
+"d031223405834743c": {
+"round": 2,
+"status": "ok"
+},
+"d054a98575fc2423e": {
+"round": 1,
+"status": "ok"
+},
+"d0585bfc7c5d8a8ce": {
+"round": 1,
+"status": "ok"
+},
+"d06c4b7c04e4abd24": {
+"round": 2,
+"status": "ok"
+},
+"d0794f1f71762ef07": {
+"round": 1,
+"status": "ok"
+},
+"d0840184631cc9ff3": {
+"round": 2,
+"status": "ok"
+},
+"d0859f8738294c631": {
+"round": 2,
+"status": "ok"
+},
+"d0896afd4e38aad12": {
+"round": 2,
+"status": "ok"
+},
+"d09ab23e36438ebbf": {
+"round": 1,
+"status": "ok"
+},
+"d09ace15e5962cc5a": {
+"round": 2,
+"status": "ok"
+},
+"d0a28ae77d58a40c4": {
+"round": 1,
+"status": "ok"
+},
+"d0a7537333ab93ac9": {
+"round": 1,
+"status": "ok"
+},
+"d0b16531c72362e41": {
+"round": 1,
+"status": "ok"
+},
+"d0d4cd06cbb755188": {
+"round": 2,
+"status": "ok"
+},
+"d0d5e9b893b374008": {
+"round": 1,
+"status": "ok"
+},
+"d0dc6ee6ca1d74ec5": {
+"round": 2,
+"status": "ok"
+},
+"d0de895290ea79615": {
+"round": 2,
+"status": "ok"
+},
+"d0e4a345f7aded0e3": {
+"round": 1,
+"status": "ok"
+},
+"d0f9e106f353cdda1": {
+"round": 1,
+"status": "ok"
+},
+"d0fb47836c475053d": {
+"round": 2,
+"status": "ok"
+},
+"d1015737b0e463e64": {
+"round": 1,
+"status": "ok"
+},
+"d1036aa95d3f7793c": {
+"round": 1,
+"status": "ok"
+},
+"d10774254189e0848": {
+"round": 2,
+"status": "ok"
+},
+"d108117217d38983b": {
+"round": 1,
+"status": "ok"
+},
+"d10c25700136c6af7": {
+"round": 1,
+"status": "ok"
+},
+"d10e566ee8f982f1f": {
+"round": 2,
+"status": "ok"
+},
+"d11026ed5ea571d65": {
+"round": 1,
+"status": "ok"
+},
+"d1128652594d9a63b": {
+"round": 2,
+"status": "ok"
+},
+"d1129ae3618fc116d": {
+"round": 1,
+"status": "ok"
+},
+"d11401dc140624b1a": {
+"round": 2,
+"status": "ok"
+},
+"d125a168e24b2bd38": {
+"round": 1,
+"status": "ok"
+},
+"d129fe4573ccb623a": {
+"round": 1,
+"status": "ok"
+},
+"d12b04d2270f3409c": {
+"round": 3,
+"status": "ok"
+},
+"d1335b8a368581fdc": {
+"round": 1,
+"status": "ok"
+},
+"d144ac23aef4c6b69": {
+"round": 1,
+"status": "ok"
+},
+"d14977d0a90e3970b": {
+"round": 2,
+"status": "ok"
+},
+"d167ab4a770834537": {
+"round": 1,
+"status": "ok"
+},
+"d16be8d7340ab5d54": {
+"round": 1,
+"status": "ok"
+},
+"d16d0224243d2526e": {
+"round": 2,
+"status": "ok"
+},
+"d17e65334fd5d5c98": {
+"round": 2,
+"status": "ok"
+},
+"d17fd3c6108d110bb": {
+"round": 2,
+"status": "ok"
+},
+"d1811c2a02e17f2ab": {
+"round": 2,
+"status": "ok"
+},
+"d1818e14aeca7fbe0": {
+"round": 2,
+"status": "ok"
+},
+"d18aa93ba70f21d33": {
+"round": 1,
+"status": "ok"
+},
+"d19004e0a1c71fe73": {
+"round": 1,
+"status": "ok"
+},
+"d196c0fd28f9b6087": {
+"round": 2,
+"status": "ok"
+},
+"d19ca41705a1fe322": {
+"round": 2,
+"status": "ok"
+},
+"d1b205fec44137ea9": {
+"round": 2,
+"status": "ok"
+},
+"d1b48281d7b651d50": {
+"round": 2,
+"status": "ok"
+},
+"d1c4b0daf90efcd34": {
+"round": 2,
+"status": "ok"
+},
+"d1d15dbb24204dced": {
+"round": 2,
+"status": "ok"
+},
+"d1d5275beb0033042": {
+"round": 2,
+"status": "ok"
+},
+"d1df0e6072e117355": {
+"round": 1,
+"status": "ok"
+},
+"d1e19913ea47e88d5": {
+"round": 1,
+"status": "ok"
+},
+"d1ea2b35aa4c83911": {
+"round": 2,
+"status": "ok"
+},
+"d1ee9a89dc858d61a": {
+"round": 2,
+"status": "ok"
+},
+"d1eea0119c5f8c1b9": {
+"round": 2,
+"status": "ok"
+},
+"d1f7399439121882b": {
+"round": 2,
+"status": "ok"
+},
+"d1f8f6ee138fff04d": {
+"round": 1,
+"status": "ok"
+},
+"d1f9b841a8aae0adb": {
+"round": 1,
+"status": "ok"
+},
+"d1fb940ea81d5ff88": {
+"round": 1,
+"status": "ok"
+},
+"d1ff9e7133bf4939f": {
+"round": 1,
+"status": "ok"
+},
+"d2018e2b780c4a548": {
+"round": 1,
+"status": "ok"
+},
+"d2058cef53f8bc756": {
+"round": 1,
+"status": "ok"
+},
+"d2067751f9bb17c3d": {
+"round": 1,
+"status": "ok"
+},
+"d20ebfa710ec419c4": {
+"round": 2,
+"status": "ok"
+},
+"d21a0a1c7873daf48": {
+"round": 2,
+"status": "ok"
+},
+"d2206ee06b0f7a3fb": {
+"round": 1,
+"status": "ok"
+},
+"d2226f635a3aa0a3f": {
+"round": 2,
+"status": "ok"
+},
+"d23589a89938e363d": {
+"round": 1,
+"status": "ok"
+},
+"d240bcee84e4e1674": {
+"candidate": "",
+"es": "*Viene de: «¿Qué es LOGOS y cuál es su función? (1/4)».*",
+"problem": "no devolvio este texto",
+"status": "review"
+},
+"d2419932396e1d983": {
+"candidate": "The LOGOS protocol organizes the process into five phases. Today the tool allows **comparing two positions**: each person writes their own (up to 5.000 characters each) and LOGOS analyzes it. At the end of this document, in «Estado actual de la herramienta», it explains which part of the protocol already works and which part does not yet.",
+"es": "El protocolo LOGOS organiza el proceso en cinco fases. Hoy la herramienta permite **comparar dos posiciones**: cada persona escribe la suya (hasta 5.000 caracteres cada una) y LOGOS la analiza. Al final de este documento, en «Estado actual de la herramienta», se explica qué parte del protocolo ya fu",
+"problem": "certificador: Untranslated section title 'Estado actual de la herramienta' and unnatural phrasing 'it explains'.",
+"status": "review"
+},
+"d2420b2e8d4e19c90": {
+"round": 1,
+"status": "ok"
+},
+"d248fa0a80a7d8491": {
+"candidate": "### An ecosystem of Cognitive prostheses",
+"es": "### Un ecosistema de prótesis cognitivas",
+"problem": "glosario: \"Prótesis cognitiva\" debe aparecer como \"Cognitive prosthesis\"",
+"status": "review"
+},
+"d24b10c108a48d5e7": {
+"round": 1,
+"status": "ok"
+},
+"d24b9e9fc3fab0aea": {
+"round": 1,
+"status": "ok"
+},
+"d258e49e305f40f9b": {
+"round": 2,
+"status": "ok"
+},
+"d25975fd9065705ad": {
+"round": 2,
+"status": "ok"
+},
+"d25bc1b03535e6530": {
+"candidate": "**VPA — Vale la Pena Prestar Atención.**",
+"es": "**VPA — Vale la Pena Prestar Atención.**",
+"problem": "es identico al original",
+"status": "review"
+},
+"d266a04f49143a46b": {
+"round": 1,
+"status": "ok"
+},
+"d26d2aad8fb0e3042": {
+"round": 2,
+"status": "ok"
+},
+"d2711e48ac2750a84": {
+"round": 1,
+"status": "ok"
+},
+"d271379aca7081039": {
+"round": 2,
+"status": "ok"
+},
+"d28510c4ae27d20ea": {
+"round": 1,
+"status": "ok"
+},
+"d28a0201c78b34a35": {
+"round": 1,
+"status": "ok"
+},
+"d296dbaef85411d2e": {
+"round": 1,
+"status": "ok"
+},
+"d2977a3a9a7296dc6": {
+"round": 1,
+"status": "ok"
+},
+"d29f0b1a535a12b28": {
+"round": 2,
+"status": "ok"
+},
+"d2aa7b2b2085c80c1": {
+"round": 2,
+"status": "ok"
+},
+"d2b7e28d3b336a2b9": {
+"round": 1,
+"status": "ok"
+},
+"d2b93c7ba92419993": {
+"round": 1,
+"status": "ok"
+},
+"d2b9fee674c6621ee": {
+"round": 1,
+"status": "ok"
+},
+"d2be733b113314853": {
+"round": 2,
+"status": "ok"
+},
+"d2c201f64ce4231c5": {
+"round": 1,
+"status": "ok"
+},
+"d2c5abc7cbff6fd50": {
+"round": 1,
+"status": "ok"
+},
+"d2c8dd20cdaa3f97f": {
+"round": 1,
+"status": "ok"
+},
+"d2ced3cad9703cd3c": {
+"candidate": "It is not a grade about a person's intelligence or quality.",
+"es": "No es una nota sobre la inteligencia o la calidad de una persona.",
+"problem": "certificador: Mistranslation of 'nota' as 'grade' (academic score) instead of 'note' (annotation/comment), and 'calidad' as 'quality' is vague/inaccurate in this context (likely referring to character or worth).",
+"status": "review"
+},
+"d2d4786ce3e80ecbc": {
+"round": 2,
+"status": "ok"
+},
+"d2da3924cbbadaab7": {
+"round": 1,
+"status": "ok"
+},
+"d2e1de9e488da0290": {
+"round": 2,
+"status": "ok"
+},
+"d2e34c2c7e0558c51": {
+"round": 1,
+"status": "ok"
+},
+"d2f4e8552e2aa9821": {
+"round": 2,
+"status": "ok"
+},
+"d2f856f1ff269111e": {
+"round": 2,
+"status": "ok"
+},
+"d303d8aadaa62ae5e": {
+"round": 2,
+"status": "ok"
+},
+"d31b24e99d97e5be3": {
+"round": 1,
+"status": "ok"
+},
+"d32b811c03e2ff42e": {
+"round": 1,
+"status": "ok"
+},
+"d33558b3f752f0c72": {
+"round": 1,
+"status": "ok"
+},
+"d33e54ceba33c8100": {
+"round": 2,
+"status": "ok"
+},
+"d34bb07ad1dad3084": {
+"round": 1,
+"status": "ok"
+},
+"d34c82ab4ddb8a98c": {
+"round": 2,
+"status": "ok"
+},
+"d3509df6c8927bca0": {
+"round": 1,
+"status": "ok"
+},
+"d352f643a279ce790": {
+"round": 1,
+"status": "ok"
+},
+"d35b96ab023f49cb8": {
+"round": 2,
+"status": "ok"
+},
+"d35f28753981786d5": {
+"round": 3,
+"status": "ok"
+},
+"d361f46930914a127": {
+"round": 1,
+"status": "ok"
+},
+"d363ed4a293354bcd": {
+"round": 2,
+"status": "ok"
+},
+"d36a49a041b9e172a": {
+"round": 1,
+"status": "ok"
+},
+"d36c4c8b274ec7449": {
+"round": 2,
+"status": "ok"
+},
+"d372b3925cc3809e8": {
+"round": 1,
+"status": "ok"
+},
+"d3780516f9d40bd59": {
+"round": 2,
+"status": "ok"
+},
+"d378e86af672f8e1c": {
+"round": 2,
+"status": "ok"
+},
+"d37be778eadd118a7": {
+"round": 1,
+"status": "ok"
+},
+"d38497bedf48ab2ff": {
+"round": 2,
+"status": "ok"
+},
+"d38d2609382954c26": {
+"round": 1,
+"status": "ok"
+},
+"d39297f0319709311": {
+"round": 2,
+"status": "ok"
+},
+"d397499a3c41b8f5a": {
+"round": 1,
+"status": "ok"
+},
+"d39786cfc88fd10a8": {
+"round": 1,
+"status": "ok"
+},
+"d39a88476e51a0faf": {
+"round": 2,
+"status": "ok"
+},
+"d39fa36ffd8b4db50": {
+"round": 1,
+"status": "ok"
+},
+"d3a3bb3818a72e6cf": {
+"round": 2,
+"status": "ok"
+},
+"d3bd3580cbadc1d5b": {
+"round": 1,
+"status": "ok"
+},
+"d3c11b700d49b9251": {
+"round": 1,
+"status": "ok"
+},
+"d3c1543dc382c971e": {
+"round": 2,
+"status": "ok"
+},
+"d3c26af38466c06fb": {
+"round": 1,
+"status": "ok"
+},
+"d3d4f1b6be431de02": {
+"round": 2,
+"status": "ok"
+},
+"d3dc01cb81fe1f1f2": {
+"round": 2,
+"status": "ok"
+},
+"d3e557d276810b8e1": {
+"round": 1,
+"status": "ok"
+},
+"d3e75183593a6c9f3": {
+"round": 1,
+"status": "ok"
+},
+"d3f348f501b9eafd3": {
+"round": 2,
+"status": "ok"
+},
+"d3fad6b72161107b7": {
+"round": 1,
+"status": "ok"
+},
+"d40597077bc6d8109": {
+"round": 2,
+"status": "ok"
+},
+"d40ef5fa619beedb4": {
+"round": 1,
+"status": "ok"
+},
+"d40f95b69813d9666": {
+"round": 1,
+"status": "ok"
+},
+"d41ab8f4232010d5a": {
+"round": 1,
+"status": "ok"
+},
+"d422af1b69ed09e39": {
+"round": 2,
+"status": "ok"
+},
+"d42b26fca3a4e1e65": {
+"round": 1,
+"status": "ok"
+},
+"d42c52019e9d6f29c": {
+"round": 1,
+"status": "ok"
+},
+"d4365071f0c7403c5": {
+"round": 2,
+"status": "ok"
+},
+"d4366fcfa9a041431": {
+"round": 2,
+"status": "ok"
+},
+"d4400c0660f983ec6": {
+"round": 1,
+"status": "ok"
+},
+"d445ff66346014318": {
+"round": 2,
+"status": "ok"
+},
+"d4498a961f65da582": {
+"round": 1,
+"status": "ok"
+},
+"d4528c86afa9430a1": {
+"round": 1,
+"status": "ok"
+},
+"d456c2c82ef880a80": {
+"round": 2,
+"status": "ok"
+},
+"d4665d383c67a3c8e": {
+"round": 2,
+"status": "ok"
+},
+"d477f0f7e9555b623": {
+"round": 3,
+"status": "ok"
+},
+"d484d46cb22c08c29": {
+"round": 1,
+"status": "ok"
+},
+"d486ad2f527785970": {
+"round": 1,
+"status": "ok"
+},
+"d48ab4a3cd1ec3bdb": {
+"round": 2,
+"status": "ok"
+},
+"d49648e5c084f3a15": {
+"round": 2,
+"status": "ok"
+},
+"d496ebc70a2872409": {
+"round": 1,
+"status": "ok"
+},
+"d4a206f2b890e2092": {
+"round": 1,
+"status": "ok"
+},
+"d4abf805ba987aa89": {
+"round": 2,
+"status": "ok"
+},
+"d4b206ede47d7cccb": {
+"round": 2,
+"status": "ok"
+},
+"d4bb838e88e20e833": {
+"round": 1,
+"status": "ok"
+},
+"d4bbb453338ca0c15": {
+"round": 1,
+"status": "ok"
+},
+"d4cdfd230d8f4aec5": {
+"round": 1,
+"status": "ok"
+},
+"d4dbe31736f69a933": {
+"round": 1,
+"status": "ok"
+},
+"d4e66a04edd1fde8a": {
+"round": 2,
+"status": "ok"
+},
+"d4fac3ec5edbefde9": {
+"round": 2,
+"status": "ok"
+},
+"d503eb879d5125fd6": {
+"round": 1,
+"status": "ok"
+},
+"d511d13a29528e54d": {
+"round": 2,
+"status": "ok"
+},
+"d5234b1a3a5ae255e": {
+"round": 2,
+"status": "ok"
+},
+"d52bd02ce60220a58": {
+"round": 1,
+"status": "ok"
+},
+"d52e2035602e4d938": {
+"round": 2,
+"status": "ok"
+},
+"d5395f0352b5b18f5": {
+"round": 1,
+"status": "ok"
+},
+"d53cf2ce3280ee6b7": {
+"round": 2,
+"status": "ok"
+},
+"d541604bda940825e": {
+"round": 1,
+"status": "ok"
+},
+"d548a5f50f11bf50b": {
+"round": 2,
+"status": "ok"
+},
+"d55a94213614b80cb": {
+"round": 1,
+"status": "ok"
+},
+"d55aec535d59e7a14": {
+"round": 3,
+"status": "ok"
+},
+"d565064378b5b7af2": {
+"round": 2,
+"status": "ok"
+},
+"d5672996fe99e365a": {
+"round": 1,
+"status": "ok"
+},
+"d56e8d1bcc7f52ad6": {
+"round": 2,
+"status": "ok"
+},
+"d58289089109141ad": {
+"round": 2,
+"status": "ok"
+},
+"d587bc744af463e16": {
+"round": 3,
+"status": "ok"
+},
+"d5a73b6ec4a383b7e": {
+"round": 2,
+"status": "ok"
+},
+"d5beb9cbe94a4d118": {
+"round": 2,
+"status": "ok"
+},
+"d5c0861588ef73335": {
+"round": 1,
+"status": "ok"
+},
+"d5c534fd7d60dd4fe": {
+"round": 1,
+"status": "ok"
+},
+"d5d061e80d517e1d0": {
+"candidate": "Each module fulfills a specific function and can be used independently. They all share the same idea: they are **Cognitive prostheses**, tools that extend a concrete human function and restore capacity to the person.",
+"es": "Cada módulo cumple una función específica y puede usarse de manera independiente. Todos comparten la misma idea: son **prótesis cognitivas**, herramientas que extienden una función humana concreta y devuelven capacidad a la persona.",
+"problem": "glosario: \"Prótesis cognitiva\" debe aparecer como \"Cognitive prosthesis\"",
+"status": "review"
+},
+"d5d971eb6e299f6b7": {
+"round": 1,
+"status": "ok"
+},
+"d5e30c0a0f42c0686": {
+"round": 2,
+"status": "ok"
+},
+"d5e357d3c93e1795e": {
+"round": 1,
+"status": "ok"
+},
+"d5e75d5e470ff41a6": {
+"round": 1,
+"status": "ok"
+},
+"d5ea486d034717917": {
+"round": 2,
+"status": "ok"
+},
+"d5eebbc216b17c73d": {
+"round": 2,
+"status": "ok"
+},
+"d5f4e8ddaa3ca66f0": {
+"round": 1,
+"status": "ok"
+},
+"d61dbddc65fc3993b": {
+"round": 2,
+"status": "ok"
+},
+"d620e05a79770ef89": {
+"round": 2,
+"status": "ok"
+},
+"d628664c7857b53e8": {
+"round": 2,
+"status": "ok"
+},
+"d63031c13cfe4a9a1": {
+"round": 1,
+"status": "ok"
+},
+"d633a7d5f9ce409fa": {
+"round": 2,
+"status": "ok"
+},
+"d634b4602c740106d": {
+"round": 2,
+"status": "ok"
+},
+"d634b5a3c0b10be35": {
+"round": 1,
+"status": "ok"
+},
+"d63558daa4160d451": {
+"round": 2,
+"status": "ok"
+},
+"d63eff4347d249ef2": {
+"round": 2,
+"status": "ok"
+},
+"d6405e630f8ea8903": {
+"round": 1,
+"status": "ok"
+},
+"d648aa3b5799b29dd": {
+"round": 1,
+"status": "ok"
+},
+"d64b77fb445dea920": {
+"round": 1,
+"status": "ok"
+},
+"d665dc1f65520ad83": {
+"round": 1,
+"status": "ok"
+},
+"d66c18d4df0382981": {
+"candidate": "",
+"es": "- **Aprender:** Academia, Rey Filósofo y Principia Matemática. Comprender lo que se lee y desarrollar capacidades.\n- **Razonar y examinar:** SOPHIA, LOGOS y ¿En qué se parece?. Examinar un razonamiento, un desacuerdo o una comparación.\n- **Investigar:** Clío. Reconstruir cómo se toman las decisiones",
+"problem": "no devolvio este texto",
+"status": "review"
+},
+"d6728a59b968003d6": {
+"round": 1,
+"status": "ok"
+},
+"d6744aad93277f83d": {
+"round": 2,
+"status": "ok"
+},
+"d681e7d4964f7ccec": {
+"round": 1,
+"status": "ok"
+},
+"d6994b686535106d3": {
+"round": 2,
+"status": "ok"
+},
+"d6a1fff3c98eeaed4": {
+"round": 1,
+"status": "ok"
+},
+"d6a915e51266f0b11": {
+"round": 2,
+"status": "ok"
+},
+"d6ac4ec1551b81b8b": {
+"round": 1,
+"status": "ok"
+},
+"d6b503ffec693351e": {
+"round": 1,
+"status": "ok"
+},
+"d6ee46cd04dd38f43": {
+"round": 1,
+"status": "ok"
+},
+"d6f14bb7ce669a71d": {
+"round": 2,
+"status": "ok"
+},
+"d6fcaba209160bb51": {
+"round": 2,
+"status": "ok"
+},
+"d6fdfcedd77916c23": {
+"round": 1,
+"status": "ok"
+},
+"d706425771bed3a31": {
+"round": 1,
+"status": "ok"
+},
+"d70700611b66d95f7": {
+"round": 2,
+"status": "ok"
+},
+"d71274da417411af5": {
+"round": 2,
+"status": "ok"
+},
+"d71abf0aaad0dc8c6": {
+"round": 1,
+"status": "ok"
+},
+"d720f0f803763e7fc": {
+"round": 1,
+"status": "ok"
+},
+"d72534edf29557474": {
+"round": 1,
+"status": "ok"
+},
+"d7254f8fa40e91c8e": {
+"round": 2,
+"status": "ok"
+},
+"d736d9892251ba6cb": {
+"round": 2,
+"status": "ok"
+},
+"d74399348b3dccb86": {
+"round": 1,
+"status": "ok"
+},
+"d754397da8c492308": {
+"round": 2,
+"status": "ok"
+},
+"d757c02d92f0c55f0": {
+"round": 1,
+"status": "ok"
+},
+"d76602a8ac25fc30f": {
+"round": 1,
+"status": "ok"
+},
+"d76966751893a0b1c": {
+"round": 2,
+"status": "ok"
+},
+"d770cc994e27f07fc": {
+"round": 2,
+"status": "ok"
+},
+"d7727d5e094fe6948": {
+"round": 2,
+"status": "ok"
+},
+"d775d0d998517f18f": {
+"round": 1,
+"status": "ok"
+},
+"d794c16a41403209b": {
+"round": 2,
+"status": "ok"
+},
+"d795bd0fa1ddb0825": {
+"round": 1,
+"status": "ok"
+},
+"d79ece05fdc9632dd": {
+"round": 1,
+"status": "ok"
+},
+"d7aafd75d91ce9e40": {
+"round": 2,
+"status": "ok"
+},
+"d7b28e408d0c0104c": {
+"round": 2,
+"status": "ok"
+},
+"d7b4c885e6f0f4cff": {
+"round": 1,
+"status": "ok"
+},
+"d7c2f402c20e7e905": {
+"round": 1,
+"status": "ok"
+},
+"d7c3e733328ff8c30": {
+"round": 2,
+"status": "ok"
+},
+"d7c8dfa90d04a62d8": {
+"round": 1,
+"status": "ok"
+},
+"d7cdb1a2fee4d96dc": {
+"round": 1,
+"status": "ok"
+},
+"d7ced886637b67acb": {
+"round": 1,
+"status": "ok"
+},
+"d7d07cb5c969d39cf": {
+"round": 2,
+"status": "ok"
+},
+"d7d977e385c1e6fd4": {
+"round": 1,
+"status": "ok"
+},
+"d7d9e1e9077948eda": {
+"round": 1,
+"status": "ok"
+},
+"d7e042496ccee56d6": {
+"round": 1,
+"status": "ok"
+},
+"d7ea871632d396f27": {
+"round": 2,
+"status": "ok"
+},
+"d7ec3264f12f22b55": {
+"round": 1,
+"status": "ok"
+},
+"d7f0145746bc934ad": {
+"round": 2,
+"status": "ok"
+},
+"d7f2d30527003d316": {
+"round": 1,
+"status": "ok"
+},
+"d7f8396d59811e99d": {
+"candidate": "- **Can it be augmented without replacing?** A tool that helps understand can also reduce the effort that makes learning possible. How to measure that boundary is an open question (see *Thinking with AI without letting AI think for you*).\n- **How realistic is proprietary infrastructure?** Training and running competitive models requires enormous resources. Perhaps the realistic path goes through open models, data governance before proprietary models; it is not decided.\n- **Who governs the community's data?** It remains to define what is collected, with what consent, with what timelines and under which decision body.\n- **How to prevent the platform itself from concentrating power?** It must be subject to the same transparency and control criteria it proposes for others.\n- **How to measure if it works?** It remains to define what evidence would show that citizens think better or participate better thanks to the platform.",
+"es": "- **¿Se puede aumentar sin sustituir?** Una herramienta que ayuda a comprender también puede reducir el esfuerzo que hace posible aprender. Cómo medir esa frontera es un asunto abierto (véase *Pensar con IA sin dejar que la IA piense por ti*).\n- **¿Qué tan realista es la infraestructura propia?** En",
+"problem": "certificador: Mistranslation in the second bullet: 'auditoría y gobernanza de datos' (audit and data governance) is rendered as 'data governance', dropping 'audit'. Also, the phrase 'antes que por modelos propios' ",
+"status": "review"
+},
+"d80012d35a0191de6": {
+"round": 2,
+"status": "ok"
+},
+"d800d862afe4045fe": {
+"round": 2,
+"status": "ok"
+},
+"d805e0426ca0ac186": {
+"round": 2,
+"status": "ok"
+},
+"d811e9ad935c11fe3": {
+"round": 1,
+"status": "ok"
+},
+"d826b5b2ca3bc639a": {
+"round": 1,
+"status": "ok"
+},
+"d834b5e9560eb5327": {
+"round": 2,
+"status": "ok"
+},
+"d83d07ea8c6d56f76": {
+"round": 2,
+"status": "ok"
+},
+"d844de8d8e88d58f1": {
+"round": 1,
+"status": "ok"
+},
+"d84cad1b2c37ce2da": {
+"round": 1,
+"status": "ok"
+},
+"d85ccb6c25f78a6ef": {
+"round": 1,
+"status": "ok"
+},
+"d85ed7fa45a8f8290": {
+"round": 2,
+"status": "ok"
+},
+"d8648029a96f407e3": {
+"round": 2,
+"status": "ok"
+},
+"d86ac3578099b60fb": {
+"round": 1,
+"status": "ok"
+},
+"d86ffe4cbab600ab9": {
+"round": 2,
+"status": "ok"
+},
+"d87de06d2a02037bb": {
+"round": 2,
+"status": "ok"
+},
+"d8848aa79608844fe": {
+"round": 1,
+"status": "ok"
+},
+"d888c3dee3316511b": {
+"round": 2,
+"status": "ok"
+},
+"d8a94f3e04f8367a1": {
+"round": 1,
+"status": "ok"
+},
+"d8aeedaf898b8f158": {
+"round": 1,
+"status": "ok"
+},
+"d8b306699996430e4": {
+"round": 1,
+"status": "ok"
+},
+"d8b914d958578329b": {
+"round": 2,
+"status": "ok"
+},
+"d8cfcdc730edd08bf": {
+"round": 2,
+"status": "ok"
+},
+"d8d15dc60699450ff": {
+"round": 1,
+"status": "ok"
+},
+"d8e0eaa2cbd1c33ae": {
+"round": 2,
+"status": "ok"
+},
+"d8e38942a160722a6": {
+"round": 2,
+"status": "ok"
+},
+"d90614681fc1bd575": {
+"round": 1,
+"status": "ok"
+},
+"d9178817c8f56e16f": {
+"round": 2,
+"status": "ok"
+},
+"d917cd19c41bd61fd": {
+"round": 1,
+"status": "ok"
+},
+"d9340949b6377579d": {
+"round": 2,
+"status": "ok"
+},
+"d9373e2d3c4e4097a": {
+"round": 2,
+"status": "ok"
+},
+"d93efbef1ea9dba75": {
+"round": 2,
+"status": "ok"
+},
+"d949013f40380bb8f": {
+"round": 2,
+"status": "ok"
+},
+"d94fb605fb6e3f551": {
+"candidate": "- **Academy:** brief document libraries, with a navigation tree and a tutor beside the reading.\n- **SOPHIA:** analysis of how a reasoning is constructed. Combines its own analysis with a semantic review done by a third‑party language model (Gemini, from Google).\n- **LOGOS:** analysis of two opposing positions.\n- **Philosopher King:** personalized cognitive tutor, with a learning hypothesis that the person can see, question and delete.\n- **Clío:** public research of laws.\n- **¿En qué se parece?:** compare two things with the epistemological view of Gregory Bateson.\n- **Principia Matemática:** learn mathematics as a language, up to the fundamental theorem of calculus.",
+"es": "- **Academia:** bibliotecas de documentos breves, con árbol de navegación y un tutor a un costado de la lectura.\n- **SOPHIA:** análisis de cómo está construido un razonamiento. Combina un análisis propio con una revisión semántica hecha por un modelo de lenguaje de un tercero (Gemini, de Google).\n- ",
+"problem": "caracteres solo del espanol (n, ¿, ¡)",
+"status": "review"
+},
+"d96055ce2186547c6": {
+"round": 1,
+"status": "ok"
+},
+"d975b81a1d0fd12ab": {
+"round": 2,
+"status": "ok"
+},
+"d979ca1fea9b19b6e": {
+"round": 1,
+"status": "ok"
+},
+"d97c2e55f2d0922ac": {
+"round": 1,
+"status": "ok"
+},
+"d987c3fa4553f4ddd": {
+"round": 1,
+"status": "ok"
+},
+"d98a99cdef9e9f74d": {
+"round": 1,
+"status": "ok"
+},
+"d99bb42ef6c6ee45e": {
+"round": 2,
+"status": "ok"
+},
+"d9aa5d11e7564d33e": {
+"round": 2,
+"status": "ok"
+},
+"d9af4c0d355e4c984": {
+"round": 2,
+"status": "ok"
+},
+"d9b21b7b2ce637a25": {
+"round": 1,
+"status": "ok"
+},
+"d9c21669b6d006554": {
+"round": 1,
+"status": "ok"
+},
+"d9c6df9c834f662a3": {
+"round": 1,
+"status": "ok"
+},
+"d9cb8699ebfdb3021": {
+"round": 2,
+"status": "ok"
+},
+"d9cf284c4fe0abb9e": {
+"round": 2,
+"status": "ok"
+},
+"d9db1bf43425d04c0": {
+"round": 1,
+"status": "ok"
+},
+"d9df06055ff167c62": {
+"round": 2,
+"status": "ok"
+},
+"d9e90cf26a6a5a0cc": {
+"round": 1,
+"status": "ok"
+},
+"d9e98437e2832a961": {
+"round": 1,
+"status": "ok"
+},
+"d9fea44af7919087b": {
+"round": 1,
+"status": "ok"
+},
+"d9fee80d7632ad015": {
+"round": 1,
+"status": "ok"
+},
+"da1372ba2c861bbb6": {
+"round": 1,
+"status": "ok"
+},
+"da18550fb1811d5f4": {
+"round": 1,
+"status": "ok"
+},
+"da267b929df211f5f": {
+"round": 2,
+"status": "ok"
+},
+"da27f374eee17458b": {
+"round": 2,
+"status": "ok"
+},
+"da2c95b82778c01d6": {
+"round": 2,
+"status": "ok"
+},
+"da39e74067d2f36fd": {
+"round": 2,
+"status": "ok"
+},
+"da3a13d38946213a1": {
+"round": 1,
+"status": "ok"
+},
+"da413ff24305633ae": {
+"round": 1,
+"status": "ok"
+},
+"da458e0ef252f1103": {
+"round": 1,
+"status": "ok"
+},
+"da4b446e4a36ad5ac": {
+"round": 2,
+"status": "ok"
+},
+"da5c102436741a608": {
+"round": 2,
+"status": "ok"
+},
+"da70c33fb83f4a3f4": {
+"round": 2,
+"status": "ok"
+},
+"da7245df8918b3796": {
+"round": 2,
+"status": "ok"
+},
+"da77834cebe09d534": {
+"round": 1,
+"status": "ok"
+},
+"da8b287e9cf2f0c29": {
+"round": 1,
+"status": "ok"
+},
+"da8d27b4a6e296216": {
+"round": 1,
+"status": "ok"
+},
+"da97f1b36f09ddb6d": {
+"round": 2,
+"status": "ok"
+},
+"da9a28622da298e73": {
+"round": 1,
+"status": "ok"
+},
+"daac0083026d4bd3e": {
+"round": 1,
+"status": "ok"
+},
+"daacfa8927323226b": {
+"round": 2,
+"status": "ok"
+},
+"daae023b5f3b15be6": {
+"round": 1,
+"status": "ok"
+},
+"dabfe9c393c629d44": {
+"round": 2,
+"status": "ok"
+},
+"dac94b677aa93a109": {
+"round": 1,
+"status": "ok"
+},
+"dad34ae469e2bc938": {
+"round": 1,
+"status": "ok"
+},
+"dad648713ba6dad17": {
+"round": 2,
+"status": "ok"
+},
+"dae96c25e7e41ab78": {
+"candidate": "There is another common rule among them: **separate what is known from what is assumed**. SOPHIA formulates it (the quality of reasoning and the truth of its premises are different things); Clío inherits it with its four layers (fact, pattern, hypothesis and dark zone); and how does it resemble? It applies it by marking each statement as data, interpretation or metaphor.",
+"es": "Hay otra regla común entre ellos: **separar lo que se sabe de lo que se supone**. SOPHIA la formula (la calidad de un razonamiento y la veracidad de sus premisas son cosas distintas); Clío la hereda con sus cuatro capas (hecho, patrón, hipótesis y zona oscura); y ¿En qué se parece? la aplica marcand",
+"problem": "certificador: Mistranslation of the book title '¿En qué se parece?' as 'how does it resemble?' which is grammatically incorrect and loses the proper noun reference.",
+"status": "review"
+},
+"daecc8ed31d95b346": {
+"round": 2,
+"status": "ok"
+},
+"daf218a636ff950d2": {
+"round": 1,
+"status": "ok"
+},
+"daf283b7cf6c1d2a6": {
+"round": 1,
+"status": "ok"
+},
+"daf7229927d9826b3": {
+"round": 1,
+"status": "ok"
+},
+"daf858f6c1b2b999d": {
+"round": 1,
+"status": "ok"
+},
+"db0ead0b1f4f35e27": {
+"round": 2,
+"status": "ok"
+},
+"db12841e610dbb1e5": {
+"round": 1,
+"status": "ok"
+},
+"db1547414c83b3f11": {
+"round": 2,
+"status": "ok"
+},
+"db1fc0f14e40af026": {
+"round": 1,
+"status": "ok"
+},
+"db227e3bf04bde823": {
+"round": 1,
+"status": "ok"
+},
+"db3680003c284a714": {
+"round": 2,
+"status": "ok"
+},
+"db388f35d64623605": {
+"round": 1,
+"status": "ok"
+},
+"db39873d3ba67471a": {
+"round": 2,
+"status": "ok"
+},
+"db3a2ebc6769706b4": {
+"round": 1,
+"status": "ok"
+},
+"db4b787b3a5e86096": {
+"round": 2,
+"status": "ok"
+},
+"db5373d5d521e591e": {
+"round": 1,
+"status": "ok"
+},
+"db55c398519374276": {
+"round": 2,
+"status": "ok"
+},
+"db5e311ecbee45aa7": {
+"round": 2,
+"status": "ok"
+},
+"db6a51f481706b861": {
+"round": 2,
+"status": "ok"
+},
+"db80c32ba43bb4990": {
+"round": 1,
+"status": "ok"
+},
+"db90a60a51a3c0917": {
+"round": 2,
+"status": "ok"
+},
+"db953f5ea65de4517": {
+"round": 1,
+"status": "ok"
+},
+"db9d9f115fd029618": {
+"round": 1,
+"status": "ok"
+},
+"db9f5a6c8b0381c6d": {
+"round": 2,
+"status": "ok"
+},
+"dba565ff49f86e6c7": {
+"round": 2,
+"status": "ok"
+},
+"dbaa2a7471f31162c": {
+"round": 2,
+"status": "ok"
+},
+"dbaaa1b33646c9359": {
+"round": 1,
+"status": "ok"
+},
+"dbb20431bb2fb15a4": {
+"round": 2,
+"status": "ok"
+},
+"dbb20d12fde66d373": {
+"round": 2,
+"status": "ok"
+},
+"dbb59a57d822c6bd3": {
+"round": 1,
+"status": "ok"
+},
+"dbbb795d1444fbe57": {
+"round": 2,
+"status": "ok"
+},
+"dbbcd73e8fa390fc6": {
+"round": 2,
+"status": "ok"
+},
+"dbc3337d16971651a": {
+"round": 2,
+"status": "ok"
+},
+"dbc87e895c8a5d001": {
+"round": 2,
+"status": "ok"
+},
+"dbcc8591abddd8b08": {
+"round": 2,
+"status": "ok"
+},
+"dbd085390c3af0d0f": {
+"round": 2,
+"status": "ok"
+},
+"dbd641a22feacc614": {
+"round": 2,
+"status": "ok"
+},
+"dbd8cf31f1cd9bb2f": {
+"round": 2,
+"status": "ok"
+},
+"dbd9547350d7fc68a": {
+"round": 2,
+"status": "ok"
+},
+"dbe2c030e6681397c": {
+"round": 2,
+"status": "ok"
+},
+"dbe4ab0d3dac91d37": {
+"round": 2,
+"status": "ok"
+},
+"dbe68ebc751eddf9b": {
+"round": 2,
+"status": "ok"
+},
+"dbe72d811cf879032": {
+"round": 1,
+"status": "ok"
+},
+"dbf29854c72a249aa": {
+"round": 2,
+"status": "ok"
+},
+"dbfa605044e82509e": {
+"round": 1,
+"status": "ok"
+},
+"dc03cff156f2b430f": {
+"round": 2,
+"status": "ok"
+},
+"dc10f17fcd1873127": {
+"round": 2,
+"status": "ok"
+},
+"dc1317c7f124a4f87": {
+"round": 2,
+"status": "ok"
+},
+"dc15c90dd351cdf2d": {
+"round": 2,
+"status": "ok"
+},
+"dc1aba041d5c14430": {
+"round": 1,
+"status": "ok"
+},
+"dc233d480145d09d4": {
+"round": 2,
+"status": "ok"
+},
+"dc29f683617ec5b47": {
+"round": 2,
+"status": "ok"
+},
+"dc2a6c3a2be9fa5a8": {
+"round": 2,
+"status": "ok"
+},
+"dc2aa90e90a8cd522": {
+"round": 2,
+"status": "ok"
+},
+"dc2ef72a8afdb34c1": {
+"round": 2,
+"status": "ok"
+},
+"dc35aa600b5c6cb77": {
+"round": 1,
+"status": "ok"
+},
+"dc42dfc034663cfd0": {
+"candidate": "",
+"es": "- **Academia.** Infraestructura de conocimiento. Organiza contenidos breves y los pone a disposición de todos. Su punto de partida es la comprensión de lectura.\n- **Rey Filósofo.** Tutor cognitivo personalizado. Acompaña la lectura, gradúa su ayuda y arma una hipótesis de aprendizaje que la persona ",
+"problem": "no devolvio este texto",
+"status": "review"
+},
+"dc47d5793a8850c0b": {
+"round": 3,
+"status": "ok"
+},
+"dc4997f4bbf790fbd": {
+"round": 2,
+"status": "ok"
+},
+"dc63c3ca197ffb258": {
+"round": 1,
+"status": "ok"
+},
+"dc704432e28aa69f1": {
+"round": 1,
+"status": "ok"
+},
+"dc75694844a7c039c": {
+"round": 3,
+"status": "ok"
+},
+"dc92388c0dd2e28d2": {
+"round": 1,
+"status": "ok"
+},
+"dc944aee9aeb7c1dd": {
+"round": 2,
+"status": "ok"
+},
+"dc96dbbb2c3588909": {
+"round": 3,
+"status": "ok"
+},
+"dc9778a0ec2b51a8d": {
+"round": 2,
+"status": "ok"
+},
+"dc9a5527840faa4d9": {
+"round": 1,
+"status": "ok"
+},
+"dc9a6a47d93fb3e62": {
+"round": 1,
+"status": "ok"
+},
+"dc9a6ac32d2bd2829": {
+"round": 2,
+"status": "ok"
+},
+"dc9fdb443a8e67f5c": {
+"round": 1,
+"status": "ok"
+},
+"dcb83f8614a4d6664": {
+"round": 2,
+"status": "ok"
+},
+"dcdbd245826084702": {
+"round": 1,
+"status": "ok"
+},
+"dcdc45a30a7811376": {
+"round": 2,
+"status": "ok"
+},
+"dcec7f3e830d64e3c": {
+"round": 2,
+"status": "ok"
+},
+"dcecd2d12c63398e2": {
+"round": 1,
+"status": "ok"
+},
+"dcee181031c198a1d": {
+"round": 2,
+"status": "ok"
+},
+"dcf9bd688591123b7": {
+"round": 2,
+"status": "ok"
+},
+"dcfaf178ec028e646": {
+"round": 2,
+"status": "ok"
+},
+"dd00617cf8a06c117": {
+"round": 1,
+"status": "ok"
+},
+"dd0488af5a6d4af5e": {
+"round": 1,
+"status": "ok"
+},
+"dd04b80cbebb24aa4": {
+"round": 2,
+"status": "ok"
+},
+"dd0523ee9768889e5": {
+"round": 1,
+"status": "ok"
+},
+"dd166252fce6e85b7": {
+"round": 1,
+"status": "ok"
+},
+"dd24f50f1fa3c9a48": {
+"round": 2,
+"status": "ok"
+},
+"dd275344add71f9d7": {
+"round": 2,
+"status": "ok"
+},
+"dd27c2d733332aa78": {
+"round": 2,
+"status": "ok"
+},
+"dd27d3933ef83b0da": {
+"round": 1,
+"status": "ok"
+},
+"dd31a25dec03a126a": {
+"round": 2,
+"status": "ok"
+},
+"dd35f3be0d10c401f": {
+"round": 2,
+"status": "ok"
+},
+"dd3ab0b547ce9cfcc": {
+"round": 1,
+"status": "ok"
+},
+"dd3be89c1633a651e": {
+"round": 2,
+"status": "ok"
+},
+"dd54bb1f9041d006b": {
+"round": 1,
+"status": "ok"
+},
+"dd60540d6207df3c3": {
+"round": 1,
+"status": "ok"
+},
+"dd614e3742871abe7": {
+"round": 2,
+"status": "ok"
+},
+"dd7737ee30641c59b": {
+"round": 2,
+"status": "ok"
+},
+"dd7b46a368b3b42cf": {
+"round": 1,
+"status": "ok"
+},
+"dd81596b384dcce21": {
+"round": 2,
+"status": "ok"
+},
+"dd82fa30fb2788ad2": {
+"round": 1,
+"status": "ok"
+},
+"dd92071d46db484f2": {
+"round": 1,
+"status": "ok"
+},
+"dda3671eff9bf73cc": {
+"candidate": "",
+"es": "- Ahmed, N., Wahed, M. y Thompson, N. C. (2023). \"The growing influence of industry in AI research\". *Science* (2023).\n- Clark, A. y Chalmers, D. (1998). \"The Extended Mind\". *Analysis*, 58(1), 7-19.\n- Dewey, J. (1927). *The Public and Its Problems*. Henry Holt.",
+"problem": "no devolvio este texto",
+"status": "review"
+},
+"dda68f6c04c2194e8": {
+"round": 2,
+"status": "ok"
+},
+"ddaeeef40518c05b6": {
+"round": 2,
+"status": "ok"
+},
+"ddc34ec7c17d98355": {
+"round": 2,
+"status": "ok"
+},
+"ddc4d57c25681358c": {
+"round": 1,
+"status": "ok"
+},
+"ddcba163f5fa5ac10": {
+"round": 2,
+"status": "ok"
+},
+"ddd33de8f6043121e": {
+"round": 1,
+"status": "ok"
+},
+"ddd4b5edf0cc81ad5": {
+"round": 1,
+"status": "ok"
+},
+"dddf50fb6d410c381": {
+"round": 1,
+"status": "ok"
+},
+"de059bd90a20cd239": {
+"round": 2,
+"status": "ok"
+},
+"de34336a95bf7f9e3": {
+"round": 1,
+"status": "ok"
+},
+"de3c071c949c334af": {
+"round": 1,
+"status": "ok"
+},
+"de4424c7d412ca847": {
+"round": 2,
+"status": "ok"
+},
+"de44d90050acfaf12": {
+"round": 2,
+"status": "ok"
+},
+"de47cc1f6a7801827": {
+"round": 1,
+"status": "ok"
+},
+"de4b9424ed10da96d": {
+"round": 2,
+"status": "ok"
+},
+"de561c1ea08e47f03": {
+"round": 1,
+"status": "ok"
+},
+"de68e8242c2f9b80e": {
+"round": 2,
+"status": "ok"
+},
+"de74393ae141191d4": {
+"round": 2,
+"status": "ok"
+},
+"de78162fe29c309ee": {
+"round": 2,
+"status": "ok"
+},
+"de791396a9c827c81": {
+"round": 1,
+"status": "ok"
+},
+"de7c8772b13f3fdaa": {
+"round": 2,
+"status": "ok"
+},
+"de7e67e1a012d22fd": {
+"round": 1,
+"status": "ok"
+},
+"de8def274fb658205": {
+"round": 2,
+"status": "ok"
+},
+"de911707da7f9d695": {
+"round": 2,
+"status": "ok"
+},
+"de9326cf8b713ae10": {
+"round": 2,
+"status": "ok"
+},
+"de9772f62f625e08a": {
+"round": 2,
+"status": "ok"
+},
+"de987267b5ca17011": {
+"round": 2,
+"status": "ok"
+},
+"dea14dfa56709c2a7": {
+"round": 1,
+"status": "ok"
+},
+"dea52ef45791ab12f": {
+"round": 3,
+"status": "ok"
+},
+"dea60c8d9f9a27254": {
+"round": 1,
+"status": "ok"
+},
+"dea6bff6b09149c6a": {
+"round": 1,
+"status": "ok"
+},
+"dea81897738fb3378": {
+"round": 1,
+"status": "ok"
+},
+"dea827f1d2023391a": {
+"round": 2,
+"status": "ok"
+},
+"deaef14241ed9af8e": {
+"round": 1,
+"status": "ok"
+},
+"deb6589d1e3b33217": {
+"round": 1,
+"status": "ok"
+},
+"deb7db07badd0aca3": {
+"round": 2,
+"status": "ok"
+},
+"deb92b6925cf66cc2": {
+"round": 1,
+"status": "ok"
+},
+"dec366e2254088dce": {
+"round": 1,
+"status": "ok"
+},
+"decec9592a807a228": {
+"round": 2,
+"status": "ok"
+},
+"ded0831d1efacef0e": {
+"round": 1,
+"status": "ok"
+},
+"dedac1b5bbef5cca7": {
+"round": 1,
+"status": "ok"
+},
+"dee1617ce625a3fb6": {
+"round": 1,
+"status": "ok"
+},
+"def47f68afdd5662a": {
+"round": 2,
+"status": "ok"
+},
+"def91ac7104ba6a43": {
+"round": 2,
+"status": "ok"
+},
+"def9546286f958e71": {
+"round": 1,
+"status": "ok"
+},
+"defa6390168f05bc0": {
+"round": 1,
+"status": "ok"
+},
+"defb714848c7ba326": {
+"round": 2,
+"status": "ok"
+},
+"defbb732f949c4504": {
+"round": 1,
+"status": "ok"
+},
+"defbfd54811f17582": {
+"round": 2,
+"status": "ok"
+},
+"df052f00cadbed029": {
+"round": 2,
+"status": "ok"
+},
+"df0c777e33e374a80": {
+"round": 1,
+"status": "ok"
+},
+"df141170fce0da248": {
+"round": 2,
+"status": "ok"
+},
+"df2773e3e332294fc": {
+"round": 1,
+"status": "ok"
+},
+"df29190bada439de1": {
+"round": 2,
+"status": "ok"
+},
+"df4c70be549701c4f": {
+"round": 2,
+"status": "ok"
+},
+"df540d4fcf40cedaf": {
+"round": 2,
+"status": "ok"
+},
+"df5a205707dbbe96e": {
+"round": 1,
+"status": "ok"
+},
+"df5a6fce5c0c2785f": {
+"round": 1,
+"status": "ok"
+},
+"df5c4aa79e911cb76": {
+"round": 1,
+"status": "ok"
+},
+"df6f124582d45f0e2": {
+"round": 1,
+"status": "ok"
+},
+"df7d78b787678a7e9": {
+"round": 2,
+"status": "ok"
+},
+"df87a3e9ba2471dde": {
+"round": 2,
+"status": "ok"
+},
+"df925bc6de39f1130": {
+"round": 1,
+"status": "ok"
+},
+"df9383eda2ee9d156": {
+"round": 2,
+"status": "ok"
+},
+"df98b45e96aa4c244": {
+"round": 1,
+"status": "ok"
+},
+"dfa07c89732b9dbf0": {
+"round": 1,
+"status": "ok"
+},
+"dfb37e2c5d49eea35": {
+"round": 2,
+"status": "ok"
+},
+"dfc32ec58fc0e5226": {
+"round": 1,
+"status": "ok"
+},
+"dfc746eddc3f35733": {
+"round": 2,
+"status": "ok"
+},
+"dfd0838542cb8bce9": {
+"round": 2,
+"status": "ok"
+},
+"dfdd378c1981983a7": {
+"round": 1,
+"status": "ok"
+},
+"dfdfdcbb16b870476": {
+"round": 2,
+"status": "ok"
+},
+"dfe2a0378336b8782": {
+"round": 2,
+"status": "ok"
+},
+"dfe466d1417080a8e": {
+"round": 2,
+"status": "ok"
+},
+"dfeb635879d030a6e": {
+"round": 2,
+"status": "ok"
+},
+"dfeffc0e57f6f0795": {
+"round": 2,
+"status": "ok"
+},
+"dffc7f896d195b7e7": {
+"round": 2,
+"status": "ok"
+},
+"dffc89da5e48b3044": {
+"round": 1,
+"status": "ok"
+}
+},
+"index": {},
+"logos": {},
+"parecido": {
+"0 hallazgo(s) marcados como metáfora": {
+"round": 2,
+"status": "ok"
+},
+"1 de 12": {
+"round": 2,
+"status": "ok"
+},
+"<b>1</b><span>Superficie</span>": {
+"round": 2,
+"status": "ok"
+},
+"<b>1</b><span>Superficie</span><em>tu intuición</em>": {
+"round": 2,
+"status": "ok"
+},
+"<b>2</b><span>Estructura</span>": {
+"round": 2,
+"status": "ok"
+},
+"<b>2</b><span>Estructura</span><em>tu intuición</em>": {
+"round": 2,
+"status": "ok"
+},
+"<b>3</b><span>La pauta que conecta</span>": {
+"round": 2,
+"status": "ok"
+},
+"<b>Dato verificable</b><span>Conocimiento establecido. Se puede comprobar.</span>": {
+"round": 2,
+"status": "ok"
+},
+"<b>Interpretación</b><span>Una lectura razonable, pero discutible.</span>": {
+"round": 2,
+"status": "ok"
+},
+"<b>Metáfora</b><span>Un parecido que sirve para pensar, no para concluir.</span>": {
+"round": 2,
+"status": "ok"
+},
+"<code>ejemplo-hegel-spinoza</code>": {
+"round": 2,
+"status": "ok"
+},
+"<code>ejemplo-precargado</code>": {
+"round": 2,
+"status": "ok"
+},
+"<small>Antes de abrir</small>¿Dónde crees que se rompe esta metáfora?": {
+"round": 2,
+"status": "ok"
+},
+"<small>Pregunta para pensar</small>Si cambiaras el material de una de ellas, ¿seguiría pareciéndose a la otra?": {
+"round": 2,
+"status": "ok"
+},
+"<small>Pregunta para pensar</small>¿Cuál de estas diferencias te parece la más decisiva? ¿Qué pasaría si desapareciera?": {
+"round": 2,
+"status": "ok"
+},
+"<small>Pregunta para pensar</small>¿Podrías dibujar esta relación con flechas, sin dibujar las cosas?": {
+"round": 2,
+"status": "ok"
+},
+"<span class=\"lr-b exp\">Dato verificable</span>A ambos sistemas se les ha leído como panteísmo, una etiqueta discutida en los dos casos.": {
+"round": 2,
+"status": "ok"
+},
+"<span class=\"lr-b exp\">Dato verificable</span>Ambos son el nombre que cada filósofo da a lo absoluto: lo que abarca todo lo que existe.": {
+"round": 2,
+"status": "ok"
+},
+"<span class=\"lr-b exp\">Dato verificable</span>Ambos tienen caparazón duro, tenazas y viven en el mar.": {
+"round": 2,
+"status": "ok"
+},
+"<span class=\"lr-b exp\">Dato verificable</span>Cada pata, tenaza o antena ocupa el mismo lugar en el plan del cuerpo, aunque tenga otra forma o función (homología).": {
+"round": 1,
+"status": "ok"
+},
+"<span class=\"lr-b exp\">Dato verificable</span>Inmanencia: lo infinito no está fuera del mundo creándolo desde afuera, sino que se expresa en las cosas finitas.": {
+"round": 1,
+"status": "ok"
+},
+"<span class=\"lr-b exp\">Dato verificable</span>La realidad es racional en su totalidad: todo puede comprenderse, nada ocurre por azar.": {
+"round": 1,
+"status": "ok"
+},
+"<span class=\"lr-b exp\">Dato verificable</span>Su cuerpo es una serie de segmentos que se repiten, cada uno con un par de apéndices.": {
+"round": 1,
+"status": "ok"
+},
+"<span class=\"lr-b inf\">Interpretación</span>La libertad no es escapar de la necesidad, sino comprenderla desde dentro.": {
+"round": 1,
+"status": "ok"
+},
+"<span class=\"lr-step\"><b>1</b> Tu intuición</span><span class=\"lr-arrow\">→</span><span class=\"lr-step\"><b>2</b> Cada una en su contexto</span><span class=\"lr-arrow\">→</span><span class=\"lr-step\"><b>3</b> Diferencias</span><span class=\"lr-arrow\">→</span><span class=\"lr-step\"><b>4</b> Tres niveles</span><span class=\"lr-arrow\">→</span><span class=\"lr-step\"><b>5</b> La pauta</span><span class=\"lr-arrow\">→</span><span class=\"lr-step\"><b>6</b> La metáfora</span><span class=\"lr-arrow\">→</span><span class=\"lr-step\"><b>7</b> Visión doble</span><span class=\"lr-arrow\">→</span><span class=\"lr-step\"><b>8</b> Tu turno</span>": {
+"round": 1,
+"status": "ok"
+},
+"<span class=\"lr-tag l1\">Nivel 1 · Superficie</span>": {
+"round": 1,
+"status": "ok"
+},
+"<span class=\"lr-tag l1\">Nivel 2 · Estructura</span>": {
+"round": 1,
+"status": "ok"
+},
+"<span class=\"lr-tag l1\">Nivel 3 · La pauta que conecta</span>": {
+"round": 1,
+"status": "ok"
+},
+"<span class=\"lr-tag l1\">Paso 1 · Tu intuición</span>": {
+"round": 1,
+"status": "ok"
+},
+"<span class=\"lr-tag l1\">Paso 2 · Cada una en su contexto</span>": {
+"round": 1,
+"status": "ok"
+},
+"<span class=\"lr-tag l1\">Paso 3 · Diferencias que hacen una diferencia</span>": {
+"round": 1,
+"status": "ok"
+},
+"<span class=\"lr-tag l1\">Paso 4 · Tres niveles de parecido</span>": {
+"round": 2,
+"status": "ok"
+},
+"<span class=\"lr-tag l1\">Paso 6 · El silogismo de la hierba</span>": {
+"round": 2,
+"status": "ok"
+},
+"<span class=\"lr-tag l1\">Paso 7 · Doble descripción</span>": {
+"round": 2,
+"status": "ok"
+},
+"<span class=\"lr-tag l1\">Paso 8 · Tu turno</span>": {
+"round": 2,
+"status": "ok"
+},
+"<span class=\"lr-tag l1\">Volver al inicio</span>": {
+"round": 2,
+"status": "ok"
+},
+"<span class=\"n\">Nivel 1 · Superficie</span><span class=\"c\">1 hallazgo</span><span class=\"d\">Se parecen en cómo se ven o de qué están hechas.</span><span class=\"lr-bar\"><i data-w=\"33\"></i></span>": {
+"round": 2,
+"status": "ok"
+},
+"<span class=\"n\">Nivel 1 · Superficie</span><span class=\"c\">2 hallazgos</span><span class=\"d\">Se parecen en cómo se ven o de qué están hechas.</span><span class=\"lr-bar\"><i data-w=\"67\"></i></span>": {
+"round": 2,
+"status": "ok"
+},
+"<span class=\"n\">Nivel 2 · Estructura</span><span class=\"c\">2 hallazgos</span><span class=\"d\">Comparten la misma forma de relacionar sus partes.</span><span class=\"lr-bar\"><i data-w=\"67\"></i></span>": {
+"round": 2,
+"status": "ok"
+},
+"<span class=\"n\">Nivel 2 · Estructura</span><span class=\"c\">3 hallazgos</span><span class=\"d\">Comparten la misma forma de relacionar sus partes.</span><span class=\"lr-bar\"><i data-w=\"100\"></i></span>": {
+"round": 2,
+"status": "ok"
+},
+"<span class=\"n\">Nivel 3 · La pauta que conecta</span><span class=\"c\">1 hallazgo</span><span class=\"d\">Son variaciones de un mismo principio más general.</span><span class=\"lr-bar\"><i data-w=\"33\"></i></span>": {
+"round": 2,
+"status": "ok"
+},
+"<span class=\"pq-sl\">A</span> Primera cosa": {
+"round": 2,
+"status": "ok"
+},
+"<span class=\"pq-sl\">B</span> Segunda cosa": {
+"round": 2,
+"status": "ok"
+},
+"<span class=\"snav-icon\">◇</span> Ejemplo clásico: cangrejo y langosta": {
+"round": 2,
+"status": "ok"
+},
+"<span class=\"snav-icon\">◇</span> Ejemplo: Hegel y Spinoza": {
+"round": 2,
+"status": "ok"
+},
+"<span class=\"snav-icon\">◈</span> ¿Qué es este módulo?": {
+"round": 2,
+"status": "ok"
+},
+"<span class=\"snav-icon\">◉</span> Comparar": {
+"round": 2,
+"status": "ok"
+},
+"<strong>Elige dos cosas —seres, objetos, ideas, autores, lo que quieras— y descubre qué las conecta.</strong>": {
+"round": 2,
+"status": "ok"
+},
+"Agregar contexto (opcional)": {
+"round": 2,
+"status": "ok"
+},
+"Ahora dilo tú": {
+"round": 3,
+"status": "ok"
+},
+"Al revisarla, verás en qué nivel está. Si es tu comparación, se suma a tu perfil de aprendizaje.": {
+"round": 2,
+"status": "ok"
+},
+"Ambos son variaciones de un mismo plan corporal: partes que se repiten y se transforman según el lugar que ocupan. El parecido no está en las piezas, sino en las relaciones entre ellas.": {
+"round": 2,
+"status": "ok"
+},
+"Antes de mirar el análisis, esto pensabas tú": {
+"round": 2,
+"status": "ok"
+},
+"Antes de ver el análisis: ¿en qué crees tú que se parecen?": {
+"round": 3,
+"status": "ok"
+},
+"Apariencia, material, tamaño. <em>«Los dos tienen caparazón.»</em> Es el primer parecido que vemos y suele ser el menos informativo.": {
+"round": 2,
+"status": "ok"
+},
+"Aquí el parecido no está en las piezas, sino en cómo se ordenan. Las partes pueden ser distintas y la relación, la misma.": {
+"round": 2,
+"status": "ok"
+},
+"Así razona la metáfora": {
+"round": 2,
+"status": "ok"
+},
+"Así se desarrolla una comparación completa en este módulo. Recórrela paso a paso: empieza con una intuición, separa las diferencias que importan, sube por los tres niveles de parecido y termina formulando tú la pauta que conecta. Al final puedes conversar con la IA sobre este ejemplo.": {
+"round": 2,
+"status": "ok"
+},
+"Aún no hay mensajes.": {
+"round": 2,
+"status": "ok"
+},
+"Bateson pedía a sus estudiantes comparar estos dos animales. Este recorrido está escrito a mano para mostrar cómo funciona el módulo.": {
+"round": 2,
+"status": "ok"
+},
+"Bateson preguntaba qué conecta al cangrejo con la langosta, a la orquídea con la primavera y a todo eso con nosotros. Buscaba parecidos entre parecidos.": {
+"round": 2,
+"status": "ok"
+},
+"Bateson proponía describir las cosas por lo que hacen y con qué se conectan, no solo por su material. La trompa del elefante es su «nariz» porque está entre los ojos.": {
+"round": 1,
+"status": "ok"
+},
+"Bateson recordaba un silogismo «incorrecto» para la lógica clásica: <i>los hombres mueren; la hierba muere; los hombres son hierba</i>. Es la lógica de la poesía y de lo vivo: une cosas por lo que comparten. Es creativa, pero puede engañar.": {
+"round": 1,
+"status": "ok"
+},
+"Buscando la pauta que conecta…": {
+"round": 1,
+"status": "ok"
+},
+"Buscar la pauta que conecta →": {
+"round": 1,
+"status": "ok"
+},
+"Cada comparación se suma a tu <strong>perfil de aprendizaje</strong> en Rey Filósofo: se compara el nivel al que llegas por tu cuenta (tu intuición) con el que alcanzas con apoyo (tu formulación final, después del análisis y del chat). Esa distancia es tu zona de desarrollo próximo, y puedes verla y cuestionarla.": {
+"round": 1,
+"status": "ok"
+},
+"Cada hallazgo lleva además su estatus: <b>dato verificable</b>, <b>interpretación</b> o <b>metáfora</b>. Una metáfora no es un error: es una herramienta para pensar, siempre que sepamos dónde deja de valer.": {
+"round": 1,
+"status": "ok"
+},
+"Comparar no es poner etiquetas. Es buscar <b>qué relación</b> hay entre dos cosas: dónde se separan, en qué se parecen y si hay una <b>pauta</b> más profunda que las conecta.": {
+"round": 1,
+"status": "ok"
+},
+"Comparar otras dos cosas": {
+"round": 1,
+"status": "ok"
+},
+"Compartir un plan no las vuelve la misma cosa: el plan es igual, pero sus proporciones y su modo de vida son distintos. La metáfora sirve para ver el parentesco, no para borrar la diferencia.": {
+"round": 1,
+"status": "ok"
+},
+"Con dos ojos aparece la profundidad. Dos descripciones juntas muestran algo que ninguna muestra sola.": {
+"round": 1,
+"status": "ok"
+},
+"Con un ojo vemos plano; con dos aparece la profundidad. Comparar es mirar con dos ojos.": {
+"round": 1,
+"status": "ok"
+},
+"Conversa sobre esta comparación": {
+"round": 1,
+"status": "ok"
+},
+"Conversar": {
+"round": 1,
+"status": "ok"
+},
+"Conversarla con la IA": {
+"round": 1,
+"status": "ok"
+},
+"Cómo leer el resultado": {
+"round": 1,
+"status": "ok"
+},
+"Cómo se produjo este análisis": {
+"round": 1,
+"status": "ok"
+},
+"Describir por relaciones": {
+"round": 1,
+"status": "ok"
+},
+"Diferencia que hace una diferencia": {
+"round": 1,
+"status": "ok"
+},
+"Doble descripción": {
+"round": 1,
+"status": "ok"
+},
+"Ej.: Un cangrejo": {
+"round": 1,
+"status": "ok"
+},
+"Ej.: Una langosta": {
+"round": 1,
+"status": "ok"
+},
+"Ejemplo guiado · comparar dos ideas": {
+"round": 1,
+"status": "ok"
+},
+"Ejemplo: Hegel y Spinoza": {
+"round": 1,
+"status": "ok"
+},
+"Ejemplo: el cangrejo y la langosta": {
+"round": 1,
+"status": "ok"
+},
+"El Dios de Spinoza": {
+"round": 1,
+"status": "ok"
+},
+"El Dios de Spinoza <span class=\"lr-b na\">idea</span>": {
+"round": 1,
+"status": "ok"
+},
+"El Dios de Spinoza es la totalidad de lo que existe.": {
+"round": 1,
+"status": "ok"
+},
+"El brazo humano, el ala del murciélago y la aleta de la ballena": {
+"round": 1,
+"status": "ok"
+},
+"El cangrejo es ancho y corto; la langosta es larga.<span class=\"pq-why\">→ La misma organización de partes produce dos formas de vida distintas: la diferencia está en las proporciones, no en el plan.</span>": {
+"round": 1,
+"status": "ok"
+},
+"El cangrejo lleva el abdomen plegado bajo el cuerpo; la langosta lo tiene extendido como una cola.<span class=\"pq-why\">→ Cambia su manera de moverse: el cangrejo camina de lado, la langosta escapa nadando hacia atrás con la cola.</span>": {
+"round": 1,
+"status": "ok"
+},
+"El cangrejo tiene un cuerpo hecho de segmentos que se repiten.": {
+"round": 1,
+"status": "ok"
+},
+"El ejemplo clásico de Bateson": {
+"round": 1,
+"status": "ok"
+},
+"El espíritu de Hegel es la totalidad de lo que existe.": {
+"round": 1,
+"status": "ok"
+},
+"El espíritu en Hegel": {
+"round": 1,
+"status": "ok"
+},
+"El espíritu en Hegel <span class=\"lr-b na\">idea</span>": {
+"round": 1,
+"status": "ok"
+},
+"El espíritu en Hegel <span class=\"pq-y\">y</span> el Dios de Spinoza": {
+"round": 1,
+"status": "ok"
+},
+"El espíritu en Hegel y el Dios de Spinoza": {
+"round": 1,
+"status": "ok"
+},
+"El espíritu en Hegel · El Dios de Spinoza": {
+"round": 1,
+"status": "ok"
+},
+"El espíritu es libre cuando se reconoce en su mundo y en su historia.": {
+"round": 1,
+"status": "ok"
+},
+"El mapa no es el territorio": {
+"round": 1,
+"status": "ok"
+},
+"El módulo te propone un recorrido en ocho pasos: escribes tu intuición, miras cada cosa en su contexto, separas las diferencias que importan, recorres tres niveles de parecido, examinas la metáfora y, al final, formulas tú la pauta que conecta.": {
+"round": 1,
+"status": "ok"
+},
+"El parecido tiene profundidad": {
+"round": 1,
+"status": "ok"
+},
+"El principio general del que ambas cosas son variaciones. <em>«Son versiones de un mismo plan que se transforma.»</em> Si es buena, aparece también en otros casos.": {
+"round": 1,
+"status": "ok"
+},
+"El silogismo de la hierba": {
+"round": 1,
+"status": "ok"
+},
+"Es libre quien actúa por la necesidad de su propia naturaleza y entiende las cosas desde Dios (el «amor intelectual de Dios»).": {
+"round": 1,
+"status": "ok"
+},
+"Es un gimnasio para una habilidad básica del pensamiento: <strong>comparar</strong>. Casi todo lo que entendemos lo entendemos comparando, pero solemos quedarnos en el primer parecido que salta a la vista.": {
+"round": 1,
+"status": "ok"
+},
+"Escribe con tus palabras qué conecta a <b>El espíritu en Hegel</b> y <b>El Dios de Spinoza</b>. No hace falta copiar al motor: puedes discrepar.": {
+"round": 1,
+"status": "ok"
+},
+"Escribe con tus palabras qué conecta a <b>Un cangrejo</b> y <b>Una langosta</b>. No hace falta copiar al motor: puedes discrepar.": {
+"round": 1,
+"status": "ok"
+},
+"Escribe tu pregunta…": {
+"round": 1,
+"status": "ok"
+},
+"Esta comparación mira la forma del cuerpo. Deja fuera su historia evolutiva detallada, su conducta y el ecosistema que comparten.": {
+"round": 1,
+"status": "ok"
+},
+"Esta comparación simplifica dos sistemas enormes. Deja fuera la ética y la política de Spinoza, la lógica de Hegel y el debate de especialistas sobre si la lectura que Hegel hizo de Spinoza es justa.": {
+"round": 1,
+"status": "ok"
+},
+"Este recorrido está escrito a mano y revisado, para que sirva de modelo.": {
+"round": 1,
+"status": "ok"
+},
+"Estructura": {
+"round": 1,
+"status": "ok"
+},
+"Fundamentos": {
+"round": 1,
+"status": "ok"
+},
+"Gregory Bateson (1904–1980) fue antropólogo, biólogo y pensador de los sistemas. Le interesaba menos <em>qué son</em> las cosas que <em>cómo se relacionan</em>. Estas son las ideas que guían el módulo:": {
+"round": 2,
+"status": "ok"
+},
+"Guárdala en mente. Al final del recorrido verás en qué nivel de parecido estaba y podrás reformularla.": {
+"round": 3,
+"status": "ok"
+},
+"Hegel dijo que, para empezar a filosofar, hay que ser primero spinozista; y a la vez, que hay que ir más allá de Spinoza. Mirarlos juntos muestra que la pregunta de fondo no es si Dios existe, sino si el todo puede cambiar y saberse a sí mismo: eternidad o historia.": {
+"round": 1,
+"status": "ok"
+},
+"Hegel escribió que lo verdadero debe pensarse «no solo como sustancia, sino también como sujeto». Es una crítica directa a Spinoza.<span class=\"pq-why\">→ El Dios de Spinoza no tiene conciencia de sí ni propósito; el espíritu de Hegel llega a saberse a sí mismo. Cambia lo que significa que el todo «piense».</span>": {
+"round": 1,
+"status": "ok"
+},
+"Hegel mismo lo rechazaría: para él la sustancia de Spinoza es rígida, le falta el movimiento de la negación y la conciencia de sí. Compartir el predicado «ser el todo» esconde la diferencia más importante: cómo es ese todo.": {
+"round": 1,
+"status": "ok"
+},
+"Huella": {
+"round": 1,
+"status": "ok"
+},
+"Inspirado en Gregory Bateson, este módulo no se queda en el parecido obvio: busca las diferencias que importan, compara la estructura y, si existe, la <em>pauta que conecta</em>. Después puedes conversar con la IA para entender la comparación.": {
+"round": 1,
+"status": "ok"
+},
+"Interpretación": {
+"round": 1,
+"status": "ok"
+},
+"Ir a: Diferencias": {
+"round": 1,
+"status": "ok"
+},
+"Ir a: En su contexto": {
+"round": 1,
+"status": "ok"
+},
+"Ir a: Inicio": {
+"round": 1,
+"status": "ok"
+},
+"Ir a: La metáfora": {
+"round": 1,
+"status": "ok"
+},
+"Ir a: La pauta": {
+"round": 1,
+"status": "ok"
+},
+"Ir a: Nivel 1": {
+"round": 2,
+"status": "ok"
+},
+"Ir a: Nivel 2": {
+"round": 2,
+"status": "ok"
+},
+"Ir a: Tres niveles": {
+"round": 2,
+"status": "ok"
+},
+"Ir a: Tu intuición": {
+"round": 2,
+"status": "ok"
+},
+"Ir a: Tu intuición, revisada": {
+"round": 2,
+"status": "ok"
+},
+"Ir a: Tu turno": {
+"round": 2,
+"status": "ok"
+},
+"Ir a: Visión doble": {
+"round": 2,
+"status": "ok"
+},
+"LOGODEMOCRACY": {
+"round": 2,
+"status": "ok"
+},
+"La IA propone un análisis y un <strong>motor determinista</strong> lo revisa: obliga a marcar cada afirmación como <em>dato</em>, <em>interpretación</em> o <em>metáfora</em>, calcula la profundidad alcanzada y prefiere abstenerse antes que inventar una conexión.": {
+"round": 2,
+"status": "ok"
+},
+"La idea de Bateson de una mente que es el sistema entero, no algo situado fuera de él": {
+"round": 2,
+"status": "ok"
+},
+"La información no está en las cosas, sino en las diferencias que cambian algo. Por eso el módulo no lista todas las diferencias: solo las que importan.": {
+"round": 2,
+"status": "ok"
+},
+"La langosta tiene un cuerpo hecho de segmentos que se repiten.": {
+"round": 2,
+"status": "ok"
+},
+"La mirada de Bateson": {
+"round": 2,
+"status": "ok"
+},
+"La mirada de Gregory Bateson": {
+"round": 2,
+"status": "ok"
+},
+"La misma forma de relacionar sus partes": {
+"round": 2,
+"status": "ok"
+},
+"La misma organización de relaciones entre partes, aunque las partes sean distintas. <em>«Ambos repiten segmentos con un par de patas cada uno.»</em>": {
+"round": 2,
+"status": "ok"
+},
+"La pauta que conecta": {
+"round": 2,
+"status": "ok"
+},
+"Las cosas son modos de la sustancia: no hay nada fuera de Dios.": {
+"round": 2,
+"status": "ok"
+},
+"Las personas, los pueblos y las obras son momentos del desarrollo del espíritu.": {
+"round": 2,
+"status": "ok"
+},
+"Las tenazas grandes ocupan el mismo lugar y vienen del mismo tipo de pata.": {
+"round": 2,
+"status": "ok"
+},
+"Las tenazas son patas transformadas para agarrar.": {
+"round": 2,
+"status": "ok"
+},
+"Las variaciones de un tema musical": {
+"round": 2,
+"status": "ok"
+},
+"Lo que las separa, y por qué importa": {
+"round": 1,
+"status": "ok"
+},
+"Lo que se ve a simple vista": {
+"round": 1,
+"status": "ok"
+},
+"Lo que solo se ve mirando las dos": {
+"round": 1,
+"status": "ok"
+},
+"LogoDemocracy · ¿En qué se parece? · Comparar para comprender, con la mirada de Gregory Bateson.": {
+"round": 2,
+"status": "ok"
+},
+"Los dos dan importancia a la negación, pero de distinto modo: Hegel atribuye a Spinoza la idea de que «toda determinación es negación», y la convierte en el motor del desarrollo.<span class=\"pq-why\">→ En Hegel lo que algo no es lo empuja a transformarse; en Spinoza la sustancia no se transforma.</span>": {
+"round": 1,
+"status": "ok"
+},
+"Los dos hablan de algo divino que está en todas las cosas, no fuera del mundo.": {
+"round": 1,
+"status": "ok"
+},
+"Los dos piensan lo absoluto como una totalidad que se expresa en sus partes y que solo se comprende desde dentro: cuando entendemos el mundo, es el todo el que se entiende a través de nosotros. Spinoza lo piensa en la eternidad; Hegel, en la historia.": {
+"round": 1,
+"status": "ok"
+},
+"Los dos son animales de mar con caparazón y tenazas.": {
+"round": 1,
+"status": "ok"
+},
+"Los segmentos están comprimidos y el abdomen, doblado hacia abajo.": {
+"round": 1,
+"status": "ok"
+},
+"Los segmentos se ven claramente a lo largo del cuerpo y de la cola.": {
+"round": 1,
+"status": "ok"
+},
+"Los tres niveles del parecido": {
+"round": 1,
+"status": "ok"
+},
+"Metáforas": {
+"round": 1,
+"status": "ok"
+},
+"Mirando solo al cangrejo, sus tenazas parecen un invento suyo. Mirando ambos a la vez, aparece algo que ninguno muestra solo: un mismo plan que se dobla, se estira y se transforma. Es como ver en profundidad con dos ojos.": {
+"round": 1,
+"status": "ok"
+},
+"Modelo": {
+"round": 1,
+"status": "ok"
+},
+"Modo de lectura": {
+"round": 1,
+"status": "ok"
+},
+"Motor": {
+"round": 1,
+"status": "ok"
+},
+"Ningún nivel es «malo»: todos son necesarios. Pero subir de nivel es lo que entrena el pensamiento.": {
+"round": 1,
+"status": "ok"
+}
+},
+"rey-filosofo": {},
+"sophia": {}
+}

@@ -60,7 +60,7 @@ async function borrador(asunto, intervenciones) {
   const { datos, modelo } = await pedirJSON([
     { role: 'system', content: SISTEMA },
     { role: 'user', content: entrada.texto }
-  ], { max_tokens: 1800, temperature: 0.2 });
+  ], { max_tokens: 1800, temperature: 0.2, idioma: false });
   const r = filtrar(datos, entrada.alias);
   if (!r.acuerdos.length && !r.desacuerdos.length && !r.texto) {
     throw Object.assign(new Error('La IA no devolvió una síntesis utilizable. Puedes escribirla a mano.'), { status: 502 });

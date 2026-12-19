@@ -123,6 +123,7 @@ app.use((req, res, next) => {
   next();
 });
 app.use(express.json({ limit: "10mb" }));
+app.use(require("./modules/idiomaIA").middleware);
 // express.static(__dirname) servía también el código fuente y la configuración.
 // Se bloquean antes de servir estáticos (los assets públicos siguen igual).
 const BLOQUEADOS_RE = /^\/(app\.js|package(-lock)?\.json|vercel\.json|logodemocracy-api|modules|routes|scripts|tests|docs|cache|analytics|sql|metadata|backup[^/]*|\.(env[^/]*|git|vercel))(\/|$)|\.(py|log|bak|jso)$/i;

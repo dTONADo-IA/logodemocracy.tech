@@ -359,6 +359,7 @@ async function askVertex(
   generationConfig = null,
   stage = "unknown"
 ) {
+  prompt = require("./idiomaIA").paraEtapa(stage, prompt); // idioma de la persona (solo tutor y Libreria)
 
   // El límite diario se controla por intento dentro de guardedGenerate.
   console.log(

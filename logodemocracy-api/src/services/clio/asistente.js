@@ -45,7 +45,7 @@ function extraerJSON(txt) {
 async function conversar({ mensaje, historial, contexto, config }) {
   const clave = process.env.GROQ_API_KEY;
   if (!clave) throw Object.assign(new Error('El asistente aún no está activado en el servidor (falta la clave de Groq).'), { status: 503 });
-  const msgs = [{ role: 'system', content: sistema(contexto, config) }]
+  const msgs = [{ role: 'system', content: require('../../../../modules/idiomaIA').agregarAlSistema(sistema(contexto, config)) }]
     .concat((historial || []).slice(-10).map(m => ({ role: m.rol === 'ia' ? 'assistant' : 'user', content: String(m.texto || '').slice(0, 1200) })))
     .concat([{ role: 'user', content: String(mensaje).slice(0, 1200) }]);
   let ultimoError = null;
