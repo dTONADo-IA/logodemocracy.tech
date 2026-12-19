@@ -213,6 +213,9 @@ app.use("/api/parecido", parecidoRoutes);
 const agoraRoutes = require("./logodemocracy-api/src/routes/agoraRoutes");
 app.use("/api/agora", agoraRoutes);
 
+const lecturaRoutes = require("./logodemocracy-api/src/routes/lecturaRoutes");
+app.use("/api/lectura", lecturaRoutes);
+
 // ─── Utilidad para normalizar texto ───────────────────
 function normalizeTextForHash(text) {
   return text.replace(/\r\n/g, "\n").trim();

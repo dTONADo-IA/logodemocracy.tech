@@ -208,3 +208,55 @@ exports.recordPrincipia = async (req, res, next) => {
     next(error);
   }
 };
+
+
+// Lectura libre (Project Gutenberg / StoryWeaver). La persona no recibe nota:
+// solo se registra qué leyó, cuánto tiempo y, si quiere, qué le quedó.
+exports.recordLectura = async (req, res, next) => {
+  try {
+    const owner = await requireOwner(req, res);
+    if (!owner) return;
+    const b = req.body || {};
+    const fuente = b.fuente === 'storyweaver' ? 'storyweaver' : (b.fuente === 'gutenberg' ? 'gutenberg' : null);
+    const obraId = recorder.clip(b.obraId, 80);
+    const titulo = recorder.clip(b.titulo, 200);
+    if (!fuente || !obraId || !titulo) return res.status(400).json({ error: 'Faltan datos de la lectura.' });
+    const formato = fuente === 'storyweaver' ? 'ilustrado' : 'texto';
+    let data;
+    if (b.tipo === 'sesion') {
+      const minutos = Math.max(0, Math.min(600, Math.round(Number(b.minutos) || 0)));
+      if (formato === 'texto' && minutos < 1) return res.status(400).json({ error: 'Sesión demasiado corta.' });
+      const obs = { fuente: fuente, obraId: obraId, titulo: titulo, formato: formato, minutos: minutos };
+      if (formato === 'texto') {
+        obs.avance = Math.max(0, Math.min(100, Math.round(Number(b.avance) || 0)));
+        obs.terminado = b.terminado === true;
+        obs.secciones = Math.max(0, Math.min(500, parseInt(b.secciones, 10) || 0));
+      }
+      data = { kind: 'lectura_sesion', observation: obs };
+    } else if (b.tipo === 'reflexion') {
+      const texto = recorder.clip(b.texto, 600);
+      if (!texto) return res.status(400).json({ error: 'Texto vacío.' });
+      data = {
+        kind: 'lectura_reflexion',
+        judge: 'persona',
+        observation: { fuente: fuente, obraId: obraId, titulo: titulo, formato: formato, seccion: recorder.clip(b.seccion, 120), texto: texto }
+      };
+    } else {
+      return res.status(400).json({ error: 'Tipo de evidencia desconocido.' });
+    }
+    const cid = recorder.clip(b.cid, 60);
+    if (cid) {
+      data.observation.cid = cid;
+      const ya = await LearningEvidence.findOne(Object.assign({ 'observation.cid': cid }, recorder.ownerQuery(owner))).select('_id').lean();
+      if (ya) return res.json({ ok: true, id: String(ya._id), repetida: true });
+    }
+    const doc = await recorder.record(owner, Object.assign({
+      source: 'lectura',
+      judge: 'regla',
+      context: { module: 'lectura', documentId: fuente + ':' + obraId, documentTitle: titulo }
+    }, data));
+    res.json({ ok: !!doc, id: doc ? String(doc._id) : null });
+  } catch (error) {
+    next(error);
+  }
+};

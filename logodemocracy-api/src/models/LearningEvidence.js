@@ -32,7 +32,7 @@ const learningEvidenceSchema = new mongoose.Schema({
   // Quién produjo la evidencia.
   source: {
     type: String,
-    enum: ['microtest', 'tutor', 'persona', 'principia', 'parecido'],
+    enum: ['microtest', 'tutor', 'persona', 'principia', 'parecido', 'lectura'],
     required: true
   },
 
@@ -49,7 +49,9 @@ const learningEvidenceSchema = new mongoose.Schema({
       'matematica_ejercicio',
       'matematica_autoexplicacion',
       'parecido_comparacion',
-      'parecido_formulacion'
+      'parecido_formulacion',
+      'lectura_sesion',
+      'lectura_reflexion'
     ],
     required: true
   },

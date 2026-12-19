@@ -1,0 +1,29 @@
+// Pruebas del procesador de textos de Gutenberg (sin red). Ejecutar: node gutenberg.test.js
+'use strict';
+const assert = require('assert');
+const g = require('./gutenberg');
+const larga = Array.from({ length: 1500 }, (_, i) => 'palabra' + i).join(' ');
+const txt = '\uFEFFThe Project Gutenberg eBook of Don Quijote\r\n\r\nTitle: Don Quijote\r\nAuthor: Miguel de Cervantes Saavedra\r\nLanguage: Spanish\r\n\r\n' +
+  '*** START OF THE PROJECT GUTENBERG EBOOK DON QUIJOTE ***\n\nEl ingenioso hidalgo\n\nPRÓLOGO\n\nDesocupado lector,\nsin juramento me podrás creer.\n\n' +
+  'Capítulo primero\n\nQue trata de la condición del famoso hidalgo\n\nEn un lugar de la Mancha, de cuyo nombre no quiero acordarme, no ha\nmucho tiempo que vivía un hidalgo.\n\n' +
+  'Capítulo II\n\nQue trata de la primera salida\n\nHechas, pues, estas prevenciones.\n\n' + 'CAPÍTULO III\n\n' + (larga + '\n\n').repeat(8) +
+  'Soneto\n\nYo soy Merlín, aquel que las historias\ndicen que tuve por mi padre al diablo,\nmentira autorizada de los tiempos\n\n' +
+  '*** END OF THE PROJECT GUTENBERG EBOOK DON QUIJOTE ***\n\nLicencia larga que no debe aparecer.';
+const r = g.procesar(txt, 2000);
+assert.strictEqual(r.meta.title, 'Don Quijote');
+assert.deepStrictEqual(r.meta.authors, ['Miguel de Cervantes Saavedra']);
+assert.strictEqual(r.meta.lang, 'es');
+const titulos = r.secciones.map(s => s.t);
+assert.strictEqual(titulos[0], 'Inicio');
+assert.ok(titulos.includes('PRÓLOGO'));
+assert.ok(titulos.includes('Capítulo primero · Que trata de la condición del famoso hidalgo'), titulos.join('|'));
+assert.ok(titulos.some(t => /^CAPÍTULO III \(1\/\d\)$/.test(t)), 'capítulo largo partido');
+const cap1 = r.secciones.find(s => s.t.startsWith('Capítulo primero'));
+assert.strictEqual(cap1.p[0], 'En un lugar de la Mancha, de cuyo nombre no quiero acordarme, no ha mucho tiempo que vivía un hidalgo.', 'prosa unida');
+const todo = JSON.stringify(r);
+assert.ok(!/Licencia larga|START OF|Title:/.test(todo), 'sin licencia ni cabecera');
+assert.ok(/Yo soy Merlín, aquel que las historias\\ndicen/.test(todo), 'verso conserva saltos');
+assert.strictEqual(g.nombre('Cervantes Saavedra, Miguel de'), 'Miguel de Cervantes Saavedra');
+const sin = g.procesar('*** START OF THE PROJECT GUTENBERG EBOOK X ***\n\nUno.\n\nDos.\n\n*** END OF THE PROJECT GUTENBERG EBOOK X ***', 9);
+assert.strictEqual(sin.secciones.length, 1); assert.strictEqual(sin.secciones[0].t, 'Parte 1'); assert.strictEqual(sin.meta.title, 'Libro 9');
+console.log('gutenberg: todas las pruebas pasan');

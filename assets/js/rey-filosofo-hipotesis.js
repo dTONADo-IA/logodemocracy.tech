@@ -196,6 +196,7 @@
     var zdps = hip.filter(function (h) { return h.tipo === 'zdp' && h.ambito !== 'matematica' && h.ambito !== 'comparacion'; });
     var comps = hip.filter(function (h) { return h.ambito === 'comparacion'; });
     var mats = hip.filter(function (h) { return h.ambito === 'matematica'; });
+    var lecturas = hip.filter(function (h) { return h.ambito === 'lectura_libre'; });
     var zonas = d.zonas || {};
 
     var html = '<div class="rf-hip">' +
@@ -245,6 +246,16 @@
         ? comps.map(hypothesisCard).join('')
         : '<p class="rf-hip-small">Se llena cuando comparas dos cosas en «¿En qué se parece?» y, al final, escribes tu formulación.</p>') +
       '<p class="rf-hip-small"><a href="/pages/en-que-se-parece.html">Ir a ¿En qué se parece? →</a></p>' +
+    '</section>';
+
+    html += '<section class="rf-hip-section rf-step-section" id="rf-lectura">' +
+      '<div class="rf-step-label">6 · Lectura por tu cuenta</div>' +
+      '<h2 class="rf-hip-h2">Cómo lees cuando nadie te lo pide</h2>' +
+      '<p>Viene de los libros completos (Project Gutenberg) y las historias ilustradas (StoryWeaver) de tu biblioteca. No hay nota: miramos cuánto lees, en qué formato y si escribes lo que te quedó.</p>' +
+      (lecturas.length
+        ? lecturas.map(hypothesisCard).join('')
+        : '<p class="rf-hip-small">Se llena cuando abres un libro o una historia ilustrada desde Mi biblioteca.</p>') +
+      '<p class="rf-hip-small"><a href="/pages/rey-filosofo.html#biblioteca" data-rf-nav="biblioteca">Ir a Mi biblioteca →</a></p>' +
     '</section>';
 
     html += evidenceSection();

@@ -1,0 +1,292 @@
+/* LogoDemocracy · Lector de libros completos (Project Gutenberg)
+ * Lectura paginada como un lector electrónico: el capítulo se reparte en
+ * columnas del ancho de la pantalla y se pasa de página moviendo el scroll.
+ * Guarda dónde quedaste, mide el tiempo de lectura activa y, al terminar cada
+ * capítulo, invita (sin obligar) a escribir en una frase qué te quedó.
+ */
+(function () {
+  'use strict';
+
+  var LS = 'ld-lector-libros';
+  var MIN_FONT = 15, MAX_FONT = 28;
+  var $ = function (id) { return document.getElementById(id); };
+  var flow = $('lbFlow'), stage = $('lbStage');
+
+  var datos = leerLS();
+  var aj = Object.assign({ size: 19, font: 'serif', lh: 'normal' }, datos.ajustes || {});
+  var libro = null, pal = [], acum = [], total = 0;
+  var sec = 0, pag = 0, pags = 1, W = 1;
+  var activoHasta = 0, segundos = 0, seccionesVistas = {}, terminadoEnviado = false;
+
+  function leerLS() { try { return JSON.parse(localStorage.getItem(LS) || '{}') || {}; } catch (e) { return {}; } }
+  function guardarLS() { try { localStorage.setItem(LS, JSON.stringify(datos)); } catch (e) { /* sin espacio */ } }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function palabras(s) { var m = String(s).match(/\S+/g); return m ? m.length : 0; }
+  function registrar(b) { if (window.LDLectura) window.LDLectura.registrar(b); }
+
+  // ───────── Ajustes ─────────
+  function aplicarAjustes() {
+    var r = document.documentElement.style;
+    r.setProperty('--lb-size', aj.size + 'px');
+    r.setProperty('--lb-lh', aj.lh === 'amplio' ? '1.85' : (aj.lh === 'junto' ? '1.45' : '1.65'));
+    document.body.classList.toggle('lb-sans', aj.font === 'sans');
+    document.querySelectorAll('[data-aj="serif"],[data-aj="sans"]').forEach(function (b) {
+      b.setAttribute('aria-pressed', String(b.getAttribute('data-aj') === aj.font));
+    });
+    datos.ajustes = aj; guardarLS();
+  }
+
+  // ───────── Carga ─────────
+  function idLibro() {
+    var p = new URLSearchParams(location.search);
+    var id = parseInt(p.get('libro'), 10);
+    return id > 0 ? id : null;
+  }
+
+  function estado(html, conBoton) {
+    var el = $('lbEstado');
+    el.hidden = false;
+    el.innerHTML = html + (conBoton ? '<p><button type="button" class="lb-btn" id="lbReintentar">Reintentar</button> <a class="lb-btn lb-btn--sec" href="/pages/rey-filosofo.html#biblioteca">Volver a la biblioteca</a></p>' : '');
+    var b = $('lbReintentar'); if (b) b.onclick = cargar;
+  }
+
+  function cargar() {
+    var id = idLibro();
+    if (!id) { estado('<p>No se indicó qué libro abrir.</p>', true); return; }
+    estado('<div class="lb-spinner" aria-hidden="true"></div><p>Trayendo el libro desde Project Gutenberg…</p><p class="lb-small">Los libros largos pueden tardar unos segundos la primera vez.</p>', false);
+    fetch('/api/lectura/libros/' + id, { headers: { Accept: 'application/json' } })
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) { if (!r.ok || !d.ok) throw new Error(d.error || 'No se pudo abrir el libro.'); return d; }); })
+      .then(abrir)
+      .catch(function (e) { estado('<p>' + esc(e.message) + '</p>', true); });
+  }
+
+  function abrir(d) {
+    libro = d;
+    pal = d.secciones.map(function (s) { return s.p.reduce(function (n, p) { return n + palabras(p); }, 0); });
+    acum = []; total = 0;
+    pal.forEach(function (n, i) { acum[i] = total; total += n; });
+    var m = d.meta;
+    document.title = m.title + ' — Lector · LogoDemocracy';
+    $('lbTitulo').textContent = m.title;
+    if (m.lang) flow.setAttribute('lang', m.lang);
+    $('lbCredito').innerHTML = 'Texto de dominio público, cortesía de <a href="' + esc(m.fuente) + '" target="_blank" rel="noopener">Project Gutenberg</a>' +
+      (m.authors.length ? ' · ' + esc(m.authors.join(', ')) : '') + '. Unas ' + Math.max(1, Math.round(total / 230 / 60)) + ' horas de lectura.';
+    $('lbToc').innerHTML = d.secciones.map(function (s, i) {
+      return '<li><button type="button" data-sec="' + i + '"><span>' + esc(s.t) + '</span><small>' + Math.round(acum[i] / Math.max(1, total) * 100) + '%</small></button></li>';
+    }).join('');
+    $('lbEstado').hidden = true;
+
+    var g = (datos.libros || {})[m.id];
+    var s0 = g && g.s < d.secciones.length ? g.s : 0;
+    mostrarSeccion(s0, g && g.s === s0 ? g.r : 0);
+    actividad();
+  }
+
+  // ───────── Paginación ─────────
+  function parrafo(p) {
+    var h = esc(p).replace(/_([^_\n]{1,300})_/g, '<em>$1</em>');
+    return p.indexOf('\n') >= 0
+      ? '<p class="lb-verso">' + h.split('\n').join('<br>') + '</p>'
+      : '<p>' + h + '</p>';
+  }
+
+  function finDeSeccion(i) {
+    var ultimo = i === libro.secciones.length - 1;
+    return '<section class="lb-fin">' +
+      '<p class="lb-fin-k">' + (ultimo ? 'Terminaste el libro' : 'Fin de esta parte') + '</p>' +
+      '<h3>' + esc(libro.secciones[i].t) + '</h3>' +
+      '<label for="lbRefl">¿Qué te quedó? Escríbelo en una frase, con tus palabras. Es opcional, pero es lo que convierte leer en comprender.</label>' +
+      '<textarea id="lbRefl" maxlength="600" rows="3" placeholder="Ej: el protagonista confunde lo que imagina con lo que ve."></textarea>' +
+      '<div class="lb-fin-acc"><button type="button" class="lb-btn lb-btn--sec" id="lbGuardarRefl">Guardar en mi perfil</button>' +
+      (ultimo ? '<a class="lb-btn" href="/pages/rey-filosofo.html#biblioteca">Volver a la biblioteca</a>'
+              : '<button type="button" class="lb-btn" data-ir="sig">Siguiente: ' + esc(libro.secciones[i + 1].t) + ' →</button>') +
+      '</div><p class="lb-small" id="lbReflMsg" role="status"></p>' +
+    '</section>';
+  }
+
+  function mostrarSeccion(i, ratio) {
+    sec = Math.max(0, Math.min(libro.secciones.length - 1, i));
+    var s = libro.secciones[sec];
+    flow.innerHTML = '<h2 class="lb-h">' + esc(s.t) + '</h2>' + s.p.map(parrafo).join('') + finDeSeccion(sec);
+    $('lbSeccion').textContent = s.t;
+    seccionesVistas[sec] = true;
+    document.querySelectorAll('#lbToc [data-sec]').forEach(function (b) { b.classList.toggle('is-actual', +b.getAttribute('data-sec') === sec); });
+    medir();
+    irPagina(Math.round((ratio || 0) * pags), true);
+  }
+
+  function medir() {
+    W = flow.clientWidth || 1;
+    flow.style.setProperty('--lb-col', W + 'px');
+    pags = Math.max(1, Math.ceil((flow.scrollWidth - 2) / W));
+  }
+
+  function irPagina(n, sinAnimar) {
+    pag = Math.max(0, Math.min(pags - 1, n));
+    flow.scrollTo({ left: pag * W, behavior: sinAnimar ? 'auto' : 'auto' });
+    actualizar();
+  }
+
+  function siguiente() {
+    actividad();
+    if (pag < pags - 1) return irPagina(pag + 1);
+    if (sec < libro.secciones.length - 1) mostrarSeccion(sec + 1, 0);
+  }
+  function anterior() {
+    actividad();
+    if (pag > 0) return irPagina(pag - 1);
+    if (sec > 0) { mostrarSeccion(sec - 1, 1); }
+  }
+
+  function porcentaje() {
+    return total ? Math.min(100, (acum[sec] + pal[sec] * ((pag + 1) / pags)) / total * 100) : 0;
+  }
+
+  var tGuardar = null;
+  function actualizar() {
+    var pct = porcentaje();
+    $('lbPagina').textContent = 'Página ' + (pag + 1) + ' de ' + pags + ' en esta parte';
+    $('lbPct').textContent = Math.floor(pct) + '% del libro';
+    $('lbBarra').style.width = pct.toFixed(1) + '%';
+    clearTimeout(tGuardar);
+    tGuardar = setTimeout(function () {
+      var m = libro.meta;
+      datos.libros = datos.libros || {};
+      datos.libros[m.id] = { id: m.id, titulo: m.title, autores: m.authors, cover: m.cover, s: sec, r: pags > 1 ? pag / pags : 0, pct: pct, ts: Date.now() };
+      guardarLS();
+    }, 300);
+    var fin = sec === libro.secciones.length - 1 && pag === pags - 1;
+    if (fin && !terminadoEnviado) { terminadoEnviado = true; enviarSesion(true); }
+  }
+
+  // ───────── Tiempo de lectura activa ─────────
+  function actividad() { activoHasta = Date.now() + 3 * 60 * 1000; }
+  setInterval(function () {
+    if (libro && document.visibilityState === 'visible' && Date.now() < activoHasta) segundos += 15;
+  }, 15000);
+
+  function enviarSesion(terminado) {
+    if (!libro) return;
+    var min = Math.floor(segundos / 60);
+    if (min < 1 && !terminado) return;
+    segundos -= min * 60;
+    registrar({
+      tipo: 'sesion', fuente: 'gutenberg', obraId: String(libro.meta.id), titulo: libro.meta.title,
+      minutos: Math.max(1, min), avance: Math.round(porcentaje()), terminado: !!terminado,
+      secciones: Object.keys(seccionesVistas).length
+    });
+  }
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') enviarSesion(false); });
+  window.addEventListener('pagehide', function () { enviarSesion(false); });
+
+  // ───────── Paneles ─────────
+  function panel(id, abrirlo) {
+    ['lbIndice', 'lbAjustes'].forEach(function (p) {
+      var abre = p === id && abrirlo;
+      $(p).hidden = !abre;
+      var btn = $(p === 'lbIndice' ? 'lbIndiceBtn' : 'lbAjustesBtn');
+      btn.setAttribute('aria-expanded', String(abre));
+    });
+    document.body.classList.toggle('lb-panel-abierto', !!abrirlo);
+  }
+
+  // ───────── Eventos ─────────
+  $('lbIndiceBtn').onclick = function () { panel('lbIndice', $('lbIndice').hidden); };
+  $('lbAjustesBtn').onclick = function () { panel('lbAjustes', $('lbAjustes').hidden); };
+  document.querySelectorAll('[data-cerrar]').forEach(function (b) { b.onclick = function () { panel(null, false); }; });
+  $('lbPrev').onclick = anterior;
+  $('lbNext').onclick = siguiente;
+
+  $('lbToc').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-sec]');
+    if (!b || !libro) return;
+    panel(null, false);
+    mostrarSeccion(parseInt(b.getAttribute('data-sec'), 10), 0);
+  });
+
+  $('lbAjustes').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-aj]');
+    if (!b) return;
+    var a = b.getAttribute('data-aj');
+    var ratio = pags > 1 ? pag / pags : 0;
+    if (a === 'mas') aj.size = Math.min(MAX_FONT, aj.size + 1);
+    if (a === 'menos') aj.size = Math.max(MIN_FONT, aj.size - 1);
+    if (a === 'serif' || a === 'sans') aj.font = a;
+    if (a === 'junto' || a === 'amplio') aj.lh = aj.lh === a ? 'normal' : a;
+    aplicarAjustes();
+    if (libro) { medir(); irPagina(Math.round(ratio * pags), true); }
+  });
+
+  var INTERACTIVO = 'a,button,textarea,input,label,select,summary';
+  var swipe = null, ignorarClick = false;
+  stage.addEventListener('touchstart', function (e) {
+    if (e.target.closest(INTERACTIVO)) { swipe = null; return; }
+    var t = e.touches[0]; swipe = { x: t.clientX, y: t.clientY };
+  }, { passive: true });
+  stage.addEventListener('touchend', function (e) {
+    if (!swipe || !libro) return;
+    var t = e.changedTouches[0], dx = t.clientX - swipe.x, dy = t.clientY - swipe.y;
+    swipe = null;
+    if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.3) {
+      ignorarClick = true; setTimeout(function () { ignorarClick = false; }, 400);
+      if (dx < 0) siguiente(); else anterior();
+    }
+  });
+  stage.addEventListener('click', function (e) {
+    if (ignorarClick || !libro || e.target.closest(INTERACTIVO)) return;
+    if (!$('lbIndice').hidden || !$('lbAjustes').hidden) { panel(null, false); return; }
+    var rect = stage.getBoundingClientRect();
+    var x = (e.clientX - rect.left) / Math.max(1, rect.width);
+    if (x < 0.3) anterior();
+    else if (x > 0.7) siguiente();
+    else document.body.classList.toggle('lb-inmersivo');
+  });
+  flow.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-ir="sig"]');
+    if (b) { e.stopPropagation(); mostrarSeccion(sec + 1, 0); return; }
+    if (e.target.id === 'lbGuardarRefl') {
+      e.stopPropagation();
+      var txt = ($('lbRefl').value || '').trim();
+      var msg = $('lbReflMsg');
+      if (txt.length < 5) { msg.textContent = 'Escribe al menos una frase corta.'; return; }
+      registrar({ tipo: 'reflexion', fuente: 'gutenberg', obraId: String(libro.meta.id), titulo: libro.meta.title, seccion: libro.secciones[sec].t, texto: txt });
+      $('lbRefl').value = '';
+      msg.textContent = 'Guardado. Lo verás en tu perfil de aprendizaje.';
+    }
+  });
+  flow.addEventListener('input', actividad);
+  document.addEventListener('keydown', function (e) {
+    if (!libro || e.target.closest && e.target.closest('textarea,input')) return;
+    if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') { e.preventDefault(); siguiente(); }
+    if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); anterior(); }
+    if (e.key === 'Escape') panel(null, false);
+  });
+  // Evita que el scroll nativo (rueda, foco) desalinee la página.
+  flow.addEventListener('scroll', function () {
+    if (!libro) return;
+    var esperado = pag * W;
+    if (Math.abs(flow.scrollLeft - esperado) > 2) {
+      var n = Math.round(flow.scrollLeft / W);
+      if (n !== pag) { pag = Math.max(0, Math.min(pags - 1, n)); actualizar(); }
+      flow.scrollLeft = pag * W;
+    }
+  });
+  var tRes = null;
+  window.addEventListener('resize', function () {
+    if (!libro) return;
+    clearTimeout(tRes);
+    var ratio = pags > 1 ? pag / pags : 0;
+    tRes = setTimeout(function () { medir(); irPagina(Math.round(ratio * pags), true); }, 150);
+  });
+  document.addEventListener('click', function (e) {
+    if (e.target.closest && e.target.closest('[data-theme-cycle]')) setTimeout(function () { if (libro) actualizar(); }, 50);
+  });
+
+  aplicarAjustes();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { if (libro) { var r = pags > 1 ? pag / pags : 0; medir(); irPagina(Math.round(r * pags), true); } });
+  cargar();
+})();

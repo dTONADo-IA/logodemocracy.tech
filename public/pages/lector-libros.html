@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Lector — LogoDemocracy</title>
+  <meta name="description" content="Lee libros completos de dominio público (Project Gutenberg) en LogoDemocracy, como en un lector electrónico.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Literata:opsz,wght@7..72,400;7..72,600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/css/themes.css?v=20261216_231207">
+  <link rel="stylesheet" href="/assets/css/lector-libros.css?v=20261219">
+  <script src="/assets/js/theme.js?v=20261216_231207"></script>
+  <meta name="ld-i18n" content="common,lector-libros">
+  <script src="/assets/js/i18n.js?v=20261216_233514" defer></script>
+</head>
+<body class="lb">
+  <header class="lb-top" id="lbTop">
+    <a class="lb-iconbtn" href="/pages/rey-filosofo.html#biblioteca" aria-label="Volver a Mi biblioteca">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+    </a>
+    <div class="lb-top-title" data-no-i18n><strong id="lbTitulo">Cargando…</strong><small id="lbSeccion"></small></div>
+    <button type="button" class="lb-iconbtn" id="lbIndiceBtn" aria-label="Índice" aria-controls="lbIndice" aria-expanded="false">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>
+    </button>
+    <button type="button" class="lb-iconbtn lb-aa" id="lbAjustesBtn" aria-label="Ajustes de lectura" aria-controls="lbAjustes" aria-expanded="false"><span aria-hidden="true">Aa</span></button>
+  </header>
+
+  <main class="lb-stage" id="lbStage" aria-live="polite">
+    <div class="lb-flow" id="lbFlow" data-no-i18n tabindex="-1"></div>
+    <div class="lb-state" id="lbEstado"><div class="lb-spinner" aria-hidden="true"></div><p>Trayendo el libro desde Project Gutenberg…</p></div>
+  </main>
+
+  <footer class="lb-bottom" id="lbBottom">
+    <div class="lb-bar" aria-hidden="true"><span id="lbBarra"></span></div>
+    <div class="lb-meta">
+      <button type="button" class="lb-arrow" id="lbPrev" aria-label="Página anterior">‹</button>
+      <span id="lbPagina"></span><span id="lbPct"></span>
+      <button type="button" class="lb-arrow" id="lbNext" aria-label="Página siguiente">›</button>
+    </div>
+  </footer>
+
+  <aside class="lb-panel" id="lbIndice" hidden aria-label="Índice del libro">
+    <div class="lb-panel-head"><strong>Índice</strong><button type="button" class="lb-iconbtn" data-cerrar aria-label="Cerrar">✕</button></div>
+    <ol class="lb-toc" id="lbToc" data-no-i18n></ol>
+    <p class="lb-credito" id="lbCredito"></p>
+  </aside>
+
+  <aside class="lb-panel lb-panel--ajustes" id="lbAjustes" hidden aria-label="Ajustes de lectura">
+    <div class="lb-panel-head"><strong>Ajustes de lectura</strong><button type="button" class="lb-iconbtn" data-cerrar aria-label="Cerrar">✕</button></div>
+    <div class="lb-row"><span>Tamaño de letra</span><div class="lb-seg"><button type="button" data-aj="menos" aria-label="Letra más pequeña">A−</button><button type="button" data-aj="mas" aria-label="Letra más grande">A+</button></div></div>
+    <div class="lb-row"><span>Tipo de letra</span><div class="lb-seg"><button type="button" data-aj="serif" aria-pressed="true">Libro</button><button type="button" data-aj="sans" aria-pressed="false">Simple</button></div></div>
+    <div class="lb-row"><span>Interlineado</span><div class="lb-seg"><button type="button" data-aj="junto">Junto</button><button type="button" data-aj="amplio">Amplio</button></div></div>
+    <div class="lb-row"><span>Color</span><div class="theme-switch"><button type="button" class="theme-cycle lb-theme" data-theme-cycle aria-label="Cambiar color"><span class="ts-dot" aria-hidden="true"></span><span>Cambiar</span><span class="ts-live" role="status" aria-live="polite"></span></button></div></div>
+    <p class="lb-ayuda">Toca el borde derecho para avanzar y el izquierdo para volver. También puedes deslizar el dedo o usar las flechas del teclado. Toca el centro para mostrar u ocultar los menús.</p>
+  </aside>
+
+  <script src="/assets/js/config.js"></script>
+  <script src="/assets/js/platform/core/CoreConfig.js"></script>
+  <script src="/assets/js/platform/events/EventBus.js"></script>
+  <script src="/assets/js/platform/identity/IdentityStorage.js"></script>
+  <script src="/assets/js/platform/identity/CurrentUser.js"></script>
+  <script src="/assets/js/platform/identity/IdentityProvider.js"></script>
+  <script src="/assets/js/platform/identity/AuthService.js"></script>
+  <script src="/assets/js/platform/api/ApiClient.js"></script>
+  <script src="/assets/js/rey-filosofo-lecturas.js?v=20261219"></script>
+  <script src="/assets/js/lector-libros.js?v=20261219"></script>
+</body>
+</html>

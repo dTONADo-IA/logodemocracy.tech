@@ -21,6 +21,7 @@
 var RULE_VERSION = 'hipotesis-1.1.0';
 var mathHypothesis = require('./mathHypothesis');
 var comparisonHypothesis = require('./comparisonHypothesis');
+var readingHypothesis = require('./readingHypothesis');
 
 // ─────────────────────────────────────────────────────────────
 // Catálogo de dimensiones (alineado con la metadata de Microtests)
@@ -563,7 +564,8 @@ function build(evidence) {
     buildFormaHypotheses(evs, episodes)
       .concat(buildZdpHypotheses(episodes))
       .concat(mathHypothesis.build(evs, { fecha: fecha, zoneByMajority: zoneByMajority, ZONES: ZONES, uniq: uniq }))
-      .concat(comparisonHypothesis.build(evs, { fecha: fecha, ZONES: ZONES, uniq: uniq })),
+      .concat(comparisonHypothesis.build(evs, { fecha: fecha, ZONES: ZONES, uniq: uniq }))
+      .concat(readingHypothesis.build(evs, { fecha: fecha, uniq: uniq })),
     evs
   ).map(function (h) {
     var out = Object.assign({}, h);

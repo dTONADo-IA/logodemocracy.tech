@@ -1873,9 +1873,14 @@ var views = {
           <div class="view rf2">
             <div class="view-eyebrow">Tu espacio</div>
             <h1 class="view-title">Mi biblioteca</h1>
-            <p class="rf2-lead">Aquí quedan los cursos que creas con el Rey Filósofo. Cada curso son cinco documentos breves sobre el tema que elijas; puedes ordenarlos en carpetas.</p>
+            <p class="rf2-lead">Tres estantes: tus cursos de cinco documentos, libros completos de dominio público para leer en el teléfono e historias ilustradas con licencia abierta. Todo lo que lees aquí alimenta tu perfil de aprendizaje.</p>
+            <nav class="rf-shelf-nav" aria-label="Estantes">
+              <a href="#rf-estante-cursos">Mis cursos</a><a href="#rf-estante-libros">Libros completos</a><a href="#rf-estante-historias">Historias ilustradas</a>
+            </nav>
+            <h2 class="rf-shelf-title" id="rf-estante-cursos">Mis cursos</h2>
             <div class="rf2-actions rf2-actions--top"><button type="button" class="rf2-btn rf2-btn--primary" data-rf-nav="aprende">+ Crear un curso nuevo</button></div>
             <div id="rf-biblioteca-root"></div>
+            <div id="rf-lecturas-root"></div>
           </div>
         `;
       },
@@ -1885,6 +1890,8 @@ var views = {
         } else {
           console.error('[RF] ReyFilosofoBiblioteca no está cargado.');
         }
+        var lecturas = document.getElementById('rf-lecturas-root');
+        if (lecturas && window.ReyFilosofoLecturas) window.ReyFilosofoLecturas.mount(lecturas);
       },
       onExit: function() {
         if (window.ReyFilosofoBiblioteca && typeof window.ReyFilosofoBiblioteca.unmount === 'function') {
@@ -2237,8 +2244,9 @@ var views = {
 
     sessionId = getOrCreateSessionId(); // Obtener o crear sessionId
 
-    // Establecer la vista inicial
-    navigateTo('inicio');
+    // Establecer la vista inicial (#biblioteca, #perfil-aprendizaje… abren esa pestaña)
+    var rfHash = (location.hash || '').replace('#', '');
+    navigateTo(['biblioteca', 'perfil-aprendizaje', 'usuario'].indexOf(rfHash) >= 0 ? rfHash : 'inicio');
 
     // Exponer funciones necesarias globalmente para interactuar desde el HTML u otros scripts
     window.ReyFilosofo = {

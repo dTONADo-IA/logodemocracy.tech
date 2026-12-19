@@ -1,0 +1,252 @@
+/* LogoDemocracy · Rey Filósofo · Estantes de lectura libre
+ * - Libros completos de dominio público (Project Gutenberg), que se leen en /pages/lector-libros.html
+ * - Historias ilustradas con licencia CC BY 4.0 (StoryWeaver, Pratham Books), que se leen en StoryWeaver
+ * Todo lo que se lee se registra como evidencia (sin nota) en la hipótesis de aprendizaje.
+ */
+(function () {
+  'use strict';
+
+  var LS_LIBROS = 'ld-lector-libros';
+  var LS_PEND = 'ld-lectura-pendientes';
+  var LENGUAS = [['es', 'Español'], ['en', 'English'], ['fr', 'Français'], ['pt', 'Português']];
+  var NIVELES = [['', 'Todas'], ['facil', 'Primeras lecturas'], ['medio', 'Intermedias'], ['avanzado', 'Más largas']];
+  var root = null;
+  var st = null;
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function leer(k, def) { try { return JSON.parse(localStorage.getItem(k) || 'null') || def; } catch (e) { return def; } }
+  function escribir(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* sin espacio */ } }
+  function lenguaInicial() {
+    var l = (document.documentElement.lang || 'es').slice(0, 2);
+    return LENGUAS.some(function (x) { return x[0] === l; }) ? l : 'es';
+  }
+
+  // ───────── Evidencia (cola con reintento, igual que Principia) ─────────
+  function identidad() {
+    var out = { sid: null, token: null };
+    try { if (window.LDIdentityProvider) { out.sid = LDIdentityProvider.getSessionId && LDIdentityProvider.getSessionId(); out.token = LDIdentityProvider.getToken && LDIdentityProvider.getToken(); } } catch (e) { /* invitado */ }
+    return out;
+  }
+  var enviando = null;
+  function registrar(body) {
+    body.cid = 'lc-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8);
+    var cola = leer(LS_PEND, []);
+    cola.push(body);
+    escribir(LS_PEND, cola.slice(-100));
+    return vaciar();
+  }
+  function vaciar() {
+    if (enviando || typeof fetch !== 'function') return enviando || Promise.resolve();
+    var cola = leer(LS_PEND, []);
+    if (!cola.length) return Promise.resolve();
+    var id = identidad();
+    var headers = { 'Content-Type': 'application/json', 'Accept': 'application/json' };
+    if (id.token) headers.Authorization = 'Bearer ' + id.token;
+    var cuerpo = Object.assign({}, cola[0]);
+    if (id.sid) cuerpo.sessionId = id.sid;
+    enviando = fetch('/api/reyfilosofo/aprendizaje/lectura', { method: 'POST', headers: headers, body: JSON.stringify(cuerpo), keepalive: true })
+      .then(function (r) {
+        if (!(r.ok || r.status === 400)) throw new Error('HTTP ' + r.status);
+        var c = leer(LS_PEND, []);
+        if (c.length && c[0].cid === cuerpo.cid) c.shift();
+        escribir(LS_PEND, c);
+        enviando = null;
+        return vaciar();
+      })
+      .catch(function () { enviando = null; });
+    return enviando;
+  }
+  window.LDLectura = { registrar: registrar, vaciar: vaciar };
+
+  // ───────── Datos ─────────
+  function api(ruta) {
+    return fetch(ruta, { headers: { 'Accept': 'application/json' } }).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (d) {
+        if (!r.ok || d.ok === false) throw new Error(d.error || 'No se pudo cargar.');
+        return d;
+      });
+    });
+  }
+
+  // ───────── Vista ─────────
+  function render() {
+    root.innerHTML =
+      '<div id="rf-seguir"></div>' +
+      '<section class="rf-shelf" aria-labelledby="rf-estante-libros">' +
+        '<h2 class="rf-shelf-title" id="rf-estante-libros">Libros completos</h2>' +
+        '<p class="rf-shelf-lead">Más de 70.000 libros de dominio público de <a href="https://www.gutenberg.org" target="_blank" rel="noopener">Project Gutenberg</a>, para leer enteros aquí, como en un lector electrónico: pasas las páginas tocando los bordes y el libro recuerda dónde quedaste.</p>' +
+        '<form class="rf-shelf-search" data-f="libros" role="search">' +
+          '<input type="search" name="q" placeholder="Título o autor (ej: Cervantes, Quijote)" aria-label="Buscar libros" maxlength="80">' +
+          '<select name="lang" aria-label="Idioma">' + LENGUAS.map(function (l) { return '<option value="' + l[0] + '"' + (l[0] === st.libros.lang ? ' selected' : '') + '>' + l[1] + '</option>'; }).join('') + '</select>' +
+          '<button type="submit" class="rf2-btn">Buscar</button>' +
+        '</form>' +
+        '<div class="rf-shelf-grid" id="rf-libros-grid" aria-live="polite"></div>' +
+        '<div class="rf-shelf-more" id="rf-libros-mas"></div>' +
+      '</section>' +
+      '<section class="rf-shelf" aria-labelledby="rf-estante-historias">' +
+        '<h2 class="rf-shelf-title" id="rf-estante-historias">Historias ilustradas</h2>' +
+        '<p class="rf-shelf-lead">Historias con dibujos de <a href="https://storyweaver.org.in" target="_blank" rel="noopener">StoryWeaver</a> (Pratham Books), escritas e ilustradas por autores de todo el mundo y publicadas con licencia abierta. Son ideales para quienes empiezan a leer o para leer con niños. Se abren en el lector de StoryWeaver.</p>' +
+        '<form class="rf-shelf-search" data-f="historias" role="search">' +
+          '<input type="search" name="q" placeholder="Tema (ej: gato, mar, amistad)" aria-label="Buscar historias" maxlength="80">' +
+          '<select name="lang" aria-label="Idioma">' + LENGUAS.map(function (l) { return '<option value="' + l[0] + '"' + (l[0] === st.historias.lang ? ' selected' : '') + '>' + l[1] + '</option>'; }).join('') + '</select>' +
+          '<button type="submit" class="rf2-btn">Buscar</button>' +
+        '</form>' +
+        '<div class="rf-chips" role="group" aria-label="Nivel de lectura">' + NIVELES.map(function (n) {
+          return '<button type="button" class="rf-chip" data-nivel="' + n[0] + '" aria-pressed="' + (n[0] === st.historias.nivel) + '">' + n[1] + '</button>';
+        }).join('') + '</div>' +
+        '<div class="rf-shelf-grid rf-shelf-grid--ilus" id="rf-historias-grid" aria-live="polite"></div>' +
+        '<div class="rf-shelf-more" id="rf-historias-mas"></div>' +
+        '<p class="rf-hip-small">Todas las historias de StoryWeaver usan la licencia <a href="https://creativecommons.org/licenses/by/4.0/deed.es" target="_blank" rel="noopener">CC BY 4.0</a>. En cada una mostramos a quienes la escribieron, la ilustraron y la publicaron.</p>' +
+      '</section>';
+    renderSeguir();
+  }
+
+  function renderSeguir() {
+    var el = root.querySelector('#rf-seguir');
+    var libros = (leer(LS_LIBROS, {}).libros) || {};
+    var lista = Object.keys(libros).map(function (k) { return libros[k]; })
+      .filter(function (b) { return b && b.id && b.titulo; })
+      .sort(function (a, b) { return (b.ts || 0) - (a.ts || 0); }).slice(0, 6);
+    if (!lista.length) { el.innerHTML = ''; return; }
+    el.innerHTML = '<section class="rf-shelf"><h2 class="rf-shelf-title">Sigue leyendo</h2><div class="rf-shelf-row">' +
+      lista.map(function (b) {
+        var pct = Math.max(0, Math.min(100, Math.round(b.pct || 0)));
+        return '<a class="rf-cont" href="/pages/lector-libros.html?libro=' + encodeURIComponent(b.id) + '">' +
+          portadaHTML(b.cover, b.titulo) +
+          '<span class="rf-cont-txt"><strong>' + esc(b.titulo) + '</strong><small>' + esc((b.autores || []).join(', ')) + '</small>' +
+          '<span class="rf-progress" aria-label="Avance ' + pct + '%"><span style="width:' + pct + '%"></span></span><small>' + (pct >= 100 ? 'Terminado' : pct + '% leído') + '</small></span>' +
+        '</a>';
+      }).join('') + '</div></section>';
+  }
+
+  function portadaHTML(src, titulo) {
+    var ini = esc(String(titulo || '?').trim().charAt(0).toUpperCase());
+    return '<span class="rf-cover">' +
+      (src ? '<img src="' + esc(src) + '" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">' : '') +
+      '<span class="rf-cover-ph" aria-hidden="true">' + ini + '</span></span>';
+  }
+
+  function tarjetaLibro(b) {
+    return '<a class="rf-book" href="/pages/lector-libros.html?libro=' + encodeURIComponent(b.id) + '">' +
+      portadaHTML(b.cover, b.title) +
+      '<span class="rf-book-t">' + esc(b.title) + '</span>' +
+      '<span class="rf-book-a">' + esc((b.authors || []).join(', ') || 'Autor desconocido') + '</span>' +
+    '</a>';
+  }
+
+  function creditos(h) {
+    var partes = [];
+    if (h.authors.length) partes.push('Texto: ' + h.authors.join(', '));
+    if (h.illustrators.length) partes.push('Ilustración: ' + h.illustrators.join(', '));
+    if (h.originalAuthors.length && h.originalAuthors.join() !== h.authors.join()) partes.push('Historia original: ' + h.originalAuthors.join(', '));
+    if (h.publisher) partes.push('Editorial: ' + h.publisher);
+    return partes.join(' · ');
+  }
+
+  function tarjetaHistoria(h, i) {
+    return '<article class="rf-story">' +
+      portadaHTML(h.cover, h.title) +
+      '<div class="rf-story-body">' +
+        '<h3 class="rf-book-t">' + esc(h.title) + '</h3>' +
+        '<span class="rf-tag">' + esc(h.levelText) + '</span>' +
+        (h.description ? '<p class="rf-story-d">' + esc(h.description) + '</p>' : '') +
+        '<p class="rf-story-c">' + esc(creditos(h)) + ' · ' + esc(h.license) + '</p>' +
+        '<a class="rf2-btn rf2-btn--primary" href="' + esc(h.url) + '" target="_blank" rel="noopener" data-historia="' + i + '">Leer en StoryWeaver ↗</a>' +
+      '</div>' +
+    '</article>';
+  }
+
+  function cargando(el) { el.innerHTML = '<p class="rf-hip-small rf-shelf-wait">Cargando…</p>'; }
+  function error(el, msg, reintento) {
+    el.innerHTML = '<div class="rf-shelf-err"><p>' + esc(msg) + '</p><button type="button" class="rf2-btn">Reintentar</button></div>';
+    el.querySelector('button').onclick = reintento;
+  }
+
+  function cargarLibros(mas) {
+    var s = st.libros, grid = root.querySelector('#rf-libros-grid'), masEl = root.querySelector('#rf-libros-mas');
+    if (!mas) { s.page = 1; s.items = []; cargando(grid); }
+    masEl.innerHTML = '';
+    var token = ++s.token;
+    api('/api/lectura/libros?lang=' + s.lang + '&page=' + s.page + (s.q ? '&q=' + encodeURIComponent(s.q) : ''))
+      .then(function (d) {
+        if (token !== s.token || !root) return;
+        s.items = s.items.concat(d.libros || []);
+        grid.innerHTML = s.items.length ? s.items.map(tarjetaLibro).join('')
+          : '<p class="rf-hip-small">No encontramos libros con esa búsqueda en ese idioma. Prueba con el apellido del autor o con otra palabra del título.</p>';
+        if (d.hayMas) {
+          masEl.innerHTML = '<button type="button" class="rf2-btn">Ver más libros</button>';
+          masEl.querySelector('button').onclick = function () { s.page++; cargarLibros(true); };
+        }
+      })
+      .catch(function (e) { if (token === s.token && root) error(grid, e.message, function () { cargarLibros(false); }); });
+  }
+
+  function cargarHistorias(mas) {
+    var s = st.historias, grid = root.querySelector('#rf-historias-grid'), masEl = root.querySelector('#rf-historias-mas');
+    if (!mas) { s.page = 1; s.items = []; cargando(grid); }
+    masEl.innerHTML = '';
+    var token = ++s.token;
+    api('/api/lectura/historias?lang=' + s.lang + '&page=' + s.page + (s.nivel ? '&nivel=' + s.nivel : '') + (s.q ? '&q=' + encodeURIComponent(s.q) : ''))
+      .then(function (d) {
+        if (token !== s.token || !root) return;
+        s.items = s.items.concat(d.historias || []);
+        grid.innerHTML = s.items.length ? s.items.map(tarjetaHistoria).join('')
+          : '<p class="rf-hip-small">No hay historias con esa búsqueda. Prueba con otra palabra o quita el filtro de nivel.</p>';
+        if (d.hayMas) {
+          masEl.innerHTML = '<button type="button" class="rf2-btn">Ver más historias</button>';
+          masEl.querySelector('button').onclick = function () { s.page++; cargarHistorias(true); };
+        }
+      })
+      .catch(function (e) { if (token === s.token && root) error(grid, e.message, function () { cargarHistorias(false); }); });
+  }
+
+  function bind() {
+    root.addEventListener('submit', function (e) {
+      var f = e.target.closest('form[data-f]');
+      if (!f) return;
+      e.preventDefault();
+      var s = st[f.getAttribute('data-f')];
+      s.q = f.q.value.trim();
+      s.lang = f.lang.value;
+      if (f.getAttribute('data-f') === 'libros') cargarLibros(false); else cargarHistorias(false);
+    });
+    root.addEventListener('change', function (e) {
+      var f = e.target.closest('form[data-f]');
+      if (f && e.target.name === 'lang') f.requestSubmit ? f.requestSubmit() : f.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }));
+    });
+    root.addEventListener('click', function (e) {
+      var chip = e.target.closest('[data-nivel]');
+      if (chip) {
+        st.historias.nivel = chip.getAttribute('data-nivel');
+        root.querySelectorAll('[data-nivel]').forEach(function (b) { b.setAttribute('aria-pressed', String(b === chip)); });
+        cargarHistorias(false);
+        return;
+      }
+      var a = e.target.closest('[data-historia]');
+      if (a) {
+        var h = st.historias.items[parseInt(a.getAttribute('data-historia'), 10)];
+        if (h) registrar({ tipo: 'sesion', fuente: 'storyweaver', obraId: String(h.id), titulo: h.title, minutos: 0 });
+      }
+    });
+  }
+
+  function mount(el) {
+    if (!el) return;
+    root = el;
+    st = {
+      libros: { q: '', lang: lenguaInicial(), page: 1, items: [], token: 0 },
+      historias: { q: '', lang: lenguaInicial(), nivel: '', page: 1, items: [], token: 0 }
+    };
+    render();
+    bind();
+    cargarLibros(false);
+    cargarHistorias(false);
+    vaciar();
+  }
+
+  window.ReyFilosofoLecturas = { mount: mount };
+})();
