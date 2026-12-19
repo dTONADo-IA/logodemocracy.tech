@@ -22,6 +22,7 @@ const CLASICOS_ES = [
   { id: 17073, title: 'La Regenta', authors: ['Leopoldo Alas «Clarín»'] }
 ].map(function (b) { return Object.assign({ lang: 'es', cover: portada(b.id), descargas: null }, b); });
 
+const CATALOGO_URL = 'https://www.gutenberg.org/cache/epub/feeds/pg_catalog.csv';
 const cache = new Map();
 function guardar(k, v, ms) {
   cache.set(k, { v: v, hasta: Date.now() + ms });
@@ -64,6 +65,86 @@ function idioma(l) {
   return IDIOMAS.indexOf(l) >= 0 ? l : 'es';
 }
 
+// ───────── Catálogo propio (búsqueda rápida sin depender de Gutendex) ─────────
+// Gutenberg publica su catálogo completo como CSV. Se baja una vez por
+// instancia del servidor y se busca en memoria: una búsqueda tarda milisegundos.
+
+function sinTildes(s) {
+  return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim();
+}
+
+// CSV con comillas, comas y saltos de línea dentro de los campos.
+function filasCSV(txt, alFila) {
+  let campo = '', fila = [], comillas = false;
+  for (let i = 0; i < txt.length; i++) {
+    const c = txt[i];
+    if (comillas) {
+      if (c === '"') { if (txt[i + 1] === '"') { campo += '"'; i++; } else comillas = false; }
+      else campo += c;
+    } else if (c === '"') comillas = true;
+    else if (c === ',') { fila.push(campo); campo = ''; }
+    else if (c === '\n' || c === '\r') {
+      if (c === '\r' && txt[i + 1] === '\n') i++;
+      fila.push(campo); campo = '';
+      alFila(fila); fila = [];
+    } else campo += c;
+  }
+  if (campo || fila.length) { fila.push(campo); alFila(fila); }
+}
+
+// «Dickens, Charles, 1812-1870; Browne, Hablot K. [Illustrator]» → ['Charles Dickens']
+function autoresCSV(s) {
+  return String(s || '').split(';').map(function (a) {
+    a = a.replace(/\[[^\]]*\]/g, '').replace(/,?\s*-?\d{3,4}\??\s*-\s*\d{0,4}\??/g, '').replace(/,?\s*(BCE|CE|active|fl\.).*$/i, '').trim().replace(/,$/, '');
+    return nombre(a);
+  }).filter(Boolean).slice(0, 3);
+}
+
+function indexar(txt) {
+  const porLengua = {};
+  let cab = null;
+  filasCSV(txt, function (f) {
+    if (!cab) { cab = f.map(function (x) { return x.trim().toLowerCase(); }); return; }
+    const o = {}; cab.forEach(function (k, i) { o[k] = f[i]; });
+    if (!o['text#'] || (o.type && o.type !== 'Text')) return;
+    const libro = { id: parseInt(o['text#'], 10), title: String(o.title || '').replace(/\s+/g, ' ').trim(), authors: autoresCSV(o.authors) };
+    if (!libro.id || !libro.title) return;
+    libro.n = sinTildes(libro.title + ' ' + libro.authors.join(' '));
+    libro.nt = sinTildes(libro.title);
+    String(o.language || '').split(/[;,]\s*/).forEach(function (l) {
+      l = l.trim().toLowerCase();
+      if (IDIOMAS.indexOf(l) < 0) return;
+      (porLengua[l] = porLengua[l] || []).push(libro);
+    });
+  });
+  return porLengua;
+}
+
+let catalogo = null, catalogoPromesa = null;
+function cargarCatalogo() {
+  if (catalogo) return Promise.resolve(catalogo);
+  if (!catalogoPromesa) {
+    catalogoPromesa = traer(CATALOGO_URL, 30000, 'text/csv')
+      .then(function (txt) { catalogo = indexar(txt); return catalogo; })
+      .catch(function (e) { catalogoPromesa = null; throw e; });
+  }
+  return catalogoPromesa;
+}
+
+function buscarEnCatalogo(cat, q, lang, page) {
+  const palabras = sinTildes(q).split(' ').filter(function (w) { return w.length > 1 || /\d/.test(w); });
+  if (!palabras.length) return [];
+  const lista = (cat[lang] || []).filter(function (b) {
+    return palabras.every(function (w) { return b.n.indexOf(w) >= 0; });
+  });
+  lista.sort(function (a, b) {
+    const pa = palabras.every(function (w) { return a.nt.indexOf(w) >= 0; }) ? 0 : 1;
+    const pb = palabras.every(function (w) { return b.nt.indexOf(w) >= 0; }) ? 0 : 1;
+    return pa - pb || a.id - b.id;
+  });
+  return lista;
+}
+
 async function buscar(opts) {
   const q = String(opts && opts.q || '').trim().slice(0, 80);
   const lang = idioma(opts && opts.lang);
@@ -72,9 +153,23 @@ async function buscar(opts) {
   const ya = leerCache(key);
   if (ya) return ya;
 
+  if (q) {
+    try {
+      const cat = await cargarCatalogo();
+      const todos = buscarEnCatalogo(cat, q, lang, page);
+      const POR_PAGINA = 32;
+      const libros = todos.slice((page - 1) * POR_PAGINA, page * POR_PAGINA).map(function (b) {
+        return { id: b.id, title: b.title, authors: b.authors, lang: lang, cover: portada(b.id), descargas: null };
+      });
+      return guardar(key, { ok: true, total: todos.length, page: page, hayMas: todos.length > page * POR_PAGINA, libros: libros }, 6 * 3600 * 1000);
+    } catch (e) {
+      console.error('[LECTURA] Catálogo de Gutenberg no disponible, uso Gutendex:', e.message);
+    }
+  }
+
   const url = GUTENDEX + '?languages=' + lang + '&page=' + page + (q ? '&search=' + encodeURIComponent(q) : '');
   try {
-    const d = await traer(url, 9000, 'application/json');
+    const d = await traer(url, q ? 25000 : 12000, 'application/json');
     const libros = (d.results || [])
       .filter(function (b) {
         return Object.keys(b.formats || {}).some(function (k) { return k.indexOf('text/plain') === 0; });
@@ -236,4 +331,4 @@ async function libro(idRaw) {
   return guardar(key, out, 30 * 60 * 1000);
 }
 
-module.exports = { buscar: buscar, libro: libro, procesar: procesar, nombre: nombre, CLASICOS_ES: CLASICOS_ES };
+module.exports = { buscar: buscar, libro: libro, procesar: procesar, nombre: nombre, CLASICOS_ES: CLASICOS_ES, indexar: indexar, buscarEnCatalogo: buscarEnCatalogo, autoresCSV: autoresCSV };

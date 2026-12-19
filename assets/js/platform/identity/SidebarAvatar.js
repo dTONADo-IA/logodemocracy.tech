@@ -33,7 +33,32 @@
   var PHOTO_IDS = {"bosque":10, "montana":29, "rio":28, "valle":62, "colinas":46, "costa":16, "nube":38, "gotas":41, "cactus":35, "pinas":80, "flores":82, "uvas":75, "libro":24, "faro":58, "puerta":78, "cafe":63};
   var LEGACY_GALLERY = ['fox','owl','cat','dog','wolf','bear','rabbit','turtle','octopus','whale','butterfly','leaf'];
 
+  // Calcula la imagen del avatar sin tocar el DOM (la usa también el botón del Rey Filósofo).
+  function fuente(info) {
+    var avatar = info && info.avatar;
+    var legacyId = info && info.avatar_id;
+    var src = null, fallback = null;
+    if (avatar && avatar.kind === 'upload' && info.avatar_url) src = info.avatar_url;
+    else if (avatar && avatar.kind === 'preset' && avatar.value) {
+      src = LEGACY_GALLERY.indexOf(avatar.value) !== -1
+        ? '/assets/avatares/gallery/' + encodeURIComponent(avatar.value) + '.svg'
+        : '/assets/avatares/fotos/' + encodeURIComponent(avatar.value) + '.jpg';
+      if (PHOTO_IDS[avatar.value]) fallback = 'https://picsum.photos/id/' + PHOTO_IDS[avatar.value] + '/256/256.jpg';
+    } else if (legacyId) src = '/assets/avatares/' + encodeURIComponent(legacyId) + '.svg';
+    var nombre = info && (info.display_name || info.name);
+    return { src: src, fallback: fallback, inicial: nombre ? String(nombre).trim().charAt(0).toUpperCase() : '' };
+  }
+
+  var ultimo = { logged: false, src: null, fallback: null, inicial: '' };
+  function avisar(logged, info) {
+    var f = logged ? fuente(info || {}) : { src: null, fallback: null, inicial: '' };
+    ultimo = { logged: !!logged, src: f.src, fallback: f.fallback, inicial: f.inicial };
+    try { window.dispatchEvent(new CustomEvent('ld:avatar', { detail: ultimo })); } catch (e) { /* sin CustomEvent */ }
+  }
+  window.LDAvatar = { actual: function () { return ultimo; }, refrescar: function () { return refresh(); } };
+
   function renderAvatar(info) {
+    avisar(true, info);
     var node = badge();
     if (!node) return;
     if (!node.dataset.originalLetter) node.dataset.originalLetter = (node.textContent || '').trim();
@@ -122,20 +147,20 @@
   var refreshing = false;
   async function refresh() {
     var node = badge();
-    if (!node) return;
-    if (!node.dataset.originalLetter) node.dataset.originalLetter = (node.textContent || '').trim();
+    if (node && !node.dataset.originalLetter) node.dataset.originalLetter = (node.textContent || '').trim();
     if (refreshing) return;
     refreshing = true;
     try {
       await ensurePlatformDependencies();
       if (typeof CurrentUser === 'undefined' || !CurrentUser.exists || !CurrentUser.exists()) {
-        restoreLetter(node);
+        avisar(false);
+        if (node) restoreLetter(node);
         return;
       }
       var info = await ProfileService.getUserInfo();
       renderAvatar(info || {});
     } catch (error) {
-      restoreLetter(node);
+      if (node) restoreLetter(node);
     } finally {
       refreshing = false;
     }

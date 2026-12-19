@@ -915,8 +915,19 @@ function renderSpeechText(content, messageIndex) {
   // RENDER DEL LAUNCHER
   // ═════════════════════════════════════════════════════
 
+  function avisarPanel(abierto) {
+    try { window.dispatchEvent(new CustomEvent('rf:panel', { detail: { open: !!abierto } })); } catch (e) { /* navegadores antiguos */ }
+  }
+
   function renderLauncher() {
     if (!container) return;
+
+    // Con el botón global del Rey Filósofo (RFTutorDock) no hay lanzador propio.
+    if (window.RFTutorDock) {
+      container.innerHTML = '';
+      avisarPanel(false);
+      return;
+    }
 
     container.innerHTML = `
       <button id="rf-launcher-btn" title="Rey Filósofo" style="
@@ -1115,7 +1126,7 @@ function renderSpeechText(content, messageIndex) {
             color:var(--rf-faint, rgba(229,231,235,.4));
             font-size:.8rem;
           ">
-            Cuéntale al Rey Filósofo qué te gustaría entender mejor sobre este documento.
+            ${escapeHtml((state.activeAsset && state.activeAsset.metadata && state.activeAsset.metadata.emptyText) || 'Cuéntale al Rey Filósofo qué te gustaría entender mejor sobre este documento.')}
           </p>
         `;
 
@@ -1161,23 +1172,7 @@ function renderSpeechText(content, messageIndex) {
     // ═══════════════════════════════════════════════════
 
     container.innerHTML = `
-      <div id="rf-panel" style="
-        position:fixed;
-        bottom:24px;
-        right:24px;
-        z-index:9999;
-        width:340px;
-        max-width:calc(100vw - 32px);
-        height:460px;
-        max-height:calc(100vh - 48px);
-        background:var(--rf-bg, #0a0a0a);
-        border:1px solid var(--rf-accent-border, rgba(59,130,246,.3));
-        border-radius:10px;
-        display:flex;
-        flex-direction:column;
-        box-shadow:0 8px 30px rgba(0,0,0,.5);
-        overflow:hidden;
-      ">
+      <div id="rf-panel" class="rf-dock-panel" role="dialog" aria-label="Rey Filósofo, tu tutor">
 
         <div style="
           padding:12px 14px;
@@ -1191,11 +1186,13 @@ function renderSpeechText(content, messageIndex) {
             font-size:.85rem;
             font-weight:500;
           ">
-            🏛 Rey Filósofo
+            <span class="rf-dock-avatar" aria-hidden="true"></span>
+            <span class="rf-dock-name">Rey Filósofo<small>tu tutor</small></span>
           </span>
 
           <button
             id="rf-close-btn"
+            aria-label="Cerrar"
             style="
               background:none;
               border:none;
@@ -1274,6 +1271,8 @@ function renderSpeechText(content, messageIndex) {
     // ═══════════════════════════════════════════════════
     // EVENTOS DEL PANEL
     // ═══════════════════════════════════════════════════
+
+    avisarPanel(true);
 
     const closeBtn =
       document.getElementById('rf-close-btn');
@@ -1503,6 +1502,19 @@ function renderSpeechText(content, messageIndex) {
 
     sendMessage(text, rfOverride) {
       return sendMessage(text, rfOverride);
+    },
+
+    // Vuelve a mostrar la conversación en curso, si la hay.
+    show() {
+      if (!state.activeAsset) return false;
+      if (!container) this.init();
+      state.isOpen = true;
+      renderPanel();
+      return true;
+    },
+
+    isOpen() {
+      return !!state.isOpen;
     },
 
 

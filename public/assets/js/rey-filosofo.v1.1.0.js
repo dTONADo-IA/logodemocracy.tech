@@ -844,7 +844,7 @@ function renderLoginForm(root) {
       <header class="rf2-head">
         <div class="view-eyebrow">Tu espacio</div>
         <h1 class="view-title">Mi cuenta</h1>
-        <p class="rf2-lead">Puedes usar el Rey Filósofo como invitado. Con una cuenta, tu biblioteca y tu perfil de aprendizaje quedan guardados para que los retomes cuando quieras.</p>
+        <p class="rf2-lead">Puedes usar el Rey Filósofo como invitado. Con una cuenta, tu perfil de aprendizaje, tus documentos y tus insignias quedan guardados para que los retomes cuando quieras.</p>
       </header>
 
       <div class="rf2-panel rf2-auth">
@@ -1695,6 +1695,9 @@ function updateAuthStatusLabel() {
 }
 
 function navigateTo(viewName) {
+  // Crear documentos y la biblioteca viven ahora en la Academia.
+  var mudadas = { biblioteca: 'crear', aprende: 'crear' };
+  if (mudadas[viewName]) { window.location.href = '/pages/archive-template.html#espacio=' + mudadas[viewName]; return; }
   if (views[currentView] && views[currentView].onExit) {
     views[currentView].onExit();
   }
@@ -1777,9 +1780,9 @@ var views = {
         return `
           <div class="view rf2">
             <header class="rf2-head">
-              <div class="view-eyebrow">Tutor cognitivo · beta</div>
+              <div class="view-eyebrow">Tu perfil y tu progreso · beta</div>
               <h1 class="view-title">Rey Filósofo eres tú</h1>
-              <p class="rf2-lead">Un tutor que te acompaña a leer y a comprender mejor. No decide qué debes pensar: te ayuda a gobernar tu propio entendimiento.</p>
+              <p class="rf2-lead">Aquí ves lo que vas aprendiendo en todos los módulos de LogoDemocracy. Y en cualquier módulo, el botón redondo con tu foto (abajo a la derecha) abre al Rey Filósofo como tutor: tu alter ego para pensar en voz alta.</p>
             </header>
 
             <section class="rf-next" id="rf-next" aria-live="polite"></section>
@@ -1787,7 +1790,7 @@ var views = {
             <section class="rf2-section">
               <h2 class="rf2-h2">Cómo funciona</h2>
               <ol class="rf-flow">
-                <li><strong>Lees.</strong> En la Academia hay textos de unos cinco minutos. Puedes preguntarle al tutor por cualquier parte, y marcar un fragmento solo si quieres algo puntual.</li>
+                <li><strong>Trabajas en cualquier módulo.</strong> Lees en la Academia, resuelves en Principia Matemática, comparas en «¿En qué se parece?». Cuando algo no se entiende, tocas el botón del Rey Filósofo y le preguntas.</li>
                 <li><strong>Pides la ayuda que necesitas.</strong> Primero una pista; si hace falta, un ejemplo, una comparación o la explicación completa.</li>
                 <li><strong>Lo dices con tus palabras.</strong> Al final explicas la idea a tu manera. Eso, y no una nota, es lo que cuenta.</li>
                 <li><strong>Tu perfil se ajusta, y tú lo puedes discutir.</strong> Con lo que haces, el tutor arma una hipótesis sobre cómo aprendes. Siempre puedes verla, cuestionarla o borrarla.</li>
@@ -1804,7 +1807,7 @@ var views = {
             <section class="rf2-cta" id="rf-cta-crear-cuenta">
               <div>
                 <div class="rf2-cta-title">Guarda tu recorrido</div>
-                <p class="rf2-cta-text">Puedes usar el Rey Filósofo como invitado. Con una cuenta, tu biblioteca y tu perfil quedan guardados.</p>
+                <p class="rf2-cta-text">Puedes usar el Rey Filósofo como invitado. Con una cuenta, tu perfil y tus documentos quedan guardados.</p>
               </div>
               <button type="button" class="rf2-btn rf2-btn--primary" data-rf-nav="usuario">Crear cuenta o iniciar sesión</button>
             </section>
@@ -2246,7 +2249,7 @@ var views = {
 
     // Establecer la vista inicial (#biblioteca, #perfil-aprendizaje… abren esa pestaña)
     var rfHash = (location.hash || '').replace('#', '');
-    navigateTo(['biblioteca', 'perfil-aprendizaje', 'usuario'].indexOf(rfHash) >= 0 ? rfHash : 'inicio');
+    navigateTo(['perfil-aprendizaje', 'usuario'].indexOf(rfHash) >= 0 ? rfHash : (rfHash === 'biblioteca' ? 'biblioteca' : 'inicio'));
 
     // Exponer funciones necesarias globalmente para interactuar desde el HTML u otros scripts
     window.ReyFilosofo = {

@@ -1,0 +1,37 @@
+/* Academia · espacios (lecturas de 5 minutos, crear, libros completos, leer con tus hijos) */
+.ac-spaces {
+  display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none;
+  max-width: var(--ac-w, 760px); margin: 0 auto 20px; padding: 2px 2px 10px;
+  border-bottom: 1px solid var(--ld-border);
+}
+.ac-spaces::-webkit-scrollbar { display: none; }
+.ac-spaces button {
+  flex: none; min-height: 40px; padding: 0 14px; border-radius: 999px;
+  border: 1px solid var(--ld-border); background: transparent; color: var(--ld-text);
+  font: 500 14px/1 Inter, system-ui, sans-serif; cursor: pointer; white-space: nowrap;
+}
+.ac-spaces button:hover { border-color: var(--ld-accent); }
+.ac-spaces button.is-on { background: var(--ld-accent-soft); color: var(--ld-accent-soft-text); border-color: transparent; font-weight: 600; }
+.ac-spaces .ac-short { display: none; }
+@media (max-width: 520px) { .ac-spaces .ac-long { display: none; } .ac-spaces .ac-short { display: inline; } }
+
+/* El espacio ocupa el lugar del documento */
+.ac-space.md-main { padding: 0 !important; flex: none !important; background: transparent !important; max-width: 960px; margin: 0 auto; }
+.ac-space[hidden] { display: none !important; }
+.ac-space .document-content { max-width: none !important; padding: 0 !important; }
+.ac-space-head { margin-bottom: 18px; }
+.ac-space .view-eyebrow { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--ld-accent); font-weight: 600; margin-bottom: 4px; }
+.ac-space .view-title { font: 600 28px/1.2 Fraunces, Georgia, serif; margin: 0 0 8px; color: var(--ld-text); }
+.ac-space-back { border: 0; background: transparent; color: var(--ld-accent) !important; padding: 0 !important; min-height: 36px; font: 500 15px Inter, system-ui, sans-serif !important; cursor: pointer; background-image: none !important; }
+.md-main .document-content .ac-space-back { background: transparent !important; color: var(--ld-accent) !important; }
+body.ac-en-espacio .ac-reading-bar, body.ac-en-espacio #acComp { display: none !important; }
+
+/* Consejos para leer con niños */
+.rf-ninos-tips { padding: 16px 18px; border-radius: 12px; background: var(--ld-accent-soft); color: var(--ld-accent-soft-text); margin: 0 0 16px; line-height: 1.5; }
+.rf-ninos-tips strong { display: block; margin-bottom: 6px; font-weight: 600; }
+.rf-ninos-tips ul { margin: 0; padding-left: 20px; }
+.rf-ninos-tips li { margin: 4px 0; color: inherit !important; font-size: 15px !important; }
+body.ac-en-espacio main.document > .document-content,
+body.ac-en-espacio main.document > #acWelcome,
+body.ac-en-espacio main.document > .document-header { display: none !important; }
+.ac-space #rf-estante-libros { display: none; }

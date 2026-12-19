@@ -181,12 +181,32 @@
       ? '<button class="rf2-btn' + (n === 0 ? ' rf2-btn--primary' : '') + '" data-rf-hip-nav="microtests">' + (n === 0 ? 'Hacer el primer microtest' : (n === null ? 'Ver los microtests' : 'Hacer el siguiente')) + '</button>'
       : '<button class="rf2-btn" data-rf-hip-nav="microtests">Ver mis microtests</button>';
     return '<section class="rf-hip-section rf-step-section">' +
-      '<div class="rf-step-label">1 · Cómo empezamos</div>' +
+      '<div class="rf-step-label">Punto de partida</div>' +
       '<h2 class="rf-hip-h2">Una primera intuición</h2>' +
       '<p>Cinco actividades breves preguntan cómo prefieres entrar a un contenido nuevo. Son opcionales y no tienen puntaje: solo abren tu perfil.</p>' +
       (chips ? '<ul class="rf-mt-chips">' + chips + '</ul>' : '') + estado +
       '<div class="rf-hip-actions">' + boton + '</div>' +
     '</section>';
+  }
+
+  // Módulos que alimentan el perfil. Todos pesan lo mismo: el perfil no
+  // privilegia un ámbito (lectura) sobre otro (matemática, comparación…).
+  var MODULOS = [
+    { id: 'academia', nombre: 'Academia', que: 'Leer y comprender', url: '/pages/archive-template.html' },
+    { id: 'principia', nombre: 'Principia Matemática', que: 'La matemática como lenguaje', url: '/pages/principia.html' },
+    { id: 'parecido', nombre: '¿En qué se parece?', que: 'Comparar con la mirada de Bateson', url: '/pages/en-que-se-parece.html' },
+    { id: 'logos', nombre: 'Logos', que: 'Entender un desacuerdo', url: '/pages/logos.html' },
+    { id: 'sophia', nombre: 'Sophia', que: 'Examinar tu razonamiento', url: '/pages/sophia.html' },
+    { id: 'clio', nombre: 'Clío', que: 'Investigar el origen de una ley', url: '/pages/clio.html' },
+    { id: 'agora', nombre: 'Ágora', que: 'Conversar entre distintos', url: '/pages/agora.html' }
+  ];
+
+  function seccionModulo(m, inner, cuantas) {
+    return '<section class="rf-hip-section rf-mod-section" id="rf-mod-' + m.id + '">' +
+      '<div class="rf-mod-head"><div><div class="rf-step-label">' + esc(m.que) + '</div>' +
+      '<h2 class="rf-hip-h2">' + esc(m.nombre) + '</h2></div>' +
+      '<a class="rf-hip-small rf-mod-link" href="' + m.url + '">Ir al módulo →</a></div>' +
+      inner + '</section>';
   }
 
   function renderPerfil(root) {
@@ -198,65 +218,56 @@
     var mats = hip.filter(function (h) { return h.ambito === 'matematica'; });
     var lecturas = hip.filter(function (h) { return h.ambito === 'lectura_libre'; });
     var zonas = d.zonas || {};
+    var porModulo = { academia: zdps.length + lecturas.length, principia: mats.length, parecido: comps.length };
 
     var html = '<div class="rf-hip">' +
-      '<p class="rf-hip-lead">Tu perfil se arma en tres momentos: una primera intuición, lo que vamos viendo cuando lees y dónde estás creciendo. Cada cosa trae su porqué, y si algo no te representa, lo puedes decir.</p>';
+      '<p class="rf-hip-lead">Tu perfil reúne lo que haces en cada módulo de LogoDemocracy. Ninguno pesa más que otro: cada uno muestra una forma distinta de pensar. Cada afirmación trae su porqué, y si algo no te representa, lo puedes decir.</p>';
+
+    html += '<nav class="rf-mod-grid" aria-label="Tu perfil por módulo">' + MODULOS.map(function (m) {
+      var n = porModulo[m.id] || 0;
+      var activo = porModulo.hasOwnProperty(m.id);
+      return '<a class="rf-mod-card' + (n ? ' is-on' : '') + '" href="' + (activo ? '#rf-mod-' + m.id : m.url) + '">' +
+        '<strong>' + esc(m.nombre) + '</strong>' +
+        '<small>' + (n ? n + (n === 1 ? ' observación' : ' observaciones') : (activo ? 'Aún sin observaciones' : 'Pronto en tu perfil')) + '</small></a>';
+    }).join('') + '</nav>';
 
     html += seccionMicrotests();
-
     html += '<section class="rf-hip-section rf-step-section">' +
-      '<div class="rf-step-label">2 · Lo que vamos viendo</div>' +
-      '<h2 class="rf-hip-h2">Cómo abordas un contenido</h2>' +
+      '<h3 class="rf-hip-h3">Cómo abordas un contenido</h3>' +
       (formas.length
         ? formas.map(hypothesisCard).join('')
-        : '<p class="rf-hip-small">Aparecerá aquí cuando hagas el primer microtest. Después se pone a prueba con lo que haces al leer.</p>') +
+        : '<p class="rf-hip-small">Aparecerá aquí cuando hagas el primer microtest. Después se pone a prueba con lo que haces en cada módulo.</p>') +
     '</section>';
 
     var leyenda = ['autonomia', 'zdp', 'apoyo_alto'].map(function (z) {
       return zonas[z] ? '<li><span class="rf-hip-zone rf-hip-zone--' + z + '">' + esc(zonas[z].nombre) + '</span> ' + esc(zonas[z].texto) + '</li>' : '';
     }).join('');
     var abiertos = d.episodios && d.episodios.abiertos;
-    html += '<section class="rf-hip-section rf-step-section" id="rf-zdp">' +
-      '<div class="rf-step-label">3 · Dónde estás creciendo</div>' +
-      '<h2 class="rf-hip-h2">Tu zona de desarrollo próximo</h2>' +
-      '<p>Es la distancia entre lo que ya logras solo y lo que logras con un poco de ayuda (la idea es del psicólogo Lev Vygotsky). Se calcula con cuánta ayuda del tutor necesitaste para explicar con tus palabras la idea de un texto. No es una nota: cambia con cada lectura.</p>' +
+    html += seccionModulo(MODULOS[0],
+      '<h3 class="rf-hip-h3" id="rf-zdp">Dónde estás creciendo al leer</h3>' +
+      '<p>Tu zona de desarrollo próximo es la distancia entre lo que ya logras solo y lo que logras con un poco de ayuda (la idea es del psicólogo Lev Vygotsky). Se calcula con cuánta ayuda del tutor necesitaste para explicar con tus palabras la idea de un texto. No es una nota: cambia con cada lectura.</p>' +
       (leyenda ? '<ul class="rf-zone-list">' + leyenda + '</ul>' : '') +
       (zdps.length
         ? zdps.map(hypothesisCard).join('')
         : emptyState(abiertos
             ? 'Tienes ' + abiertos + ' ' + (abiertos === 1 ? 'pregunta abierta' : 'preguntas abiertas') + ' con el tutor. Para que cuenten, termina explicando la idea con tus palabras.'
             : 'Se llena cuando lees en la Academia, le preguntas al tutor y explicas una idea con tus palabras.')) +
-    '</section>';
-
-    html += '<section class="rf-hip-section rf-step-section" id="rf-mat">' +
-      '<div class="rf-step-label">4 · Razonamiento matemático</div>' +
-      '<h2 class="rf-hip-h2">Tu punto de partida en matemática</h2>' +
-      '<p>Viene de Principia Matemática: el diagnóstico abre la hipótesis y cada ejercicio que resuelves (sin ayuda, con pistas o viendo la solución) la confirma o la corrige.</p>' +
-      (mats.length
-        ? mats.map(hypothesisCard).join('')
-        : emptyState('Se llena cuando haces el diagnóstico o practicas en Principia Matemática.')) +
-      '<p class="rf-hip-small"><a href="/pages/principia.html">Ir a Principia Matemática →</a></p>' +
-    '</section>';
-
-    html += '<section class="rf-hip-section rf-step-section" id="rf-comp">' +
-      '<div class="rf-step-label">5 · Razonamiento por comparación</div>' +
-      '<h2 class="rf-hip-h2">Cómo comparas dos ideas</h2>' +
-      '<p>Viene de «¿En qué se parece?». Se compara el nivel al que llegas por tu cuenta (tu intuición, antes del análisis) con el que alcanzas con apoyo (tu formulación final). Los niveles son tres: superficie, estructura y la pauta que conecta.</p>' +
-      (comps.length
-        ? comps.map(hypothesisCard).join('')
-        : '<p class="rf-hip-small">Se llena cuando comparas dos cosas en «¿En qué se parece?» y, al final, escribes tu formulación.</p>') +
-      '<p class="rf-hip-small"><a href="/pages/en-que-se-parece.html">Ir a ¿En qué se parece? →</a></p>' +
-    '</section>';
-
-    html += '<section class="rf-hip-section rf-step-section" id="rf-lectura">' +
-      '<div class="rf-step-label">6 · Lectura por tu cuenta</div>' +
-      '<h2 class="rf-hip-h2">Cómo lees cuando nadie te lo pide</h2>' +
-      '<p>Viene de los libros completos (Project Gutenberg) y las historias ilustradas (StoryWeaver) de tu biblioteca. No hay nota: miramos cuánto lees, en qué formato y si escribes lo que te quedó.</p>' +
+      '<h3 class="rf-hip-h3" id="rf-lectura">Cómo lees por tu cuenta</h3>' +
+      '<p>Viene de los libros completos y de la biblioteca para leer con tus hijos de la Academia. No hay nota: miramos cuánto lees, en qué formato y si escribes lo que te quedó.</p>' +
       (lecturas.length
         ? lecturas.map(hypothesisCard).join('')
-        : '<p class="rf-hip-small">Se llena cuando abres un libro o una historia ilustrada desde Mi biblioteca.</p>') +
-      '<p class="rf-hip-small"><a href="/pages/rey-filosofo.html#biblioteca" data-rf-nav="biblioteca">Ir a Mi biblioteca →</a></p>' +
-    '</section>';
+        : '<p class="rf-hip-small">Se llena cuando abres un libro completo o una historia en la Academia.</p>'));
+
+    html += seccionModulo(MODULOS[1],
+      '<p>El diagnóstico abre la hipótesis y cada ejercicio que resuelves (sin ayuda, con pistas o viendo la solución) la confirma o la corrige.</p>' +
+      (mats.length ? mats.map(hypothesisCard).join('') : emptyState('Se llena cuando haces el diagnóstico o practicas en Principia Matemática.')));
+
+    html += seccionModulo(MODULOS[2],
+      '<p>Se compara el nivel al que llegas por tu cuenta (tu intuición, antes del análisis) con el que alcanzas con apoyo (tu formulación final). Los niveles son tres: superficie, estructura y la pauta que conecta.</p>' +
+      (comps.length ? comps.map(hypothesisCard).join('') : '<p class="rf-hip-small">Se llena cuando comparas dos cosas y, al final, escribes tu formulación.</p>'));
+
+    html += '<section class="rf-hip-section rf-mod-section"><h2 class="rf-hip-h2">Los demás módulos</h2>' +
+      '<p>Logos, Sophia, Clío y Ágora se irán sumando a tu perfil con sus propias observaciones e insignias.</p></section>';
 
     html += evidenceSection();
 

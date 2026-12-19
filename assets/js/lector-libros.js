@@ -50,7 +50,7 @@
   function estado(html, conBoton) {
     var el = $('lbEstado');
     el.hidden = false;
-    el.innerHTML = html + (conBoton ? '<p><button type="button" class="lb-btn" id="lbReintentar">Reintentar</button> <a class="lb-btn lb-btn--sec" href="/pages/rey-filosofo.html#biblioteca">Volver a la biblioteca</a></p>' : '');
+    el.innerHTML = html + (conBoton ? '<p><button type="button" class="lb-btn" id="lbReintentar">Reintentar</button> <a class="lb-btn lb-btn--sec" href="/pages/archive-template.html#espacio=libros">Volver a la Academia</a></p>' : '');
     var b = $('lbReintentar'); if (b) b.onclick = cargar;
   }
 
@@ -102,7 +102,7 @@
       '<label for="lbRefl">¿Qué te quedó? Escríbelo en una frase, con tus palabras. Es opcional, pero es lo que convierte leer en comprender.</label>' +
       '<textarea id="lbRefl" maxlength="600" rows="3" placeholder="Ej: el protagonista confunde lo que imagina con lo que ve."></textarea>' +
       '<div class="lb-fin-acc"><button type="button" class="lb-btn lb-btn--sec" id="lbGuardarRefl">Guardar en mi perfil</button>' +
-      (ultimo ? '<a class="lb-btn" href="/pages/rey-filosofo.html#biblioteca">Volver a la biblioteca</a>'
+      (ultimo ? '<a class="lb-btn" href="/pages/archive-template.html#espacio=libros">Volver a la Academia</a>'
               : '<button type="button" class="lb-btn" data-ir="sig">Siguiente: ' + esc(libro.secciones[i + 1].t) + ' →</button>') +
       '</div><p class="lb-small" id="lbReflMsg" role="status"></p>' +
     '</section>';

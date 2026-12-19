@@ -369,3 +369,20 @@
 .md-main .document-content .rf2 .rf-story p.rf-story-c { font-size: 12.5px; line-height: 1.4; margin: 0; color: var(--ld-muted); }
 .md-main .document-content .rf2 p.rf-shelf-lead { color: var(--ld-muted); }
 .md-main .document-content .rf2 .rf-story .rf-book-t { font-family: 'Inter', system-ui, sans-serif; font-size: 15px; }
+
+/* ── Perfil por módulo (todos con el mismo peso) · 2026-12-20 ── */
+.md-main .document-content .rf2 .rf-mod-grid, .rf-mod-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; margin: 6px 0 26px; }
+.md-main .document-content .rf2 a.rf-mod-card, a.rf-mod-card {
+  display: flex; flex-direction: column; gap: 4px; padding: 12px 14px; border-radius: 12px;
+  border: 1px solid var(--ld-border); background: var(--ld-card); color: var(--ld-text) !important; text-decoration: none !important;
+}
+a.rf-mod-card strong { font-size: 15px; font-weight: 600; line-height: 1.25; }
+a.rf-mod-card small { font-size: 12.5px; color: var(--ld-muted); line-height: 1.3; }
+a.rf-mod-card.is-on { border-color: var(--ld-accent); }
+a.rf-mod-card.is-on small { color: var(--ld-accent); }
+a.rf-mod-card:hover { border-color: var(--ld-accent); }
+.rf-mod-section { scroll-margin-top: 80px; }
+.rf-mod-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 8px; }
+.rf-mod-head .rf-hip-h2 { margin: 2px 0 0; }
+.rf-mod-link { color: var(--ld-accent) !important; text-decoration: none !important; }
+.rf-hip-h3 { font: 600 17px/1.35 Inter, system-ui, sans-serif; margin: 22px 0 8px; color: var(--ld-text); scroll-margin-top: 80px; }

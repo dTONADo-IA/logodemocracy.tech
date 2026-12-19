@@ -27,4 +27,16 @@ assert.ok(g.procesar('*** START OF THE PROJECT GUTENBERG EBOOK X ***\n\nCapítul
 assert.strictEqual(g.nombre('Cervantes Saavedra, Miguel de'), 'Miguel de Cervantes Saavedra');
 const sin = g.procesar('*** START OF THE PROJECT GUTENBERG EBOOK X ***\n\nUno.\n\nDos.\n\n*** END OF THE PROJECT GUTENBERG EBOOK X ***', 9);
 assert.strictEqual(sin.secciones.length, 1); assert.strictEqual(sin.secciones[0].t, 'Parte 1'); assert.strictEqual(sin.meta.title, 'Libro 9');
+const csv = 'Text#,Type,Issued,Title,Language,Authors,Subjects,LoCC,Bookshelves\n' +
+  '1400,Text,1998-07-01,Great Expectations,en,"Dickens, Charles, 1812-1870",x,PR,y\n' +
+  '98,Text,1994-01-01,"A Tale of Two Cities\nA Story of the French Revolution",en,"Dickens, Charles, 1812-1870; Browne, Hablot K. [Illustrator]",x,PR,y\n' +
+  '17013,Text,2005-01-01,Marianela,es,"Pérez Galdós, Benito, 1843-1920",x,PQ,y\n' +
+  '20000,Sound,2006-01-01,Audio,en,"Dickens, Charles",x,PR,y\n';
+const cat = g.indexar(csv);
+assert.strictEqual(cat.en.length, 2, 'solo textos'); assert.strictEqual(cat.es.length, 1);
+assert.deepStrictEqual(cat.en[1].authors, ['Charles Dickens', 'Hablot K. Browne']);
+assert.strictEqual(g.buscarEnCatalogo(cat, 'dickens', 'en', 1)[0].id, 98, 'orden por número');
+assert.strictEqual(g.buscarEnCatalogo(cat, 'great dickens', 'en', 1).length, 1);
+assert.strictEqual(g.buscarEnCatalogo(cat, 'GALDOS', 'es', 1)[0].title, 'Marianela', 'sin tildes ni mayúsculas');
+assert.strictEqual(g.buscarEnCatalogo(cat, 'galdos', 'en', 1).length, 0, 'respeta el idioma');
 console.log('gutenberg: todas las pruebas pasan');

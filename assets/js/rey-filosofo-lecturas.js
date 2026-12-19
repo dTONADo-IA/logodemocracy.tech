@@ -74,9 +74,10 @@
 
   // ───────── Vista ─────────
   function render() {
+    var quiere = function (k) { return st.estantes.indexOf(k) >= 0; };
     root.innerHTML =
-      '<div id="rf-seguir"></div>' +
-      '<section class="rf-shelf" aria-labelledby="rf-estante-libros">' +
+      (quiere('seguir') ? '<div id="rf-seguir"></div>' : '') +
+      (!quiere('libros') ? '' : '<section class="rf-shelf" aria-labelledby="rf-estante-libros">' +
         '<h2 class="rf-shelf-title" id="rf-estante-libros">Libros completos</h2>' +
         '<p class="rf-shelf-lead">Más de 70.000 libros de dominio público de <a href="https://www.gutenberg.org" target="_blank" rel="noopener">Project Gutenberg</a>, para leer enteros aquí, como en un lector electrónico: pasas las páginas tocando los bordes y el libro recuerda dónde quedaste.</p>' +
         '<form class="rf-shelf-search" data-f="libros" role="search">' +
@@ -86,10 +87,16 @@
         '</form>' +
         '<div class="rf-shelf-grid" id="rf-libros-grid" aria-live="polite"></div>' +
         '<div class="rf-shelf-more" id="rf-libros-mas"></div>' +
-      '</section>' +
-      '<section class="rf-shelf" aria-labelledby="rf-estante-historias">' +
-        '<h2 class="rf-shelf-title" id="rf-estante-historias">Historias ilustradas</h2>' +
-        '<p class="rf-shelf-lead">Historias con dibujos de <a href="https://storyweaver.org.in" target="_blank" rel="noopener">StoryWeaver</a> (Pratham Books), escritas e ilustradas por autores de todo el mundo y publicadas con licencia abierta. Son ideales para quienes empiezan a leer o para leer con niños. Se abren en el lector de StoryWeaver.</p>' +
+      '</section>') +
+      (!quiere('historias') ? '' : '<section class="rf-shelf" aria-labelledby="rf-estante-historias">' +
+        (st.ninos
+          ? '<div class="rf-ninos-tips"><strong>Leerle a un niño, incluso antes de que hable, es de lo mejor que podemos hacer por su lenguaje y su curiosidad.</strong>' +
+            '<ul><li>Lean juntos unos minutos al día, en el mismo momento (antes de dormir funciona bien).</li>' +
+            '<li>Señala los dibujos y pregúntale qué ve, qué cree que pasará, cómo se siente el personaje.</li>' +
+            '<li>Repetir el mismo cuento está bien: así aprende a anticipar y a contarlo.</li></ul></div>' +
+            '<p class="rf-shelf-lead">Cuentos ilustrados de <a href="https://storyweaver.org.in" target="_blank" rel="noopener">StoryWeaver</a> (Pratham Books), escritos e ilustrados por autores de todo el mundo, con licencia abierta. Por ahora se abren en el lector de StoryWeaver; muy pronto se leerán aquí mismo.</p>'
+          : '<h2 class="rf-shelf-title" id="rf-estante-historias">Historias ilustradas</h2>' +
+            '<p class="rf-shelf-lead">Historias con dibujos de <a href="https://storyweaver.org.in" target="_blank" rel="noopener">StoryWeaver</a> (Pratham Books), escritas e ilustradas por autores de todo el mundo y publicadas con licencia abierta. Se abren en el lector de StoryWeaver.</p>') +
         '<form class="rf-shelf-search" data-f="historias" role="search">' +
           '<input type="search" name="q" placeholder="Tema (ej: gato, mar, amistad)" aria-label="Buscar historias" maxlength="80">' +
           '<select name="lang" aria-label="Idioma">' + LENGUAS.map(function (l) { return '<option value="' + l[0] + '"' + (l[0] === st.historias.lang ? ' selected' : '') + '>' + l[1] + '</option>'; }).join('') + '</select>' +
@@ -101,8 +108,8 @@
         '<div class="rf-shelf-grid rf-shelf-grid--ilus" id="rf-historias-grid" aria-live="polite"></div>' +
         '<div class="rf-shelf-more" id="rf-historias-mas"></div>' +
         '<p class="rf-hip-small">Todas las historias de StoryWeaver usan la licencia <a href="https://creativecommons.org/licenses/by/4.0/deed.es" target="_blank" rel="noopener">CC BY 4.0</a>. En cada una mostramos a quienes la escribieron, la ilustraron y la publicaron.</p>' +
-      '</section>';
-    renderSeguir();
+      '</section>');
+    if (quiere('seguir')) renderSeguir();
   }
 
   function renderSeguir() {
@@ -234,17 +241,20 @@
     });
   }
 
-  function mount(el) {
+  function mount(el, opts) {
     if (!el) return;
+    opts = opts || {};
     root = el;
     st = {
+      estantes: opts.estantes || ['seguir', 'libros', 'historias'],
+      ninos: !!opts.ninos,
       libros: { q: '', lang: lenguaInicial(), page: 1, items: [], token: 0 },
-      historias: { q: '', lang: lenguaInicial(), nivel: '', page: 1, items: [], token: 0 }
+      historias: { q: '', lang: lenguaInicial(), nivel: opts.ninos ? 'facil' : '', page: 1, items: [], token: 0 }
     };
     render();
     bind();
-    cargarLibros(false);
-    cargarHistorias(false);
+    if (st.estantes.indexOf('libros') >= 0) cargarLibros(false);
+    if (st.estantes.indexOf('historias') >= 0) cargarHistorias(false);
     vaciar();
   }
 
