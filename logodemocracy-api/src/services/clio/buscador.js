@@ -24,7 +24,7 @@ const SINONIMOS = [
   ['luz', 'electricidad', 'electrico', 'electrica', 'energia', 'tarifa', 'distribuidora'],
   ['agua', 'aguas', 'hidrico', 'hidrica', 'sequia', 'riego', 'sanitaria', 'sanitario'],
   ['pension', 'afp', 'previsional', 'jubilacion', 'jubilado', 'cotizacion', 'vejez'],
-  ['salud', 'isapre', 'fonasa', 'hospital', 'medico', 'medicamento', 'farmaco', 'enfermedad'],
+  ['salud', 'isapre', 'fonasa', 'hospital', 'medico', 'medicamento', 'remedio', 'farmacia', 'farmaco', 'enfermedad'],
   ['educacion', 'colegio', 'escuela', 'escolar', 'universidad', 'estudiante', 'profesor', 'docente', 'cae', 'credito universitario'],
   ['vivienda', 'arriendo', 'arrendamiento', 'habitacional', 'casa', 'toma', 'campamento', 'dividendo'],
   ['trabajo', 'laboral', 'trabajador', 'sueldo', 'salario', 'remuneracion', 'empleo', 'jornada', 'despido'],
@@ -38,7 +38,7 @@ const SINONIMOS = [
   ['mujer', 'genero', 'igualdad', 'violencia', 'femicidio', 'acoso'],
   ['nino', 'nina', 'infancia', 'menor', 'adolescente', 'sename'],
   ['migracion', 'migrante', 'extranjero', 'inmigrante', 'refugiado'],
-  ['precio', 'costo', 'cuenta', 'tarifa', 'alza', 'cobro'],
+  ['precio', 'costo', 'cuenta', 'alza', 'cobro', 'valor'],
   ['lobby', 'gestion de interes', 'transparencia', 'probidad', 'conflicto de interes'],
   ['eleccion', 'electoral', 'voto', 'campana', 'partido', 'financiamiento'],
   ['indigena', 'pueblo originario', 'mapuche', 'aymara', 'rapa nui'],
@@ -48,11 +48,13 @@ const SINONIMOS = [
   ['drogas', 'droga', 'alcohol', 'cannabis', 'marihuana', 'narcotrafico']
 ].map(g => g.map(raiz));
 
+// Grupos que solo matizan (precio, cuenta…): suman puntaje, pero no bastan por sí solos
+const GENERICOS = ['precio'];
 function interpretar(texto) {
   const base = [...new Set(tokens(texto))];
   return base.slice(0, 8).map(t => {
     const g = SINONIMOS.find(gr => gr.some(s => s === t || (t.length > 4 && s.startsWith(t)) || (s.length > 4 && t.startsWith(s))));
-    return { palabra: t, variantes: [...new Set([t].concat(g || []))].slice(0, 10) };
+    return { palabra: t, variantes: [...new Set([t].concat(g || []))].slice(0, 10), generico: !!g && GENERICOS.includes(g[0]) };
   });
 }
 function buscarTema(texto, limite = 20) {
@@ -63,8 +65,9 @@ function buscarTema(texto, limite = 20) {
   const N = I.proyectos.length;
   const idf = t => Math.log(1 + N / (1 + (DF.get(t) || 0)));
   const res = [];
+  const hayTema = grupos.some(g => !g.generico);
   I.proyectos.forEach((p, i) => {
-    const toks = TOKS[i]; let puntaje = 0, grupos_ok = 0;
+    const toks = TOKS[i]; let puntaje = 0, grupos_ok = 0, tema_ok = !hayTema;
     grupos.forEach(g => {
       let mejor = 0;
       g.variantes.forEach((v, k) => {
@@ -72,9 +75,10 @@ function buscarTema(texto, limite = 20) {
         const esta = partes.length > 1 ? norm(p[1]).includes(v) : toks.has(v);
         if (esta) mejor = Math.max(mejor, (k === 0 ? 1.4 : 1) * (partes.length > 1 ? 4 : idf(v)));
       });
-      if (mejor) { puntaje += mejor; grupos_ok++; }
+      if (mejor) { puntaje += g.generico ? mejor * 0.5 : mejor; grupos_ok++; if (!g.generico) tema_ok = true; }
     });
-    if (grupos_ok) res.push({ i, puntaje: puntaje * (1 + 0.6 * (grupos_ok - 1)) + (p[2] ? (parseInt(p[2], 10) - 2000) * 0.02 : 0) });
+    // Títulos cortos y centrados en el tema pesan más que menciones de pasada en títulos largos
+    if (grupos_ok && tema_ok) res.push({ i, puntaje: puntaje * (1 + 0.6 * (grupos_ok - 1)) / Math.pow(Math.max(3, toks.size), 0.35) + (p[2] ? (parseInt(p[2], 10) - 2000) * 0.01 : 0) });
   });
   res.sort((a, b) => b.puntaje - a.puntaje);
   return {

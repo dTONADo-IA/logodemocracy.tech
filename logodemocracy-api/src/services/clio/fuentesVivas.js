@@ -80,16 +80,16 @@ const SENADO_DESDE = '2012-11-27'; // "Datos Abiertos Legislativos", en vigencia
 const urlSenadoXML = n => `${SENADO_WS}?boletin=${encodeURIComponent(n)}`;
 function leerSenadoXML(xml) {
   const p = bloques(xml, 'proyecto')[0] || xml;
-  const d = bloques(p, 'descripcion')[0] || p;
+  const d = bloques(p, 'descripcion')[0] || p.split(/<tramitacion/i)[0];
   const autores = bloques(bloques(p, 'autores')[0] || '', 'autor').map(a => campo(a, 'PARLAMENTARIO', 'parlamentario') || limpiar(a)).filter(Boolean);
-  const tramites = bloques(bloques(p, 'tramitacion')[0] || '', 'tramite').map((t, i) => ({
+  const tramites = bloques(bloques(p, 'tramitacion')[0] || p, 'tramite').map((t, i) => ({
     i, fecha: fechaISO(campo(t, 'FECHA', 'fecha')),
     descripcion: campo(t, 'DESCRIPCIONTRAMITE', 'descripciontramite'),
     etapa: campo(t, 'ETAPDESCRIPCION', 'etapdescripcion'),
     camara: campo(t, 'CAMARATRAMITE', 'camaratramite'),
     sesion: campo(t, 'SESION', 'sesion')
   })).filter(t => t.fecha && t.descripcion);
-  const votaciones = bloques(bloques(p, 'votaciones')[0] || '', 'votacion').map((v, i) => ({
+  const votaciones = bloques(bloques(p, 'votaciones')[0] || p, 'votacion').map((v, i) => ({
     id: 'VS' + (i + 1), camara: 'Senado', fecha: fechaISO(campo(v, 'FECHA', 'fecha')),
     tema: campo(v, 'TEMA', 'tema'), etapa: campo(v, 'ETAPA', 'etapa'), tipo: campo(v, 'TIPOVOTACION', 'tipovotacion'),
     quorum: campo(v, 'QUORUM', 'quorum'),
@@ -106,28 +106,44 @@ function leerSenadoXML(xml) {
 }
 // Texto copiado de la página (sin etiquetas): se rescatan las líneas que empiezan con una fecha.
 function leerSenadoTexto(texto) {
-  const lineas = String(texto).replace(/\r/g, '').split(/\n|\t{2,}/).map(l => l.replace(/\t/g, ' · ').trim()).filter(Boolean);
-  const out = []; let cur = null;
-  const RE = /^(\d{1,2}[\/-]\d{1,2}[\/-]\d{4})\s*(?:·\s*)?(.*)$/;
-  lineas.forEach(l => {
-    const m = l.match(RE);
-    if (m) { if (cur) out.push(cur); cur = { fecha: fechaISO(m[1]), descripcion: m[2].replace(/^[·\s|]+/, ''), extra: 0 }; }
-    else if (cur && cur.extra < 3 && l.length < 300) { cur.descripcion = (cur.descripcion ? cur.descripcion + ' · ' : '') + l; cur.extra++; }
+  const t = String(texto).replace(/\r/g, '').replace(/[ \t]+/g, ' ');
+  const RE = /(\d{1,2})\/(\d{1,2})\/(\d{4})/g; const marcas = []; let m;
+  while ((m = RE.exec(t))) { if (+m[1] <= 31 && +m[2] <= 12 && +m[3] >= 1950 && +m[3] <= 2100) marcas.push({ i: m.index, fin: RE.lastIndex, fecha: fechaISO(m[0]) }); }
+  const vistos = new Set(), out = [];
+  marcas.forEach((k, j) => {
+    let desc = t.slice(k.fin, j + 1 < marcas.length ? marcas[j + 1].i : t.length)
+      .replace(/\d+\/\d+\s*$/, '')            // número de sesión pegado a la fecha siguiente (ej. «2/359»)
+      .replace(/\s*\n\s*/g, ' · ').replace(/^[\s·|:\-]+|[\s·|:\-]+$/g, '').trim();
+    if (!desc || desc.length < 3) return;
+    // Separar «descripción · etapa · cámara» cuando el texto viene todo junto
+    const ETAPA = /(Primer|Segundo|Tercer|Cuarto)\s+trámite\s+constitucional|Comisión\s+Mixta|Trámite\s+finalización[^·]*|Tribunal\s+Constitucional|Veto/i;
+    const me = desc.match(ETAPA); let etapa = '', camara = '';
+    if (me) {
+      etapa = me[0].trim();
+      const resto = desc.slice(me.index + me[0].length);
+      camara = /diputad/i.test(resto) ? 'Cámara' : /senado/i.test(resto) ? 'Senado' : '';
+      desc = desc.slice(0, me.index).replace(/[\s·.]+$/, '');
+    }
+    desc = limpiar(desc).replace(/\s{2,}/g, ' ').trim();
+    if (!desc) return;
+    const kk = k.fecha + desc.slice(0, 60); if (vistos.has(kk)) return; vistos.add(kk);
+    out.push({ i: out.length, fecha: k.fecha, descripcion: desc.slice(0, 300), etapa, camara, sesion: '', _conEtapa: !!me });
   });
-  if (cur) out.push(cur);
-  const vistos = new Set();
-  return out.filter(t => t.fecha && t.descripcion).filter(t => { const k = t.fecha + t.descripcion; if (vistos.has(k)) return false; vistos.add(k); return true; })
-    .slice(0, 400).map((t, i) => ({ i, fecha: t.fecha, descripcion: t.descripcion.slice(0, 300), etapa: '', camara: '', sesion: '' }));
+  // Si hay varios trámites con etapa, se descartan los fragmentos sin etapa (encabezado, votos sueltos)
+  const conEtapa = out.filter(x => x._conEtapa);
+  return (conEtapa.length >= 3 ? conEtapa : out).slice(0, 400).map((x, i) => { const { _conEtapa, ...y } = x; return { ...y, i }; });
 }
 function leerSenadoPegado(texto) {
   const t = String(texto || '').slice(0, 2e6);
+  const incompleto = /<\s*(proyecto|proyectos)\b/i.test(t) && !/<\/\s*proyectos?\s*>\s*$/i.test(t.trim());
   if (/<\s*(proyecto|tramite|descripcion)\b/i.test(t)) {
     const s = leerSenadoXML(t);
-    if (s.tramites.length || s.votaciones.length) return { formato: 'xml', ...s };
+    if (s.tramites.length || s.votaciones.length) return { formato: 'xml', incompleto, ...s };
   }
   // Texto plano (página vista en el navegador): "Boletín", título y trámites con fecha.
   const tramites = leerSenadoTexto(t);
-  return { formato: 'texto', boletin: '', titulo: '', autores: [], tramites, votaciones: [] };
+  const mb = t.match(/(?<!\d)(\d{3,5}-\d{1,2})(?!\d)/);
+  return { formato: 'texto', incompleto: false, boletin: mb ? mb[1] : '', titulo: '', autores: [], tramites, votaciones: [] };
 }
 async function senadoProyecto(numero) { // se mantiene por si el Senado vuelve a abrir su servicio
   const url = urlSenadoXML(numero);
@@ -305,7 +321,7 @@ async function armarExpediente(boletinTexto, senadoPegado) {
     ficha, hitos, votaciones,
     patrones: calcularPatrones(base, votaciones),
     opacidades: calcularOpacidades(base, [], sp),
-    pendientes: ['Cruce con InfoLobby (coincidencias temporales)', 'Aportes de campaña (Servel)', 'Prensa de la época', 'Búsqueda por tema']
+    pendientes: ['Cruce con InfoLobby (coincidencias temporales)', 'Aportes de campaña (Servel)']
   };
 }
 

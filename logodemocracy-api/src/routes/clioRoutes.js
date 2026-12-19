@@ -71,8 +71,17 @@ router.post('/senado/leer', (req, res) => {
     const rb = fuentes.normalizarBoletin(r.boletin);
     if (b && rb && b.numero !== rb.numero) return res.status(400).json({ error: `Lo que pegaste corresponde al boletín ${r.boletin}, no a este proyecto.` });
     if (!r.tramites.length && !r.votaciones.length) return res.status(400).json({ error: 'No encontré trámites con fecha en lo que pegaste. Copia toda la página, desde el principio hasta el final.' });
-    res.json(limpiarSenado({ ...r, pegadoAt: new Date().toISOString() }));
+    const limpio = limpiarSenado({ ...r, pegadoAt: new Date().toISOString() });
+    if (!limpio) return res.status(400).json({ error: 'No encontré trámites con fecha en lo que pegaste. Copia toda la página, desde el principio hasta el final.' });
+    res.json({ ...limpio, incompleto: !!r.incompleto });
   } catch (e) { err(res, e); }
+});
+router.get('/prensa', async (req, res) => {
+  try {
+    const terminos = String(req.query.q || '').split(/[,;]/).map(x => x.trim()).filter(Boolean).slice(0, 5);
+    res.set('Cache-Control', 'public, s-maxage=21600');
+    res.json(await require('../services/clio/prensa').buscarPrensa({ terminos, fecha: req.query.fecha, dias: req.query.dias }));
+  } catch (e) { res.status(e.status || 500).json({ error: e.message, guiadas: e.guiadas || null }); }
 });
 router.get('/votacion/:id', async (req, res) => {
   try { res.set('Cache-Control', 'public, s-maxage=86400'); res.json(await fuentes.camaraVotacionDetalle(req.params.id)); } catch (e) { err(res, e); }
