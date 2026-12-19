@@ -23,6 +23,7 @@ assert.strictEqual(cap1.p[0], 'En un lugar de la Mancha, de cuyo nombre no quier
 const todo = JSON.stringify(r);
 assert.ok(!/Licencia larga|START OF|Title:/.test(todo), 'sin licencia ni cabecera');
 assert.ok(/Yo soy Merlín, aquel que las historias\\ndicen/.test(todo), 'verso conserva saltos');
+assert.ok(g.procesar('*** START OF THE PROJECT GUTENBERG EBOOK X ***\n\nCapítulo primero. Que trata de la condición y ejercicio del famoso hidalgo don Quijote de la Mancha\n\nTexto uno.\n\nCapítulo II. Que trata de la primera salida\n\nTexto dos.', 1).secciones.some(s => /^Capítulo primero\. Que trata/.test(s.t)), 'título largo reconocido');
 assert.strictEqual(g.nombre('Cervantes Saavedra, Miguel de'), 'Miguel de Cervantes Saavedra');
 const sin = g.procesar('*** START OF THE PROJECT GUTENBERG EBOOK X ***\n\nUno.\n\nDos.\n\n*** END OF THE PROJECT GUTENBERG EBOOK X ***', 9);
 assert.strictEqual(sin.secciones.length, 1); assert.strictEqual(sin.secciones[0].t, 'Parte 1'); assert.strictEqual(sin.meta.title, 'Libro 9');
