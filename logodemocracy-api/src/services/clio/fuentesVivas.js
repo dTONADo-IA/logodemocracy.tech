@@ -254,11 +254,12 @@ function calcularPatrones(s, votaciones) {
   return P;
 }
 
-function calcularOpacidades(s, fuentesCaidas, senadoPegado) {
+function calcularOpacidades(s, fuentesCaidas, senadoPegado, conBCN) {
   const O = [];
   const fin = s.fecha_publicacion || new Date().toISOString().slice(0, 10);
   O.push({ id: 'O-SENADO', capa: 'OPACIDAD', titulo: 'El Senado exige demostrar que eres humano',
     texto: 'El Senado declara sus datos legislativos de libre uso desde el 27 de noviembre de 2012. Hoy, sin embargo, su servicio de datos está detrás de una verificación «soy humano» que impide consultarlo de forma automática: cada expediente hay que abrirlo y copiarlo a mano.' +
+      (conBCN ? ' La tramitación se puede reconstruir con los datos abiertos de la BCN, pero el voto de cada senador sigue dependiendo de esa copia manual.' : '') +
       (senadoPegado ? ' En esta investigación, una persona lo copió desde senado.cl.' : ''),
     pregunta: '¿Qué tan abierto es un dato que solo se puede leer de a uno?' });
   if (s.fecha_ingreso && s.fecha_ingreso < LOBBY_DESDE) {
@@ -280,6 +281,8 @@ async function armarExpediente(boletinTexto, senadoPegado) {
   if (!b) throw Object.assign(new Error('Número de boletín no válido'), { status: 400 });
   if (!b.sufijo) throw Object.assign(new Error('Escribe el boletín completo, con el número después del guion (ej. 7543-12).'), { status: 400 });
   const full = `${b.numero}-${b.sufijo}`;
+  // La BCN se consulta en paralelo; si no responde, el expediente sigue con la Cámara.
+  const pBCN = require('./bcn').proyectoBCN(full).catch(() => null);
   let cam; const c = cache.get(full);
   if (c && Date.now() - c.t < 30 * 60e3) cam = c.v;
   else {
@@ -291,11 +294,16 @@ async function armarExpediente(boletinTexto, senadoPegado) {
   const consultado = ahora();
   const fC = { nombre: 'Cámara · datos abiertos', url: cam.url, humano: urlCamaraHumano(full), consultado, oficial: true };
   const sp = senadoPegado && ((senadoPegado.tramites || []).length || (senadoPegado.votaciones || []).length) ? senadoPegado : null;
+  const bcn = await pBCN;
+  const fB = bcn && bcn.tramites.length ? { nombre: 'BCN · datos abiertos', url: bcn.recurso, humano: bcn.recurso, consultado, oficial: true } : null;
   const fS = { nombre: sp ? 'Senado · copiado por una persona' : 'Senado', url: urlSenadoXML(b.numero), humano: urlSenadoHumano(full), consultado: sp ? (sp.pegadoAt || consultado) : null, oficial: !!sp, manual: true };
 
-  // Hitos: los trámites del Senado si la persona los trajo; si no, el ingreso y cada jornada de votación en la Cámara.
+  // Hitos: lo que la persona copió del Senado (trae descripciones más ricas); si no, la tramitación de la BCN
+  // (ambas cámaras); si tampoco, el ingreso y cada jornada de votación en la Cámara.
   let tramites;
   if (sp && sp.tramites && sp.tramites.length) tramites = sp.tramites.map(t => ({ ...t, fuente: fS }));
+  else if (fB) tramites = [{ fecha: cam.fecha_ingreso, descripcion: `Ingreso del proyecto (${(cam.iniciativa || '').toLowerCase() || 'iniciativa'}) en ${cam.camara_origen || 'el Congreso'}`, etapa: 'Ingreso', camara: cam.camara_origen, fuente: fC }]
+    .concat(bcn.tramites.map(t => ({ ...t, fuente: t.doc ? { ...fB, humano: t.doc } : fB })));
   else {
     const dias_ = new Map();
     cam.votaciones.forEach(v => { const k = v.fecha + '|' + v.etapa; if (!dias_.has(k)) dias_.set(k, { fecha: v.fecha, etapa: v.etapa, n: 0 }); dias_.get(k).n++; });
@@ -306,8 +314,10 @@ async function armarExpediente(boletinTexto, senadoPegado) {
   const ficha = {
     capa: 'HECHO', titulo: cam.titulo || (sp && sp.titulo) || '', fecha_ingreso: cam.fecha_ingreso || (sp && sp.fecha_ingreso),
     iniciativa: cam.iniciativa || (sp && sp.iniciativa), camara_origen: cam.camara_origen || (sp && sp.camara_origen),
-    etapa: sp && sp.etapa, subetapa: sp && sp.subetapa, estado: sp && sp.estado, ley: sp && sp.ley, fecha_publicacion: sp && sp.fecha_publicacion,
-    urgencia: sp && sp.urgencia, autores: cam.autores.length ? cam.autores : (sp && sp.autores) || [], materias: cam.materias, link_mocion: sp && sp.link_mocion, fuente: fC
+    etapa: sp && sp.etapa, subetapa: sp && sp.subetapa, estado: sp && sp.estado, ley: sp && sp.ley,
+    fecha_publicacion: (sp && sp.fecha_publicacion) || (bcn && (bcn.tramites.find(t => /publicaci[oó]n de (la )?ley/i.test(t.descripcion)) || {}).fecha) || null,
+    urgencia: sp && sp.urgencia, autores: cam.autores.length ? cam.autores : (sp && sp.autores) || [], materias: cam.materias.length ? cam.materias : (bcn ? bcn.materias : []), link_mocion: sp && sp.link_mocion,
+    link_ley: bcn && bcn.leychile || null, fuente: fC
   };
   const base = { fecha_ingreso: ficha.fecha_ingreso, fecha_publicacion: ficha.fecha_publicacion, tramites };
   const hitos = tramites.slice().sort((x, y) => x.fecha.localeCompare(y.fecha) || x.i - y.i).map((t, i) => ({
@@ -317,10 +327,10 @@ async function armarExpediente(boletinTexto, senadoPegado) {
     .concat(sp ? (sp.votaciones || []).map(v => ({ ...v, capa: 'HECHO', pct_favor: pctFavor(v), fuente: fS })) : [])
     .sort((x, y) => x.fecha.localeCompare(y.fecha));
   return {
-    meta: { boletin: full, pais: 'CL', version: 'vivo-2', consultado, fuentes: [fC, fS], senado: sp ? { formato: sp.formato, tramites: (sp.tramites || []).length, votaciones: (sp.votaciones || []).length, pegadoAt: sp.pegadoAt || null } : null },
+    meta: { boletin: full, pais: 'CL', version: 'vivo-3', consultado, fuentes: [fC, fB, fS].filter(Boolean), bcn: fB ? { tramites: bcn.tramites.length } : null, senado: sp ? { formato: sp.formato, tramites: (sp.tramites || []).length, votaciones: (sp.votaciones || []).length, pegadoAt: sp.pegadoAt || null } : null },
     ficha, hitos, votaciones,
     patrones: calcularPatrones(base, votaciones),
-    opacidades: calcularOpacidades(base, [], sp),
+    opacidades: calcularOpacidades(base, [], sp, !!fB),
     pendientes: ['Cruce con InfoLobby (coincidencias temporales)', 'Aportes de campaña (Servel)']
   };
 }

@@ -15,6 +15,9 @@ const ok = (m) => console.log('✓ ' + m), no = (m) => console.log('✗ ' + m), 
   } catch (e) { fallas++; no('Cámara: ' + e.message); }
   try { const e = await F.armarExpediente('7543-12'); ok(`Expediente: ${e.hitos.length} hitos, ${e.votaciones.length} votaciones, ${e.patrones.length} cálculos, ${e.opacidades.length} zonas oscuras`); }
   catch (e) { fallas++; no('Expediente: ' + e.message); }
+  try { const b = await require('../../logodemocracy-api/src/services/clio/bcn').proyectoBCN('7543-12');
+    b && b.tramites.length ? ok(`BCN: ${b.tramites.length} trámites de ambas cámaras${b.leychile ? ' y enlace a LeyChile' : ''}`) : info('BCN: no trajo trámites (Clío funciona igual, con la Cámara)');
+  } catch (e) { info('BCN: ' + e.message + ' (Clío funciona igual, con la Cámara)'); }
   try { await F.senadoProyecto('7543'); info('Senado: respondió directo (la verificación humana ya no estaría activa)'); }
   catch (e) { info('Senado: ' + e.message + ' · esperado: entra con ayuda de la persona'); }
   try { const b = await F.buscar('agua'); info(b.resultados.length ? `Búsqueda por tema: ${b.resultados.length} resultados` : 'Búsqueda por tema: no disponible por ahora (BCN)'); }

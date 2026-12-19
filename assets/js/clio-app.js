@@ -175,7 +175,8 @@
       (f.autores && f.autores.length ? '<dt>Autores</dt><dd>' + f.autores.map(esc).join('; ') + '</dd>' : '') +
       (f.materias && f.materias.length ? '<dt>Materias</dt><dd>' + f.materias.map(esc).join('; ') + '</dd>' : '') +
       '</dl><div class="ca-src">Fuentes: ' + e.meta.fuentes.map(function (s) { return '<a href="' + esc(s.humano) + '" target="_blank" rel="noopener">' + esc(s.nombre) + ' ↗</a>'; }).join('') +
-      (f.link_mocion ? '<a href="' + esc(f.link_mocion) + '" target="_blank" rel="noopener">Texto original ↗</a>' : '') + '</div></div>';
+      (f.link_mocion ? '<a href="' + esc(f.link_mocion) + '" target="_blank" rel="noopener">Texto original ↗</a>' : '') +
+      (f.link_ley ? '<a href="' + esc(f.link_ley) + '" target="_blank" rel="noopener">La ley en LeyChile ↗</a>' : '') + '</div></div>';
 
     return h;
   }
@@ -328,6 +329,20 @@
     }
     return h + '</div>';
   }
+  function secLobby() {
+    var e = S.exp, f = e.ficha, pal = palabrasDe(f.titulo).join(' ');
+    var g = function (q) { return 'https://www.google.com/search?q=' + encodeURIComponent('site:infolobby.cl ' + q); };
+    var h = '<h2>Cruce con lobby</h2><p class="ca-muted">InfoLobby es el registro público de reuniones de lobby con autoridades, obligatorio desde el 28 de noviembre de 2014. Una reunión cerca de una votación es una coincidencia que vale la pena mirar, no una prueba de influencia.</p>';
+    h += '<div class="ca-note ca-note--warn">Hoy InfoLobby no entrega sus datos para consulta automática (su descarga y su base de datos responden con error). Mientras tanto, Clío te guía para buscar a mano y guardar lo que encuentres.</div>';
+    h += '<div class="ca-steps"><div class="ca-step"><span class="ca-step-n">1</span><div><strong>Busca por persona o por tema</strong><p>Cada botón abre una búsqueda dentro de InfoLobby. Prueba con los autores del proyecto y con el tema.</p><div class="ca-ex">' +
+      (f.autores || []).slice(0, 8).map(function (a) { var n = String(a).split(',').reverse().join(' ').trim(); return '<a class="ca-chip" href="' + esc(g('"' + n + '"')) + '" target="_blank" rel="noopener">' + esc(n) + ' ↗</a>'; }).join('') +
+      (pal ? '<a class="ca-chip" href="' + esc(g(pal)) + '" target="_blank" rel="noopener">Tema: ' + esc(pal) + ' ↗</a>' : '') +
+      '<a class="ca-chip" href="https://www.infolobby.cl/" target="_blank" rel="noopener">Buscador de InfoLobby ↗</a></div></div></div>' +
+      '<div class="ca-step"><span class="ca-step-n">2</span><div><strong>Fíjate en la fecha</strong><p>Compara la fecha de cada audiencia con las votaciones y los trámites del expediente. Lo relevante son las reuniones de las semanas previas a una votación.</p></div></div>' +
+      '<div class="ca-step"><span class="ca-step-n">3</span><div><strong>Guárdala como hecho</strong><p>Copia el enlace de la audiencia y agrégala a tu cuaderno: quién se reunió, con quién, cuándo y sobre qué.</p>' +
+      (S.inv && editable() ? '<button class="clio-btn" data-act="lobby-nota">+ Agregar una audiencia a mi cuaderno</button>' : '') + '</div></div></div>';
+    return h;
+  }
   function secProximamente(t) {
     return '<div class="ca-row ca-row--OPACIDAD"><div class="ca-row-main"><div class="ca-row-head"><span class="ca-badge">Próximamente</span><span class="ca-row-t">' + esc(t.nombre) + '</span></div><p>' + esc(t.para) + ' Mientras tanto, puedes agregar lo que encuentres en tu cuaderno como hechos con su enlace.</p></div></div>';
   }
@@ -342,7 +357,7 @@
     var c = configActual(), h = '', r = receta(c.receta);
     h += '<div class="ca-cfg"><span>Banco de trabajo: <strong>' + esc(r ? r.nombre : 'Personalizado') + '</strong></span><button class="ca-more" data-tab="ia">Ajustar con el asistente</button></div>';
     if (c.preguntas && c.preguntas.length) h += '<div class="ca-guia"><p class="ca-kicker">Preguntas que guían tu investigación</p><ul>' + c.preguntas.map(function (p) { return '<li>' + esc(p) + '</li>'; }).join('') + '</ul></div>';
-    var SEC = { ficha: secFicha, senado: htmlSenado, calculos: secCalculos, zonas: secZonas, votaciones: secVotaciones, cambio_voto: secCambioVoto, prensa: secPrensa, linea: secLinea, preguntas: secPreguntas };
+    var SEC = { ficha: secFicha, senado: htmlSenado, calculos: secCalculos, zonas: secZonas, votaciones: secVotaciones, cambio_voto: secCambioVoto, prensa: secPrensa, lobby: secLobby, linea: secLinea, preguntas: secPreguntas };
     c.herramientas.forEach(function (id) {
       if (SEC[id]) h += SEC[id]();
       else { var t = herramienta(id); if (t) h += '<h2>' + esc(t.nombre) + '</h2>' + secProximamente(t); }
@@ -363,9 +378,11 @@
     var puede = !S.inv || editable();
     if (m) return '<div class="ca-note ca-note--ok"><strong>Incluye datos del Senado:</strong> ' + m.tramites + ' trámites y ' + m.votaciones + ' votaciones, copiados por una persona desde senado.cl el ' + fecha(m.pegadoAt) + '.' +
       (puede ? ' <button class="ca-more" data-act="senado-abrir">Volver a copiarlos</button>' : '') + '</div>' + (S.senadoForm ? htmlSenadoForm(fs) : '');
-    return '<div class="ca-row ca-row--OPACIDAD" style="display:block"><div class="ca-row-head">' + capa('OPACIDAD') + '<span class="ca-row-t">Falta el Senado: necesita una persona</span></div>' +
-      '<p>El Senado pide demostrar que eres humano antes de mostrar sus datos, así que Clío no puede traerlos sola. Con tu ayuda se suman la tramitación completa y las votaciones del Senado, con el voto de cada senador.</p>' +
-      (puede ? (S.senadoForm ? htmlSenadoForm(fs) : '<div class="ca-actions"><button class="clio-btn clio-btn--primary ca-bigbtn" data-act="senado-abrir">Traer los datos del Senado: toca aquí y te guío paso a paso</button></div>') : '') + '</div>';
+    var conBCN = !!e.meta.bcn;
+    return '<div class="ca-row ca-row--OPACIDAD" style="display:block"><div class="ca-row-head">' + capa('OPACIDAD') + '<span class="ca-row-t">' + (conBCN ? 'El voto de cada senador necesita una persona' : 'Falta el Senado: necesita una persona') + '</span></div>' +
+      (conBCN ? '<p>La tramitación de ambas cámaras ya viene de la Biblioteca del Congreso (BCN). Lo que todavía exige pasar por el sitio del Senado, que pide demostrar que eres humano, son sus votaciones con el voto de cada senador.</p>'
+              : '<p>El Senado pide demostrar que eres humano antes de mostrar sus datos, así que Clío no puede traerlos sola. Con tu ayuda se suman la tramitación completa y las votaciones del Senado, con el voto de cada senador.</p>') +
+      (puede ? (S.senadoForm ? htmlSenadoForm(fs) : '<div class="ca-actions"><button class="clio-btn clio-btn--primary ca-bigbtn" data-act="senado-abrir">' + (conBCN ? 'Traer las votaciones del Senado' : 'Traer los datos del Senado') + ': toca aquí y te guío paso a paso</button></div>') : '') + '</div>';
   }
   function htmlSenadoForm(fs) {
     var pv = S.senadoPrev, h = '<div class="ca-steps">';
@@ -545,6 +562,10 @@
     if (t.hasAttribute('data-del')) { if (confirm('¿Borrar esta nota?')) { S.inv.notas.splice(+t.getAttribute('data-del'), 1); pintarMesa(); guardar(true); } return; }
     if (t.hasAttribute('data-decision')) { decidir(t.getAttribute('data-decision')); return; }
     var act = t.getAttribute('data-act');
+    if (act === 'lobby-nota') {
+      S.inv.notas.push({ id: 'n' + Date.now().toString(36), capa: 'HECHO', texto: 'Audiencia de lobby: [quién] se reunió con [autoridad] el [fecha] sobre [materia]', url: '', fuente: 'InfoLobby', contraste: '' });
+      S.tab = 'nb'; pintarMesa(); var ul = root.querySelectorAll('[data-nf=texto]'); if (ul.length) { ul[ul.length - 1].focus(); ul[ul.length - 1].select(); } guardar(true); return;
+    }
     if (act === 'prensa-buscar') {
       var pf = document.getElementById('caPrM').value, pq = document.getElementById('caPrQ').value, pd = +document.getElementById('caPrD').value, pm = document.getElementById('caPrMsg');
       S.prensa = { fecha: pf, palabras: pq, dias: pd, res: null }; t.disabled = true; pm.textContent = 'Buscando en el archivo de noticias (puede tardar hasta un minuto)…';

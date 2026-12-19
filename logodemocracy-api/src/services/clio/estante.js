@@ -14,7 +14,7 @@ const HERRAMIENTAS = [
   { id: 'cambio_voto', nombre: 'Quién cambió su voto', para: 'Compara dos votaciones y muestra qué parlamentarios cambiaron de posición.' },
   { id: 'linea', nombre: 'Línea de tiempo', para: 'Cada paso oficial del proyecto, ordenado por fecha.' },
   { id: 'preguntas', nombre: 'Preguntas abiertas', para: 'Reúne las preguntas que dejan los cálculos, las zonas oscuras y tu receta.' },
-  { id: 'lobby', nombre: 'Cruce con lobby', para: 'Reuniones de lobby registradas cerca de cada votación (coincidencias, no culpas).', proximamente: true },
+  { id: 'lobby', nombre: 'Cruce con lobby', para: 'Búsqueda guiada de audiencias de lobby (InfoLobby, desde fines de 2014) de los autores y sobre la materia del proyecto. Coincidencias, no culpas.' },
   { id: 'prensa', nombre: 'Prensa de la época', para: 'Noticias de medios chilenos publicadas cerca de un hito o una votación (desde 2015; antes, búsquedas guiadas).' },
   { id: 'texto', nombre: 'Texto inicial y final', para: 'Qué cambió entre lo que se propuso y lo que se aprobó.', proximamente: true }
 ];
@@ -22,7 +22,7 @@ const IDS = HERRAMIENTAS.map(h => h.id);
 
 const RECETAS = [
   { id: 'completo', nombre: 'Expediente completo', para: 'Todas las herramientas, en el orden habitual.',
-    herramientas: ['ficha', 'senado', 'calculos', 'zonas', 'votaciones', 'cambio_voto', 'prensa', 'linea', 'preguntas'], preguntas: [] },
+    herramientas: ['ficha', 'senado', 'calculos', 'zonas', 'votaciones', 'cambio_voto', 'prensa', 'lobby', 'linea', 'preguntas'], preguntas: [] },
   { id: 'tardo', nombre: '¿Por qué tardó tanto?', para: 'Para entender pausas, urgencias y frenos en la tramitación.',
     herramientas: ['ficha', 'calculos', 'linea', 'prensa', 'senado', 'zonas', 'preguntas'],
     preguntas: ['¿Dónde está la pausa más larga y qué pasaba en el país en ese momento?', '¿Cuándo puso urgencia el Gobierno y cuándo dejó de hacerlo?', '¿En qué etapa se quedó detenido más tiempo y quién la conducía?'] },

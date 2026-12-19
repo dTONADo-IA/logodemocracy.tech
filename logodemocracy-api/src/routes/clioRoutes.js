@@ -50,6 +50,12 @@ function publica(inv) {
 /* ---------- Estante (herramientas y recetas) ---------- */
 router.get('/estante', (req, res) => { res.set('Cache-Control', 'public, max-age=300'); res.json({ herramientas: estante.HERRAMIENTAS, recetas: estante.RECETAS }); });
 
+/* ---------- Salud (solo sí/no; nunca muestra valores) ---------- */
+router.get('/salud', (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  res.json({ groq: !!process.env.GROQ_API_KEY, mongo: !!(process.env.MONGODB_URI || process.env.MONGO_URI), indice: (() => { try { return require('../services/clio/data/indice-proyectos.json').proyectos.length; } catch (e) { return 0; } })() });
+});
+
 /* ---------- Fuentes en vivo (sin base de datos) ---------- */
 router.get('/buscar', async (req, res) => {
   try { res.json(await fuentes.buscar(req.query.q)); } catch (e) { err(res, e); }

@@ -28,7 +28,7 @@ function busquedasGuiadas(terminos, desde, hasta) {
   const md = iso => { const [y, m, d] = iso.split('-'); return `${+m}/${+d}/${y}`; };
   return [
     { nombre: 'Google (solo esas fechas)', url: `https://www.google.com/search?q=${encodeURIComponent(q)}&tbs=cdr:1,cd_min:${encodeURIComponent(md(desde))},cd_max:${encodeURIComponent(md(hasta))}` },
-    { nombre: 'Biblioteca Nacional Digital (prensa)', url: `https://www.bibliotecanacionaldigital.gob.cl/bnd/615/w3-propertyvalue-1005.html?_q=${encodeURIComponent(q)}` },
+    { nombre: 'Biblioteca Nacional Digital (usa su buscador)', url: 'https://www.bibliotecanacionaldigital.gob.cl/' },
     { nombre: 'Historia de la ley (BCN)', url: `https://www.bcn.cl/historiadelaley/` }
   ];
 }
@@ -51,6 +51,7 @@ async function buscarPrensa({ terminos, fecha, dias = 15 }) {
     try {
       const r = await fetch(url, { signal: ctl.signal, headers: { 'User-Agent': 'LogoDemocracy-Clio/1.0' } });
       const txt = await r.text();
+      if (r.status === 429) throw new Error('el archivo está limitando las consultas en este momento');
       if (!r.ok) throw new Error('HTTP ' + r.status);
       try { j = JSON.parse(txt); } catch (e) { throw new Error(txt.slice(0, 120) || 'respuesta vacía'); }
     } catch (e) { ultimo = e; if (intento === 1) await new Promise(r => setTimeout(r, 5500)); }
