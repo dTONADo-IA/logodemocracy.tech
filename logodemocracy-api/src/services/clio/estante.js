@@ -15,22 +15,22 @@ const HERRAMIENTAS = [
   { id: 'linea', nombre: 'Línea de tiempo', para: 'Cada paso oficial del proyecto, ordenado por fecha.' },
   { id: 'preguntas', nombre: 'Preguntas abiertas', para: 'Reúne las preguntas que dejan los cálculos, las zonas oscuras y tu receta.' },
   { id: 'lobby', nombre: 'Cruce con lobby', para: 'Reuniones de lobby registradas cerca de cada votación (coincidencias, no culpas).', proximamente: true },
-  { id: 'prensa', nombre: 'Prensa de la época', para: 'Noticias publicadas cerca de cada hito.', proximamente: true },
+  { id: 'prensa', nombre: 'Prensa de la época', para: 'Noticias de medios chilenos publicadas cerca de un hito o una votación (desde 2015; antes, búsquedas guiadas).' },
   { id: 'texto', nombre: 'Texto inicial y final', para: 'Qué cambió entre lo que se propuso y lo que se aprobó.', proximamente: true }
 ];
 const IDS = HERRAMIENTAS.map(h => h.id);
 
 const RECETAS = [
   { id: 'completo', nombre: 'Expediente completo', para: 'Todas las herramientas, en el orden habitual.',
-    herramientas: ['ficha', 'senado', 'calculos', 'zonas', 'votaciones', 'cambio_voto', 'linea', 'preguntas'], preguntas: [] },
+    herramientas: ['ficha', 'senado', 'calculos', 'zonas', 'votaciones', 'cambio_voto', 'prensa', 'linea', 'preguntas'], preguntas: [] },
   { id: 'tardo', nombre: '¿Por qué tardó tanto?', para: 'Para entender pausas, urgencias y frenos en la tramitación.',
-    herramientas: ['ficha', 'calculos', 'linea', 'senado', 'zonas', 'preguntas'],
+    herramientas: ['ficha', 'calculos', 'linea', 'prensa', 'senado', 'zonas', 'preguntas'],
     preguntas: ['¿Dónde está la pausa más larga y qué pasaba en el país en ese momento?', '¿Cuándo puso urgencia el Gobierno y cuándo dejó de hacerlo?', '¿En qué etapa se quedó detenido más tiempo y quién la conducía?'] },
   { id: 'opinion', nombre: '¿Quién cambió de opinión?', para: 'Para ver cómo se movió el apoyo y quiénes cambiaron su voto.',
     herramientas: ['ficha', 'votaciones', 'cambio_voto', 'calculos', 'linea', 'preguntas'],
     preguntas: ['¿Entre qué votaciones cambió más el apoyo?', '¿Quiénes votaron distinto en esas dos votaciones?', '¿Qué cambió en el texto o en el contexto entre ambas?'] },
   { id: 'dinero', nombre: 'Seguir el dinero', para: 'Para buscar intereses y ver qué no se puede saber.',
-    herramientas: ['ficha', 'zonas', 'votaciones', 'cambio_voto', 'lobby', 'preguntas'],
+    herramientas: ['ficha', 'zonas', 'votaciones', 'cambio_voto', 'lobby', 'prensa', 'preguntas'],
     preguntas: ['¿Qué sectores económicos afecta este proyecto?', '¿Qué período de la tramitación queda sin registro de lobby?', '¿Qué parlamentarios clave fueron elegidos con aportes que no se pueden conocer?'] },
   { id: 'promesa', nombre: '¿Cumplió lo que prometía?', para: 'Para comparar la intención declarada con el resultado.',
     herramientas: ['ficha', 'senado', 'linea', 'calculos', 'texto', 'preguntas'],

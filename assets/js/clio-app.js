@@ -71,13 +71,13 @@
   function vPortada() {
     root.innerHTML = '<div class="ca">' +
       '<p class="ca-kicker">Clío · investigación pública de las leyes</p>' +
-      '<h1>¿Cómo nació esa ley, quién la cambió y quién la votó?</h1>' +
-      '<p class="ca-lead">Clío separa lo que consta en una fuente de lo que se sospecha. Puedes leer investigaciones ya cerradas o abrir la tuya con datos oficiales del Congreso.</p>' +
+      '<h1>¿Qué decisiones del Congreso hay detrás de lo que te inquieta?</h1>' +
+      '<p class="ca-lead">Parte por una inquietud: la cuenta de la luz, tu pensión, el agua de tu comuna. Clío encuentra los proyectos de ley relacionados y te ayuda a reconstruir cómo nacieron, quién los cambió y quién los votó, separando lo que consta en una fuente de lo que se sospecha.</p>' +
       '<div class="ca-doors">' +
         '<section class="ca-door ca-door--main"><span class="ca-badge">Beta</span><h2 style="margin:0">Investigar</h2>' +
-          '<p>Elige un proyecto de ley. Clío arma su expediente con datos oficiales y tú construyes la investigación.</p>' +
-          '<form class="ca-search" id="caBuscarF" role="search"><input type="search" id="caQ" placeholder="Boletín completo, ej. 7543-12" aria-label="Boletín o tema"><button class="clio-btn clio-btn--primary" type="submit">Buscar</button></form>' +
-          '<div class="ca-ex"><button class="ca-chip" data-q="7543-12">7543-12 · Código de Aguas</button></div><p class="ca-help">El boletín está en la ficha de cada proyecto en camara.cl o senado.cl.</p>' +
+          '<p>Toda investigación empieza con una inquietud. Cuéntale a Clío qué quieres entender y te mostrará los proyectos de ley que tratan ese tema.</p>' +
+          '<form class="ca-search" id="caBuscarF" role="search"><input type="search" id="caQ" placeholder="¿Qué te inquieta?" aria-label="¿Qué te inquieta?"><button class="clio-btn clio-btn--primary" type="submit">Buscar</button></form>' +
+          '<div class="ca-ex">' + ['la cuenta de la luz', 'las pensiones', 'la sequía y el agua', 'las deudas con los bancos'].map(function (q) { return '<button class="ca-chip" data-q="' + q + '">' + q + '</button>'; }).join('') + '</div><p class="ca-help">Si ya conoces el número de boletín de un proyecto, también puedes escribirlo.</p>' +
         '</section>' +
         '<section class="ca-door"><h2 style="margin:0">Investigaciones publicadas</h2>' +
           '<p>Casos cerrados y revisados. Se leen en unos cinco minutos, pista por pista.</p>' +
@@ -99,18 +99,21 @@
   /* ---------- búsqueda ---------- */
   function vBuscar(q) {
     root.innerHTML = '<div class="ca"><a class="ca-back" href="#">← Clío</a><h1>Investigar</h1>' +
-      '<p class="ca-lead">Escribe el número de boletín completo del proyecto, como «7543-12». Es el número que el Congreso le da a cada proyecto; lo encuentras en camara.cl o senado.cl.</p>' +
-      '<form class="ca-search" id="caBuscarF" role="search"><input type="search" id="caQ" value="' + esc(q || '') + '" placeholder="Boletín completo, ej. 7543-12" aria-label="Boletín o tema"><button class="clio-btn clio-btn--primary" type="submit">Buscar</button></form>' +
+      '<p class="ca-lead">Cuéntale a Clío qué te inquieta, con tus palabras. Clío busca los proyectos de ley que tratan ese tema y te muestra qué palabras usó para buscar.</p>' +
+      '<form class="ca-search" id="caBuscarF" role="search"><input type="search" id="caQ" value="' + esc(q || '') + '" placeholder="¿Qué te inquieta?" aria-label="¿Qué te inquieta?"><button class="clio-btn clio-btn--primary" type="submit">Buscar</button></form>' +
       '<div id="caRes">' + (q ? '<p class="ca-spinner">Consultando al Congreso…</p>' : '') + '</div></div>';
     document.getElementById('caBuscarF').addEventListener('submit', function (e) { e.preventDefault(); var v = document.getElementById('caQ').value.trim(); if (v) go('#buscar/' + encodeURIComponent(v)); });
     if (!q) { document.getElementById('caQ').focus(); return; }
+    try { sessionStorage.setItem('clio-inquietud', q); } catch (e) {}
     api('/buscar?q=' + encodeURIComponent(q)).then(function (d) {
       var box = document.getElementById('caRes'); if (!box) return;
       var h = (d.avisos || []).map(function (a) { return '<div class="ca-note ca-note--warn">' + esc(a) + '</div>'; }).join('');
-      if (!d.resultados.length) h += '<div class="ca-note">No encontré proyectos para «' + esc(q) + '». Prueba con el número de boletín, que aparece en senado.cl o camara.cl.</div>';
+      if (d.terminos && d.terminos.length) h += '<div class="ca-ficha" style="margin:10px 0"><span class="ca-kicker">Cómo buscó Clío</span><div class="ca-ex">' + d.terminos.map(function (t) { return '<span class="ca-chip" title="' + esc(t.variantes.join(', ')) + '">' + esc(t.palabra) + (t.variantes.length > 1 ? ' <span class="ca-muted">+ ' + esc(t.variantes.slice(1, 4).join(', ')) + (t.variantes.length > 4 ? '…' : '') + '</span>' : '') + '</span>'; }).join('') + '</div>' +
+        (d.total ? '<p class="ca-help">' + d.total + ' proyectos mencionan alguna de estas palabras. Te muestro los ' + d.resultados.length + ' más relacionados. Elige uno para abrir su expediente.</p>' : '') + '</div>';
+      if (!d.resultados.length && !(d.avisos || []).length) h += '<div class="ca-note">No encontré proyectos para «' + esc(q) + '». Prueba describiéndolo de otra forma.</div>';
       else h += '<ul class="ca-list">' + d.resultados.map(function (r) {
         return '<li><a class="ca-item" href="#exp/' + encodeURIComponent(r.boletin) + '"><span class="ca-item-t">' + esc(r.titulo) + '</span><span class="ca-item-m">Boletín ' + esc(r.boletin) +
-          (r.ley ? ' · Ley ' + esc(r.ley) : '') + (r.estado ? ' · ' + esc(r.estado) : '') + (r.fecha_ingreso ? ' · ingresó ' + fecha(r.fecha_ingreso) : '') + '</span></a></li>';
+          (r.ley ? ' · Ley ' + esc(r.ley) : '') + (r.estado ? ' · ' + esc(r.estado) : '') + (r.iniciativa ? ' · ' + esc(r.iniciativa) : '') + (r.fecha_ingreso ? ' · ingresó ' + fecha(r.fecha_ingreso) : '') + '</span></a></li>';
       }).join('') + '</ul>';
       box.innerHTML = h;
     }).catch(function (e) { var box = document.getElementById('caRes'); if (box) box.innerHTML = '<div class="ca-note ca-note--err">' + esc(e.message) + '</div>'; });
@@ -141,6 +144,7 @@
     var sen = (S.inv && S.inv.senado) || S.senadoLocal[bol];
     return sen ? api('/expediente/' + encodeURIComponent(bol), { method: 'POST', body: { senado: sen } }) : api('/expediente/' + encodeURIComponent(bol));
   }
+  function inquietud() { try { return sessionStorage.getItem('clio-inquietud') || ''; } catch (e) { return ''; } }
   function editable() { return S.inv && (S.inv.estado === 'borrador' || S.inv.estado === 'devuelta'); }
   function pinned(ref) { return !!(S.inv && S.inv.pistas.some(function (p) { return p.ref === ref; })); }
   function pinBtn(ref) {
@@ -293,6 +297,37 @@
     });
     return h;
   }
+  function palabrasDe(titulo) {
+    var V = ' de la el los las del en y a que por para con sobre se su sus al un una ley proyecto reforma crea regula sistema general nacional modifica modifican establece establecen normas materia cuerpos legales diversos indica orden fin efecto ';
+    var vistos = {};
+    return String(titulo || '').toLowerCase().replace(/[^a-záéíóúñü\s]/g, ' ').split(/\s+/)
+      .filter(function (w) { return w.length > 3 && V.indexOf(' ' + w + ' ') < 0 && !vistos[w] && (vistos[w] = 1); }).slice(0, 3);
+  }
+  function secPrensa() {
+    var e = S.exp, P = S.prensa || {}, momentos = [], vistos = {};
+    e.hitos.concat(e.votaciones).forEach(function (x) {
+      var f = x.fecha, d = x.titulo || ('Votación en ' + x.camara + ': ' + String(x.tema || '').slice(0, 60));
+      if (!f || vistos[f]) return; vistos[f] = 1; momentos.push({ f: f, d: d });
+    });
+    momentos.sort(function (a, b) { return a.f.localeCompare(b.f); });
+    var palabras = P.palabras != null ? P.palabras : palabrasDe(e.ficha.titulo).join(', ');
+    var h = '<h2>Prensa de la época</h2><p class="ca-muted">Busca noticias de medios chilenos publicadas cerca de un momento del proyecto. Una noticia prueba que un medio publicó algo, no que lo publicado sea cierto.</p>';
+    h += '<div class="ca-nb-block"><label class="ca-lab" for="caPrM">Momento</label><select id="caPrM">' + momentos.map(function (m) { return '<option value="' + m.f + '"' + (P.fecha === m.f ? ' selected' : '') + '>' + fecha(m.f) + ' · ' + esc(String(m.d).slice(0, 70)) + '</option>'; }).join('') + '</select>' +
+      '<label class="ca-lab" for="caPrQ">Palabras para buscar (separadas por comas)</label><input type="text" id="caPrQ" value="' + esc(palabras) + '">' +
+      '<label class="ca-lab" for="caPrD">Período</label><select id="caPrD">' + [7, 15, 30].map(function (n) { return '<option value="' + n + '"' + ((P.dias || 15) === n ? ' selected' : '') + '>' + n + ' días antes y después</option>'; }).join('') + '</select>' +
+      '<div class="ca-actions"><button class="clio-btn clio-btn--primary" data-act="prensa-buscar">Buscar noticias</button></div><p class="ca-save" id="caPrMsg" aria-live="polite" style="text-align:left"></p>';
+    var r = P.res;
+    if (r) {
+      if (r.aviso) h += '<div class="ca-note ' + (r.cobertura ? '' : 'ca-note--warn') + '">' + esc(r.aviso) + '</div>';
+      (r.articulos || []).forEach(function (a, k) {
+        var ya = S.inv && S.inv.notas.some(function (n) { return n.url === a.url; });
+        h += '<div class="ca-row"><div class="ca-row-main"><div class="ca-row-head"><span class="ca-date">' + fecha(a.fecha) + ' · ' + esc(a.medio) + '</span></div><a href="' + esc(a.url) + '" target="_blank" rel="noopener">' + esc(a.titulo) + ' ↗</a></div>' +
+          (S.inv ? '<button class="ca-pin" data-prensa="' + k + '" aria-pressed="' + !!ya + '" aria-label="Guardar como hecho en el cuaderno"' + (editable() && !ya ? '' : ' disabled') + '>' + (ya ? '✓' : '+') + '</button>' : '') + '</div>';
+      });
+      if (r.guiadas) h += '<p class="ca-kicker" style="margin-top:12px">Búsquedas guiadas (las haces tú)</p><div class="ca-ex">' + r.guiadas.map(function (g) { return '<a class="ca-chip" href="' + esc(g.url) + '" target="_blank" rel="noopener">' + esc(g.nombre) + ' ↗</a>'; }).join('') + '</div><p class="ca-help">Si encuentras algo útil, agrégalo en tu cuaderno como hecho, con su enlace.</p>';
+    }
+    return h + '</div>';
+  }
   function secProximamente(t) {
     return '<div class="ca-row ca-row--OPACIDAD"><div class="ca-row-main"><div class="ca-row-head"><span class="ca-badge">Próximamente</span><span class="ca-row-t">' + esc(t.nombre) + '</span></div><p>' + esc(t.para) + ' Mientras tanto, puedes agregar lo que encuentres en tu cuaderno como hechos con su enlace.</p></div></div>';
   }
@@ -307,7 +342,7 @@
     var c = configActual(), h = '', r = receta(c.receta);
     h += '<div class="ca-cfg"><span>Banco de trabajo: <strong>' + esc(r ? r.nombre : 'Personalizado') + '</strong></span><button class="ca-more" data-tab="ia">Ajustar con el asistente</button></div>';
     if (c.preguntas && c.preguntas.length) h += '<div class="ca-guia"><p class="ca-kicker">Preguntas que guían tu investigación</p><ul>' + c.preguntas.map(function (p) { return '<li>' + esc(p) + '</li>'; }).join('') + '</ul></div>';
-    var SEC = { ficha: secFicha, senado: htmlSenado, calculos: secCalculos, zonas: secZonas, votaciones: secVotaciones, cambio_voto: secCambioVoto, linea: secLinea, preguntas: secPreguntas };
+    var SEC = { ficha: secFicha, senado: htmlSenado, calculos: secCalculos, zonas: secZonas, votaciones: secVotaciones, cambio_voto: secCambioVoto, prensa: secPrensa, linea: secLinea, preguntas: secPreguntas };
     c.herramientas.forEach(function (id) {
       if (SEC[id]) h += SEC[id]();
       else { var t = herramienta(id); if (t) h += '<h2>' + esc(t.nombre) + '</h2>' + secProximamente(t); }
@@ -315,6 +350,14 @@
     return h;
   }
 
+  function leerSenado(txt, btn) {
+    var msg = document.getElementById('caSenMsg');
+    if (String(txt).trim().length < 20) { if (msg) msg.textContent = 'No hay nada copiado todavía. Vuelve al paso 2.'; return; }
+    if (btn) btn.disabled = true; if (msg) msg.textContent = 'Leyendo…';
+    api('/senado/leer', { method: 'POST', body: { texto: txt, boletin: S.exp.meta.boletin } })
+      .then(function (r) { S.senadoPrev = r; var y = window.scrollY; pintarMesa(); window.scrollTo(0, y); var pr = root.querySelector('.ca-prop'); if (pr) pr.scrollIntoView({ block: 'center' }); })
+      .catch(function (e) { if (btn) btn.disabled = false; var m = document.getElementById('caSenMsg'); if (m) m.textContent = e.message; });
+  }
   function htmlSenado() {
     var e = S.exp, m = e.meta.senado, fs = e.meta.fuentes.filter(function (f) { return f.manual; })[0] || {};
     var puede = !S.inv || editable();
@@ -322,18 +365,32 @@
       (puede ? ' <button class="ca-more" data-act="senado-abrir">Volver a copiarlos</button>' : '') + '</div>' + (S.senadoForm ? htmlSenadoForm(fs) : '');
     return '<div class="ca-row ca-row--OPACIDAD" style="display:block"><div class="ca-row-head">' + capa('OPACIDAD') + '<span class="ca-row-t">Falta el Senado: necesita una persona</span></div>' +
       '<p>El Senado pide demostrar que eres humano antes de mostrar sus datos, así que Clío no puede traerlos sola. Con tu ayuda se suman la tramitación completa y las votaciones del Senado, con el voto de cada senador.</p>' +
-      (puede ? (S.senadoForm ? htmlSenadoForm(fs) : '<div class="ca-actions"><button class="clio-btn clio-btn--primary" data-act="senado-abrir">Traer los datos del Senado</button></div>') : '') + '</div>';
+      (puede ? (S.senadoForm ? htmlSenadoForm(fs) : '<div class="ca-actions"><button class="clio-btn clio-btn--primary ca-bigbtn" data-act="senado-abrir">Traer los datos del Senado: toca aquí y te guío paso a paso</button></div>') : '') + '</div>';
   }
   function htmlSenadoForm(fs) {
-    return '<ol style="margin:10px 0 0;padding-left:20px;font-size:15px">' +
-      '<li>Abre <a href="' + esc(fs.url) + '" target="_blank" rel="noopener">los datos del Senado ↗</a>. Si te pide verificar que eres humano, hazlo.</li>' +
-      '<li>Cuando veas el texto, mantén el dedo apretado sobre él, elige «Seleccionar todo» y luego «Copiar».</li>' +
-      '<li>Vuelve aquí y pégalo abajo.</li></ol>' +
-      '<p class="ca-help">Si ese enlace no muestra nada útil, abre <a href="' + esc(fs.humano) + '" target="_blank" rel="noopener">la ficha del proyecto en senado.cl ↗</a>, entra a «Tramitación» y copia esa página completa.</p>' +
-      '<textarea id="caSenTxt" placeholder="Pega aquí lo que copiaste del Senado" style="margin-top:10px;min-height:120px"></textarea>' +
-      '<div class="ca-actions"><button class="clio-btn clio-btn--primary" data-act="senado-leer">Leer lo que pegué</button><button class="clio-btn clio-btn--ghost" data-act="senado-cerrar">Cancelar</button></div><p class="ca-save" id="caSenMsg" aria-live="polite"></p>';
+    var pv = S.senadoPrev, h = '<div class="ca-steps">';
+    h += '<div class="ca-step"><span class="ca-step-n">1</span><div><strong>Abre los datos del Senado</strong>' +
+      '<p>Toca el botón. En otra pestaña se abrirá una página llena de texto técnico, con etiquetas como «&lt;tramite&gt;» o «&lt;FECHA&gt;». Es normal: son los datos en bruto del Senado. Si te pide verificar que eres humano, hazlo (a veces la verificación pasa sola, sin que veas nada).</p>' +
+      '<a class="clio-btn clio-btn--primary ca-bigbtn" href="' + esc(fs.url) + '" target="_blank" rel="noopener">Abrir los datos del Senado ↗</a></div></div>';
+    h += '<div class="ca-step"><span class="ca-step-n">2</span><div><strong>Copia todo, hasta el final</strong>' +
+      '<p>En esa página, mantén el dedo apretado sobre el texto, toca «Seleccionar todo» y luego «Copiar». Tiene que ser la página completa: si copias solo una parte, Clío te avisará.</p></div></div>';
+    h += '<div class="ca-step"><span class="ca-step-n">3</span><div><strong>Vuelve aquí y pega</strong>' +
+      '<p>Toca el botón. Si el navegador te pide permiso para leer lo que copiaste, acéptalo.</p>' +
+      '<button class="clio-btn clio-btn--primary ca-bigbtn" data-act="senado-pegar">Pegar lo que copié</button>' +
+      '<details id="caSenManual"' + (S.senadoManual ? ' open' : '') + '><summary class="ca-more">O pégalo a mano</summary><textarea id="caSenTxt" placeholder="Mantén el dedo apretado aquí y elige «Pegar»" style="margin-top:8px;min-height:110px"></textarea>' +
+      '<div class="ca-actions"><button class="clio-btn" data-act="senado-leer">Leer lo que pegué</button></div></details></div></div>';
+    h += '<p class="ca-save" id="caSenMsg" aria-live="polite" style="text-align:left"></p>';
+    if (pv) {
+      var tr = pv.tramites || [], ini = tr[0], fin = tr[tr.length - 1];
+      h += '<div class="ca-prop"><p class="ca-kicker">Esto es lo que Clío leyó</p>' +
+        '<p><strong>' + tr.length + ' trámites</strong>' + (ini ? ' (del ' + fecha(ini.fecha) + ' al ' + fecha(fin.fecha) + ')' : '') + ' y <strong>' + (pv.votaciones || []).length + ' votaciones</strong>' + (pv.ley ? ' · Ley N° ' + esc(pv.ley) : '') + '.</p>' +
+        (ini ? '<p class="ca-muted">Primer trámite: «' + esc(ini.descripcion) + '». Último: «' + esc(fin.descripcion) + '».</p>' : '') +
+        (pv.incompleto ? '<p class="ca-note ca-note--warn">La copia parece cortada: falta el final de la página. Puedes usar lo que se leyó o volver al paso 2 y copiar todo.</p>' : '') +
+        (pv.formato === 'texto' ? '<p class="ca-muted">Leí el texto sin etiquetas: se recuperan las fechas y los trámites, pero no las votaciones. Para tener también las votaciones, copia la página del paso 1.</p>' : '') +
+        '<div class="ca-actions"><button class="clio-btn clio-btn--primary" data-act="senado-usar">Sumar al expediente</button><button class="clio-btn clio-btn--ghost" data-act="senado-otra">Volver a copiar</button></div></div>';
+    }
+    return h + '<div class="ca-actions"><button class="clio-btn clio-btn--ghost" data-act="senado-cerrar">Cancelar</button></div>';
   }
-
   function htmlAsistente() {
     var i = S.inv;
     if (!i) return htmlCuaderno();
@@ -425,7 +482,7 @@
   function pintarMesa() {
     var e = S.exp, i = S.inv;
     var n = i ? i.pistas.length + i.notas.length : 0;
-    root.innerHTML = '<div class="ca"><a class="ca-back" href="' + (i ? '#mis' : '#buscar') + '">← ' + (i ? 'Mis investigaciones' : 'Buscar otro proyecto') + '</a>' +
+    root.innerHTML = '<div class="ca"><a class="ca-back" href="' + (i ? '#mis' : '#buscar/' + encodeURIComponent(inquietud() || '')) + '">← ' + (i ? 'Mis investigaciones' : 'Volver a los resultados') + '</a>' +
       '<p class="ca-kicker">Boletín ' + esc(e.meta.boletin) + (i ? ' · <span class="ca-estado ca-estado--' + i.estado + '">' + ESTADOS[i.estado] + '</span>' : '') + '</p>' +
       '<h1>' + esc(e.ficha.titulo) + '</h1>' +
       '<div class="ca-tabs" role="tablist"><button role="tab" data-tab="exp" aria-selected="' + (S.tab === 'exp') + '">Expediente</button><button role="tab" data-tab="nb" aria-selected="' + (S.tab === 'nb') + '">Cuaderno' + (n ? '<small>' + n + '</small>' : '') + '</button><button role="tab" data-tab="ia" aria-selected="' + (S.tab === 'ia') + '">Asistente</button></div>' +
@@ -466,6 +523,11 @@
     if (t.hasAttribute('data-quitar')) { var c1 = JSON.parse(JSON.stringify(configActual())); c1.herramientas = c1.herramientas.filter(function (x) { return x !== t.getAttribute('data-quitar'); }); c1.receta = 'personal'; guardarConfig(c1); return; }
     if (t.hasAttribute('data-agregar')) { var c2 = JSON.parse(JSON.stringify(configActual())); c2.herramientas.push(t.getAttribute('data-agregar')); c2.receta = 'personal'; guardarConfig(c2); return; }
     if (t.hasAttribute('data-aplicar')) { var pr = S.inv.chat[+t.getAttribute('data-aplicar')].propuesta; if (pr && editable()) { S.tab = 'exp'; guardarConfig(JSON.parse(JSON.stringify(pr))); window.scrollTo(0, 0); } return; }
+    if (t.hasAttribute('data-prensa')) {
+      var ar = S.prensa.res.articulos[+t.getAttribute('data-prensa')]; if (!ar || !editable()) return;
+      S.inv.notas.push({ id: 'n' + Date.now().toString(36), capa: 'HECHO', texto: 'Noticia del ' + fecha(ar.fecha) + ': «' + ar.titulo + '»', url: ar.url, fuente: ar.medio, contraste: '' });
+      var y7 = window.scrollY; pintarMesa(); window.scrollTo(0, y7); guardar(true); return;
+    }
     if (t.hasAttribute('data-preg')) {
       var pq = preguntasDisponibles()[+t.getAttribute('data-preg')]; if (!pq || !editable()) return;
       S.inv.notas.push({ id: 'n' + Date.now().toString(36), capa: 'PREGUNTA', texto: pq.texto, url: '', fuente: '', contraste: '' });
@@ -483,6 +545,13 @@
     if (t.hasAttribute('data-del')) { if (confirm('¿Borrar esta nota?')) { S.inv.notas.splice(+t.getAttribute('data-del'), 1); pintarMesa(); guardar(true); } return; }
     if (t.hasAttribute('data-decision')) { decidir(t.getAttribute('data-decision')); return; }
     var act = t.getAttribute('data-act');
+    if (act === 'prensa-buscar') {
+      var pf = document.getElementById('caPrM').value, pq = document.getElementById('caPrQ').value, pd = +document.getElementById('caPrD').value, pm = document.getElementById('caPrMsg');
+      S.prensa = { fecha: pf, palabras: pq, dias: pd, res: null }; t.disabled = true; pm.textContent = 'Buscando en el archivo de noticias…';
+      api('/prensa?fecha=' + encodeURIComponent(pf) + '&dias=' + pd + '&q=' + encodeURIComponent(pq)).then(function (r) { S.prensa.res = r; var y5 = window.scrollY; pintarMesa(); window.scrollTo(0, y5); })
+        .catch(function (e) { S.prensa.res = { cobertura: true, articulos: [], aviso: e.message, guiadas: e.data && e.data.guiadas }; var y6 = window.scrollY; pintarMesa(); window.scrollTo(0, y6); });
+      return;
+    }
     if (act === 'cv-comparar') {
       var ia = document.getElementById('caCvA').value, ib = document.getElementById('caCvB').value, cm = document.getElementById('caCvMsg');
       if (ia === ib) { cm.textContent = 'Elige dos votaciones distintas.'; return; }
@@ -496,27 +565,29 @@
       return;
     }
     if (act === 'senado-abrir') { S.senadoForm = true; var y2 = window.scrollY; pintarMesa(); window.scrollTo(0, y2); return; }
-    if (act === 'senado-cerrar') { S.senadoForm = false; pintarMesa(); return; }
-    if (act === 'senado-leer') {
-      var txt = (document.getElementById('caSenTxt') || {}).value || '', msg = document.getElementById('caSenMsg');
-      t.disabled = true; if (msg) msg.textContent = 'Leyendo…';
-      var bol = S.exp.meta.boletin;
-      api('/senado/leer', { method: 'POST', body: { texto: txt, boletin: bol } }).then(function (sen) {
-        S.senadoForm = false;
-        if (S.inv && editable()) {
-          S.inv.senado = sen;
-          return api('/investigaciones/' + S.inv.id, { method: 'PUT', body: { senado: sen } }).then(function () { return cargarExpediente(bol); });
-        }
-        S.senadoLocal[bol] = sen; return cargarExpediente(bol);
-      }).then(function (exp) { if (exp) { S.exp = exp; pintarMesa(); } })
-        .catch(function (e) { t.disabled = false; if (msg) msg.textContent = e.message; });
+    if (act === 'senado-cerrar') { S.senadoForm = false; S.senadoPrev = null; S.senadoManual = false; pintarMesa(); return; }
+    if (act === 'senado-pegar') {
+      var m0 = document.getElementById('caSenMsg');
+      if (!navigator.clipboard || !navigator.clipboard.readText) { S.senadoManual = true; pintarMesa(); var m1 = document.getElementById('caSenMsg'); if (m1) m1.textContent = 'Tu navegador no deja pegar con un botón. Pégalo a mano en el cuadro de abajo.'; return; }
+      navigator.clipboard.readText().then(function (txt) { leerSenado(txt, t); })
+        .catch(function () { S.senadoManual = true; pintarMesa(); var m2 = document.getElementById('caSenMsg'); if (m2) m2.textContent = 'No pude leer lo que copiaste (el navegador no dio permiso). Pégalo a mano en el cuadro de abajo.'; });
+      if (m0) m0.textContent = 'Leyendo lo que copiaste…';
+      return;
+    }
+    if (act === 'senado-leer') { leerSenado((document.getElementById('caSenTxt') || {}).value || '', t); return; }
+    if (act === 'senado-otra') { S.senadoPrev = null; pintarMesa(); return; }
+    if (act === 'senado-usar') {
+      var sen = S.senadoPrev, bol = S.exp.meta.boletin; if (!sen) return; t.disabled = true;
+      var p = (S.inv && editable()) ? (S.inv.senado = sen, api('/investigaciones/' + S.inv.id, { method: 'PUT', body: { senado: sen } })) : (S.senadoLocal[bol] = sen, Promise.resolve());
+      p.then(function () { return cargarExpediente(bol); }).then(function (exp) { S.senadoForm = false; S.senadoPrev = null; S.exp = exp; pintarMesa(); })
+        .catch(function (e) { t.disabled = false; alert(e.message); });
       return;
     }
     if (act === 'login') pedirSesion();
     else if (act === 'crear') {
       t.disabled = true;
       api('/investigaciones', { method: 'POST', body: { boletin: S.exp.meta.boletin, tituloProyecto: S.exp.ficha.titulo } })
-        .then(function (inv) { var sl = S.senadoLocal[S.exp.meta.boletin]; return sl ? api('/investigaciones/' + inv.id, { method: 'PUT', body: { senado: sl } }).then(function () { return inv; }) : inv; })
+        .then(function (inv) { var sl = S.senadoLocal[S.exp.meta.boletin], q = inquietud(), body = {}; if (sl) body.senado = sl; if (q && !/^\d/.test(q)) body.pregunta = q.charAt(0).toUpperCase() + q.slice(1); return Object.keys(body).length ? api('/investigaciones/' + inv.id, { method: 'PUT', body: body }).then(function () { return inv; }) : inv; })
         .then(function (inv) { S.tab = 'exp'; location.replace('#inv/' + inv.id); })
         .catch(function (e) { t.disabled = false; alert(e.message); });
     } else if (act === 'enviar') {
@@ -616,7 +687,7 @@
   function render() {
     var h = decodeURIComponent(location.hash.replace(/^#/, ''));
     var parts = h.split('/'), r = parts[0], arg = parts.slice(1).join('/');
-    if (r !== 'exp' && r !== 'inv') { S.inv = null; S.exp = null; S.tab = 'exp'; S.abiertas = {}; S.senadoForm = false; S.cv = null; }
+    if (r !== 'exp' && r !== 'inv') { S.inv = null; S.exp = null; S.tab = 'exp'; S.abiertas = {}; S.senadoForm = false; S.senadoPrev = null; S.cv = null; S.prensa = null; }
     if (r === 'buscar') vBuscar(arg);
     else if (r === 'exp') vMesa(arg, null);
     else if (r === 'inv') vMesa(null, arg);

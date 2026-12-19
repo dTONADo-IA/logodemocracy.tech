@@ -1,0 +1,90 @@
+/* =========================================================
+   Clío · Buscador por inquietud (determinista)
+   La persona escribe lo que le inquieta ("por qué sube la luz");
+   Clío lo convierte en términos, suma sinónimos de una lista fija
+   y busca en el índice de proyectos de la Cámara. Siempre muestra
+   qué términos usó, para que la búsqueda sea transparente y repetible.
+   ========================================================= */
+'use strict';
+let INDICE = null, TOKS = null, DF = null;
+function cargar() {
+  if (INDICE) return INDICE;
+  try { INDICE = require('./data/indice-proyectos.json'); } catch (e) { INDICE = { proyectos: [] }; }
+  TOKS = INDICE.proyectos.map(p => new Set(tokens(p[1] + ' ' + (p[4] || ''))));
+  DF = new Map(); TOKS.forEach(s => s.forEach(t => DF.set(t, (DF.get(t) || 0) + 1)));
+  return INDICE;
+}
+const VACIAS = new Set('a al algo alguien ante antes aqui asi aun bajo bien cada como con contra cual cuales cuando de del desde donde dos el ella ellas ellos en entre era es esa ese eso esta este esto estos fue ha han hace hacen hacer hay hasta la las le les lo los mas me mi mis muy nada ni no nos o otra otro para pero poco por porque que quien se sea segun ser si sin sobre son su sus tan tanto te tiene tienen todo todos tu un una uno unos y ya yo quiero saber saberlo entender pasa paso pasan sube suben baja bajan tema temas ley leyes proyecto proyectos chile chileno chilena gobierno congreso modifica modifican establece establecen normas norma materia materias cosas cosa gente persona personas por que porque cual mucho muchos poca'.split(' '));
+function norm(s) { return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9ñ ]/g, ' '); }
+function raiz(t) { if (t.length > 5 && t.endsWith('es')) return t.slice(0, -2); if (t.length > 4 && t.endsWith('s')) return t.slice(0, -1); return t; }
+function tokens(s) { return norm(s).split(/\s+/).filter(t => t.length > 2 && !VACIAS.has(t)).map(raiz); }
+
+// Sinónimos ciudadanos → palabras que usan los proyectos de ley. Lista fija y revisable.
+const SINONIMOS = [
+  ['luz', 'electricidad', 'electrico', 'electrica', 'energia', 'tarifa', 'distribuidora'],
+  ['agua', 'aguas', 'hidrico', 'hidrica', 'sequia', 'riego', 'sanitaria', 'sanitario'],
+  ['pension', 'afp', 'previsional', 'jubilacion', 'jubilado', 'cotizacion', 'vejez'],
+  ['salud', 'isapre', 'fonasa', 'hospital', 'medico', 'medicamento', 'remedio', 'farmacia', 'farmaco', 'enfermedad'],
+  ['educacion', 'colegio', 'escuela', 'escolar', 'universidad', 'estudiante', 'profesor', 'docente', 'cae', 'credito universitario'],
+  ['vivienda', 'arriendo', 'arrendamiento', 'habitacional', 'casa', 'toma', 'campamento', 'dividendo'],
+  ['trabajo', 'laboral', 'trabajador', 'sueldo', 'salario', 'remuneracion', 'empleo', 'jornada', 'despido'],
+  ['delincuencia', 'seguridad', 'delito', 'penal', 'robo', 'crimen', 'carabinero', 'policia', 'carcel'],
+  ['ambiente', 'ambiental', 'contaminacion', 'emision', 'clima', 'climatico', 'basura', 'residuo', 'reciclaje'],
+  ['transporte', 'transito', 'vial', 'micro', 'metro', 'vehiculo', 'conductor', 'autopista', 'peaje', 'tag'],
+  ['impuesto', 'tributario', 'tributaria', 'iva', 'renta', 'contribucion'],
+  ['mineria', 'minero', 'litio', 'cobre', 'royalty'],
+  ['pesca', 'pesquero', 'pesquera', 'acuicultura', 'salmon', 'mar'],
+  ['deuda', 'deudor', 'credito', 'banco', 'bancario', 'endeudamiento', 'interes', 'cobranza', 'tarjeta', 'consumidor'],
+  ['mujer', 'genero', 'igualdad', 'violencia', 'femicidio', 'acoso'],
+  ['nino', 'nina', 'infancia', 'menor', 'adolescente', 'sename'],
+  ['migracion', 'migrante', 'extranjero', 'inmigrante', 'refugiado'],
+  ['precio', 'costo', 'cuenta', 'alza', 'cobro', 'valor'],
+  ['lobby', 'gestion de interes', 'transparencia', 'probidad', 'conflicto de interes'],
+  ['eleccion', 'electoral', 'voto', 'campana', 'partido', 'financiamiento'],
+  ['indigena', 'pueblo originario', 'mapuche', 'aymara', 'rapa nui'],
+  ['animal', 'mascota', 'tenencia responsable', 'maltrato animal'],
+  ['internet', 'digital', 'datos personales', 'telecomunicacion', 'telefonia', 'ciberseguridad'],
+  ['alimento', 'comida', 'etiquetado', 'azucar', 'obesidad'],
+  ['drogas', 'droga', 'alcohol', 'cannabis', 'marihuana', 'narcotrafico']
+].map(g => g.map(raiz));
+
+// Grupos que solo matizan (precio, cuenta…): suman puntaje, pero no bastan por sí solos
+const GENERICOS = ['precio'];
+function interpretar(texto) {
+  const base = [...new Set(tokens(texto))];
+  return base.slice(0, 8).map(t => {
+    const g = SINONIMOS.find(gr => gr.some(s => s === t || (t.length > 4 && s.startsWith(t)) || (s.length > 4 && t.startsWith(s))));
+    return { palabra: t, variantes: [...new Set([t].concat(g || []))].slice(0, 10), generico: !!g && GENERICOS.includes(g[0]) };
+  });
+}
+function buscarTema(texto, limite = 20) {
+  const I = cargar();
+  if (!I.proyectos.length) return { disponible: false, terminos: [], resultados: [] };
+  const grupos = interpretar(texto);
+  if (!grupos.length) return { disponible: true, terminos: [], resultados: [] };
+  const N = I.proyectos.length;
+  const idf = t => Math.log(1 + N / (1 + (DF.get(t) || 0)));
+  const res = [];
+  const hayTema = grupos.some(g => !g.generico);
+  I.proyectos.forEach((p, i) => {
+    const toks = TOKS[i]; let puntaje = 0, grupos_ok = 0, tema_ok = !hayTema;
+    grupos.forEach(g => {
+      let mejor = 0;
+      g.variantes.forEach((v, k) => {
+        const partes = v.split(' ');
+        const esta = partes.length > 1 ? norm(p[1]).includes(v) : toks.has(v);
+        if (esta) mejor = Math.max(mejor, (k === 0 ? 1.4 : 1) * (partes.length > 1 ? 4 : idf(v)));
+      });
+      if (mejor) { puntaje += g.generico ? mejor * 0.5 : mejor; grupos_ok++; if (!g.generico) tema_ok = true; }
+    });
+    // Títulos cortos y centrados en el tema pesan más que menciones de pasada en títulos largos
+    if (grupos_ok && tema_ok) res.push({ i, puntaje: puntaje * (1 + 0.6 * (grupos_ok - 1)) / Math.pow(Math.max(3, toks.size), 0.35) + (p[2] ? (parseInt(p[2], 10) - 2000) * 0.01 : 0) });
+  });
+  res.sort((a, b) => b.puntaje - a.puntaje);
+  return {
+    disponible: true, generado: I.generado, total: res.length,
+    terminos: grupos.map(g => ({ palabra: g.palabra, variantes: g.variantes })),
+    resultados: res.slice(0, limite).map(r => { const p = I.proyectos[r.i]; return { boletin: p[0], titulo: p[1], fecha_ingreso: p[2], iniciativa: p[3], materias: p[4], fuente: 'Cámara' }; })
+  };
+}
+module.exports = { buscarTema, interpretar, _tokens: tokens };
