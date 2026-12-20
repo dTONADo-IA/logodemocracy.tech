@@ -96,7 +96,7 @@
             '<ul><li>Lean juntos unos minutos al día, en el mismo momento (antes de dormir funciona bien).</li>' +
             '<li>Señala los dibujos y pregúntale qué ve, qué cree que pasará, cómo se siente el personaje.</li>' +
             '<li>Repetir el mismo cuento está bien: así aprende a anticipar y a contarlo.</li></ul></div>' +
-            '<p class="rf-shelf-lead">Cuentos ilustrados de <a href="https://storyweaver.org.in" target="_blank" rel="noopener">StoryWeaver</a> (Pratham Books), escritos e ilustrados por autores de todo el mundo, con licencia abierta. Por ahora se abren en el lector de StoryWeaver; muy pronto se leerán aquí mismo.</p>'
+            '<p class="rf-shelf-lead">Cuentos ilustrados de <a href="https://storyweaver.org.in" target="_blank" rel="noopener">StoryWeaver</a> (Pratham Books), escritos e ilustrados por autores de todo el mundo, con licencia abierta. Están pensados para leerlos en voz alta, con el dibujo grande y el texto grande.</p>'
           : '<h2 class="rf-shelf-title" id="rf-estante-historias">Historias ilustradas</h2>' +
             '<p class="rf-shelf-lead">Historias con dibujos de <a href="https://storyweaver.org.in" target="_blank" rel="noopener">StoryWeaver</a> (Pratham Books), escritas e ilustradas por autores de todo el mundo y publicadas con licencia abierta. Se abren en el lector de StoryWeaver.</p>') +
         '<form class="rf-shelf-search" data-f="historias" role="search">' +
@@ -194,8 +194,58 @@
       .catch(function (e) { if (token === s.token && root) error(grid, e.message, function () { cargarLibros(false); }); });
   }
 
+  // Cuentos guardados en la plataforma (los trae el instalador de StoryWeaver): se leen aquí mismo.
+  var indices = {};
+  function indicePropio(lang) {
+    if (!indices[lang]) {
+      indices[lang] = fetch('/datos/cuentos/indice-' + lang + '.json', { headers: { Accept: 'application/json' } })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (d) { return d && d.cuentos && d.cuentos.length ? d.cuentos : null; })
+        .catch(function () { return null; });
+    }
+    return indices[lang];
+  }
+  var NIVEL_LOCAL = { facil: ['5', '1'], medio: ['2', '3'], avanzado: ['4'] };
+  function sinTildes(x) { return String(x || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); }
+
+  function tarjetaCuento(c) {
+    var h = { authors: c.autores || [], illustrators: c.ilustradores || [], originalAuthors: c.historiaOriginal || [], publisher: c.editorial };
+    return '<article class="rf-story">' +
+      portadaHTML(c.portada, c.titulo) +
+      '<div class="rf-story-body">' +
+        '<h3 class="rf-book-t">' + esc(c.titulo) + '</h3>' +
+        '<span class="rf-tag">' + esc(c.nivel === '5' ? 'Primeras lecturas' : 'Nivel ' + c.nivel) + ' · ' + c.paginas + ' páginas</span>' +
+        (c.descripcion ? '<p class="rf-story-d">' + esc(c.descripcion) + '</p>' : '') +
+        '<p class="rf-story-c">' + esc(creditos(h)) + ' · ' + esc(c.licencia || 'CC BY 4.0') + '</p>' +
+        '<a class="rf2-btn rf2-btn--primary" href="/pages/cuento.html?id=' + encodeURIComponent(c.id) + '">Leer juntos</a>' +
+      '</div>' +
+    '</article>';
+  }
+
   function cargarHistorias(mas) {
     var s = st.historias, grid = root.querySelector('#rf-historias-grid'), masEl = root.querySelector('#rf-historias-mas');
+    if (st.ninos && !s.externo) {
+      if (!mas) { s.page = 1; cargando(grid); }
+      masEl.innerHTML = '';
+      var tk = ++s.token;
+      indicePropio(s.lang).then(function (lista) {
+        if (tk !== s.token || !root) return;
+        if (!lista) { s.externo = true; return cargarHistorias(false); }
+        var q = sinTildes(s.q), niv = NIVEL_LOCAL[s.nivel];
+        var filtrados = lista.filter(function (c) {
+          if (niv && niv.indexOf(String(c.nivel)) < 0) return false;
+          return !q || sinTildes(c.titulo + ' ' + c.descripcion + ' ' + (c.autores || []).join(' ')).indexOf(q) >= 0;
+        });
+        var mostrar = filtrados.slice(0, s.page * 12);
+        grid.innerHTML = mostrar.length ? mostrar.map(tarjetaCuento).join('')
+          : '<p class="rf-hip-small">No hay cuentos con esa búsqueda. Prueba con otra palabra o quita el filtro de nivel.</p>';
+        if (filtrados.length > mostrar.length) {
+          masEl.innerHTML = '<button type="button" class="rf2-btn">Ver más cuentos</button>';
+          masEl.querySelector('button').onclick = function () { s.page++; cargarHistorias(true); };
+        }
+      });
+      return;
+    }
     if (!mas) { s.page = 1; s.items = []; cargando(grid); }
     masEl.innerHTML = '';
     var token = ++s.token;
@@ -220,7 +270,7 @@
       e.preventDefault();
       var s = st[f.getAttribute('data-f')];
       s.q = f.q.value.trim();
-      if (s.lang !== f.lang.value) s.elegido = true;
+      if (s.lang !== f.lang.value) { s.elegido = true; s.externo = false; }
       s.lang = f.lang.value;
       if (f.getAttribute('data-f') === 'libros') cargarLibros(false); else cargarHistorias(false);
     });

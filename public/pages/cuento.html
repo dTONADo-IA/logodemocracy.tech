@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Cuento — Leer con tus hijos · LogoDemocracy</title>
+  <meta name="description" content="Cuentos ilustrados para leerles a los niños, en la Academia de LogoDemocracy.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Literata:opsz,wght@7..72,400;7..72,600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/css/themes.css?v=20261216_231207">
+  <link rel="stylesheet" href="/assets/css/cuento.css?v=20261220">
+  <script src="/assets/js/theme.js?v=20261216_231207"></script>
+  <meta name="ld-i18n" content="common,cuento">
+  <script src="/assets/js/i18n.js?v=20261216_233514" defer></script>
+</head>
+<body class="ct">
+  <header class="ct-top">
+    <a class="ct-icon" href="/pages/archive-template.html#espacio=ninos" aria-label="Volver a Leer con tus hijos">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+    </a>
+    <strong class="ct-title" id="ctTitulo" data-no-i18n>Cargando…</strong>
+    <span class="ct-count" id="ctCuenta" aria-live="polite"></span>
+  </header>
+  <main class="ct-stage" id="ctStage" aria-live="polite">
+    <div class="ct-state" id="ctEstado"><div class="ct-spinner" aria-hidden="true"></div><p>Abriendo el cuento…</p></div>
+  </main>
+  <nav class="ct-nav" aria-label="Pasar páginas">
+    <button type="button" class="ct-btn ct-btn--sec" id="ctPrev" aria-label="Página anterior">‹ Atrás</button>
+    <div class="ct-dots" id="ctPuntos" aria-hidden="true"></div>
+    <button type="button" class="ct-btn" id="ctNext" aria-label="Página siguiente">Seguir ›</button>
+  </nav>
+  <script src="/assets/js/config.js"></script>
+  <script src="/assets/js/platform/core/CoreConfig.js"></script>
+  <script src="/assets/js/platform/events/EventBus.js"></script>
+  <script src="/assets/js/platform/identity/IdentityStorage.js"></script>
+  <script src="/assets/js/platform/identity/CurrentUser.js"></script>
+  <script src="/assets/js/platform/identity/IdentityProvider.js"></script>
+  <script src="/assets/js/platform/identity/AuthService.js"></script>
+  <script src="/assets/js/platform/api/ApiClient.js"></script>
+  <script src="/assets/js/rey-filosofo-lecturas.js?v=20261220d"></script>
+  <script src="/assets/js/cuento.js?v=20261220"></script>
+<script src="/assets/js/platform/ui/RFTutorDock.js?v=20261220c" defer></script>
+</body>
+</html>
