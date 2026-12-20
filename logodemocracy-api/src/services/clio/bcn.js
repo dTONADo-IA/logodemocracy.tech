@@ -60,7 +60,7 @@ const HORAS_CACHE = 24;
 async function proyectoBCN(boletin) {
   const c = cache.get(boletin); if (c && Date.now() - c.t < HORAS_CACHE * 3600e3) return c.v;
   const BD = cacheBD();
-  if (BD) { try { const g = await BD.findOne({ clave: 'bcn:' + boletin, hasta: { $gt: new Date() } }).lean(); if (g) { cache.set(boletin, { t: Date.now(), v: g.valor }); return g.valor; } } catch (e) {} }
+  if (BD) { try { const g = await BD.findOne({ clave: 'bcn2:' + boletin, hasta: { $gt: new Date() } }).lean(); if (g) { cache.set(boletin, { t: Date.now(), v: g.valor }); return g.valor; } } catch (e) {} }
   const P = `<http://datos.bcn.cl/recurso/cl/proyecto-de-ley/${boletin}>`;
   const qT = `SELECT ?t ?fecha ?tc ?tr ?td ?org ?ses ?doc WHERE { ${P} <${R}tieneTramitacion> ?t . ?t <${DC}date> ?fecha .
     OPTIONAL { ?t <${R}tieneTramiteConstitucional> ?tc } OPTIONAL { ?t <${R}tieneTramiteReglamentario> ?tr } OPTIONAL { ?t <${R}tieneTipoDocumento> ?td }
@@ -78,7 +78,12 @@ async function proyectoBCN(boletin) {
   const tramites = filas.filter(f => { const k = f.t; if (vistos.has(k)) return false; vistos.add(k); return true; }).map((f, i) => {
     const doc = etiqueta(f.td), reg = etiqueta(f.tr);
     const descripcion = [doc, reg && reg !== doc ? reg : ''].filter(Boolean).join(' · ') || 'Trámite';
-    return { i, fecha: String(f.fecha).slice(0, 10), descripcion, etapa: etiqueta(f.tc), camara: camaraDe(f.org) || camaraDe(f.ses), sesion: sesionDe(f.ses), doc: f.doc || null };
+    // En la BCN, la sesión de un oficio es aquella en que la cámara que lo RECIBE «da cuenta» de él, no la que lo envía.
+    // Por eso un oficio no se atribuye a una cámara: se informa dónde se recibió, que es lo que el dato dice.
+    const esOficio = /^oficio/i.test(doc) || /^oficio/i.test(reg);
+    const enSesion = camaraDe(f.ses) || camaraDe(f.org);
+    return { i, fecha: String(f.fecha).slice(0, 10), descripcion, etapa: etiqueta(f.tc),
+      camara: esOficio ? '' : enSesion, recibe: esOficio ? enSesion || null : null, sesion: sesionDe(f.ses), doc: f.doc || null };
   }).filter(t => /^\d{4}-\d{2}-\d{2}$/.test(t.fecha));
   const fechasPub = normas.map(x => String(x.pub || '').slice(0, 10)).filter(f => /^\d{4}-\d{2}-\d{2}$/.test(f)).sort();
   const norma = normas.length ? {
@@ -95,7 +100,7 @@ async function proyectoBCN(boletin) {
     tramites
   };
   cache.set(boletin, { t: Date.now(), v });
-  if (BD && tramites.length) { try { await BD.updateOne({ clave: 'bcn:' + boletin }, { $set: { valor: v, hasta: new Date(Date.now() + HORAS_CACHE * 3600e3) } }, { upsert: true }); } catch (e) {} }
+  if (BD && tramites.length) { try { await BD.updateOne({ clave: 'bcn2:' + boletin }, { $set: { valor: v, hasta: new Date(Date.now() + HORAS_CACHE * 3600e3) } }, { upsert: true }); } catch (e) {} }
   return v;
 }
 module.exports = { proyectoBCN, _etiqueta: etiqueta, _sesionDe: sesionDe };

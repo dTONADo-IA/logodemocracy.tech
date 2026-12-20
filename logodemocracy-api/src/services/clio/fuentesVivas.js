@@ -354,6 +354,12 @@ async function armarExpediente(boletinTexto, senadoPegado) {
   // Línea de tiempo integrada
   const crudos = [{ fecha: cam.fecha_ingreso, descripcion: `Ingreso del proyecto (${(cam.iniciativa || '').toLowerCase() || 'iniciativa'}) en ${cam.camara_origen || 'el Congreso'}`, etapa: 'Ingreso', camara: cam.camara_origen, fuente: fC, origen: 'Cámara' }];
   if (fB) bcn.tramites.forEach(t => crudos.push({ ...t, fuente: t.doc ? { ...fB, humano: t.doc } : fB, origen: 'BCN' }));
+  // Promulgación y publicación de la ley: vienen de la norma en la BCN (no son trámites del proyecto), con su enlace a LeyChile.
+  if (fB && bcn.norma && bcn.norma.numero) {
+    const fN = { ...fB, nombre: 'BCN · norma publicada', humano: bcn.leychile || fB.humano };
+    if (bcn.norma.fecha_promulgacion) crudos.push({ fecha: bcn.norma.fecha_promulgacion, descripcion: `Promulgación de la Ley N° ${bcn.norma.numero}`, etapa: 'Promulgación y publicación', camara: '', fuente: fN, origen: 'BCN' });
+    if (bcn.norma.fecha_publicacion) crudos.push({ fecha: bcn.norma.fecha_publicacion, descripcion: `Publicación de la Ley N° ${bcn.norma.numero} en el Diario Oficial`, etapa: 'Promulgación y publicación', camara: '', fuente: fN, origen: 'BCN' });
+  }
   if (sp) (sp.tramites || []).forEach(t => crudos.push({ ...t, fuente: fS, origen: 'Senado (copia)' }));
   if (!fB && !(sp && (sp.tramites || []).length)) {
     const d_ = new Map();
@@ -362,9 +368,9 @@ async function armarExpediente(boletinTexto, senadoPegado) {
   }
   const vistos = new Set();
   const hitos = crudos.filter(t => t.fecha && t.descripcion)
-    .filter(t => { const k = t.fecha + '|' + normTxt(t.camara) + '|' + normTxt(t.descripcion).slice(0, 40); if (vistos.has(k)) return false; vistos.add(k); return true; })
+    .filter(t => { const k = t.fecha + '|' + normTxt(t.camara || t.recibe) + '|' + normTxt(t.descripcion).slice(0, 40); if (vistos.has(k)) return false; vistos.add(k); return true; })
     .sort((x, y) => x.fecha.localeCompare(y.fecha))
-    .map(t => ({ id: idHecho(t.fecha, t.origen, t.descripcion), capa: 'HECHO', fecha: t.fecha, titulo: t.descripcion, etapa: t.etapa, camara: t.camara, sesion: t.sesion, origen: t.origen, fuente: t.fuente }));
+    .map(t => ({ id: idHecho(t.fecha, t.origen, t.descripcion), capa: 'HECHO', fecha: t.fecha, titulo: t.descripcion, etapa: t.etapa, camara: t.camara, recibe: t.recibe || null, sesion: t.sesion, origen: t.origen, fuente: t.fuente }));
   // Si dos hechos comparten identificador (mismo día, origen y texto), se numeran para que sigan siendo únicos
   const usados = {}; hitos.forEach(h => { if (usados[h.id]) h.id += '-' + (++usados[h.id]); else usados[h.id] = 1; });
 
@@ -385,7 +391,7 @@ async function armarExpediente(boletinTexto, senadoPegado) {
     .sort((x, y) => x.fecha.localeCompare(y.fecha));
   const base = { fecha_ingreso: ficha.fecha_ingreso, fecha_publicacion: ficha.fecha_publicacion };
   return {
-    meta: { boletin: full, pais: 'CL', version: 'vivo-5', consultado, capas: { HECHO: 'Hecho', PATRON: 'Patrón', HIPOTESIS: 'Hipótesis', OPACIDAD: 'Zona oscura', PREGUNTA: 'Pregunta' }, fuentes: [fC, fB, fS].filter(Boolean), estado_fuentes: estado,
+    meta: { boletin: full, pais: 'CL', version: 'vivo-6', consultado, capas: { HECHO: 'Hecho', PATRON: 'Patrón', HIPOTESIS: 'Hipótesis', OPACIDAD: 'Zona oscura', PREGUNTA: 'Pregunta' }, fuentes: [fC, fB, fS].filter(Boolean), estado_fuentes: estado,
       bcn: fB ? { tramites: bcn.tramites.length } : null,
       senado: sp ? { formato: sp.formato, tramites: (sp.tramites || []).length, votaciones: (sp.votaciones || []).length, pegadoAt: sp.pegadoAt || null, incompleto: !!sp.incompleto } : null },
     ficha, hitos, votaciones,

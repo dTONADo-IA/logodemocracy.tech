@@ -252,7 +252,7 @@
       var abierta = S.abiertas[gi], vis = abierta ? g.items : g.items.slice(0, 6);
       h += '<div class="ca-etapa"><span>' + esc(g.etapa) + '</span><span>' + g.items.length + '</span></div>';
       vis.forEach(function (x) {
-        h += '<div class="ca-row" id="h-' + esc(x.id) + '"><div class="ca-row-main"><div class="ca-row-head">' + capa('HECHO') + '<span class="ca-date">' + fecha(x.fecha) + (x.camara ? ' · ' + esc(x.camara) : '') + '</span></div><div>' + esc(x.titulo) + '</div>' +
+        h += '<div class="ca-row" id="h-' + esc(x.id) + '"><div class="ca-row-main"><div class="ca-row-head">' + capa('HECHO') + '<span class="ca-date">' + fecha(x.fecha) + (x.camara ? ' · ' + esc(x.camara) : x.recibe ? ' · se dio cuenta en ' + (x.recibe === 'Senado' ? 'el Senado' : 'la Cámara') : '') + '</span></div><div>' + esc(x.titulo) + '</div>' +
           '<p class="ca-date">' + esc(x.id) + (x.origen ? ' · fuente: ' + (x.fuente && x.fuente.humano ? '<a href="' + esc(x.fuente.humano) + '" target="_blank" rel="noopener">' + esc(x.origen) + ' ↗</a>' : esc(x.origen)) : '') + '</p></div>' + pinBtn(x.id) + '</div>';
       });
       if (g.items.length > 6) h += '<button class="ca-more" data-etapa="' + gi + '">' + (abierta ? 'Mostrar menos' : 'Ver los ' + (g.items.length - 6) + ' trámites restantes') + '</button>';

@@ -139,3 +139,26 @@ test('asistente: si Groq se queda sin cupo, responde Gemini; y advierte si imput
   assert.ok(PROHIBIDAS.test('presionó'));
   delete process.env.GROQ_API_KEY; delete process.env.GEMINI_API_KEY;
 });
+
+test('BCN: un oficio no se atribuye a la cámara que lo recibe (auditoría Gemini, 20 dic)', async () => {
+  const falso = async url => {
+    const q = decodeURIComponent(String(url));
+    if (/tieneTramitacion/.test(q)) return resp(200, { results: { bindings: [
+      { t: { value: 't1' }, fecha: { value: '2005-10-07' }, td: { value: 'x#Oficio' }, tr: { value: 'x#OficioDeLeyACamaraRevisora' }, ses: { value: 'http://datos.bcn.cl/recurso/cl/legislatura/353/camara-de-diputados/sesion/ordinaria/50' } },
+      { t: { value: 't2' }, fecha: { value: '2005-11-02' }, td: { value: 'x#Informe' }, tr: { value: 'x#DiscusionGeneral' }, ses: { value: 'http://datos.bcn.cl/recurso/cl/legislatura/353/camara-de-diputados/sesion/ordinaria/60' } }] } });
+    return resp(200, { results: { bindings: [] } });
+  };
+  const v = await conFetch(falso, () => bcn.proyectoBCN('99999-02'));
+  const of = v.tramites.find(t => /Oficio/.test(t.descripcion));
+  assert.equal(of.camara, ''); assert.equal(of.recibe, 'Cámara');
+  const inf = v.tramites.find(t => /Informe/.test(t.descripcion));
+  assert.equal(inf.camara, 'Cámara'); assert.equal(inf.recibe, null);
+});
+
+test('duración: si la BCN informa la publicación de la ley, la línea de tiempo la incluye y la duración llega hasta ella (Gemini, 20 dic)', () => {
+  const hs = [{ id: 'H-1', fecha: '2017-05-01', titulo: 'Ingreso', etapa: 'Ingreso' }, { id: 'H-2', fecha: '2020-01-06', titulo: 'Oficio ley a Presidente', etapa: 'Finalización' },
+    { id: 'H-3', fecha: '2020-01-23', titulo: 'Publicación de la Ley N° 21202 en el Diario Oficial', etapa: 'Promulgación y publicación' }];
+  const p = F.calcularPatrones({ fecha_ingreso: '2017-05-01', fecha_publicacion: '2020-01-23' }, [], hs, { completa: true }).find(x => x.id === 'P-DURACION');
+  assert.equal(p.titulo, 'Duración total');
+  assert.deepEqual(p.entradas, ['H-1', 'H-3']);
+});
