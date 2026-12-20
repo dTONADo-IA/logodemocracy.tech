@@ -166,19 +166,19 @@ function huella(e) {
   return crypto.createHash('sha256').update([VERSION, norm(e.a.nombre), norm(e.a.contexto), norm(e.b.nombre), norm(e.b.contexto)].join('\u0001')).digest('hex').slice(0, 16);
 }
 
-async function analizar(body) {
+async function analizar(body, { personalGroqKey } = {}) {
   const e = limpiarEntrada(body);
   const { datos, modelo, proveedor } = await pedirJSON([
     { role: 'system', content: sistemaAnalisis() },
     { role: 'user', content: usuarioAnalisis(e) }
-  ], { max_tokens: 2600, temperature: 0.2 });
+  ], { max_tokens: 2600, temperature: 0.2, personalGroqKey });
   const r = validar(datos, e);
   if (!r.diferencias.length && !r.superficie.length && !r.estructura.length && !r.pauta) {
     throw Object.assign(new Error('La IA no devolvió una comparación utilizable. Intenta de nuevo o describe un poco más cada cosa.'), { status: 502 });
   }
   if (!r.tu_intuicion.nivel) {
     try {
-      const c = await clasificarNivel(e.intuicion, e.a.nombre, e.b.nombre, null);
+      const c = await clasificarNivel(e.intuicion, e.a.nombre, e.b.nombre, null, personalGroqKey);
       r.tu_intuicion.nivel = c.nivel;
       if (!r.tu_intuicion.comentario) r.tu_intuicion.comentario = [c.lo_valioso, c.para_afinar].filter(Boolean).map(x => /[.!?]$/.test(x) ? x : x + '.').join(' ');
     } catch (er) { /* si falla, queda sin nivel; el análisis igual se entrega */ }
@@ -218,13 +218,15 @@ La comparación sobre la que conversan:
 ${resumenParaChat(c)}`;
 }
 
-async function conversar({ mensaje, historial, comparacion }) {
+async function conversar({ mensaje, historial, comparacion, personalGroqKey }) {
   const m = corto(mensaje, 1200);
   if (m.length < 2) throw Object.assign(new Error('Escribe tu pregunta.'), { status: 400 });
   const msgs = [{ role: 'system', content: sistemaChat(comparacion) }]
     .concat(arr(historial).slice(-10).map(x => ({ role: x && x.rol === 'ia' ? 'assistant' : 'user', content: corto(x && x.texto, 1200) })).filter(x => x.content))
     .concat([{ role: 'user', content: m }]);
-  const { texto, modelo } = await pedirTexto(msgs, { max_tokens: 1200, temperature: 0.4 });
+  const { texto, modelo } = await pedirTexto(msgs, {
+    max_tokens: 1200, temperature: 0.4, personalGroqKey
+  });
   return { respuesta: String(texto || '').trim().slice(0, 1600) || 'No alcancé a responder. ¿Me lo preguntas de otra forma?', modelo };
 }
 
@@ -237,14 +239,16 @@ const CLASIFICADOR = `Clasificas UNA frase escrita por una persona sobre qué ti
 Una frase distinta del análisis pero bien razonada puede ser nivel 3. Clasifica lo que la frase DICE, no lo que pudo querer decir.
 Responde SOLO un JSON: {"nivel": 0|1|2|3, "lo_valioso": "qué está bien logrado, en segunda persona (tú), máx. 30 palabras", "para_afinar": "una sugerencia concreta en segunda persona (tú) para subir de nivel o precisar, máx. 30 palabras, o null si ya es nivel 3 y precisa"}`;
 
-async function clasificarNivel(texto, a, b, referencia) {
+async function clasificarNivel(texto, a, b, referencia, personalGroqKey) {
   const t = corto(texto, 600);
   const user = `Las dos cosas: «${corto(a, 120)}» y «${corto(b, 120)}».` +
     (referencia ? `\nPauta propuesta por el análisis (solo como referencia, no es la única respuesta válida): ${corto(referencia, 300)}` : '') +
     `\n\nFRASE DE LA PERSONA A CLASIFICAR:\n${t}`;
   for (let intento = 0; intento < 2; intento++) {
     try {
-      const { datos } = await pedirJSON([{ role: 'system', content: CLASIFICADOR }, { role: 'user', content: user }], { max_tokens: 900, temperature: 0 });
+      const { datos } = await pedirJSON([{ role: 'system', content: CLASIFICADOR }, { role: 'user', content: user }], {
+        max_tokens: 900, temperature: 0, personalGroqKey
+      });
       const n = parseInt(datos && (datos.nivel !== undefined ? datos.nivel : datos.level), 10);
       if ([1, 2, 3].includes(n)) return { nivel: n, lo_valioso: orto(corto(datos.lo_valioso, 300)), para_afinar: datos.para_afinar ? orto(corto(datos.para_afinar, 300)) : null };
       if (n === 0 && intento === 1) return { nivel: 0, lo_valioso: orto(corto(datos.lo_valioso, 300)), para_afinar: datos.para_afinar ? orto(corto(datos.para_afinar, 300)) : null };
@@ -254,11 +258,11 @@ async function clasificarNivel(texto, a, b, referencia) {
 }
 
 /* ---------- evaluación de la formulación propia ---------- */
-async function evaluarFormulacion({ texto, comparacion }) {
+async function evaluarFormulacion({ texto, comparacion, personalGroqKey }) {
   const t = corto(texto, 600);
   if (t.length < 12) throw Object.assign(new Error('Escribe al menos una frase con tu formulación.'), { status: 400 });
   const c = comparacion || {}, e = c.entrada || {};
-  const r = await clasificarNivel(t, e.a, e.b, c.pauta && c.pauta.texto);
+  const r = await clasificarNivel(t, e.a, e.b, c.pauta && c.pauta.texto, personalGroqKey);
   return Object.assign(r, { texto: t });
 }
 

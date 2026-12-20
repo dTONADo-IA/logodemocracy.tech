@@ -10,12 +10,28 @@ const { revisar, esUrl } = require('../services/clio/rigor');
 const Inv = require('../models/ClioInvestigacion');
 const estante = require('../services/clio/estante');
 const asistente = require('../services/clio/asistente');
+const userGroqKey = require('../services/userGroqKey');
+const { sendCapacityExhausted } = require('../middlewares/aiCapacity');
 const { ClioUsoIA, ClioPedido } = require('../models/ClioUsoIA');
 const LIMITE_DIARIO_IA = parseInt(process.env.CLIO_LIMITE_IA || '40', 10);
 const hoyChile = () => new Date(Date.now() - 3 * 3600e3).toISOString().slice(0, 10);
 
-const db = [mongooseServerless, requireAuth];
-const err = (res, e) => res.status(e.status || 500).json({ error: e.message || 'Error interno' });
+const db = [mongooseServerless, requireAuth, (req, res, next) => {
+  res.locals.aiRequest = req;
+  next();
+}];
+const err = (res, e) => {
+  if (sendCapacityExhausted(res, res.locals.aiRequest, e)) return;
+  return res.status(e.status || 500).json({ error: e.message || 'Error interno' });
+};
+async function obtenerClavePersonal(req) {
+  if (!req.user) return undefined;
+  try {
+    return (await userGroqKey.getForUser(req.user._id || req.user.id)) || undefined;
+  } catch (_) {
+    return undefined;
+  }
+}
 const corto = (s, n) => String(s == null ? '' : s).slice(0, n);
 function limpiarSenado(x) {
   if (!x || typeof x !== 'object') return null;
@@ -241,7 +257,12 @@ router.post('/investigaciones/:id/asistente', db, async (req, res) => {
     const s = inv.snapshot || null;
     const contexto = `boletín ${inv.boletin}, «${inv.tituloProyecto || ''}»; investigación: «${inv.titulo || 'sin titular'}»; pregunta: «${inv.pregunta || 'sin definir'}»; ${inv.pistas.length} pistas guardadas; datos del Senado ${inv.senado ? 'incluidos' : 'aún no incluidos'}.` + (s ? '' : '');
     let r;
-    try { r = await asistente.conversar({ mensaje, historial: inv.chat || [], contexto, config }); }
+    try {
+      r = await asistente.conversar({
+        mensaje, historial: inv.chat || [], contexto, config,
+        personalGroqKey: await obtenerClavePersonal(req)
+      });
+    }
     catch (e) { await ClioUsoIA.updateOne({ _id: u._id }, { $inc: { n: -1 } }); throw e; }
     inv.chat = (inv.chat || []).concat([{ rol: 'persona', texto: mensaje.slice(0, 1500) }, { rol: 'ia', texto: r.respuesta, propuesta: r.propuesta }]).slice(-30);
     await inv.save();

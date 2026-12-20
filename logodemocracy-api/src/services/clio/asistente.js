@@ -42,7 +42,7 @@ function extraerJSON(txt) {
   return { respuesta: String(txt || '').slice(0, 800), propuesta: null, herramienta_faltante: null };
 }
 
-async function conversar({ mensaje, historial, contexto, config }) {
+async function conversar({ mensaje, historial, contexto, config, personalGroqKey }) {
   const msgs = [
     {
       role: 'system',
@@ -66,7 +66,8 @@ async function conversar({ mensaje, historial, contexto, config }) {
       temperature: 0.3,
       maxTokens: 700,
       timeoutMs: 25000,
-      json: true
+      json: true,
+      personalGroqKey
     });
   } catch (e) {
     throw Object.assign(
@@ -75,7 +76,11 @@ async function conversar({ mensaje, historial, contexto, config }) {
         (e && e.message ? e.message : 'sin detalle') +
         '). Intenta de nuevo en un momento.'
       ),
-      { status: Number(e && e.status) || 502 }
+      {
+        status: Number(e && e.status) || 502,
+        code: e && e.code,
+        canUsePersonalKey: e && e.canUsePersonalKey
+      }
     );
   }
 

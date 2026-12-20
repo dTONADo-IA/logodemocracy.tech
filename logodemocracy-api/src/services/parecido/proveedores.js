@@ -38,7 +38,7 @@ function extraerJSON(txt) {
   return null;
 }
 
-async function llamar(msgs, { json, max_tokens, temperature, idioma } = {}) {
+async function llamar(msgs, { json, max_tokens, temperature, idioma, personalGroqKey } = {}) {
   if (idioma !== false) {
     msgs = require('../../../../modules/idiomaIA').aplicarAMensajes(msgs);
   }
@@ -49,7 +49,8 @@ async function llamar(msgs, { json, max_tokens, temperature, idioma } = {}) {
     temperature,
     maxTokens: max_tokens,
     timeoutMs: ESPERA_MS,
-    json: !!json
+    json: !!json,
+    personalGroqKey
   });
 
   if (!json) {

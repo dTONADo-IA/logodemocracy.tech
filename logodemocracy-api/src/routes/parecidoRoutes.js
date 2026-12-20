@@ -4,6 +4,8 @@
 const express = require('express');
 const router = express.Router();
 const { optionalAuth } = require('../middlewares/auth');
+const userGroqKey = require('../services/userGroqKey');
+const { sendCapacityExhausted } = require('../middlewares/aiCapacity');
 const { mongooseServerless } = require('../config/mongooseServerless');
 const motor = require('../services/parecido/bateson');
 const ia = require('../services/parecido/proveedores');
@@ -14,7 +16,18 @@ const { limitar, clientIp, num } = require('../middlewares/rateLimit');
 // Preguntas al chat por comparación: sin sesión, pocas; con sesión, más.
 const MAX_INVITADO = parseInt(process.env.PARECIDO_CHAT_INVITADO || '6', 10);
 const MAX_CUENTA = parseInt(process.env.PARECIDO_CHAT_CUENTA || '30', 10);
-const err = (res, e) => res.status(e.status || 500).json({ error: e.message || 'Error interno' });
+const err = (res, e) => {
+  if (sendCapacityExhausted(res, res.locals.aiRequest, e)) return;
+  return res.status(e.status || 500).json({ error: e.message || 'Error interno' });
+};
+async function obtenerClavePersonal(req) {
+  if (!req.user) return undefined;
+  try {
+    return (await userGroqKey.getForUser(req.user._id || req.user.id)) || undefined;
+  } catch (_) {
+    return undefined;
+  }
+}
 
 // Cupo DIARIO de uso de IA, contado en el servidor (MongoDB).
 // El tope por comparación (MAX_INVITADO / MAX_CUENTA) se sigue calculando
@@ -41,7 +54,10 @@ const cupoDiarioIA = limitar([
   : 'Se alcanzó el uso diario sin cuenta desde esta conexión. Inicia sesión para seguir.'),
 req => ({ conCuenta: !!req.user }));
 
-const conIdentidad = [mongooseServerless, optionalAuth, cupoDiarioIA];
+const conIdentidad = [mongooseServerless, optionalAuth, (req, res, next) => {
+  res.locals.aiRequest = req;
+  next();
+}, cupoDiarioIA];
 
 // Registrar evidencia nunca rompe la experiencia: si falla, la respuesta sigue.
 async function registrar(req, data) {
@@ -67,7 +83,8 @@ router.get('/estado', async (req, res) => {
 
 router.post('/analizar', conIdentidad, async (req, res) => {
   try {
-    const r = await motor.analizar(req.body);
+    const personalGroqKey = await obtenerClavePersonal(req);
+    const r = await motor.analizar(req.body, { personalGroqKey });
     r.registrado = await registrar(req, {
       kind: 'parecido_comparacion',
       observation: { a: r.entrada.a, b: r.entrada.b, nivel_intuicion: r.tu_intuicion.nivel, profundidad: r.motor.profundidad, huella: r.traza.huella }
@@ -81,7 +98,10 @@ router.post('/formulacion', conIdentidad, async (req, res) => {
     const b = req.body || {};
     const c = b.comparacion || {};
     const preguntas = Math.max(0, Math.min(99, parseInt(b.preguntas, 10) || 0));
-    const r = await motor.evaluarFormulacion({ texto: b.texto, comparacion: c });
+    const personalGroqKey = await obtenerClavePersonal(req);
+    const r = await motor.evaluarFormulacion({
+      texto: b.texto, comparacion: c, personalGroqKey
+    });
     const e = c.entrada || {};
     r.registrado = await registrar(req, {
       kind: 'parecido_formulacion',
@@ -103,7 +123,10 @@ router.post('/conversar', conIdentidad, async (req, res) => {
         ? 'Llegaste al máximo de preguntas para esta comparación. Puedes empezar una comparación nueva.'
         : 'Llegaste al máximo de preguntas sin cuenta. Inicia sesión para seguir conversando.', limite: true, conCuenta: !!req.user });
     }
-    const r = await motor.conversar({ mensaje: b.mensaje, historial, comparacion: b.comparacion });
+    const personalGroqKey = await obtenerClavePersonal(req);
+    const r = await motor.conversar({
+      mensaje: b.mensaje, historial, comparacion: b.comparacion, personalGroqKey
+    });
     res.json(Object.assign(r, { quedan: Math.max(0, max - usadas - 1), conCuenta: !!req.user }));
   } catch (e) { err(res, e); }
 });
