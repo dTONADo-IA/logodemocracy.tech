@@ -80,13 +80,15 @@ function buscarTema(texto, limite = 20) {
       if (mejor) { puntaje += g.generico ? mejor * 0.5 : mejor; grupos_ok++; if (!g.generico) tema_ok = true; coinc.push({ palabra: g.palabra, variante: cual }); }
     });
     // Títulos cortos y centrados en el tema pesan más que menciones de pasada en títulos largos
-    if (grupos_ok && tema_ok) res.push({ i, coinc, puntaje: puntaje * (1 + 0.6 * (grupos_ok - 1)) / Math.pow(Math.max(3, toks.size), 0.35) + (p[2] ? (parseInt(p[2], 10) - 2000) * 0.01 : 0) });
+    const temas = grupos.filter(g => !g.generico); const faltan = temas.filter(g => !coinc.some(c => c.palabra === g.palabra)).map(g => g.palabra);
+    if (grupos_ok && tema_ok) res.push({ i, coinc, faltan, todas: !faltan.length, puntaje: puntaje * (1 + 0.6 * (grupos_ok - 1)) / Math.pow(Math.max(3, toks.size), 0.35) + (p[2] ? (parseInt(p[2], 10) - 2000) * 0.01 : 0) });
   });
-  res.sort((a, b) => b.puntaje - a.puntaje);
+  // Primero los que coinciden con todas las palabras de la inquietud; después los que coinciden con una parte.
+  res.sort((a, b) => (b.todas - a.todas) || (b.puntaje - a.puntaje));
   return {
-    disponible: true, generado: I.generado, total: res.length,
+    disponible: true, generado: I.generado, total: res.length, total_todas: res.filter(r => r.todas).length,
     terminos: grupos.map(g => ({ palabra: g.palabra, variantes: g.variantes })),
-    resultados: res.slice(0, limite).map(r => { const p = I.proyectos[r.i]; return { boletin: p[0], titulo: p[1], fecha_ingreso: p[2], iniciativa: p[3], materias: p[4], fuente: 'Cámara', coincidencias: r.coinc }; })
+    resultados: res.slice(0, limite).map(r => { const p = I.proyectos[r.i]; return { boletin: p[0], titulo: p[1], fecha_ingreso: p[2], iniciativa: p[3], materias: p[4], fuente: 'Cámara', coincidencias: r.coinc, cobertura: r.todas ? 'todas' : 'parte', faltan: r.faltan }; })
   };
 }
 module.exports = { buscarTema, interpretar, _tokens: tokens };

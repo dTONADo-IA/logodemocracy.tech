@@ -23,4 +23,4 @@ function revisar(inv) {
   ];
   return { listo: reglas.every(r => r.ok), reglas };
 }
-module.exports = { revisar, esUrl };
+module.exports = { revisar, esUrl, PROHIBIDAS };

@@ -16,7 +16,9 @@ const MEDIOS_CL = ['latercera.com', 'emol.com', 'biobiochile.cl', 'cooperativa.c
   'radio.uchile.cl', 'interferencia.cl', 'ex-ante.cl', 'lasegunda.com', 'elsiglo.cl', 'chilevision.cl', 'adnradio.cl',
   'publimetro.cl', 'lacuarta.com', 'eldinamo.cl', 'elpais.com', 'camara.cl', 'senado.cl', 'diarioconstitucional.cl', 'ladiscusion.cl',
   'diariofinanciero.cl', 'elsur.cl', 'australtemuco.cl', 'mercuriovalpo.cl', 'soychile.cl', 'radioagricultura.cl', 'tvn.cl'];
-const DESDE_COBERTURA = '2015-03-01'; // GDELT
+// GDELT: su API de documentos no garantiza un archivo completo hacia atrás. Se consulta desde 2017 y, si no
+// encuentra nada, se dice que puede no cubrir esas fechas: la falta de resultados no prueba que no hubo noticias.
+const DESDE_COBERTURA = '2017-01-01';
 const cache = new Map();
 
 const dt = (iso, fin) => iso.replace(/-/g, '') + (fin ? '235959' : '000000');
@@ -80,8 +82,14 @@ async function buscarPrensa({ terminos, fecha, dias = 45, permitirTavily = async
         .filter(a => a.titulo && /^https?:\/\//.test(a.url || '') && deMedioChileno(a.medio))                 // solo medios de la lista
         .filter(a => !a.fecha || (a.fecha >= desde && a.fecha <= hasta))                                       // fecha dentro del período
         .filter(a => !vistos.has(a.url) && vistos.add(a.url))
-        .sort((a, b) => String(a.fecha || '9').localeCompare(String(b.fecha || '9')));
-      if (articulos.length) { const v = { desde, hasta, cobertura: true, motor: 'Tavily', articulos, guiadas, aviso: null }; cache.set(clave, { t: Date.now(), v }); return v; }
+        .sort((a, b) => String(a.fecha).localeCompare(String(b.fecha)));
+      // Sin fecha de publicación no se puede saber si es de la época: van aparte, nunca mezcladas con las fechadas.
+      const fechados = articulos.filter(a => a.fecha), sinFecha = articulos.filter(a => !a.fecha);
+      if (articulos.length) {
+        const v = { desde, hasta, cobertura: true, motor: 'Tavily', articulos: fechados, sin_fecha: sinFecha, guiadas,
+          aviso: fechados.length ? null : 'Tavily encontró noticias, pero ninguna con fecha de publicación verificable: puede que no sean de la época.' };
+        cache.set(clave, { t: Date.now(), v }); return v;
+      }
       avisoTavily = 'Tavily no encontró noticias en esos medios y fechas.';
     } catch (e) { avisoTavily = 'Tavily no respondió (' + (e.name === 'AbortError' ? 'tiempo de espera' : e.message) + ').'; }
   }
@@ -106,7 +114,7 @@ async function buscarPrensa({ terminos, fecha, dias = 45, permitirTavily = async
   const vistos = new Set();
   const articulos = (j.articles || []).map(a => ({ titulo: String(a.title || '').trim(), url: a.url, medio: a.domain, fecha: fechaGdelt(a.seendate), tipo_fecha: 'registro_gdelt', idioma: a.language }))
     .filter(a => a.titulo && /^https?:\/\//.test(a.url || '') && !vistos.has(a.titulo.toLowerCase()) && vistos.add(a.titulo.toLowerCase()));
-  const v = { desde, hasta, cobertura: true, motor: 'GDELT', consulta: q, articulos, guiadas, aviso: articulos.length ? (avisoTavily ? avisoTavily + ' Te muestro lo que encontró GDELT.' : null) : 'No encontré noticias con esas palabras en esas fechas. Prueba con otras palabras o amplía el período.' };
+  const v = { desde, hasta, cobertura: true, motor: 'GDELT', consulta: q, articulos, guiadas, aviso: articulos.length ? (avisoTavily ? avisoTavily + ' Te muestro lo que encontró GDELT.' : null) : 'No encontré noticias con esas palabras en esas fechas. GDELT puede no cubrir bien estas fechas: esto no prueba que no hubo noticias. Prueba con otras palabras, amplía el período o usa las búsquedas guiadas.' };
   cache.set(clave, { t: Date.now(), v });
   return v;
 }

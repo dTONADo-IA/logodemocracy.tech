@@ -20,6 +20,8 @@ const notaSchema = new mongoose.Schema({
   texto: { type: String, maxlength: 2000, required: true },
   url: { type: String, maxlength: 600, default: null },        // obligatoria en HECHO
   fuente: { type: String, maxlength: 200, default: null },     // medio o institución
+  fecha_fuente: { type: String, maxlength: 10, default: null }, // AAAA-MM-DD: fecha del documento citado (p. ej. publicación de la noticia)
+  tipo_fecha: { type: String, maxlength: 30, default: null },    // 'publicacion' o 'registro_gdelt'
   contraste: { type: String, maxlength: 1000, default: null }, // obligatoria en HIPOTESIS
   creada: { type: Date, default: Date.now }
 }, { _id: false });

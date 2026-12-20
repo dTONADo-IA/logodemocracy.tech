@@ -60,11 +60,18 @@ router.get('/salud', (req, res) => {
 router.get('/buscar', async (req, res) => {
   try { res.json(await fuentes.buscar(req.query.q)); } catch (e) { err(res, e); }
 });
-router.get('/expediente/:boletin', async (req, res) => {
-  try { res.set('Cache-Control', 'public, s-maxage=1800'); res.json(await fuentes.armarExpediente(req.params.boletin)); } catch (e) { err(res, e); }
+// La base de datos es opcional aquí: si está, guarda la respuesta de la BCN para no repetir consultas.
+const dbOpcional = (req, res, next) => { require('../config/mongooseServerless').connectMongoServerless().then(() => next(), () => next()); };
+router.get('/expediente/:boletin', dbOpcional, async (req, res) => {
+  try {
+    const e = await fuentes.armarExpediente(req.params.boletin);
+    // Un expediente completo se guarda 6 horas en la CDN; uno al que le faltó la BCN, solo 1 minuto, para reintentar pronto.
+    res.set('Cache-Control', e.meta.estado_fuentes.bcn === 'error' ? 'public, s-maxage=60' : 'public, s-maxage=21600, stale-while-revalidate=86400');
+    res.json(e);
+  } catch (e) { err(res, e); }
 });
 // Con los datos del Senado que una persona copió y pegó (ver /senado/leer)
-router.post('/expediente/:boletin', async (req, res) => {
+router.post('/expediente/:boletin', dbOpcional, async (req, res) => {
   try { res.json(await fuentes.armarExpediente(req.params.boletin, limpiarSenado(req.body && req.body.senado))); } catch (e) { err(res, e); }
 });
 // La persona abre el Senado (verificación humana), copia y pega; Clío lo lee.
@@ -78,7 +85,7 @@ router.post('/senado/leer', (req, res) => {
     // Integridad: el texto pegado tiene que decir de qué boletín es, y tiene que ser este.
     if (!r.boletin) return res.status(400).json({ error: 'No encuentro el número de boletín en lo que pegaste, así que no puedo comprobar que sea este proyecto. Copia la página completa, incluido el encabezado.' });
     if (!fuentes.mismoBoletin(r.boletin, bol)) return res.status(400).json({ error: `Lo que pegaste corresponde al boletín ${r.boletin}, no al ${bol}.` });
-    if (!r.tramites.length && !r.votaciones.length) return res.status(400).json({ error: 'No encontré trámites con fecha en lo que pegaste. Copia toda la página, desde el principio hasta el final.' });
+    if (!r.tramites.length && !r.votaciones.length) return res.status(400).json({ error: r.incompleto ? `La copia está cortada${r.titulo ? ' («' + r.titulo.slice(0, 80) + '»)' : ''}: trae el encabezado pero ningún trámite. Vuelve a copiar la página completa, hasta el final.` : 'No encontré trámites con fecha en lo que pegaste. Copia toda la página, desde el principio hasta el final.', incompleto: !!r.incompleto, titulo: r.titulo || null });
     const limpio = limpiarSenado({ ...r, pegadoAt: new Date().toISOString() });
     if (!limpio) return res.status(400).json({ error: 'No encontré trámites con fecha en lo que pegaste. Copia toda la página, desde el principio hasta el final.' });
     res.json({ ...limpio, incompleto: !!r.incompleto });
@@ -87,7 +94,6 @@ router.post('/senado/leer', (req, res) => {
 const LIM_PRENSA_IP_DIA = parseInt(process.env.CLIO_PRENSA_IP_DIA || '40', 10);       // búsquedas nuevas por persona (IP) al día
 const LIM_TAVILY_MES = parseInt(process.env.CLIO_TAVILY_MES || '900', 10);            // tope mensual de consultas a Tavily (el plan gratis trae 1.000)
 // Sin base de datos la prensa sigue funcionando: solo se pierden los contadores de uso de ese momento.
-const dbOpcional = (req, res, next) => { require('../config/mongooseServerless').connectMongoServerless().then(() => next(), () => next()); };
 router.get('/prensa', dbOpcional, async (req, res) => {
   try {
     const q = String(req.query.q || '');
@@ -181,6 +187,7 @@ router.put('/investigaciones/:id', db, async (req, res) => {
     if (Array.isArray(b.notas)) inv.notas = b.notas.slice(0, 120).filter(n => n && String(n.texto || '').trim()).map(n => ({
       id: corto(n.id, 40) || crypto.randomUUID(), capa: ['HECHO', 'HIPOTESIS', 'PREGUNTA'].includes(n.capa) ? n.capa : 'PREGUNTA',
       texto: corto(n.texto, 2000), url: n.url ? corto(n.url, 600) : null, fuente: n.fuente ? corto(n.fuente, 200) : null,
+      fecha_fuente: n.fecha_fuente && fuentes.fechaISO(String(n.fecha_fuente)) || null, tipo_fecha: ['publicacion', 'registro_gdelt'].includes(n.tipo_fecha) ? n.tipo_fecha : null,
       contraste: n.contraste ? corto(n.contraste, 1000) : null, creada: n.creada || new Date()
     }));
     if (inv.estado === 'devuelta') inv.estado = 'borrador';

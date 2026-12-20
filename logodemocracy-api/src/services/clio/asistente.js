@@ -9,6 +9,10 @@ const { HERRAMIENTAS, RECETAS, validarConfig } = require('./estante');
 
 const GROQ_URL = 'https://api.groq.com/openai/v1/chat/completions';
 const MODELOS = [process.env.CLIO_GROQ_MODEL, 'openai/gpt-oss-120b', 'llama-3.3-70b-versatile'].filter(Boolean);
+// Reserva: si Groq no responde o se queda sin cupo, contesta Gemini (Google AI Studio, misma clave GEMINI_API_KEY del sitio).
+const GEMINI_URL = 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions';
+const GEMINI_MODELO = process.env.CLIO_GEMINI_MODEL || 'gemini-flash-latest';
+const { PROHIBIDAS } = require('./rigor');
 
 function sistema(contexto, config) {
   const estante = HERRAMIENTAS.map(h => `- ${h.id}: ${h.nombre}. ${h.para}${h.proximamente ? ' (PRÓXIMAMENTE: se puede incluir, pero aún no funciona)' : ''}`).join('\n');
@@ -43,27 +47,34 @@ function extraerJSON(txt) {
 }
 
 async function conversar({ mensaje, historial, contexto, config }) {
-  const clave = process.env.GROQ_API_KEY;
-  if (!clave) throw Object.assign(new Error('El asistente aún no está activado en el servidor (falta la clave de Groq).'), { status: 503 });
+  const clave = process.env.GROQ_API_KEY, claveG = process.env.GEMINI_API_KEY;
+  if (!clave && !claveG) throw Object.assign(new Error('El asistente aún no está activado en el servidor (faltan las claves de IA).'), { status: 503 });
   const msgs = [{ role: 'system', content: require('../../../../modules/idiomaIA').agregarAlSistema(sistema(contexto, config)) }]
     .concat((historial || []).slice(-10).map(m => ({ role: m.rol === 'ia' ? 'assistant' : 'user', content: String(m.texto || '').slice(0, 1200) })))
     .concat([{ role: 'user', content: String(mensaje).slice(0, 1200) }]);
   let ultimoError = null;
-  for (const modelo of MODELOS) {
-    const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 8500);
+  const intentos = (clave ? MODELOS.map(m => ({ url: GROQ_URL, key: clave, modelo: m, prov: 'Groq' })) : [])
+    .concat(claveG ? [{ url: GEMINI_URL, key: claveG, modelo: GEMINI_MODELO, prov: 'Gemini' }] : []);
+  let saltarGroq = false;
+  for (const { url, key, modelo, prov } of intentos) {
+    if (saltarGroq && prov === 'Groq') continue;
+    const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), prov === 'Gemini' ? 15000 : 8500);
     try {
-      const r = await fetch(GROQ_URL, {
+      const r = await fetch(url, {
         method: 'POST', signal: ctl.signal,
-        headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + clave },
-        body: JSON.stringify({ model: modelo, messages: msgs, temperature: 0.3, max_tokens: 700, response_format: { type: 'json_object' } })
+        headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + key },
+        body: JSON.stringify({ model: modelo, messages: msgs, temperature: 0.3, max_tokens: prov === 'Gemini' ? 2000 : 700, response_format: { type: 'json_object' } })
       });
-      if (!r.ok) { ultimoError = new Error('Groq ' + r.status); if (r.status === 429) break; continue; }
+      if (!r.ok) { ultimoError = new Error(prov + ' ' + r.status); if (r.status === 429 && prov === 'Groq') saltarGroq = true; continue; }
       const j = await r.json();
       const out = extraerJSON(j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content);
+      let respuesta = String((out && out.respuesta) || '').slice(0, 1200) || 'No entendí bien. ¿Me cuentas qué quieres investigar?';
+      // El asistente no afirma conductas: si su texto usa palabras que las imputan, se advierte a la persona.
+      if (PROHIBIDAS.test(respuesta)) respuesta += '\n\n(Ojo: esto no es un hecho comprobado. Clío no afirma conductas como influir, presionar o sobornar; necesitas una fuente que lo documente.)';
       return {
-        respuesta: String(out.respuesta || '').slice(0, 1200) || 'No entendí bien. ¿Me cuentas qué quieres investigar?',
-        propuesta: out.propuesta ? validarConfig(out.propuesta) : null,
-        herramienta_faltante: out.herramienta_faltante ? String(out.herramienta_faltante).slice(0, 200) : null,
+        respuesta,
+        propuesta: out && out.propuesta ? validarConfig(out.propuesta) : null,
+        herramienta_faltante: out && out.herramienta_faltante ? String(out.herramienta_faltante).slice(0, 200) : null,
         modelo
       };
     } catch (e) { ultimoError = e; } finally { clearTimeout(t); }
