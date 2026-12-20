@@ -45,6 +45,42 @@ DAILY_ORDER = ['en', 'fr', 'pt', 'de', 'it', 'ru', 'zh', 'ja', 'hi', 'ar', 'sw',
 
 class DailyLimit(Exception): pass
 
+# ---------------- presupuesto de cuota ----------------
+# El programa se detiene al llegar a PRESUPUESTO (60 %) de la cuota diaria de tokens de cada modelo,
+# para dejar el resto a los usuarios del sitio y a tus pruebas. Cuenta una ventana movil de 24 horas.
+PRESUPUESTO = float(os.environ.get('LD_PRESUPUESTO', '0.6'))
+LIMITE_DEF = int(os.environ.get('LD_TOKENS_DIA', '200000'))          # si el modelo es desconocido (se corrige solo)
+LIMITES_CONOCIDOS = {'gpt-oss-120b': 200000, 'qwen': 500000}         # cuenta gratuita; se corrige solo si Groq informa otro
+USO_F = os.path.join(HERE, 'state', 'uso.json')
+
+def _uso(): return jload(USO_F, {'eventos': [], 'limites': {}})
+
+def limite_modelo(model, u=None):
+    u = u or _uso()
+    if model in u.get('limites', {}): return u['limites'][model]
+    for k, v in LIMITES_CONOCIDOS.items():
+        if k in model: return v
+    return LIMITE_DEF
+
+def usado_24h(model, u=None):
+    u = u or _uso(); t0 = time.time() - 86400
+    return sum(t for ts, m, t in u.get('eventos', []) if m == model and ts >= t0)
+
+def registrar_uso(model, tokens):
+    u = _uso(); t0 = time.time() - 86400
+    u['eventos'] = [e for e in u.get('eventos', []) if e[0] >= t0] + [[int(time.time()), model, int(tokens)]]
+    jsave(USO_F, u)
+
+def aprender_limite(model, body):
+    m = re.search(r'Limit (\d+), Used (\d+)', body or '')
+    if m and re.search(r'per day|TPD', body or ''):
+        u = _uso(); u.setdefault('limites', {})[model] = int(m.group(1)); jsave(USO_F, u)
+
+def revisar_presupuesto(model):
+    u = _uso(); lim = limite_modelo(model, u); usado = usado_24h(model, u)
+    if usado >= PRESUPUESTO * lim:
+        raise DailyLimit('PRESUPUESTO: modelo %s, usados %d de %d tokens en 24 h (tope %d%%)' % (model, usado, lim, round(PRESUPUESTO * 100)))
+
 # ---------------- utilidades ----------------
 def root_dir():
     for r in ('.', 'public'):
@@ -89,16 +125,20 @@ def chat(model, system, user, key, json_mode=True):
     payload = {'model': model, 'temperature': 0.2, 'messages': [{'role': 'system', 'content': system}, {'role': 'user', 'content': user}]}
     if json_mode: payload['response_format'] = {'type': 'json_object'}
     if 'gpt-oss' in model: payload['reasoning_effort'] = 'low'
+    revisar_presupuesto(model)
     for attempt in range(6):
         try:
             time.sleep(PAUSA)
             out = http('/chat/completions', payload, key)
+            try: registrar_uso(model, (out.get('usage') or {}).get('total_tokens') or 0)
+            except Exception: pass
             return out['choices'][0]['message']['content']
         except urllib.error.HTTPError as e:
             body = ''
             try: body = e.read().decode('utf-8', 'replace')
             except Exception: pass
             if e.code == 429:
+                aprender_limite(model, body)
                 m = re.search(r'try again in ([\d.]+)(ms|s|m)', body)
                 wait = 15.0
                 if m:
@@ -118,6 +158,21 @@ def chat(model, system, user, key, json_mode=True):
         except (urllib.error.URLError, TimeoutError, ConnectionError) as e:
             print('    (red: %s; reintento)' % e); time.sleep(10)
     sys.exit('ERROR: Groq no respondio tras varios intentos.')
+
+def normaliza(got, n):
+    """Acepta las formas en que el modelo suele devolver el lote y la lleva a {'0': texto, ...}.
+    Formas: {'0':..}, {'translations': {..}}, {'translations': [..]}, lista directa, claves desde 1."""
+    for _ in range(2):
+        if isinstance(got, dict) and len(got) == 1:
+            v = next(iter(got.values()))
+            if isinstance(v, (dict, list)): got = v
+    if isinstance(got, list):
+        got = {str(k): v for k, v in enumerate(got)}
+    if not isinstance(got, dict): return {}
+    keys = set(got)
+    if '0' not in keys and str(n) in keys:
+        got = {str(int(k) - 1): v for k, v in got.items() if str(k).isdigit()}
+    return got
 
 def parse_json(txt):
     txt = txt.strip()
@@ -292,13 +347,15 @@ def run_units(lang, key, units, store, status, glossary, save, md=False, label='
                 payload[str(n)] = item
             try:
                 raw = chat(MODEL_TRAD, sys_trad(lang, glossary), json.dumps(payload, ensure_ascii=False), key)
-                got = parse_json(raw) or {}
-                if isinstance(got, dict) and len(got) == 1 and isinstance(next(iter(got.values())), dict) and not any(str(n) in got for n in range(len(ids))):
-                    got = next(iter(got.values()))          # el modelo envolvio la respuesta en un objeto
+                got = normaliza(parse_json(raw), len(ids))
+                if not any(str(n) in got for n in range(len(ids))):      # nada utilizable: guardar muestra para diagnosticar
+                    try:
+                        with open(os.path.join(HERE, 'state', 'respuesta_rara.txt'), 'a', encoding='utf-8') as df: df.write('--- %s lote de %d ---\n%s\n' % (lang, len(ids), (raw or '')[:700]))
+                    except Exception: pass
                 cand = {}
                 for n, (i, toks) in toks_by.items():
                     v = got.get(n)
-                    if isinstance(v, dict): v = v.get('translation') or v.get('text')
+                    if isinstance(v, dict): v = next((v[k] for k in ('translation', 'text', 'output', 'target', 'en', 'es') if isinstance(v.get(k), str) and v.get(k).strip()), None)   # el modelo a veces devuelve {'es': traduccion}
                     if isinstance(v, str): cand[i] = restore(v.strip(), toks)
                 fails, passed = {}, {}
                 for n, (i, toks) in toks_by.items():
@@ -329,9 +386,12 @@ def run_units(lang, key, units, store, status, glossary, save, md=False, label='
                 save()
                 print('   lote: %d aceptados, %d a reintentar (ronda %d)' % (len(passed), len(fails), rnd + 1))
                 if not todo: break
-            except DailyLimit:
+            except DailyLimit as e:
                 save()
-                print('\n*** Se acabo la cuota diaria de Groq. Lo hecho quedo guardado y se retoma en la proxima corrida. ***')
+                if str(e).startswith('PRESUPUESTO'):
+                    print('\n*** Llegue al %d%% de la cuota diaria (%s). El resto queda para tus usuarios y tus pruebas. Lo hecho quedo guardado; se retoma manana. ***' % (round(PRESUPUESTO * 100), str(e)[13:]))
+                else:
+                    print('\n*** Se acabo la cuota diaria de Groq. Lo hecho quedo guardado y se retoma en la proxima corrida. ***')
                 return False
         for i, d in todo.items():
             status[i] = {'status': 'review', 'problem': d['fb'], 'candidate': d['last'], 'es': d['es'][:300]}
@@ -536,6 +596,12 @@ def main():
     if not roots: sys.exit('ERROR: ejecuta esto dentro de la carpeta del proyecto (no encuentro assets/css/themes.css).')
     cmd = a[0]
     if cmd == 'estado': return cmd_estado(roots)
+    if cmd == 'uso':
+        u = _uso()
+        for mo in (MODEL_TRAD, MODEL_CERT):
+            lim = limite_modelo(mo, u); us = usado_24h(mo, u)
+            print('%s: %d de %d tokens en 24 h (%d%%); tope %d%% = %d' % (mo, us, lim, round(100 * us / lim), round(PRESUPUESTO * 100), int(PRESUPUESTO * lim)))
+        return
     if cmd == 'revisar': return cmd_revisar(a[1])
     if cmd == 'aceptar': return cmd_aceptar(a[1], roots)
     if cmd == 'activar': return cmd_activar(a[1], roots)

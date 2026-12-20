@@ -1,0 +1,4 @@
+--- en lote de 1 ---
+{"0":{"es":"It can be compared on the surface, in the structure, or in the connecting pattern. The deeper it is, the less it is visible to the naked eye and the more is learned.","fix_this":"certificador: Awkward phrasing 'the more is learned' and 'seen at first glance' is less natural than 'visible to the naked eye' or 'seen with the naked eye' in this context; 'connecting pattern' is a literal transl"}}
+--- en lote de 1 ---
+{"0":{"es":"Seeks to identify those pieces of knowledge that have high power:","fix_this":"certificador: Mistranslation of 'conocimientos' as 'those knowledge' (uncountable noun used with plural article); should be 'those pieces of knowledge' or 'that knowledge'."}}

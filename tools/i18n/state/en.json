@@ -1765,7 +1765,7 @@
 "status": "ok"
 },
 "Ágora<small>Debatir y decidir en comunidad</small>": {
-"round": 2,
+"round": 1,
 "status": "ok"
 },
 "← Anterior": {
@@ -1803,6 +1803,10 @@
 "round": 2,
 "status": "ok"
 },
+"d00846344eb478492": {
+"round": 1,
+"status": "ok"
+},
 "d00965ce68e3bbfaa": {
 "round": 1,
 "status": "ok"
@@ -1827,8 +1831,16 @@
 "round": 2,
 "status": "ok"
 },
+"d01e72ced9fa5523d": {
+"round": 1,
+"status": "ok"
+},
 "d0242dd8dc8f44b46": {
 "round": 2,
+"status": "ok"
+},
+"d025b34b0a7c8f04e": {
+"round": 1,
 "status": "ok"
 },
 "d02a46d89595d2bb1": {
@@ -1843,6 +1855,10 @@
 "round": 1,
 "status": "ok"
 },
+"d02e4363c27d7cba1": {
+"round": 1,
+"status": "ok"
+},
 "d031223405834743c": {
 "round": 2,
 "status": "ok"
@@ -1852,6 +1868,10 @@
 "status": "ok"
 },
 "d0585bfc7c5d8a8ce": {
+"round": 1,
+"status": "ok"
+},
+"d05a2e53513bf6ae4": {
 "round": 1,
 "status": "ok"
 },
@@ -1875,6 +1895,14 @@
 "round": 2,
 "status": "ok"
 },
+"d092d308ea5eba0c2": {
+"round": 1,
+"status": "ok"
+},
+"d094c77d127cebc55": {
+"round": 1,
+"status": "ok"
+},
 "d09ab23e36438ebbf": {
 "round": 1,
 "status": "ok"
@@ -1895,11 +1923,23 @@
 "round": 1,
 "status": "ok"
 },
+"d0be60a166541bb29": {
+"round": 1,
+"status": "ok"
+},
+"d0cb5239217a354d7": {
+"round": 1,
+"status": "ok"
+},
 "d0d4cd06cbb755188": {
 "round": 2,
 "status": "ok"
 },
 "d0d5e9b893b374008": {
+"round": 1,
+"status": "ok"
+},
+"d0d71c7e49e59afc8": {
 "round": 1,
 "status": "ok"
 },
@@ -1909,6 +1949,10 @@
 },
 "d0de895290ea79615": {
 "round": 2,
+"status": "ok"
+},
+"d0e05d5e7ecc2397c": {
+"round": 1,
 "status": "ok"
 },
 "d0e4a345f7aded0e3": {
@@ -1921,6 +1965,10 @@
 },
 "d0fb47836c475053d": {
 "round": 2,
+"status": "ok"
+},
+"d0fd34a46afb668cb": {
+"round": 1,
 "status": "ok"
 },
 "d1015737b0e463e64": {
@@ -1963,6 +2011,14 @@
 "round": 2,
 "status": "ok"
 },
+"d122ab94fbafab3a2": {
+"round": 1,
+"status": "ok"
+},
+"d12485367b171d374": {
+"round": 1,
+"status": "ok"
+},
 "d125a168e24b2bd38": {
 "round": 1,
 "status": "ok"
@@ -1973,6 +2029,10 @@
 },
 "d12b04d2270f3409c": {
 "round": 3,
+"status": "ok"
+},
+"d133496a3d8f0a0a4": {
+"round": 1,
 "status": "ok"
 },
 "d1335b8a368581fdc": {
@@ -1987,6 +2047,10 @@
 "round": 2,
 "status": "ok"
 },
+"d157d5b8757ef8030": {
+"round": 1,
+"status": "ok"
+},
 "d167ab4a770834537": {
 "round": 1,
 "status": "ok"
@@ -1997,6 +2061,14 @@
 },
 "d16d0224243d2526e": {
 "round": 2,
+"status": "ok"
+},
+"d16f2712703c32ebc": {
+"round": 1,
+"status": "ok"
+},
+"d17351d7242b8d30b": {
+"round": 1,
 "status": "ok"
 },
 "d17e65334fd5d5c98": {
@@ -2023,12 +2095,32 @@
 "round": 1,
 "status": "ok"
 },
+"d191df696d5c5a201": {
+"round": 2,
+"status": "ok"
+},
+"d19547fe9659cf46d": {
+"round": 1,
+"status": "ok"
+},
 "d196c0fd28f9b6087": {
 "round": 2,
 "status": "ok"
 },
+"d19933239745d3db0": {
+"round": 1,
+"status": "ok"
+},
 "d19ca41705a1fe322": {
 "round": 2,
+"status": "ok"
+},
+"d1a6c5f78d895c644": {
+"round": 1,
+"status": "ok"
+},
+"d1aff6623d5ebd7f9": {
+"round": 1,
 "status": "ok"
 },
 "d1b205fec44137ea9": {
@@ -2049,6 +2141,10 @@
 },
 "d1d5275beb0033042": {
 "round": 2,
+"status": "ok"
+},
+"d1d8383c8ed7f1464": {
+"round": 1,
 "status": "ok"
 },
 "d1df0e6072e117355": {
@@ -2107,8 +2203,20 @@
 "round": 2,
 "status": "ok"
 },
+"d20f0b1e8116fabc9": {
+"round": 1,
+"status": "ok"
+},
 "d21a0a1c7873daf48": {
 "round": 2,
+"status": "ok"
+},
+"d21a183f2ad048fd7": {
+"round": 1,
+"status": "ok"
+},
+"d21cafe3e3b12755b": {
+"round": 1,
 "status": "ok"
 },
 "d2206ee06b0f7a3fb": {
@@ -2117,6 +2225,10 @@
 },
 "d2226f635a3aa0a3f": {
 "round": 2,
+"status": "ok"
+},
+"d229fe5d6449a9e83": {
+"round": 1,
 "status": "ok"
 },
 "d23589a89938e363d": {
@@ -2153,6 +2265,10 @@
 "round": 1,
 "status": "ok"
 },
+"d257b0c4483f5b122": {
+"round": 1,
+"status": "ok"
+},
 "d258e49e305f40f9b": {
 "round": 2,
 "status": "ok"
@@ -2166,6 +2282,10 @@
 "es": "**VPA — Vale la Pena Prestar Atención.**",
 "problem": "es identico al original",
 "status": "review"
+},
+"d25c819e0d062beb8": {
+"round": 1,
+"status": "ok"
 },
 "d266a04f49143a46b": {
 "round": 1,
@@ -2191,6 +2311,10 @@
 "round": 1,
 "status": "ok"
 },
+"d28c451c943f65d7e": {
+"round": 1,
+"status": "ok"
+},
 "d296dbaef85411d2e": {
 "round": 1,
 "status": "ok"
@@ -2199,12 +2323,24 @@
 "round": 1,
 "status": "ok"
 },
+"d29a22fe2f0dcef6a": {
+"round": 1,
+"status": "ok"
+},
 "d29f0b1a535a12b28": {
 "round": 2,
 "status": "ok"
 },
+"d2a5db46195e300e3": {
+"round": 1,
+"status": "ok"
+},
 "d2aa7b2b2085c80c1": {
 "round": 2,
+"status": "ok"
+},
+"d2b4dd984f1e9df6e": {
+"round": 1,
 "status": "ok"
 },
 "d2b7e28d3b336a2b9": {
@@ -2221,6 +2357,14 @@
 },
 "d2be733b113314853": {
 "round": 2,
+"status": "ok"
+},
+"d2bf7dc888989316c": {
+"round": 1,
+"status": "ok"
+},
+"d2c13d8b8b13b3101": {
+"round": 1,
 "status": "ok"
 },
 "d2c201f64ce4231c5": {
@@ -2257,6 +2401,16 @@
 "round": 1,
 "status": "ok"
 },
+"d2e9804d4023b8cc0": {
+"candidate": "Every citizen knows part of a conviction:",
+"es": "Todo Ciudadano Sabe parte de una convicción:",
+"problem": "certificador: Mistranslation of 'parte de una convicción' (part of a conviction) as 'part of a conviction' is awkward; likely meant 'a part of a conviction' or 'part of the conviction'.",
+"status": "review"
+},
+"d2ee2b8d9b1c0ab99": {
+"round": 1,
+"status": "ok"
+},
 "d2f4e8552e2aa9821": {
 "round": 2,
 "status": "ok"
@@ -2269,7 +2423,19 @@
 "round": 2,
 "status": "ok"
 },
+"d3064bebe60a8cf78": {
+"round": 1,
+"status": "ok"
+},
+"d314acab479410341": {
+"round": 1,
+"status": "ok"
+},
 "d31b24e99d97e5be3": {
+"round": 1,
+"status": "ok"
+},
+"d31f8814580a3bc3e": {
 "round": 1,
 "status": "ok"
 },
@@ -2277,12 +2443,30 @@
 "round": 1,
 "status": "ok"
 },
+"d3306e0fb42dfd7f4": {
+"round": 1,
+"status": "ok"
+},
+"d3349617ec996a874": {
+"candidate": "## 2. How the tutor converses",
+"es": "## 2. Cómo conversa el tutor",
+"problem": "certificador: Grammatical error: 'converses' should be 'converses' (subject-verb agreement) or better 'talks'/'interacts' for natural UI tone.",
+"status": "review"
+},
 "d33558b3f752f0c72": {
 "round": 1,
 "status": "ok"
 },
 "d33e54ceba33c8100": {
 "round": 2,
+"status": "ok"
+},
+"d3453c0f7d8bbaa18": {
+"round": 1,
+"status": "ok"
+},
+"d34a8f10c5cf6ee04": {
+"round": 1,
 "status": "ok"
 },
 "d34bb07ad1dad3084": {
@@ -2325,6 +2509,10 @@
 "round": 2,
 "status": "ok"
 },
+"d36c5437a7cdb0666": {
+"round": 1,
+"status": "ok"
+},
 "d372b3925cc3809e8": {
 "round": 1,
 "status": "ok"
@@ -2349,6 +2537,10 @@
 "round": 1,
 "status": "ok"
 },
+"d391817b41aa16aa9": {
+"round": 1,
+"status": "ok"
+},
 "d39297f0319709311": {
 "round": 2,
 "status": "ok"
@@ -2358,6 +2550,10 @@
 "status": "ok"
 },
 "d39786cfc88fd10a8": {
+"round": 1,
+"status": "ok"
+},
+"d397ab9418b78da62": {
 "round": 1,
 "status": "ok"
 },
@@ -2371,6 +2567,10 @@
 },
 "d3a3bb3818a72e6cf": {
 "round": 2,
+"status": "ok"
+},
+"d3b77a22b9e19fe13": {
+"round": 1,
 "status": "ok"
 },
 "d3bd3580cbadc1d5b": {
@@ -2389,12 +2589,24 @@
 "round": 1,
 "status": "ok"
 },
+"d3d2384274b64bcf5": {
+"round": 1,
+"status": "ok"
+},
 "d3d4f1b6be431de02": {
 "round": 2,
 "status": "ok"
 },
+"d3dbc27a16775ceac": {
+"round": 1,
+"status": "ok"
+},
 "d3dc01cb81fe1f1f2": {
 "round": 2,
+"status": "ok"
+},
+"d3dde9daefbfd1b20": {
+"round": 1,
 "status": "ok"
 },
 "d3e557d276810b8e1": {
@@ -2405,16 +2617,36 @@
 "round": 1,
 "status": "ok"
 },
+"d3e7cbcbd476a3c0c": {
+"round": 2,
+"status": "ok"
+},
 "d3f348f501b9eafd3": {
 "round": 2,
+"status": "ok"
+},
+"d3f7c01067c86670d": {
+"round": 1,
 "status": "ok"
 },
 "d3fad6b72161107b7": {
 "round": 1,
 "status": "ok"
 },
+"d401275425064bb29": {
+"round": 1,
+"status": "ok"
+},
+"d40393de0f6106d87": {
+"round": 1,
+"status": "ok"
+},
 "d40597077bc6d8109": {
 "round": 2,
+"status": "ok"
+},
+"d40808729ad1569e6": {
+"round": 1,
 "status": "ok"
 },
 "d40ef5fa619beedb4": {
@@ -2426,6 +2658,10 @@
 "status": "ok"
 },
 "d41ab8f4232010d5a": {
+"round": 1,
+"status": "ok"
+},
+"d41fa544c09b5b126": {
 "round": 1,
 "status": "ok"
 },
@@ -2453,6 +2689,10 @@
 "round": 1,
 "status": "ok"
 },
+"d442a76130925b066": {
+"round": 1,
+"status": "ok"
+},
 "d445ff66346014318": {
 "round": 2,
 "status": "ok"
@@ -2469,15 +2709,39 @@
 "round": 2,
 "status": "ok"
 },
+"d45ae68a6c82729ed": {
+"round": 1,
+"status": "ok"
+},
 "d4665d383c67a3c8e": {
 "round": 2,
+"status": "ok"
+},
+"d46a83add0de07dab": {
+"round": 1,
+"status": "ok"
+},
+"d46aa0ed4c9d9edc8": {
+"round": 1,
+"status": "ok"
+},
+"d4745a92abc370921": {
+"round": 1,
 "status": "ok"
 },
 "d477f0f7e9555b623": {
 "round": 3,
 "status": "ok"
 },
+"d47bea129a5370de4": {
+"round": 1,
+"status": "ok"
+},
 "d484d46cb22c08c29": {
+"round": 1,
+"status": "ok"
+},
+"d485945954fc04ab3": {
 "round": 1,
 "status": "ok"
 },
@@ -2489,11 +2753,19 @@
 "round": 2,
 "status": "ok"
 },
+"d4941f22c146ce7fd": {
+"round": 1,
+"status": "ok"
+},
 "d49648e5c084f3a15": {
 "round": 2,
 "status": "ok"
 },
 "d496ebc70a2872409": {
+"round": 1,
+"status": "ok"
+},
+"d499d2e54fdc6189b": {
 "round": 1,
 "status": "ok"
 },
@@ -2505,11 +2777,23 @@
 "round": 2,
 "status": "ok"
 },
+"d4af2557455e6e0af": {
+"round": 1,
+"status": "ok"
+},
 "d4b206ede47d7cccb": {
 "round": 2,
 "status": "ok"
 },
+"d4b6684de6d4558f6": {
+"round": 1,
+"status": "ok"
+},
 "d4bb838e88e20e833": {
+"round": 1,
+"status": "ok"
+},
+"d4bb92cb3fa73141c": {
 "round": 1,
 "status": "ok"
 },
@@ -2529,16 +2813,44 @@
 "round": 2,
 "status": "ok"
 },
+"d4eaa10d496b1bded": {
+"round": 1,
+"status": "ok"
+},
+"d4eac8c066eea436a": {
+"round": 1,
+"status": "ok"
+},
+"d4f6b2b50ba7f6686": {
+"round": 1,
+"status": "ok"
+},
 "d4fac3ec5edbefde9": {
 "round": 2,
+"status": "ok"
+},
+"d500ac5517cfba317": {
+"round": 1,
 "status": "ok"
 },
 "d503eb879d5125fd6": {
 "round": 1,
 "status": "ok"
 },
+"d50a8d0eb673354f1": {
+"round": 1,
+"status": "ok"
+},
 "d511d13a29528e54d": {
 "round": 2,
+"status": "ok"
+},
+"d51d66a25868c3043": {
+"round": 1,
+"status": "ok"
+},
+"d523374f604f806ea": {
+"round": 1,
 "status": "ok"
 },
 "d5234b1a3a5ae255e": {
@@ -2553,7 +2865,19 @@
 "round": 2,
 "status": "ok"
 },
+"d52e5deccdd325378": {
+"round": 1,
+"status": "ok"
+},
+"d530629dc3e4ba01c": {
+"round": 1,
+"status": "ok"
+},
 "d5395f0352b5b18f5": {
+"round": 1,
+"status": "ok"
+},
+"d5396ce77c9fb0fa8": {
 "round": 1,
 "status": "ok"
 },
@@ -2569,6 +2893,14 @@
 "round": 2,
 "status": "ok"
 },
+"d54df103514967d2d": {
+"round": 1,
+"status": "ok"
+},
+"d5504959381f0d861": {
+"round": 1,
+"status": "ok"
+},
 "d55a94213614b80cb": {
 "round": 1,
 "status": "ok"
@@ -2581,6 +2913,10 @@
 "round": 2,
 "status": "ok"
 },
+"d565995ce55d8590b": {
+"round": 1,
+"status": "ok"
+},
 "d5672996fe99e365a": {
 "round": 1,
 "status": "ok"
@@ -2589,12 +2925,28 @@
 "round": 2,
 "status": "ok"
 },
+"d57528ac9530fff11": {
+"round": 1,
+"status": "ok"
+},
+"d57d5778c55f75572": {
+"round": 1,
+"status": "ok"
+},
+"d5826a19b7f52cab2": {
+"round": 1,
+"status": "ok"
+},
 "d58289089109141ad": {
 "round": 2,
 "status": "ok"
 },
 "d587bc744af463e16": {
 "round": 3,
+"status": "ok"
+},
+"d59be6332daea1a35": {
+"round": 1,
 "status": "ok"
 },
 "d5a73b6ec4a383b7e": {
@@ -2613,13 +2965,33 @@
 "round": 1,
 "status": "ok"
 },
+"d5ca1b4955bd3b6d1": {
+"round": 1,
+"status": "ok"
+},
+"d5d0595ea26ea2f32": {
+"round": 1,
+"status": "ok"
+},
 "d5d061e80d517e1d0": {
 "candidate": "Each module fulfills a specific function and can be used independently. They all share the same idea: they are **Cognitive prostheses**, tools that extend a concrete human function and restore capacity to the person.",
 "es": "Cada módulo cumple una función específica y puede usarse de manera independiente. Todos comparten la misma idea: son **prótesis cognitivas**, herramientas que extienden una función humana concreta y devuelven capacidad a la persona.",
 "problem": "glosario: \"Prótesis cognitiva\" debe aparecer como \"Cognitive prosthesis\"",
 "status": "review"
 },
+"d5d276d7c5e447114": {
+"round": 1,
+"status": "ok"
+},
+"d5d2ed2fa21174db3": {
+"round": 1,
+"status": "ok"
+},
 "d5d971eb6e299f6b7": {
+"round": 1,
+"status": "ok"
+},
+"d5e1ddb7f646042b1": {
 "round": 1,
 "status": "ok"
 },
@@ -2647,16 +3019,54 @@
 "round": 1,
 "status": "ok"
 },
+"d60a11430b1431c35": {
+"candidate": "Seek to identify knowledge that has high power:",
+"es": "Busca identificar aquellos conocimientos que poseen un alto poder:",
+"problem": "certificador: Mistranslation of 'alto poder' (high potential/impact) as 'high power', which is unnatural and inaccurate in this context.",
+"status": "review"
+},
+"d60aee219b1549162": {
+"round": 1,
+"status": "ok"
+},
+"d60b41fc6681d7cf8": {
+"round": 1,
+"status": "ok"
+},
+"d610e4457c14dd95c": {
+"round": 1,
+"status": "ok"
+},
+"d611dbd6ad89668f4": {
+"round": 1,
+"status": "ok"
+},
+"d617054c1546c1cc7": {
+"round": 1,
+"status": "ok"
+},
 "d61dbddc65fc3993b": {
 "round": 2,
+"status": "ok"
+},
+"d61fc234d46175360": {
+"round": 1,
 "status": "ok"
 },
 "d620e05a79770ef89": {
 "round": 2,
 "status": "ok"
 },
+"d6271ba193589a5b9": {
+"round": 1,
+"status": "ok"
+},
 "d628664c7857b53e8": {
 "round": 2,
+"status": "ok"
+},
+"d62e0aeac1e07b3e4": {
+"round": 1,
 "status": "ok"
 },
 "d63031c13cfe4a9a1": {
@@ -2687,6 +3097,18 @@
 "round": 1,
 "status": "ok"
 },
+"d640d3e51defa5ef6": {
+"round": 1,
+"status": "ok"
+},
+"d642067c5ef92d210": {
+"round": 1,
+"status": "ok"
+},
+"d643a0fb402daaf02": {
+"round": 1,
+"status": "ok"
+},
 "d648aa3b5799b29dd": {
 "round": 1,
 "status": "ok"
@@ -2709,6 +3131,10 @@
 "round": 1,
 "status": "ok"
 },
+"d673c62e8500f8874": {
+"round": 1,
+"status": "ok"
+},
 "d6744aad93277f83d": {
 "round": 2,
 "status": "ok"
@@ -2719,6 +3145,10 @@
 },
 "d6994b686535106d3": {
 "round": 2,
+"status": "ok"
+},
+"d6995be5cb7427fb4": {
+"round": 1,
 "status": "ok"
 },
 "d6a1fff3c98eeaed4": {
@@ -2737,12 +3167,24 @@
 "round": 1,
 "status": "ok"
 },
+"d6caa45a1e9d088bd": {
+"round": 1,
+"status": "ok"
+},
+"d6d3c1ac43dc329ad": {
+"round": 1,
+"status": "ok"
+},
 "d6ee46cd04dd38f43": {
 "round": 1,
 "status": "ok"
 },
 "d6f14bb7ce669a71d": {
 "round": 2,
+"status": "ok"
+},
+"d6fc4ca7ca80c26e4": {
+"round": 1,
 "status": "ok"
 },
 "d6fcaba209160bb51": {
@@ -2753,12 +3195,28 @@
 "round": 1,
 "status": "ok"
 },
+"d700724ec694db722": {
+"round": 1,
+"status": "ok"
+},
 "d706425771bed3a31": {
+"round": 1,
+"status": "ok"
+},
+"d706af7d0a69e50e2": {
 "round": 1,
 "status": "ok"
 },
 "d70700611b66d95f7": {
 "round": 2,
+"status": "ok"
+},
+"d7081aeff4a6371ad": {
+"round": 1,
+"status": "ok"
+},
+"d70db7a6eb1a1764c": {
+"round": 1,
 "status": "ok"
 },
 "d71274da417411af5": {
@@ -2769,7 +3227,15 @@
 "round": 1,
 "status": "ok"
 },
+"d71fb01b262fdc53d": {
+"round": 1,
+"status": "ok"
+},
 "d720f0f803763e7fc": {
+"round": 1,
+"status": "ok"
+},
+"d723618261fd18cc1": {
 "round": 1,
 "status": "ok"
 },
@@ -2781,11 +3247,23 @@
 "round": 2,
 "status": "ok"
 },
+"d72e3a33233926f25": {
+"round": 1,
+"status": "ok"
+},
 "d736d9892251ba6cb": {
 "round": 2,
 "status": "ok"
 },
+"d738f5b857b2b8c7e": {
+"round": 1,
+"status": "ok"
+},
 "d74399348b3dccb86": {
+"round": 1,
+"status": "ok"
+},
+"d74ff24cbbb54a214": {
 "round": 1,
 "status": "ok"
 },
@@ -2805,6 +3283,10 @@
 "round": 2,
 "status": "ok"
 },
+"d76e38799f0a378df": {
+"round": 1,
+"status": "ok"
+},
 "d770cc994e27f07fc": {
 "round": 2,
 "status": "ok"
@@ -2814,6 +3296,22 @@
 "status": "ok"
 },
 "d775d0d998517f18f": {
+"round": 1,
+"status": "ok"
+},
+"d783d98568d8fad2e": {
+"round": 1,
+"status": "ok"
+},
+"d7914568f0d3a19f9": {
+"round": 1,
+"status": "ok"
+},
+"d7917b1235364734a": {
+"round": 1,
+"status": "ok"
+},
+"d794bd8d16122aad9": {
 "round": 1,
 "status": "ok"
 },
@@ -2829,15 +3327,43 @@
 "round": 1,
 "status": "ok"
 },
+"d7a34019aba40b2ec": {
+"round": 1,
+"status": "ok"
+},
+"d7a9792493ee6c47c": {
+"round": 1,
+"status": "ok"
+},
 "d7aafd75d91ce9e40": {
 "round": 2,
+"status": "ok"
+},
+"d7ac7caf02ae0cb54": {
+"round": 1,
 "status": "ok"
 },
 "d7b28e408d0c0104c": {
 "round": 2,
 "status": "ok"
 },
+"d7b3f74773d09cffa": {
+"round": 1,
+"status": "ok"
+},
+"d7b40baa84b008f6d": {
+"round": 1,
+"status": "ok"
+},
 "d7b4c885e6f0f4cff": {
+"round": 1,
+"status": "ok"
+},
+"d7b7a28ffa43ae0a9": {
+"round": 1,
+"status": "ok"
+},
+"d7b7f2dec6a4cd7bf": {
 "round": 1,
 "status": "ok"
 },
@@ -2847,6 +3373,10 @@
 },
 "d7c3e733328ff8c30": {
 "round": 2,
+"status": "ok"
+},
+"d7c8c6be7f9dd6f93": {
+"round": 1,
 "status": "ok"
 },
 "d7c8dfa90d04a62d8": {
@@ -2865,6 +3395,10 @@
 "round": 2,
 "status": "ok"
 },
+"d7d25b2259ae92f3e": {
+"round": 1,
+"status": "ok"
+},
 "d7d977e385c1e6fd4": {
 "round": 1,
 "status": "ok"
@@ -2873,7 +3407,15 @@
 "round": 1,
 "status": "ok"
 },
+"d7db2d771f3d01891": {
+"round": 1,
+"status": "ok"
+},
 "d7e042496ccee56d6": {
+"round": 1,
+"status": "ok"
+},
+"d7e4264c45a237fc8": {
 "round": 1,
 "status": "ok"
 },
@@ -2899,6 +3441,10 @@
 "problem": "certificador: Mistranslation in the second bullet: 'auditoría y gobernanza de datos' (audit and data governance) is rendered as 'data governance', dropping 'audit'. Also, the phrase 'antes que por modelos propios' ",
 "status": "review"
 },
+"d7fa4d78758175e8a": {
+"round": 1,
+"status": "ok"
+},
 "d80012d35a0191de6": {
 "round": 2,
 "status": "ok"
@@ -2907,11 +3453,39 @@
 "round": 2,
 "status": "ok"
 },
+"d8011b5a8607819e3": {
+"round": 1,
+"status": "ok"
+},
 "d805e0426ca0ac186": {
 "round": 2,
 "status": "ok"
 },
+"d809f3bfee3a6ff6a": {
+"round": 1,
+"status": "ok"
+},
+"d80b1695b1f77fef0": {
+"round": 1,
+"status": "ok"
+},
 "d811e9ad935c11fe3": {
+"round": 1,
+"status": "ok"
+},
+"d8122366b4ecc9bb3": {
+"round": 1,
+"status": "ok"
+},
+"d81ad9bef81d430e9": {
+"round": 1,
+"status": "ok"
+},
+"d81e2995d9c5c0b79": {
+"round": 1,
+"status": "ok"
+},
+"d8211b2deefce1ac1": {
 "round": 1,
 "status": "ok"
 },
@@ -2923,6 +3497,10 @@
 "round": 2,
 "status": "ok"
 },
+"d83cedf51de67cf28": {
+"round": 1,
+"status": "ok"
+},
 "d83d07ea8c6d56f76": {
 "round": 2,
 "status": "ok"
@@ -2931,7 +3509,15 @@
 "round": 1,
 "status": "ok"
 },
+"d8496d16b567d93c4": {
+"round": 1,
+"status": "ok"
+},
 "d84cad1b2c37ce2da": {
+"round": 1,
+"status": "ok"
+},
+"d8545778ab2f3c152": {
 "round": 1,
 "status": "ok"
 },
@@ -2947,7 +3533,15 @@
 "round": 2,
 "status": "ok"
 },
+"d86ac047a9bca074f": {
+"round": 1,
+"status": "ok"
+},
 "d86ac3578099b60fb": {
+"round": 1,
+"status": "ok"
+},
+"d86daddc3dd54227e": {
 "round": 1,
 "status": "ok"
 },
@@ -2959,7 +3553,15 @@
 "round": 2,
 "status": "ok"
 },
+"d87e8175ff2c9a902": {
+"round": 1,
+"status": "ok"
+},
 "d8848aa79608844fe": {
+"round": 1,
+"status": "ok"
+},
+"d8862c7d786ed10eb": {
 "round": 1,
 "status": "ok"
 },
@@ -2967,7 +3569,31 @@
 "round": 2,
 "status": "ok"
 },
+"d89bf0e898a63a2f2": {
+"round": 1,
+"status": "ok"
+},
+"d89ebd01a5c27c720": {
+"round": 1,
+"status": "ok"
+},
+"d8a0a0c7884e37464": {
+"round": 1,
+"status": "ok"
+},
+"d8a6a09bde3e948bb": {
+"round": 1,
+"status": "ok"
+},
+"d8a70d4d597f20d4e": {
+"round": 1,
+"status": "ok"
+},
 "d8a94f3e04f8367a1": {
+"round": 1,
+"status": "ok"
+},
+"d8a954799404da2c0": {
 "round": 1,
 "status": "ok"
 },
@@ -2975,11 +3601,31 @@
 "round": 1,
 "status": "ok"
 },
+"d8afb15d213347892": {
+"round": 1,
+"status": "ok"
+},
+"d8b1378b5bced7eec": {
+"round": 1,
+"status": "ok"
+},
 "d8b306699996430e4": {
 "round": 1,
 "status": "ok"
 },
+"d8b5d983e60cc032b": {
+"round": 1,
+"status": "ok"
+},
 "d8b914d958578329b": {
+"round": 2,
+"status": "ok"
+},
+"d8b96aea6e6de6f1b": {
+"round": 1,
+"status": "ok"
+},
+"d8c1a65d6de95fa51": {
 "round": 2,
 "status": "ok"
 },
@@ -2995,8 +3641,20 @@
 "round": 2,
 "status": "ok"
 },
+"d8e30ea4b636b219e": {
+"round": 1,
+"status": "ok"
+},
 "d8e38942a160722a6": {
 "round": 2,
+"status": "ok"
+},
+"d8fe47873701f441d": {
+"round": 1,
+"status": "ok"
+},
+"d8ff349fbdf32ae9e": {
+"round": 1,
 "status": "ok"
 },
 "d90614681fc1bd575": {
@@ -3011,12 +3669,28 @@
 "round": 1,
 "status": "ok"
 },
+"d92157d213db37e53": {
+"round": 1,
+"status": "ok"
+},
+"d921b906d3f3922ca": {
+"round": 1,
+"status": "ok"
+},
+"d9256f9da584fc41d": {
+"round": 1,
+"status": "ok"
+},
 "d9340949b6377579d": {
 "round": 2,
 "status": "ok"
 },
 "d9373e2d3c4e4097a": {
 "round": 2,
+"status": "ok"
+},
+"d93a52f9804ae3d8e": {
+"round": 1,
 "status": "ok"
 },
 "d93efbef1ea9dba75": {
@@ -3027,13 +3701,33 @@
 "round": 2,
 "status": "ok"
 },
+"d94f5027d095a31dd": {
+"round": 1,
+"status": "ok"
+},
 "d94fb605fb6e3f551": {
 "candidate": "- **Academy:** brief document libraries, with a navigation tree and a tutor beside the reading.\n- **SOPHIA:** analysis of how a reasoning is constructed. Combines its own analysis with a semantic review done by a third‑party language model (Gemini, from Google).\n- **LOGOS:** analysis of two opposing positions.\n- **Philosopher King:** personalized cognitive tutor, with a learning hypothesis that the person can see, question and delete.\n- **Clío:** public research of laws.\n- **¿En qué se parece?:** compare two things with the epistemological view of Gregory Bateson.\n- **Principia Matemática:** learn mathematics as a language, up to the fundamental theorem of calculus.",
 "es": "- **Academia:** bibliotecas de documentos breves, con árbol de navegación y un tutor a un costado de la lectura.\n- **SOPHIA:** análisis de cómo está construido un razonamiento. Combina un análisis propio con una revisión semántica hecha por un modelo de lenguaje de un tercero (Gemini, de Google).\n- ",
 "problem": "caracteres solo del espanol (n, ¿, ¡)",
 "status": "review"
 },
+"d9546bd4e7be28b3f": {
+"round": 1,
+"status": "ok"
+},
 "d96055ce2186547c6": {
+"round": 1,
+"status": "ok"
+},
+"d9661970dc30dea30": {
+"round": 1,
+"status": "ok"
+},
+"d966b090e25cf2451": {
+"round": 1,
+"status": "ok"
+},
+"d96d89a2b6200ddae": {
 "round": 1,
 "status": "ok"
 },
@@ -3049,11 +3743,19 @@
 "round": 1,
 "status": "ok"
 },
+"d97e208a1f81d7a5a": {
+"round": 1,
+"status": "ok"
+},
 "d987c3fa4553f4ddd": {
 "round": 1,
 "status": "ok"
 },
 "d98a99cdef9e9f74d": {
+"round": 1,
+"status": "ok"
+},
+"d998d6a5d66553721": {
 "round": 1,
 "status": "ok"
 },
@@ -3063,6 +3765,10 @@
 },
 "d9aa5d11e7564d33e": {
 "round": 2,
+"status": "ok"
+},
+"d9aba969f719781b1": {
+"round": 1,
 "status": "ok"
 },
 "d9af4c0d355e4c984": {
@@ -3089,6 +3795,14 @@
 "round": 2,
 "status": "ok"
 },
+"d9d435ccd9a50d0ae": {
+"round": 1,
+"status": "ok"
+},
+"d9d70cdde8ebd5456": {
+"round": 1,
+"status": "ok"
+},
 "d9db1bf43425d04c0": {
 "round": 1,
 "status": "ok"
@@ -3097,11 +3811,27 @@
 "round": 2,
 "status": "ok"
 },
+"d9e82f5a2a6fa54a5": {
+"round": 1,
+"status": "ok"
+},
 "d9e90cf26a6a5a0cc": {
 "round": 1,
 "status": "ok"
 },
 "d9e98437e2832a961": {
+"round": 1,
+"status": "ok"
+},
+"d9f16ab93a7a7c9cf": {
+"round": 1,
+"status": "ok"
+},
+"d9f1d4ef1ce63aa74": {
+"round": 1,
+"status": "ok"
+},
+"d9fb3ae00ee94692c": {
 "round": 1,
 "status": "ok"
 },
@@ -3113,11 +3843,23 @@
 "round": 1,
 "status": "ok"
 },
+"da044733fe164c8f7": {
+"round": 1,
+"status": "ok"
+},
+"da052b717aee6dcb7": {
+"round": 1,
+"status": "ok"
+},
 "da1372ba2c861bbb6": {
 "round": 1,
 "status": "ok"
 },
 "da18550fb1811d5f4": {
+"round": 1,
+"status": "ok"
+},
+"da243b60eafb066e7": {
 "round": 1,
 "status": "ok"
 },
@@ -3129,8 +3871,16 @@
 "round": 2,
 "status": "ok"
 },
+"da2b61ae327ef64cc": {
+"round": 1,
+"status": "ok"
+},
 "da2c95b82778c01d6": {
 "round": 2,
+"status": "ok"
+},
+"da37e338eaca91024": {
+"round": 1,
 "status": "ok"
 },
 "da39e74067d2f36fd": {
@@ -3153,8 +3903,20 @@
 "round": 2,
 "status": "ok"
 },
+"da54426aebd4bd87b": {
+"round": 1,
+"status": "ok"
+},
+"da54529eb9b3969fa": {
+"round": 2,
+"status": "ok"
+},
 "da5c102436741a608": {
 "round": 2,
+"status": "ok"
+},
+"da64dbe6a5c1c9ef3": {
+"round": 1,
 "status": "ok"
 },
 "da70c33fb83f4a3f4": {
@@ -3169,11 +3931,19 @@
 "round": 1,
 "status": "ok"
 },
+"da7bd74be50a942a8": {
+"round": 1,
+"status": "ok"
+},
 "da8b287e9cf2f0c29": {
 "round": 1,
 "status": "ok"
 },
 "da8d27b4a6e296216": {
+"round": 1,
+"status": "ok"
+},
+"da9203debd5c62f45": {
 "round": 1,
 "status": "ok"
 },
@@ -3197,11 +3967,35 @@
 "round": 1,
 "status": "ok"
 },
+"dab2ef1f08c58807f": {
+"round": 1,
+"status": "ok"
+},
 "dabfe9c393c629d44": {
 "round": 2,
 "status": "ok"
 },
+"dac02d20911c98b89": {
+"round": 1,
+"status": "ok"
+},
+"dac4c0d2521f14a69": {
+"round": 1,
+"status": "ok"
+},
 "dac94b677aa93a109": {
+"round": 1,
+"status": "ok"
+},
+"daca30be79a2add8d": {
+"round": 1,
+"status": "ok"
+},
+"dacccc551998c8127": {
+"round": 1,
+"status": "ok"
+},
+"dad1bb6392e3a9483": {
 "round": 1,
 "status": "ok"
 },
@@ -3211,6 +4005,14 @@
 },
 "dad648713ba6dad17": {
 "round": 2,
+"status": "ok"
+},
+"dae59ecceb6dc62d2": {
+"round": 1,
+"status": "ok"
+},
+"dae5a3fa20fc84542": {
+"round": 1,
 "status": "ok"
 },
 "dae96c25e7e41ab78": {
@@ -3239,6 +4041,18 @@
 "round": 1,
 "status": "ok"
 },
+"daf8ac2d0931ee218": {
+"round": 2,
+"status": "ok"
+},
+"dafc4a4c9c029b361": {
+"round": 1,
+"status": "ok"
+},
+"db0a0bf212ec76bdf": {
+"round": 1,
+"status": "ok"
+},
 "db0ead0b1f4f35e27": {
 "round": 2,
 "status": "ok"
@@ -3256,6 +4070,22 @@
 "status": "ok"
 },
 "db227e3bf04bde823": {
+"round": 1,
+"status": "ok"
+},
+"db22dd0bdfc1f4d3c": {
+"round": 1,
+"status": "ok"
+},
+"db24d094a1ca7646d": {
+"round": 1,
+"status": "ok"
+},
+"db297cb40e781c355": {
+"round": 1,
+"status": "ok"
+},
+"db322558790929b2b": {
 "round": 1,
 "status": "ok"
 },
@@ -3279,6 +4109,10 @@
 "round": 2,
 "status": "ok"
 },
+"db515252b14d8e106": {
+"round": 1,
+"status": "ok"
+},
 "db5373d5d521e591e": {
 "round": 1,
 "status": "ok"
@@ -3299,6 +4133,10 @@
 "round": 1,
 "status": "ok"
 },
+"db856e586858dda23": {
+"round": 1,
+"status": "ok"
+},
 "db90a60a51a3c0917": {
 "round": 2,
 "status": "ok"
@@ -3307,7 +4145,15 @@
 "round": 1,
 "status": "ok"
 },
+"db97211aa846bb053": {
+"round": 1,
+"status": "ok"
+},
 "db9d9f115fd029618": {
+"round": 1,
+"status": "ok"
+},
+"db9e993620a65f596": {
 "round": 1,
 "status": "ok"
 },
@@ -3319,11 +4165,23 @@
 "round": 2,
 "status": "ok"
 },
+"dba88a9de5e06aabe": {
+"round": 1,
+"status": "ok"
+},
+"dba9cef5fe46bff06": {
+"round": 1,
+"status": "ok"
+},
 "dbaa2a7471f31162c": {
 "round": 2,
 "status": "ok"
 },
 "dbaaa1b33646c9359": {
+"round": 1,
+"status": "ok"
+},
+"dbaf450adee5d17b7": {
 "round": 1,
 "status": "ok"
 },
@@ -3339,6 +4197,14 @@
 "round": 1,
 "status": "ok"
 },
+"dbb7b21bdd1e04dbf": {
+"round": 1,
+"status": "ok"
+},
+"dbb975e8b8288c0d1": {
+"round": 1,
+"status": "ok"
+},
 "dbbb795d1444fbe57": {
 "round": 2,
 "status": "ok"
@@ -3349,6 +4215,10 @@
 },
 "dbc3337d16971651a": {
 "round": 2,
+"status": "ok"
+},
+"dbc74ef02282bb691": {
+"round": 1,
 "status": "ok"
 },
 "dbc87e895c8a5d001": {
@@ -3375,6 +4245,10 @@
 "round": 2,
 "status": "ok"
 },
+"dbdcf37c5aa10ff26": {
+"round": 1,
+"status": "ok"
+},
 "dbe2c030e6681397c": {
 "round": 2,
 "status": "ok"
@@ -3391,8 +4265,16 @@
 "round": 1,
 "status": "ok"
 },
+"dbee91aab4b680f04": {
+"round": 1,
+"status": "ok"
+},
 "dbf29854c72a249aa": {
 "round": 2,
+"status": "ok"
+},
+"dbf9ee1dd98907f39": {
+"round": 1,
 "status": "ok"
 },
 "dbfa605044e82509e": {
@@ -3401,6 +4283,14 @@
 },
 "dc03cff156f2b430f": {
 "round": 2,
+"status": "ok"
+},
+"dc07d7bb2b300500c": {
+"round": 1,
+"status": "ok"
+},
+"dc0f69aec2e63ef53": {
+"round": 1,
 "status": "ok"
 },
 "dc10f17fcd1873127": {
@@ -3416,6 +4306,10 @@
 "status": "ok"
 },
 "dc1aba041d5c14430": {
+"round": 1,
+"status": "ok"
+},
+"dc20c014a4e08236a": {
 "round": 1,
 "status": "ok"
 },
@@ -3443,6 +4337,22 @@
 "round": 1,
 "status": "ok"
 },
+"dc369d932463134e4": {
+"round": 1,
+"status": "ok"
+},
+"dc3f907d03ea387e1": {
+"round": 1,
+"status": "ok"
+},
+"dc41063ae41fc34b4": {
+"round": 1,
+"status": "ok"
+},
+"dc4136acabbb12c77": {
+"round": 1,
+"status": "ok"
+},
 "dc42dfc034663cfd0": {
 "candidate": "",
 "es": "- **Academia.** Infraestructura de conocimiento. Organiza contenidos breves y los pone a disposición de todos. Su punto de partida es la comprensión de lectura.\n- **Rey Filósofo.** Tutor cognitivo personalizado. Acompaña la lectura, gradúa su ayuda y arma una hipótesis de aprendizaje que la persona ",
@@ -3457,7 +4367,19 @@
 "round": 2,
 "status": "ok"
 },
+"dc56ef571954d2a0e": {
+"round": 1,
+"status": "ok"
+},
+"dc57a53649272c9d2": {
+"round": 1,
+"status": "ok"
+},
 "dc63c3ca197ffb258": {
+"round": 1,
+"status": "ok"
+},
+"dc6de51be5ba3f2f3": {
 "round": 1,
 "status": "ok"
 },
@@ -3467,6 +4389,10 @@
 },
 "dc75694844a7c039c": {
 "round": 3,
+"status": "ok"
+},
+"dc7a8c8d3fa38ac23": {
+"round": 1,
 "status": "ok"
 },
 "dc92388c0dd2e28d2": {
@@ -3497,12 +4423,36 @@
 "round": 2,
 "status": "ok"
 },
+"dc9e0aafe6b1eb724": {
+"round": 1,
+"status": "ok"
+},
 "dc9fdb443a8e67f5c": {
+"round": 1,
+"status": "ok"
+},
+"dca547ef53cacddbb": {
+"round": 1,
+"status": "ok"
+},
+"dcac11ebd167f9b8f": {
+"round": 2,
+"status": "ok"
+},
+"dcb2aff300beee98c": {
 "round": 1,
 "status": "ok"
 },
 "dcb83f8614a4d6664": {
 "round": 2,
+"status": "ok"
+},
+"dcbc60c100b5bf871": {
+"round": 1,
+"status": "ok"
+},
+"dcbf39355acc66e04": {
+"round": 1,
 "status": "ok"
 },
 "dcdbd245826084702": {
@@ -3511,6 +4461,10 @@
 },
 "dcdc45a30a7811376": {
 "round": 2,
+"status": "ok"
+},
+"dceaabd5e23b1abab": {
+"round": 1,
 "status": "ok"
 },
 "dcec7f3e830d64e3c": {
@@ -3525,12 +4479,28 @@
 "round": 2,
 "status": "ok"
 },
+"dcf725e11201b3906": {
+"round": 1,
+"status": "ok"
+},
 "dcf9bd688591123b7": {
 "round": 2,
 "status": "ok"
 },
 "dcfaf178ec028e646": {
 "round": 2,
+"status": "ok"
+},
+"dcfb38be0b38c3f98": {
+"round": 1,
+"status": "ok"
+},
+"dcfcfb8b72a9635e1": {
+"round": 1,
+"status": "ok"
+},
+"dcffd31859cf18c8b": {
+"round": 1,
 "status": "ok"
 },
 "dd00617cf8a06c117": {
@@ -3546,6 +4516,14 @@
 "status": "ok"
 },
 "dd0523ee9768889e5": {
+"round": 1,
+"status": "ok"
+},
+"dd0fe7debc2c1122e": {
+"round": 1,
+"status": "ok"
+},
+"dd12557b678b46b16": {
 "round": 1,
 "status": "ok"
 },
@@ -3566,6 +4544,10 @@
 "status": "ok"
 },
 "dd27d3933ef83b0da": {
+"round": 1,
+"status": "ok"
+},
+"dd2e0724727ce11a1": {
 "round": 1,
 "status": "ok"
 },
@@ -3597,6 +4579,10 @@
 "round": 2,
 "status": "ok"
 },
+"dd63bc5adda9ad0ca": {
+"round": 1,
+"status": "ok"
+},
 "dd7737ee30641c59b": {
 "round": 2,
 "status": "ok"
@@ -3613,7 +4599,23 @@
 "round": 1,
 "status": "ok"
 },
+"dd857c5208085d6a1": {
+"round": 1,
+"status": "ok"
+},
+"dd866dc100fa46e4f": {
+"round": 1,
+"status": "ok"
+},
+"dd913f00008bebbf3": {
+"round": 1,
+"status": "ok"
+},
 "dd92071d46db484f2": {
+"round": 1,
+"status": "ok"
+},
+"dd98605aa34ceaa72": {
 "round": 1,
 "status": "ok"
 },
@@ -3627,8 +4629,20 @@
 "round": 2,
 "status": "ok"
 },
+"ddac941fb9a0699ce": {
+"round": 1,
+"status": "ok"
+},
 "ddaeeef40518c05b6": {
 "round": 2,
+"status": "ok"
+},
+"ddb416d7bd6a9c2e5": {
+"round": 1,
+"status": "ok"
+},
+"ddc149b87119e4854": {
+"round": 1,
 "status": "ok"
 },
 "ddc34ec7c17d98355": {
@@ -3655,11 +4669,51 @@
 "round": 1,
 "status": "ok"
 },
+"dddfb0e7dc7b9fadc": {
+"round": 1,
+"status": "ok"
+},
+"dde4d4379b8d58997": {
+"round": 1,
+"status": "ok"
+},
+"ddf2ed1d131f3633b": {
+"round": 1,
+"status": "ok"
+},
+"ddff914df14b4aba5": {
+"round": 1,
+"status": "ok"
+},
+"de04bb1d5375383cd": {
+"round": 1,
+"status": "ok"
+},
 "de059bd90a20cd239": {
 "round": 2,
 "status": "ok"
 },
+"de179d1264ed8a17f": {
+"round": 1,
+"status": "ok"
+},
+"de18906d953d54ff6": {
+"round": 1,
+"status": "ok"
+},
+"de200db679dc42f24": {
+"round": 2,
+"status": "ok"
+},
+"de2618e208d7afc26": {
+"round": 1,
+"status": "ok"
+},
 "de34336a95bf7f9e3": {
+"round": 1,
+"status": "ok"
+},
+"de3644305e13d192f": {
 "round": 1,
 "status": "ok"
 },
@@ -3679,6 +4733,10 @@
 "round": 1,
 "status": "ok"
 },
+"de48f1890ff821226": {
+"round": 1,
+"status": "ok"
+},
 "de4b9424ed10da96d": {
 "round": 2,
 "status": "ok"
@@ -3689,6 +4747,10 @@
 },
 "de68e8242c2f9b80e": {
 "round": 2,
+"status": "ok"
+},
+"de732d50c25565800": {
+"round": 1,
 "status": "ok"
 },
 "de74393ae141191d4": {
@@ -3727,8 +4789,20 @@
 "round": 2,
 "status": "ok"
 },
+"de97c3f402e726f7a": {
+"round": 1,
+"status": "ok"
+},
 "de987267b5ca17011": {
 "round": 2,
+"status": "ok"
+},
+"de987f963ffafb2dd": {
+"round": 1,
+"status": "ok"
+},
+"dea0260a9fc0fdf1d": {
+"round": 1,
 "status": "ok"
 },
 "dea14dfa56709c2a7": {
@@ -3747,6 +4821,10 @@
 "round": 1,
 "status": "ok"
 },
+"dea6ef13bd658ac4c": {
+"round": 1,
+"status": "ok"
+},
 "dea81897738fb3378": {
 "round": 1,
 "status": "ok"
@@ -3755,11 +4833,23 @@
 "round": 2,
 "status": "ok"
 },
+"deac750a8e726b266": {
+"round": 1,
+"status": "ok"
+},
 "deaef14241ed9af8e": {
 "round": 1,
 "status": "ok"
 },
+"deaff506976485964": {
+"round": 1,
+"status": "ok"
+},
 "deb6589d1e3b33217": {
+"round": 1,
+"status": "ok"
+},
+"deb77f51c04ea0dc9": {
 "round": 1,
 "status": "ok"
 },
@@ -3771,7 +4861,15 @@
 "round": 1,
 "status": "ok"
 },
+"dec1d30cc253fb6cc": {
+"round": 1,
+"status": "ok"
+},
 "dec366e2254088dce": {
+"round": 1,
+"status": "ok"
+},
+"dec65723169ddb3ba": {
 "round": 1,
 "status": "ok"
 },
@@ -3791,8 +4889,16 @@
 "round": 1,
 "status": "ok"
 },
+"dee1f48ef625bf0ff": {
+"round": 1,
+"status": "ok"
+},
 "def47f68afdd5662a": {
 "round": 2,
+"status": "ok"
+},
+"def7d7b9de5b3be70": {
+"round": 1,
 "status": "ok"
 },
 "def91ac7104ba6a43": {
@@ -3823,6 +4929,10 @@
 "round": 2,
 "status": "ok"
 },
+"df063c97c520d1f50": {
+"round": 1,
+"status": "ok"
+},
 "df0c777e33e374a80": {
 "round": 1,
 "status": "ok"
@@ -3836,6 +4946,14 @@
 "status": "ok"
 },
 "df29190bada439de1": {
+"round": 2,
+"status": "ok"
+},
+"df2f6428bd0cc81d2": {
+"round": 1,
+"status": "ok"
+},
+"df318a560748586c9": {
 "round": 2,
 "status": "ok"
 },
@@ -3863,8 +4981,16 @@
 "round": 1,
 "status": "ok"
 },
+"df729836fc064b50e": {
+"round": 3,
+"status": "ok"
+},
 "df7d78b787678a7e9": {
 "round": 2,
+"status": "ok"
+},
+"df830495dd43886a1": {
+"round": 1,
 "status": "ok"
 },
 "df87a3e9ba2471dde": {
@@ -3887,8 +5013,16 @@
 "round": 1,
 "status": "ok"
 },
+"dfb204742a8bbd0cd": {
+"round": 1,
+"status": "ok"
+},
 "dfb37e2c5d49eea35": {
 "round": 2,
+"status": "ok"
+},
+"dfb721cb99bef283c": {
+"round": 1,
 "status": "ok"
 },
 "dfc32ec58fc0e5226": {
@@ -3911,6 +5045,10 @@
 "round": 2,
 "status": "ok"
 },
+"dfe1751130247eaa8": {
+"round": 1,
+"status": "ok"
+},
 "dfe2a0378336b8782": {
 "round": 2,
 "status": "ok"
@@ -3919,12 +5057,20 @@
 "round": 2,
 "status": "ok"
 },
+"dfe654aceb47ccb25": {
+"round": 1,
+"status": "ok"
+},
 "dfeb635879d030a6e": {
 "round": 2,
 "status": "ok"
 },
 "dfeffc0e57f6f0795": {
 "round": 2,
+"status": "ok"
+},
+"dff3c9dcbcbc09e6a": {
+"round": 1,
 "status": "ok"
 },
 "dffc7f896d195b7e7": {
@@ -4604,6 +5750,372 @@
 "status": "ok"
 },
 "Ningún nivel es «malo»: todos son necesarios. Pero subir de nivel es lo que entrena el pensamiento.": {
+"round": 1,
+"status": "ok"
+},
+"No decide qué cosa es mejor ni reemplaza tu juicio. <strong>Te da un mapa para que pienses mejor la relación entre dos cosas.</strong>": {
+"round": 1,
+"status": "ok"
+},
+"No es lo mismo un miembro que su clase, ni el nombre que la cosa. Comparar un perro con la lealtad es posible, pero es otra clase de comparación.": {
+"round": 1,
+"status": "ok"
+},
+"Otras cosas que siguen esta misma pauta": {
+"round": 1,
+"status": "ok"
+},
+"Para Bateson, la información es «una diferencia que hace una diferencia». No todas cuentan: solo las que cambian algo.": {
+"round": 1,
+"status": "ok"
+},
+"Para Hegel, lo absoluto es espíritu: una realidad que se desarrolla en la historia, sale de sí en la naturaleza y en la cultura (el arte, la religión, el Estado, la filosofía) y vuelve a sí al reconocerse en todo eso.": {
+"round": 1,
+"status": "ok"
+},
+"Para Spinoza, Dios es la única sustancia: infinita, causa de sí misma e idéntica a la naturaleza («Dios o la Naturaleza»). Todo lo que existe es una manera de ser de Dios y se sigue de su naturaleza con necesidad.": {
+"round": 1,
+"status": "ok"
+},
+"Para mí, lo que las conecta es…": {
+"round": 1,
+"status": "ok"
+},
+"Paso a paso": {
+"round": 1,
+"status": "ok"
+},
+"Pasos de la comparación": {
+"round": 1,
+"status": "ok"
+},
+"Por lo tanto, el cangrejo es una langosta.": {
+"round": 1,
+"status": "ok"
+},
+"Por lo tanto, el espíritu de Hegel es el Dios de Spinoza.": {
+"round": 1,
+"status": "ok"
+},
+"Pregunta lo que no entiendas, o pídele que te ayude a subir de nivel. La IA te acompaña a razonar; no piensa por ti.": {
+"round": 1,
+"status": "ok"
+},
+"Preguntas para seguir pensando": {
+"round": 1,
+"status": "ok"
+},
+"Preparando la comparación…": {
+"round": 1,
+"status": "ok"
+},
+"Profundidad alcanzada: <b>nivel 3</b>. Es un recuento de hallazgos, no una nota.": {
+"round": 1,
+"status": "ok"
+},
+"Prueba con:": {
+"round": 1,
+"status": "ok"
+},
+"Prótesis cognitiva · comparar para comprender": {
+"round": 1,
+"status": "ok"
+},
+"Puedes usar las flechas del teclado o deslizar.": {
+"round": 1,
+"status": "ok"
+},
+"Qué es cada una por sus relaciones": {
+"round": 1,
+"status": "ok"
+},
+"Revisar mi formulación →": {
+"round": 1,
+"status": "ok"
+},
+"Se puede comparar en la superficie, en la estructura o en la pauta que conecta. Cuanto más hondo, menos se ve a simple vista y más se aprende.": {
+"candidate": "",
+"es": "Se puede comparar en la superficie, en la estructura o en la pauta que conecta. Cuanto más hondo, menos se ve a simple vista y más se aprende.",
+"problem": "no devolvio este texto",
+"status": "review"
+},
+"Si el mundo se comprende a sí mismo a través de nosotros, ¿qué papel tiene una persona que piensa?": {
+"round": 1,
+"status": "ok"
+},
+"Si una pauta vale de verdad, debería aparecer también en otros casos. Esa es una forma de ponerla a prueba.": {
+"round": 1,
+"status": "ok"
+},
+"Si una tenaza es una pata transformada, ¿qué define a una parte: su forma o su lugar?": {
+"round": 1,
+"status": "ok"
+},
+"Siguiente →": {
+"round": 1,
+"status": "ok"
+},
+"Spinoza piensa lo absoluto en la eternidad, con un orden de razones parecido a la geometría; Hegel lo piensa en el tiempo, como historia.<span class=\"pq-why\">→ Para Spinoza el todo es; para Hegel el todo se hace. Esa diferencia decide si la historia humana es algo esencial o algo secundario.</span>": {
+"round": 2,
+"status": "ok"
+},
+"Superficie": {
+"round": 1,
+"status": "ok"
+},
+"Tipos lógicos": {
+"round": 1,
+"status": "ok"
+},
+"Toda comparación es un mapa: ilumina algo y deja fuera otra cosa. Saber qué deja fuera también es pensar.": {
+"round": 1,
+"status": "ok"
+},
+"Todo se sigue de la naturaleza de Dios con necesidad, como las propiedades de un triángulo se siguen de su definición.": {
+"round": 1,
+"status": "ok"
+},
+"Tu intuición nombra rasgos visibles (caparazón, tenazas, mar). Es un buen punto de partida: el siguiente paso es preguntarse cómo se ordenan esas partes.": {
+"round": 1,
+"status": "ok"
+},
+"Tu intuición ya apunta a la estructura: lo absoluto está dentro de las cosas, no fuera. Para subir al nivel 3, pregúntate qué cambia si ese todo tiene historia o no.": {
+"round": 1,
+"status": "ok"
+},
+"Un cangrejo": {
+"round": 1,
+"status": "ok"
+},
+"Un cangrejo <span class=\"lr-b na\">ser vivo</span>": {
+"round": 1,
+"status": "ok"
+},
+"Un cangrejo <span class=\"pq-y\">y</span> una langosta": {
+"round": 1,
+"status": "ok"
+},
+"Un cangrejo y una langosta": {
+"round": 1,
+"status": "ok"
+},
+"Un cangrejo · Una langosta": {
+"round": 1,
+"status": "ok"
+},
+"Un crustáceo alargado del fondo marino; también organiza su cuerpo en segmentos que se repiten, cada uno con sus apéndices, pero los usa de otro modo: nadar hacia atrás, excavar, pelear.": {
+"round": 1,
+"status": "ok"
+},
+"Un crustáceo que vive entre rocas y fondos marinos; su cuerpo se organiza en segmentos repetidos con patas y tenazas que le sirven para moverse, defenderse y comer.": {
+"round": 1,
+"status": "ok"
+},
+"Un ecosistema entendido como un todo que se regula a sí mismo": {
+"round": 1,
+"status": "ok"
+},
+"Un mapa · Una partitura": {
+"round": 1,
+"status": "ok"
+},
+"Un parecido entre parecidos": {
+"round": 1,
+"status": "ok"
+},
+"Un río · Una conversación": {
+"round": 1,
+"status": "ok"
+},
+"Un texto, una cita o una descripción que ayude a precisar de qué hablas. Útil para comparar autores o ideas.": {
+"round": 1,
+"status": "ok"
+},
+"Una IA (Groq) propone; un motor determinista valida el formato, los estatus y calcula la profundidad.": {
+"round": 1,
+"status": "ok"
+},
+"Una colmena · Una ciudad": {
+"round": 1,
+"status": "ok"
+},
+"Una cosa se entiende por lo que hace y con qué se conecta. La trompa del elefante es su nariz por su lugar entre los ojos, no por su material.": {
+"round": 1,
+"status": "ok"
+},
+"Una frase basta. Pensar primero es parte del ejercicio: al final verás en qué nivel estaba tu intuición.": {
+"round": 1,
+"status": "ok"
+},
+"Una langosta": {
+"round": 1,
+"status": "ok"
+},
+"Una langosta <span class=\"lr-b na\">ser vivo</span>": {
+"round": 1,
+"status": "ok"
+},
+"Una mano · Una hoja de árbol": {
+"round": 1,
+"status": "ok"
+},
+"Ver dónde se rompe": {
+"round": 1,
+"status": "ok"
+},
+"Ver todo": {
+"round": 1,
+"status": "ok"
+},
+"Versión": {
+"round": 1,
+"status": "ok"
+},
+"Yo creo que se parecen en…": {
+"round": 2,
+"status": "ok"
+},
+"beta": {
+"round": 1,
+"status": "ok"
+},
+"ejemplo": {
+"round": 1,
+"status": "ok"
+},
+"escrito a mano para la demostración": {
+"round": 1,
+"status": "ok"
+},
+"«Lo racional es real y lo real es racional» (Filosofía del derecho).": {
+"round": 1,
+"status": "ok"
+},
+"«Los hombres mueren; la hierba muere; los hombres son hierba.» La metáfora une por lo que se comparte: es creativa y viva, pero hay que saber dónde se rompe.": {
+"round": 1,
+"status": "ok"
+},
+"· ¿En qué se parece?": {
+"round": 1,
+"status": "ok"
+},
+"¿Algo no se entiende? Pregúntale al chat →": {
+"round": 1,
+"status": "ok"
+},
+"¿Dudas sobre la comparación? Pregúntale a la IA.": {
+"round": 1,
+"status": "ok"
+},
+"¿Dónde estaba tu intuición?": {
+"round": 1,
+"status": "ok"
+},
+"¿EN QUÉ SE PARECE?": {
+"round": 1,
+"status": "ok"
+},
+"¿En qué se parece?": {
+"round": 1,
+"status": "ok"
+},
+"¿En qué se parece? · la mirada de Bateson": {
+"round": 1,
+"status": "ok"
+},
+"¿En qué se parece? — LogoDemocracy": {
+"round": 1,
+"status": "ok"
+},
+"¿En qué se parece?<small>Comparar con la mirada de Bateson</small>": {
+"round": 1,
+"status": "ok"
+},
+"¿Puede un todo cambiar sin dejar de ser el todo?": {
+"round": 1,
+"status": "ok"
+},
+"¿Puede una idea, como una canción, tener «segmentos que se repiten y se transforman»?": {
+"round": 1,
+"status": "ok"
+},
+"¿Qué es este módulo?": {
+"round": 1,
+"status": "ok"
+},
+"¿Qué es «¿En qué se parece?»?": {
+"round": 1,
+"status": "ok"
+},
+"¿Qué otra pareja de seres vivos comparte un plan aunque se vea muy distinta?": {
+"round": 1,
+"status": "ok"
+},
+"¿Qué se gana y qué se pierde al pasar de la eternidad a la historia?": {
+"round": 1,
+"status": "ok"
+},
+"Ágora<small>Debatir y decidir en comunidad</small>": {
+"round": 1,
+"status": "ok"
+},
+"← Atrás": {
+"round": 1,
+"status": "ok"
+},
+"✓ Son del mismo tipo lógico: la comparación es directa.": {
+"round": 1,
+"status": "ok"
+}
+},
+"principia": {
+"<i>Philosophiæ Naturalis Principia Mathematica</i>": {
+"candidate": "<i>Philosophiæ Naturalis Principia Mathematica</i>",
+"es": "<i>Philosophiæ Naturalis Principia Mathematica</i>",
+"problem": "es identico al original",
+"status": "review"
+},
+"<span class=\"pm-badge\" aria-hidden=\"true\">∫</span> <span><strong>Principia Matemática</strong><br><small>Razonamiento matemático · beta</small></span>": {
+"round": 3,
+"status": "ok"
+},
+"Este módulo lleva el nombre de la obra en que Newton escribió las leyes del movimiento y la gravitación universal: por primera vez, la misma matemática explicaba la caída de una manzana y la órbita de la Luna.": {
+"round": 1,
+"status": "ok"
+},
+"Homenaje": {
+"round": 1,
+"status": "ok"
+},
+"Isaac Newton · Londres, 1687": {
+"round": 1,
+"status": "ok"
+},
+"LOGODEMOCRACY": {
+"round": 1,
+"status": "ok"
+},
+"LogoDemocracy · Principia Matemática · La matemática es un lenguaje: aquí aprendes a hablarlo.": {
+"round": 1,
+"status": "ok"
+},
+"Newton inventó el cálculo —su «método de fluxiones»— para entender ese movimiento; Leibniz llegó a lo mismo por su cuenta. Cada derivada que resuelves aquí es parte de esa herencia.": {
+"round": 1,
+"status": "ok"
+},
+"Principia Matemática — LogoDemocracy": {
+"round": 1,
+"status": "ok"
+},
+"«Si he visto más lejos, es porque estoy sentado sobre los hombros de gigantes.» <span>— Newton, carta a Robert Hooke, 1675</span>": {
+"round": 1,
+"status": "ok"
+},
+"· Principia": {
+"round": 2,
+"status": "ok"
+},
+"Ágora<small>Debatir y decidir en comunidad</small>": {
 "round": 1,
 "status": "ok"
 }
