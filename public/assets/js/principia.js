@@ -54,6 +54,47 @@
     if (!/^-?\d*\.?\d+$/.test(s)) return NaN;
     return parseFloat(s);
   }
+  /* Teclado propio para responder: en el teléfono el teclado del sistema a veces no trae
+   * la barra de fracción ni el signo menos, o tapa el ejercicio. En pantallas táctiles el
+   * campo no abre el teclado del sistema (inputmode="none"); con teclado físico se escribe igual. */
+  function teclado(form) {
+    var inp = form.querySelector('input'); if (!inp) return;
+    var tactil = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+    if (tactil) inp.setAttribute('inputmode', 'none');
+    var teclas = ['7', '8', '9', 'borrar', '4', '5', '6', '/', '1', '2', '3', '-', '0', ',', 'limpiar', 'ok'];
+    var rot = { borrar: '⌫', '/': '<span class="pm-k-frac">a/b</span>', '-': '−', limpiar: 'C', ok: 'Comprobar' };
+    var aria = { borrar: 'Borrar', '/': 'Fracción', '-': 'Menos', ',': 'Coma decimal', limpiar: 'Borrar todo', ok: 'Comprobar' };
+    var pad = document.createElement('div');
+    pad.className = 'pm-keypad'; pad.setAttribute('role', 'group'); pad.setAttribute('aria-label', 'Teclado numérico');
+    pad.innerHTML = teclas.map(function (t) {
+      return '<button type="button" class="pm-key' + (t === 'ok' ? ' pm-key-ok' : /^\d$/.test(t) ? '' : ' pm-key-op') + '" data-k="' + t + '" aria-label="' + (aria[t] || t) + '">' + (rot[t] || t) + '</button>';
+    }).join('');
+    form.appendChild(pad);
+    form.classList.add('pm-con-teclado');
+    var envio = form.querySelector('button[type="submit"]'); if (envio) envio.classList.add('pm-envio-oculto');
+    pad.addEventListener('pointerdown', function (ev) { if (ev.target.closest('.pm-key')) ev.preventDefault(); });
+    pad.addEventListener('click', function (ev) {
+      var b = ev.target.closest('.pm-key'); if (!b || inp.disabled) return;
+      var k = b.getAttribute('data-k'), v = inp.value;
+      var a = inp.selectionStart == null ? v.length : inp.selectionStart, z = inp.selectionEnd == null ? v.length : inp.selectionEnd;
+      if (document.activeElement !== inp) { a = z = v.length; }
+      if (k === 'ok') { if (form.requestSubmit) form.requestSubmit(); else form.dispatchEvent(new Event('submit', { cancelable: true })); return; }
+      if (k === 'limpiar') { v = ''; a = 0; }
+      else if (k === 'borrar') { if (a === z && a > 0) a--; v = v.slice(0, a) + v.slice(z); }
+      else if (k === '-') {
+        /* el menos va al inicio o justo después de la barra de fracción; si ya está, se quita */
+        var corte = v.lastIndexOf('/', a - 1) + 1;
+        if (v.charAt(corte) === '-') { v = v.slice(0, corte) + v.slice(corte + 1); a = Math.max(corte, a - 1); }
+        else { v = v.slice(0, corte) + '-' + v.slice(corte); a++; }
+      }
+      else { v = v.slice(0, a) + k + v.slice(z); a += k.length; }
+      inp.value = v;
+      try { inp.focus({ preventScroll: true }); inp.setSelectionRange(a, a); } catch (x) { /* nada */ }
+      inp.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    var obs = new MutationObserver(function () { pad.querySelectorAll('button').forEach(function (b) { b.disabled = inp.disabled; }); });
+    obs.observe(inp, { attributes: true, attributeFilter: ['disabled'] });
+  }
   function igual(a, b) { return Math.abs(a - b) <= 1e-6 * Math.max(1, Math.abs(b)); }
   function hoy() { var d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
   function diasEntre(a, b) {
@@ -1212,6 +1253,7 @@
         '<form class="pm-answer" novalidate><input class="pm-input" inputmode="decimal" autocomplete="off" aria-label="Tu respuesta" placeholder="Tu respuesta"><button type="submit" class="pm-btn">Responder</button></form>' +
         '<div class="pm-row"><button type="button" class="pm-btn sec" data-nose>No sé</button><button type="button" class="pm-hint-btn" data-otro>Elegir otro ejercicio</button></div><div data-fb aria-live="polite"></div></div>';
       var form = host.querySelector('form'), inp = form.querySelector('input'), fb = host.querySelector('[data-fb]');
+      teclado(form);
       setTimeout(function () { try { inp.focus({ preventScroll: true }); } catch (x) { inp.focus(); } }, 50);
       var valor = null;
       function cerrar(ok, nose) {
@@ -1448,8 +1490,9 @@
           g.appendChild(b);
         });
       } else {
-        resp.innerHTML = '<form class="pm-answer" novalidate><input class="pm-input" inputmode="decimal" autocomplete="off" aria-label="Tu respuesta" placeholder="Tu respuesta (ej.: 4, -2, 3,5 o 7/2)"><button type="submit" class="pm-btn">Comprobar</button></form>';
+        resp.innerHTML = '<form class="pm-answer" novalidate><input class="pm-input" inputmode="decimal" autocomplete="off" aria-label="Tu respuesta" placeholder="Ej.: 4 · -2 · 3,5 · 7/2"><button type="submit" class="pm-btn">Comprobar</button></form>';
         var form = resp.firstChild, inp = form.querySelector('input');
+        teclado(form);
         comprobar = function (ev) {
           ev.preventDefault();
           var v = parseNum(inp.value);
@@ -1619,7 +1662,7 @@
   window.Principia = {
     version: '1.0.0',
     _gen: GEN, _caps: CAPS, _parseNum: parseNum,
-    _kit: { rnd: rnd, pick: pick, shuffle: shuffle, T: T, par: par, gcd: gcd, opcion: opcion, PALABRAS: PALABRAS, esc: esc, fmtTex: fmtTex,
+    _kit: { rnd: rnd, pick: pick, shuffle: shuffle, T: T, par: par, gcd: gcd, opcion: opcion, PALABRAS: PALABRAS, esc: esc, fmtTex: fmtTex, fmt: fmt, poly: poly, igual: igual,
       S: S, guardar: guardar, ronda: ronda, irA: irA, capitulo: capitulo, subirNivel: subirNivel, marcarRacha: marcarRacha, CAPS: CAPS },
     evidencias: function () { return S.evidencias.slice(); },
     estado: function () { return JSON.parse(JSON.stringify(S)); }

@@ -327,7 +327,7 @@
                 T('x + ' + b + ' = ' + c + '\\div ' + a + ' = ' + c / a) + ', entonces ' + T('x = ' + c / a + ' - ' + b + ' = ' + x) + '.');
             }
             var p = rnd(3, 7), q = rnd(1, p - 1), x2 = nz(-6, 9), b2 = rnd(1, 12), d = (p - q) * x2 + b2;
-            return num('Hay x en ambos lados. ¿Qué número es x?', p + 'x + ' + b2 + ' = ' + q + 'x + ' + d, x2,
+            return num('Hay x en ambos lados. ¿Qué número es x?', p + 'x + ' + b2 + ' = ' + q + 'x ' + (d < 0 ? '- ' + (-d) : '+ ' + d), x2,
               [{ v: (d - b2) / (p + q), msg: 'Al pasar ' + T(q + 'x') + ' al otro lado se resta, no se suma.' }],
               ['Junta las x en un lado: resta ' + T(q + 'x') + ' a ambos lados.', T((p - q) + 'x + ' + b2 + ' = ' + d) + '. Ahora es una ecuación de dos pasos.'],
               T((p - q) + 'x = ' + d + ' - ' + b2 + ' = ' + (d - b2)) + ', entonces ' + T('x = ' + x2) + '.');
@@ -385,9 +385,15 @@
   }
 
   // ───────────────────────── interfaz ─────────────────────────
-  var BANCO = null;
+  var BANCO = null, EXTRA = [];
 
-  function banco(K) { if (!BANCO) BANCO = definir(K); return BANCO; }
+  function banco(K) {
+    if (!BANCO) {
+      BANCO = definir(K);
+      EXTRA.forEach(function (fn) { var o = fn(K); for (var c in o) if (Object.prototype.hasOwnProperty.call(o, c)) BANCO[c] = o[c]; });
+    }
+    return BANCO;
+  }
 
   function tiene(capId) { return !!(window.Principia && window.Principia._kit && banco(window.Principia._kit)[capId]); }
 
@@ -520,5 +526,5 @@
     });
   }
 
-  window.PrincipiaTaller = { tiene: tiene, abrir: function (host, k) { portada(host, k, window.Principia._kit); }, _banco: function () { return banco(window.Principia._kit); } };
+  window.PrincipiaTaller = { tiene: tiene, registrar: function (fn) { EXTRA.push(fn); BANCO = null; }, abrir: function (host, k) { portada(host, k, window.Principia._kit); }, _banco: function () { return banco(window.Principia._kit); } };
 })();

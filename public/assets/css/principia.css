@@ -263,3 +263,29 @@ details.pm-card summary { cursor: pointer; font-weight: 600; }
 .pm-taller-head h3 { margin: 0; font-size: 17px; }
 .pm-taller-pasos { padding-left: 22px; line-height: 1.6; }
 .pm-taller-ej h3 { font-size: 16px; margin: 18px 0 6px; }
+
+/* ── Teclado numérico propio ── */
+.pm-answer.pm-con-teclado .pm-input { flex: 1 1 160px; }
+.pm-keypad {
+  flex: 1 1 100%; display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;
+  max-width: 360px; margin-top: 4px; user-select: none; -webkit-user-select: none;
+}
+.pm-key {
+  min-height: 46px; border-radius: 10px; border: 1px solid var(--ld-border, rgba(127,127,127,.3));
+  background: var(--ld-surface, rgba(127,127,127,.08)); color: var(--ld-text, inherit);
+  font: inherit; font-size: 1.15rem; font-weight: 600; cursor: pointer; touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.pm-key:active { transform: scale(.96); }
+.pm-key-op { color: var(--ld-accent, inherit); }
+.pm-k-frac { font-size: .95rem; font-style: italic; }
+.pm-key-ok { background: var(--ld-accent); color: var(--ld-on-accent, #fff); border-color: transparent; font-size: .95rem; }
+.pm-key:disabled { opacity: .45; cursor: default; }
+.pm-answer .pm-envio-oculto { display: none !important; }
+
+/* Fórmulas largas: nunca más anchas que la pantalla (en el teléfono empujaban toda la página). */
+.pm, .pm-card, .pm-ex, .pm-ex p { min-width: 0; max-width: 100%; }
+.pm-ex-formula { max-width: 100%; overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch; }
+.pm .katex-display { max-width: 100%; overflow-x: auto; overflow-y: hidden; margin: .4em 0; }
+.pm .katex-display > .katex { white-space: normal; }
+.pm-burst { overflow: hidden; }
