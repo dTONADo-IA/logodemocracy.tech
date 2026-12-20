@@ -164,7 +164,9 @@
         '<span class="rf-tag">' + esc(h.levelText) + '</span>' +
         (h.description ? '<p class="rf-story-d">' + esc(h.description) + '</p>' : '') +
         '<p class="rf-story-c">' + esc(creditos(h)) + ' · ' + esc(h.license) + '</p>' +
-        '<a class="rf2-btn rf2-btn--primary" href="' + esc(h.url) + '" target="_blank" rel="noopener" data-historia="' + i + '">Leer en StoryWeaver ↗</a>' +
+        (st.ninos
+          ? '<a class="rf2-btn rf2-btn--primary" href="/pages/cuento.html?sw=' + encodeURIComponent(h.slug) + '&t=' + encodeURIComponent(h.title) + '&l=' + (st.historias.lang === 'en' ? 'en' : 'es') + '">Leer juntos</a>'
+          : '<a class="rf2-btn rf2-btn--primary" href="' + esc(h.url) + '" target="_blank" rel="noopener" data-historia="' + i + '">Leer en StoryWeaver ↗</a>') +
       '</div>' +
     '</article>';
   }

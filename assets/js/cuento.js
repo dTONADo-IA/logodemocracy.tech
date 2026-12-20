@@ -95,7 +95,28 @@
     stage.innerHTML = '<div class="ct-state"><p>' + esc(msg) + '</p><a class="ct-btn" href="/pages/archive-template.html#espacio=ninos">Volver a Leer con tus hijos</a></div>';
   }
 
-  var id = parseInt(new URLSearchParams(location.search).get('id'), 10);
+  var qs = new URLSearchParams(location.search);
+  var id = parseInt(qs.get('id'), 10);
+  var sw = qs.get('sw');
+  // Cuento abierto con el lector oficial de StoryWeaver para insertar en otros sitios.
+  if (!id && sw && /^[a-z0-9-]+$/i.test(sw)) {
+    var tit = qs.get('t') || 'Cuento';
+    var lng = qs.get('l') === 'en' ? 'en' : 'es';
+    var sid = (sw.match(/^\d+/) || [sw])[0];
+    var t0 = Date.now(), listo = false;
+    document.title = tit + ' — LogoDemocracy';
+    $('ctTitulo').textContent = tit;
+    document.body.classList.add('ct-embed');
+    stage.innerHTML = '<iframe class="ct-frame" src="https://storyweaver.org.in/' + lng + '/stories/embed/reader/' + encodeURIComponent(sw) + '" title="' + esc(tit) + '" allow="fullscreen; autoplay" allowfullscreen></iframe>';
+    $('ctPrev').hidden = true;
+    $('ctPuntos').innerHTML = '<span class="ct-embed-note">' + (lng === 'en' ? 'Story from StoryWeaver (Pratham Books) · CC BY 4.0' : 'Cuento de StoryWeaver (Pratham Books) · CC BY 4.0') + '</span>';
+    $('ctNext').textContent = lng === 'en' ? 'We finished ✓' : 'Terminamos ✓';
+    $('ctNext').onclick = function () {
+      if (!listo && window.LDLectura) { listo = true; window.LDLectura.registrar({ tipo: 'sesion', fuente: 'storyweaver', obraId: sid, titulo: tit, minutos: Math.round((Date.now() - t0) / 60000) }); }
+      location.href = '/pages/archive-template.html#espacio=ninos';
+    };
+    return;
+  }
   if (!id) { error('No se indicó qué cuento abrir.'); return; }
   fetch('/datos/cuentos/' + id + '.json').then(function (r) { if (!r.ok) throw new Error(); return r.json(); }).then(function (c) {
     cuento = c; total = c.paginas.length;
