@@ -8,19 +8,21 @@ const M = Schema.Types.Mixed;
 const idAzar = () => crypto.randomBytes(12).toString('hex');
 const DIAS = 86400000;
 
-// Persona en Ágora: verificación mínima y perfil de valores. Sin nombre ni datos del documento.
+// Persona en Ágora. No se lee ningún documento de identidad.
+//   Adultos: declaran tener 18 años o más (queda registrada la fecha y el texto aceptado).
+//   Adolescentes: entran solo con un código entregado por un colegio inscrito y aprobado.
 const personaSchema = new Schema({
   userId: { type: String, required: true, unique: true },
   verif: {
-    estado: { type: String, enum: ['ninguna', 'pendiente', 'en_revision', 'aprobada', 'rechazada'], default: 'ninguna' },
+    estado: { type: String, enum: ['ninguna', 'aprobada', 'revocada'], default: 'ninguna' },
     grupo: { type: String, enum: ['adulto', 'adolescente', null], default: null },
-    pais: { type: String, default: null },          // código ISO de 3 letras del país que emitió el documento
-    modo: { type: String, enum: ['didit', 'prueba', null], default: null },
-    sesionId: { type: String, default: null },
-    referencia: { type: String, default: null },
-    huella: { type: String, default: null },         // HMAC irreversible del documento (evita cuentas duplicadas)
+    pais: { type: String, default: null },          // código de 3 letras (declarado o el del colegio)
+    modo: { type: String, enum: ['declaracion', 'colegio', 'prueba', null], default: null },
+    colegioId: { type: String, default: null },
+    codigoId: { type: String, default: null },
+    textoDeclaracion: { type: String, default: null },
     fecha: { type: Date, default: null },
-    vence: { type: Date, default: null },            // los adolescentes renuevan cada año
+    vence: { type: Date, default: null },            // los adolescentes renuevan con un código nuevo cada año
     motivo: { type: String, default: null }
   },
   respuestas: { type: [Number], default: [] },
@@ -28,6 +30,35 @@ const personaSchema = new Schema({
   suspendida: { type: Boolean, default: false },
   motivoSuspension: { type: String, default: null }
 }, { timestamps: true, versionKey: false, minimize: false });
+
+// Colegios inscritos. Un adulto responsable pide la inscripción; el equipo la aprueba.
+const colegioSchema = new Schema({
+  nombre: { type: String, required: true },
+  rbd: { type: String, default: null },               // Rol Base de Datos del Mineduc (o el código oficial del país)
+  pais: { type: String, required: true },
+  ciudad: { type: String, default: null },
+  responsableUserId: { type: String, required: true, index: true },
+  responsable: { type: M, default: null },           // { nombre, cargo, correo }
+  estudiantesEstimados: { type: Number, default: null },
+  estado: { type: String, enum: ['pendiente', 'aprobado', 'rechazado', 'suspendido'], default: 'pendiente' },
+  nota: { type: String, default: null },
+  aceptoCompromisos: { type: Date, default: null },
+  revisadoPor: { type: String, default: null }
+}, { timestamps: true, versionKey: false, minimize: false });
+
+// Códigos de curso que el colegio entrega a sus estudiantes. Solo se guarda su huella.
+const codigoSchema = new Schema({
+  colegioId: { type: String, required: true, index: true },
+  huella: { type: String, required: true, unique: true },
+  pista: { type: String, required: true },           // últimos 4 caracteres, para reconocerlo en el panel
+  etiqueta: { type: String, default: '' },           // ej. "3° medio B"
+  maxUsos: { type: Number, default: 40 },
+  usos: { type: Number, default: 0 },
+  vence: { type: Date, required: true },
+  activo: { type: Boolean, default: true },
+  creadoPor: { type: String, default: null },
+  creado: { type: Date, default: () => new Date() }
+}, { versionKey: false });
 
 // Persona esperando pareja (una fila por persona como máximo).
 const esperaSchema = new Schema({
@@ -171,6 +202,8 @@ participacionSchema.index({ temaId: 1, userId: 1 }, { unique: true });
 
 module.exports = {
   Persona: modelo('AgoraPersona', personaSchema),
+  Colegio: modelo('AgoraColegio', colegioSchema),
+  CodigoColegio: modelo('AgoraCodigoColegio', codigoSchema),
   Espera: modelo('AgoraEspera', esperaSchema),
   Conversacion: modelo('AgoraConversacion', conversacionSchema),
   Mensaje: modelo('AgoraMensaje', mensajeSchema),

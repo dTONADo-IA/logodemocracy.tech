@@ -11,7 +11,7 @@ const cuidado = require(path.join(S, 'cuidado'));
 const horario = require(path.join(S, 'horario'));
 const E = require(path.join(S, 'emparejamiento'));
 const { estadoTurno, porConfirmar } = require(path.join(S, 'turnos'));
-const didit = require(path.join(S, 'didit'));
+const codigos = require(path.join(S, 'codigos'));
 const Q = require(path.join(S, 'cuadratica'));
 
 const perfil = r => valores.calcularPerfil(r);
@@ -145,34 +145,24 @@ test('turnos: reformular antes de responder', () => {
   assert.equal(estadoTurno(msgs, 0).debeReformular, true, 'ahora le toca reformular a la otra persona');
 });
 
-test('didit: solo se queda con grupo, país y una huella', () => {
-  const hoy = new Date('2026-12-19T12:00:00Z');
-  const d = (o, st) => ({ status: st || 'Approved', vendor_data: 'ref', id_verifications: [Object.assign({ issuing_state: 'CHL', document_number: '12.345.678-9', first_name: 'Ana' }, o)] });
-  const adulto = didit.interpretar(d({ date_of_birth: '1990-05-01', age: 36 }), { referenciaEsperada: 'ref', hoy, sal: 's' });
-  assert.deepEqual(Object.keys(adulto).sort(), ['estado', 'grupo', 'huella', 'pais']);
-  assert.equal(adulto.grupo, 'adulto');
-  assert.equal(adulto.pais, 'CHL');
-  assert.equal(adulto.huella, crypto.createHmac('sha256', 's').update('CHL:123456789').digest('hex'));
-  assert.equal(didit.interpretar(d({ date_of_birth: '2010-12-01' }), { hoy }).grupo, 'adolescente');
-  assert.equal(didit.interpretar(d({ date_of_birth: '2008-12-20' }), { hoy }).grupo, 'adolescente', 'cumple 18 mañana');
-  assert.equal(didit.interpretar(d({ date_of_birth: '2008-12-19' }), { hoy }).grupo, 'adulto', 'cumple 18 hoy');
-  assert.equal(didit.interpretar(d({ date_of_birth: '2014-01-01' }), { hoy }).estado, 'rechazada', 'menos de 14');
-  assert.equal(didit.interpretar(d({}, 'Declined')).estado, 'rechazada');
-  assert.equal(didit.interpretar(d({}, 'In Review')).estado, 'en_revision');
-  assert.equal(didit.interpretar(d({}, 'In Progress')).estado, 'pendiente');
-  assert.equal(didit.interpretar(d({ date_of_birth: '1990-01-01' }), { referenciaEsperada: 'otra' }).estado, 'rechazada', 'la verificación debe ser de esta cuenta');
-  assert.equal(didit.interpretar(d({ date_of_birth: null, age: null })).estado, 'rechazada');
-  assert.equal(didit.edadDesde('2000-02-29', new Date('2026-02-28T00:00:00Z')), 25);
-});
-
-test('didit: firma del webhook', () => {
-  const cuerpo = { session_id: 's1', status: 'Approved', webhook_type: 'status.updated', ñ: 'á' };
-  const ts = Math.floor(Date.now() / 1000);
-  const firma = crypto.createHmac('sha256', 'secreto').update(didit.canonico(cuerpo)).digest('hex');
-  assert.equal(didit.firmaValida({ 'x-timestamp': String(ts), 'x-signature-v2': firma }, cuerpo, null, 'secreto'), true);
-  assert.equal(didit.firmaValida({ 'x-timestamp': String(ts), 'x-signature-v2': firma }, Object.assign({}, cuerpo, { status: 'Declined' }), null, 'secreto'), false);
-  assert.equal(didit.firmaValida({ 'x-timestamp': String(ts - 1000), 'x-signature-v2': firma }, cuerpo, null, 'secreto'), false, 'firma vieja');
-  assert.equal(didit.firmaValida({}, cuerpo, null, ''), false);
+test('códigos de curso: formato, normalización y vigencia', () => {
+  const c = codigos.generar();
+  assert.match(c, /^AGORA-[2-9A-HJKMNP-Z]{4}-[2-9A-HJKMNP-Z]{4}$/);
+  assert.equal(codigos.normalizar(c.toLowerCase()), c);
+  assert.equal(codigos.normalizar(c.replace(/-/g, ' ').slice(6)), c, 'sirve sin el prefijo y con espacios');
+  assert.equal(codigos.normalizar('AGORA-0000-1111'), null, 'símbolos que no existen');
+  assert.equal(codigos.normalizar('hola'), null);
+  assert.notEqual(codigos.huella(c, 'a'), codigos.huella(c, 'b'));
+  assert.ok(!codigos.huella(c, 'a').includes(c.slice(6, 10)), 'la huella no revela el código');
+  const ahora = new Date();
+  const k = { activo: true, vence: new Date(Date.now() + 1000), usos: 0, maxUsos: 2 };
+  assert.equal(codigos.vigente(k, ahora), null);
+  assert.match(codigos.vigente(Object.assign({}, k, { activo: false }), ahora), /desactivado/);
+  assert.match(codigos.vigente(Object.assign({}, k, { vence: new Date(Date.now() - 1000) }), ahora), /venció/);
+  assert.match(codigos.vigente(Object.assign({}, k, { usos: 2 }), ahora), /todas las veces/);
+  assert.match(codigos.vigente(null), /no existe/);
+  const muchos = new Set(Array.from({ length: 2000 }, () => codigos.generar()));
+  assert.equal(muchos.size, 2000);
 });
 
 test('votación cuadrática del tema de la semana', () => {

@@ -1,5 +1,5 @@
 // Ágora — conversaciones uno a uno entre personas filtradas por sus valores.
-// Montado en /api/agora. Todo pasa por autenticación salvo el estado, el calendario y el webhook.
+// Montado en /api/agora. Todo pasa por autenticación salvo el estado y el calendario.
 'use strict';
 const express = require('express');
 const { requireAuth } = require('../middlewares/auth');
@@ -9,18 +9,18 @@ const T = require('../controllers/agora/temasController');
 const E = require('../controllers/agora/encuentrosController');
 const C = require('../controllers/agora/conversacionController');
 const M = require('../controllers/agora/moderacionController');
+const K = require('../controllers/agora/colegiosController');
 
 const r = express.Router();
 
 r.get('/estado', P.estado);
 r.get('/encuentros/:id/ics', E.ics);
-r.post('/verificacion/webhook', limitar('webhook'), P.webhook);
 
 r.use(requireAuth);
 r.get('/yo', P.yo);
 r.get('/resumen', P.resumen);
-r.post('/verificacion/iniciar', limitar('verificacion'), P.iniciarVerificacion);
-r.post('/verificacion/comprobar', limitar('consulta'), P.comprobarVerificacion);
+r.post('/verificacion/adulto', limitar('verificacion'), P.declararAdulto);
+r.post('/verificacion/codigo', limitar('codigo'), P.usarCodigo);
 r.post('/verificacion/prueba', limitar('verificacion'), P.verificacionPrueba);
 r.get('/valores/cuestionario', P.cuestionario);
 r.post('/valores', limitar('perfil'), P.guardarValores);
@@ -49,10 +49,17 @@ r.post('/conversaciones/:id/reportar', limitar('reporte'), C.reportar);
 r.post('/conversaciones/:id/cierre', C.cerrar);
 r.post('/conversaciones/:id/fidelidad', C.fidelidad);
 
+r.get('/colegios/mio', K.mio);
+r.post('/colegios', limitar('perfil'), K.solicitar);
+r.post('/colegios/codigos', limitar('admin'), K.crearCodigo);
+r.delete('/colegios/codigos/:codigoId', K.desactivarCodigo);
+
 r.get('/equipo/alertas', M.alertas);
 r.get('/equipo/conversaciones/:id', M.conversacion);
 r.post('/equipo/alertas/:id', limitar('admin'), M.resolver);
 r.get('/equipo/temas', T.listarEquipo);
 r.post('/equipo/temas', limitar('admin'), T.proponer);
+r.get('/equipo/colegios', K.listarEquipo);
+r.post('/equipo/colegios/:id', limitar('admin'), K.resolver);
 
 module.exports = r;

@@ -10,9 +10,8 @@ const LIMITES = {
   voto: { max: 10, ventana: 3600 },
   espera: { max: 60, ventana: 3600 },          // entrar a la sala de espera
   perfil: { max: 30, ventana: 3600 },
-  verificacion: { max: 6, ventana: 86400 },    // intentos de verificación por día
-  consulta: { max: 60, ventana: 3600 },
-  webhook: { max: 300, ventana: 3600 },
+  verificacion: { max: 10, ventana: 86400 },   // declaraciones por día
+  codigo: { max: 10, ventana: 3600 },          // intentos de código de colegio por hora (evita adivinar códigos)
   admin: { max: 120, ventana: 3600 }
 };
 

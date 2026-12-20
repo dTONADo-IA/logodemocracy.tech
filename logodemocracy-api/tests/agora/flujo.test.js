@@ -29,7 +29,8 @@ const T = require(path.join(SRC, 'controllers/agora/temasController'));
 const E = require(path.join(SRC, 'controllers/agora/encuentrosController'));
 const C = require(path.join(SRC, 'controllers/agora/conversacionController'));
 const Mo = require(path.join(SRC, 'controllers/agora/moderacionController'));
-const { Persona, Conversacion, Mensaje, Alerta, TemaSemana, PapeletaTema, Espera } = require(path.join(SRC, 'models/comunidad/conversa'));
+const K = require(path.join(SRC, 'controllers/agora/colegiosController'));
+const { Persona, Conversacion, Mensaje, Alerta, TemaSemana, PapeletaTema, Espera, CodigoColegio } = require(path.join(SRC, 'models/comunidad/conversa'));
 
 async function llamar(fn, { user = null, params = {}, body = {}, query = {}, headers = {} } = {}) {
   let status = 200, cuerpo;
@@ -44,12 +45,26 @@ const ABIERTO = [6, 2, 6, 3, 2, 6, 1, 6, 3, 5, 6, 6, 2, 2, 6, 2, 2, 6, 6, 1, 5];
 const CONSERVADOR = [2, 6, 2, 6, 6, 1, 6, 2, 5, 2, 2, 4, 6, 6, 1, 6, 6, 4, 2, 6, 2];
 process.env.AGORA_PRUEBA_EMAILS = 'ana@ld.cl,beto@ld.cl,caro@ld.cl,teo@ld.cl,tina@ld.cl,dani@ld.cl';
 
+// Adultos: declaración. Adolescentes: código de un colegio aprobado (se crea uno por prueba).
+let codigoDePrueba = null;
+async function codigoColegio() {
+  if (codigoDePrueba) return codigoDePrueba;
+  const prof = (await User.create({ email: 'profe@colegio.cl', passwordHash: 'x', name: 'Profe' })).toObject();
+  const equipo = (await User.create({ email: 'eq@ld.cl', passwordHash: 'x', name: 'Eq', role: 'admin' })).toObject();
+  ok(await llamar(P.declararAdulto, { user: prof, body: { acepto: true, pais: 'CHL' } }));
+  const col = ok(await llamar(K.solicitar, { user: prof, body: { nombre: 'Liceo de Prueba', rbd: '8485-7', pais: 'CHL', ciudad: 'Valparaíso', estudiantes: 80, acepto: true, responsable: { nombre: 'Profe', cargo: 'Profesora de Historia', correo: 'profe@colegio.cl' } } })).colegio;
+  ok(await llamar(K.resolver, { user: equipo, params: { id: col.id }, body: { accion: 'aprobar' } }));
+  codigoDePrueba = ok(await llamar(K.crearCodigo, { user: prof, body: { etiqueta: '3° medio B', usos: 30, dias: 14 } })).codigo;
+  return codigoDePrueba;
+}
 async function persona(email, grupo, respuestas, pais) {
   const u = (await User.create({ email, passwordHash: 'x', name: email.split('@')[0] })).toObject();
-  ok(await llamar(P.verificacionPrueba, { user: u, body: { grupo, pais: pais || 'CHL' } }), 'verificar ' + email);
+  if (grupo === 'adolescente') ok(await llamar(P.usarCodigo, { user: u, body: { codigo: await codigoColegio(), acepto: true } }), 'código ' + email);
+  else ok(await llamar(P.declararAdulto, { user: u, body: { acepto: true, pais: pais || 'CHL' } }), 'declarar ' + email);
   ok(await llamar(P.guardarValores, { user: u, body: { respuestas } }), 'valores ' + email);
   return u;
 }
+const reiniciar = () => { fake._reiniciar(); codigoDePrueba = null; };
 // Simula que pasó el tiempo moviendo hacia atrás las fechas guardadas.
 async function retroceder(convId, ms) {
   const c = await Conversacion.findById(convId).lean();
@@ -59,12 +74,14 @@ async function retroceder(convId, ms) {
 }
 
 test('de la verificación al cierre: una conversación completa', async () => {
-  fake._reiniciar();
+  reiniciar();
   const sinPerfil = (await User.create({ email: 'nadie@ld.cl', passwordHash: 'x', name: 'n' })).toObject();
   const yo0 = ok(await llamar(P.yo, { user: sinPerfil }));
   assert.equal(yo0.habilitada, false);
   assert.equal(yo0.siguientePaso, 'verificar');
   no(await llamar(P.verificacionPrueba, { user: sinPerfil, body: { grupo: 'adulto' } }), 403, 'el modo prueba es solo para el equipo');
+  no(await llamar(P.declararAdulto, { user: sinPerfil, body: { acepto: false, pais: 'CHL' } }), 400, 'hay que aceptar la declaración');
+  no(await llamar(P.declararAdulto, { user: sinPerfil, body: { acepto: true } }), 400, 'hay que elegir país');
   no(await llamar(E.entrar, { user: sinPerfil, body: { modo: 'afin' } }), 403, 'sin verificar no se conversa');
 
   const ana = await persona('ana@ld.cl', 'adulto', ABIERTO, 'CHL');
@@ -151,7 +168,7 @@ test('de la verificación al cierre: una conversación completa', async () => {
 });
 
 test('adolescentes solo con adolescentes, y cuidado reforzado', async () => {
-  fake._reiniciar();
+  reiniciar();
   riesgoIA = 'ninguno';
   const adulto = await persona('dani@ld.cl', 'adulto', ABIERTO);
   const teo = await persona('teo@ld.cl', 'adolescente', ABIERTO);
@@ -180,7 +197,7 @@ test('adolescentes solo con adolescentes, y cuidado reforzado', async () => {
 });
 
 test('la IA pausa por patrón, el equipo revisa y el reporte suspende', async () => {
-  fake._reiniciar();
+  reiniciar();
   riesgoIA = 'alto';
   const a = await persona('ana@ld.cl', 'adolescente', ABIERTO);
   const b = await persona('beto@ld.cl', 'adolescente', CONSERVADOR);
@@ -219,7 +236,7 @@ test('la IA pausa por patrón, el equipo revisa y el reporte suspende', async ()
 });
 
 test('si la otra persona no llega, se vuelve a la sala con el mismo lugar', async () => {
-  fake._reiniciar();
+  reiniciar();
   const a = await persona('ana@ld.cl', 'adulto', ABIERTO);
   const b = await persona('beto@ld.cl', 'adulto', ABIERTO);
   ok(await llamar(E.entrar, { user: a, body: { modo: 'afin', tipoTema: 'semana' } }));
@@ -235,7 +252,7 @@ test('si la otra persona no llega, se vuelve a la sala con el mismo lugar', asyn
 });
 
 test('tema de la semana con votación cuadrática y país como preferencia', async () => {
-  fake._reiniciar();
+  reiniciar();
   const admin = (await User.create({ email: 'equipo@ld.cl', passwordHash: 'x', name: 'Equipo', role: 'admin' })).toObject();
   const ana = await persona('ana@ld.cl', 'adulto', ABIERTO, 'CHL');
   const beto = await persona('beto@ld.cl', 'adulto', ABIERTO, 'PER');
@@ -273,7 +290,7 @@ test('tema de la semana con votación cuadrática y país como preferencia', asy
 });
 
 test('mesas: un adulto propone su tema y otro se suma', async () => {
-  fake._reiniciar();
+  reiniciar();
   const ana = await persona('ana@ld.cl', 'adulto', ABIERTO);
   const beto = await persona('beto@ld.cl', 'adulto', CONSERVADOR);
   no(await llamar(E.entrar, { user: ana, body: { modo: 'sorpresa', tipoTema: 'propio', tema: 'Hablemos por whatsapp de esto' } }), 422);
@@ -287,7 +304,7 @@ test('mesas: un adulto propone su tema y otro se suma', async () => {
 });
 
 test('encuentro diario y calendario', async () => {
-  fake._reiniciar();
+  reiniciar();
   const ana = await persona('ana@ld.cl', 'adulto', ABIERTO);
   const e = ok(await llamar(E.verEncuentro, { user: ana }));
   assert.equal(e.grupo, 'adulto');
@@ -298,4 +315,59 @@ test('encuentro diario y calendario', async () => {
   assert.equal(e2.inscritos, 1);
   const ics = await llamar(E.ics, { params: { id: e.id }, headers: { host: 'logodemocracy.tech' } });
   assert.match(ics.body, /BEGIN:VCALENDAR/);
+});
+
+test('colegios: inscripción, aprobación, códigos y protección del espacio adolescente', async () => {
+  reiniciar();
+  const equipo = (await User.create({ email: 'eq@ld.cl', passwordHash: 'x', name: 'Eq', role: 'admin' })).toObject();
+  const prof = (await User.create({ email: 'profe@liceo.cl', passwordHash: 'x', name: 'Profe' })).toObject();
+  const datos = { nombre: 'Liceo Bicentenario', rbd: '1234', pais: 'CHL', acepto: true, responsable: { nombre: 'Marta Soto', cargo: 'Profesora jefe', correo: 'msoto@liceo.cl' } };
+  no(await llamar(K.solicitar, { user: prof, body: datos }), 403, 'el responsable debe declarar ser adulto');
+  ok(await llamar(P.declararAdulto, { user: prof, body: { acepto: true, pais: 'CHL' } }));
+  no(await llamar(K.solicitar, { user: prof, body: Object.assign({}, datos, { acepto: false }) }), 400, 'debe aceptar compromisos');
+  const col = ok(await llamar(K.solicitar, { user: prof, body: datos })).colegio;
+  assert.equal(col.estado, 'pendiente');
+  no(await llamar(K.solicitar, { user: prof, body: datos }), 409, 'un colegio a la vez');
+  no(await llamar(K.crearCodigo, { user: prof, body: { etiqueta: '2° A' } }), 403, 'sin aprobación no hay códigos');
+  no(await llamar(K.resolver, { user: prof, params: { id: col.id }, body: { accion: 'aprobar' } }), 403, 'solo el equipo aprueba');
+  assert.equal(ok(await llamar(K.listarEquipo, { user: equipo })).pendientes, 1);
+  ok(await llamar(K.resolver, { user: equipo, params: { id: col.id }, body: { accion: 'aprobar' } }));
+  const r = ok(await llamar(K.crearCodigo, { user: prof, body: { etiqueta: '2° A', usos: 2, dias: 7 } }));
+  assert.match(r.codigo, /^AGORA-/);
+  const guardado = await CodigoColegio.findOne({}).lean();
+  assert.ok(!JSON.stringify(guardado).includes(r.codigo.slice(6)), 'el código no queda guardado');
+  const panel = ok(await llamar(K.mio, { user: prof }));
+  assert.equal(panel.codigos[0].pista, r.codigo.slice(-4));
+  assert.ok(!JSON.stringify(panel).includes(r.codigo.slice(6, 10)), 'el panel no vuelve a mostrar el código');
+
+  // El profesor no puede usar el código; un adulto declarado tampoco.
+  no(await llamar(P.usarCodigo, { user: prof, body: { codigo: r.codigo, acepto: true } }), 403);
+  const adulto = (await User.create({ email: 'adulto@x.cl', passwordHash: 'x', name: 'A' })).toObject();
+  ok(await llamar(P.declararAdulto, { user: adulto, body: { acepto: true, pais: 'CHL' } }));
+  no(await llamar(P.usarCodigo, { user: adulto, body: { codigo: r.codigo, acepto: true } }), 403, 'un adulto no pasa al espacio adolescente');
+
+  // Estudiantes: el código se escribe como sea, tiene usos limitados.
+  const e1 = (await User.create({ email: 'e1@x.cl', passwordHash: 'x', name: 'E1' })).toObject();
+  const e2 = (await User.create({ email: 'e2@x.cl', passwordHash: 'x', name: 'E2' })).toObject();
+  const e3 = (await User.create({ email: 'e3@x.cl', passwordHash: 'x', name: 'E3' })).toObject();
+  no(await llamar(P.usarCodigo, { user: e1, body: { codigo: 'AGORA-2222-2222', acepto: true } }), 400, 'código inexistente');
+  no(await llamar(P.usarCodigo, { user: e1, body: { codigo: r.codigo, acepto: false } }), 400, 'confirma su edad');
+  const y1 = ok(await llamar(P.usarCodigo, { user: e1, body: { codigo: r.codigo.toLowerCase().replace(/-/g, ' '), acepto: true } }));
+  assert.equal(y1.verificacion.grupo, 'adolescente');
+  assert.equal(y1.verificacion.pais, 'CHL');
+  ok(await llamar(P.usarCodigo, { user: e2, body: { codigo: r.codigo, acepto: true } }));
+  no(await llamar(P.usarCodigo, { user: e3, body: { codigo: r.codigo, acepto: true } }), 400, 'se acabaron los usos');
+  assert.equal(ok(await llamar(K.mio, { user: prof })).estudiantes, 2);
+
+  // Desactivar un código.
+  const r2 = ok(await llamar(K.crearCodigo, { user: prof, body: { etiqueta: '2° B' } }));
+  ok(await llamar(K.desactivarCodigo, { user: prof, params: { codigoId: r2.detalle.id } }));
+  no(await llamar(P.usarCodigo, { user: e3, body: { codigo: r2.codigo, acepto: true } }), 400, 'código desactivado');
+
+  // Suspender el colegio: sus estudiantes salen y sus códigos dejan de servir.
+  ok(await llamar(K.resolver, { user: equipo, params: { id: col.id }, body: { accion: 'suspender', nota: 'Código publicado en redes' } }));
+  const y2 = ok(await llamar(P.yo, { user: e1 }));
+  assert.equal(y2.habilitada, false);
+  assert.equal(y2.verificacion.estado, 'revocada');
+  no(await llamar(E.entrar, { user: e1, body: { modo: 'sorpresa', tipoTema: 'semana' } }), 403);
 });

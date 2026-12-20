@@ -1,15 +1,14 @@
 // Ágora: estado del módulo, verificación de edad, perfil de valores y resumen mensual.
 'use strict';
-const crypto = require('crypto');
-const { Persona, Conversacion } = require('../../models/comunidad/conversa');
-const didit = require('../../services/agora/didit');
+const { Persona, Conversacion, Colegio, CodigoColegio } = require('../../models/comunidad/conversa');
+const codigos = require('../../services/agora/codigos');
 const valores = require('../../services/agora/valores');
 const logos = require('../../services/agora/logosIA');
 const V = require('../../services/agora/validacion');
 const { registrar } = require('../../services/agora/auditoria');
 const { h, fallo, idDe, esModerador, esProbador, personaDe, habilitada } = require('./comun');
 
-const VERSION = '2.0.0-conversaciones';
+const VERSION = '2.1.0-colegios';
 const DIA = 86400000;
 
 function iaActiva() {
@@ -17,83 +16,71 @@ function iaActiva() {
 }
 
 const estado = h(async (req, res) => {
-  res.json({ modulo: 'agora', version: VERSION, ia: iaActiva(), verificacion: didit.configurado() ? 'didit' : 'no_configurada', edadMinima: didit.EDAD_MINIMA() });
+  res.json({ modulo: 'agora', version: VERSION, ia: iaActiva(), verificacion: 'declaracion_y_colegios' });
 });
 
-function vistaPersona(p, user) {
+function vistaPersona(p, user, extra) {
   const v = p.verif || {};
   const hab = habilitada(p);
-  return {
+  return Object.assign({
     verificacion: { estado: v.estado || 'ninguna', grupo: v.grupo || null, pais: v.pais || null, modo: v.modo || null, vence: v.vence || null, motivo: v.motivo || null },
     perfil: p.perfil ? { valores: p.perfil.valores, dimensiones: p.perfil.dimensiones, principales: p.perfil.principales, frase: valores.describir(p.perfil) } : null,
     respuestas: p.respuestas && p.respuestas.length ? p.respuestas : null,
     suspendida: !!p.suspendida,
     habilitada: hab.ok, siguientePaso: hab.ok ? null : hab.paso,
-    moderador: esModerador(user), probador: esProbador(user),
-    verificacionDisponible: didit.configurado()
-  };
+    moderador: esModerador(user), probador: esProbador(user)
+  }, extra || {});
 }
 
-const yo = h(async (req, res) => { res.json(vistaPersona(await personaDe(req), req.user)); });
-
-function urlPagina(req) {
-  const base = process.env.AGORA_URL_BASE || ('https://' + (req.headers['x-forwarded-host'] || req.headers.host || 'logodemocracy.tech'));
-  return base.replace(/\/+$/, '') + '/pages/agora.html';
-}
-
-const iniciarVerificacion = h(async (req, res) => {
-  const p = await personaDe(req);
-  if (p.suspendida) throw fallo('Tu participación en Ágora está en pausa.', 403);
-  if (p.verif && p.verif.estado === 'aprobada' && !(p.verif.vence && new Date(p.verif.vence) < new Date())) throw fallo('Tu edad ya está verificada.', 409);
-  const referencia = crypto.randomBytes(16).toString('hex');
-  const s = await didit.crearSesion({ referencia, volverA: urlPagina(req) + '?volver=verificacion' });
-  await Persona.updateOne({ userId: idDe(req) }, { $set: { 'verif.estado': 'pendiente', 'verif.sesionId': s.sesionId, 'verif.referencia': referencia, 'verif.motivo': null } });
-  res.json({ url: s.url });
+const yo = h(async (req, res) => {
+  const colegio = await Colegio.findOne({ responsableUserId: idDe(req) }).lean();
+  res.json(vistaPersona(await personaDe(req), req.user, { colegioResponsable: colegio ? { id: String(colegio._id), nombre: colegio.nombre, estado: colegio.estado } : null }));
 });
 
-// Aplica una decisión de Didit a la persona. Se usa tanto al volver de Didit como desde el webhook.
-async function aplicarDecision(p, d) {
-  const r = didit.interpretar(d, { referenciaEsperada: p.verif && p.verif.referencia, sal: process.env.AGORA_SAL || process.env.JWT_SECRET || '' });
-  const set = { 'verif.estado': r.estado, 'verif.motivo': r.motivo || null };
-  if (r.estado === 'aprobada') {
-    if (r.huella && await Persona.exists({ 'verif.huella': r.huella, userId: { $ne: p.userId } })) {
-      set['verif.estado'] = 'rechazada';
-      set['verif.motivo'] = 'Este documento ya se usó para verificar otra cuenta de Ágora.';
-    } else {
-      Object.assign(set, {
-        'verif.grupo': r.grupo, 'verif.pais': r.pais, 'verif.huella': r.huella, 'verif.modo': 'didit',
-        'verif.fecha': new Date(), 'verif.vence': r.grupo === 'adolescente' ? new Date(Date.now() + 365 * DIA) : null
-      });
-    }
-  }
-  await Persona.updateOne({ userId: p.userId }, { $set: set });
-  if (['aprobada', 'rechazada'].includes(set['verif.estado'])) {
-    await registrar({ tipo: 'verificacion', actor: p.userId, datos: { estado: set['verif.estado'], grupo: set['verif.grupo'] || null, pais: set['verif.pais'] || null } });
-  }
-  return set['verif.estado'];
-}
+// Texto exacto que acepta una persona adulta. Si cambia, se sube la versión.
+const DECLARACION = 'Declaro bajo mi responsabilidad que tengo 18 años o más. Entiendo que Ágora tiene un espacio separado para adolescentes y que mentir sobre mi edad es causa de expulsión.';
+const PAISES = /^[A-Z]{3}$/;
 
-const comprobarVerificacion = h(async (req, res) => {
+// Adultos: declaración de mayoría de edad. No se pide ni se lee ningún documento.
+const declararAdulto = h(async (req, res) => {
   const p = await personaDe(req);
-  const sid = (p.verif && p.verif.sesionId) || null;
-  if (!sid) throw fallo('No hay una verificación en curso.', 404);
-  if (p.verif.estado === 'aprobada') return res.json(vistaPersona(p, req.user));
-  await aplicarDecision(p, await didit.decision(sid));
+  if (p.suspendida) throw fallo('Tu participación en Ágora está en pausa.', 403);
+  if (!(req.body && req.body.acepto === true)) throw fallo('Para continuar debes declarar que tienes 18 años o más.', 400);
+  const pais = String(req.body.pais || '');
+  if (!PAISES.test(pais)) throw fallo('Elige tu país.', 400);
+  await Persona.updateOne({ userId: p.userId }, { $set: {
+    'verif.estado': 'aprobada', 'verif.grupo': 'adulto', 'verif.pais': pais, 'verif.modo': 'declaracion', 'verif.colegioId': null, 'verif.codigoId': null,
+    'verif.textoDeclaracion': DECLARACION, 'verif.fecha': new Date(), 'verif.vence': null, 'verif.motivo': null } });
+  await registrar({ tipo: 'declaracion_adulto', actor: p.userId, datos: { pais } });
   res.json(vistaPersona(await personaDe(req), req.user));
 });
 
-// Webhook de Didit. No confía en el cuerpo: vuelve a pedir el resultado con nuestra clave.
-const webhook = h(async (req, res) => {
-  if (process.env.DIDIT_WEBHOOK_SECRET && !didit.firmaValida(req.headers || {}, req.body || {}, req.rawBody)) {
-    return res.status(401).json({ error: 'Firma inválida.' });
-  }
-  const sid = String((req.body && (req.body.session_id || req.body.sessionId)) || '');
-  const p = sid ? await Persona.findOne({ 'verif.sesionId': sid }).lean() : null;
-  if (p && p.verif.estado !== 'aprobada') {
-    try { await aplicarDecision(p, await didit.decision(sid)); } catch (e) { console.error('[Ágora] webhook Didit:', e.message); }
-  }
-  res.json({ ok: true });
+// Adolescentes: código de curso entregado por un colegio aprobado.
+const usarCodigo = h(async (req, res) => {
+  const p = await personaDe(req);
+  if (p.suspendida) throw fallo('Tu participación en Ágora está en pausa.', 403);
+  // Quien ya declaró ser adulto no puede pasar al espacio de adolescentes.
+  if (p.verif && p.verif.grupo === 'adulto' && p.verif.estado === 'aprobada') throw fallo('Esta cuenta está registrada como adulta. El espacio de adolescentes es solo para estudiantes de 14 a 17 años.', 403);
+  if (await Colegio.exists({ responsableUserId: p.userId })) throw fallo('Las cuentas responsables de un colegio no pueden entrar al espacio de adolescentes.', 403);
+  if (!(req.body && req.body.acepto === true)) throw fallo('Confirma que tienes entre 14 y 17 años.', 400);
+  const codigo = codigos.normalizar(req.body && req.body.codigo);
+  if (!codigo) throw fallo('El código tiene el formato AGORA-XXXX-XXXX. Revísalo con tu profesor o profesora.', 400);
+  const c = await CodigoColegio.findOne({ huella: codigos.huella(codigo, salCodigos()) }).lean();
+  const problema = codigos.vigente(c);
+  if (problema) throw fallo(problema, 400);
+  const col = await Colegio.findById(c.colegioId).lean();
+  if (!col || col.estado !== 'aprobado') throw fallo('El colegio de este código no está habilitado en este momento.', 403);
+  // Se descuenta un uso de forma atómica (evita pasarse del máximo si muchos lo usan a la vez).
+  const usado = await CodigoColegio.findOneAndUpdate({ _id: c._id, activo: true, usos: { $lt: c.maxUsos } }, { $inc: { usos: 1 } }, { new: true, lean: true });
+  if (!usado) throw fallo('Este código ya se usó todas las veces permitidas. Pide uno nuevo a tu colegio.', 400);
+  await Persona.updateOne({ userId: p.userId }, { $set: {
+    'verif.estado': 'aprobada', 'verif.grupo': 'adolescente', 'verif.pais': col.pais, 'verif.modo': 'colegio', 'verif.colegioId': String(col._id), 'verif.codigoId': String(c._id),
+    'verif.textoDeclaracion': 'Confirmo que tengo entre 14 y 17 años.', 'verif.fecha': new Date(), 'verif.vence': new Date(Date.now() + 365 * DIA), 'verif.motivo': null } });
+  await registrar({ tipo: 'ingreso_estudiante', actor: p.userId, objeto: String(col._id), datos: { codigo: c.pista } });
+  res.json(vistaPersona(await personaDe(req), req.user));
 });
+
+function salCodigos() { return process.env.AGORA_SAL || process.env.JWT_SECRET || ''; }
 
 // Modo de prueba: solo para el equipo. Estas cuentas conversan únicamente entre sí.
 const verificacionPrueba = h(async (req, res) => {
@@ -150,4 +137,4 @@ const resumen = h(async (req, res) => {
   res.json(r);
 });
 
-module.exports = { estado, yo, iniciarVerificacion, comprobarVerificacion, webhook, verificacionPrueba, cuestionario, guardarValores, reconstruir, resumen, aplicarDecision, VERSION };
+module.exports = { estado, yo, declararAdulto, usarCodigo, verificacionPrueba, cuestionario, guardarValores, reconstruir, resumen, salCodigos, DECLARACION, VERSION };

@@ -12,7 +12,6 @@
 "Antes de responder, cuenta con tus palabras lo que entendiste del otro.": "Before replying, say in your own words what you understood from the other person.",
 "LogoDemocracy · Ágora · Conversaciones por valores, para entendernos.": "LogoDemocracy · Agora · Conversations across values, to understand each other.",
 "Conversar con quien piensa distinto (o parecido)": "Talk with someone who thinks differently (or alike)",
-"Verifica tu edad": "Verify your age",
 "Tus valores": "Your values",
 "Tu perfil de valores": "Your values profile",
 "Antes de conversar": "Before talking",
@@ -48,6 +47,14 @@
 "Entrar al encuentro": "Join the meetup",
 "Agregar a mi calendario": "Add to my calendar",
 "Ir a conversar": "Go talk",
-"Verificar con mi documento": "Verify with my ID",
-"Salir de la sala": "Leave the room"
+"Salir de la sala": "Leave the room",
+"Para colegios": "For schools",
+"Confirma tu edad": "Confirm your age",
+"Tengo 18 años o más": "I am 18 or older",
+"Soy estudiante (14 a 17 años)": "I'm a student (14 to 17)",
+"Ágora para colegios": "Agora for schools",
+"Entrar con el código": "Enter with the code",
+"Confirmar": "Confirm",
+"Crear código": "Create code",
+"Enviar inscripción": "Send registration"
 }

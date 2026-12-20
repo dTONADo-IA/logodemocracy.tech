@@ -104,7 +104,7 @@
   function vInicio() {
     var y = S.yo, falta = pasoPendiente(y);
     var pasos = [
-      { t: '<b>Verifica tu edad.</b> Con tu cédula o pasaporte y una selfie. Solo guardamos si eres mayor o menor de edad y tu país.', hecho: y && y.verificacion && y.verificacion.estado === 'aprobada' },
+      { t: '<b>Confirma tu edad.</b> Si tienes 18 años o más, lo declaras. Si eres estudiante de 14 a 17 años, entras con el código que te da tu colegio.', hecho: y && y.verificacion && y.verificacion.estado === 'aprobada' },
       { t: '<b>Conoce tus valores.</b> Un cuestionario corto y validado (21 preguntas).', hecho: y && !!y.perfil },
       { t: '<b>Elige con quién.</b> Alguien afín, alguien distinto o sorpréndeme. De tu país o de otro.' },
       { t: '<b>Conversen para entenderse.</b> LOGOS ayuda a reformular y a encontrar lo mejor de lo que dice la otra persona.' }
@@ -112,7 +112,7 @@
     var cta;
     if (!sesion()) cta = '<button class="btn pri full" data-act="login">Iniciar sesión para empezar</button>';
     else if (falta === 'suspendida') cta = '<div class="panel warn">Tu participación en Ágora está en pausa mientras el equipo de cuidado revisa un reporte.</div>';
-    else if (falta === 'verificar') cta = '<a class="btn pri full" href="#/verificar">Empezar: verificar mi edad</a>';
+    else if (falta === 'verificar') cta = '<a class="btn pri full" href="#/verificar">Empezar: confirmar mi edad</a>';
     else if (falta === 'valores') cta = '<a class="btn pri full" href="#/valores">Seguir: mis valores</a>';
     else cta = '<a class="btn pri full" href="#/conversar">Ir a conversar</a>';
     pintar('Ágora', '<h1>Conversar con quien piensa distinto (o parecido)</h1>' +
@@ -120,7 +120,8 @@
       '<ol class="pasos">' + pasos.map(function (p, i) { return '<li class="' + (p.hecho ? 'hecho' : '') + '"><b class="n">' + (p.hecho ? '✓' : i + 1) + '</b><div>' + p.t + '</div></li>'; }).join('') + '</ol>' +
       cta +
       '<p class="hint center">Esto es para conversar, no para debatir. Cada conversación es única y anónima: no se comparten nombres ni datos de contacto.</p>' +
-      '<p class="center"><a class="btn link" href="#/como">Cómo funciona y cómo te cuidamos</a></p>');
+      (y && y.colegioResponsable ? '<div class="card"><b>' + esc(y.colegioResponsable.nombre) + '</b><p class="small muted">Eres responsable de este colegio en Ágora.</p><a class="btn sm" href="#/colegio">Ver códigos del colegio</a></div>' : '') +
+      '<p class="center"><a class="btn link" href="#/como">Cómo funciona y cómo te cuidamos</a> · <a class="btn link" href="#/colegio">Para colegios</a></p>');
   }
 
   function vComo() {
@@ -129,7 +130,8 @@
       '<h2>La regla de la conversación</h2><p>Antes de responder a la otra persona, cuentas con tus palabras lo que entendiste. Ella confirma («sí, es eso») o precisa. Recién entonces respondes. Al final, cada uno escribe lo mejor de lo que dijo el otro.</p>' +
       '<h2>Tus valores</h2><p>Usamos el Cuestionario de Valores Humanos de 21 preguntas de Shalom Schwartz, el mismo que aplica la Encuesta Social Europea en más de 30 países desde 2002. A la otra persona solo le decimos si sus valores son cercanos o distintos a los tuyos, nunca tus respuestas.</p>' +
       '<h2>Cómo te cuidamos</h2><ul>' +
-      '<li>Verificamos la edad de todas las personas con su documento y una selfie. Solo guardamos si es mayor o menor de edad y su país; nunca las imágenes.</li>' +
+      '<li>No pedimos cédula ni ningún documento. Las personas adultas declaran tener 18 años o más; mentir es causa de expulsión.</li>' +
+      '<li>Las y los estudiantes de 14 a 17 años entran solo con un código de su colegio. Cada colegio se inscribe, el equipo lo aprueba y el colegio entrega códigos por curso, con usos y fecha de vencimiento.</li>' +
       '<li>Las personas de 14 a 17 años conversan <b>solo</b> con personas de 14 a 17 años, en su propio horario.</li>' +
       '<li>Cada conversación es única y anónima: alias distinto cada vez, sin fotos, sin perfiles y sin forma de volver a contactarse.</li>' +
       '<li>No se pueden enviar correos, teléfonos, enlaces ni cuentas de redes sociales; tampoco contenido sexual.</li>' +
@@ -142,35 +144,76 @@
   }
 
   /* ---------- verificación ---------- */
+  function opcionesPais(sel) {
+    return Object.keys(PAISES).sort(function (a, b) { return PAISES[a].localeCompare(PAISES[b]); })
+      .map(function (k) { return '<option value="' + k + '"' + (sel === k ? ' selected' : '') + '>' + esc(PAISES[k]) + '</option>'; }).join('');
+  }
   function vVerificar() {
     var y = S.yo, v = y.verificacion;
-    var volvio = /[?&]volver=verificacion/.test(location.search);
     if (v.estado === 'aprobada' && !(v.vence && new Date(v.vence) < new Date())) {
-      return pintar('Verificación', '<h1>Tu edad está verificada</h1><div class="panel ok">Grupo: <b>' + (v.grupo === 'adolescente' ? 'adolescentes (14 a 17 años)' : 'personas adultas') + '</b> · País: <b>' + esc(pais(v.pais)) + '</b>' + (v.modo === 'prueba' ? ' · <span class="tag warn">cuenta de prueba</span>' : '') + '</div>' +
-        '<a class="btn pri full" href="' + (y.perfil ? '#/conversar' : '#/valores') + '">Continuar</a>');
+      return pintar('Ágora', '<h1>Tu edad está confirmada</h1><div class="panel ok">Espacio: <b>' + (v.grupo === 'adolescente' ? 'estudiantes de 14 a 17 años' : 'personas adultas') + '</b> · País: <b>' + esc(pais(v.pais)) + '</b>' + (v.modo === 'prueba' ? ' · <span class="tag warn">cuenta de prueba</span>' : '') + '</div>' +
+        '<a class="btn pri full" href="' + (y.perfil ? '#/conversar' : '#/valores') + '">Continuar</a>' +
+        (v.grupo === 'adulto' ? '<p class="center"><a class="btn link" href="#/colegio">¿Trabajas en un colegio? Inscríbelo</a></p>' : ''));
     }
-    var html = '<h1>Verifica tu edad</h1>' +
-      '<p>Para cuidar a todos, cada persona en Ágora verifica su edad una vez. Necesitas tu <b>cédula de identidad o pasaporte</b> y tomarte una selfie. Lo hace Didit, un servicio especializado; toma unos 2 minutos.</p>' +
-      '<div class="panel"><b>Qué guardamos:</b> si eres mayor o menor de edad y el país de tu documento. <b>Qué no guardamos:</b> fotos, nombre, número de documento ni fecha de nacimiento.</div>' +
-      '<p class="muted">Ágora está abierta desde los ' + esc((S.estado && S.estado.edadMinima) || 14) + ' años. Las personas de 14 a 17 años conversan solo con personas de su misma edad.</p>';
-    if (v.estado === 'rechazada' && v.motivo) html += '<div class="panel bad">' + esc(v.motivo) + '</div>';
-    if (v.estado === 'en_revision') html += '<div class="panel warn">Tu verificación está en revisión. Te avisaremos aquí cuando termine.</div>';
-    if (v.estado === 'pendiente' || volvio) html += '<div class="panel" id="vComprobando">Comprobando tu verificación…</div>';
-    if (y.verificacionDisponible) html += '<button class="btn pri full" data-act="didit">Verificar con mi documento</button>';
-    else html += '<div class="panel warn">La verificación todavía no está activada en el servidor.</div>';
-    if (y.probador) html += '<h2>Modo de prueba (solo equipo)</h2><p class="muted">Las cuentas de prueba conversan solo con otras cuentas de prueba.</p><div class="row"><button class="btn" data-act="prueba" data-grupo="adulto">Probar como adulto</button><button class="btn" data-act="prueba" data-grupo="adolescente">Probar como adolescente</button></div>';
-    html += '<p class="msg" id="vMsg"></p>';
-    pintar('Verificación', html);
-    if (v.estado === 'pendiente' || volvio) comprobarVerificacion(0);
+    var html = '<h1>Confirma tu edad</h1><p>Ágora tiene dos espacios separados: uno para personas adultas y otro para estudiantes de 14 a 17 años. No pedimos cédula ni ningún documento.</p>';
+    if (v.motivo) html += '<div class="panel warn">' + esc(v.motivo) + '</div>';
+    html += '<div class="card hero"><h3>Tengo 18 años o más</h3>' +
+      '<label class="f" for="vPais">¿En qué país vives?</label><select id="vPais"><option value="">Elige tu país</option>' + opcionesPais(v.pais || 'CHL') + '</select>' +
+      '<label class="check"><input type="checkbox" id="vDecl"> <span>Declaro bajo mi responsabilidad que tengo 18 años o más. Entiendo que Ágora tiene un espacio separado para adolescentes y que mentir sobre mi edad es causa de expulsión.</span></label>' +
+      '<button class="btn pri full" data-act="declarar">Confirmar</button><p class="msg" id="vMsgA"></p></div>' +
+      '<div class="card"><h3>Soy estudiante (14 a 17 años)</h3><p class="muted">Pide el código de Ágora a tu profesor o profesora. Tiene esta forma: AGORA-XXXX-XXXX.</p>' +
+      '<label class="f" for="vCodigo">Código de tu colegio</label><input type="text" id="vCodigo" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="AGORA-XXXX-XXXX">' +
+      '<label class="check"><input type="checkbox" id="vTeen"> <span>Confirmo que tengo entre 14 y 17 años.</span></label>' +
+      '<button class="btn full" data-act="codigo">Entrar con el código</button><p class="msg" id="vMsgC"></p>' +
+      '<p class="hint">¿Tu colegio no tiene código? Muéstrale a tu profesor o profesora esta página: <b>logodemocracy.tech/pages/agora.html#/colegio</b></p></div>';
+    if (y.probador) html += '<h2>Modo de prueba (solo equipo)</h2><p class="muted">Las cuentas de prueba conversan solo con otras cuentas de prueba.</p><div class="row"><button class="btn" data-act="prueba" data-grupo="adulto">Probar como adulto</button><button class="btn" data-act="prueba" data-grupo="adolescente">Probar como adolescente</button></div><p class="msg" id="vMsg"></p>';
+    pintar('Ágora', html);
   }
-  function comprobarVerificacion(n) {
-    api('POST', '/verificacion/comprobar').then(function (y) {
-      S.yo = y;
-      if (/[?&]volver=verificacion/.test(location.search)) history.replaceState(null, '', location.pathname + location.hash);
-      if (y.verificacion.estado === 'aprobada' || y.verificacion.estado === 'rechazada' || y.verificacion.estado === 'en_revision') return vVerificar();
-      if (n < 20) timer = setTimeout(function () { comprobarVerificacion(n + 1); }, 3000);
-      else { var e = $('vComprobando'); if (e) e.textContent = 'Aún no tenemos el resultado. Vuelve a esta página en unos minutos.'; }
-    }).catch(function (e) { var x = $('vComprobando'); if (x) x.textContent = e.status === 404 ? 'No hay una verificación en curso.' : e.message; });
+
+  /* ---------- colegios ---------- */
+  function vColegio() {
+    cargando('Ágora');
+    api('GET', '/colegios/mio').then(function (r) {
+      var c = r.colegio, y = S.yo;
+      var html = '<h1>Ágora para colegios</h1>';
+      if (!c) {
+        html += '<p>Las y los estudiantes de 14 a 17 años solo pueden entrar a Ágora con un código de su colegio. Así nos aseguramos de que en su espacio conversen solo estudiantes.</p>' +
+          '<ol class="pasos"><li><b class="n">1</b><div>Inscribes a tu colegio con tus datos de contacto.</div></li><li><b class="n">2</b><div>El equipo de LogoDemocracy revisa y aprueba la inscripción.</div></li><li><b class="n">3</b><div>Creas un código por curso y se lo das a tus estudiantes. Cada código tiene un número de usos y vence.</div></li></ol>';
+        if (!(y.verificacion.estado === 'aprobada' && y.verificacion.grupo === 'adulto')) {
+          html += '<div class="panel warn">Primero confirma que tienes 18 años o más.</div><a class="btn pri full" href="#/verificar">Confirmar mi edad</a>';
+          return pintar('Ágora', html);
+        }
+        html += '<div class="card"><label class="f" for="cNombre">Nombre del colegio</label><input type="text" id="cNombre" maxlength="160">' +
+          '<label class="f" for="cPais">País</label><select id="cPais">' + opcionesPais('CHL') + '</select>' +
+          '<label class="f" for="cRbd">RBD<small>Código del Mineduc (en Chile). Opcional, pero ayuda a aprobar más rápido.</small></label><input type="text" id="cRbd" maxlength="20" inputmode="numeric">' +
+          '<label class="f" for="cCiudad">Ciudad</label><input type="text" id="cCiudad" maxlength="80">' +
+          '<label class="f" for="cEst">Número aproximado de estudiantes que participarían</label><input type="text" id="cEst" inputmode="numeric" maxlength="5">' +
+          '<h3>Tus datos (responsable)</h3><label class="f" for="cRNom">Nombre completo</label><input type="text" id="cRNom" maxlength="120">' +
+          '<label class="f" for="cRCargo">Cargo</label><input type="text" id="cRCargo" maxlength="120" placeholder="Ej.: profesora de Historia, director">' +
+          '<label class="f" for="cRMail">Correo institucional</label><input type="text" id="cRMail" maxlength="160" inputmode="email" autocomplete="email">' +
+          '<h3>Compromisos del colegio</h3><ul>' + r.compromisos.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' +
+          '<label class="check"><input type="checkbox" id="cAcepto"> <span>Acepto estos compromisos en nombre del colegio.</span></label>' +
+          '<button class="btn pri full" data-act="inscribirColegio">Enviar inscripción</button><p class="msg" id="colMsg"></p></div>';
+        return pintar('Ágora', html);
+      }
+      html += '<div class="card hero"><h3>' + esc(c.nombre) + '</h3><p class="muted">' + esc([c.ciudad, pais(c.pais), c.rbd ? 'RBD ' + c.rbd : ''].filter(Boolean).join(' · ')) + '</p>' +
+        '<span class="tag ' + (c.estado === 'aprobado' ? 'on' : 'warn') + '">' + esc({ pendiente: 'En revisión', aprobado: 'Aprobado', rechazado: 'No aprobado', suspendido: 'Suspendido' }[c.estado]) + '</span>' +
+        (c.nota ? '<p class="small" style="margin-top:8px">' + esc(c.nota) + '</p>' : '') + '</div>';
+      if (c.estado === 'pendiente') html += '<p>Recibimos la inscripción. Te avisaremos aquí cuando esté aprobada; normalmente toma uno o dos días hábiles.</p>';
+      if (c.estado === 'aprobado') {
+        html += '<p>' + r.estudiantes + ' estudiante' + (r.estudiantes === 1 ? '' : 's') + ' de tu colegio en Ágora.</p>' +
+          '<h2>Crear un código para un curso</h2><div class="card"><label class="f" for="kEt">Curso</label><input type="text" id="kEt" maxlength="60" placeholder="Ej.: 3° medio B">' +
+          '<div class="row"><div class="sp"><label class="f" for="kUsos">Estudiantes</label><input type="text" id="kUsos" inputmode="numeric" value="40"></div><div class="sp"><label class="f" for="kDias">Días de vigencia</label><input type="text" id="kDias" inputmode="numeric" value="14"></div></div>' +
+          '<button class="btn pri full" data-act="crearCodigo" style="margin-top:12px">Crear código</button><p class="msg" id="kMsg"></p><div id="kNuevo"></div></div>' +
+          '<h2>Códigos</h2>' + (r.codigos.length ? r.codigos.map(function (k) {
+            return '<div class="card"><div class="row"><b>' + esc(k.etiqueta) + '</b><span class="muted small">…' + esc(k.pista) + '</span><span class="sp"></span>' +
+              (k.vigente ? '<span class="tag on">Vigente</span>' : '<span class="tag">' + (k.activo ? 'Vencido o completo' : 'Desactivado') + '</span>') + '</div>' +
+              '<p class="small muted" style="margin:6px 0 0">' + k.usos + ' de ' + k.maxUsos + ' usos · vence ' + esc(diaLocal(k.vence)) + '</p>' +
+              (k.vigente ? '<button class="btn sm link" data-act="desactivarCodigo" data-id="' + esc(k.id) + '">Desactivar</button>' : '') + '</div>';
+          }).join('') : '<div class="empty">Aún no has creado códigos.</div>');
+      }
+      pintar('Ágora', html);
+    }).catch(function (e) { falla('Ágora', e); });
   }
 
   /* ---------- valores ---------- */
@@ -527,9 +570,17 @@
   function vEquipo() {
     if (!S.yo.moderador) return ir('#/');
     cargando('Equipo');
-    Promise.all([api('GET', '/equipo/alertas'), api('GET', '/equipo/temas')]).then(function (r) {
-      var al = r[0], te = r[1];
-      var html = '<h1>Equipo de cuidado</h1><h2>Alertas abiertas (' + al.abiertas + ')</h2>';
+    Promise.all([api('GET', '/equipo/alertas'), api('GET', '/equipo/temas'), api('GET', '/equipo/colegios')]).then(function (r) {
+      var al = r[0], te = r[1], co = r[2];
+      var html = '<h1>Equipo de cuidado</h1>';
+      html += '<h2>Colegios (' + co.pendientes + ' por revisar)</h2>' + (co.colegios.length ? co.colegios.map(function (c) {
+        var acc = c.estado === 'pendiente' ? ['aprobar', 'rechazar'] : c.estado === 'aprobado' ? ['suspender'] : ['reactivar'];
+        return '<div class="card"><div class="row"><b>' + esc(c.nombre) + '</b><span class="sp"></span><span class="tag ' + (c.estado === 'aprobado' ? 'on' : 'warn') + '">' + esc(c.estado) + '</span></div>' +
+          '<p class="small muted" style="margin:6px 0">' + esc([c.ciudad, pais(c.pais), c.rbd ? 'RBD ' + c.rbd : 'sin RBD', c.estudiantesEstimados ? c.estudiantesEstimados + ' estudiantes' : ''].filter(Boolean).join(' · ')) + '</p>' +
+          '<p class="small">' + esc(c.responsable.nombre) + ' · ' + esc(c.responsable.cargo) + ' · ' + esc(c.responsable.correo) + '</p>' +
+          '<div class="row">' + acc.map(function (x) { return '<button class="btn sm' + (x === 'suspender' || x === 'rechazar' ? ' bad' : ' pri') + '" data-act="resolverColegio" data-id="' + esc(c.id) + '" data-accion="' + x + '">' + x[0].toUpperCase() + x.slice(1) + '</button>'; }).join('') + '</div></div>';
+      }).join('') : '<div class="empty">Aún no hay colegios inscritos.</div>');
+      html += '<h2>Alertas abiertas (' + al.abiertas + ')</h2>';
       html += al.alertas.length ? al.alertas.map(function (a) {
         return '<div class="card"><div class="row"><span class="tag ' + (a.tipo === 'reporte' ? 'warn' : '') + '">' + esc(a.tipo) + '</span><span class="tag">' + esc(a.categoria) + '</span><span class="tag">' + esc(a.grupo === 'adolescente' ? 'adolescentes' : 'adultos') + '</span>' + (a.conversacion && a.conversacion.prueba ? '<span class="tag warn">prueba</span>' : '') + '<span class="sp"></span><span class="small muted">' + esc(new Date(a.fecha).toLocaleString()) + '</span></div>' +
           '<p style="margin-top:8px">' + esc(a.explicacion || '(sin detalle)') + '</p><p class="small muted">Tema: ' + esc(a.conversacion ? a.conversacion.tema : '') + ' · Señalado: ' + esc(a.señalado || '—') + ' · Conversación: ' + esc(a.conversacion ? a.conversacion.estado : '') + '</p>' +
@@ -557,7 +608,46 @@
     switch (a) {
       case 'recargar': render(); break;
       case 'login': pedirSesion(); break;
-      case 'didit': accion(b, 'vMsg', function () { return api('POST', '/verificacion/iniciar').then(function (r) { location.href = r.url; }); }, 'Abriendo…'); break;
+      case 'declarar': {
+        if (!val('vPais')) { mensaje('vMsgA', 'Elige tu país.', 'err'); break; }
+        if (!$('vDecl').checked) { mensaje('vMsgA', 'Marca la declaración para continuar.', 'err'); break; }
+        accion(b, 'vMsgA', function () { return api('POST', '/verificacion/adulto', { acepto: true, pais: val('vPais') }).then(function (y) { S.yo = y; ir(y.perfil ? '#/conversar' : '#/valores'); }); });
+        break;
+      }
+      case 'codigo': {
+        if (!val('vCodigo')) { mensaje('vMsgC', 'Escribe el código de tu colegio.', 'err'); break; }
+        if (!$('vTeen').checked) { mensaje('vMsgC', 'Confirma que tienes entre 14 y 17 años.', 'err'); break; }
+        accion(b, 'vMsgC', function () { return api('POST', '/verificacion/codigo', { codigo: val('vCodigo'), acepto: true }).then(function (y) { S.yo = y; ir(y.perfil ? '#/conversar' : '#/valores'); }); });
+        break;
+      }
+      case 'inscribirColegio': {
+        if (!$('cAcepto').checked) { mensaje('colMsg', 'Para enviar la inscripción, acepta los compromisos.', 'err'); break; }
+        accion(b, 'colMsg', function () {
+          return api('POST', '/colegios', { nombre: val('cNombre'), pais: val('cPais'), rbd: val('cRbd'), ciudad: val('cCiudad'), estudiantes: Number(val('cEst')) || null, acepto: true,
+            responsable: { nombre: val('cRNom'), cargo: val('cRCargo'), correo: val('cRMail') } }).then(function () { S.yo = null; vColegio(); });
+        }, 'Enviando…');
+        break;
+      }
+      case 'crearCodigo': accion(b, 'kMsg', function () {
+        return api('POST', '/colegios/codigos', { etiqueta: val('kEt'), usos: Number(val('kUsos')) || 40, dias: Number(val('kDias')) || 14 }).then(function (r) {
+          vColegio();
+          setTimeout(function () {
+            var n = $('kNuevo'); if (!n) return;
+            n.innerHTML = '<div class="panel ok"><p>Código para <b>' + esc(r.detalle.etiqueta) + '</b>:</p><p class="big" style="font-size:26px;letter-spacing:1px">' + esc(r.codigo) + '</p>' +
+              '<p class="small">Cópialo ahora: por seguridad no lo volveremos a mostrar. Sirve para ' + r.detalle.maxUsos + ' estudiantes hasta el ' + esc(diaLocal(r.detalle.vence)) + '.</p>' +
+              '<button class="btn sm" data-act="copiar" data-txt="' + esc(r.codigo) + '">Copiar</button></div>';
+            n.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          }, 400);
+        });
+      }); break;
+      case 'copiar': try { navigator.clipboard.writeText(b.dataset.txt); b.textContent = 'Copiado ✓'; } catch (e) { prompt('Copia el código:', b.dataset.txt); } break;
+      case 'desactivarCodigo': if (confirm('¿Desactivar este código? Las y los estudiantes que ya entraron siguen en Ágora; nadie más podrá usarlo.')) api('DELETE', '/colegios/codigos/' + b.dataset.id).then(vColegio).catch(function (e) { alert(e.message); }); break;
+      case 'resolverColegio': {
+        var nt = b.dataset.accion === 'aprobar' ? '' : (prompt('Nota para el colegio (opcional):') || '');
+        if (b.dataset.accion === 'suspender' && !confirm('Suspender desactiva todos sus códigos y saca a sus estudiantes de Ágora. ¿Continuar?')) break;
+        accion(b, 'eqMsg', function () { return api('POST', '/equipo/colegios/' + b.dataset.id, { accion: b.dataset.accion, nota: nt }).then(vEquipo); });
+        break;
+      }
       case 'prueba': accion(b, 'vMsg', function () { return api('POST', '/verificacion/prueba', { grupo: b.dataset.grupo }).then(function (y) { S.yo = y; ir(y.perfil ? '#/conversar' : '#/valores'); }); }); break;
       case 'likert': {
         var i = Number(b.dataset.i); S.resp[i] = Number(b.dataset.v);
@@ -707,14 +797,15 @@
     var partes = h.split('/'), vista = partes[0] || 'inicio';
     marcarSidebar(vista === 'c' || vista === 'sala' || vista === 'preparar' ? 'conversar' : vista);
     if (vista === 'como') return vComo();
+    if (vista === 'colegio' && !sesion()) return pintar('Ágora', '<h1>Ágora para colegios</h1><p>Para inscribir a tu colegio, inicia sesión con tu cuenta.</p><button class="btn pri full" data-act="login">Iniciar sesión</button>');
     if (!sesion()) { S.yo = null; return vInicio(); }
     cargando('Ágora');
     (S.yo ? Promise.resolve(S.yo) : cargarYo()).then(function (y) {
       marcarSidebar(vista === 'c' || vista === 'sala' || vista === 'preparar' ? 'conversar' : vista);
-      if (/[?&]volver=verificacion/.test(location.search) && vista !== 'verificar') return ir('#/verificar');
       var falta = pasoPendiente(y);
       if (vista === 'inicio') return vInicio();
       if (vista === 'verificar') return vVerificar();
+      if (vista === 'colegio') return vColegio();
       if (vista === 'equipo') return vEquipo();
       if (falta === 'verificar' || falta === 'suspendida') return vista === 'inicio' ? vInicio() : ir(falta === 'verificar' ? '#/verificar' : '#/');
       if (vista === 'valores') return vValores();
