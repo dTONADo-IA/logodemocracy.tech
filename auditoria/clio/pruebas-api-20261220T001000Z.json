@@ -1,0 +1,509 @@
+[
+  {
+    "endpoint": "/salud",
+    "http_status": "200",
+    "response": {
+      "groq": true,
+      "tavily": true,
+      "mongo": true,
+      "indice": 14758
+    }
+  },
+  {
+    "endpoint": "/buscar?q=humedales%20urbanos",
+    "http_status": "200",
+    "response": {
+      "tipo": "tema",
+      "resultados": [
+        {
+          "boletin": "15391-12",
+          "titulo": "Concede acción judicial para proteger los humedales urbanos",
+          "fecha_ingreso": "2022-09-29",
+          "iniciativa": "Moción",
+          "materias": "",
+          "fuente": "Cámara",
+          "coincidencias": [
+            {
+              "palabra": "humedal",
+              "variante": "humedal"
+            },
+            {
+              "palabra": "urbano",
+              "variante": "urbano"
+            }
+          ]
+        },
+        {
+          "boletin": "11256-12",
+          "titulo": "Modifica diversos cuerpos legales con el objetivo de proteger los humedales urbanos.",
+          "fecha_ingreso": "2017-06-06",
+          "iniciativa": "Moción",
+          "materias": "",
+          "fuente": "Cámara",
+          "coincidencias": [
+            {
+              "palabra": "humedal",
+              "variante": "humedal"
+            },
+            {
+              "palabra": "urbano",
+              "variante": "urbano"
+            }
+          ]
+        },
+        {
+          "boletin": "14619-12",
+          "titulo": "Modifica la ley N°21.202, para agregar mecanismos de participación directa en las solicitudes de reconocimiento de la calidad de humedal urbano",
+          "fecha_ingreso": "2021-09-24",
+          "iniciativa": "Moción",
+          "materias": "",
+          "fuente": "Cámara",
+          "coincidencias": [
+            {
+              "palabra": "humedal",
+              "variante": "humedal"
+            },
+            {
+              "palabra": "urbano",
+              "variante": "urbano"
+            }
+          ]
+        },
+        {
+          "boletin": "18275-12",
+          "titulo": "Modifica diversos cuerpos legales, con el objeto de precisar las funciones ecosistémicas esenciales de los humedales urbanos y los criterios para su delimitación y protección.",
+          "fecha_ingreso": "2026-05-19",
+          "iniciativa": "Moción",
+          "materias": "",
+          "fuente": "Cámara",
+          "coincidencias": [
+            {
+              "palabra": "humedal",
+              "variante": "humedal"
+            },
+            {
+              "palabra": "urbano",
+              "variante": "urbano"
+            }
+          ]
+        },
+        {
+          "boletin": "18745-12",
+          "titulo": "Modifica textos legales que indica para establecer un régimen de certeza y proporcionalidad en la permisología aplicable a los humedales urbanos y resguardar los proyectos de vivienda social",
+          "fecha_ingreso": "2026-09-28",
+          "iniciativa": "Moción",
+          "materias": "",
+          "fuente": "Cámara",
+          "coincidencias": [
+            {
+              "palabra": "humedal",
+              "variante": "humedal"
+            },
+            {
+              "palabra": "urbano",
+              "variante": "urbano"
+            }
+          ]
+        },
+        {
+          "boletin": "12326-12",
+          "titulo": "Establece el Día Nacional de los Humedales.",
+          "fecha_ingreso": "2018-12-18",
+          "iniciativa": "Moción",
+          "materias": "",
+          "fuente": "Cámara",
+          "coincidencias": [
+            {
+              "palabra": "humedal",
+              "variante": "humedal"
+            }
+          ]
+        },
+        {
+          "boletin": "4779-12",
+          "titulo": "Sobre protección de humedales.",
+          "fecha_ingreso": "2006-12-20",
+          "iniciativa": "Moción",
+          "materias": "",
+          "fuente": "Cámara",
+          "coincidencias": [
+            {
+              "palabra": "humedal",
+              "variante": "humedal"
+            }
+          ]
+        },
+        {
+          "boletin": "12484-12",
+          "titulo": "Proyecto de ley que prohíbe actividades en humedales y zonas aledañas.",
+          "fecha_ingreso": "2019-03-20",
+          "iniciativa": "Moción",
+          "materias": "",
+          "fuente": "Cámara",
+          "coincidencias": [
+            {
+              "palabra": "humedal",
+              "variante": "humedal"
+            }
+          ]
+        },
+        {
+          "boletin": "11935-33",
+          "titulo": "Establece normas para asegurar la conservación de humedales, y regula su manejo y afectación",
+          "fecha_ingreso": "2018-07-05",
+          "iniciativa": "Moción",
+          "materias": "",
+          "fuente": "Cámara",
+          "coincidencias": [
+            {
+              "palabra": "humedal",
+              "variante": "humedal"
+            }
+          ]
+        },
+        {
+          "boletin": "15555-12",
+          "titulo": "Establece una Ley General de Protección de Humedales y modifica la ley N°19.300, sobre Bases Generales de Medio Ambiente",
+          "fecha_ingreso": "2022-11-30",
+          "iniciativa": "Moción",
+          "materias": "",
+          "fuente": "Cámara",
+          "coincidencias": [
+            {
+              "palabra": "humedal",
+              "variante": "humedal"
+            }
+          ]
+        },
+        {
+          "boletin": "14987-12",
+          "titulo": "Dicta normas para dar protección a los humedales rurales y modifica cuerpos normativos que indica",
+          "fecha_ingreso": "2022-05-12",
+          "iniciativa": "Moción",
+          "materias": "",
+          "fuente": "Cámara",
+          "coincidencias": [
+            {
+              "palabra": "humedal",
+              "variante": "humedal"
+            }
+          ]
+        },
+        {
+          "boletin": "14213-12",
+          "titulo": "Proyecto de ley sobre arbolado urbano e infraestructura verde.",
+          "fecha_ingreso": "2021-04-28",
+          "iniciativa": "Moción",
+          "materias": "",
+          "fuente": "Cámara",
+          "coincidencias": [
+            {
+              "palabra": "urbano",
+              "variante": "urbano"
+            }
+          ]
+        },
+        {
+          "boletin": "12797-07",
+          "titulo": "Proyecto de ley que modifica la Ley N° 18.101, sobre arrendamiento de predios urbanos.",
+          "fecha_ingreso": "2019-07-24",
+          "iniciativa": "Mensaje",
+          "materias": "",
+          "fuente": "Cámara",
+          "coincidencias": [
+            {
+              "palabra": "urbano",
+              "variante": "urbano"
+            }
+          ]
+        },
+        {
+          "boletin": "8395-07",
+          "titulo": "Modifica la ley N° 18.101, sobre arrendamiento de predios urbanos.",
+          "fecha_ingreso": "2012-06-20",
+          "iniciativa": "Moción",
+          "materias": "",
+          "fuente": "Cámara",
+          "coincidencias": [
+            {
+              "palabra": "urbano",
+              "variante": "urbano"
+            }
+          ]
+        },
+        {
+          "boletin": "8962-14",
+          "titulo": "Establece reserva de suelo urbano para viviendas sociales.",
+          "fecha_ingreso": "2013-05-23",
+          "iniciativa": "Moción",
+          "materias": "",
+          "fuente": "Cámara",
+          "coincidencias": [
+            {
+              "palabra": "urbano",
+              "variante": "urbano"
+            }
+          ]
+        },
+        {
+          "boletin": "11275-12",
+          "titulo": "Modifica la ley N°18.362, que Crea un Sistema Nacional de Áreas Silvestres Protegidas del Estado, para asegurar la conservación y manejo de los humedales",
+          "fecha_ingreso": "2017-06-14",
+          "iniciativa": "Moción",
+          "materias": "",
+          "fuente": "Cámara",
+          "coincidencias": [
+            {
+              "palabra": "humedal",
+              "variante": "humedal"
+            }
+          ]
+        },
+        {
+          "boletin": "17433-06",
+          "titulo": "Fija normas para el fomento, desarrollo y registro de huertos urbanos",
+          "fecha_ingreso": "2025-03-24",
+          "iniciativa": "Moción",
+          "materias": "",
+          "fuente": "Cámara",
+          "coincidencias": [
+            {
+              "palabra": "urbano",
+              "variante": "urbano"
+            }
+          ]
+        },
+        {
+          "boletin": "18774-12",
+          "titulo": "Exceptúa del sistema de evaluación de impacto ambiental a las obras de ampliación del número de pistas de caminos públicos existentes y colindantes a humedales",
+          "fecha_ingreso": "2026-10-07",
+          "iniciativa": "Moción",
+          "materias": "",
+          "fuente": "Cámara",
+          "coincidencias": [
+            {
+              "palabra": "humedal",
+              "variante": "humedal"
+            }
+          ]
+        },
+        {
+          "boletin": "4904-07",
+          "titulo": "Moderniza la normativa reguladora de los arrendamientos de predios urbanos.",
+          "fecha_ingreso": "2007-03-14",
+          "iniciativa": "Moción",
+          "materias": "",
+          "fuente": "Cámara",
+          "coincidencias": [
+            {
+              "palabra": "urbano",
+              "variante": "urbano"
+            }
+          ]
+        },
+        {
+          "boletin": "15268-09",
+          "titulo": "Fomenta el uso de aguas grises en espacios públicos urbanos.",
+          "fecha_ingreso": "2022-08-10",
+          "iniciativa": "Moción",
+          "materias": "",
+          "fuente": "Cámara",
+          "coincidencias": [
+            {
+              "palabra": "urbano",
+              "variante": "urbano"
+            }
+          ]
+        }
+      ],
+      "terminos": [
+        {
+          "palabra": "humedal",
+          "variantes": [
+            "humedal"
+          ]
+        },
+        {
+          "palabra": "urbano",
+          "variantes": [
+            "urbano"
+          ]
+        }
+      ],
+      "total": 82,
+      "indice": "2026-12-17T19:02:19.257Z",
+      "avisos": []
+    }
+  },
+  {
+    "endpoint": "/votacion/VC34987",
+    "http_status": "400",
+    "response": {
+      "error": "Votación no válida"
+    }
+  },
+  {
+    "endpoint": "/estante",
+    "http_status": "200",
+    "response": {
+      "herramientas": [
+        {
+          "id": "ficha",
+          "nombre": "Ficha del proyecto",
+          "para": "Qué es, quién lo presentó, cuándo y sobre qué materias.",
+          "fija": true
+        },
+        {
+          "id": "senado",
+          "nombre": "Datos del Senado",
+          "para": "Sumar la tramitación y las votaciones del Senado con ayuda de una persona."
+        },
+        {
+          "id": "calculos",
+          "nombre": "Lo que Clío calculó",
+          "para": "Duración, pausas, urgencias y cambios de apoyo, calculados siempre igual."
+        },
+        {
+          "id": "zonas",
+          "nombre": "Zonas oscuras",
+          "para": "Lo que no se puede saber con datos públicos: lobby sin registro, aportes reservados, barreras de acceso."
+        },
+        {
+          "id": "votaciones",
+          "nombre": "Votaciones",
+          "para": "Cada votación con sus resultados y, a pedido, el voto de cada parlamentario."
+        },
+        {
+          "id": "cambio_voto",
+          "nombre": "Quién cambió su voto",
+          "para": "Compara dos votaciones y muestra qué parlamentarios cambiaron de posición."
+        },
+        {
+          "id": "linea",
+          "nombre": "Línea de tiempo",
+          "para": "Cada paso oficial del proyecto, ordenado por fecha."
+        },
+        {
+          "id": "preguntas",
+          "nombre": "Preguntas abiertas",
+          "para": "Reúne las preguntas que dejan los cálculos, las zonas oscuras y tu receta."
+        },
+        {
+          "id": "lobby",
+          "nombre": "Cruce con lobby",
+          "para": "Búsqueda guiada de audiencias de lobby (InfoLobby, desde fines de 2014) de los autores y sobre la materia del proyecto. Coincidencias, no culpas."
+        },
+        {
+          "id": "prensa",
+          "nombre": "Prensa de la época",
+          "para": "Noticias de medios chilenos publicadas alrededor de un hito o una votación (por defecto, un mes y medio antes y después)."
+        },
+        {
+          "id": "texto",
+          "nombre": "Texto inicial y final",
+          "para": "Qué cambió entre lo que se propuso y lo que se aprobó.",
+          "proximamente": true
+        }
+      ],
+      "recetas": [
+        {
+          "id": "completo",
+          "nombre": "Expediente completo",
+          "para": "Todas las herramientas, en el orden habitual.",
+          "herramientas": [
+            "ficha",
+            "senado",
+            "calculos",
+            "zonas",
+            "votaciones",
+            "cambio_voto",
+            "prensa",
+            "lobby",
+            "linea",
+            "preguntas"
+          ],
+          "preguntas": []
+        },
+        {
+          "id": "tardo",
+          "nombre": "¿Por qué tardó tanto?",
+          "para": "Para entender pausas, urgencias y frenos en la tramitación.",
+          "herramientas": [
+            "ficha",
+            "calculos",
+            "linea",
+            "prensa",
+            "senado",
+            "zonas",
+            "preguntas"
+          ],
+          "preguntas": [
+            "¿Dónde está la pausa más larga y qué pasaba en el país en ese momento?",
+            "¿Cuándo puso urgencia el Gobierno y cuándo dejó de hacerlo?",
+            "¿En qué etapa se quedó detenido más tiempo y quién la conducía?"
+          ]
+        },
+        {
+          "id": "opinion",
+          "nombre": "¿Quién cambió de opinión?",
+          "para": "Para ver cómo se movió el apoyo y quiénes cambiaron su voto.",
+          "herramientas": [
+            "ficha",
+            "votaciones",
+            "cambio_voto",
+            "calculos",
+            "linea",
+            "preguntas"
+          ],
+          "preguntas": [
+            "¿Entre qué votaciones cambió más el apoyo?",
+            "¿Quiénes votaron distinto en esas dos votaciones?",
+            "¿Qué cambió en el texto o en el contexto entre ambas?"
+          ]
+        },
+        {
+          "id": "dinero",
+          "nombre": "Seguir el dinero",
+          "para": "Para buscar intereses y ver qué no se puede saber.",
+          "herramientas": [
+            "ficha",
+            "zonas",
+            "votaciones",
+            "cambio_voto",
+            "lobby",
+            "prensa",
+            "preguntas"
+          ],
+          "preguntas": [
+            "¿Qué sectores económicos afecta este proyecto?",
+            "¿Qué período de la tramitación queda sin registro de lobby?",
+            "¿Qué parlamentarios clave fueron elegidos con aportes que no se pueden conocer?"
+          ]
+        },
+        {
+          "id": "promesa",
+          "nombre": "¿Cumplió lo que prometía?",
+          "para": "Para comparar la intención declarada con el resultado.",
+          "herramientas": [
+            "ficha",
+            "senado",
+            "linea",
+            "calculos",
+            "texto",
+            "preguntas"
+          ],
+          "preguntas": [
+            "¿Qué decía el texto original y qué objetivo declaraba?",
+            "¿Qué partes cambiaron en comisiones o en la comisión mixta?",
+            "¿Qué pasó después de publicada la ley?"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "endpoint": "/publicadas",
+    "http_status": "200",
+    "response": []
+  }
+]
