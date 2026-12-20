@@ -197,6 +197,20 @@ var ApiClient = (function() {
       var response = await fetch(context.url, context.config);
       context.response = response;
 
+      // Sesión vencida: si mandamos un token y el servidor lo rechaza, se cierra la sesión
+      // en este navegador para que la persona vuelva a entrar (si no, parecería conectada sin estarlo).
+      var cabeceras = (context.config && context.config.headers) || {};
+      var conToken = !!(cabeceras.Authorization || cabeceras.authorization);
+      if (response.status === 401 && conToken) {
+        var motivo = '';
+        try { motivo = ((await response.clone().json()) || {}).error || ''; } catch (_) { /* sin cuerpo */ }
+        if (/token|sesi[oó]n/i.test(motivo)) {
+          try { if (window.LDIdentityProvider && LDIdentityProvider.clear) LDIdentityProvider.clear(); } catch (_) { /* nada */ }
+          try { window.dispatchEvent(new CustomEvent('ld:sesion-vencida')); } catch (_) { /* nada */ }
+          throw new Error('Tu sesión venció. Inicia sesión de nuevo para seguir.');
+        }
+      }
+
       // --- Interceptor: afterResponse ---
       if (_interceptors.afterResponse) {
         var afterResult = _interceptors.afterResponse(context);
