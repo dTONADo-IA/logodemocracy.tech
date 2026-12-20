@@ -1,0 +1,37 @@
+[
+  {
+    "id": "VC36036",
+    "http_status": "400",
+    "response": {
+      "error": "Votación no válida"
+    }
+  },
+  {
+    "id": "VC34990",
+    "http_status": "400",
+    "response": {
+      "error": "Votación no válida"
+    }
+  },
+  {
+    "id": "VC34989",
+    "http_status": "400",
+    "response": {
+      "error": "Votación no válida"
+    }
+  },
+  {
+    "id": "VC37597",
+    "http_status": "400",
+    "response": {
+      "error": "Votación no válida"
+    }
+  },
+  {
+    "id": "VC15481",
+    "http_status": "400",
+    "response": {
+      "error": "Votación no válida"
+    }
+  }
+]
