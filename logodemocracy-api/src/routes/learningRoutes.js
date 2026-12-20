@@ -6,6 +6,7 @@ const c = require('../controllers/learningController');
 const { optionalAuth } = require('../middlewares/auth');
 
 router.get('/hipotesis', optionalAuth, c.getHypothesis);
+router.get('/insignias', optionalAuth, c.getInsignias);
 router.get('/evidencia', optionalAuth, c.listEvidence);
 router.post('/cuestionar', optionalAuth, c.contest);
 router.post('/principia', optionalAuth, c.recordPrincipia);

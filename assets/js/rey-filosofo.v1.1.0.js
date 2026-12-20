@@ -2005,6 +2005,50 @@ var views = {
         `;
       }
     },
+  insignias: {
+      title: 'Rey Filósofo — Mis insignias',
+      render: function() {
+        return '<div class="view rf2">' +
+          '<div class="view-eyebrow">Tu progreso</div>' +
+          '<h1 class="view-title">Mis insignias</h1>' +
+          '<p class="rf2-lead">Cada módulo tiene sus propias insignias: son recordatorios de lo que ya lograste trabajando en la plataforma. No compiten entre sí ni con otras personas.</p>' +
+          '<div id="rf-ins-root"><p class="rf-hip-small">Cargando tus insignias…</p></div>' +
+        '</div>';
+      },
+      onEnter: function() {
+        var root = document.getElementById('rf-ins-root');
+        var esc = function (x) { return String(x == null ? '' : x).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+        function pintar(ganadas) {
+          var I = window.LDInsignias;
+          var total = 0, logradas = 0;
+          var html = I.catalogo.map(function (m) {
+            var n = m.insignias.filter(function (i) { return ganadas[i.id]; }).length;
+            total += m.insignias.length; logradas += n;
+            return '<section class="rf-ins-mod">' +
+              '<div class="rf-ins-head"><h2 class="rf-hip-h2">' + esc(m.nombre) + '</h2><span class="rf-ins-count">' + n + ' de ' + m.insignias.length + '</span>' +
+              '<a class="rf-mod-link rf-hip-small" href="' + m.url + '">Ir al módulo →</a></div>' +
+              '<ul class="rf-ins-grid">' + m.insignias.map(function (i) {
+                var f = ganadas[i.id];
+                return '<li class="rf-ins' + (f ? ' is-on' : '') + '">' + I.medalla(!!f) +
+                  '<div><strong>' + esc(i.nombre) + '</strong><small>' + esc(i.como) + '</small>' +
+                  (f ? '<small class="rf-ins-date">Lograda el ' + esc(f.split('-').reverse().join('-')) + '</small>' : '') + '</div></li>';
+              }).join('') + '</ul></section>';
+          }).join('');
+          root.innerHTML = '<p class="rf-ins-total"><strong>' + logradas + '</strong> de ' + total + ' insignias logradas.</p>' + html +
+            '<p class="rf-hip-small">Las insignias de Academia, Principia, ¿En qué se parece? y tu perfil salen de lo que queda registrado en tu cuenta. Las de Logos, Sophia, Clío y Ágora, y las de cada capítulo de Principia, por ahora se guardan en este dispositivo.</p>';
+        }
+        function listo() { window.LDInsignias.ganadas().then(pintar).catch(function () { pintar({}); }); }
+        if (window.LDInsignias) listo();
+        else {
+          var sc = document.createElement('script');
+          sc.src = '/assets/js/platform/insignias.js?v=20261220';
+          sc.onload = listo;
+          sc.onerror = function () { root.innerHTML = '<p class="rf-hip-small">No pudimos cargar tus insignias. Recarga la página.</p>'; };
+          document.head.appendChild(sc);
+        }
+      }
+    },
+
   'perfil-aprendizaje': {
       title: 'Rey Filósofo — Mi perfil de aprendizaje',
       render: function() {
@@ -2249,7 +2293,7 @@ var views = {
 
     // Establecer la vista inicial (#biblioteca, #perfil-aprendizaje… abren esa pestaña)
     var rfHash = (location.hash || '').replace('#', '');
-    navigateTo(['perfil-aprendizaje', 'usuario'].indexOf(rfHash) >= 0 ? rfHash : (rfHash === 'biblioteca' ? 'biblioteca' : 'inicio'));
+    navigateTo(['perfil-aprendizaje', 'insignias', 'usuario'].indexOf(rfHash) >= 0 ? rfHash : (rfHash === 'biblioteca' ? 'biblioteca' : 'inicio'));
 
     // Exponer funciones necesarias globalmente para interactuar desde el HTML u otros scripts
     window.ReyFilosofo = {

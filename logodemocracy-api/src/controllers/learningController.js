@@ -260,3 +260,17 @@ exports.recordLectura = async (req, res, next) => {
     next(error);
   }
 };
+
+
+// Insignias calculadas desde la evidencia (las de módulos sin evidencia se dan en el navegador).
+exports.getInsignias = async (req, res, next) => {
+  try {
+    const owner = await requireOwner(req, res);
+    if (!owner) return;
+    const insignias = require('../services/rf/insignias');
+    const evidence = await recorder.load(owner);
+    res.json({ ok: true, ganadas: insignias.calcular(evidence) });
+  } catch (error) {
+    next(error);
+  }
+};

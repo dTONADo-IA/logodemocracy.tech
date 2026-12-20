@@ -623,7 +623,7 @@
   /* ---------------- capítulos ---------------- */
   var CAPS = [
     {
-      id: 'numeros', titulo: 'Números con signo y fracciones', sub: 'Deudas, partes y repartos', sim: '\\tfrac{a}{b}', sello: 'Sello de Brahmagupta',
+      id: 'numeros', titulo: 'Números con signo y fracciones', sub: 'Deudas, partes y repartos', sim: '\\tfrac{a}{b}', sello: 'Insignia de Brahmagupta',
       ejemplo: '¿Cuánto descuentan si rebajan 3/4 de un precio? ¿Cuál es tu saldo si debías y pagaste?',
       palabras: [{ t: '-a', lee: '«menos a»: el opuesto de a; en la vida diaria, una deuda' }, { t: '\\frac{a}{b}', lee: '«a partido por b»: un entero dividido en b partes iguales, de las que tomas a' }],
       historia: {
@@ -653,7 +653,7 @@
       }
     },
     {
-      id: 'potencias', titulo: 'Potencias y orden', sub: 'Multiplicar muchas veces y en qué orden', sim: 'a^n', sello: 'Sello del Contador de Arena',
+      id: 'potencias', titulo: 'Potencias y orden', sub: 'Multiplicar muchas veces y en qué orden', sim: 'a^n', sello: 'Insignia del Contador de Arena',
       ejemplo: 'Si una noticia la reenvían dos personas cada hora, ¿cuántas la habrán recibido en 10 horas?',
       palabras: [{ t: 'a^n', lee: '«a elevado a n»: a multiplicado por sí mismo n veces' }, { t: '(\\;)', lee: 'paréntesis: «haz esto primero»' }],
       historia: {
@@ -689,7 +689,7 @@
     },
     {
       id: 'lenguaje', ejemplo: 'Un taxi cobra $500 de bajada y $300 por kilómetro. Si pagaste $3.200, ¿cuántos kilómetros recorriste?', titulo: 'El lenguaje', sub: 'Leer una fórmula como una oración', sim: 'x',
-      sello: 'Sello de Recorde',
+      sello: 'Insignia de Recorde',
       palabras: [{ t: '=', lee: '«es igual a»: lo de la izquierda y lo de la derecha nombran la misma cantidad' }, { t: 'x', lee: 'un número que todavía no conocemos (una incógnita)' }],
       historia: {
         epoca: 'c. 820 · Bagdad   ·   1557 · Gales', titulo: 'Al-Juarismi y Robert Recorde',
@@ -725,7 +725,7 @@
       }
     },
     {
-      id: 'funciones', ejemplo: '¿Cuánto pagarás de luz según los kWh que consumas? Una cuenta es una función.', titulo: 'Funciones', sub: 'Máquinas que transforman números', sim: 'f(x)', sello: 'Sello de Descartes',
+      id: 'funciones', ejemplo: '¿Cuánto pagarás de luz según los kWh que consumas? Una cuenta es una función.', titulo: 'Funciones', sub: 'Máquinas que transforman números', sim: 'f(x)', sello: 'Insignia de Descartes',
       palabras: [{ t: 'f(x)', lee: '«f de x»: lo que la máquina f entrega cuando le das x' }],
       historia: {
         epoca: '1637 · Leiden   ·   1734 · San Petersburgo', titulo: 'René Descartes y Leonhard Euler',
@@ -757,7 +757,7 @@
       }
     },
     {
-      id: 'pendiente', ejemplo: '¿A qué velocidad media fuiste si recorriste 120 km entre las 10:00 y las 11:30?', titulo: 'Razón de cambio', sub: 'Cuánto cambia algo por cada paso', sim: '\\Delta', sello: 'Sello de Oresme',
+      id: 'pendiente', ejemplo: '¿A qué velocidad media fuiste si recorriste 120 km entre las 10:00 y las 11:30?', titulo: 'Razón de cambio', sub: 'Cuánto cambia algo por cada paso', sim: '\\Delta', sello: 'Insignia de Oresme',
       palabras: [{ t: '\\Delta', lee: '«delta»: cuánto cambió algo (final menos inicial)' }, { t: '\\frac{\\Delta y}{\\Delta x}', lee: 'pendiente: cuánto cambia y por cada unidad que avanza x' }],
       historia: {
         epoca: 'c. 1350 · París', titulo: 'Nicole Oresme',
@@ -791,7 +791,7 @@
       }
     },
     {
-      id: 'limites', ejemplo: '¿Por qué π vale 3,14159…? Lo vas a calcular como Arquímedes, con polígonos.', titulo: 'Límites', sub: 'Acercarse tanto como se quiera', sim: '\\lim', sello: 'Sello de Arquímedes',
+      id: 'limites', ejemplo: '¿Por qué π vale 3,14159…? Lo vas a calcular como Arquímedes, con polígonos.', titulo: 'Límites', sub: 'Acercarse tanto como se quiera', sim: '\\lim', sello: 'Insignia de Arquímedes',
       palabras: [{ t: '\\lim_{x\\to a}', lee: '«límite cuando x tiende a a»: hacia dónde se acerca algo, aunque nunca llegue' }, { t: '\\infty', lee: '«infinito»: crecer sin tope' }],
       historia: {
         epoca: 'c. 450 a. C. · Elea   ·   c. 250 a. C. · Siracusa', titulo: 'Zenón y Arquímedes',
@@ -826,7 +826,7 @@
       }
     },
     {
-      id: 'derivada', ejemplo: '¿Qué marca el velocímetro en un instante exacto, y no en promedio?', titulo: 'La derivada', sub: 'La pendiente en un instante', sim: 'f\'', sello: 'Sello de Leibniz',
+      id: 'derivada', ejemplo: '¿Qué marca el velocímetro en un instante exacto, y no en promedio?', titulo: 'La derivada', sub: 'La pendiente en un instante', sim: 'f\'', sello: 'Insignia de Leibniz',
       palabras: [{ t: 'f\'(x)', lee: '«f prima de x»: la pendiente de f justo en el punto x' }, { t: '\\frac{dy}{dx}', lee: 'notación de Leibniz: un cambio infinitamente pequeño de y sobre uno de x' }],
       historia: {
         epoca: '1666 · Woolsthorpe   ·   1684 · Leipzig', titulo: 'Isaac Newton y Gottfried Leibniz',
@@ -858,7 +858,7 @@
       }
     },
     {
-      id: 'reglas', ejemplo: 'Derivar cualquier polinomio en segundos, como lo hace un computador.', titulo: 'Reglas para derivar', sub: 'El cálculo se vuelve algoritmo', sim: 'x^n', sello: 'Sello de L\'Hôpital',
+      id: 'reglas', ejemplo: 'Derivar cualquier polinomio en segundos, como lo hace un computador.', titulo: 'Reglas para derivar', sub: 'El cálculo se vuelve algoritmo', sim: 'x^n', sello: 'Insignia de L\'Hôpital',
       palabras: [{ t: '(x^n)\' = n\\,x^{n-1}', lee: 'regla de la potencia: el exponente baja como factor y se le resta uno' }, { t: '(c)\' = 0', lee: 'lo que no cambia tiene derivada cero' }],
       historia: {
         epoca: '1684 · Leipzig   ·   1696 · París', titulo: 'Leibniz, Bernoulli y L\'Hôpital',
@@ -888,7 +888,7 @@
       }
     },
     {
-      id: 'optimizar', ejemplo: '¿Qué corte de una lámina de cartón da la caja que guarda más?', titulo: 'Optimizar', sub: 'Encontrar lo mejor posible', sim: '\\max', sello: 'Sello de Kepler',
+      id: 'optimizar', ejemplo: '¿Qué corte de una lámina de cartón da la caja que guarda más?', titulo: 'Optimizar', sub: 'Encontrar lo mejor posible', sim: '\\max', sello: 'Insignia de Kepler',
       palabras: [{ t: 'f\'(x) = 0', lee: 'en una cima o en un valle la pendiente es cero: ahí se busca lo óptimo' }],
       historia: {
         epoca: '1615 · Linz   ·   c. 1636 · Toulouse', titulo: 'Johannes Kepler y Pierre de Fermat',
@@ -924,7 +924,7 @@
       }
     },
     {
-      id: 'integral', ejemplo: '¿Cuánta agua salió de un grifo si conoces su caudal minuto a minuto?', titulo: 'La integral', sub: 'Sumar infinitas franjas', sim: '\\int', sello: 'Sello de Riemann',
+      id: 'integral', ejemplo: '¿Cuánta agua salió de un grifo si conoces su caudal minuto a minuto?', titulo: 'La integral', sub: 'Sumar infinitas franjas', sim: '\\int', sello: 'Insignia de Riemann',
       palabras: [{ t: '\\int_a^b f(x)\\,dx', lee: '«integral de a a b»: la suma de infinitas franjas finísimas, es decir, el área bajo f' }],
       historia: {
         epoca: 'c. 250 a. C. · Siracusa   ·   1854 · Gotinga', titulo: 'Arquímedes y Bernhard Riemann',
@@ -960,7 +960,7 @@
       }
     },
     {
-      id: 'fundamental', ejemplo: 'Calcular un área curva exacta sin dibujar un solo rectángulo.', titulo: 'El teorema fundamental', sub: 'Cambiar y acumular son inversos', sim: '\\int\\!d', sello: 'Sello de Newton y Leibniz',
+      id: 'fundamental', ejemplo: 'Calcular un área curva exacta sin dibujar un solo rectángulo.', titulo: 'El teorema fundamental', sub: 'Cambiar y acumular son inversos', sim: '\\int\\!d', sello: 'Insignia de Newton y Leibniz',
       palabras: [{ t: '\\int_a^b f(x)\\,dx = F(b) - F(a)', lee: 'si F\' = f, el área bajo f es lo que F acumuló entre a y b' }],
       historia: {
         epoca: '1670 · Cambridge   ·   1666-1686', titulo: 'Isaac Barrow, Newton y Leibniz',
@@ -1025,7 +1025,7 @@
     { id: 'universidad', t: 'Prepararme para Cálculo en la universidad', r: 'La ruta termina en el teorema fundamental del cálculo: el corazón de Cálculo 1.' },
     { id: 'recuperar', t: 'Recuperar lo que olvidé del colegio', r: 'Empiezas en tu punto, no desde cero: lo que ya sabes queda marcado y puedes repasarlo cuando quieras.' },
     { id: 'acompanar', t: 'Acompañar a alguien con sus tareas', r: 'Las pistas y las soluciones paso a paso sirven también para explicarle a otra persona.' },
-    { id: 'disfrutar', t: 'Por curiosidad y por el gusto de resolver', r: 'Laboratorios, rachas y sellos: resolver por el gusto de hacerlo.' }
+    { id: 'disfrutar', t: 'Por curiosidad y por el gusto de resolver', r: 'Laboratorios, rachas e insignias: resolver por el gusto de hacerlo.' }
   ];
   /* Ejercicio de cada capítulo que se usa en el diagnóstico. */
   var DIAG = { numeros: 0, potencias: 1, lenguaje: 1, funciones: 1, pendiente: 0, limites: 0, derivada: 0, reglas: 1, optimizar: 0, integral: 1, fundamental: 0 };
@@ -1292,7 +1292,7 @@
       '</section><div data-hip></div>' +
       '<h2>Tu ruta hacia Cálculo 1</h2><ol class="pm-map" data-map></ol>' +
       '<div class="pm-meta">Meta: cuando seas competente en el último capítulo, sabrás leer, escribir y usar las dos ideas centrales del cálculo —la derivada y la integral— y entenderás por qué cambiaron la historia.</div>' +
-      '<h2>Sellos</h2><div class="pm-sellos" data-sellos></div>' +
+      '<h2>Insignias</h2><div class="pm-sellos" data-sellos></div>' +
       '<p class="pm-muted" style="margin-top:18px;font-size:13px">Cada ejercicio se suma a tu hipótesis de aprendizaje en Rey Filósofo, donde puedes verla, cuestionarla o borrarla.</p>';
     var map = c.querySelector('[data-map]');
     CAPS.forEach(function (k, i) {
@@ -1316,7 +1316,7 @@
     });
     var sel = c.querySelector('[data-sellos]');
     CAPS.forEach(function (k) { sel.insertAdjacentHTML('beforeend', '<span class="' + (S.sellos[k.id] ? 'on' : '') + '">' + k.sello + '</span>'); });
-    sel.insertAdjacentHTML('beforeend', '<span class="' + (S.sellos.aquiles ? 'on' : '') + '">Sello de Aquiles (5 seguidas)</span>');
+    sel.insertAdjacentHTML('beforeend', '<span class="' + (S.sellos.aquiles ? 'on' : '') + '">Insignia de Aquiles (5 seguidas)</span>');
     var go = c.querySelector('[data-go]');
     if (go) go.addEventListener('click', function () {
       var st = cap(sig.id);
@@ -1400,7 +1400,7 @@
           var xp = intentos === 1 ? 10 : 6; if (pistas) xp = Math.max(3, xp - 2 * pistas);
           if (combo >= 3) xp += 2;
           S.xp += xp;
-          if (combo >= 5) S.sellos.aquiles = true;
+          if (combo >= 5) { S.sellos.aquiles = true; if (window.LDInsignias) LDInsignias.otorgar('principia-cap-aquiles'); }
           celebrar(host, combo);
           feedback('ok', '<b>' + pick(['¡Exacto!', 'Bien leído.', 'Así se habla este idioma.', 'Correcto.']) + '</b> +' + xp + ' puntos.' + (intentos > 1 ? ' Corregir es parte del método.' : ''));
         } else {
@@ -1485,7 +1485,7 @@
     st.rondas++; st.mejor = Math.max(st.mejor, pct);
     subirNivel(k.id, pct === 100 ? 'competente' : pct >= 60 ? 'familiar' : 'intentado');
     var selloNuevo = false;
-    if (NIVELES.indexOf(st.nivel) >= 3 && !S.sellos[k.id]) { S.sellos[k.id] = true; selloNuevo = true; }
+    if (NIVELES.indexOf(st.nivel) >= 3 && !S.sellos[k.id]) { S.sellos[k.id] = true; selloNuevo = true; if (window.LDInsignias) LDInsignias.otorgar('principia-cap-' + k.id, true); }
     marcarRacha(); guardar();
     evidencia('ronda', { cap: k.id, pct: pct, nivelAntes: antes, nivel: st.nivel });
     var sig = capsZdp().filter(function (x) { return x.id !== k.id; })[0] || CAPS[idx(k.id) + 1];
@@ -1494,7 +1494,7 @@
       cc.innerHTML = '<section class="pm-summary"><p class="pm-kicker">Capítulo ' + (idx(k.id) + 1) + ' · ' + k.titulo + '</p><h1>Ronda terminada</h1>' +
         '<div class="pm-big-num">' + aciertos + ' / ' + res.length + '</div><p class="pm-muted">resueltos en máximo dos intentos</p>' +
         '<p>Nivel: <span class="pm-nivel n-' + st.nivel + '">' + NIVEL_TXT[st.nivel] + '</span></p>' +
-        (selloNuevo ? '<div class="pm-sello">✦ Ganaste el ' + k.sello + '</div>' : '') +
+        (selloNuevo ? '<div class="pm-sello">✦ Ganaste la ' + k.sello + '</div>' : '') +
         (st.nivel === 'competente' ? '<p class="pm-muted">Para llegar a «Dominado», acierta ejercicios de este capítulo en el <b>repaso mezclado</b>: mezclar temas es lo que más fija lo aprendido.</p>' : '') +
         (pct < 60 ? '<p class="pm-muted">Sin apuro: vuelve a mirar el laboratorio o intenta otra ronda. Los ejercicios cambian cada vez.</p>' : '') +
         '</section>' +

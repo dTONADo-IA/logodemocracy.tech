@@ -386,3 +386,20 @@ a.rf-mod-card:hover { border-color: var(--ld-accent); }
 .rf-mod-head .rf-hip-h2 { margin: 2px 0 0; }
 .rf-mod-link { color: var(--ld-accent) !important; text-decoration: none !important; }
 .rf-hip-h3 { font: 600 17px/1.35 Inter, system-ui, sans-serif; margin: 22px 0 8px; color: var(--ld-text); scroll-margin-top: 80px; }
+
+/* ── Mis insignias ── */
+.rf-ins-total { font-size: 16px; margin: 4px 0 20px; color: var(--ld-text); }
+.rf-ins-mod { margin: 0 0 26px; }
+.rf-ins-head { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+.rf-ins-head .rf-hip-h2 { margin: 0; }
+.rf-ins-count { font-size: 13px; color: var(--ld-muted); }
+.rf-ins-head .rf-mod-link { margin-left: auto; }
+.md-main .document-content .rf2 ul.rf-ins-grid, ul.rf-ins-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 10px; }
+.md-main .document-content .rf2 li.rf-ins, li.rf-ins { display: flex; gap: 12px; align-items: flex-start; padding: 12px; margin: 0; border: 1px solid var(--ld-border); border-radius: 12px; background: var(--ld-card); }
+li.rf-ins svg { flex: none; opacity: .55; }
+li.rf-ins.is-on { border-color: var(--ld-accent); }
+li.rf-ins.is-on svg { opacity: 1; }
+li.rf-ins strong { display: block; font-size: 15px; line-height: 1.3; color: var(--ld-text); }
+li.rf-ins:not(.is-on) strong { color: var(--ld-muted); }
+li.rf-ins small { display: block; font-size: 13px; line-height: 1.4; color: var(--ld-muted); margin-top: 2px; }
+li.rf-ins small.rf-ins-date { color: var(--ld-accent); }
