@@ -250,3 +250,16 @@ details.pm-card summary { cursor: pointer; font-weight: 600; }
 .pm-newton-meta { font: 500 11px "IBM Plex Mono", monospace; color: var(--pm-gold); letter-spacing: .04em; }
 .pm-newton-cita { font-family: "Fraunces", serif; font-style: italic; color: var(--ld-text); border-left: 3px solid var(--pm-gold); padding-left: 10px; }
 .pm-newton-cita span { display: block; font: normal 11px "IBM Plex Sans", sans-serif; color: var(--ld-muted); margin-top: 4px; }
+
+/* ── Taller de ejercicios ── */
+.pm-taller-intro p { line-height: 1.55; }
+.pm-taller-total { display: flex; align-items: center; gap: 10px; margin-top: 10px; font-size: 14px; }
+.pm-taller-total b { min-width: 3em; text-align: right; }
+.pm-tbar { flex: 1; height: 8px; border-radius: 8px; background: var(--ld-track, var(--ld-border)); overflow: hidden; }
+.pm-tbar > span { display: block; height: 100%; background: var(--ld-accent); border-radius: 8px; transition: width .3s ease; }
+.pm-taller-subs { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; margin: 14px 0; }
+.pm-taller-sub { margin: 0 !important; }
+.pm-taller-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.pm-taller-head h3 { margin: 0; font-size: 17px; }
+.pm-taller-pasos { padding-left: 22px; line-height: 1.6; }
+.pm-taller-ej h3 { font-size: 16px; margin: 18px 0 6px; }

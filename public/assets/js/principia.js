@@ -1329,13 +1329,17 @@
   }
 
   function encabezado(c, k, paso) {
-    var pasos = ['historia', 'explorar', 'practica'];
+    var conTaller = !!(window.PrincipiaTaller && window.PrincipiaTaller.tiene(k.id));
+    var pasos = conTaller ? ['historia', 'explorar', 'practica', 'taller'] : ['historia', 'explorar', 'practica'];
     var h = document.createElement('div');
-    h.innerHTML = '<div class="pm-row" style="margin-top:0"><button type="button" class="pm-btn sec" data-volver>← Ruta</button></div>' +
-      '<p class="pm-kicker">Capítulo ' + (idx(k.id) + 1) + ' · ' + ['Historia', 'Laboratorio', 'Práctica'][pasos.indexOf(paso)] + '</p>' +
+    h.innerHTML = '<div class="pm-row" style="margin-top:0"><button type="button" class="pm-btn sec" data-volver>← Ruta</button>' +
+      (conTaller && paso !== 'taller' ? '<button type="button" class="pm-btn sec" data-taller>Taller de ejercicios</button>' : '') + '</div>' +
+      '<p class="pm-kicker">Capítulo ' + (idx(k.id) + 1) + ' · ' + ['Historia', 'Laboratorio', 'Práctica', 'Taller de ejercicios'][pasos.indexOf(paso)] + '</p>' +
       '<h1>' + k.titulo + '</h1><div class="pm-steps" aria-hidden="true">' + pasos.map(function (p, i) { return '<span class="' + (i <= pasos.indexOf(paso) ? 'on' : '') + '"></span>'; }).join('') + '</div>';
     c.appendChild(h);
     h.querySelector('[data-volver]').addEventListener('click', function () { irA(portada); });
+    var bt = h.querySelector('[data-taller]');
+    if (bt) bt.addEventListener('click', function () { irA(function (cc) { capitulo(cc, k, 'taller'); }); });
   }
 
   function capitulo(c, k, paso) {
@@ -1368,6 +1372,8 @@
       cuerpo.appendChild(fin);
       fin.querySelector('[data-sig]').addEventListener('click', function () { irA(function (cc) { capitulo(cc, k, 'practica'); }); });
       fin.querySelector('[data-saltar]').addEventListener('click', function () { irA(function (cc) { capitulo(cc, k, 'practica'); }); });
+    } else if (paso === 'taller' && window.PrincipiaTaller && window.PrincipiaTaller.tiene(k.id)) {
+      window.PrincipiaTaller.abrir(cuerpo, k);
     } else {
       var lista = [], gens = GEN[k.id];
       for (var i = 0; i < EJ_POR_RONDA; i++) lista.push({ cap: k.id, gen: gens[i % gens.length] });
@@ -1382,7 +1388,7 @@
       if (i >= items.length) { alTerminar(res); return; }
       var it = items[i], e = it.gen(); if (window.Principia) window.Principia._actual = e; var intentos = 0, pistas = 0, cerrado = false, t0 = Date.now();
       host.innerHTML =
-        '<div class="pm-top"><span>Ejercicio ' + (i + 1) + ' de ' + items.length + (items.length && it.etiqueta ? ' · ' + it.etiqueta : '') + '</span><span class="pm-combo" aria-live="polite">' + (combo >= 2 ? 'Racha ×' + combo : '') + '</span></div>' +
+        '<div class="pm-top"><span>Ejercicio ' + (i + 1) + ' de ' + items.length + ((it.rotulo || it.etiqueta) ? ' · ' + (it.rotulo || it.etiqueta) : '') + '</span><span class="pm-combo" aria-live="polite">' + (combo >= 2 ? 'Racha ×' + combo : '') + '</span></div>' +
         '<div class="pm-card pm-ex' + (combo >= 5 ? ' pm-combo-5' : combo >= 3 ? ' pm-combo-3' : '') + '"><div class="pm-burst" aria-hidden="true"></div>' +
         '<p>' + e.enunciado + '</p>' + (e.formula ? '<div class="pm-ex-formula">' + T(e.formula, true) + '</div>' : '') +
         '<div data-resp></div><div data-fb aria-live="polite"></div>' +
@@ -1408,6 +1414,7 @@
           feedback('info', 'Mira cómo se resuelve, paso a paso:<div class="pm-sol">' + e.solucion + '</div>');
         }
         res.push({ cap: it.cap, ok: ok, intentos: intentos, pistas: pistas });
+        if (typeof it.alResolver === 'function') { try { it.alResolver(ok, intentos, pistas); } catch (x) { /* el taller no debe romper la ronda */ } }
         evidencia('ejercicio', { cap: it.cap, ok: ok, intentos: intentos, pistas: pistas, ms: Date.now() - t0, repaso: !!it.etiqueta });
         enviar({ tipo: 'ejercicio', cap: it.cap, ok: ok, intentos: intentos, pistas: pistas, repaso: !!it.etiqueta });
         pistaBtn.remove();
@@ -1501,7 +1508,7 @@
         '<div class="pm-card"><p class="pm-predict-q">Para cerrar (opcional): explica con tus palabras qué dice ' + T(k.palabras[0].t) + '.</p>' +
         '<textarea class="pm-reflect" maxlength="600" placeholder="Como si se lo contaras a alguien que nunca lo ha visto"></textarea>' +
         '<div class="pm-row"><button type="button" class="pm-btn sec" data-guardar>Guardar mi explicación</button><span class="pm-muted" data-ok></span></div></div>' +
-        '<div class="pm-row"><button type="button" class="pm-btn" data-otra>Otra ronda</button>' +
+        '<div class="pm-row">' + (window.PrincipiaTaller && window.PrincipiaTaller.tiene(k.id) ? '<button type="button" class="pm-btn" data-taller2>Seguir practicando en el taller</button>' : '') + '<button type="button" class="pm-btn' + (window.PrincipiaTaller && window.PrincipiaTaller.tiene(k.id) ? ' sec' : '') + '" data-otra>Otra ronda</button>' +
         (sig ? '<button type="button" class="pm-btn sec" data-sig>Tu siguiente paso: ' + sig.titulo + '</button>' : '') +
         (puedeRepasar() ? '<button type="button" class="pm-btn sec" data-rep>Repaso mezclado</button>' : '') +
         '<button type="button" class="pm-btn sec" data-ruta>Ruta</button></div>';
@@ -1513,6 +1520,8 @@
         cc.querySelector('[data-ok]').textContent = 'Guardada. Rey Filósofo la tendrá en cuenta.';
       });
       cc.querySelector('[data-otra]').addEventListener('click', function () { irA(function (x) { capitulo(x, k, 'practica'); }); });
+      var bt2 = cc.querySelector('[data-taller2]');
+      if (bt2) bt2.addEventListener('click', function () { irA(function (x) { capitulo(x, k, 'taller'); }); });
       cc.querySelector('[data-ruta]').addEventListener('click', function () { irA(portada); });
       var bs = cc.querySelector('[data-sig]');
       if (bs) bs.addEventListener('click', function () { irA(function (x) { capitulo(x, sig, 'historia'); }); });
@@ -1610,6 +1619,8 @@
   window.Principia = {
     version: '1.0.0',
     _gen: GEN, _caps: CAPS, _parseNum: parseNum,
+    _kit: { rnd: rnd, pick: pick, shuffle: shuffle, T: T, par: par, gcd: gcd, opcion: opcion, PALABRAS: PALABRAS, esc: esc, fmtTex: fmtTex,
+      S: S, guardar: guardar, ronda: ronda, irA: irA, capitulo: capitulo, subirNivel: subirNivel, marcarRacha: marcarRacha, CAPS: CAPS },
     evidencias: function () { return S.evidencias.slice(); },
     estado: function () { return JSON.parse(JSON.stringify(S)); }
   };
