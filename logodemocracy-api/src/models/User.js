@@ -24,7 +24,7 @@ const userSchema = new mongoose.Schema({
     default: 'citizen'
   },
 
-  /* Perfil personal (opcional, editable por el usuario) */
+  /* Perfil personal original */
   display_name: {
     type: String,
     default: null,
@@ -77,11 +77,7 @@ const userSchema = new mongoose.Schema({
     maxlength: 60
   },
 
-  /*
-   * Recuperación de contraseña.
-   * Nunca almacenamos el token original:
-   * solamente su hash y su fecha de expiración.
-   */
+  /* Recuperación de contraseña original */
   passwordResetTokenHash: {
     type: String,
     default: null,
@@ -91,6 +87,15 @@ const userSchema = new mongoose.Schema({
     type: Date,
     default: null,
     select: false
+  },
+
+  /* Clave personal Groq cifrada con AES-256-GCM */
+  personalGroqKey: {
+    ciphertext: { type: String, default: null, select: false },
+    iv: { type: String, default: null, select: false },
+    authTag: { type: String, default: null, select: false },
+    lastFour: { type: String, default: null },
+    updatedAt: { type: Date, default: null }
   }
 }, { timestamps: true });
 

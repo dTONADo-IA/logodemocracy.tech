@@ -1,0 +1,61 @@
+{
+  "version": "1.0.0",
+  "providers": {
+    "groq": {
+      "enabled": true,
+      "baseURL": "https://api.groq.com/openai/v1",
+      "apiKeyEnv": "GROQ_API_KEY",
+      "models": {
+        "fast": "openai/gpt-oss-20b",
+        "strong": "openai/gpt-oss-120b"
+      },
+      "timeoutMs": 30000
+    },
+    "cloudflare": {
+      "enabled": true,
+      "baseURL": "https://api.cloudflare.com/client/v4/accounts",
+      "accountIdEnv": "CLOUDFLARE_ACCOUNT_ID",
+      "apiKeyEnv": "CLOUDFLARE_API_TOKEN",
+      "model": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+      "timeoutMs": 30000
+    },
+    "gemini": {
+      "enabled": true,
+      "openAIBaseURL": "https://generativelanguage.googleapis.com/v1beta/openai",
+      "nativeBaseURL": "https://generativelanguage.googleapis.com/v1beta",
+      "apiKeyEnv": "GEMINI_API_KEY",
+      "models": {
+        "fast": "gemini-2.5-flash",
+        "strong": "gemini-2.5-pro"
+      },
+      "timeoutMs": 45000
+    }
+  },
+  "policies": {
+    "sensitive": {
+      "providers": ["groq", "cloudflare"],
+      "allowPersonalGroq": true
+    },
+    "standard": {
+      "providers": ["groq", "cloudflare", "gemini"],
+      "allowPersonalGroq": false
+    },
+    "public-claims": {
+      "providers": ["gemini"],
+      "allowPersonalGroq": false,
+      "nativeGoogleSearch": true,
+      "defaultModel": "gemini-2.5-flash"
+    },
+    "platform-safety": {
+      "providers": ["groq", "cloudflare"],
+      "allowPersonalGroq": false
+    }
+  },
+  "modules": {
+    "SOPHIA": "sensitive",
+    "LOGOS": "sensitive",
+    "AGORA": "platform-safety",
+    "CLIO": "standard",
+    "PARECIDO": "standard"
+  }
+}

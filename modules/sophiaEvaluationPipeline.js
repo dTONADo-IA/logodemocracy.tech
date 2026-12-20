@@ -42,7 +42,7 @@ console.log(`🧠 Sophia Engine cargado (v${VERSIONS.engine})`);
  * @param {string} params.text - Texto completo del documento
  * @returns {Object} Informe final de evaluación estructurado por capas
  */
-async function evaluate({ text }) {
+async function evaluate({ text, personalGroqKey }) {
   console.log("📊 Iniciando Pipeline Cognitivo");
   console.log(`📝 Texto recibido (${text?.length || 0} caracteres)`);
 
@@ -101,7 +101,7 @@ async function evaluate({ text }) {
 
     if (totalActivaciones.length > 0) {
       try {
-        const review = await procesarPenalizaciones(totalActivaciones, text);
+        const review = await procesarPenalizaciones(totalActivaciones, text, { personalGroqKey });
         const fallosRevision = review.filter(e => e.revision_semantica && e.revision_semantica.confianza === 0 &&
           String(e.revision_semantica.razon || "").startsWith("Fallo en el análisis"));
         if (fallosRevision.length > 0) {
@@ -124,7 +124,7 @@ async function evaluate({ text }) {
   const factualTask = (async () => {
     const cobertura = extractionCoverage(text);
     try {
-      const rawClaims = await extractClaims(text);
+      const rawClaims = await extractClaims(text, { personalGroqKey });
       const normalizedClaims = await normalizeClaims(rawClaims);
       const verificablesTodos = normalizedClaims.filter(c => c.verificable);
       const noAplicables = normalizedClaims.filter(c => !c.verificable);
@@ -195,7 +195,7 @@ async function evaluate({ text }) {
   console.log("🤖 PIPELINE STEP 4: Revisión de Gemini...");
   let geminiReview = null;
   try {
-    geminiReview = await generateGeminiReview(text, localResult, confiabilidadFactual);
+    geminiReview = await generateGeminiReview(text, localResult, confiabilidadFactual, { personalGroqKey });
     console.log("✅ Revisión de Gemini completada");
   } catch (llmError) {
     console.error("❌ Error en Gemini review:", llmError);

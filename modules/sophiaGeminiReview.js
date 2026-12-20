@@ -1,141 +1,156 @@
-const { askVertex } = require("./vertexClient");
+'use strict';
 
-/**
- * Módulo puente entre Sophia Engine V4 y Gemini.
- * Responsabilidad: Interpretar contexto sin alterar el cálculo determinista.
- */
+const AI = require('./AIProviderManager');
 
-// ─── VPA — VALE LA PENA PRESTAR ATENCIÓN ──────────────
-// Misma lógica que el frontend (sophia.js: computeVPA): una relectura de
-// fases[].infracciones, no una fórmula nueva. Se calcula aquí también
-// para que el prompt le dé a Gemini el número y la categoría reales en
-// vez de dejar que la IA infiera o repita un IRD que ya no es el
-// concepto central.
 function computeVPA(fases) {
   const puntos = [];
-  (fases || []).forEach(fase => {
-    (fase.infracciones || []).forEach(inf => {
+
+  (Array.isArray(fases) ? fases : []).forEach(fase => {
+    (Array.isArray(fase.infracciones) ? fase.infracciones : []).forEach(inf => {
       puntos.push({
-        fase: fase.nombre || fase.id,
-        criterio: inf.criterio,
-        constructo: inf.constructo,
-        atomos: inf.atomos_activados || [],
-        mitigado: !!inf.mitigado_parcialmente,
-        severidad: inf.penalizacion
+        fase: fase.nombre || fase.id || null,
+        criterio: inf.criterio ?? null,
+        constructo: inf.constructo ?? null,
+        atomos: Array.isArray(inf.atomos_activados) ? inf.atomos_activados : [],
+        mitigado: Boolean(inf.mitigado_parcialmente),
+        severidad: inf.penalizacion ?? null
       });
     });
   });
-  let categoria;
-  if (puntos.length === 0) categoria = "Sin puntos de atención";
-  else if (puntos.length <= 2) categoria = "Pocos puntos de atención";
-  else if (puntos.length <= 5) categoria = "Varios puntos de atención";
-  else categoria = "Múltiples puntos de atención";
+
+  let categoria = 'Sin puntos de atención';
+  if (puntos.length >= 1 && puntos.length <= 2) categoria = 'Pocos puntos de atención';
+  else if (puntos.length >= 3 && puntos.length <= 5) categoria = 'Varios puntos de atención';
+  else if (puntos.length > 5) categoria = 'Múltiples puntos de atención';
+
   return { conteo: puntos.length, categoria, puntos };
 }
 
-async function generateGeminiReview(documentText, localResult, confiabilidadFactual = null) {
+function compactPhases(fases) {
+  return (Array.isArray(fases) ? fases : []).map(fase => ({
+    nombre: fase.nombre || fase.id || null,
+    infracciones: (Array.isArray(fase.infracciones) ? fase.infracciones : []).map(inf => ({
+      criterio: inf.criterio ?? null,
+      constructo: inf.constructo ?? null,
+      atomos_activados: Array.isArray(inf.atomos_activados) ? inf.atomos_activados : [],
+      mitigado_parcialmente: Boolean(inf.mitigado_parcialmente),
+      penalizacion: inf.penalizacion ?? null
+    }))
+  }));
+}
 
-  // 0. Calcular VPA a partir del mismo resultado que ya produjo el motor.
-  //    Esto es lo que se le pasa a Gemini como dato central — no el IRD.
-  const vpa = computeVPA(localResult && localResult.fases);
+function parseJson(text) {
+  const cleaned = String(text || '')
+    .replace(/```json/gi, '')
+    .replace(/```/g, '')
+    .trim();
 
-  // 1. Construir la sección de confiabilidad si existen los datos
-  let confiabilidadSection = '';
-  if (confiabilidadFactual && !confiabilidadFactual.error) {
+  const first = cleaned.indexOf('{');
+  const last = cleaned.lastIndexOf('}');
+  if (first < 0 || last <= first) throw new Error('La respuesta no contiene un objeto JSON.');
+  return JSON.parse(cleaned.slice(first, last + 1));
+}
 
-    // MODIFICACIÓN: Intercepción de estado inactivo
-    if (confiabilidadFactual.estado === "verificacion_no_realizada") {
-      confiabilidadSection = `
-RESULTADO DEL PIPELINE DE VERIFICACIÓN (Confiabilidad Factual):
-- ESTADO: VERIFICACIÓN NO REALIZADA (Pipeline sin proveedor de búsqueda configurado en esta instancia).
-- Afirmaciones detectadas pero NO verificadas: ${confiabilidadFactual.claims_extraidos || 0}
+function buildConfiabilidadSection(data) {
+  if (!data || data.error) return '';
 
-INSTRUCCIÓN ESTRICTA PARA LA IA: 
-Como la verificación factual NO se realizó por falta de conexión a un buscador, ESTÁ ESTRICTAMENTE PROHIBIDO mencionar que hay "falta de evidencia", "ausencia de soporte factual" o similares. Ignora la factibilidad por ahora y evalúa la estructura del texto asumiendo que los datos aportados por el autor podrían ser correctos. Concéntrate exclusivamente en qué partes del razonamiento vale la pena examinar con más cuidado.
-`;
-    } else {
-      confiabilidadSection = `
-RESULTADO DEL PIPELINE DE VERIFICACIÓN (Confiabilidad Factual):
-- Afirmaciones verificadas: ${confiabilidadFactual.claims_verificados?.length || 0}
-- Afirmaciones refutadas: ${confiabilidadFactual.claims_refutados?.length || 0}
-- Afirmaciones con evidencia en conflicto: ${confiabilidadFactual.claims_en_conflicto?.length || 0}
-- Afirmaciones sin evidencia suficiente: ${confiabilidadFactual.claims_evidencia_insuficiente?.length || 0}
-
-Detalle de afirmaciones verificadas:
-${confiabilidadFactual.claims_verificados?.map(c => `  ✅ "${c.canonical_text}"`).join('\n') || '  (ninguna)'}
-
-Detalle de afirmaciones refutadas:
-${confiabilidadFactual.claims_refutados?.map(c => `  ❌ "${c.canonical_text}"`).join('\n') || '  (ninguna)'}
-
-Instrucción adicional: En tu 'interpretacion' o 'contexto', menciona brevemente cómo se relacionan los puntos de atención (VPA) detectados en el razonamiento con la confiabilidad factual de este documento. No uses la palabra "IRD" ni "robustez" como si fueran una nota: son señales para revisar, no una calificación.
-`;
-    }
+  if (data.estado === 'verificacion_no_realizada' ||
+      data.verificacion_no_disponible === true) {
+    return [
+      'VERIFICACIÓN FACTUAL: no se pudo realizar.',
+      `Afirmaciones detectadas: ${data.claims_extraidos || 0}.`,
+      'No afirmes que las afirmaciones fueron verificadas ni refutadas.',
+      'Limita la interpretación a la estructura argumentativa y sus puntos de atención.'
+    ].join('\n');
   }
 
-  // 2. Ensamblar el prompt completo
-  const prompt = `
-Eres SOPHIA-Gemini, la capa semántica cognitiva del proyecto LogoDemocracia.
-Tu tarea exclusiva es interpretar los resultados del motor determinista local y ofrecer una capa de comprensión contextual ciudadana.
-
-QUÉ ES SOPHIA (para que tu narrativa sea coherente con el instrumento):
-SOPHIA no es un calificador ni un juez de la calidad del razonamiento. Es un instrumento de pensamiento crítico: examina cómo está construido un argumento y señala qué partes vale la pena revisar con más cuidado. No determina si el autor tiene razón ni le pone una nota al texto.
-
-VPA — VALE LA PENA PRESTAR ATENCIÓN (el dato central, no el IRD):
-- Puntos de atención detectados: ${vpa.conteo}
-- Categoría: ${vpa.categoria}
-- Detalle: ${JSON.stringify(vpa.puntos, null, 2)}
-
-REGLAS ESTRICTAS DE ARQUITECTURA:
-1. NO puedes recalcular ni sugerir modificaciones a los puntos de atención (VPA) ya detectados por el motor determinista.
-2. NO puedes anular, borrar ni agregar evidencias o puntos de atención — solo puedes contextualizarlos (confirmar, mitigar, explicar o señalar como falso positivo).
-3. Tu rol es explicar el contexto semántico: detectar si un átomo (ej. causalidad) fue usado con un fin retórico, irónico o crítico (ej. el autor está refutando una falacia, no cometiéndola), y ofrecer observaciones.
-4. PROHIBIDO usar las expresiones "IRD", "Índice de Robustez Deliberativa", "puntaje", "puntuación", "nota" o "califica" en cualquier campo de tu respuesta. Refiérete siempre a "puntos de atención (VPA)", nunca a una nota de 0 a 100.
-5. Si VPA = 0, no lo presentes como "el argumento es correcto" o "está probado" — solo como "SOPHIA no encontró puntos de atención en la estructura", dejando claro que esto no certifica la verdad del contenido.
-
-DOCUMENTO ORIGINAL:
-"""
-${documentText}
-"""
-
-RESULTADO DEL MOTOR LOCAL (SOPHIA ENGINE V4):
-"""
-${JSON.stringify(localResult, null, 2)}
-"""
-${confiabilidadSection}
-Devuelve ÚNICAMENTE un objeto JSON válido con la siguiente estructura exacta (sin bloques de código markdown, sin texto previo ni posterior):
-{
-  "interpretacion": "Breve resumen de tu interpretación general del texto: qué examina el argumento y qué puntos de atención (VPA) — si los hay — vale la pena revisar. Sin lenguaje de nota ni de robustez.",
-  "contexto": "Explicación del contexto semántico, detectando posibles tensiones entre la señal estructural y la intención del autor (ej. uso crítico de átomos, experimento mental, ironía).",
-  "observaciones": "Observaciones puntuales sobre las evidencias estructurales detectadas: si cada punto de atención fue confirmado, mitigado, contextualizado o resultó un falso positivo.",
-  "preguntas_reflexivas": ["Pregunta 1", "Pregunta 2"]
+  return [
+    'RESULTADO DE LA VERIFICACIÓN FACTUAL:',
+    `Verificadas: ${(data.claims_verificados || []).length}.`,
+    `Refutadas: ${(data.claims_refutados || []).length}.`,
+    `En conflicto: ${(data.claims_en_conflicto || []).length}.`,
+    `Evidencia insuficiente: ${(data.claims_evidencia_insuficiente || []).length}.`,
+    'Relaciona con cautela la verificación factual y los puntos de atención estructurales.'
+  ].join('\n');
 }
-`;
+
+async function generateGeminiReview(
+  documentText,
+  localResult,
+  confiabilidadFactual = null,
+  { personalGroqKey } = {}
+) {
+  const phases = compactPhases(localResult && localResult.fases);
+  const vpa = computeVPA(localResult && localResult.fases);
+
+  const context = {
+    vpa,
+    fases: phases,
+    confiabilidad: buildConfiabilidadSection(confiabilidadFactual)
+  };
+
+  const systemMessage = [
+    'Eres SOPHIA, la capa de interpretación semántica del instrumento de pensamiento crítico LogoDemocracia.',
+    'SOPHIA examina cómo está construido un argumento y señala qué partes vale la pena revisar.',
+    'No determina si el autor tiene razón, no certifica la verdad y no califica el texto.',
+    'No recalcules, agregues, elimines ni alteres los puntos de atención calculados por el motor determinista.',
+    'Puedes explicar contexto, ironía, uso crítico de un átomo, mitigación o posibles falsos positivos.',
+    'No uses las expresiones IRD, Índice de Robustez Deliberativa, puntaje, puntuación, nota ni califica.',
+    'Si no hay puntos de atención, indica que SOPHIA no los encontró en la estructura; eso no certifica la verdad del contenido.',
+    'Devuelve únicamente JSON válido, sin markdown ni texto adicional, con esta estructura:',
+    '{"interpretacion":"...","contexto":"...","observaciones":"...","preguntas_reflexivas":["Pregunta 1","Pregunta 2"]}'
+  ].join('\n');
+
+  const userMessage = [
+    'DOCUMENTO ORIGINAL:',
+    String(documentText || ''),
+    '',
+    'RESULTADO LOCAL COMPACTO:',
+    JSON.stringify(context),
+    '',
+    'Interpreta los resultados sin modificar el análisis determinista.'
+  ].join('\n');
 
   try {
-    const rawResponse = await askVertex(prompt, undefined, undefined, undefined, "gemini_review");
+    const result = await AI.complete({
+      policy: 'sensitive',
+      messages: [
+        { role: 'system', content: systemMessage },
+        { role: 'user', content: userMessage }
+      ],
+      personalGroqKey: typeof personalGroqKey === 'string' && personalGroqKey.trim() ? personalGroqKey.trim() : undefined,
+      temperature: 0.2,
+      maxTokens: 1800,
+      timeoutMs: 30000,
+      json: true
+    });
 
-    // Limpiamos la respuesta en caso de que Vertex devuelva el JSON envuelto en markdown
-    let cleanJson = rawResponse.replace(/```json/g, '').replace(/```/g, '').trim();
+    if (!result || !result.text) {
+      throw new Error('El proveedor no devolvió contenido.');
+    }
 
-    // PARCHE DE ARQUITECTURA: Sanitizador determinista
-    // Detecta y corrige comas faltantes entre propiedades (ej. antes de "contexto": o "observaciones":)
-    cleanJson = cleanJson.replace(/([}\]"])\s+(?="[a-zA-Z0-9_]+":)/g, '$1,');
-
-    const parsed = JSON.parse(cleanJson);
-
-    // La respuesta se devuelve tal como fue generada.
-    // El prompt ya establece el contrato semántico: VPA, no IRD ni puntuaciones.
-    return parsed;
-  } catch (error) {
-    console.error("[SOPHIA-GEMINI-REVIEW] Error procesando la revisión:", error);
+    const parsed = parseJson(result.text);
     return {
-      interpretacion: "No se pudo generar la interpretación semántica.",
-      contexto: "Error de conexión, timeout o formato irrecuperable con la capa cognitiva.",
-      observaciones: "Requiere revisión manual.",
+      interpretacion: String(parsed.interpretacion || ''),
+      contexto: String(parsed.contexto || ''),
+      observaciones: String(parsed.observaciones || ''),
+      preguntas_reflexivas: Array.isArray(parsed.preguntas_reflexivas)
+        ? parsed.preguntas_reflexivas.map(String)
+        : []
+    };
+  } catch (error) {
+    console.error('[SOPHIA-GEMINI-REVIEW] Error:', error.message);
+    return {
+      interpretacion: 'No se pudo generar la interpretación semántica.',
+      contexto: 'La capa semántica no estuvo disponible o no devolvió un JSON válido.',
+      observaciones: 'El resultado determinista local se conserva sin modificaciones.',
       preguntas_reflexivas: []
     };
   }
 }
 
-module.exports = { generateGeminiReview };
-             
+module.exports = {
+  generateGeminiReview,
+  computeVPA,
+  compactPhases
+};

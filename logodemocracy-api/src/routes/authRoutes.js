@@ -37,7 +37,6 @@ const limiteRestablecer = limitar([
 router.post('/register', limiteRegistro, register);
 router.post('/login', limiteLogin, login);
 router.get('/me', requireAuth, me);
-
 router.post('/forgot-password', limiteRecuperar, forgotPassword);
 router.post('/reset-password', limiteRestablecer, resetPassword);
 

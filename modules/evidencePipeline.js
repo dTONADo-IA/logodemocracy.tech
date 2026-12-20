@@ -1,83 +1,160 @@
-// modules/evidencePipeline.js
-// Pipeline de verificación de afirmaciones.
-// Gemini nunca verifica hechos de memoria. Gemini interpreta evidencia
-// recuperada por búsqueda real de Google (grounding de Vertex AI).
-//
-// V1 (anterior): búsqueda simulada — searchWeb() siempre devolvía [].
-// V2 (esta versión): askVertexWithSearch() activa la búsqueda real de
-// Google directamente en la misma llamada — ya no hace falta un paso
-// de búsqueda separado.
+'use strict';
 
-const { askVertexWithSearch } = require("./vertexClient");
+const AI = require('./AIProviderManager');
 
-/**
- * Evalúa un claim usando búsqueda real de Google (vía Vertex grounding).
- * Gemini solo interpreta lo que la búsqueda real encontró — nunca decide
- * el estado a partir de su conocimiento entrenado.
- */
-async function evaluateClaim(claim, timeoutMs = 50000) {
-  const prompt = `
-Eres un evaluador de evidencia del sistema SOPHIA. Verifica la siguiente afirmación
-usando búsqueda de información actual y real, no tu conocimiento entrenado.
+const FACTUAL_CONCURRENCY = Math.max(
+  1,
+  Number(process.env.FACTUAL_CONCURRENCY || '3')
+);
 
-Claim: "${claim.canonical_text}"
-Tipo: ${claim.tipo}
+function insufficient(reason, sources = []) {
+  return {
+    estado: 'evidencia_insuficiente',
+    justificacion: reason,
+    fuentes_relevantes: sources,
+    verificacion_no_disponible: true
+  };
+}
 
-REGLAS ABSOLUTAS:
-- Basate únicamente en los resultados de búsqueda reales que obtengas en este momento.
-- Si la búsqueda no arroja información concluyente, el estado es OBLIGATORIAMENTE "evidencia_insuficiente".
-- NUNCA inventes fuentes ni verificaciones sin datos reales de búsqueda.
-- Solo asigna "verificado" si encontraste fuentes concretas que respaldan el claim.
-- Solo asigna "refutado" si encontraste fuentes concretas que contradicen el claim.
-- Asigna "evidencia_en_conflicto" si las fuentes encontradas se contradicen entre sí.
+function parseEvaluation(result) {
+  const raw = result && typeof result.text === 'string'
+    ? result.text
+    : '';
 
-Devuelve EXCLUSIVAMENTE un JSON, sin texto adicional, sin comillas de markdown:
-{
-  "estado": "verificado|refutado|evidencia_en_conflicto|evidencia_insuficiente",
-  "justificacion": "breve explicación de por qué, basada en lo que encontraste en la búsqueda"
-}`;
+  const cleaned = raw
+    .replace(/```(?:json)?\s*/gi, '')
+    .replace(/```/g, '')
+    .trim();
 
-  const { text, sources } = await askVertexWithSearch(
-    prompt,
-    undefined,
-    timeoutMs,
-    "factual_verification"
-  );
+  // Recorta desde la primera llave hasta la última llave antes de parsear.
+  const start = cleaned.indexOf('{');
+  const end = cleaned.lastIndexOf('}');
 
-  let cleaned = text.replace(/```json\s?/g, '').replace(/```\s?/g, '').trim();
-  let evaluation;
-  try {
-    evaluation = JSON.parse(cleaned);
-  } catch (err) {
-    console.error(`   ⚠️ No se pudo parsear la respuesta de evaluación como JSON. Se marca como evidencia insuficiente. Respuesta cruda: ${cleaned.substring(0, 200)}`);
-    evaluation = { estado: "evidencia_insuficiente", justificacion: "Error al interpretar la respuesta del evaluador." };
+  if (start < 0 || end <= start) {
+    const error = new Error('evidencePipeline: la respuesta no contiene un objeto JSON');
+    error.code = 'EVIDENCE_INVALID_JSON';
+    throw error;
   }
 
-  // Las fuentes son las reales que devolvió la búsqueda de Google — nunca
-  // las inventa Gemini, y solo se adjuntan si efectivamente hubo búsqueda.
+  let parsed;
+  try {
+    parsed = JSON.parse(cleaned.slice(start, end + 1));
+  } catch {
+    const error = new Error('evidencePipeline: JSON inválido');
+    error.code = 'EVIDENCE_INVALID_JSON';
+    throw error;
+  }
+
+  return parsed;
+}
+
+async function evaluateClaim(claim, timeoutMs = 50000) {
+  if (!claim || typeof claim.canonical_text !== 'string') {
+    throw new TypeError('evaluateClaim requiere claim.canonical_text');
+  }
+
+  const messages = [{
+    role: 'user',
+    content: `
+Verifica esta afirmación usando exclusivamente resultados reales obtenidos mediante
+Google Search en esta consulta. No uses conocimiento entrenado como evidencia.
+
+AFIRMACIÓN: ${JSON.stringify(claim.canonical_text)}
+TIPO: ${claim.tipo || 'no especificado'}
+
+REGLAS:
+- Basa la evaluación únicamente en resultados de búsqueda actuales.
+- No inventes fuentes, enlaces, citas ni resultados.
+- Si no hay resultados concretos suficientes, usa "evidencia_insuficiente".
+- Usa "verificado" solo si fuentes concretas respaldan la afirmación.
+- Usa "refutado" solo si fuentes concretas la contradicen.
+- Usa "evidencia_en_conflicto" si fuentes concretas se contradicen.
+- La ausencia de resultados no refuta la afirmación.
+
+Devuelve exclusivamente este objeto JSON:
+{
+  "estado": "verificado|refutado|evidencia_en_conflicto|evidencia_insuficiente",
+  "justificacion": "explicación breve basada en los resultados encontrados"
+}`
+  }];
+
+  // public-claims no recibe documento original ni clave personal.
+  const result = await AI.complete({
+    policy: 'public-claims',
+    messages,
+    temperature: 0,
+    maxTokens: 1500,
+    timeoutMs,
+    json: true
+  });
+
+  const sources = result && Array.isArray(result.sources)
+    ? result.sources
+    : [];
+
+  if (
+    !result ||
+    result.status === 'verificacion_no_disponible' ||
+    sources.length === 0
+  ) {
+    return insufficient(
+      'No se obtuvieron fuentes reales mediante Google Search; la afirmación no pudo verificarse.',
+      sources
+    );
+  }
+
+  const evaluation = parseEvaluation(result);
+  const allowed = new Set([
+    'verificado',
+    'refutado',
+    'evidencia_en_conflicto',
+    'evidencia_insuficiente'
+  ]);
+
+  if (!allowed.has(evaluation.estado)) {
+    return insufficient(
+      'La respuesta del proveedor no contiene un estado de verificación válido.',
+      sources
+    );
+  }
+
   evaluation.fuentes_relevantes = sources;
+  evaluation.verificacion_no_disponible = false;
+
+  if (typeof evaluation.justificacion !== 'string') {
+    evaluation.justificacion = 'La respuesta no incluyó una justificación válida.';
+  }
+
   return evaluation;
 }
 
-// Cuántas verificaciones con búsqueda corren a la vez. Antes eran todas
-// juntas (Promise.all sin tope): un documento con muchas afirmaciones
-// disparaba decenas de llamadas simultáneas al proveedor.
-const FACTUAL_CONCURRENCY = Math.max(1, Number(process.env.FACTUAL_CONCURRENCY || "3"));
-
 async function mapConLimite(items, limite, fn) {
-  const resultados = new Array(items.length);
-  let siguiente = 0;
-  async function trabajador() {
-    while (siguiente < items.length) {
-      const i = siguiente++;
-      resultados[i] = await fn(items[i], i);
+  const results = new Array(items.length);
+  let next = 0;
+
+  async function worker() {
+    while (true) {
+      const index = next++;
+      if (index >= items.length) return;
+      results[index] = await fn(items[index], index);
     }
   }
-  await Promise.all(Array.from({ length: Math.min(limite, items.length) }, trabajador));
-  return resultados;
+
+  await Promise.all(
+    Array.from(
+      { length: Math.min(limite, items.length) },
+      () => worker()
+    )
+  );
+
+  return results;
 }
 
 async function verifyClaims(claims, timeoutMs = 50000) {
+  if (!Array.isArray(claims)) {
+    throw new TypeError('verifyClaims requiere un array');
+  }
+
   const results = {
     claims_verificados: [],
     claims_refutados: [],
@@ -85,44 +162,47 @@ async function verifyClaims(claims, timeoutMs = 50000) {
     claims_evidencia_insuficiente: []
   };
 
-  // En paralelo, pero con tope (FACTUAL_CONCURRENCY) y conservando el orden.
-  const evaluaciones = await mapConLimite(
+  const evaluations = await mapConLimite(
     claims,
     FACTUAL_CONCURRENCY,
-    async (claim) => {
-      console.log(`   🔎 Verificando con búsqueda real (Vertex grounding): "${claim.canonical_text.substring(0, 80)}..."`);
+    async claim => {
       try {
-        const evaluation = await evaluateClaim(claim, timeoutMs);
-        return { claim, evaluation };
-      } catch (err) {
-        console.error(`   ❌ Error al verificar claim ${claim.claim_id}:`, err.message);
+        return {
+          claim,
+          evaluation: await evaluateClaim(claim, timeoutMs)
+        };
+      } catch (error) {
+        console.error(
+          `[SOPHIA-EVIDENCE] Error al verificar ${claim.claim_id || 'claim'}:`,
+          error.message
+        );
 
         return {
           claim,
           evaluation: {
-            estado: "evidencia_insuficiente",
-            fuentes_relevantes: [],
+            ...insufficient('Error técnico durante la verificación.'),
             error_tecnico: true,
-            error_mensaje: err.message
+            error_mensaje: error.message
           }
         };
       }
     }
   );
 
-  for (const { claim, evaluation } of evaluaciones) {
+  for (const { claim, evaluation } of evaluations) {
     const entry = {
       claim_id: claim.claim_id,
       canonical_text: claim.canonical_text,
       original_texts: claim.original_texts,
       estado: evaluation.estado,
       fuentes: evaluation.fuentes_relevantes || [],
-      ...(evaluation.error_tecnico === true
+      ...(evaluation.verificacion_no_disponible
+        ? { verificacion_no_disponible: true }
+        : {}),
+      ...(evaluation.error_tecnico
         ? {
             error_tecnico: true,
-            error_mensaje:
-              evaluation.error_mensaje ||
-              "Error técnico durante la verificación"
+            error_mensaje: evaluation.error_mensaje
           }
         : {})
     };
@@ -145,4 +225,8 @@ async function verifyClaims(claims, timeoutMs = 50000) {
   return results;
 }
 
-module.exports = { verifyClaims };
+module.exports = {
+  evaluateClaim,
+  verifyClaims,
+  FACTUAL_CONCURRENCY
+};

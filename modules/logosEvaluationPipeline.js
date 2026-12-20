@@ -11,7 +11,23 @@
 //   Etapa 2 (comprensión cruzada, steelman y mapeo relacional fusionados) — depende de Etapa 1
 //   Etapa 3 (síntesis + preguntas) — depende de la Etapa 2
 
-const { askVertex } = require("./vertexClient");
+const AI = require("./AIProviderManager");
+
+async function askLogosAI(prompt, temperature, timeoutMs, personalGroqKey) {
+  const result = await AI.complete({
+    policy: "sensitive",
+    messages: [{ role: "user", content: prompt }],
+    personalGroqKey: typeof personalGroqKey === "string" && personalGroqKey.startsWith("gsk_") ? personalGroqKey : undefined,
+    temperature,
+    maxTokens: 4000,
+    timeoutMs,
+    json: true
+  });
+  if (!result || typeof result.text !== "string" || !result.text.trim()) {
+    throw new Error("LOGOS: el gestor de IA no devolvió contenido.");
+  }
+  return result.text;
+}
 
 function extractJson(rawText, etapa = "logos") {
   let cleaned = String(rawText || "").replace(/```json\s?/g, "").replace(/```\s?/g, "").trim();
@@ -103,7 +119,7 @@ function validarSintesis(r) {
 }
 
 // ─── ETAPA 1 — Reconstrucción (síntesis descriptiva) ──────────────────
-async function reconstructPosition(texto, etiqueta) {
+async function reconstructPosition(texto, etiqueta, personalGroqKey) {
   console.log(`   🧩 [Logos] Reconstruyendo Posición ${etiqueta}...`);
 
   const prompt = `
@@ -142,14 +158,14 @@ Devuelve EXCLUSIVAMENTE un JSON, sin texto adicional:
   "supuestos": [{ "texto": "..." }]
 }`;
 
-  const raw = await askVertex(prompt, "gemini-3.6-flash", 50000, { temperature: 0.15 }, `reconstruction_${etiqueta}`);
+  const raw = await askLogosAI(prompt, 0.15, 50000, personalGroqKey);
   return validarReconstruccion(extractJson(raw, `reconstrucción ${etiqueta}`), etiqueta);
 }
 
 // ─── ETAPA 2 — Análisis relacional unificado (Comprensión Cruzada + Steelman + Mapeo) ───
 // Fusión optimizada: procesa las reconstrucciones de A y B en una sola llamada a la IA
 // para evitar duplicar el input en la red y optimizar uso de tokens.
-async function relationalAnalysis(reconA, reconB) {
+async function relationalAnalysis(reconA, reconB, personalGroqKey) {
   console.log(`   🔄🗺️ [Logos] Análisis relacional unificado (Comprensión cruzada, steelman y mapeo)...`);
 
   const prompt = `
@@ -201,12 +217,12 @@ Devuelve EXCLUSIVAMENTE un JSON con esta estructura exacta:
   "convergencias": [{ "texto": "...", "estado": "encontrada" }]
 }`;
 
-  const raw = await askVertex(prompt, "gemini-3.6-flash", 50000, { temperature: 0.25 }, "relational_analysis");
+  const raw = await askLogosAI(prompt, 0.25, 50000, personalGroqKey);
   return validarRelacional(extractJson(raw, "análisis relacional"));
 }
 
 // ─── ETAPA 3 — Síntesis relacional + generativa + preguntas ──────────
-async function synthesize(reconA, reconB, analisisRelacional) {
+async function synthesize(reconA, reconB, analisisRelacional, personalGroqKey) {
   console.log(`   ✨ [Logos] Síntesis relacional y generativa...`);
 
   const prompt = `
@@ -238,12 +254,12 @@ Devuelve EXCLUSIVAMENTE un JSON:
   "preguntas_deliberativas": ["..."]
 }`;
 
-  const raw = await askVertex(prompt, "gemini-3.6-flash", 50000, { temperature: 0.4 }, "synthesis");
+  const raw = await askLogosAI(prompt, 0.4, 50000, personalGroqKey);
   return validarSintesis(extractJson(raw, "síntesis"));
 }
 
 // ─── ENSAMBLADO DEL PIPELINE COMPLETO ──────────────────────────────────
-async function compare({ posicionA, posicionB }) {
+async function compare({ posicionA, posicionB, personalGroqKey }) {
   console.log("🔺 [Logos] PIPELINE START");
 
   if (!posicionA || !posicionA.trim() || !posicionB || !posicionB.trim()) {
@@ -253,17 +269,17 @@ async function compare({ posicionA, posicionB }) {
   // Etapa 1 — Reconstrucciones en paralelo.
   console.log("📊 [Logos] PIPELINE STEP 1: Reconstrucción de A y B...");
   const [reconA, reconB] = await Promise.all([
-    reconstructPosition(posicionA, "A"),
-    reconstructPosition(posicionB, "B")
+    reconstructPosition(posicionA, "A", personalGroqKey),
+    reconstructPosition(posicionB, "B", personalGroqKey)
   ]);
 
   // Etapa 2 — Análisis relacional unificado (Fusión de 2a y 2b).
   console.log("📊 [Logos] PIPELINE STEP 2: Análisis relacional unificado...");
-  const analisisRelacional = await relationalAnalysis(reconA, reconB);
+  const analisisRelacional = await relationalAnalysis(reconA, reconB, personalGroqKey);
 
   // Etapa 3 — Síntesis basada en el análisis unificado.
   console.log("📊 [Logos] PIPELINE STEP 3: Síntesis...");
-  const sintesis = await synthesize(reconA, reconB, analisisRelacional);
+  const sintesis = await synthesize(reconA, reconB, analisisRelacional, personalGroqKey);
 
   console.log("🏁 [Logos] PIPELINE COMPLETE");
 

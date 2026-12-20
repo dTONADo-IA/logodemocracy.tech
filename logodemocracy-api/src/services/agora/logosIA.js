@@ -7,7 +7,37 @@
 'use strict';
 const { VALORES } = require('./valores');
 
-function ia() { return require('../parecido/groq'); }
+
+const AI = require('../../../../modules/AIProviderManager');
+
+function extraerJSON(texto) {
+  const limpio = String(texto || '').trim()
+    .replace(/^```(?:json)?\s*/i, '')
+    .replace(/\s*```$/, '');
+  try { return JSON.parse(limpio); } catch (_) {}
+  const inicio = limpio.indexOf('{');
+  const fin = limpio.lastIndexOf('}');
+  if (inicio >= 0 && fin > inicio) {
+    try { return JSON.parse(limpio.slice(inicio, fin + 1)); } catch (_) {}
+  }
+  throw new Error('La respuesta de IA no contiene JSON válido.');
+}
+
+function ia() {
+  return {
+    pedirJSON: async (messages, options = {}) => {
+      const resultado = await AI.complete({
+        policy: 'platform-safety',
+        messages,
+        temperature: options.temperature,
+        maxTokens: options.max_tokens,
+        timeoutMs: 30000,
+        json: true
+      });
+      return { datos: extraerJSON(resultado.text) };
+    }
+  };
+}
 const corto = (s, n) => String(s || '').replace(/\s+/g, ' ').trim().slice(0, n);
 const limpiar = (s, n) => corto(s, n).replace(/^["«]+|["»]+$/g, '');
 

@@ -6,68 +6,27 @@
    declara disponibles, así un modelo retirado no vuelve a dar 404. */
 'use strict';
 
-const DESCANSO_MS = 60 * 1000;
 const ESPERA_MS = parseInt(process.env.PARECIDO_TIMEOUT_MS || '25000', 10);
-const UA = 'LogoDemocracy-parecido/2';
+const AI = require('../../../../modules/AIProviderManager');
 
-const PROVEEDORES = [
-  {
-    id: 'groq',
-    nombre: 'Groq',
-    clave: () => process.env.GROQ_API_KEY,
-    base: 'https://api.groq.com/openai/v1',
-    fijo: () => process.env.PARECIDO_GROQ_MODEL,
-    preferidos: ['openai/gpt-oss-120b', 'openai/gpt-oss-20b', 'llama-3.3-70b-versatile', 'qwen/qwen3-32b'],
-    elegir: ids => ids.find(i => /gpt-oss|llama|qwen|kimi/i.test(i) && !/guard|whisper|tts|prompt/i.test(i)),
-    extra: (modelo, json) => Object.assign(json ? { response_format: { type: 'json_object' } } : {}, /gpt-oss/.test(modelo) ? { reasoning_effort: 'medium' } : {})
-  },
-  {
-    id: 'gemini',
-    nombre: 'Google AI Studio',
-    clave: () => process.env.GEMINI_API_KEY,
-    base: 'https://generativelanguage.googleapis.com/v1beta/openai',
-    fijo: () => process.env.PARECIDO_GEMINI_MODEL,
-    preferidos: [],
-    // El Flash de versión más alta (sin «lite», imagen, audio ni vista previa si hay estable).
-    elegir: ids => {
-      const lim = ids.map(i => i.replace(/^models\//, ''))
-        .filter(i => /^gemini-\d+(\.\d+)?-flash(-latest)?$/.test(i));
-      lim.sort((a, b) => parseFloat(b.split('-')[1]) - parseFloat(a.split('-')[1]));
-      return lim[0] || ids.map(i => i.replace(/^models\//, '')).find(i => /^gemini-.*flash/.test(i) && !/lite|image|tts|audio|live|embed/.test(i));
-    },
-    respaldo: 'gemini-flash-latest',
-    extra: () => ({ reasoning_effort: 'low' })
-  }
-];
-
-const estado = {}; // id -> { hasta: ms de descanso, modelo, modeloAt }
-
-function activos() { return PROVEEDORES.filter(p => p.clave()); }
-
-async function pedir(url, clave, cuerpo, metodo) {
-  const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), ESPERA_MS);
-  try {
-    const r = await fetch(url, {
-      method: metodo || 'POST', signal: ctl.signal,
-      headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + clave, 'User-Agent': UA },
-      body: cuerpo ? JSON.stringify(cuerpo) : undefined
-    });
-    let j = null; try { j = await r.json(); } catch (e) {}
-    return { status: r.status, j };
-  } catch (e) {
-    return { status: 0, j: null, error: e.name === 'AbortError' ? 'tardó demasiado' : e.message };
-  } finally { clearTimeout(t); }
+function configurados() {
+  const s = AI.getStatus();
+  return {
+    groq: !!s.groq.configured,
+    cloudflare: !!s.cloudflare.configured,
+    gemini: !!s.gemini.configured
+  };
 }
 
-async function modeloDe(p) {
-  if (p.fijo()) return p.fijo();
-  const e = estado[p.id] || (estado[p.id] = {});
-  if (e.modelo && Date.now() - e.modeloAt < 6 * 3600e3) return e.modelo;
-  const r = await pedir(p.base + '/models', p.clave(), null, 'GET');
-  const ids = r.status === 200 && r.j && Array.isArray(r.j.data) ? r.j.data.map(m => String(m.id)) : [];
-  const elegido = p.preferidos.find(m => ids.includes(m)) || (ids.length ? p.elegir(ids) : null) || p.preferidos[0] || p.respaldo;
-  if (ids.length) { e.modelo = elegido; e.modeloAt = Date.now(); }
-  return elegido;
+function elegirGemini(ids) {
+  const lista = Array.isArray(ids)
+    ? ids.map(i => String(i).replace(/^models\//, ''))
+    : [];
+  const flash = lista.filter(i => /^gemini-\d+(\.\d+)?-flash(-latest)?$/.test(i));
+  flash.sort((a, b) => parseFloat(b.split('-')[1]) - parseFloat(a.split('-')[1]));
+  return flash[0] || lista.find(i =>
+    /^gemini-.*flash/i.test(i) && !/lite|image|tts|audio|live|embed/i.test(i)
+  );
 }
 
 function extraerJSON(txt) {
@@ -79,60 +38,75 @@ function extraerJSON(txt) {
   return null;
 }
 
-async function llamar(msgs, { json, max_tokens, temperature, idioma }) {
-  if (idioma !== false) msgs = require('../../../../modules/idiomaIA').aplicarAMensajes(msgs);
-  const lista = activos();
-  if (!lista.length) throw Object.assign(new Error('La IA de este módulo aún no está activada en el servidor.'), { status: 503 });
-  // Primero los que no están descansando; si todos descansan, se intenta igual.
-  const ahora = Date.now();
-  const orden = lista.filter(p => !(estado[p.id] && estado[p.id].hasta > ahora))
-    .concat(lista.filter(p => estado[p.id] && estado[p.id].hasta > ahora));
-  const fallos = [];
-  for (const p of orden) {
-    const modelo = await modeloDe(p);
-    let r = await pedir(p.base + '/chat/completions', p.clave(),
-      Object.assign({ model: modelo, messages: msgs, temperature, max_tokens }, p.extra(modelo, json)));
-    // A veces el modo JSON estricto rechaza una respuesta válida (400): se repite sin ese modo
-    // y el JSON se extrae del texto.
-    if (r.status === 400 && json) {
-      const sinModo = p.extra(modelo, json); delete sinModo.response_format;
-      r = await pedir(p.base + '/chat/completions', p.clave(),
-        Object.assign({ model: modelo, messages: msgs, temperature, max_tokens: Math.round(max_tokens * 1.5) }, sinModo));
-    }
-    if (r.status === 200) {
-      const txt = r.j && r.j.choices && r.j.choices[0] && r.j.choices[0].message && r.j.choices[0].message.content;
-      if (txt) {
-        if (!json) return { texto: txt, modelo, proveedor: p.id };
-        const datos = extraerJSON(txt);
-        if (datos) return { datos, modelo, proveedor: p.id };
-        fallos.push(p.nombre + ': respuesta mal formada'); continue;
-      }
-      fallos.push(p.nombre + ': respuesta vacía'); continue;
-    }
-    const e = estado[p.id] || (estado[p.id] = {});
-    if (r.status === 404) e.modelo = null;          // modelo retirado: volver a elegir
-    if (r.status === 429 || r.status >= 500 || r.status === 0) e.hasta = Date.now() + DESCANSO_MS;
-    fallos.push(p.nombre + ': ' + (r.status === 429 ? 'muchas peticiones' : (r.error || ('código ' + r.status))));
+async function llamar(msgs, { json, max_tokens, temperature, idioma } = {}) {
+  if (idioma !== false) {
+    msgs = require('../../../../modules/idiomaIA').aplicarAMensajes(msgs);
   }
-  throw Object.assign(new Error('La IA está muy ocupada en este momento (' + fallos.join('; ') + '). Intenta de nuevo en un minuto.'), { status: 503 });
+
+  const resultado = await AI.complete({
+    policy: 'standard',
+    messages: msgs,
+    temperature,
+    maxTokens: max_tokens,
+    timeoutMs: ESPERA_MS,
+    json: !!json
+  });
+
+  if (!json) {
+    return {
+      texto: resultado.text,
+      modelo: resultado.model,
+      proveedor: resultado.provider
+    };
+  }
+
+  return {
+    datos: extraerJSON(resultado.text),
+    modelo: resultado.model,
+    proveedor: resultado.provider
+  };
 }
 
 async function probar() {
-  const out = {};
-  for (const p of PROVEEDORES) {
-    if (!p.clave()) { out[p.id] = { configurado: false }; continue; }
-    const modelo = await modeloDe(p);
-    const r = await pedir(p.base + '/chat/completions', p.clave(), Object.assign({ model: modelo, messages: [{ role: 'user', content: 'Responde solo: ok' }], max_tokens: 400 }, p.extra(modelo, false)));
-    out[p.id] = { configurado: true, modelo, funciona: r.status === 200, codigo: r.status };
+  const s = AI.getStatus();
+  const c = AI._config && AI._config.providers
+    ? AI._config.providers
+    : {};
+
+  function estadoProveedor(nombre, modelo) {
+    const p = s[nombre] || {};
+    const configured = !!p.configured;
+    const coolingDown = !!p.coolingDown;
+
+    return {
+      configurado: configured,
+      modelo: modelo == null ? null : modelo,
+      funciona: configured && !coolingDown,
+      codigo: coolingDown ? 429 : (configured ? null : 'SIN_CLAVE')
+    };
   }
-  return out;
+
+  return {
+    groq: estadoProveedor(
+      'groq',
+      c.groq && c.groq.models ? c.groq.models.fast : null
+    ),
+    cloudflare: estadoProveedor(
+      'cloudflare',
+      c.cloudflare ? c.cloudflare.model : null
+    ),
+    gemini: estadoProveedor(
+      'gemini',
+      c.gemini && c.gemini.models ? c.gemini.models.fast : null
+    )
+  };
 }
 
 module.exports = {
   pedirJSON: (msgs, o) => llamar(msgs, Object.assign({ json: true }, o)),
   pedirTexto: (msgs, o) => llamar(msgs, Object.assign({ json: false }, o)),
-  configurados: () => PROVEEDORES.reduce((a, p) => (a[p.id] = !!p.clave(), a), {}),
+  configurados,
   probar,
   _extraerJSON: extraerJSON,
-  _elegirGemini: ids => PROVEEDORES[1].elegir(ids)
+  _elegirGemini: elegirGemini
 };

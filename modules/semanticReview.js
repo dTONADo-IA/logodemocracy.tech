@@ -4,7 +4,7 @@
 // Principio fundamental: NO tiene autoridad sobre el Protocolo SOPHIA.
 // Solo interpreta activaciones ya producidas por Capa 1. No modifica IRD, átomos ni puntajes.
 
-const { askVertex } = require("./vertexClient");
+const AI = require("./AIProviderManager");
 
 // ─── Umbrales y Constantes ────────────────────────────────
 const UMBRAL_CONFIANZA = 0.65; // Bajo este umbral, se marca para revisión humana
@@ -106,7 +106,7 @@ function extraerContexto(fragmento, documentoCompleto) {
 /**
  * Analiza una activación de Capa 1 para determinar si es un falso positivo contextual.
  */
-async function analizarPenalizacion(evidencia, documentoCompleto) {
+async function analizarPenalizacion(evidencia, documentoCompleto, { personalGroqKey } = {}) {
   const contextoAcotado = extraerContexto(evidencia.fragmento, documentoCompleto);
 
   const prompt = `Eres el Revisor Semántico de Capa 3 de SOPHIA.
@@ -151,8 +151,26 @@ Responde ÚNICAMENTE con el siguiente formato JSON:
 }`;
 
   try {
-    const response = await askVertex(prompt, undefined, undefined, undefined, "semantic_review");
-    let cleaned = response.replace(/```json\s?/g, '').replace(/```\s?/g, '').trim();
+    const aiOptions = {
+      policy: "sensitive",
+      messages: [{ role: "user", content: prompt }],
+      temperature: 0.2,
+      maxTokens: 1200,
+      timeoutMs: 30000,
+      json: true
+    };
+
+    if (typeof personalGroqKey === "string" && personalGroqKey.startsWith("gsk_")) {
+      aiOptions.personalGroqKey = personalGroqKey;
+    }
+
+    const response = await AI.complete(aiOptions);
+    const responseText = response && typeof response.text === "string" ? response.text : "";
+    if (!responseText.trim()) {
+      throw new Error("El proveedor de IA devolvió una respuesta vacía");
+    }
+
+    let cleaned = responseText.replace(/\`\`\`json\s?/g, '').replace(/\`\`\`\s?/g, '').trim();
 
     const jsonMatch = cleaned.match(/\{[\s\S]*\}/);
     if (!jsonMatch) {
@@ -196,12 +214,16 @@ Responde ÚNICAMENTE con el siguiente formato JSON:
 /**
  * Procesa todas las activaciones de una evaluación.
  */
-async function procesarPenalizaciones(evidencias, documentoCompleto) {
+async function procesarPenalizaciones(evidencias, documentoCompleto, { personalGroqKey } = {}) {
   if (!evidencias || evidencias.length === 0) return [];
 
   const resultados = [];
   for (const evidencia of evidencias) {
-    const revision = await analizarPenalizacion(evidencia, documentoCompleto);
+    const revision = await analizarPenalizacion(evidencia, documentoCompleto, {
+      personalGroqKey: typeof personalGroqKey === "string" && personalGroqKey.startsWith("gsk_")
+        ? personalGroqKey
+        : undefined
+    });
     resultados.push({
       ...evidencia,
       revision_semantica: revision

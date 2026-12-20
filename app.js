@@ -16,7 +16,9 @@ const profileRoutes = require("./logodemocracy-api/src/routes/profileRoutes");
 const authRoutes = require("./logodemocracy-api/src/routes/authRoutes");
 const { getAcademyAnalysis } = require("./modules/sophiaAcademyPipeline");
 const connectDB = require("./logodemocracy-api/src/config/db");
-const { mongooseServerless } = require("./logodemocracy-api/src/config/mongooseServerless");
+const { mongooseServerless, connectMongoServerless } = require("./logodemocracy-api/src/config/mongooseServerless");
+const { optionalAuth } = require("./logodemocracy-api/src/middlewares/auth");
+const userGroqKey = require("./logodemocracy-api/src/services/userGroqKey");
 
 const PROTOCOL = {
   version: "4.0"
@@ -29,6 +31,37 @@ function requireJwtSecret() {
     throw new Error("JWT_SECRET no está configurada");
   }
   return secret;
+}
+
+async function optionalAuthWithDatabase(req, res, next) {
+  const authorization = req.headers && req.headers.authorization;
+  if (!authorization) {
+    req.user = null;
+    return next();
+  }
+  try {
+    await connectMongoServerless();
+    return optionalAuth(req, res, next);
+  } catch (error) {
+    req.user = null;
+    console.warn("[AI] MongoDB no disponible para sesión opcional; se continúa sin clave personal.");
+    return next();
+  }
+}
+
+async function getOptionalPersonalGroqKey(req) {
+  const user = req.user;
+  const userId = user && (user._id || user.id || user.userId);
+  if (!userId) return undefined;
+  try {
+    const key = await userGroqKey.getForUser(String(userId));
+    return typeof key === "string" && key.trim().startsWith("gsk_")
+      ? key.trim()
+      : undefined;
+  } catch (error) {
+    console.warn("[AI] Clave personal no disponible; se continúa sin ella.");
+    return undefined;
+  }
 }
 
 const app = express();
@@ -829,12 +862,13 @@ app.post(
 // ─── Evaluación con SOPHIA (Sin Caché) ─────────────────
 app.post(
   "/api/sophia/evaluate",
+  optionalAuthWithDatabase,
   async (req, res) => {
     try {
-      const {
-        text,
-        userId
-      } = req.body;
+      const { text } = req.body;
+      const authenticatedUser = req.user;
+      const userId = authenticatedUser && (authenticatedUser._id || authenticatedUser.id || authenticatedUser.userId) ? String(authenticatedUser._id || authenticatedUser.id || authenticatedUser.userId) : null;
+      const personalGroqKey = await getOptionalPersonalGroqKey(req);
 
       if (
         !text ||
@@ -856,7 +890,8 @@ app.post(
       }
 
       const report = await evaluate({
-        text
+        text,
+        personalGroqKey
       });
 
       if (userId) {
@@ -968,6 +1003,7 @@ const {
 
 app.post(
   "/api/logos/compare",
+  optionalAuthWithDatabase,
   async (req, res) => {
     try {
       const {
@@ -987,10 +1023,12 @@ app.post(
         });
       }
 
+      const personalGroqKey = await getOptionalPersonalGroqKey(req);
       const resultado =
         await compareWithLogos({
           posicionA,
-          posicionB
+          posicionB,
+          personalGroqKey
         });
 
       res.json(resultado);

@@ -132,7 +132,12 @@ async function conservar(convId) {
 async function vigilarConIA(c, seq) {
   const cada = REVISION_CADA[c.grupo] || 6;
   if (seq - (c.revisadaHasta || 0) < cada) return;
-  const r = await Conversacion.findOneAndUpdate({ _id: c._id, revisadaHasta: c.revisadaHasta || 0 }, { $set: { revisadaHasta: seq } }, { new: true, lean: true });
+  const revisadaHastaAnterior = c.revisadaHasta || 0;
+  const r = await Conversacion.findOneAndUpdate(
+    { _id: c._id, revisadaHasta: revisadaHastaAnterior },
+    { $set: { revisadaHasta: seq } },
+    { new: true, lean: true }
+  );
   if (!r) return; // otra petición ya la está revisando
   try {
     const todos = await Mensaje.find({ conversacionId: String(c._id), de: { $in: [0, 1] } }).sort({ seq: 1 }).limit(60).lean();
@@ -141,7 +146,30 @@ async function vigilarConIA(c, seq) {
     if (v.riesgo === 'alto') await alertar(c, { tipo: 'ia', categoria: v.categoria, explicacion: v.explicacion, quien, usuario: quien == null ? null : c.usuarios[quien] }, true);
     else if (v.riesgo === 'bajo' && c.grupo === 'adolescente') await alertar(c, { tipo: 'ia', categoria: v.categoria, explicacion: v.explicacion, quien, usuario: quien == null ? null : c.usuarios[quien] }, false);
   } catch (e) {
-    // Sin IA siguen funcionando los filtros locales y el botón de reporte.
+    try {
+      await Conversacion.updateOne(
+        { _id: c._id, revisadaHasta: seq },
+        { $set: { revisadaHasta: revisadaHastaAnterior } }
+      );
+    } catch (rollbackError) {
+      console.error('[Ágora] no se pudo restaurar revisadaHasta:', rollbackError.message);
+    }
+
+    try {
+      await registrar({
+        tipo: 'revision_ia_fallida',
+        objeto: String(c._id),
+        datos: {
+          modulo: 'agora',
+          seq,
+          grupo: c.grupo,
+          error: String(e && (e.message || e) || 'Error desconocido').slice(0, 300)
+        }
+      });
+    } catch (registroError) {
+      console.error('[Ágora] no se pudo registrar el fallo de revisión IA:', registroError.message);
+    }
+
     console.error('[Ágora] revisión IA no disponible:', e.message);
   }
 }
