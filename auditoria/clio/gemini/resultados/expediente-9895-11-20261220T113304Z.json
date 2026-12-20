@@ -1,0 +1,1787 @@
+{
+ "meta": {
+  "boletin": "9895-11",
+  "pais": "CL",
+  "version": "vivo-5",
+  "consultado": "2026-12-20T11:33:08.629Z",
+  "capas": {
+   "HECHO": "Hecho",
+   "PATRON": "Patrón",
+   "HIPOTESIS": "Hipótesis",
+   "OPACIDAD": "Zona oscura",
+   "PREGUNTA": "Pregunta"
+  },
+  "fuentes": [
+   {
+    "nombre": "Cámara · datos abiertos",
+    "url": "https://opendata.camara.cl/camaradiputados/WServices/WSLegislativo.asmx/retornarVotacionesXProyectoLey?prmNumeroBoletin=9895-11",
+    "humano": "https://www.camara.cl/legislacion/ProyectosDeLey/tramitacion.aspx?prmBOLETIN=9895-11",
+    "consultado": "2026-12-20T11:33:08.629Z",
+    "oficial": true
+   },
+   {
+    "nombre": "BCN · datos abiertos",
+    "url": "http://datos.bcn.cl/recurso/cl/proyecto-de-ley/9895-11",
+    "humano": "http://datos.bcn.cl/recurso/cl/proyecto-de-ley/9895-11",
+    "consultado": "2026-12-20T11:33:08.629Z",
+    "oficial": true
+   },
+   {
+    "nombre": "Senado",
+    "url": "https://tramitacion.senado.cl/wspublico/tramitacion.php?boletin=9895",
+    "humano": "https://tramitacion.senado.cl/appsenado/templates/tramitacion/index.php?boletin_ini=9895-11",
+    "consultado": null,
+    "oficial": false,
+    "manual": true
+   }
+  ],
+  "estado_fuentes": {
+   "camara": "consultada",
+   "bcn": "consultada",
+   "senado": "pendiente"
+  },
+  "bcn": {
+   "tramites": 49
+  },
+  "senado": null
+ },
+ "ficha": {
+  "capa": "HECHO",
+  "titulo": "Regula la despenalización de la interrupción voluntaria del embarazo en tres causales",
+  "fecha_ingreso": "2015-01-31",
+  "iniciativa": "Mensaje",
+  "camara_origen": "Cámara de Diputados",
+  "etapa": null,
+  "subetapa": null,
+  "estado": null,
+  "ley": null,
+  "fecha_publicacion": null,
+  "fecha_promulgacion": null,
+  "fuente_ley": null,
+  "urgencia": null,
+  "autores": [],
+  "materias": [
+   "ABORTO",
+   "ABORTO TERAPEUTICO",
+   "INTERRUPCIÓN DEL EMBARAZO",
+   "EMBARAZO",
+   "DESPENALIZACIÓN DEL ABORTO"
+  ],
+  "link_mocion": null,
+  "link_ley": null,
+  "fuente": {
+   "nombre": "Cámara · datos abiertos",
+   "url": "https://opendata.camara.cl/camaradiputados/WServices/WSLegislativo.asmx/retornarVotacionesXProyectoLey?prmNumeroBoletin=9895-11",
+   "humano": "https://www.camara.cl/legislacion/ProyectosDeLey/tramitacion.aspx?prmBOLETIN=9895-11",
+   "consultado": "2026-12-20T11:33:08.629Z",
+   "oficial": true
+  }
+ },
+ "hitos": [
+  {
+   "id": "H-f3ccbaa",
+   "capa": "HECHO",
+   "fecha": "2015-01-31",
+   "titulo": "Ingreso del proyecto (mensaje) en Cámara de Diputados",
+   "etapa": "Ingreso",
+   "camara": "Cámara de Diputados",
+   "origen": "Cámara",
+   "fuente": {
+    "nombre": "Cámara · datos abiertos",
+    "url": "https://opendata.camara.cl/camaradiputados/WServices/WSLegislativo.asmx/retornarVotacionesXProyectoLey?prmNumeroBoletin=9895-11",
+    "humano": "https://www.camara.cl/legislacion/ProyectosDeLey/tramitacion.aspx?prmBOLETIN=9895-11",
+    "consultado": "2026-12-20T11:33:08.629Z",
+    "oficial": true
+   }
+  },
+  {
+   "id": "H-03eeff7",
+   "capa": "HECHO",
+   "fecha": "2015-01-31",
+   "titulo": "Mensaje · Ingreso proyecto de ley",
+   "etapa": "Primer trámite constitucional",
+   "camara": "Cámara",
+   "sesion": "Cámara · sesión ordinaria 123 · legislatura 362",
+   "origen": "BCN",
+   "fuente": {
+    "nombre": "BCN · datos abiertos",
+    "url": "http://datos.bcn.cl/recurso/cl/proyecto-de-ley/9895-11",
+    "humano": "http://datos.bcn.cl/recurso/cl/documento/671379",
+    "consultado": "2026-12-20T11:33:08.629Z",
+    "oficial": true
+   }
+  },
+  {
+   "id": "H-911778d",
+   "capa": "HECHO",
+   "fecha": "2015-01-31",
+   "titulo": "Versión proyecto de ley · Ingreso proyecto de ley",
+   "etapa": "Primer trámite constitucional",
+   "camara": "Cámara",
+   "sesion": "Cámara · sesión ordinaria 123 · legislatura 362",
+   "origen": "BCN",
+   "fuente": {
+    "nombre": "BCN · datos abiertos",
+    "url": "http://datos.bcn.cl/recurso/cl/proyecto-de-ley/9895-11",
+    "humano": "http://datos.bcn.cl/recurso/cl/documento/671569",
+    "consultado": "2026-12-20T11:33:08.629Z",
+    "oficial": true
+   }
+  },
+  {
+   "id": "H-dd6b126",
+   "capa": "HECHO",
+   "fecha": "2015-03-03",
+   "titulo": "Oficio · Oficio a la Corte Suprema",
+   "etapa": "Primer trámite constitucional",
+   "camara": "Cámara",
+   "sesion": "",
+   "origen": "BCN",
+   "fuente": {
+    "nombre": "BCN · datos abiertos",
+    "url": "http://datos.bcn.cl/recurso/cl/proyecto-de-ley/9895-11",
+    "humano": "http://datos.bcn.cl/recurso/cl/documento/671380",
+    "consultado": "2026-12-20T11:33:08.629Z",
+    "oficial": true
+   }
+  },
+  {
+   "id": "H-dc6c6eb",
+   "capa": "HECHO",
+   "fecha": "2015-04-24",
+   "titulo": "Oficio · Oficio de Corte Suprema",
+   "etapa": "Primer trámite constitucional",
+   "camara": "Cámara",
+   "sesion": "Cámara · sesión ordinaria 19 · legislatura 363",
+   "origen": "BCN",
+   "fuente": {
+    "nombre": "BCN · datos abiertos",
+    "url": "http://datos.bcn.cl/recurso/cl/proyecto-de-ley/9895-11",
+    "humano": "http://datos.bcn.cl/recurso/cl/documento/671381",
+    "consultado": "2026-12-20T11:33:08.629Z",
+    "oficial": true
+   }
+  },
+  {
+   "id": "H-a8e9d4e",
+   "capa": "HECHO",
+   "fecha": "2015-08-26",
+   "titulo": "Oficio · Indicaciones del Ejecutivo",
+   "etapa": "Primer trámite constitucional",
+   "camara": "Cámara",
+   "sesion": "Cámara · sesión ordinaria 63 · legislatura 363",
+   "origen": "BCN",
+   "fuente": {
+    "nombre": "BCN · datos abiertos",
+    "url": "http://datos.bcn.cl/recurso/cl/proyecto-de-ley/9895-11",
+    "humano": "http://datos.bcn.cl/recurso/cl/documento/671384",
+    "consultado": "2026-12-20T11:33:08.629Z",
+    "oficial": true
+   }
+  },
+  {
+   "id": "H-2354bc2",
+   "capa": "HECHO",
+   "fecha": "2015-09-01",
+   "titulo": "Oficio · Oficio de comisión a la Corte Suprema",
+   "etapa": "Primer trámite constitucional",
+   "camara": "Cámara",
+   "sesion": "",
+   "origen": "BCN",
+   "fuente": {
+    "nombre": "BCN · datos abiertos",
+    "url": "http://datos.bcn.cl/recurso/cl/proyecto-de-ley/9895-11",
+    "humano": "http://datos.bcn.cl/recurso/cl/documento/671385",
+    "consultado": "2026-12-20T11:33:08.629Z",
+    "oficial": true
+   }
+  },
+  {
+   "id": "H-25c9bf8",
+   "capa": "HECHO",
+   "fecha": "2015-09-15",
+   "titulo": "Informe comisión legislativa",
+   "etapa": "Primer trámite constitucional",
+   "camara": "Cámara",
+   "sesion": "Cámara · sesión ordinaria 72 · legislatura 363",
+   "origen": "BCN",
+   "fuente": {
+    "nombre": "BCN · datos abiertos",
+    "url": "http://datos.bcn.cl/recurso/cl/proyecto-de-ley/9895-11",
+    "humano": "http://datos.bcn.cl/recurso/cl/documento/671386",
+    "consultado": "2026-12-20T11:33:08.629Z",
+    "oficial": true
+   }
+  },
+  {
+   "id": "H-612a95d",
+   "capa": "HECHO",
+   "fecha": "2015-10-02",
+   "titulo": "Oficio · Oficio de la Corte Suprema a comisión",
+   "etapa": "Primer trámite constitucional",
+   "camara": "Cámara",
+   "sesion": "Cámara · sesión ordinaria 78 · legislatura 363",
+   "origen": "BCN",
+   "fuente": {
+    "nombre": "BCN · datos abiertos",
+    "url": "http://datos.bcn.cl/recurso/cl/proyecto-de-ley/9895-11",
+    "humano": "http://datos.bcn.cl/recurso/cl/documento/671571",
+    "consultado": "2026-12-20T11:33:08.629Z",
+    "oficial": true
+   }
+  },
+  {
+   "id": "H-0838c3b",
+   "capa": "HECHO",
+   "fecha": "2016-01-18",
+   "titulo": "Oficio · Indicaciones del Ejecutivo",
+   "etapa": "Primer trámite constitucional",
+   "camara": "Cámara",
+   "sesion": "Cámara · sesión ordinaria 128 · legislatura 363",
+   "origen": "BCN",
+   "fuente": {
+    "nombre": "BCN · datos abiertos",
+    "url": "http://datos.bcn.cl/recurso/cl/proyecto-de-ley/9895-11",
+    "humano": "http://datos.bcn.cl/recurso/cl/documento/671390",
+    "consultado": "2026-12-20T11:33:08.629Z",
+    "oficial": true
+   }
+  },
+  {
+   "id": "H-2e4e53b",
+   "capa": "HECHO",
+   "fecha": "2016-03-09",
+   "titulo": "Informe comisión legislativa",
+   "etapa": "Primer trámite constitucional",
+   "camara": "Cámara",
+   "sesion": "Cámara · sesión ordinaria 1 · legislatura 364",
+   "origen": "BCN",
+   "fuente": {
+    "nombre": "BCN · datos abiertos",
+    "url": "http://datos.bcn.cl/recurso/cl/proyecto-de-ley/9895-11",
+    "humano": "http://datos.bcn.cl/recurso/cl/documento/671393",
+    "consultado": "2026-12-20T11:33:08.629Z",
+    "oficial": true
+   }
+  },
+  {
+   "id": "H-21fdc69",
+   "capa": "HECHO",
+   "fecha": "2016-03-09",
+   "titulo": "Oficio · Indicaciones del Ejecutivo",
+   "etapa": "Primer trámite constitucional",
+   "camara": "Cámara",
+   "sesion": "Cámara · sesión ordinaria 1 · legislatura 364",
+   "origen": "BCN",
+   "fuente": {
+    "nombre": "BCN · datos abiertos",
+    "url": "http://datos.bcn.cl/recurso/cl/proyecto-de-ley/9895-11",
+    "humano": "http://datos.bcn.cl/recurso/cl/documento/671398",
+    "consultado": "2026-12-20T11:33:08.629Z",
+    "oficial": true
+   }
+  },
+  {
+   "id": "H-7626491",
+   "capa": "HECHO",
+   "fecha": "2016-03-15",
+   "titulo": "Informe comisión legislativa",
+   "etapa": "Primer trámite constitucional",
+   "camara": "Cámara",
+   "sesion": "Cámara · sesión ordinaria 1 · legislatura 364",
+   "origen": "BCN",
+   "fuente": {
+    "nombre": "BCN · datos abiertos",
+    "url": "http://datos.bcn.cl/recurso/cl/proyecto-de-ley/9895-11",
+    "humano": "http://datos.bcn.cl/recurso/cl/documento/671396",
+    "consultado": "2026-12-20T11:33:08.629Z",
+    "oficial": true
+   }
+  },
+  {
+   "id": "H-5737615",
+   "capa": "HECHO",
+   "fecha": "2016-03-16",
+   "titulo": "Discusión general",
+   "etapa": "Primer trámite constitucional",
+   "camara": "Cámara",
+   "sesion": "Cámara · sesión ordinaria 2 · legislatura 364",
+   "origen": "BCN",
+   "fuente": {
+    "nombre": "BCN · datos abiertos",
+    "url": "http://datos.bcn.cl/recurso/cl/proyecto-de-ley/9895-11",
+    "humano": "http://datos.bcn.cl/recurso/cl/documento/650858",
+    "consultado": "2026-12-20T11:33:08.629Z",
+    "oficial": true
+   }
+  },
+  {
+   "id": "H-33aef31",
+   "capa": "HECHO",
+   "fecha": "2016-03-17",
+   "titulo": "Discusión general",
+   "etapa": "Primer trámite constitucional",
+   "camara": "Cámara",
+   "sesion": "Cámara · sesión ordinaria 4 · legislatura 364",
+   "origen": "BCN",
+   "fuente": {
+    "nombre": "BCN · datos abiertos",
+    "url": "http://datos.bcn.cl/recurso/cl/proyecto-de-ley/9895-11",
+    "humano": "http://datos.bcn.cl/recurso/cl/documento/650860/seccion/akn650860-po1-ds29",
+    "consultado": "2026-12-20T11:33:08.629Z",
+    "oficial": true
+   }
+  },
+  {
+   "id": "H-f026120",
+   "capa": "HECHO",
+   "fecha": "2016-03-17",
+   "titulo": "Oficio · Oficio de ley a Cámara revisora",
+   "etapa": "Primer trámite constitucional",
+   "camara": "Senado",
+   "sesion": "Senado · sesión ordinaria 3 · legislatura 364",
+   "origen": "BCN",
+   "fuente": {
+    "nombre": "BCN · datos abiertos",
+    "url": "http://datos.bcn.cl/recurso/cl/proyecto-de-ley/9895-11",
+    "humano": "http://datos.bcn.cl/recurso/cl/documento/671400",
+    "consultado": "2026-12-20T11:33:08.629Z",
+    "oficial": true
+   }
+  },
+  {
+   "id": "H-7a942d4",
+   "capa": "HECHO",
+   "fecha": "2016-03-17",
+   "titulo": "Versión proyecto de ley · Oficio de ley a Cámara revisora",
+   "etapa": "Primer trámite constitucional",
+   "camara": "Senado",
+   "sesion": "Senado · sesión ordinaria 3 · legislatura 364",
+   "origen": "BCN",
+   "fuente": {
+    "nombre": "BCN · datos abiertos",
+    "url": "http://datos.bcn.cl/recurso/cl/proyecto-de-ley/9895-11",
+    "humano": "http://datos.bcn.cl/recurso/cl/documento/671613",
+    "consultado": "2026-12-20T11:33:08.629Z",
+    "oficial": true
+   }
+  },
+  {
+   "id": "H-af83ca7",
+   "capa": "HECHO",
+   "fecha": "2016-09-13",
+   "titulo": "Informe comisión legislativa · Primer informe de comisión",
+   "etapa": "Segundo trámite constitucional",
+   "camara": "Senado",
+   "sesion": "Senado · sesión ordinaria 82 · legislatura 364",
+   "origen": "BCN",
+   "fuente": {
+    "nombre": "BCN · datos abiertos",
+    "url": "http://datos.bcn.cl/recurso/cl/proyecto-de-ley/9895-11",
+    "humano": "http://datos.bcn.cl/recurso/cl/documento/671417",
+    "consultado": "2026-12-20T11:33:08.629Z",
+    "oficial": true
+   }
+  },
+  {
+   "id": "H-e219447",
+   "capa": "HECHO",
+   "fecha": "2017-01-18",
+   "titulo": "Informe comisión legislativa · Primer informe de comisión",
+   "etapa": "Segundo trámite constitucional",
+   "camara": "Senado",
+   "sesion": "Senado · sesión ordinaria 82 · legislatura 364",
+   "origen": "BCN",
+   "fuente": {
+    "nombre": "BCN · datos abiertos",
+    "url": "http://datos.bcn.cl/recurso/cl/proyecto-de-ley/9895-11",
+    "humano": "http://datos.bcn.cl/recurso/cl/documento/671418",
+    "consultado": "2026-12-20T11:33:08.629Z",
+    "oficial": true
+   }
+  },
+  {
+   "id": "H-f704ea1",
+   "capa": "HECHO",
+   "fecha": "2017-01-24",
+   "titulo": "Discusión general",
+   "etapa": "Segundo trámite constitucional",
+   "camara": "Senado",
+   "sesion": "Senado · sesión ordinaria 83 · legislatura 364",
+   "origen": "BCN",
+   "fuente": {
+    "nombre": "BCN · datos abiertos",
+    "url": "http://datos.bcn.cl/recurso/cl/proyecto-de-ley/9895-11",
+    "humano": "http://datos.bcn.cl/recurso/cl/documento/665881/seccion/akn665881-po1-ds14",
+    "consultado": "2026-12-20T11:33:08.629Z",
+    "oficial": true
+   }
+  },
+  {
+   "id": "H-a127420",
+   "capa": "HECHO",
+   "fecha": "2017-01-25",
+   "titulo": "Discusión general",
+   "etapa": "Segundo trámite constitucional",
+   "camara": "Senado",
+   "sesion": "Senado · sesión extraordinaria 84 · legislatura 364",
+   "origen": "BCN",
+   "fuente": {
+    "nombre": "BCN · datos abiertos",
+    "url": "http://datos.bcn.cl/recurso/cl/proyecto-de-ley/9895-11",
+    "humano": "http://datos.bcn.cl/recurso/cl/documento/665882",
+    "consultado": "2026-12-20T11:33:08.629Z",
+    "oficial": true
+   }
+  },
+  {
+   "id": "H-69ee00c",
+   "capa": "HECHO",
+   "fecha": "2017-03-30",
+   "titulo": "Oficio · Indicaciones del Ejecutivo y de parlamentarios",
+   "etapa": "Segundo trámite constitucional",
+   "camara": "Senado",
+   "sesion": "",
+   "origen": "BCN",
+   "fuente": {
+    "nombre": "BCN · datos abiertos",
+    "url": "http://datos.bcn.cl/recurso/cl/proyecto-de-ley/9895-11",
+    "humano": "http://datos.bcn.cl/recurso/cl/documento/671419",
+    "consultado": "2026-12-20T11:33:08.629Z",
+    "oficial": true
+   }
+  },
+  {
+   "id": "H-dd56038",
+   "capa": "HECHO",
+   "fecha": "2017-05-16",
+   "titulo": "Informe financiero · Informe financiero del proyecto de ley",
+   "etapa": "Segundo trámite constitucional",
+   "camara": "Senado",
+   "sesion": "",
+   "origen": "BCN",
+   "fuente": {
+    "nombre": "BCN · datos abiertos",
+    "url": "http://datos.bcn.cl/recurso/cl/proyecto-de-ley/9895-11",
+    "humano": "http://datos.bcn.cl/recurso/cl/documento/671617",
+    "consultado": "2026-12-20T11:33:08.629Z",
+    "oficial": true
+   }
+  },
+  {
+   "id": "H-52c395a",
+   "capa": "HECHO",
+   "fecha": "2017-06-07",
+   "titulo": "Informe comisión legislativa · Segundo informe de comisión",
+   "etapa": "Segundo trámite constitucional",
+   "camara": "Senado",
+   "sesion": "Senado · sesión ordinaria 28 · legislatura 365",
+   "origen": "BCN",
+   "fuente": {
+    "nombre": "BCN · datos abiertos",
+    "url": "http://datos.bcn.cl/recurso/cl/proyecto-de-ley/9895-11",
+    "humano": "http://datos.bcn.cl/recurso/cl/documento/671420",
+    "consultado": "2026-12-20T11:33:08.629Z",
+    "oficial": true
+   }
+  },
+  {
+   "id": "H-0bea95a",
+   "capa": "HECHO",
+   "fecha": "2017-07-11",
+   "titulo": "Informe comisión legislativa",
+   "etapa": "Segundo trámite constitucional",
+   "camara": "Senado",
+   "sesion": "Senado · sesión ordinaria 28 · legislatura 365",
+   "origen": "BCN",
+   "fuente": {
+    "nombre": "BCN · datos abiertos",
+    "url": "http://datos.bcn.cl/recurso/cl/proyecto-de-ley/9895-11",
+    "humano": "http://datos.bcn.cl/recurso/cl/documento/671618",
+    "consultado": "2026-12-20T11:33:08.629Z",
+    "oficial": true
+   }
+  },
+  {
+   "id": "H-3dd4c84",
+   "capa": "HECHO",
+   "fecha": "2017-07-11",
+   "titulo": "Informe comisión legislativa · Segundo informe de comisión",
+   "etapa": "Segundo trámite constitucional",
+   "camara": "Senado",
+   "sesion": "Senado · sesión ordinaria 28 · legislatura 365",
+   "origen": "BCN",
+   "fuente": {
+    "nombre": "BCN · datos abiertos",
+    "url": "http://datos.bcn.cl/recurso/cl/proyecto-de-ley/9895-11",
+    "humano": "http://datos.bcn.cl/recurso/cl/documento/671421",
+    "consultado": "2026-12-20T11:33:08.629Z",
+    "oficial": true
+   }
+  },
+  {
+   "id": "H-1b9bc3e",
+   "capa": "HECHO",
+   "fecha": "2017-07-12",
+   "titulo": "Discusión particular",
+   "etapa": "Segundo trámite constitucional",
+   "camara": "Senado",
+   "sesion": "Senado · sesión ordinaria 30 · legislatura 365",
+   "origen": "BCN",
+   "fuente": {
+    "nombre": "BCN · datos abiertos",
+    "url": "http://datos.bcn.cl/recurso/cl/proyecto-de-ley/9895-11",
+    "humano": "http://datos.bcn.cl/recurso/cl/documento/671550",
+    "consultado": "2026-12-20T11:33:08.629Z",
+    "oficial": true
+   }
+  },
+  {
+   "id": "H-027eedb",
+   "capa": "HECHO",
+   "fecha": "2017-07-17",
+   "titulo": "Discusión particular",
+   "etapa": "Segundo trámite constitucional",
+   "camara": "Senado",
+   "sesion": "Senado · sesión especial 31 · legislatura 365",
+   "origen": "BCN",
+   "fuente": {
+    "nombre": "BCN · datos abiertos",
+    "url": "http://datos.bcn.cl/recurso/cl/proyecto-de-ley/9895-11",
+    "humano": "http://datos.bcn.cl/recurso/cl/documento/671473",
+    "consultado": "2026-12-20T11:33:08.629Z",
+    "oficial": true
+   }
+  },
+  {
+   "id": "H-d428dca",
+   "capa": "HECHO",
+   "fecha": "2017-07-17",
+   "titulo": "Boletin indicaciones",
+   "etapa": "Segundo trámite constitucional",
+   "camara": "Senado",
+   "sesion": "",
+   "origen": "BCN",
+   "fuente": {
+    "nombre": "BCN · datos abiertos",
+    "url": "http://datos.bcn.cl/recurso/cl/proyecto-de-ley/9895-11",
+    "humano": "http://datos.bcn.cl/recurso/cl/documento/671887",
+    "consultado": "2026-12-20T11:33:08.629Z",
+    "oficial": true
+   }
+  },
+  {
+   "id": "H-8973f20",
+   "capa": "HECHO",
+   "fecha": "2017-07-18",
+   "titulo": "Discusión particular",
+   "etapa": "Segundo trámite constitucional",
+   "camara": "Senado",
+   "sesion": "Senado · sesión ordinaria 32 · legislatura 365",
+   "origen": "BCN",
+   "fuente": {
+    "nombre": "BCN · datos abiertos",
+    "url": "http://datos.bcn.cl/recurso/cl/proyecto-de-ley/9895-11",
+    "humano": "http://datos.bcn.cl/recurso/cl/documento/671551/seccion/akn671551-po1-ds9",
+    "consultado": "2026-12-20T11:33:08.629Z",
+    "oficial": true
+   }
+  },
+  {
+   "id": "H-1f0217f",
+   "capa": "HECHO",
+   "fecha": "2017-07-19",
+   "titulo": "Oficio · Oficio aprobación con modificaciones",
+   "etapa": "Segundo trámite constitucional",
+   "camara": "Cámara",
+   "sesion": "Cámara · sesión ordinaria 48 · legislatura 365",
+   "origen": "BCN",
+   "fuente": {
+    "nombre": "BCN · datos abiertos",
+    "url": "http://datos.bcn.cl/recurso/cl/proyecto-de-ley/9895-11",
+    "humano": "http://datos.bcn.cl/recurso/cl/documento/671422",
+    "consultado": "2026-12-20T11:33:08.629Z",
+    "oficial": true
+   }
+  },
+  {
+   "id": "H-0104f91",
+   "capa": "HECHO",
+   "fecha": "2017-07-19",
+   "titulo": "Versión proyecto de ley · Oficio aprobación con modificaciones",
+   "etapa": "Segundo trámite constitucional",
+   "camara": "Cámara",
+   "sesion": "Cámara · sesión ordinaria 48 · legislatura 365",
+   "origen": "BCN",
+   "fuente": {
+    "nombre": "BCN · datos abiertos",
+    "url": "http://datos.bcn.cl/recurso/cl/proyecto-de-ley/9895-11",
+    "humano": "http://datos.bcn.cl/recurso/cl/documento/671616",
+    "consultado": "2026-12-20T11:33:08.629Z",
+    "oficial": true
+   }
+  },
+  {
+   "id": "H-e2815d7",
+   "capa": "HECHO",
+   "fecha": "2017-07-19",
+   "titulo": "Discusión única",
+   "etapa": "Tercer trámite constitucional",
+   "camara": "Cámara",
+   "sesion": "Cámara · sesión ordinaria 48 · legislatura 365",
+   "origen": "BCN",
+   "fuente": {
+    "nombre": "BCN · datos abiertos",
+    "url": "http://datos.bcn.cl/recurso/cl/proyecto-de-ley/9895-11",
+    "humano": "http://datos.bcn.cl/recurso/cl/documento/671477/seccion/akn671477-po1-ds186",
+    "consultado": "2026-12-20T11:33:08.629Z",
+    "oficial": true
+   }
+  },
+  {
+   "id": "H-1e4edb1",
+   "capa": "HECHO",
+   "fecha": "2017-07-20",
+   "titulo": "Discusión única",
+   "etapa": "Tercer trámite constitucional",
+   "camara": "Cámara",
+   "sesion": "Cámara · sesión ordinaria 50 · legislatura 365",
+   "origen": "BCN",
+   "fuente": {
+    "nombre": "BCN · datos abiertos",
+    "url": "http://datos.bcn.cl/recurso/cl/proyecto-de-ley/9895-11",
+    "humano": "http://datos.bcn.cl/recurso/cl/documento/671478",
+    "consultado": "2026-12-20T11:33:08.629Z",
+    "oficial": true
+   }
+  },
+  {
+   "id": "H-a2add0f",
+   "capa": "HECHO",
+   "fecha": "2017-07-20",
+   "titulo": "Oficio · Oficio rechazo de modificaciones",
+   "etapa": "Tercer trámite constitucional",
+   "camara": "Senado",
+   "sesion": "Senado · sesión ordinaria 35 · legislatura 365",
+   "origen": "BCN",
+   "fuente": {
+    "nombre": "BCN · datos abiertos",
+    "url": "http://datos.bcn.cl/recurso/cl/proyecto-de-ley/9895-11",
+    "humano": "http://datos.bcn.cl/recurso/cl/documento/671619",
+    "consultado": "2026-12-20T11:33:08.629Z",
+    "oficial": true
+   }
+  },
+  {
+   "id": "H-aeac0be",
+   "capa": "HECHO",
+   "fecha": "2017-08-02",
+   "titulo": "Versión proyecto de ley · Informe comisión Mixta",
+   "etapa": "Trámite comisión Mixta",
+   "camara": "Cámara",
+   "sesion": "Cámara · sesión ordinaria 53 · legislatura 365",
+   "origen": "BCN",
+   "fuente": {
+    "nombre": "BCN · datos abiertos",
+    "url": "http://datos.bcn.cl/recurso/cl/proyecto-de-ley/9895-11",
+    "humano": "http://datos.bcn.cl/recurso/cl/documento/671877",
+    "consultado": "2026-12-20T11:33:08.629Z",
+    "oficial": true
+   }
+  },
+  {
+   "id": "H-562abde",
+   "capa": "HECHO",
+   "fecha": "2017-08-02",
+   "titulo": "Informe comisión Mixta",
+   "etapa": "Trámite comisión Mixta",
+   "camara": "Cámara",
+   "sesion": "Cámara · sesión ordinaria 53 · legislatura 365",
+   "origen": "BCN",
+   "fuente": {
+    "nombre": "BCN · datos abiertos",
+    "url": "http://datos.bcn.cl/recurso/cl/proyecto-de-ley/9895-11",
+    "humano": "http://datos.bcn.cl/recurso/cl/documento/671620",
+    "consultado": "2026-12-20T11:33:08.629Z",
+    "oficial": true
+   }
+  },
+  {
+   "id": "H-7978788",
+   "capa": "HECHO",
+   "fecha": "2017-08-02",
+   "titulo": "Discusión informe comisión Mixta",
+   "etapa": "Trámite comisión Mixta",
+   "camara": "Senado",
+   "sesion": "Senado · sesión ordinaria 36 · legislatura 365",
+   "origen": "BCN",
+   "fuente": {
+    "nombre": "BCN · datos abiertos",
+    "url": "http://datos.bcn.cl/recurso/cl/proyecto-de-ley/9895-11",
+    "humano": "http://datos.bcn.cl/recurso/cl/documento/671688",
+    "consultado": "2026-12-20T11:33:08.629Z",
+    "oficial": true
+   }
+  },
+  {
+   "id": "H-7978788-2",
+   "capa": "HECHO",
+   "fecha": "2017-08-02",
+   "titulo": "Discusión informe comisión Mixta",
+   "etapa": "Trámite comisión Mixta",
+   "camara": "Cámara",
+   "sesion": "Cámara · sesión ordinaria 53 · legislatura 365",
+   "origen": "BCN",
+   "fuente": {
+    "nombre": "BCN · datos abiertos",
+    "url": "http://datos.bcn.cl/recurso/cl/proyecto-de-ley/9895-11",
+    "humano": "http://datos.bcn.cl/recurso/cl/documento/671821",
+    "consultado": "2026-12-20T11:33:08.629Z",
+    "oficial": true
+   }
+  },
+  {
+   "id": "H-f9adc9b",
+   "capa": "HECHO",
+   "fecha": "2017-08-02",
+   "titulo": "Oficio · Oficio aprobación informe comisión Mixta",
+   "etapa": "Trámite comisión Mixta",
+   "camara": "Senado",
+   "sesion": "Senado · sesión ordinaria 36 · legislatura 365",
+   "origen": "BCN",
+   "fuente": {
+    "nombre": "BCN · datos abiertos",
+    "url": "http://datos.bcn.cl/recurso/cl/proyecto-de-ley/9895-11",
+    "humano": "http://datos.bcn.cl/recurso/cl/documento/671621",
+    "consultado": "2026-12-20T11:33:08.629Z",
+    "oficial": true
+   }
+  },
+  {
+   "id": "H-f9adc9b-2",
+   "capa": "HECHO",
+   "fecha": "2017-08-02",
+   "titulo": "Oficio · Oficio aprobación informe comisión Mixta",
+   "etapa": "Trámite comisión Mixta",
+   "camara": "Cámara",
+   "sesion": "Cámara · sesión ordinaria 54 · legislatura 365",
+   "origen": "BCN",
+   "fuente": {
+    "nombre": "BCN · datos abiertos",
+    "url": "http://datos.bcn.cl/recurso/cl/proyecto-de-ley/9895-11",
+    "humano": "http://datos.bcn.cl/recurso/cl/documento/671622",
+    "consultado": "2026-12-20T11:33:08.629Z",
+    "oficial": true
+   }
+  },
+  {
+   "id": "H-f8fc9a4",
+   "capa": "HECHO",
+   "fecha": "2017-08-02",
+   "titulo": "Oficio · Requerimiento al Tribunal constitucional",
+   "etapa": "Trámite Tribunal constitucional",
+   "camara": "Senado",
+   "sesion": "",
+   "origen": "BCN",
+   "fuente": {
+    "nombre": "BCN · datos abiertos",
+    "url": "http://datos.bcn.cl/recurso/cl/proyecto-de-ley/9895-11",
+    "humano": "http://datos.bcn.cl/recurso/cl/documento/672989",
+    "consultado": "2026-12-20T11:33:08.629Z",
+    "oficial": true
+   }
+  },
+  {
+   "id": "H-6b79fef",
+   "capa": "HECHO",
+   "fecha": "2017-08-03",
+   "titulo": "Oficio · Oficio de examen de constitucionalidad",
+   "etapa": "Trámite Tribunal constitucional",
+   "camara": "Cámara",
+   "sesion": "",
+   "origen": "BCN",
+   "fuente": {
+    "nombre": "BCN · datos abiertos",
+    "url": "http://datos.bcn.cl/recurso/cl/proyecto-de-ley/9895-11",
+    "humano": "http://datos.bcn.cl/recurso/cl/documento/671624",
+    "consultado": "2026-12-20T11:33:08.629Z",
+    "oficial": true
+   }
+  },
+  {
+   "id": "H-7d23990",
+   "capa": "HECHO",
+   "fecha": "2017-08-03",
+   "titulo": "Oficio · Oficio de ley consulta facultad de veto",
+   "etapa": "Trámite Tribunal constitucional",
+   "camara": "Cámara",
+   "sesion": "",
+   "origen": "BCN",
+   "fuente": {
+    "nombre": "BCN · datos abiertos",
+    "url": "http://datos.bcn.cl/recurso/cl/proyecto-de-ley/9895-11",
+    "humano": "http://datos.bcn.cl/recurso/cl/documento/671623",
+    "consultado": "2026-12-20T11:33:08.629Z",
+    "oficial": true
+   }
+  },
+  {
+   "id": "H-e29ada9",
+   "capa": "HECHO",
+   "fecha": "2017-08-08",
+   "titulo": "Oficio · Requerimiento al Tribunal constitucional",
+   "etapa": "Trámite Tribunal constitucional",
+   "camara": "Cámara",
+   "sesion": "",
+   "origen": "BCN",
+   "fuente": {
+    "nombre": "BCN · datos abiertos",
+    "url": "http://datos.bcn.cl/recurso/cl/proyecto-de-ley/9895-11",
+    "humano": "http://datos.bcn.cl/recurso/cl/documento/672996",
+    "consultado": "2026-12-20T11:33:08.629Z",
+    "oficial": true
+   }
+  },
+  {
+   "id": "H-c0c4275",
+   "capa": "HECHO",
+   "fecha": "2017-08-28",
+   "titulo": "Oficio · Sentencia de requerimiento de inconstitucionalidad",
+   "etapa": "Trámite Tribunal constitucional",
+   "camara": "Cámara",
+   "sesion": "",
+   "origen": "BCN",
+   "fuente": {
+    "nombre": "BCN · datos abiertos",
+    "url": "http://datos.bcn.cl/recurso/cl/proyecto-de-ley/9895-11",
+    "humano": "http://datos.bcn.cl/recurso/cl/documento/674316",
+    "consultado": "2026-12-20T11:33:08.629Z",
+    "oficial": true
+   }
+  },
+  {
+   "id": "H-a18d5b1",
+   "capa": "HECHO",
+   "fecha": "2017-09-07",
+   "titulo": "Oficio · Sentencia del Tribunal constitucional",
+   "etapa": "Trámite Tribunal constitucional",
+   "camara": "Cámara",
+   "sesion": "Cámara · sesión ordinaria 67 · legislatura 365",
+   "origen": "BCN",
+   "fuente": {
+    "nombre": "BCN · datos abiertos",
+    "url": "http://datos.bcn.cl/recurso/cl/proyecto-de-ley/9895-11",
+    "humano": "http://datos.bcn.cl/recurso/cl/documento/674823",
+    "consultado": "2026-12-20T11:33:08.629Z",
+    "oficial": true
+   }
+  },
+  {
+   "id": "H-ba3e45c",
+   "capa": "HECHO",
+   "fecha": "2017-09-11",
+   "titulo": "Versión proyecto de ley · Oficio ley as.e.la presidenta de la República",
+   "etapa": "Trámite finalización",
+   "camara": "Cámara",
+   "sesion": "",
+   "origen": "BCN",
+   "fuente": {
+    "nombre": "BCN · datos abiertos",
+    "url": "http://datos.bcn.cl/recurso/cl/proyecto-de-ley/9895-11",
+    "humano": "http://datos.bcn.cl/recurso/cl/documento/674322",
+    "consultado": "2026-12-20T11:33:08.629Z",
+    "oficial": true
+   }
+  },
+  {
+   "id": "H-1ed1894",
+   "capa": "HECHO",
+   "fecha": "2017-09-11",
+   "titulo": "Oficio · Oficio ley as.e.la presidenta de la República",
+   "etapa": "Trámite finalización",
+   "camara": "Cámara",
+   "sesion": "",
+   "origen": "BCN",
+   "fuente": {
+    "nombre": "BCN · datos abiertos",
+    "url": "http://datos.bcn.cl/recurso/cl/proyecto-de-ley/9895-11",
+    "humano": "http://datos.bcn.cl/recurso/cl/documento/674317",
+    "consultado": "2026-12-20T11:33:08.629Z",
+    "oficial": true
+   }
+  }
+ ],
+ "votaciones": [
+  {
+   "id": "VC37133",
+   "idCamara": "37133",
+   "camara": "Cámara",
+   "fecha": "2016-03-17",
+   "tema": "nuevo artículo transitorio propuesto por la Comisión de Hacienda",
+   "etapa": "Primer Trámite",
+   "reglamentario": "Primer Informe",
+   "tipo": "Particular",
+   "quorum": "Quórum Simple",
+   "resultado": "Aprobado",
+   "si": 68,
+   "no": 33,
+   "abst": 8,
+   "dispensados": 0,
+   "nominal": [],
+   "capa": "HECHO",
+   "pct_favor": 62,
+   "fuente": {
+    "nombre": "Cámara · datos abiertos",
+    "url": "https://opendata.camara.cl/camaradiputados/WServices/WSLegislativo.asmx/retornarVotacionesXProyectoLey?prmNumeroBoletin=9895-11",
+    "humano": "https://www.camara.cl/legislacion/ProyectosDeLey/tramitacion.aspx?prmBOLETIN=9895-11",
+    "consultado": "2026-12-20T11:33:08.629Z",
+    "oficial": true
+   }
+  },
+  {
+   "id": "VC37132",
+   "idCamara": "37132",
+   "camara": "Cámara",
+   "fecha": "2016-03-17",
+   "tema": "numeral 2) del artículo 3° que pasaría a ser artículo 4°, en los términos propuestos por la Comisión de Salud",
+   "etapa": "Primer Trámite",
+   "reglamentario": "Primer Informe",
+   "tipo": "Particular",
+   "quorum": "Quórum Simple",
+   "resultado": "Unánime",
+   "si": 47,
+   "no": 58,
+   "abst": 1,
+   "dispensados": 0,
+   "nominal": [],
+   "capa": "HECHO",
+   "pct_favor": 44,
+   "fuente": {
+    "nombre": "Cámara · datos abiertos",
+    "url": "https://opendata.camara.cl/camaradiputados/WServices/WSLegislativo.asmx/retornarVotacionesXProyectoLey?prmNumeroBoletin=9895-11",
+    "humano": "https://www.camara.cl/legislacion/ProyectosDeLey/tramitacion.aspx?prmBOLETIN=9895-11",
+    "consultado": "2026-12-20T11:33:08.629Z",
+    "oficial": true
+   }
+  },
+  {
+   "id": "VC37131",
+   "idCamara": "37131",
+   "camara": "Cámara",
+   "fecha": "2016-03-17",
+   "tema": "numeral 2) del artículo 3° que pasaría a ser artículo 4°, con las modificaciones propuestas por la Comisión de Constitución",
+   "etapa": "Primer Trámite",
+   "reglamentario": "Primer Informe",
+   "tipo": "Particular",
+   "quorum": "Quórum Simple",
+   "resultado": "Unánime",
+   "si": 46,
+   "no": 62,
+   "abst": 1,
+   "dispensados": 0,
+   "nominal": [],
+   "capa": "HECHO",
+   "pct_favor": 42,
+   "fuente": {
+    "nombre": "Cámara · datos abiertos",
+    "url": "https://opendata.camara.cl/camaradiputados/WServices/WSLegislativo.asmx/retornarVotacionesXProyectoLey?prmNumeroBoletin=9895-11",
+    "humano": "https://www.camara.cl/legislacion/ProyectosDeLey/tramitacion.aspx?prmBOLETIN=9895-11",
+    "consultado": "2026-12-20T11:33:08.629Z",
+    "oficial": true
+   }
+  },
+  {
+   "id": "VC37130",
+   "idCamara": "37130",
+   "camara": "Cámara",
+   "fecha": "2016-03-17",
+   "tema": "numeral 1) del artículo 3° que pasaría a ser artículo 4°, en los términos propuestos por la Comisión de Salud",
+   "etapa": "Primer Trámite",
+   "reglamentario": "Primer Informe",
+   "tipo": "Particular",
+   "quorum": "Quórum Simple",
+   "resultado": "Unánime",
+   "si": 51,
+   "no": 57,
+   "abst": 1,
+   "dispensados": 0,
+   "nominal": [],
+   "capa": "HECHO",
+   "pct_favor": 47,
+   "fuente": {
+    "nombre": "Cámara · datos abiertos",
+    "url": "https://opendata.camara.cl/camaradiputados/WServices/WSLegislativo.asmx/retornarVotacionesXProyectoLey?prmNumeroBoletin=9895-11",
+    "humano": "https://www.camara.cl/legislacion/ProyectosDeLey/tramitacion.aspx?prmBOLETIN=9895-11",
+    "consultado": "2026-12-20T11:33:08.629Z",
+    "oficial": true
+   }
+  },
+  {
+   "id": "VC37129",
+   "idCamara": "37129",
+   "camara": "Cámara",
+   "fecha": "2016-03-17",
+   "tema": "numeral 1) del artículo 3° que pasaría a ser artículo 4°, con las modificaciones propuestas por la Comisión de Constitución",
+   "etapa": "Primer Trámite",
+   "reglamentario": "Primer Informe",
+   "tipo": "Particular",
+   "quorum": "Quórum Simple",
+   "resultado": "Unánime",
+   "si": 45,
+   "no": 64,
+   "abst": 0,
+   "dispensados": 0,
+   "nominal": [],
+   "capa": "HECHO",
+   "pct_favor": 41,
+   "fuente": {
+    "nombre": "Cámara · datos abiertos",
+    "url": "https://opendata.camara.cl/camaradiputados/WServices/WSLegislativo.asmx/retornarVotacionesXProyectoLey?prmNumeroBoletin=9895-11",
+    "humano": "https://www.camara.cl/legislacion/ProyectosDeLey/tramitacion.aspx?prmBOLETIN=9895-11",
+    "consultado": "2026-12-20T11:33:08.629Z",
+    "oficial": true
+   }
+  },
+  {
+   "id": "VC37128",
+   "idCamara": "37128",
+   "camara": "Cámara",
+   "fecha": "2016-03-17",
+   "tema": "nuevo artículo 3°, en los términos propuestos por la Comisión de Constitución",
+   "etapa": "Primer Trámite",
+   "reglamentario": "Primer Informe",
+   "tipo": "Particular",
+   "quorum": "Quórum Simple",
+   "resultado": "Aprobado",
+   "si": 64,
+   "no": 44,
+   "abst": 1,
+   "dispensados": 0,
+   "nominal": [],
+   "capa": "HECHO",
+   "pct_favor": 59,
+   "fuente": {
+    "nombre": "Cámara · datos abiertos",
+    "url": "https://opendata.camara.cl/camaradiputados/WServices/WSLegislativo.asmx/retornarVotacionesXProyectoLey?prmNumeroBoletin=9895-11",
+    "humano": "https://www.camara.cl/legislacion/ProyectosDeLey/tramitacion.aspx?prmBOLETIN=9895-11",
+    "consultado": "2026-12-20T11:33:08.629Z",
+    "oficial": true
+   }
+  },
+  {
+   "id": "VC37127",
+   "idCamara": "37127",
+   "camara": "Cámara",
+   "fecha": "2016-03-17",
+   "tema": "nuevo artículo 3° propuesto por la Comisión de Constitución, con la siguiente indicación renovada del diputado señor Coloma: para reemplazar la frase “con ánimo de lucro” por “a cualquier título”.",
+   "etapa": "Primer Trámite",
+   "reglamentario": "Primer Informe",
+   "tipo": "Particular",
+   "quorum": "Quórum Simple",
+   "resultado": "Unánime",
+   "si": 45,
+   "no": 60,
+   "abst": 3,
+   "dispensados": 0,
+   "nominal": [],
+   "capa": "HECHO",
+   "pct_favor": 42,
+   "fuente": {
+    "nombre": "Cámara · datos abiertos",
+    "url": "https://opendata.camara.cl/camaradiputados/WServices/WSLegislativo.asmx/retornarVotacionesXProyectoLey?prmNumeroBoletin=9895-11",
+    "humano": "https://www.camara.cl/legislacion/ProyectosDeLey/tramitacion.aspx?prmBOLETIN=9895-11",
+    "consultado": "2026-12-20T11:33:08.629Z",
+    "oficial": true
+   }
+  },
+  {
+   "id": "VC37126",
+   "idCamara": "37126",
+   "camara": "Cámara",
+   "fecha": "2016-03-17",
+   "tema": "numeral 3) del artículo 2° del proyecto, en los términos propuestos por la Comisión de Salud",
+   "etapa": "Primer Trámite",
+   "reglamentario": "Primer Informe",
+   "tipo": "Particular",
+   "quorum": "Quórum Simple",
+   "resultado": "Aprobado",
+   "si": 55,
+   "no": 50,
+   "abst": 1,
+   "dispensados": 0,
+   "nominal": [],
+   "capa": "HECHO",
+   "pct_favor": 52,
+   "fuente": {
+    "nombre": "Cámara · datos abiertos",
+    "url": "https://opendata.camara.cl/camaradiputados/WServices/WSLegislativo.asmx/retornarVotacionesXProyectoLey?prmNumeroBoletin=9895-11",
+    "humano": "https://www.camara.cl/legislacion/ProyectosDeLey/tramitacion.aspx?prmBOLETIN=9895-11",
+    "consultado": "2026-12-20T11:33:08.629Z",
+    "oficial": true
+   }
+  },
+  {
+   "id": "VC37125",
+   "idCamara": "37125",
+   "camara": "Cámara",
+   "fecha": "2016-03-17",
+   "tema": "numerales 1) y 2) del artículo 2°",
+   "etapa": "Primer Trámite",
+   "reglamentario": "Primer Informe",
+   "tipo": "Particular",
+   "quorum": "Quórum Simple",
+   "resultado": "Aprobado",
+   "si": 63,
+   "no": 42,
+   "abst": 3,
+   "dispensados": 0,
+   "nominal": [],
+   "capa": "HECHO",
+   "pct_favor": 58,
+   "fuente": {
+    "nombre": "Cámara · datos abiertos",
+    "url": "https://opendata.camara.cl/camaradiputados/WServices/WSLegislativo.asmx/retornarVotacionesXProyectoLey?prmNumeroBoletin=9895-11",
+    "humano": "https://www.camara.cl/legislacion/ProyectosDeLey/tramitacion.aspx?prmBOLETIN=9895-11",
+    "consultado": "2026-12-20T11:33:08.629Z",
+    "oficial": true
+   }
+  },
+  {
+   "id": "VC37124",
+   "idCamara": "37124",
+   "camara": "Cámara",
+   "fecha": "2016-03-17",
+   "tema": "indicación renovada del diputado señor Monckeberg, don Nicolás: para agregar al artículo 1° el siguiente numeral 4) nuevo: “4) Agrégase el siguiente artículos 119 quater: “Artículo 119 quater.- Queda estrictamente prohibida la publicidad sobre la oferta de centros, establecimientos, o servicios o de medios, prestaciones técnicas o procedimientos para la práctica de la interrupción del embarazo en las causales de artículo 119.”.”.",
+   "etapa": "Primer Trámite",
+   "reglamentario": "Primer Informe",
+   "tipo": "Particular",
+   "quorum": "Quórum Simple",
+   "resultado": "Aprobado",
+   "si": 60,
+   "no": 48,
+   "abst": 1,
+   "dispensados": 0,
+   "nominal": [],
+   "capa": "HECHO",
+   "pct_favor": 55,
+   "fuente": {
+    "nombre": "Cámara · datos abiertos",
+    "url": "https://opendata.camara.cl/camaradiputados/WServices/WSLegislativo.asmx/retornarVotacionesXProyectoLey?prmNumeroBoletin=9895-11",
+    "humano": "https://www.camara.cl/legislacion/ProyectosDeLey/tramitacion.aspx?prmBOLETIN=9895-11",
+    "consultado": "2026-12-20T11:33:08.629Z",
+    "oficial": true
+   }
+  },
+  {
+   "id": "VC37123",
+   "idCamara": "37123",
+   "camara": "Cámara",
+   "fecha": "2016-03-17",
+   "tema": "nuevo artículo 119 ter del Código Sanitario incorporado por el numeral 3) del artículo 1° del proyecto, con las modificaciones propuestas por la Comisión de Constitución",
+   "etapa": "Primer Trámite",
+   "reglamentario": "Primer Informe",
+   "tipo": "Particular",
+   "quorum": "Quórum Simple",
+   "resultado": "Aprobado",
+   "si": 65,
+   "no": 41,
+   "abst": 1,
+   "dispensados": 0,
+   "nominal": [],
+   "capa": "HECHO",
+   "pct_favor": 61,
+   "fuente": {
+    "nombre": "Cámara · datos abiertos",
+    "url": "https://opendata.camara.cl/camaradiputados/WServices/WSLegislativo.asmx/retornarVotacionesXProyectoLey?prmNumeroBoletin=9895-11",
+    "humano": "https://www.camara.cl/legislacion/ProyectosDeLey/tramitacion.aspx?prmBOLETIN=9895-11",
+    "consultado": "2026-12-20T11:33:08.629Z",
+    "oficial": true
+   }
+  },
+  {
+   "id": "VC37122",
+   "idCamara": "37122",
+   "camara": "Cámara",
+   "fecha": "2016-03-17",
+   "tema": "indicación renovada de la diputada señora Nogueira y de los diputados señores Coloma y Monckeberg, don Nicolás: para agregar al artículo 119 bis, contenido en el N°2 del artículo 1°, los siguientes incisos finales: “El médico que elabore o ratifique el diagnóstico al que se refiere el inciso anterior a sabiendas de que es incorrecto, injustificado, o que no cuenta con un grado suficiente de certeza exigible para esta clase de diagnóstico, será sancionado con penas de presidio menor en su grado medio a máximo. Si el diagnóstico es utilizado para realizar un aborto de conformidad con lo que dispone el artículo 119 la pena será aumentada en un grado. Si el médico elabora o ratifica dicho diagnóstico con negligencia culpable, y este es utilizado para realizar un aborto de conformidad con lo que dispone el artículo 119, será sancionado con presidio menor en su grado mínimo.”.",
+   "etapa": "Primer Trámite",
+   "reglamentario": "Primer Informe",
+   "tipo": "Particular",
+   "quorum": "Quórum Simple",
+   "resultado": "Unánime",
+   "si": 42,
+   "no": 54,
+   "abst": 10,
+   "dispensados": 0,
+   "nominal": [],
+   "capa": "HECHO",
+   "pct_favor": 40,
+   "fuente": {
+    "nombre": "Cámara · datos abiertos",
+    "url": "https://opendata.camara.cl/camaradiputados/WServices/WSLegislativo.asmx/retornarVotacionesXProyectoLey?prmNumeroBoletin=9895-11",
+    "humano": "https://www.camara.cl/legislacion/ProyectosDeLey/tramitacion.aspx?prmBOLETIN=9895-11",
+    "consultado": "2026-12-20T11:33:08.629Z",
+    "oficial": true
+   }
+  },
+  {
+   "id": "VC37121",
+   "idCamara": "37121",
+   "camara": "Cámara",
+   "fecha": "2016-03-17",
+   "tema": "incisos cuarto y final del nuevo artículo 119 bis del Código Sanitario incorporado por el numeral 2) del artículo 1° del proyecto, con las modificaciones propuestas por la Comisión de Constitución",
+   "etapa": "Primer Trámite",
+   "reglamentario": "Primer Informe",
+   "tipo": "Particular",
+   "quorum": "Quórum Simple",
+   "resultado": "Aprobado",
+   "si": 64,
+   "no": 34,
+   "abst": 10,
+   "dispensados": 0,
+   "nominal": [],
+   "capa": "HECHO",
+   "pct_favor": 59,
+   "fuente": {
+    "nombre": "Cámara · datos abiertos",
+    "url": "https://opendata.camara.cl/camaradiputados/WServices/WSLegislativo.asmx/retornarVotacionesXProyectoLey?prmNumeroBoletin=9895-11",
+    "humano": "https://www.camara.cl/legislacion/ProyectosDeLey/tramitacion.aspx?prmBOLETIN=9895-11",
+    "consultado": "2026-12-20T11:33:08.629Z",
+    "oficial": true
+   }
+  },
+  {
+   "id": "VC37120",
+   "idCamara": "37120",
+   "camara": "Cámara",
+   "fecha": "2016-03-17",
+   "tema": "incisos primero, segundo y tercero del nuevo artículo 119 bis del Código Sanitario incorporado por el numeral 2) del artículo 1° del proyecto, con las modificaciones propuestas por la Comisión de Constitución",
+   "etapa": "Primer Trámite",
+   "reglamentario": "Primer Informe",
+   "tipo": "Particular",
+   "quorum": "Quórum Simple",
+   "resultado": "Aprobado",
+   "si": 68,
+   "no": 41,
+   "abst": 0,
+   "dispensados": 0,
+   "nominal": [],
+   "capa": "HECHO",
+   "pct_favor": 62,
+   "fuente": {
+    "nombre": "Cámara · datos abiertos",
+    "url": "https://opendata.camara.cl/camaradiputados/WServices/WSLegislativo.asmx/retornarVotacionesXProyectoLey?prmNumeroBoletin=9895-11",
+    "humano": "https://www.camara.cl/legislacion/ProyectosDeLey/tramitacion.aspx?prmBOLETIN=9895-11",
+    "consultado": "2026-12-20T11:33:08.629Z",
+    "oficial": true
+   }
+  },
+  {
+   "id": "VC37119",
+   "idCamara": "37119",
+   "camara": "Cámara",
+   "fecha": "2016-03-17",
+   "tema": "incisos cuarto y quinto del nuevo artículo 119 del Código Sanitario incorporado por el numeral 1) del artículo 1° del proyecto, en los términos propuestos por la Comisión de Salud",
+   "etapa": "Primer Trámite",
+   "reglamentario": "Primer Informe",
+   "tipo": "Particular",
+   "quorum": "Ley Orgánica Constitucional",
+   "resultado": "Unánime",
+   "si": 54,
+   "no": 42,
+   "abst": 13,
+   "dispensados": 0,
+   "nominal": [],
+   "capa": "HECHO",
+   "pct_favor": 50,
+   "fuente": {
+    "nombre": "Cámara · datos abiertos",
+    "url": "https://opendata.camara.cl/camaradiputados/WServices/WSLegislativo.asmx/retornarVotacionesXProyectoLey?prmNumeroBoletin=9895-11",
+    "humano": "https://www.camara.cl/legislacion/ProyectosDeLey/tramitacion.aspx?prmBOLETIN=9895-11",
+    "consultado": "2026-12-20T11:33:08.629Z",
+    "oficial": true
+   }
+  },
+  {
+   "id": "VC37118",
+   "idCamara": "37118",
+   "camara": "Cámara",
+   "fecha": "2016-03-17",
+   "tema": "incisos cuarto, quinto y nuevo inciso sexto del artículo 119 del Código Sanitario propuesto por el numeral 1) del artículo 1° del proyecto, con las modificaciones propuestas por la Comisión de Constitución",
+   "etapa": "Primer Trámite",
+   "reglamentario": "Primer Informe",
+   "tipo": "Particular",
+   "quorum": "Ley Orgánica Constitucional",
+   "resultado": "Unánime",
+   "si": 66,
+   "no": 39,
+   "abst": 3,
+   "dispensados": 0,
+   "nominal": [],
+   "capa": "HECHO",
+   "pct_favor": 61,
+   "fuente": {
+    "nombre": "Cámara · datos abiertos",
+    "url": "https://opendata.camara.cl/camaradiputados/WServices/WSLegislativo.asmx/retornarVotacionesXProyectoLey?prmNumeroBoletin=9895-11",
+    "humano": "https://www.camara.cl/legislacion/ProyectosDeLey/tramitacion.aspx?prmBOLETIN=9895-11",
+    "consultado": "2026-12-20T11:33:08.629Z",
+    "oficial": true
+   }
+  },
+  {
+   "id": "VC37117",
+   "idCamara": "37117",
+   "camara": "Cámara",
+   "fecha": "2016-03-17",
+   "tema": "número 3) del inciso primero del numeral 1), cuya votación separada ha sido solicitada",
+   "etapa": "Primer Trámite",
+   "reglamentario": "Primer Informe",
+   "tipo": "Particular",
+   "quorum": "Quórum Simple",
+   "resultado": "Aprobado",
+   "si": 59,
+   "no": 47,
+   "abst": 3,
+   "dispensados": 0,
+   "nominal": [],
+   "capa": "HECHO",
+   "pct_favor": 54,
+   "fuente": {
+    "nombre": "Cámara · datos abiertos",
+    "url": "https://opendata.camara.cl/camaradiputados/WServices/WSLegislativo.asmx/retornarVotacionesXProyectoLey?prmNumeroBoletin=9895-11",
+    "humano": "https://www.camara.cl/legislacion/ProyectosDeLey/tramitacion.aspx?prmBOLETIN=9895-11",
+    "consultado": "2026-12-20T11:33:08.629Z",
+    "oficial": true
+   }
+  },
+  {
+   "id": "VC37116",
+   "idCamara": "37116",
+   "camara": "Cámara",
+   "fecha": "2016-03-17",
+   "tema": "número 2) del inciso primero del numeral 1), cuya votación separada ha sido solicitada",
+   "etapa": "Primer Trámite",
+   "reglamentario": "Primer Informe",
+   "tipo": "Particular",
+   "quorum": "Quórum Simple",
+   "resultado": "Aprobado",
+   "si": 62,
+   "no": 46,
+   "abst": 2,
+   "dispensados": 0,
+   "nominal": [],
+   "capa": "HECHO",
+   "pct_favor": 56,
+   "fuente": {
+    "nombre": "Cámara · datos abiertos",
+    "url": "https://opendata.camara.cl/camaradiputados/WServices/WSLegislativo.asmx/retornarVotacionesXProyectoLey?prmNumeroBoletin=9895-11",
+    "humano": "https://www.camara.cl/legislacion/ProyectosDeLey/tramitacion.aspx?prmBOLETIN=9895-11",
+    "consultado": "2026-12-20T11:33:08.629Z",
+    "oficial": true
+   }
+  },
+  {
+   "id": "VC37115",
+   "idCamara": "37115",
+   "camara": "Cámara",
+   "fecha": "2016-03-17",
+   "tema": "número 1) del inciso primero del numeral 1), cuya votación separada ha sido solicitada",
+   "etapa": "Primer Trámite",
+   "reglamentario": "Primer Informe",
+   "tipo": "Particular",
+   "quorum": "Quórum Simple",
+   "resultado": "Aprobado",
+   "si": 67,
+   "no": 43,
+   "abst": 0,
+   "dispensados": 0,
+   "nominal": [],
+   "capa": "HECHO",
+   "pct_favor": 61,
+   "fuente": {
+    "nombre": "Cámara · datos abiertos",
+    "url": "https://opendata.camara.cl/camaradiputados/WServices/WSLegislativo.asmx/retornarVotacionesXProyectoLey?prmNumeroBoletin=9895-11",
+    "humano": "https://www.camara.cl/legislacion/ProyectosDeLey/tramitacion.aspx?prmBOLETIN=9895-11",
+    "consultado": "2026-12-20T11:33:08.629Z",
+    "oficial": true
+   }
+  },
+  {
+   "id": "VC37114",
+   "idCamara": "37114",
+   "camara": "Cámara",
+   "fecha": "2016-03-17",
+   "tema": "numeral 1) del artículo 1° del proyecto, con excepción de las tres causales contenidas en el inciso primero de este numeral, cuyas votaciones separadas han sido solicitadas y de los incisos cuarto, quinto y nuevo inciso sexto por tratar materias propias de ley orgánica constitucional, con las modificaciones propuestas por la Comisión de Constitución",
+   "etapa": "Primer Trámite",
+   "reglamentario": "Primer Informe",
+   "tipo": "Particular",
+   "quorum": "Quórum Simple",
+   "resultado": "Aprobado",
+   "si": 65,
+   "no": 43,
+   "abst": 1,
+   "dispensados": 0,
+   "nominal": [],
+   "capa": "HECHO",
+   "pct_favor": 60,
+   "fuente": {
+    "nombre": "Cámara · datos abiertos",
+    "url": "https://opendata.camara.cl/camaradiputados/WServices/WSLegislativo.asmx/retornarVotacionesXProyectoLey?prmNumeroBoletin=9895-11",
+    "humano": "https://www.camara.cl/legislacion/ProyectosDeLey/tramitacion.aspx?prmBOLETIN=9895-11",
+    "consultado": "2026-12-20T11:33:08.629Z",
+    "oficial": true
+   }
+  },
+  {
+   "id": "VC37113",
+   "idCamara": "37113",
+   "camara": "Cámara",
+   "fecha": "2016-03-17",
+   "tema": "incisos cuarto y quinto del artículo 119 del Código Sanitario incorporado por el numeral 1) del artículo 1°",
+   "etapa": "Primer Trámite",
+   "reglamentario": "Primer Informe",
+   "tipo": "General",
+   "quorum": "Ley Orgánica Constitucional",
+   "resultado": "Aprobado",
+   "si": 67,
+   "no": 42,
+   "abst": 1,
+   "dispensados": 0,
+   "nominal": [],
+   "capa": "HECHO",
+   "pct_favor": 61,
+   "fuente": {
+    "nombre": "Cámara · datos abiertos",
+    "url": "https://opendata.camara.cl/camaradiputados/WServices/WSLegislativo.asmx/retornarVotacionesXProyectoLey?prmNumeroBoletin=9895-11",
+    "humano": "https://www.camara.cl/legislacion/ProyectosDeLey/tramitacion.aspx?prmBOLETIN=9895-11",
+    "consultado": "2026-12-20T11:33:08.629Z",
+    "oficial": true
+   }
+  },
+  {
+   "id": "VC37112",
+   "idCamara": "37112",
+   "camara": "Cámara",
+   "fecha": "2016-03-17",
+   "tema": "con la salvedad de los incisos cuarto y quinto del artículo 119 del Código Sanitario incorporado por el numeral 1) del artículo 1° del proyecto, por tratar materias propias de ley orgánica constitucional",
+   "etapa": "Primer Trámite",
+   "reglamentario": "Primer Informe",
+   "tipo": "General",
+   "quorum": "Quórum Simple",
+   "resultado": "Aprobado",
+   "si": 66,
+   "no": 44,
+   "abst": 0,
+   "dispensados": 0,
+   "nominal": [],
+   "capa": "HECHO",
+   "pct_favor": 60,
+   "fuente": {
+    "nombre": "Cámara · datos abiertos",
+    "url": "https://opendata.camara.cl/camaradiputados/WServices/WSLegislativo.asmx/retornarVotacionesXProyectoLey?prmNumeroBoletin=9895-11",
+    "humano": "https://www.camara.cl/legislacion/ProyectosDeLey/tramitacion.aspx?prmBOLETIN=9895-11",
+    "consultado": "2026-12-20T11:33:08.629Z",
+    "oficial": true
+   }
+  },
+  {
+   "id": "VC39249",
+   "idCamara": "39249",
+   "camara": "Cámara",
+   "fecha": "2017-07-20",
+   "tema": "incisos cuarto, quinto y sexto del artículo 119 del Código Sanitario contenidos en el número 1) del artículo 1°.",
+   "etapa": "Tercer Trámite",
+   "reglamentario": "Informe Enmiendas Del Senado",
+   "tipo": "Única",
+   "quorum": "Ley Orgánica Constitucional",
+   "resultado": "Unánime",
+   "si": 66,
+   "no": 40,
+   "abst": 1,
+   "dispensados": 0,
+   "nominal": [],
+   "capa": "HECHO",
+   "pct_favor": 62,
+   "fuente": {
+    "nombre": "Cámara · datos abiertos",
+    "url": "https://opendata.camara.cl/camaradiputados/WServices/WSLegislativo.asmx/retornarVotacionesXProyectoLey?prmNumeroBoletin=9895-11",
+    "humano": "https://www.camara.cl/legislacion/ProyectosDeLey/tramitacion.aspx?prmBOLETIN=9895-11",
+    "consultado": "2026-12-20T11:33:08.629Z",
+    "oficial": true
+   }
+  },
+  {
+   "id": "VC39248",
+   "idCamara": "39248",
+   "camara": "Cámara",
+   "fecha": "2017-07-20",
+   "tema": "En votación las enmiendas incorporadas en el Senado, con la salvedad de los incisos cuarto, quinto y sexto del artículo 119 del Código Sanitario contenidos en el número 1) del artículo 1°, por tratarse de materias propias de ley orgánica constitucional.",
+   "etapa": "Tercer Trámite",
+   "reglamentario": "Informe Enmiendas Del Senado",
+   "tipo": "Única",
+   "quorum": "Quórum Simple",
+   "resultado": "Aprobado",
+   "si": 65,
+   "no": 42,
+   "abst": 0,
+   "dispensados": 0,
+   "nominal": [],
+   "capa": "HECHO",
+   "pct_favor": 61,
+   "fuente": {
+    "nombre": "Cámara · datos abiertos",
+    "url": "https://opendata.camara.cl/camaradiputados/WServices/WSLegislativo.asmx/retornarVotacionesXProyectoLey?prmNumeroBoletin=9895-11",
+    "humano": "https://www.camara.cl/legislacion/ProyectosDeLey/tramitacion.aspx?prmBOLETIN=9895-11",
+    "consultado": "2026-12-20T11:33:08.629Z",
+    "oficial": true
+   }
+  },
+  {
+   "id": "VC30642",
+   "idCamara": "30642",
+   "camara": "Cámara",
+   "fecha": "2017-08-02",
+   "tema": "Boletín N°9895-11",
+   "etapa": "Comisión Mixta",
+   "reglamentario": "Primer Informe",
+   "tipo": "Única",
+   "quorum": "Ley Orgánica Constitucional",
+   "resultado": "Aprobado",
+   "si": 70,
+   "no": 45,
+   "abst": 1,
+   "dispensados": 0,
+   "nominal": [],
+   "capa": "HECHO",
+   "pct_favor": 60,
+   "fuente": {
+    "nombre": "Cámara · datos abiertos",
+    "url": "https://opendata.camara.cl/camaradiputados/WServices/WSLegislativo.asmx/retornarVotacionesXProyectoLey?prmNumeroBoletin=9895-11",
+    "humano": "https://www.camara.cl/legislacion/ProyectosDeLey/tramitacion.aspx?prmBOLETIN=9895-11",
+    "consultado": "2026-12-20T11:33:08.629Z",
+    "oficial": true
+   }
+  }
+ ],
+ "patrones": [
+  {
+   "id": "P-DURACION",
+   "capa": "PATRON",
+   "titulo": "Del ingreso a la última actividad registrada",
+   "valor": "954 días (2.6 años)",
+   "formula": "fecha del último hecho − fecha del primero",
+   "detalle": "No hay un hecho de publicación de la ley en las fuentes consultadas.",
+   "entradas": [
+    "H-f3ccbaa",
+    "H-1ed1894"
+   ]
+  },
+  {
+   "id": "P-PAUSA",
+   "capa": "PATRON",
+   "titulo": "El mayor intervalo entre hechos registrados",
+   "valor": "180 días entre dos hechos registrados",
+   "detalle": "Entre «Versión proyecto de ley · Oficio de ley a Cámara revisora» (2016-03-17) y «Informe comisión legislativa · Primer informe de comisión» (2016-09-13). No significa que no hubo actividad: significa que las fuentes consultadas no registran hechos entre esas fechas.",
+   "formula": "mayor diferencia entre dos hechos seguidos de la línea de tiempo",
+   "entradas": [
+    "H-7a942d4",
+    "H-af83ca7"
+   ],
+   "pregunta": "¿Hubo actividad en ese intervalo que las fuentes no registran? ¿Qué pasaba en el país?"
+  },
+  {
+   "id": "P-ETAPAS",
+   "capa": "PATRON",
+   "titulo": "Tiempo registrado por etapa",
+   "etapas": [
+    {
+     "etapa": "Ingreso",
+     "desde": "2015-01-31",
+     "hasta": "2015-01-31",
+     "dias": 0,
+     "entradas": [
+      "H-f3ccbaa"
+     ]
+    },
+    {
+     "etapa": "Primer trámite constitucional",
+     "desde": "2015-01-31",
+     "hasta": "2016-03-17",
+     "dias": 411,
+     "entradas": [
+      "H-03eeff7",
+      "H-911778d",
+      "H-dd6b126",
+      "H-dc6c6eb",
+      "H-a8e9d4e",
+      "H-2354bc2",
+      "H-25c9bf8",
+      "H-612a95d",
+      "H-0838c3b",
+      "H-2e4e53b",
+      "H-21fdc69",
+      "H-7626491",
+      "H-5737615",
+      "H-33aef31",
+      "H-f026120",
+      "H-7a942d4"
+     ]
+    },
+    {
+     "etapa": "Segundo trámite constitucional",
+     "desde": "2016-09-13",
+     "hasta": "2017-07-19",
+     "dias": 309,
+     "entradas": [
+      "H-af83ca7",
+      "H-e219447",
+      "H-f704ea1",
+      "H-a127420",
+      "H-69ee00c",
+      "H-dd56038",
+      "H-52c395a",
+      "H-0bea95a",
+      "H-3dd4c84",
+      "H-1b9bc3e",
+      "H-027eedb",
+      "H-d428dca",
+      "H-8973f20",
+      "H-1f0217f",
+      "H-0104f91"
+     ]
+    },
+    {
+     "etapa": "Tercer trámite constitucional",
+     "desde": "2017-07-19",
+     "hasta": "2017-07-20",
+     "dias": 1,
+     "entradas": [
+      "H-e2815d7",
+      "H-1e4edb1",
+      "H-a2add0f"
+     ]
+    },
+    {
+     "etapa": "Trámite comisión Mixta",
+     "desde": "2017-08-02",
+     "hasta": "2017-08-02",
+     "dias": 0,
+     "entradas": [
+      "H-aeac0be",
+      "H-562abde",
+      "H-7978788",
+      "H-7978788-2",
+      "H-f9adc9b",
+      "H-f9adc9b-2"
+     ]
+    },
+    {
+     "etapa": "Trámite Tribunal constitucional",
+     "desde": "2017-08-02",
+     "hasta": "2017-09-07",
+     "dias": 36,
+     "entradas": [
+      "H-f8fc9a4",
+      "H-6b79fef",
+      "H-7d23990",
+      "H-e29ada9",
+      "H-c0c4275",
+      "H-a18d5b1"
+     ]
+    },
+    {
+     "etapa": "Trámite finalización",
+     "desde": "2017-09-11",
+     "hasta": "2017-09-11",
+     "dias": 0,
+     "entradas": [
+      "H-ba3e45c",
+      "H-1ed1894"
+     ]
+    }
+   ],
+   "formula": "fecha del último − fecha del primer hecho registrado de cada etapa",
+   "entradas": [
+    "H-f3ccbaa",
+    "H-03eeff7",
+    "H-911778d",
+    "H-dd6b126",
+    "H-dc6c6eb",
+    "H-a8e9d4e",
+    "H-2354bc2",
+    "H-25c9bf8",
+    "H-612a95d",
+    "H-0838c3b",
+    "H-2e4e53b",
+    "H-21fdc69",
+    "H-7626491",
+    "H-5737615",
+    "H-33aef31",
+    "H-f026120",
+    "H-7a942d4",
+    "H-af83ca7",
+    "H-e219447",
+    "H-f704ea1",
+    "H-a127420",
+    "H-69ee00c",
+    "H-dd56038",
+    "H-52c395a",
+    "H-0bea95a",
+    "H-3dd4c84",
+    "H-1b9bc3e",
+    "H-027eedb",
+    "H-d428dca",
+    "H-8973f20",
+    "H-1f0217f",
+    "H-0104f91",
+    "H-e2815d7",
+    "H-1e4edb1",
+    "H-a2add0f",
+    "H-aeac0be",
+    "H-562abde",
+    "H-7978788",
+    "H-7978788-2",
+    "H-f9adc9b",
+    "H-f9adc9b-2",
+    "H-f8fc9a4",
+    "H-6b79fef",
+    "H-7d23990",
+    "H-e29ada9",
+    "H-c0c4275",
+    "H-a18d5b1",
+    "H-ba3e45c",
+    "H-1ed1894"
+   ]
+  },
+  {
+   "id": "P-ESTRECHAS",
+   "capa": "PATRON",
+   "titulo": "Votaciones estrechas",
+   "valor": "1 con 5 votos de diferencia o menos",
+   "formula": "|sí − no| ≤ 5",
+   "entradas": [
+    "VC37126"
+   ],
+   "pregunta": "¿Quiénes definieron esas votaciones?"
+  }
+ ],
+ "opacidades": [
+  {
+   "id": "O-SENADO",
+   "capa": "OPACIDAD",
+   "titulo": "El Senado exige demostrar que eres humano",
+   "texto": "El Senado declara sus datos legislativos de libre uso desde el 27 de noviembre de 2012. Hoy, sin embargo, su servicio de datos está detrás de una verificación «soy humano» que impide consultarlo de forma automática: cada expediente hay que abrirlo y copiarlo a mano. La tramitación se puede reconstruir con los datos abiertos de la BCN, pero el voto de cada senador sigue dependiendo de esa copia manual.",
+   "pregunta": "¿Qué tan abierto es un dato que solo se puede leer de a uno?"
+  },
+  {
+   "id": "O-FINANCIAMIENTO",
+   "capa": "OPACIDAD",
+   "titulo": "Aportes de campaña reservados",
+   "texto": "Los parlamentarios elegidos antes de la reforma de 2016 (Ley 20.900) pudieron recibir aportes reservados o anónimos. Esos aportes no se pueden conocer."
+  }
+ ],
+ "pendientes": [
+  "Cruce automático con InfoLobby (hoy guiado)",
+  "Aportes de campaña (Servel)"
+ ]
+}

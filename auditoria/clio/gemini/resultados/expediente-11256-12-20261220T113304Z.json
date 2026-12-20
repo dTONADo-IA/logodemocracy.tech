@@ -1,0 +1,1063 @@
+{
+ "meta": {
+  "boletin": "11256-12",
+  "pais": "CL",
+  "version": "vivo-5",
+  "consultado": "2026-12-20T11:45:31.549Z",
+  "capas": {
+   "HECHO": "Hecho",
+   "PATRON": "Patrón",
+   "HIPOTESIS": "Hipótesis",
+   "OPACIDAD": "Zona oscura",
+   "PREGUNTA": "Pregunta"
+  },
+  "fuentes": [
+   {
+    "nombre": "Cámara · datos abiertos",
+    "url": "https://opendata.camara.cl/camaradiputados/WServices/WSLegislativo.asmx/retornarVotacionesXProyectoLey?prmNumeroBoletin=11256-12",
+    "humano": "https://www.camara.cl/legislacion/ProyectosDeLey/tramitacion.aspx?prmBOLETIN=11256-12",
+    "consultado": "2026-12-20T11:45:31.549Z",
+    "oficial": true
+   },
+   {
+    "nombre": "BCN · datos abiertos",
+    "url": "http://datos.bcn.cl/recurso/cl/proyecto-de-ley/11256-12",
+    "humano": "http://datos.bcn.cl/recurso/cl/proyecto-de-ley/11256-12",
+    "consultado": "2026-12-20T11:45:31.549Z",
+    "oficial": true
+   },
+   {
+    "nombre": "Senado",
+    "url": "https://tramitacion.senado.cl/wspublico/tramitacion.php?boletin=11256",
+    "humano": "https://tramitacion.senado.cl/appsenado/templates/tramitacion/index.php?boletin_ini=11256-12",
+    "consultado": null,
+    "oficial": false,
+    "manual": true
+   }
+  ],
+  "estado_fuentes": {
+   "camara": "consultada",
+   "bcn": "consultada",
+   "senado": "pendiente"
+  },
+  "bcn": {
+   "tramites": 32
+  },
+  "senado": null
+ },
+ "ficha": {
+  "capa": "HECHO",
+  "titulo": "Modifica diversos cuerpos legales con el objetivo de proteger los humedales urbanos",
+  "fecha_ingreso": "2017-06-06",
+  "iniciativa": "Moción",
+  "camara_origen": "Senado",
+  "etapa": null,
+  "subetapa": null,
+  "estado": null,
+  "ley": "21202",
+  "fecha_publicacion": "2020-01-23",
+  "fecha_promulgacion": "2020-01-16",
+  "fuente_ley": "BCN · norma vinculada al proyecto (datos.bcn.cl)",
+  "urgencia": null,
+  "autores": [
+   "Víctor Pérez Varela",
+   "Isabel Allende Bussi",
+   "Patricio Walker Prieto",
+   "Alfonso De Urresti Longton",
+   "Adriana Muñoz D`Albora"
+  ],
+  "materias": [
+   "HUMEDALES"
+  ],
+  "link_mocion": null,
+  "link_ley": "http://www.leychile.cl/Navegar?idNorma=1141461",
+  "fuente": {
+   "nombre": "Cámara · datos abiertos",
+   "url": "https://opendata.camara.cl/camaradiputados/WServices/WSLegislativo.asmx/retornarVotacionesXProyectoLey?prmNumeroBoletin=11256-12",
+   "humano": "https://www.camara.cl/legislacion/ProyectosDeLey/tramitacion.aspx?prmBOLETIN=11256-12",
+   "consultado": "2026-12-20T11:45:31.549Z",
+   "oficial": true
+  }
+ },
+ "hitos": [
+  {
+   "id": "H-17e88ba",
+   "capa": "HECHO",
+   "fecha": "2017-06-06",
+   "titulo": "Ingreso del proyecto (moción) en Senado",
+   "etapa": "Ingreso",
+   "camara": "Senado",
+   "origen": "Cámara",
+   "fuente": {
+    "nombre": "Cámara · datos abiertos",
+    "url": "https://opendata.camara.cl/camaradiputados/WServices/WSLegislativo.asmx/retornarVotacionesXProyectoLey?prmNumeroBoletin=11256-12",
+    "humano": "https://www.camara.cl/legislacion/ProyectosDeLey/tramitacion.aspx?prmBOLETIN=11256-12",
+    "consultado": "2026-12-20T11:45:31.549Z",
+    "oficial": true
+   }
+  },
+  {
+   "id": "H-c6a4854",
+   "capa": "HECHO",
+   "fecha": "2017-06-07",
+   "titulo": "Versión proyecto de ley · Ingreso proyecto de ley",
+   "etapa": "Primer trámite constitucional",
+   "camara": "Senado",
+   "sesion": "Senado · sesión ordinaria 21 · legislatura 365",
+   "origen": "BCN",
+   "fuente": {
+    "nombre": "BCN · datos abiertos",
+    "url": "http://datos.bcn.cl/recurso/cl/proyecto-de-ley/11256-12",
+    "humano": "http://datos.bcn.cl/recurso/cl/documento/688724",
+    "consultado": "2026-12-20T11:45:31.549Z",
+    "oficial": true
+   }
+  },
+  {
+   "id": "H-51f4a91",
+   "capa": "HECHO",
+   "fecha": "2017-06-07",
+   "titulo": "Moción parlamentaria · Ingreso proyecto de ley",
+   "etapa": "Primer trámite constitucional",
+   "camara": "Senado",
+   "sesion": "Senado · sesión ordinaria 21 · legislatura 365",
+   "origen": "BCN",
+   "fuente": {
+    "nombre": "BCN · datos abiertos",
+    "url": "http://datos.bcn.cl/recurso/cl/proyecto-de-ley/11256-12",
+    "humano": "http://datos.bcn.cl/recurso/cl/documento/688502",
+    "consultado": "2026-12-20T11:45:31.549Z",
+    "oficial": true
+   }
+  },
+  {
+   "id": "H-3d96f36",
+   "capa": "HECHO",
+   "fecha": "2018-08-08",
+   "titulo": "Informe comisión legislativa · Primer informe de comisión",
+   "etapa": "Primer trámite constitucional",
+   "camara": "Senado",
+   "sesion": "Senado · sesión ordinaria 39 · legislatura 366",
+   "origen": "BCN",
+   "fuente": {
+    "nombre": "BCN · datos abiertos",
+    "url": "http://datos.bcn.cl/recurso/cl/proyecto-de-ley/11256-12",
+    "humano": "http://datos.bcn.cl/recurso/cl/documento/688503",
+    "consultado": "2026-12-20T11:45:31.549Z",
+    "oficial": true
+   }
+  },
+  {
+   "id": "H-0ebaee8",
+   "capa": "HECHO",
+   "fecha": "2018-08-14",
+   "titulo": "Discusión general",
+   "etapa": "Primer trámite constitucional",
+   "camara": "Senado",
+   "sesion": "Senado · sesión ordinaria 40 · legislatura 366",
+   "origen": "BCN",
+   "fuente": {
+    "nombre": "BCN · datos abiertos",
+    "url": "http://datos.bcn.cl/recurso/cl/proyecto-de-ley/11256-12",
+    "humano": "http://datos.bcn.cl/recurso/cl/documento/685356",
+    "consultado": "2026-12-20T11:45:31.549Z",
+    "oficial": true
+   }
+  },
+  {
+   "id": "H-186b00f",
+   "capa": "HECHO",
+   "fecha": "2018-09-25",
+   "titulo": "Boletin indicaciones",
+   "etapa": "Primer trámite constitucional",
+   "camara": "Senado",
+   "sesion": "",
+   "origen": "BCN",
+   "fuente": {
+    "nombre": "BCN · datos abiertos",
+    "url": "http://datos.bcn.cl/recurso/cl/proyecto-de-ley/11256-12",
+    "humano": "http://datos.bcn.cl/recurso/cl/documento/688504",
+    "consultado": "2026-12-20T11:45:31.549Z",
+    "oficial": true
+   }
+  },
+  {
+   "id": "H-988343d",
+   "capa": "HECHO",
+   "fecha": "2018-10-17",
+   "titulo": "Informe comisión legislativa · Segundo informe de comisión",
+   "etapa": "Primer trámite constitucional",
+   "camara": "Senado",
+   "sesion": "Senado · sesión ordinaria 63 · legislatura 366",
+   "origen": "BCN",
+   "fuente": {
+    "nombre": "BCN · datos abiertos",
+    "url": "http://datos.bcn.cl/recurso/cl/proyecto-de-ley/11256-12",
+    "humano": "http://datos.bcn.cl/recurso/cl/documento/688505",
+    "consultado": "2026-12-20T11:45:31.549Z",
+    "oficial": true
+   }
+  },
+  {
+   "id": "H-84b1ea3",
+   "capa": "HECHO",
+   "fecha": "2018-11-07",
+   "titulo": "Oficio · Oficio de ley a Cámara revisora",
+   "etapa": "Primer trámite constitucional",
+   "camara": "Cámara",
+   "sesion": "Cámara · sesión ordinaria 97 · legislatura 366",
+   "origen": "BCN",
+   "fuente": {
+    "nombre": "BCN · datos abiertos",
+    "url": "http://datos.bcn.cl/recurso/cl/proyecto-de-ley/11256-12",
+    "humano": "http://datos.bcn.cl/recurso/cl/documento/688506",
+    "consultado": "2026-12-20T11:45:31.549Z",
+    "oficial": true
+   }
+  },
+  {
+   "id": "H-353bf4a",
+   "capa": "HECHO",
+   "fecha": "2018-11-07",
+   "titulo": "Versión proyecto de ley · Oficio de ley a Cámara revisora",
+   "etapa": "Primer trámite constitucional",
+   "camara": "Cámara",
+   "sesion": "Cámara · sesión ordinaria 97 · legislatura 366",
+   "origen": "BCN",
+   "fuente": {
+    "nombre": "BCN · datos abiertos",
+    "url": "http://datos.bcn.cl/recurso/cl/proyecto-de-ley/11256-12",
+    "humano": "http://datos.bcn.cl/recurso/cl/documento/688725",
+    "consultado": "2026-12-20T11:45:31.549Z",
+    "oficial": true
+   }
+  },
+  {
+   "id": "H-2452319",
+   "capa": "HECHO",
+   "fecha": "2018-11-07",
+   "titulo": "Discusión particular",
+   "etapa": "Primer trámite constitucional",
+   "camara": "Senado",
+   "sesion": "Senado · sesión ordinaria 65 · legislatura 366",
+   "origen": "BCN",
+   "fuente": {
+    "nombre": "BCN · datos abiertos",
+    "url": "http://datos.bcn.cl/recurso/cl/proyecto-de-ley/11256-12",
+    "humano": "http://datos.bcn.cl/recurso/cl/documento/686047/seccion/akn686047-po1-ds25",
+    "consultado": "2026-12-20T11:45:31.549Z",
+    "oficial": true
+   }
+  },
+  {
+   "id": "H-d8c5221",
+   "capa": "HECHO",
+   "fecha": "2019-01-11",
+   "titulo": "Oficio · Indicaciones del Ejecutivo",
+   "etapa": "Segundo trámite constitucional",
+   "camara": "Cámara",
+   "sesion": "",
+   "origen": "BCN",
+   "fuente": {
+    "nombre": "BCN · datos abiertos",
+    "url": "http://datos.bcn.cl/recurso/cl/proyecto-de-ley/11256-12",
+    "humano": "http://datos.bcn.cl/recurso/cl/documento/688507",
+    "consultado": "2026-12-20T11:45:31.549Z",
+    "oficial": true
+   }
+  },
+  {
+   "id": "H-ffe0e37",
+   "capa": "HECHO",
+   "fecha": "2019-01-23",
+   "titulo": "Informe comisión legislativa · Primer informe de comisión",
+   "etapa": "Segundo trámite constitucional",
+   "camara": "Cámara",
+   "sesion": "Cámara · sesión ordinaria 134 · legislatura 366",
+   "origen": "BCN",
+   "fuente": {
+    "nombre": "BCN · datos abiertos",
+    "url": "http://datos.bcn.cl/recurso/cl/proyecto-de-ley/11256-12",
+    "humano": "http://datos.bcn.cl/recurso/cl/documento/688508",
+    "consultado": "2026-12-20T11:45:31.549Z",
+    "oficial": true
+   }
+  },
+  {
+   "id": "H-7e88204",
+   "capa": "HECHO",
+   "fecha": "2019-04-18",
+   "titulo": "Discusión general",
+   "etapa": "Segundo trámite constitucional",
+   "camara": "Cámara",
+   "sesion": "Cámara · sesión ordinaria 17 · legislatura 367",
+   "origen": "BCN",
+   "fuente": {
+    "nombre": "BCN · datos abiertos",
+    "url": "http://datos.bcn.cl/recurso/cl/proyecto-de-ley/11256-12",
+    "humano": "http://datos.bcn.cl/recurso/cl/documento/687274/seccion/akn687274-po1-ds13",
+    "consultado": "2026-12-20T11:45:31.549Z",
+    "oficial": true
+   }
+  },
+  {
+   "id": "H-676d499",
+   "capa": "HECHO",
+   "fecha": "2019-04-23",
+   "titulo": "Discusión general",
+   "etapa": "Segundo trámite constitucional",
+   "camara": "Cámara",
+   "sesion": "Cámara · sesión ordinaria 18 · legislatura 367",
+   "origen": "BCN",
+   "fuente": {
+    "nombre": "BCN · datos abiertos",
+    "url": "http://datos.bcn.cl/recurso/cl/proyecto-de-ley/11256-12",
+    "humano": "http://datos.bcn.cl/recurso/cl/documento/687273",
+    "consultado": "2026-12-20T11:45:31.549Z",
+    "oficial": true
+   }
+  },
+  {
+   "id": "H-bc3c99d",
+   "capa": "HECHO",
+   "fecha": "2019-04-23",
+   "titulo": "Boletin indicaciones",
+   "etapa": "Segundo trámite constitucional",
+   "camara": "Cámara",
+   "sesion": "",
+   "origen": "BCN",
+   "fuente": {
+    "nombre": "BCN · datos abiertos",
+    "url": "http://datos.bcn.cl/recurso/cl/proyecto-de-ley/11256-12",
+    "humano": "http://datos.bcn.cl/recurso/cl/documento/688509",
+    "consultado": "2026-12-20T11:45:31.549Z",
+    "oficial": true
+   }
+  },
+  {
+   "id": "H-ffe12fe",
+   "capa": "HECHO",
+   "fecha": "2019-04-24",
+   "titulo": "Informe comisión legislativa · Segundo informe de comisión",
+   "etapa": "Segundo trámite constitucional",
+   "camara": "Cámara",
+   "sesion": "Cámara · sesión ordinaria 21 · legislatura 367",
+   "origen": "BCN",
+   "fuente": {
+    "nombre": "BCN · datos abiertos",
+    "url": "http://datos.bcn.cl/recurso/cl/proyecto-de-ley/11256-12",
+    "humano": "http://datos.bcn.cl/recurso/cl/documento/688510",
+    "consultado": "2026-12-20T11:45:31.549Z",
+    "oficial": true
+   }
+  },
+  {
+   "id": "H-f751200",
+   "capa": "HECHO",
+   "fecha": "2019-06-05",
+   "titulo": "Oficio · Oficio aprobación con modificaciones",
+   "etapa": "Segundo trámite constitucional",
+   "camara": "Senado",
+   "sesion": "Senado · sesión ordinaria 24 · legislatura 367",
+   "origen": "BCN",
+   "fuente": {
+    "nombre": "BCN · datos abiertos",
+    "url": "http://datos.bcn.cl/recurso/cl/proyecto-de-ley/11256-12",
+    "humano": "http://datos.bcn.cl/recurso/cl/documento/688511",
+    "consultado": "2026-12-20T11:45:31.549Z",
+    "oficial": true
+   }
+  },
+  {
+   "id": "H-f44d870",
+   "capa": "HECHO",
+   "fecha": "2019-06-05",
+   "titulo": "Versión proyecto de ley · Oficio aprobación con modificaciones",
+   "etapa": "Segundo trámite constitucional",
+   "camara": "Senado",
+   "sesion": "Senado · sesión ordinaria 24 · legislatura 367",
+   "origen": "BCN",
+   "fuente": {
+    "nombre": "BCN · datos abiertos",
+    "url": "http://datos.bcn.cl/recurso/cl/proyecto-de-ley/11256-12",
+    "humano": "http://datos.bcn.cl/recurso/cl/documento/688726",
+    "consultado": "2026-12-20T11:45:31.549Z",
+    "oficial": true
+   }
+  },
+  {
+   "id": "H-5b41ea2",
+   "capa": "HECHO",
+   "fecha": "2019-06-05",
+   "titulo": "Discusión particular",
+   "etapa": "Segundo trámite constitucional",
+   "camara": "Cámara",
+   "sesion": "Cámara · sesión ordinaria 34 · legislatura 367",
+   "origen": "BCN",
+   "fuente": {
+    "nombre": "BCN · datos abiertos",
+    "url": "http://datos.bcn.cl/recurso/cl/proyecto-de-ley/11256-12",
+    "humano": "http://datos.bcn.cl/recurso/cl/documento/687591/seccion/akn687591-po1-ds39",
+    "consultado": "2026-12-20T11:45:31.549Z",
+    "oficial": true
+   }
+  },
+  {
+   "id": "H-6287362",
+   "capa": "HECHO",
+   "fecha": "2019-08-09",
+   "titulo": "Informe comisión legislativa",
+   "etapa": "Tercer trámite constitucional",
+   "camara": "Senado",
+   "sesion": "Senado · sesión ordinaria 40 · legislatura 367",
+   "origen": "BCN",
+   "fuente": {
+    "nombre": "BCN · datos abiertos",
+    "url": "http://datos.bcn.cl/recurso/cl/proyecto-de-ley/11256-12",
+    "humano": "http://datos.bcn.cl/recurso/cl/documento/688512",
+    "consultado": "2026-12-20T11:45:31.549Z",
+    "oficial": true
+   }
+  },
+  {
+   "id": "H-0a0d22d",
+   "capa": "HECHO",
+   "fecha": "2019-08-21",
+   "titulo": "Oficio · Oficio rechazo de modificaciones",
+   "etapa": "Tercer trámite constitucional",
+   "camara": "Cámara",
+   "sesion": "Cámara · sesión ordinaria 67 · legislatura 367",
+   "origen": "BCN",
+   "fuente": {
+    "nombre": "BCN · datos abiertos",
+    "url": "http://datos.bcn.cl/recurso/cl/proyecto-de-ley/11256-12",
+    "humano": "http://datos.bcn.cl/recurso/cl/documento/688513",
+    "consultado": "2026-12-20T11:45:31.549Z",
+    "oficial": true
+   }
+  },
+  {
+   "id": "H-a4a545c",
+   "capa": "HECHO",
+   "fecha": "2019-08-21",
+   "titulo": "Discusión única",
+   "etapa": "Tercer trámite constitucional",
+   "camara": "Senado",
+   "sesion": "Senado · sesión ordinaria 43 · legislatura 367",
+   "origen": "BCN",
+   "fuente": {
+    "nombre": "BCN · datos abiertos",
+    "url": "http://datos.bcn.cl/recurso/cl/proyecto-de-ley/11256-12",
+    "humano": "http://datos.bcn.cl/recurso/cl/documento/687997/seccion/akn687997-po1-ds5",
+    "consultado": "2026-12-20T11:45:31.549Z",
+    "oficial": true
+   }
+  },
+  {
+   "id": "H-aaa014d",
+   "capa": "HECHO",
+   "fecha": "2019-09-25",
+   "titulo": "Informe comisión legislativa · Informe comisión Mixta",
+   "etapa": "Trámite comisión Mixta",
+   "camara": "Senado",
+   "sesion": "Senado · sesión extraordinaria 63 · legislatura 367",
+   "origen": "BCN",
+   "fuente": {
+    "nombre": "BCN · datos abiertos",
+    "url": "http://datos.bcn.cl/recurso/cl/proyecto-de-ley/11256-12",
+    "humano": "http://datos.bcn.cl/recurso/cl/documento/688514",
+    "consultado": "2026-12-20T11:45:31.549Z",
+    "oficial": true
+   }
+  },
+  {
+   "id": "H-2e2d2ca",
+   "capa": "HECHO",
+   "fecha": "2019-09-25",
+   "titulo": "Versión proyecto de ley · Informe comisión Mixta",
+   "etapa": "Trámite comisión Mixta",
+   "camara": "Senado",
+   "sesion": "Senado · sesión extraordinaria 63 · legislatura 367",
+   "origen": "BCN",
+   "fuente": {
+    "nombre": "BCN · datos abiertos",
+    "url": "http://datos.bcn.cl/recurso/cl/proyecto-de-ley/11256-12",
+    "humano": "http://datos.bcn.cl/recurso/cl/documento/688727",
+    "consultado": "2026-12-20T11:45:31.549Z",
+    "oficial": true
+   }
+  },
+  {
+   "id": "H-ba9171d",
+   "capa": "HECHO",
+   "fecha": "2019-11-06",
+   "titulo": "Oficio · Oficio aprobación informe comisión Mixta",
+   "etapa": "Trámite comisión Mixta",
+   "camara": "Cámara",
+   "sesion": "Cámara · sesión ordinaria 102 · legislatura 367",
+   "origen": "BCN",
+   "fuente": {
+    "nombre": "BCN · datos abiertos",
+    "url": "http://datos.bcn.cl/recurso/cl/proyecto-de-ley/11256-12",
+    "humano": "http://datos.bcn.cl/recurso/cl/documento/688515",
+    "consultado": "2026-12-20T11:45:31.549Z",
+    "oficial": true
+   }
+  },
+  {
+   "id": "H-f5ffd5b",
+   "capa": "HECHO",
+   "fecha": "2019-11-06",
+   "titulo": "Discusión informe comisión Mixta",
+   "etapa": "Trámite comisión Mixta",
+   "camara": "Senado",
+   "sesion": "Senado · sesión extraordinaria 66 · legislatura 367",
+   "origen": "BCN",
+   "fuente": {
+    "nombre": "BCN · datos abiertos",
+    "url": "http://datos.bcn.cl/recurso/cl/proyecto-de-ley/11256-12",
+    "humano": "http://datos.bcn.cl/recurso/cl/documento/688708",
+    "consultado": "2026-12-20T11:45:31.549Z",
+    "oficial": true
+   }
+  },
+  {
+   "id": "H-90dc060",
+   "capa": "HECHO",
+   "fecha": "2019-11-13",
+   "titulo": "Oficio · Oficio aprobación informe comisión Mixta",
+   "etapa": "Trámite comisión Mixta",
+   "camara": "Senado",
+   "sesion": "Senado · sesión especial 72 · legislatura 367",
+   "origen": "BCN",
+   "fuente": {
+    "nombre": "BCN · datos abiertos",
+    "url": "http://datos.bcn.cl/recurso/cl/proyecto-de-ley/11256-12",
+    "humano": "http://datos.bcn.cl/recurso/cl/documento/688516",
+    "consultado": "2026-12-20T11:45:31.549Z",
+    "oficial": true
+   }
+  },
+  {
+   "id": "H-c8d8eeb",
+   "capa": "HECHO",
+   "fecha": "2019-11-13",
+   "titulo": "Discusión informe comisión Mixta",
+   "etapa": "Trámite comisión Mixta",
+   "camara": "Cámara",
+   "sesion": "Cámara · sesión ordinaria 103 · legislatura 367",
+   "origen": "BCN",
+   "fuente": {
+    "nombre": "BCN · datos abiertos",
+    "url": "http://datos.bcn.cl/recurso/cl/proyecto-de-ley/11256-12",
+    "humano": "http://datos.bcn.cl/recurso/cl/documento/688747/seccion/akn688747-po1-ds63",
+    "consultado": "2026-12-20T11:45:31.549Z",
+    "oficial": true
+   }
+  },
+  {
+   "id": "H-8e88a91",
+   "capa": "HECHO",
+   "fecha": "2019-11-19",
+   "titulo": "Oficio · Oficio de ley consulta facultad de veto",
+   "etapa": "Trámite Tribunal constitucional",
+   "camara": "Senado",
+   "sesion": "",
+   "origen": "BCN",
+   "fuente": {
+    "nombre": "BCN · datos abiertos",
+    "url": "http://datos.bcn.cl/recurso/cl/proyecto-de-ley/11256-12",
+    "humano": "http://datos.bcn.cl/recurso/cl/documento/688879",
+    "consultado": "2026-12-20T11:45:31.549Z",
+    "oficial": true
+   }
+  },
+  {
+   "id": "H-17f389d",
+   "capa": "HECHO",
+   "fecha": "2019-12-05",
+   "titulo": "Oficio · Oficio de examen de constitucionalidad",
+   "etapa": "Trámite Tribunal constitucional",
+   "camara": "Senado",
+   "sesion": "",
+   "origen": "BCN",
+   "fuente": {
+    "nombre": "BCN · datos abiertos",
+    "url": "http://datos.bcn.cl/recurso/cl/proyecto-de-ley/11256-12",
+    "humano": "http://datos.bcn.cl/recurso/cl/documento/688880",
+    "consultado": "2026-12-20T11:45:31.549Z",
+    "oficial": true
+   }
+  },
+  {
+   "id": "H-0956181",
+   "capa": "HECHO",
+   "fecha": "2020-01-02",
+   "titulo": "Oficio · Sentencia del Tribunal constitucional",
+   "etapa": "Trámite Tribunal constitucional",
+   "camara": "Cámara",
+   "sesion": "Cámara · sesión ordinaria 134 · legislatura 367",
+   "origen": "BCN",
+   "fuente": {
+    "nombre": "BCN · datos abiertos",
+    "url": "http://datos.bcn.cl/recurso/cl/proyecto-de-ley/11256-12",
+    "humano": "http://datos.bcn.cl/recurso/cl/documento/688881",
+    "consultado": "2026-12-20T11:45:31.549Z",
+    "oficial": true
+   }
+  },
+  {
+   "id": "H-7b1f165",
+   "capa": "HECHO",
+   "fecha": "2020-01-06",
+   "titulo": "Versión proyecto de ley · Oficio ley a Presidente de la República",
+   "etapa": "Trámite finalización",
+   "camara": "Senado",
+   "sesion": "",
+   "origen": "BCN",
+   "fuente": {
+    "nombre": "BCN · datos abiertos",
+    "url": "http://datos.bcn.cl/recurso/cl/proyecto-de-ley/11256-12",
+    "humano": "http://datos.bcn.cl/recurso/cl/documento/688883",
+    "consultado": "2026-12-20T11:45:31.549Z",
+    "oficial": true
+   }
+  },
+  {
+   "id": "H-708a26b",
+   "capa": "HECHO",
+   "fecha": "2020-01-06",
+   "titulo": "Oficio · Oficio ley a Presidente de la República",
+   "etapa": "Trámite finalización",
+   "camara": "Senado",
+   "sesion": "",
+   "origen": "BCN",
+   "fuente": {
+    "nombre": "BCN · datos abiertos",
+    "url": "http://datos.bcn.cl/recurso/cl/proyecto-de-ley/11256-12",
+    "humano": "http://datos.bcn.cl/recurso/cl/documento/688882",
+    "consultado": "2026-12-20T11:45:31.549Z",
+    "oficial": true
+   }
+  }
+ ],
+ "votaciones": [
+  {
+   "id": "VC36036",
+   "idCamara": "36036",
+   "camara": "Cámara",
+   "fecha": "2019-04-23",
+   "tema": "Boletín N°11256-12",
+   "etapa": "Segundo Trámite",
+   "reglamentario": "Primer Informe",
+   "tipo": "General",
+   "quorum": "Quórum Simple",
+   "resultado": "Aprobado",
+   "si": 126,
+   "no": 0,
+   "abst": 2,
+   "dispensados": 0,
+   "nominal": [],
+   "capa": "HECHO",
+   "pct_favor": 98,
+   "fuente": {
+    "nombre": "Cámara · datos abiertos",
+    "url": "https://opendata.camara.cl/camaradiputados/WServices/WSLegislativo.asmx/retornarVotacionesXProyectoLey?prmNumeroBoletin=11256-12",
+    "humano": "https://www.camara.cl/legislacion/ProyectosDeLey/tramitacion.aspx?prmBOLETIN=11256-12",
+    "consultado": "2026-12-20T11:45:31.549Z",
+    "oficial": true
+   }
+  },
+  {
+   "id": "VC34990",
+   "idCamara": "34990",
+   "camara": "Cámara",
+   "fecha": "2019-06-05",
+   "tema": "artículo 2 propuesto por la Comisión de Medio Ambiente y Recursos Naturales en su segundo informe.",
+   "etapa": "Segundo Trámite",
+   "reglamentario": "Segundo Informe",
+   "tipo": "Particular",
+   "quorum": "Quórum Simple",
+   "resultado": "Aprobado",
+   "si": 95,
+   "no": 43,
+   "abst": 6,
+   "dispensados": 0,
+   "nominal": [],
+   "capa": "HECHO",
+   "pct_favor": 66,
+   "fuente": {
+    "nombre": "Cámara · datos abiertos",
+    "url": "https://opendata.camara.cl/camaradiputados/WServices/WSLegislativo.asmx/retornarVotacionesXProyectoLey?prmNumeroBoletin=11256-12",
+    "humano": "https://www.camara.cl/legislacion/ProyectosDeLey/tramitacion.aspx?prmBOLETIN=11256-12",
+    "consultado": "2026-12-20T11:45:31.549Z",
+    "oficial": true
+   }
+  },
+  {
+   "id": "VC34989",
+   "idCamara": "34989",
+   "camara": "Cámara",
+   "fecha": "2019-06-05",
+   "tema": "artículo 2 con la siguiente indicación renovada del diputado señor Mellado, don Miguel “Para incorporar el siguiente inciso segundo, nuevo, pasando el actual inciso segundo a ser inciso tercero: “El Reglamento expedido por el Ministerio de Medio Ambiente y suscrito por el Ministerio de Obras Públicas, considerará igualmente los criterios técnicos y científicos en virtud de los cuales se estimará la temporalidad y duración de la declaración de la calidad de humedal, la cual no podrá ser indefinida y, en todo caso, sólo podrá extenderse por un plazo máximo de siete años.”.",
+   "etapa": "Segundo Trámite",
+   "reglamentario": "Segundo Informe",
+   "tipo": "Particular",
+   "quorum": "Quórum Simple",
+   "resultado": "Unánime",
+   "si": 24,
+   "no": 108,
+   "abst": 12,
+   "dispensados": 0,
+   "nominal": [],
+   "capa": "HECHO",
+   "pct_favor": 17,
+   "fuente": {
+    "nombre": "Cámara · datos abiertos",
+    "url": "https://opendata.camara.cl/camaradiputados/WServices/WSLegislativo.asmx/retornarVotacionesXProyectoLey?prmNumeroBoletin=11256-12",
+    "humano": "https://www.camara.cl/legislacion/ProyectosDeLey/tramitacion.aspx?prmBOLETIN=11256-12",
+    "consultado": "2026-12-20T11:45:31.549Z",
+    "oficial": true
+   }
+  },
+  {
+   "id": "VC34988",
+   "idCamara": "34988",
+   "camara": "Cámara",
+   "fecha": "2019-06-05",
+   "tema": "numeral 3) del artículo 1 en los términos propuestos por la Comisión de Medio Ambiente y Recursos Naturales en su primer informe.",
+   "etapa": "Segundo Trámite",
+   "reglamentario": "Segundo Informe",
+   "tipo": "Particular",
+   "quorum": "Quórum Simple",
+   "resultado": "Aprobado",
+   "si": 137,
+   "no": 4,
+   "abst": 3,
+   "dispensados": 0,
+   "nominal": [],
+   "capa": "HECHO",
+   "pct_favor": 95,
+   "fuente": {
+    "nombre": "Cámara · datos abiertos",
+    "url": "https://opendata.camara.cl/camaradiputados/WServices/WSLegislativo.asmx/retornarVotacionesXProyectoLey?prmNumeroBoletin=11256-12",
+    "humano": "https://www.camara.cl/legislacion/ProyectosDeLey/tramitacion.aspx?prmBOLETIN=11256-12",
+    "consultado": "2026-12-20T11:45:31.549Z",
+    "oficial": true
+   }
+  },
+  {
+   "id": "VC34987",
+   "idCamara": "34987",
+   "camara": "Cámara",
+   "fecha": "2019-06-05",
+   "tema": "numeral 3) del artículo 1 en los términos propuestos por la Comisión de Medio Ambiente y Recursos Naturales en su segundo informe.",
+   "etapa": "Segundo Trámite",
+   "reglamentario": "Segundo Informe",
+   "tipo": "Particular",
+   "quorum": "Quórum Simple",
+   "resultado": "Unánime",
+   "si": 72,
+   "no": 67,
+   "abst": 6,
+   "dispensados": 0,
+   "nominal": [],
+   "capa": "HECHO",
+   "pct_favor": 50,
+   "fuente": {
+    "nombre": "Cámara · datos abiertos",
+    "url": "https://opendata.camara.cl/camaradiputados/WServices/WSLegislativo.asmx/retornarVotacionesXProyectoLey?prmNumeroBoletin=11256-12",
+    "humano": "https://www.camara.cl/legislacion/ProyectosDeLey/tramitacion.aspx?prmBOLETIN=11256-12",
+    "consultado": "2026-12-20T11:45:31.549Z",
+    "oficial": true
+   }
+  },
+  {
+   "id": "VC34986",
+   "idCamara": "34986",
+   "camara": "Cámara",
+   "fecha": "2019-06-05",
+   "tema": "numeral 1) del artículo 1 en los términos propuestos por la Comisión de Medio Ambiente y Recursos Naturales en su primer informe.",
+   "etapa": "Segundo Trámite",
+   "reglamentario": "Segundo Informe",
+   "tipo": "Particular",
+   "quorum": "Quórum Simple",
+   "resultado": "Aprobado",
+   "si": 140,
+   "no": 3,
+   "abst": 2,
+   "dispensados": 0,
+   "nominal": [],
+   "capa": "HECHO",
+   "pct_favor": 97,
+   "fuente": {
+    "nombre": "Cámara · datos abiertos",
+    "url": "https://opendata.camara.cl/camaradiputados/WServices/WSLegislativo.asmx/retornarVotacionesXProyectoLey?prmNumeroBoletin=11256-12",
+    "humano": "https://www.camara.cl/legislacion/ProyectosDeLey/tramitacion.aspx?prmBOLETIN=11256-12",
+    "consultado": "2026-12-20T11:45:31.549Z",
+    "oficial": true
+   }
+  },
+  {
+   "id": "VC34985",
+   "idCamara": "34985",
+   "camara": "Cámara",
+   "fecha": "2019-06-05",
+   "tema": "numeral 1) del artículo 1 en los términos propuestos por la Comisión de Medio Ambiente y Recursos Naturales en su segundo informe.",
+   "etapa": "Segundo Trámite",
+   "reglamentario": "Segundo Informe",
+   "tipo": "Particular",
+   "quorum": "Quórum Simple",
+   "resultado": "Unánime",
+   "si": 64,
+   "no": 76,
+   "abst": 5,
+   "dispensados": 0,
+   "nominal": [],
+   "capa": "HECHO",
+   "pct_favor": 44,
+   "fuente": {
+    "nombre": "Cámara · datos abiertos",
+    "url": "https://opendata.camara.cl/camaradiputados/WServices/WSLegislativo.asmx/retornarVotacionesXProyectoLey?prmNumeroBoletin=11256-12",
+    "humano": "https://www.camara.cl/legislacion/ProyectosDeLey/tramitacion.aspx?prmBOLETIN=11256-12",
+    "consultado": "2026-12-20T11:45:31.549Z",
+    "oficial": true
+   }
+  },
+  {
+   "id": "VC34984",
+   "idCamara": "34984",
+   "camara": "Cámara",
+   "fecha": "2019-06-05",
+   "tema": "En votación particular el resto del texto propuesto por la Comisión de Medio Ambiente y Recursos Naturales en su segundo informe, con la salvedad de los numerales 1) y 3) del artículo 1, por haberse solicitado su votación separada y del artículo 2, por haberse renovado una indicación.",
+   "etapa": "Segundo Trámite",
+   "reglamentario": "Segundo Informe",
+   "tipo": "Particular",
+   "quorum": "Quórum Simple",
+   "resultado": "Aprobado",
+   "si": 140,
+   "no": 2,
+   "abst": 3,
+   "dispensados": 0,
+   "nominal": [],
+   "capa": "HECHO",
+   "pct_favor": 97,
+   "fuente": {
+    "nombre": "Cámara · datos abiertos",
+    "url": "https://opendata.camara.cl/camaradiputados/WServices/WSLegislativo.asmx/retornarVotacionesXProyectoLey?prmNumeroBoletin=11256-12",
+    "humano": "https://www.camara.cl/legislacion/ProyectosDeLey/tramitacion.aspx?prmBOLETIN=11256-12",
+    "consultado": "2026-12-20T11:45:31.549Z",
+    "oficial": true
+   }
+  },
+  {
+   "id": "VC28828",
+   "idCamara": "28828",
+   "camara": "Cámara",
+   "fecha": "2019-11-13",
+   "tema": "Boletín N°11256-12",
+   "etapa": "Comisión Mixta",
+   "reglamentario": "Primer Informe",
+   "tipo": "Única",
+   "quorum": "Ley Orgánica Constitucional",
+   "resultado": "Aprobado",
+   "si": 134,
+   "no": 0,
+   "abst": 2,
+   "dispensados": 0,
+   "nominal": [],
+   "capa": "HECHO",
+   "pct_favor": 99,
+   "fuente": {
+    "nombre": "Cámara · datos abiertos",
+    "url": "https://opendata.camara.cl/camaradiputados/WServices/WSLegislativo.asmx/retornarVotacionesXProyectoLey?prmNumeroBoletin=11256-12",
+    "humano": "https://www.camara.cl/legislacion/ProyectosDeLey/tramitacion.aspx?prmBOLETIN=11256-12",
+    "consultado": "2026-12-20T11:45:31.549Z",
+    "oficial": true
+   }
+  }
+ ],
+ "patrones": [
+  {
+   "id": "P-DURACION",
+   "capa": "PATRON",
+   "titulo": "Del ingreso a la última actividad registrada",
+   "valor": "944 días (2.6 años)",
+   "formula": "fecha del último hecho − fecha del primero",
+   "detalle": "No hay un hecho de publicación de la ley en las fuentes consultadas.",
+   "entradas": [
+    "H-17e88ba",
+    "H-708a26b"
+   ]
+  },
+  {
+   "id": "P-PAUSA",
+   "capa": "PATRON",
+   "titulo": "El mayor intervalo entre hechos registrados",
+   "valor": "427 días entre dos hechos registrados",
+   "detalle": "Entre «Moción parlamentaria · Ingreso proyecto de ley» (2017-06-07) y «Informe comisión legislativa · Primer informe de comisión» (2018-08-08). No significa que no hubo actividad: significa que las fuentes consultadas no registran hechos entre esas fechas.",
+   "formula": "mayor diferencia entre dos hechos seguidos de la línea de tiempo",
+   "entradas": [
+    "H-51f4a91",
+    "H-3d96f36"
+   ],
+   "pregunta": "¿Hubo actividad en ese intervalo que las fuentes no registran? ¿Qué pasaba en el país?"
+  },
+  {
+   "id": "P-ETAPAS",
+   "capa": "PATRON",
+   "titulo": "Tiempo registrado por etapa",
+   "etapas": [
+    {
+     "etapa": "Ingreso",
+     "desde": "2017-06-06",
+     "hasta": "2017-06-06",
+     "dias": 0,
+     "entradas": [
+      "H-17e88ba"
+     ]
+    },
+    {
+     "etapa": "Primer trámite constitucional",
+     "desde": "2017-06-07",
+     "hasta": "2018-11-07",
+     "dias": 518,
+     "entradas": [
+      "H-c6a4854",
+      "H-51f4a91",
+      "H-3d96f36",
+      "H-0ebaee8",
+      "H-186b00f",
+      "H-988343d",
+      "H-84b1ea3",
+      "H-353bf4a",
+      "H-2452319"
+     ]
+    },
+    {
+     "etapa": "Segundo trámite constitucional",
+     "desde": "2019-01-11",
+     "hasta": "2019-06-05",
+     "dias": 145,
+     "entradas": [
+      "H-d8c5221",
+      "H-ffe0e37",
+      "H-7e88204",
+      "H-676d499",
+      "H-bc3c99d",
+      "H-ffe12fe",
+      "H-f751200",
+      "H-f44d870",
+      "H-5b41ea2"
+     ]
+    },
+    {
+     "etapa": "Tercer trámite constitucional",
+     "desde": "2019-08-09",
+     "hasta": "2019-08-21",
+     "dias": 12,
+     "entradas": [
+      "H-6287362",
+      "H-0a0d22d",
+      "H-a4a545c"
+     ]
+    },
+    {
+     "etapa": "Trámite comisión Mixta",
+     "desde": "2019-09-25",
+     "hasta": "2019-11-13",
+     "dias": 49,
+     "entradas": [
+      "H-aaa014d",
+      "H-2e2d2ca",
+      "H-ba9171d",
+      "H-f5ffd5b",
+      "H-90dc060",
+      "H-c8d8eeb"
+     ]
+    },
+    {
+     "etapa": "Trámite Tribunal constitucional",
+     "desde": "2019-11-19",
+     "hasta": "2020-01-02",
+     "dias": 44,
+     "entradas": [
+      "H-8e88a91",
+      "H-17f389d",
+      "H-0956181"
+     ]
+    },
+    {
+     "etapa": "Trámite finalización",
+     "desde": "2020-01-06",
+     "hasta": "2020-01-06",
+     "dias": 0,
+     "entradas": [
+      "H-7b1f165",
+      "H-708a26b"
+     ]
+    }
+   ],
+   "formula": "fecha del último − fecha del primer hecho registrado de cada etapa",
+   "entradas": [
+    "H-17e88ba",
+    "H-c6a4854",
+    "H-51f4a91",
+    "H-3d96f36",
+    "H-0ebaee8",
+    "H-186b00f",
+    "H-988343d",
+    "H-84b1ea3",
+    "H-353bf4a",
+    "H-2452319",
+    "H-d8c5221",
+    "H-ffe0e37",
+    "H-7e88204",
+    "H-676d499",
+    "H-bc3c99d",
+    "H-ffe12fe",
+    "H-f751200",
+    "H-f44d870",
+    "H-5b41ea2",
+    "H-6287362",
+    "H-0a0d22d",
+    "H-a4a545c",
+    "H-aaa014d",
+    "H-2e2d2ca",
+    "H-ba9171d",
+    "H-f5ffd5b",
+    "H-90dc060",
+    "H-c8d8eeb",
+    "H-8e88a91",
+    "H-17f389d",
+    "H-0956181",
+    "H-7b1f165",
+    "H-708a26b"
+   ]
+  },
+  {
+   "id": "P-ESTRECHAS",
+   "capa": "PATRON",
+   "titulo": "Votaciones estrechas",
+   "valor": "1 con 5 votos de diferencia o menos",
+   "formula": "|sí − no| ≤ 5",
+   "entradas": [
+    "VC34987"
+   ],
+   "pregunta": "¿Quiénes definieron esas votaciones?"
+  }
+ ],
+ "opacidades": [
+  {
+   "id": "O-SENADO",
+   "capa": "OPACIDAD",
+   "titulo": "El Senado exige demostrar que eres humano",
+   "texto": "El Senado declara sus datos legislativos de libre uso desde el 27 de noviembre de 2012. Hoy, sin embargo, su servicio de datos está detrás de una verificación «soy humano» que impide consultarlo de forma automática: cada expediente hay que abrirlo y copiarlo a mano. La tramitación se puede reconstruir con los datos abiertos de la BCN, pero el voto de cada senador sigue dependiendo de esa copia manual.",
+   "pregunta": "¿Qué tan abierto es un dato que solo se puede leer de a uno?"
+  }
+ ],
+ "pendientes": [
+  "Cruce automático con InfoLobby (hoy guiado)",
+  "Aportes de campaña (Servel)"
+ ]
+}

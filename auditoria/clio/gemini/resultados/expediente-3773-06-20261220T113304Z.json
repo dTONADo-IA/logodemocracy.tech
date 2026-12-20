@@ -1,0 +1,1220 @@
+{
+ "meta": {
+  "boletin": "3773-06",
+  "pais": "CL",
+  "version": "vivo-5",
+  "consultado": "2026-12-20T11:47:20.531Z",
+  "capas": {
+   "HECHO": "Hecho",
+   "PATRON": "Patrón",
+   "HIPOTESIS": "Hipótesis",
+   "OPACIDAD": "Zona oscura",
+   "PREGUNTA": "Pregunta"
+  },
+  "fuentes": [
+   {
+    "nombre": "Cámara · datos abiertos",
+    "url": "https://opendata.camara.cl/camaradiputados/WServices/WSLegislativo.asmx/retornarVotacionesXProyectoLey?prmNumeroBoletin=3773-06",
+    "humano": "https://www.camara.cl/legislacion/ProyectosDeLey/tramitacion.aspx?prmBOLETIN=3773-06",
+    "consultado": "2026-12-20T11:47:20.531Z",
+    "oficial": true
+   },
+   {
+    "nombre": "BCN · datos abiertos",
+    "url": "http://datos.bcn.cl/recurso/cl/proyecto-de-ley/3773-06",
+    "humano": "http://datos.bcn.cl/recurso/cl/proyecto-de-ley/3773-06",
+    "consultado": "2026-12-20T11:47:20.531Z",
+    "oficial": true
+   },
+   {
+    "nombre": "Senado",
+    "url": "https://tramitacion.senado.cl/wspublico/tramitacion.php?boletin=3773",
+    "humano": "https://tramitacion.senado.cl/appsenado/templates/tramitacion/index.php?boletin_ini=3773-06",
+    "consultado": null,
+    "oficial": false,
+    "manual": true
+   }
+  ],
+  "estado_fuentes": {
+   "camara": "consultada",
+   "bcn": "consultada",
+   "senado": "pendiente"
+  },
+  "bcn": {
+   "tramites": 33
+  },
+  "senado": null
+ },
+ "ficha": {
+  "capa": "HECHO",
+  "titulo": "Sobre acceso a la información pública",
+  "fecha_ingreso": "2005-01-04",
+  "iniciativa": "Moción",
+  "camara_origen": "Senado",
+  "etapa": null,
+  "subetapa": null,
+  "estado": null,
+  "ley": "20285",
+  "fecha_publicacion": "2008-08-20",
+  "fecha_promulgacion": "2008-08-11",
+  "fuente_ley": "BCN · norma vinculada al proyecto (datos.bcn.cl)",
+  "urgencia": null,
+  "autores": [
+   "Hernán Larraín Fernández",
+   "Jaime Gazmuri Mujica"
+  ],
+  "materias": [
+   "INFORMACIÓN PÚBLICA",
+   "DATOS PERSONALES"
+  ],
+  "link_mocion": null,
+  "link_ley": "http://www.leychile.cl/Navegar?idLey=20285",
+  "fuente": {
+   "nombre": "Cámara · datos abiertos",
+   "url": "https://opendata.camara.cl/camaradiputados/WServices/WSLegislativo.asmx/retornarVotacionesXProyectoLey?prmNumeroBoletin=3773-06",
+   "humano": "https://www.camara.cl/legislacion/ProyectosDeLey/tramitacion.aspx?prmBOLETIN=3773-06",
+   "consultado": "2026-12-20T11:47:20.531Z",
+   "oficial": true
+  }
+ },
+ "hitos": [
+  {
+   "id": "H-b71344b",
+   "capa": "HECHO",
+   "fecha": "2005-01-04",
+   "titulo": "Ingreso del proyecto (moción) en Senado",
+   "etapa": "Ingreso",
+   "camara": "Senado",
+   "origen": "Cámara",
+   "fuente": {
+    "nombre": "Cámara · datos abiertos",
+    "url": "https://opendata.camara.cl/camaradiputados/WServices/WSLegislativo.asmx/retornarVotacionesXProyectoLey?prmNumeroBoletin=3773-06",
+    "humano": "https://www.camara.cl/legislacion/ProyectosDeLey/tramitacion.aspx?prmBOLETIN=3773-06",
+    "consultado": "2026-12-20T11:47:20.531Z",
+    "oficial": true
+   }
+  },
+  {
+   "id": "H-3db2b3d",
+   "capa": "HECHO",
+   "fecha": "2005-01-04",
+   "titulo": "Versión proyecto de ley · Ingreso proyecto de ley",
+   "etapa": "Primer trámite constitucional",
+   "camara": "Senado",
+   "sesion": "Senado · sesión ordinaria 23 · legislatura 352",
+   "origen": "BCN",
+   "fuente": {
+    "nombre": "BCN · datos abiertos",
+    "url": "http://datos.bcn.cl/recurso/cl/proyecto-de-ley/3773-06",
+    "humano": "http://datos.bcn.cl/recurso/cl/documento/666426",
+    "consultado": "2026-12-20T11:47:20.531Z",
+    "oficial": true
+   }
+  },
+  {
+   "id": "H-8adbecc",
+   "capa": "HECHO",
+   "fecha": "2005-01-04",
+   "titulo": "Moción parlamentaria · Ingreso proyecto de ley",
+   "etapa": "Primer trámite constitucional",
+   "camara": "Senado",
+   "sesion": "Senado · sesión ordinaria 23 · legislatura 352",
+   "origen": "BCN",
+   "fuente": {
+    "nombre": "BCN · datos abiertos",
+    "url": "http://datos.bcn.cl/recurso/cl/proyecto-de-ley/3773-06",
+    "humano": "http://datos.bcn.cl/recurso/cl/documento/656776",
+    "consultado": "2026-12-20T11:47:20.531Z",
+    "oficial": true
+   }
+  },
+  {
+   "id": "H-97476fa",
+   "capa": "HECHO",
+   "fecha": "2005-01-04",
+   "titulo": "Oficio · Oficio a la Corte Suprema",
+   "etapa": "Primer trámite constitucional",
+   "camara": "Senado",
+   "sesion": "",
+   "origen": "BCN",
+   "fuente": {
+    "nombre": "BCN · datos abiertos",
+    "url": "http://datos.bcn.cl/recurso/cl/proyecto-de-ley/3773-06",
+    "humano": "http://datos.bcn.cl/recurso/cl/documento/656777",
+    "consultado": "2026-12-20T11:47:20.531Z",
+    "oficial": true
+   }
+  },
+  {
+   "id": "H-0fcf644",
+   "capa": "HECHO",
+   "fecha": "2005-01-31",
+   "titulo": "Oficio · Oficio de Corte Suprema",
+   "etapa": "Primer trámite constitucional",
+   "camara": "Senado",
+   "sesion": "Senado · sesión ordinaria 31 · legislatura 352",
+   "origen": "BCN",
+   "fuente": {
+    "nombre": "BCN · datos abiertos",
+    "url": "http://datos.bcn.cl/recurso/cl/proyecto-de-ley/3773-06",
+    "humano": "http://datos.bcn.cl/recurso/cl/documento/656778",
+    "consultado": "2026-12-20T11:47:20.531Z",
+    "oficial": true
+   }
+  },
+  {
+   "id": "H-6f439fe",
+   "capa": "HECHO",
+   "fecha": "2005-05-16",
+   "titulo": "Informe comisión legislativa · Primer informe de comisión",
+   "etapa": "Primer trámite constitucional",
+   "camara": "Senado",
+   "sesion": "Senado · sesión ordinaria 54 · legislatura 352",
+   "origen": "BCN",
+   "fuente": {
+    "nombre": "BCN · datos abiertos",
+    "url": "http://datos.bcn.cl/recurso/cl/proyecto-de-ley/3773-06",
+    "humano": "http://datos.bcn.cl/recurso/cl/documento/656815",
+    "consultado": "2026-12-20T11:47:20.531Z",
+    "oficial": true
+   }
+  },
+  {
+   "id": "H-21ef2b3",
+   "capa": "HECHO",
+   "fecha": "2005-06-08",
+   "titulo": "Discusión general",
+   "etapa": "Primer trámite constitucional",
+   "camara": "Senado",
+   "sesion": "Senado · sesión ordinaria 4 · legislatura 353",
+   "origen": "BCN",
+   "fuente": {
+    "nombre": "BCN · datos abiertos",
+    "url": "http://datos.bcn.cl/recurso/cl/proyecto-de-ley/3773-06",
+    "humano": "http://datos.bcn.cl/recurso/cl/documento/652019/seccion/akn652019-po1-ds4",
+    "consultado": "2026-12-20T11:47:20.531Z",
+    "oficial": true
+   }
+  },
+  {
+   "id": "H-c7d09b7",
+   "capa": "HECHO",
+   "fecha": "2005-07-11",
+   "titulo": "Boletin indicaciones · Indicaciones del Ejecutivo y de parlamentarios",
+   "etapa": "Primer trámite constitucional",
+   "camara": "Senado",
+   "sesion": "",
+   "origen": "BCN",
+   "fuente": {
+    "nombre": "BCN · datos abiertos",
+    "url": "http://datos.bcn.cl/recurso/cl/proyecto-de-ley/3773-06",
+    "humano": "http://datos.bcn.cl/recurso/cl/documento/656780",
+    "consultado": "2026-12-20T11:47:20.531Z",
+    "oficial": true
+   }
+  },
+  {
+   "id": "H-0c76890",
+   "capa": "HECHO",
+   "fecha": "2005-08-31",
+   "titulo": "Informe comisión legislativa · Segundo informe de comisión",
+   "etapa": "Primer trámite constitucional",
+   "camara": "Senado",
+   "sesion": "Senado · sesión ordinaria 34 · legislatura 353",
+   "origen": "BCN",
+   "fuente": {
+    "nombre": "BCN · datos abiertos",
+    "url": "http://datos.bcn.cl/recurso/cl/proyecto-de-ley/3773-06",
+    "humano": "http://datos.bcn.cl/recurso/cl/documento/656783",
+    "consultado": "2026-12-20T11:47:20.531Z",
+    "oficial": true
+   }
+  },
+  {
+   "id": "H-ae2e1b1",
+   "capa": "HECHO",
+   "fecha": "2005-10-04",
+   "titulo": "Discusión particular",
+   "etapa": "Primer trámite constitucional",
+   "camara": "Senado",
+   "sesion": "Senado · sesión ordinaria 38 · legislatura 353",
+   "origen": "BCN",
+   "fuente": {
+    "nombre": "BCN · datos abiertos",
+    "url": "http://datos.bcn.cl/recurso/cl/proyecto-de-ley/3773-06",
+    "humano": "http://datos.bcn.cl/recurso/cl/documento/651941",
+    "consultado": "2026-12-20T11:47:20.531Z",
+    "oficial": true
+   }
+  },
+  {
+   "id": "H-720edeb",
+   "capa": "HECHO",
+   "fecha": "2005-10-05",
+   "titulo": "Discusión particular",
+   "etapa": "Primer trámite constitucional",
+   "camara": "Senado",
+   "sesion": "Senado · sesión ordinaria 39 · legislatura 353",
+   "origen": "BCN",
+   "fuente": {
+    "nombre": "BCN · datos abiertos",
+    "url": "http://datos.bcn.cl/recurso/cl/proyecto-de-ley/3773-06",
+    "humano": "http://datos.bcn.cl/recurso/cl/documento/651940/seccion/akn651940-po1-ds6",
+    "consultado": "2026-12-20T11:47:20.531Z",
+    "oficial": true
+   }
+  },
+  {
+   "id": "H-37386fc",
+   "capa": "HECHO",
+   "fecha": "2005-10-07",
+   "titulo": "Versión proyecto de ley · Oficio de ley a Cámara revisora",
+   "etapa": "Primer trámite constitucional",
+   "camara": "Cámara",
+   "sesion": "Cámara · sesión ordinaria 50 · legislatura 353",
+   "origen": "BCN",
+   "fuente": {
+    "nombre": "BCN · datos abiertos",
+    "url": "http://datos.bcn.cl/recurso/cl/proyecto-de-ley/3773-06",
+    "humano": "http://datos.bcn.cl/recurso/cl/documento/666460",
+    "consultado": "2026-12-20T11:47:20.531Z",
+    "oficial": true
+   }
+  },
+  {
+   "id": "H-34f32ef",
+   "capa": "HECHO",
+   "fecha": "2005-10-07",
+   "titulo": "Oficio · Oficio de ley a Cámara revisora",
+   "etapa": "Primer trámite constitucional",
+   "camara": "Cámara",
+   "sesion": "Cámara · sesión ordinaria 50 · legislatura 353",
+   "origen": "BCN",
+   "fuente": {
+    "nombre": "BCN · datos abiertos",
+    "url": "http://datos.bcn.cl/recurso/cl/proyecto-de-ley/3773-06",
+    "humano": "http://datos.bcn.cl/recurso/cl/documento/656784",
+    "consultado": "2026-12-20T11:47:20.531Z",
+    "oficial": true
+   }
+  },
+  {
+   "id": "H-67a47f5",
+   "capa": "HECHO",
+   "fecha": "2007-05-08",
+   "titulo": "Informe comisión legislativa",
+   "etapa": "Segundo trámite constitucional",
+   "camara": "Cámara",
+   "sesion": "Cámara · sesión ordinaria 35 · legislatura 355",
+   "origen": "BCN",
+   "fuente": {
+    "nombre": "BCN · datos abiertos",
+    "url": "http://datos.bcn.cl/recurso/cl/proyecto-de-ley/3773-06",
+    "humano": "http://datos.bcn.cl/recurso/cl/documento/656795",
+    "consultado": "2026-12-20T11:47:20.531Z",
+    "oficial": true
+   }
+  },
+  {
+   "id": "H-3ea9fc6",
+   "capa": "HECHO",
+   "fecha": "2007-06-12",
+   "titulo": "Informe comisión legislativa",
+   "etapa": "Segundo trámite constitucional",
+   "camara": "Cámara",
+   "sesion": "Cámara · sesión ordinaria 35 · legislatura 355",
+   "origen": "BCN",
+   "fuente": {
+    "nombre": "BCN · datos abiertos",
+    "url": "http://datos.bcn.cl/recurso/cl/proyecto-de-ley/3773-06",
+    "humano": "http://datos.bcn.cl/recurso/cl/documento/656796",
+    "consultado": "2026-12-20T11:47:20.531Z",
+    "oficial": true
+   }
+  },
+  {
+   "id": "H-d120c94",
+   "capa": "HECHO",
+   "fecha": "2007-06-13",
+   "titulo": "Discusión general",
+   "etapa": "Segundo trámite constitucional",
+   "camara": "Cámara",
+   "sesion": "Cámara · sesión ordinaria 35 · legislatura 355",
+   "origen": "BCN",
+   "fuente": {
+    "nombre": "BCN · datos abiertos",
+    "url": "http://datos.bcn.cl/recurso/cl/proyecto-de-ley/3773-06",
+    "humano": "http://datos.bcn.cl/recurso/cl/documento/649635",
+    "consultado": "2026-12-20T11:47:20.531Z",
+    "oficial": true
+   }
+  },
+  {
+   "id": "H-de42327",
+   "capa": "HECHO",
+   "fecha": "2007-06-13",
+   "titulo": "Versión proyecto de ley · Oficio aprobación con modificaciones",
+   "etapa": "Segundo trámite constitucional",
+   "camara": "Senado",
+   "sesion": "Senado · sesión ordinaria 26 · legislatura 355",
+   "origen": "BCN",
+   "fuente": {
+    "nombre": "BCN · datos abiertos",
+    "url": "http://datos.bcn.cl/recurso/cl/proyecto-de-ley/3773-06",
+    "humano": "http://datos.bcn.cl/recurso/cl/documento/666436",
+    "consultado": "2026-12-20T11:47:20.531Z",
+    "oficial": true
+   }
+  },
+  {
+   "id": "H-bc9c82c",
+   "capa": "HECHO",
+   "fecha": "2007-06-13",
+   "titulo": "Oficio · Oficio aprobación con modificaciones",
+   "etapa": "Segundo trámite constitucional",
+   "camara": "Senado",
+   "sesion": "Senado · sesión ordinaria 26 · legislatura 355",
+   "origen": "BCN",
+   "fuente": {
+    "nombre": "BCN · datos abiertos",
+    "url": "http://datos.bcn.cl/recurso/cl/proyecto-de-ley/3773-06",
+    "humano": "http://datos.bcn.cl/recurso/cl/documento/656799",
+    "consultado": "2026-12-20T11:47:20.531Z",
+    "oficial": true
+   }
+  },
+  {
+   "id": "H-b26c4e4",
+   "capa": "HECHO",
+   "fecha": "2007-06-26",
+   "titulo": "Oficio · Oficio de Corte Suprema",
+   "etapa": "Segundo trámite constitucional",
+   "camara": "Cámara",
+   "sesion": "Cámara · sesión ordinaria 45 · legislatura 355",
+   "origen": "BCN",
+   "fuente": {
+    "nombre": "BCN · datos abiertos",
+    "url": "http://datos.bcn.cl/recurso/cl/proyecto-de-ley/3773-06",
+    "humano": "http://datos.bcn.cl/recurso/cl/documento/656804",
+    "consultado": "2026-12-20T11:47:20.531Z",
+    "oficial": true
+   }
+  },
+  {
+   "id": "H-e241054",
+   "capa": "HECHO",
+   "fecha": "2007-07-17",
+   "titulo": "Informe comisión legislativa",
+   "etapa": "Tercer trámite constitucional",
+   "camara": "Senado",
+   "sesion": "Senado · sesión ordinaria 34 · legislatura 355",
+   "origen": "BCN",
+   "fuente": {
+    "nombre": "BCN · datos abiertos",
+    "url": "http://datos.bcn.cl/recurso/cl/proyecto-de-ley/3773-06",
+    "humano": "http://datos.bcn.cl/recurso/cl/documento/656805",
+    "consultado": "2026-12-20T11:47:20.531Z",
+    "oficial": true
+   }
+  },
+  {
+   "id": "H-f8e4cce",
+   "capa": "HECHO",
+   "fecha": "2007-07-18",
+   "titulo": "Discusión única",
+   "etapa": "Tercer trámite constitucional",
+   "camara": "Senado",
+   "sesion": "Senado · sesión ordinaria 36 · legislatura 355",
+   "origen": "BCN",
+   "fuente": {
+    "nombre": "BCN · datos abiertos",
+    "url": "http://datos.bcn.cl/recurso/cl/proyecto-de-ley/3773-06",
+    "humano": "http://datos.bcn.cl/recurso/cl/documento/649875",
+    "consultado": "2026-12-20T11:47:20.531Z",
+    "oficial": true
+   }
+  },
+  {
+   "id": "H-37c5151",
+   "capa": "HECHO",
+   "fecha": "2007-07-18",
+   "titulo": "Oficio · Oficio rechazo de modificaciones",
+   "etapa": "Tercer trámite constitucional",
+   "camara": "Cámara",
+   "sesion": "Cámara · sesión ordinaria 55 · legislatura 355",
+   "origen": "BCN",
+   "fuente": {
+    "nombre": "BCN · datos abiertos",
+    "url": "http://datos.bcn.cl/recurso/cl/proyecto-de-ley/3773-06",
+    "humano": "http://datos.bcn.cl/recurso/cl/documento/656806",
+    "consultado": "2026-12-20T11:47:20.531Z",
+    "oficial": true
+   }
+  },
+  {
+   "id": "H-9c7b39a",
+   "capa": "HECHO",
+   "fecha": "2008-01-14",
+   "titulo": "Versión proyecto de ley · Informe comisión Mixta",
+   "etapa": "Trámite comisión Mixta",
+   "camara": "Senado",
+   "sesion": "Senado · sesión ordinaria 82 · legislatura 355",
+   "origen": "BCN",
+   "fuente": {
+    "nombre": "BCN · datos abiertos",
+    "url": "http://datos.bcn.cl/recurso/cl/proyecto-de-ley/3773-06",
+    "humano": "http://datos.bcn.cl/recurso/cl/documento/666440",
+    "consultado": "2026-12-20T11:47:20.531Z",
+    "oficial": true
+   }
+  },
+  {
+   "id": "H-e71785d",
+   "capa": "HECHO",
+   "fecha": "2008-01-14",
+   "titulo": "Informe comisión Mixta",
+   "etapa": "Trámite comisión Mixta",
+   "camara": "Senado",
+   "sesion": "Senado · sesión ordinaria 82 · legislatura 355",
+   "origen": "BCN",
+   "fuente": {
+    "nombre": "BCN · datos abiertos",
+    "url": "http://datos.bcn.cl/recurso/cl/proyecto-de-ley/3773-06",
+    "humano": "http://datos.bcn.cl/recurso/cl/documento/656807",
+    "consultado": "2026-12-20T11:47:20.531Z",
+    "oficial": true
+   }
+  },
+  {
+   "id": "H-5013f1a",
+   "capa": "HECHO",
+   "fecha": "2008-01-16",
+   "titulo": "Discusión informe comisión Mixta",
+   "etapa": "Trámite comisión Mixta",
+   "camara": "Senado",
+   "sesion": "Senado · sesión ordinaria 84 · legislatura 355",
+   "origen": "BCN",
+   "fuente": {
+    "nombre": "BCN · datos abiertos",
+    "url": "http://datos.bcn.cl/recurso/cl/proyecto-de-ley/3773-06",
+    "humano": "http://datos.bcn.cl/recurso/cl/documento/648776",
+    "consultado": "2026-12-20T11:47:20.531Z",
+    "oficial": true
+   }
+  },
+  {
+   "id": "H-723d40a",
+   "capa": "HECHO",
+   "fecha": "2008-01-16",
+   "titulo": "Oficio · Oficio aprobación informe comisión Mixta",
+   "etapa": "Trámite comisión Mixta",
+   "camara": "Cámara",
+   "sesion": "Cámara · sesión ordinaria 135 · legislatura 355",
+   "origen": "BCN",
+   "fuente": {
+    "nombre": "BCN · datos abiertos",
+    "url": "http://datos.bcn.cl/recurso/cl/proyecto-de-ley/3773-06",
+    "humano": "http://datos.bcn.cl/recurso/cl/documento/656808",
+    "consultado": "2026-12-20T11:47:20.531Z",
+    "oficial": true
+   }
+  },
+  {
+   "id": "H-4b9bda3",
+   "capa": "HECHO",
+   "fecha": "2008-01-17",
+   "titulo": "Discusión informe comisión Mixta",
+   "etapa": "Trámite comisión Mixta",
+   "camara": "Cámara",
+   "sesion": "Cámara · sesión especial 136 · legislatura 355",
+   "origen": "BCN",
+   "fuente": {
+    "nombre": "BCN · datos abiertos",
+    "url": "http://datos.bcn.cl/recurso/cl/proyecto-de-ley/3773-06",
+    "humano": "http://datos.bcn.cl/recurso/cl/documento/646522",
+    "consultado": "2026-12-20T11:47:20.531Z",
+    "oficial": true
+   }
+  },
+  {
+   "id": "H-cd70655",
+   "capa": "HECHO",
+   "fecha": "2008-01-17",
+   "titulo": "Oficio · Oficio aprobación informe comisión Mixta",
+   "etapa": "Trámite comisión Mixta",
+   "camara": "Senado",
+   "sesion": "Senado · sesión ordinaria 88 · legislatura 355",
+   "origen": "BCN",
+   "fuente": {
+    "nombre": "BCN · datos abiertos",
+    "url": "http://datos.bcn.cl/recurso/cl/proyecto-de-ley/3773-06",
+    "humano": "http://datos.bcn.cl/recurso/cl/documento/656809",
+    "consultado": "2026-12-20T11:47:20.531Z",
+    "oficial": true
+   }
+  },
+  {
+   "id": "H-01fd50f",
+   "capa": "HECHO",
+   "fecha": "2008-03-04",
+   "titulo": "Oficio · Oficio de ley consulta facultad de veto",
+   "etapa": "Trámite Tribunal constitucional",
+   "camara": "Senado",
+   "sesion": "",
+   "origen": "BCN",
+   "fuente": {
+    "nombre": "BCN · datos abiertos",
+    "url": "http://datos.bcn.cl/recurso/cl/proyecto-de-ley/3773-06",
+    "humano": "http://datos.bcn.cl/recurso/cl/documento/656814",
+    "consultado": "2026-12-20T11:47:20.531Z",
+    "oficial": true
+   }
+  },
+  {
+   "id": "H-91d8e80",
+   "capa": "HECHO",
+   "fecha": "2008-03-11",
+   "titulo": "Oficio · Oficio de examen de constitucionalidad",
+   "etapa": "Trámite Tribunal constitucional",
+   "camara": "Senado",
+   "sesion": "",
+   "origen": "BCN",
+   "fuente": {
+    "nombre": "BCN · datos abiertos",
+    "url": "http://datos.bcn.cl/recurso/cl/proyecto-de-ley/3773-06",
+    "humano": "http://datos.bcn.cl/recurso/cl/documento/656811",
+    "consultado": "2026-12-20T11:47:20.531Z",
+    "oficial": true
+   }
+  },
+  {
+   "id": "H-d8482e3",
+   "capa": "HECHO",
+   "fecha": "2008-07-10",
+   "titulo": "Oficio · Sentencia del Tribunal constitucional",
+   "etapa": "Trámite Tribunal constitucional",
+   "camara": "Senado",
+   "sesion": "Senado · sesión ordinaria 36 · legislatura 356",
+   "origen": "BCN",
+   "fuente": {
+    "nombre": "BCN · datos abiertos",
+    "url": "http://datos.bcn.cl/recurso/cl/proyecto-de-ley/3773-06",
+    "humano": "http://datos.bcn.cl/recurso/cl/documento/656812",
+    "consultado": "2026-12-20T11:47:20.531Z",
+    "oficial": true
+   }
+  },
+  {
+   "id": "H-08eb864",
+   "capa": "HECHO",
+   "fecha": "2008-07-15",
+   "titulo": "Versión proyecto de ley · Oficio ley as.e.la presidenta de la República",
+   "etapa": "Trámite finalización",
+   "camara": "Senado",
+   "sesion": "",
+   "origen": "BCN",
+   "fuente": {
+    "nombre": "BCN · datos abiertos",
+    "url": "http://datos.bcn.cl/recurso/cl/proyecto-de-ley/3773-06",
+    "humano": "http://datos.bcn.cl/recurso/cl/documento/666517",
+    "consultado": "2026-12-20T11:47:20.531Z",
+    "oficial": true
+   }
+  },
+  {
+   "id": "H-74e9e14",
+   "capa": "HECHO",
+   "fecha": "2008-07-15",
+   "titulo": "Oficio · Oficio ley as.e.la presidenta de la República",
+   "etapa": "Trámite finalización",
+   "camara": "Senado",
+   "sesion": "",
+   "origen": "BCN",
+   "fuente": {
+    "nombre": "BCN · datos abiertos",
+    "url": "http://datos.bcn.cl/recurso/cl/proyecto-de-ley/3773-06",
+    "humano": "http://datos.bcn.cl/recurso/cl/documento/656813",
+    "consultado": "2026-12-20T11:47:20.531Z",
+    "oficial": true
+   }
+  }
+ ],
+ "votaciones": [
+  {
+   "id": "VC15481",
+   "idCamara": "15481",
+   "camara": "Cámara",
+   "fecha": "2007-06-13",
+   "tema": "Indicación de los señores García-Huidobro, Leal, Enríquez-Ominami, Ward y Cardemil, al artículo quinto, para agregar en su letra h), a continuación del vocablo \"director\", la expresión \"presidente ejecutivo y gerente\".",
+   "etapa": "Segundo Trámite",
+   "reglamentario": "Primer Informe",
+   "tipo": "Particular",
+   "quorum": "Ley Orgánica Constitucional",
+   "resultado": "Aprobado",
+   "si": 104,
+   "no": 0,
+   "abst": 4,
+   "dispensados": 0,
+   "nominal": [],
+   "capa": "HECHO",
+   "pct_favor": 96,
+   "fuente": {
+    "nombre": "Cámara · datos abiertos",
+    "url": "https://opendata.camara.cl/camaradiputados/WServices/WSLegislativo.asmx/retornarVotacionesXProyectoLey?prmNumeroBoletin=3773-06",
+    "humano": "https://www.camara.cl/legislacion/ProyectosDeLey/tramitacion.aspx?prmBOLETIN=3773-06",
+    "consultado": "2026-12-20T11:47:20.531Z",
+    "oficial": true
+   }
+  },
+  {
+   "id": "VC15482",
+   "idCamara": "15482",
+   "camara": "Cámara",
+   "fecha": "2007-06-13",
+   "tema": "Indicación de los señores Eluchans, Cardemil, Burgos, Ceroni, Bustos y Leal, para agregar el siguiente artículo octavo, nuevo, en el proyecto, del siguiente tenor: \"Artículo octavo.- El Poder Judicial, a través de su Corporación Administrativa, deberá mantener a disposición permanente del público, en sus páginas Web, debidamente actualizadas, los antecedentes indicados en el artículo 7° de la ley de Transparencia de la Función Pública y Acceso a la Información de la Administración del Estado.\".",
+   "etapa": "Segundo Trámite",
+   "reglamentario": "Primer Informe",
+   "tipo": "Particular",
+   "quorum": "Ley Orgánica Constitucional",
+   "resultado": "Aprobado",
+   "si": 106,
+   "no": 0,
+   "abst": 0,
+   "dispensados": 0,
+   "nominal": [],
+   "capa": "HECHO",
+   "pct_favor": 100,
+   "fuente": {
+    "nombre": "Cámara · datos abiertos",
+    "url": "https://opendata.camara.cl/camaradiputados/WServices/WSLegislativo.asmx/retornarVotacionesXProyectoLey?prmNumeroBoletin=3773-06",
+    "humano": "https://www.camara.cl/legislacion/ProyectosDeLey/tramitacion.aspx?prmBOLETIN=3773-06",
+    "consultado": "2026-12-20T11:47:20.531Z",
+    "oficial": true
+   }
+  },
+  {
+   "id": "VC15483",
+   "idCamara": "15483",
+   "camara": "Cámara",
+   "fecha": "2007-06-13",
+   "tema": "Indicación de la Comisión de Hacienda para agregar un artículo séptimo, nuevo, en el proyecto, mediante el cual se modifica la ley Orgánica Constitucional del Banco Central, cuyo texto figura en la página 13 del informe de esa Comisión.",
+   "etapa": "Segundo Trámite",
+   "reglamentario": "Primer Informe",
+   "tipo": "Particular",
+   "quorum": "Ley Orgánica Constitucional",
+   "resultado": "Aprobado",
+   "si": 108,
+   "no": 0,
+   "abst": 0,
+   "dispensados": 0,
+   "nominal": [],
+   "capa": "HECHO",
+   "pct_favor": 100,
+   "fuente": {
+    "nombre": "Cámara · datos abiertos",
+    "url": "https://opendata.camara.cl/camaradiputados/WServices/WSLegislativo.asmx/retornarVotacionesXProyectoLey?prmNumeroBoletin=3773-06",
+    "humano": "https://www.camara.cl/legislacion/ProyectosDeLey/tramitacion.aspx?prmBOLETIN=3773-06",
+    "consultado": "2026-12-20T11:47:20.531Z",
+    "oficial": true
+   }
+  },
+  {
+   "id": "VC15484",
+   "idCamara": "15484",
+   "camara": "Cámara",
+   "fecha": "2007-06-13",
+   "tema": "Indicación de los señores Burgos, Leal y Bustos al artículo sexto, para agregar el siguiente párrafo a su inciso final: \"Lo mismo se aplicará a los parlamentarios, respecto de sus dietas y demás asignaciones.\".",
+   "etapa": "Segundo Trámite",
+   "reglamentario": "Primer Informe",
+   "tipo": "Particular",
+   "quorum": "Ley Orgánica Constitucional",
+   "resultado": "Aprobado",
+   "si": 102,
+   "no": 0,
+   "abst": 2,
+   "dispensados": 0,
+   "nominal": [],
+   "capa": "HECHO",
+   "pct_favor": 98,
+   "fuente": {
+    "nombre": "Cámara · datos abiertos",
+    "url": "https://opendata.camara.cl/camaradiputados/WServices/WSLegislativo.asmx/retornarVotacionesXProyectoLey?prmNumeroBoletin=3773-06",
+    "humano": "https://www.camara.cl/legislacion/ProyectosDeLey/tramitacion.aspx?prmBOLETIN=3773-06",
+    "consultado": "2026-12-20T11:47:20.531Z",
+    "oficial": true
+   }
+  },
+  {
+   "id": "VC15485",
+   "idCamara": "15485",
+   "camara": "Cámara",
+   "fecha": "2007-06-13",
+   "tema": "Indicación de la Comisión de Hacienda al artículo quinto, para reemplazar, en la segunda oración de su inciso final, la frase \"El incumplimiento de esta obligación\" por \"En caso de incumplimiento, los directores responsables de la empresa infractora\"; y la expresión \"quince mil\" por \"quinientas\".",
+   "etapa": "Segundo Trámite",
+   "reglamentario": "Primer Informe",
+   "tipo": "Particular",
+   "quorum": "Ley Orgánica Constitucional",
+   "resultado": "Aprobado",
+   "si": 104,
+   "no": 0,
+   "abst": 0,
+   "dispensados": 0,
+   "nominal": [],
+   "capa": "HECHO",
+   "pct_favor": 100,
+   "fuente": {
+    "nombre": "Cámara · datos abiertos",
+    "url": "https://opendata.camara.cl/camaradiputados/WServices/WSLegislativo.asmx/retornarVotacionesXProyectoLey?prmNumeroBoletin=3773-06",
+    "humano": "https://www.camara.cl/legislacion/ProyectosDeLey/tramitacion.aspx?prmBOLETIN=3773-06",
+    "consultado": "2026-12-20T11:47:20.531Z",
+    "oficial": true
+   }
+  },
+  {
+   "id": "VC15486",
+   "idCamara": "15486",
+   "camara": "Cámara",
+   "fecha": "2007-06-13",
+   "tema": "Indicación del Ejecutivo al artículo 44, para agregar en su inciso primero, después de la coma (,) que sigue a la expresión \"Consejo Directivo\", la siguiente frase: \"cuyo monto no podrá exceder la remuneración de un ministro de Estado con todas sus asignaciones\".",
+   "etapa": "Segundo Trámite",
+   "reglamentario": "Primer Informe",
+   "tipo": "Particular",
+   "quorum": "Ley Orgánica Constitucional",
+   "resultado": "Aprobado",
+   "si": 110,
+   "no": 0,
+   "abst": 0,
+   "dispensados": 0,
+   "nominal": [],
+   "capa": "HECHO",
+   "pct_favor": 100,
+   "fuente": {
+    "nombre": "Cámara · datos abiertos",
+    "url": "https://opendata.camara.cl/camaradiputados/WServices/WSLegislativo.asmx/retornarVotacionesXProyectoLey?prmNumeroBoletin=3773-06",
+    "humano": "https://www.camara.cl/legislacion/ProyectosDeLey/tramitacion.aspx?prmBOLETIN=3773-06",
+    "consultado": "2026-12-20T11:47:20.531Z",
+    "oficial": true
+   }
+  },
+  {
+   "id": "VC15487",
+   "idCamara": "15487",
+   "camara": "Cámara",
+   "fecha": "2007-06-13",
+   "tema": "Indicación de la Comisión de Hacienda al artículo 43, para agregar en el inciso segundo la siguiente letra: \"d) Cumplir setenta y cinco años de edad.\".",
+   "etapa": "Segundo Trámite",
+   "reglamentario": "Primer Informe",
+   "tipo": "Particular",
+   "quorum": "Ley Orgánica Constitucional",
+   "resultado": "Aprobado",
+   "si": 109,
+   "no": 0,
+   "abst": 0,
+   "dispensados": 0,
+   "nominal": [],
+   "capa": "HECHO",
+   "pct_favor": 100,
+   "fuente": {
+    "nombre": "Cámara · datos abiertos",
+    "url": "https://opendata.camara.cl/camaradiputados/WServices/WSLegislativo.asmx/retornarVotacionesXProyectoLey?prmNumeroBoletin=3773-06",
+    "humano": "https://www.camara.cl/legislacion/ProyectosDeLey/tramitacion.aspx?prmBOLETIN=3773-06",
+    "consultado": "2026-12-20T11:47:20.531Z",
+    "oficial": true
+   }
+  },
+  {
+   "id": "VC15488",
+   "idCamara": "15488",
+   "camara": "Cámara",
+   "fecha": "2007-06-13",
+   "tema": "Indicación de los señores Burgos, Leal y Bustos, al artículo 43, para sustituir su inciso primero por el siguiente: \"Artículo 43.- Los consejeros sólo podrán ser removidos por acuerdo de la Cámara de Diputados, adoptado por los dos tercios de sus miembros en ejercicio. La remoción podrá ser solicitada por el Presidente de la República, por la mayoría de los consejeros o por cualquier diputado, por las causales de incapacidad, mal comportamiento, abandono de deberes o negligencia manifiesta en el ejercicio de sus funciones.\"",
+   "etapa": "Segundo Trámite",
+   "reglamentario": "Primer Informe",
+   "tipo": "Particular",
+   "quorum": "Ley Orgánica Constitucional",
+   "resultado": "Aprobado",
+   "si": 107,
+   "no": 0,
+   "abst": 1,
+   "dispensados": 0,
+   "nominal": [],
+   "capa": "HECHO",
+   "pct_favor": 99,
+   "fuente": {
+    "nombre": "Cámara · datos abiertos",
+    "url": "https://opendata.camara.cl/camaradiputados/WServices/WSLegislativo.asmx/retornarVotacionesXProyectoLey?prmNumeroBoletin=3773-06",
+    "humano": "https://www.camara.cl/legislacion/ProyectosDeLey/tramitacion.aspx?prmBOLETIN=3773-06",
+    "consultado": "2026-12-20T11:47:20.531Z",
+    "oficial": true
+   }
+  },
+  {
+   "id": "VC15489",
+   "idCamara": "15489",
+   "camara": "Cámara",
+   "fecha": "2007-06-13",
+   "tema": "Indicación de la Comisión de Hacienda al artículo 30, para reemplazar la segunda oración de su inciso final por la siguiente: \"En la misma resolución, el tribunal podrá sancionar al jefe de servicio o autoridad que denegó infundadamente el acceso a la información, con la suspensión en el cargo por un lapso de cinco a quince días, y con multa de 20 a 50% de su remuneración.\"",
+   "etapa": "Segundo Trámite",
+   "reglamentario": "Primer Informe",
+   "tipo": "Particular",
+   "quorum": "Ley Orgánica Constitucional",
+   "resultado": "Aprobado",
+   "si": 107,
+   "no": 0,
+   "abst": 0,
+   "dispensados": 0,
+   "nominal": [],
+   "capa": "HECHO",
+   "pct_favor": 100,
+   "fuente": {
+    "nombre": "Cámara · datos abiertos",
+    "url": "https://opendata.camara.cl/camaradiputados/WServices/WSLegislativo.asmx/retornarVotacionesXProyectoLey?prmNumeroBoletin=3773-06",
+    "humano": "https://www.camara.cl/legislacion/ProyectosDeLey/tramitacion.aspx?prmBOLETIN=3773-06",
+    "consultado": "2026-12-20T11:47:20.531Z",
+    "oficial": true
+   }
+  },
+  {
+   "id": "VC15490",
+   "idCamara": "15490",
+   "camara": "Cámara",
+   "fecha": "2007-06-13",
+   "tema": "Letra b) del número 2 del artículo 21.",
+   "etapa": "Segundo Trámite",
+   "reglamentario": "Primer Informe",
+   "tipo": "Particular",
+   "quorum": "Quórum Calificado",
+   "resultado": "Aprobado",
+   "si": 81,
+   "no": 19,
+   "abst": 0,
+   "dispensados": 0,
+   "nominal": [],
+   "capa": "HECHO",
+   "pct_favor": 81,
+   "fuente": {
+    "nombre": "Cámara · datos abiertos",
+    "url": "https://opendata.camara.cl/camaradiputados/WServices/WSLegislativo.asmx/retornarVotacionesXProyectoLey?prmNumeroBoletin=3773-06",
+    "humano": "https://www.camara.cl/legislacion/ProyectosDeLey/tramitacion.aspx?prmBOLETIN=3773-06",
+    "consultado": "2026-12-20T11:47:20.531Z",
+    "oficial": true
+   }
+  },
+  {
+   "id": "VC15491",
+   "idCamara": "15491",
+   "camara": "Cámara",
+   "fecha": "2007-06-13",
+   "tema": "inciso segundo del artículo 19.",
+   "etapa": "Segundo Trámite",
+   "reglamentario": "Primer Informe",
+   "tipo": "Particular",
+   "quorum": "Ley Orgánica Constitucional",
+   "resultado": "Unánime",
+   "si": 65,
+   "no": 35,
+   "abst": 0,
+   "dispensados": 0,
+   "nominal": [],
+   "capa": "HECHO",
+   "pct_favor": 65,
+   "fuente": {
+    "nombre": "Cámara · datos abiertos",
+    "url": "https://opendata.camara.cl/camaradiputados/WServices/WSLegislativo.asmx/retornarVotacionesXProyectoLey?prmNumeroBoletin=3773-06",
+    "humano": "https://www.camara.cl/legislacion/ProyectosDeLey/tramitacion.aspx?prmBOLETIN=3773-06",
+    "consultado": "2026-12-20T11:47:20.531Z",
+    "oficial": true
+   }
+  },
+  {
+   "id": "VC15492",
+   "idCamara": "15492",
+   "camara": "Cámara",
+   "fecha": "2007-06-13",
+   "tema": "Indicaciones de la Comisión de Hacienda al artículo 7° comprendido dentro del artículo primero del proyecto, consignadas en la página 7 de su informe.",
+   "etapa": "Segundo Trámite",
+   "reglamentario": "Primer Informe",
+   "tipo": "Particular",
+   "quorum": "Ley Orgánica Constitucional",
+   "resultado": "Aprobado",
+   "si": 106,
+   "no": 0,
+   "abst": 0,
+   "dispensados": 0,
+   "nominal": [],
+   "capa": "HECHO",
+   "pct_favor": 100,
+   "fuente": {
+    "nombre": "Cámara · datos abiertos",
+    "url": "https://opendata.camara.cl/camaradiputados/WServices/WSLegislativo.asmx/retornarVotacionesXProyectoLey?prmNumeroBoletin=3773-06",
+    "humano": "https://www.camara.cl/legislacion/ProyectosDeLey/tramitacion.aspx?prmBOLETIN=3773-06",
+    "consultado": "2026-12-20T11:47:20.531Z",
+    "oficial": true
+   }
+  },
+  {
+   "id": "VC15493",
+   "idCamara": "15493",
+   "camara": "Cámara",
+   "fecha": "2007-06-13",
+   "tema": "Indicación de la Comisión de Hacienda al artículo 2° contenido en el artículo primero del proyecto, para suprimir la expresión \"al Banco Central\" y la coma (,) que le sigue.",
+   "etapa": "Segundo Trámite",
+   "reglamentario": "Primer Informe",
+   "tipo": "Particular",
+   "quorum": "Quórum Simple",
+   "resultado": "Aprobado",
+   "si": 102,
+   "no": 7,
+   "abst": 2,
+   "dispensados": 0,
+   "nominal": [],
+   "capa": "HECHO",
+   "pct_favor": 92,
+   "fuente": {
+    "nombre": "Cámara · datos abiertos",
+    "url": "https://opendata.camara.cl/camaradiputados/WServices/WSLegislativo.asmx/retornarVotacionesXProyectoLey?prmNumeroBoletin=3773-06",
+    "humano": "https://www.camara.cl/legislacion/ProyectosDeLey/tramitacion.aspx?prmBOLETIN=3773-06",
+    "consultado": "2026-12-20T11:47:20.531Z",
+    "oficial": true
+   }
+  },
+  {
+   "id": "VC15494",
+   "idCamara": "15494",
+   "camara": "Cámara",
+   "fecha": "2007-06-13",
+   "tema": "Boletín N°3773-06",
+   "etapa": "Segundo Trámite",
+   "reglamentario": "Primer Informe",
+   "tipo": "General",
+   "quorum": "Ley Orgánica Constitucional",
+   "resultado": "Aprobado",
+   "si": 112,
+   "no": 0,
+   "abst": 0,
+   "dispensados": 0,
+   "nominal": [],
+   "capa": "HECHO",
+   "pct_favor": 100,
+   "fuente": {
+    "nombre": "Cámara · datos abiertos",
+    "url": "https://opendata.camara.cl/camaradiputados/WServices/WSLegislativo.asmx/retornarVotacionesXProyectoLey?prmNumeroBoletin=3773-06",
+    "humano": "https://www.camara.cl/legislacion/ProyectosDeLey/tramitacion.aspx?prmBOLETIN=3773-06",
+    "consultado": "2026-12-20T11:47:20.531Z",
+    "oficial": true
+   }
+  },
+  {
+   "id": "VC12893",
+   "idCamara": "12893",
+   "camara": "Cámara",
+   "fecha": "2008-01-17",
+   "tema": "Boletín N°3773-06",
+   "etapa": "Comisión Mixta",
+   "reglamentario": "Primer Informe",
+   "tipo": "Única",
+   "quorum": "Quórum Simple",
+   "resultado": "Aprobado",
+   "si": 81,
+   "no": 0,
+   "abst": 0,
+   "dispensados": 0,
+   "nominal": [],
+   "capa": "HECHO",
+   "pct_favor": 100,
+   "fuente": {
+    "nombre": "Cámara · datos abiertos",
+    "url": "https://opendata.camara.cl/camaradiputados/WServices/WSLegislativo.asmx/retornarVotacionesXProyectoLey?prmNumeroBoletin=3773-06",
+    "humano": "https://www.camara.cl/legislacion/ProyectosDeLey/tramitacion.aspx?prmBOLETIN=3773-06",
+    "consultado": "2026-12-20T11:47:20.531Z",
+    "oficial": true
+   }
+  }
+ ],
+ "patrones": [
+  {
+   "id": "P-DURACION",
+   "capa": "PATRON",
+   "titulo": "Del ingreso a la última actividad registrada",
+   "valor": "1288 días (3.5 años)",
+   "formula": "fecha del último hecho − fecha del primero",
+   "detalle": "No hay un hecho de publicación de la ley en las fuentes consultadas.",
+   "entradas": [
+    "H-b71344b",
+    "H-74e9e14"
+   ]
+  },
+  {
+   "id": "P-PAUSA",
+   "capa": "PATRON",
+   "titulo": "El mayor intervalo entre hechos registrados",
+   "valor": "578 días entre dos hechos registrados",
+   "detalle": "Entre «Oficio · Oficio de ley a Cámara revisora» (2005-10-07) y «Informe comisión legislativa» (2007-05-08). No significa que no hubo actividad: significa que las fuentes consultadas no registran hechos entre esas fechas.",
+   "formula": "mayor diferencia entre dos hechos seguidos de la línea de tiempo",
+   "entradas": [
+    "H-34f32ef",
+    "H-67a47f5"
+   ],
+   "pregunta": "¿Hubo actividad en ese intervalo que las fuentes no registran? ¿Qué pasaba en el país?"
+  },
+  {
+   "id": "P-ETAPAS",
+   "capa": "PATRON",
+   "titulo": "Tiempo registrado por etapa",
+   "etapas": [
+    {
+     "etapa": "Ingreso",
+     "desde": "2005-01-04",
+     "hasta": "2005-01-04",
+     "dias": 0,
+     "entradas": [
+      "H-b71344b"
+     ]
+    },
+    {
+     "etapa": "Primer trámite constitucional",
+     "desde": "2005-01-04",
+     "hasta": "2005-10-07",
+     "dias": 276,
+     "entradas": [
+      "H-3db2b3d",
+      "H-8adbecc",
+      "H-97476fa",
+      "H-0fcf644",
+      "H-6f439fe",
+      "H-21ef2b3",
+      "H-c7d09b7",
+      "H-0c76890",
+      "H-ae2e1b1",
+      "H-720edeb",
+      "H-37386fc",
+      "H-34f32ef"
+     ]
+    },
+    {
+     "etapa": "Segundo trámite constitucional",
+     "desde": "2007-05-08",
+     "hasta": "2007-06-26",
+     "dias": 49,
+     "entradas": [
+      "H-67a47f5",
+      "H-3ea9fc6",
+      "H-d120c94",
+      "H-de42327",
+      "H-bc9c82c",
+      "H-b26c4e4"
+     ]
+    },
+    {
+     "etapa": "Tercer trámite constitucional",
+     "desde": "2007-07-17",
+     "hasta": "2007-07-18",
+     "dias": 1,
+     "entradas": [
+      "H-e241054",
+      "H-f8e4cce",
+      "H-37c5151"
+     ]
+    },
+    {
+     "etapa": "Trámite comisión Mixta",
+     "desde": "2008-01-14",
+     "hasta": "2008-01-17",
+     "dias": 3,
+     "entradas": [
+      "H-9c7b39a",
+      "H-e71785d",
+      "H-5013f1a",
+      "H-723d40a",
+      "H-4b9bda3",
+      "H-cd70655"
+     ]
+    },
+    {
+     "etapa": "Trámite Tribunal constitucional",
+     "desde": "2008-03-04",
+     "hasta": "2008-07-10",
+     "dias": 128,
+     "entradas": [
+      "H-01fd50f",
+      "H-91d8e80",
+      "H-d8482e3"
+     ]
+    },
+    {
+     "etapa": "Trámite finalización",
+     "desde": "2008-07-15",
+     "hasta": "2008-07-15",
+     "dias": 0,
+     "entradas": [
+      "H-08eb864",
+      "H-74e9e14"
+     ]
+    }
+   ],
+   "formula": "fecha del último − fecha del primer hecho registrado de cada etapa",
+   "entradas": [
+    "H-b71344b",
+    "H-3db2b3d",
+    "H-8adbecc",
+    "H-97476fa",
+    "H-0fcf644",
+    "H-6f439fe",
+    "H-21ef2b3",
+    "H-c7d09b7",
+    "H-0c76890",
+    "H-ae2e1b1",
+    "H-720edeb",
+    "H-37386fc",
+    "H-34f32ef",
+    "H-67a47f5",
+    "H-3ea9fc6",
+    "H-d120c94",
+    "H-de42327",
+    "H-bc9c82c",
+    "H-b26c4e4",
+    "H-e241054",
+    "H-f8e4cce",
+    "H-37c5151",
+    "H-9c7b39a",
+    "H-e71785d",
+    "H-5013f1a",
+    "H-723d40a",
+    "H-4b9bda3",
+    "H-cd70655",
+    "H-01fd50f",
+    "H-91d8e80",
+    "H-d8482e3",
+    "H-08eb864",
+    "H-74e9e14"
+   ]
+  }
+ ],
+ "opacidades": [
+  {
+   "id": "O-SENADO",
+   "capa": "OPACIDAD",
+   "titulo": "El Senado exige demostrar que eres humano",
+   "texto": "El Senado declara sus datos legislativos de libre uso desde el 27 de noviembre de 2012. Hoy, sin embargo, su servicio de datos está detrás de una verificación «soy humano» que impide consultarlo de forma automática: cada expediente hay que abrirlo y copiarlo a mano. La tramitación se puede reconstruir con los datos abiertos de la BCN, pero el voto de cada senador sigue dependiendo de esa copia manual.",
+   "pregunta": "¿Qué tan abierto es un dato que solo se puede leer de a uno?"
+  },
+  {
+   "id": "O-LOBBY",
+   "capa": "OPACIDAD",
+   "titulo": "Lobby sin registro",
+   "desde": "2005-01-04",
+   "hasta": "2008-08-20",
+   "texto": "Antes del 28 de noviembre de 2014 las reuniones de lobby no se registraban públicamente (Ley 20.730). Lo que ocurrió en ese período no se puede reconstruir con datos abiertos."
+  },
+  {
+   "id": "O-FINANCIAMIENTO",
+   "capa": "OPACIDAD",
+   "titulo": "Aportes de campaña reservados",
+   "texto": "Los parlamentarios elegidos antes de la reforma de 2016 (Ley 20.900) pudieron recibir aportes reservados o anónimos. Esos aportes no se pueden conocer."
+  }
+ ],
+ "pendientes": [
+  "Cruce automático con InfoLobby (hoy guiado)",
+  "Aportes de campaña (Servel)"
+ ]
+}

@@ -1,0 +1,1013 @@
+{
+ "meta": {
+  "boletin": "9245-07",
+  "pais": "CL",
+  "version": "vivo-5",
+  "consultado": "2026-12-20T11:51:23.299Z",
+  "capas": {
+   "HECHO": "Hecho",
+   "PATRON": "Patrón",
+   "HIPOTESIS": "Hipótesis",
+   "OPACIDAD": "Zona oscura",
+   "PREGUNTA": "Pregunta"
+  },
+  "fuentes": [
+   {
+    "nombre": "Cámara · datos abiertos",
+    "url": "https://opendata.camara.cl/camaradiputados/WServices/WSLegislativo.asmx/retornarVotacionesXProyectoLey?prmNumeroBoletin=9245-07",
+    "humano": "https://www.camara.cl/legislacion/ProyectosDeLey/tramitacion.aspx?prmBOLETIN=9245-07",
+    "consultado": "2026-12-20T11:51:23.299Z",
+    "oficial": true
+   },
+   {
+    "nombre": "BCN · datos abiertos",
+    "url": "http://datos.bcn.cl/recurso/cl/proyecto-de-ley/9245-07",
+    "humano": "http://datos.bcn.cl/recurso/cl/proyecto-de-ley/9245-07",
+    "consultado": "2026-12-20T11:51:23.299Z",
+    "oficial": true
+   },
+   {
+    "nombre": "Senado",
+    "url": "https://tramitacion.senado.cl/wspublico/tramitacion.php?boletin=9245",
+    "humano": "https://tramitacion.senado.cl/appsenado/templates/tramitacion/index.php?boletin_ini=9245-07",
+    "consultado": null,
+    "oficial": false,
+    "manual": true
+   }
+  ],
+  "estado_fuentes": {
+   "camara": "consultada",
+   "bcn": "consultada",
+   "senado": "pendiente"
+  },
+  "bcn": {
+   "tramites": 43
+  },
+  "senado": null
+ },
+ "ficha": {
+  "capa": "HECHO",
+  "titulo": "Regula entrevistas grabadas en video y, otras medidas de resguardo a menores de edad, víctimas de delitos sexuales",
+  "fecha_ingreso": "2014-01-22",
+  "iniciativa": "Mensaje",
+  "camara_origen": "Senado",
+  "etapa": null,
+  "subetapa": null,
+  "estado": null,
+  "ley": "21057",
+  "fecha_publicacion": "2018-01-20",
+  "fecha_promulgacion": "2018-01-09",
+  "fuente_ley": "BCN · norma vinculada al proyecto (datos.bcn.cl)",
+  "urgencia": null,
+  "autores": [],
+  "materias": [
+   "ENTREVISTAS GRABADAS",
+   "MENORES",
+   "VÍCTIMAS DE DELITOS SEXUALES",
+   "SISTEMA DE ENTREVISTAS VIDEOGRABADAS"
+  ],
+  "link_mocion": null,
+  "link_ley": "http://www.leychile.cl/Navegar?idNorma=1113932",
+  "fuente": {
+   "nombre": "Cámara · datos abiertos",
+   "url": "https://opendata.camara.cl/camaradiputados/WServices/WSLegislativo.asmx/retornarVotacionesXProyectoLey?prmNumeroBoletin=9245-07",
+   "humano": "https://www.camara.cl/legislacion/ProyectosDeLey/tramitacion.aspx?prmBOLETIN=9245-07",
+   "consultado": "2026-12-20T11:51:23.299Z",
+   "oficial": true
+  }
+ },
+ "hitos": [
+  {
+   "id": "H-9e6cf8b",
+   "capa": "HECHO",
+   "fecha": "2014-01-22",
+   "titulo": "Ingreso del proyecto (mensaje) en Senado",
+   "etapa": "Ingreso",
+   "camara": "Senado",
+   "origen": "Cámara",
+   "fuente": {
+    "nombre": "Cámara · datos abiertos",
+    "url": "https://opendata.camara.cl/camaradiputados/WServices/WSLegislativo.asmx/retornarVotacionesXProyectoLey?prmNumeroBoletin=9245-07",
+    "humano": "https://www.camara.cl/legislacion/ProyectosDeLey/tramitacion.aspx?prmBOLETIN=9245-07",
+    "consultado": "2026-12-20T11:51:23.299Z",
+    "oficial": true
+   }
+  },
+  {
+   "id": "H-950df0c",
+   "capa": "HECHO",
+   "fecha": "2014-01-22",
+   "titulo": "Versión proyecto de ley · Ingreso proyecto de ley",
+   "etapa": "Primer trámite constitucional",
+   "camara": "Senado",
+   "sesion": "Senado · sesión ordinaria 89 · legislatura 361",
+   "origen": "BCN",
+   "fuente": {
+    "nombre": "BCN · datos abiertos",
+    "url": "http://datos.bcn.cl/recurso/cl/proyecto-de-ley/9245-07",
+    "humano": "http://datos.bcn.cl/recurso/cl/documento/676349",
+    "consultado": "2026-12-20T11:51:23.299Z",
+    "oficial": true
+   }
+  },
+  {
+   "id": "H-5779e81",
+   "capa": "HECHO",
+   "fecha": "2014-01-22",
+   "titulo": "Mensaje · Ingreso proyecto de ley",
+   "etapa": "Primer trámite constitucional",
+   "camara": "Senado",
+   "sesion": "Senado · sesión ordinaria 89 · legislatura 361",
+   "origen": "BCN",
+   "fuente": {
+    "nombre": "BCN · datos abiertos",
+    "url": "http://datos.bcn.cl/recurso/cl/proyecto-de-ley/9245-07",
+    "humano": "http://datos.bcn.cl/recurso/cl/documento/676299",
+    "consultado": "2026-12-20T11:51:23.299Z",
+    "oficial": true
+   }
+  },
+  {
+   "id": "H-ec4e969",
+   "capa": "HECHO",
+   "fecha": "2014-03-10",
+   "titulo": "Informe comisión legislativa · Primer informe de comisión",
+   "etapa": "Primer trámite constitucional",
+   "camara": "Senado",
+   "sesion": "Senado · sesión ordinaria 3 · legislatura 362",
+   "origen": "BCN",
+   "fuente": {
+    "nombre": "BCN · datos abiertos",
+    "url": "http://datos.bcn.cl/recurso/cl/proyecto-de-ley/9245-07",
+    "humano": "http://datos.bcn.cl/recurso/cl/documento/676300",
+    "consultado": "2026-12-20T11:51:23.299Z",
+    "oficial": true
+   }
+  },
+  {
+   "id": "H-257ed73",
+   "capa": "HECHO",
+   "fecha": "2014-05-20",
+   "titulo": "Discusión general",
+   "etapa": "Primer trámite constitucional",
+   "camara": "Senado",
+   "sesion": "Senado · sesión ordinaria 19 · legislatura 362",
+   "origen": "BCN",
+   "fuente": {
+    "nombre": "BCN · datos abiertos",
+    "url": "http://datos.bcn.cl/recurso/cl/proyecto-de-ley/9245-07",
+    "humano": "http://datos.bcn.cl/recurso/cl/documento/635955/seccion/akn635955-po1-ds1",
+    "consultado": "2026-12-20T11:51:23.299Z",
+    "oficial": true
+   }
+  },
+  {
+   "id": "H-ca76870",
+   "capa": "HECHO",
+   "fecha": "2014-06-30",
+   "titulo": "Boletin indicaciones",
+   "etapa": "Primer trámite constitucional",
+   "camara": "Senado",
+   "sesion": "",
+   "origen": "BCN",
+   "fuente": {
+    "nombre": "BCN · datos abiertos",
+    "url": "http://datos.bcn.cl/recurso/cl/proyecto-de-ley/9245-07",
+    "humano": "http://datos.bcn.cl/recurso/cl/documento/676305",
+    "consultado": "2026-12-20T11:51:23.299Z",
+    "oficial": true
+   }
+  },
+  {
+   "id": "H-4b55b80",
+   "capa": "HECHO",
+   "fecha": "2015-03-06",
+   "titulo": "Boletin indicaciones",
+   "etapa": "Primer trámite constitucional",
+   "camara": "Senado",
+   "sesion": "",
+   "origen": "BCN",
+   "fuente": {
+    "nombre": "BCN · datos abiertos",
+    "url": "http://datos.bcn.cl/recurso/cl/proyecto-de-ley/9245-07",
+    "humano": "http://datos.bcn.cl/recurso/cl/documento/676306",
+    "consultado": "2026-12-20T11:51:23.299Z",
+    "oficial": true
+   }
+  },
+  {
+   "id": "H-2e437ba",
+   "capa": "HECHO",
+   "fecha": "2016-07-26",
+   "titulo": "Oficio · Indicación sustitutiva del Ejecutivo",
+   "etapa": "Primer trámite constitucional",
+   "camara": "Senado",
+   "sesion": "",
+   "origen": "BCN",
+   "fuente": {
+    "nombre": "BCN · datos abiertos",
+    "url": "http://datos.bcn.cl/recurso/cl/proyecto-de-ley/9245-07",
+    "humano": "http://datos.bcn.cl/recurso/cl/documento/676307",
+    "consultado": "2026-12-20T11:51:23.299Z",
+    "oficial": true
+   }
+  },
+  {
+   "id": "H-dfca4a7",
+   "capa": "HECHO",
+   "fecha": "2016-08-31",
+   "titulo": "Oficio · Oficio de comisión a la Corte Suprema",
+   "etapa": "Primer trámite constitucional",
+   "camara": "Senado",
+   "sesion": "",
+   "origen": "BCN",
+   "fuente": {
+    "nombre": "BCN · datos abiertos",
+    "url": "http://datos.bcn.cl/recurso/cl/proyecto-de-ley/9245-07",
+    "humano": "http://datos.bcn.cl/recurso/cl/documento/676308",
+    "consultado": "2026-12-20T11:51:23.299Z",
+    "oficial": true
+   }
+  },
+  {
+   "id": "H-313ef1f",
+   "capa": "HECHO",
+   "fecha": "2016-10-05",
+   "titulo": "Oficio · Oficio de la Corte Suprema a comisión",
+   "etapa": "Primer trámite constitucional",
+   "camara": "Senado",
+   "sesion": "",
+   "origen": "BCN",
+   "fuente": {
+    "nombre": "BCN · datos abiertos",
+    "url": "http://datos.bcn.cl/recurso/cl/proyecto-de-ley/9245-07",
+    "humano": "http://datos.bcn.cl/recurso/cl/documento/676807",
+    "consultado": "2026-12-20T11:51:23.299Z",
+    "oficial": true
+   }
+  },
+  {
+   "id": "H-e754348",
+   "capa": "HECHO",
+   "fecha": "2016-12-21",
+   "titulo": "Informe comisión legislativa · Segundo informe de comisión",
+   "etapa": "Primer trámite constitucional",
+   "camara": "Senado",
+   "sesion": "Senado · sesión ordinaria 80 · legislatura 364",
+   "origen": "BCN",
+   "fuente": {
+    "nombre": "BCN · datos abiertos",
+    "url": "http://datos.bcn.cl/recurso/cl/proyecto-de-ley/9245-07",
+    "humano": "http://datos.bcn.cl/recurso/cl/documento/676311",
+    "consultado": "2026-12-20T11:51:23.299Z",
+    "oficial": true
+   }
+  },
+  {
+   "id": "H-b84b4b0",
+   "capa": "HECHO",
+   "fecha": "2016-12-21",
+   "titulo": "Oficio · Oficio de comisión a la Corte Suprema",
+   "etapa": "Primer trámite constitucional",
+   "camara": "Senado",
+   "sesion": "",
+   "origen": "BCN",
+   "fuente": {
+    "nombre": "BCN · datos abiertos",
+    "url": "http://datos.bcn.cl/recurso/cl/proyecto-de-ley/9245-07",
+    "humano": "http://datos.bcn.cl/recurso/cl/documento/676310",
+    "consultado": "2026-12-20T11:51:23.299Z",
+    "oficial": true
+   }
+  },
+  {
+   "id": "H-a5654ea",
+   "capa": "HECHO",
+   "fecha": "2017-01-11",
+   "titulo": "Informe comisión legislativa",
+   "etapa": "Primer trámite constitucional",
+   "camara": "Senado",
+   "sesion": "Senado · sesión ordinaria 80 · legislatura 364",
+   "origen": "BCN",
+   "fuente": {
+    "nombre": "BCN · datos abiertos",
+    "url": "http://datos.bcn.cl/recurso/cl/proyecto-de-ley/9245-07",
+    "humano": "http://datos.bcn.cl/recurso/cl/documento/676312",
+    "consultado": "2026-12-20T11:51:23.299Z",
+    "oficial": true
+   }
+  },
+  {
+   "id": "H-957c18b",
+   "capa": "HECHO",
+   "fecha": "2017-01-18",
+   "titulo": "Discusión particular",
+   "etapa": "Primer trámite constitucional",
+   "camara": "Senado",
+   "sesion": "Senado · sesión ordinaria 82 · legislatura 364",
+   "origen": "BCN",
+   "fuente": {
+    "nombre": "BCN · datos abiertos",
+    "url": "http://datos.bcn.cl/recurso/cl/proyecto-de-ley/9245-07",
+    "humano": "http://datos.bcn.cl/recurso/cl/documento/665833/seccion/akn665833-po1-ds3",
+    "consultado": "2026-12-20T11:51:23.299Z",
+    "oficial": true
+   }
+  },
+  {
+   "id": "H-4e85bfb",
+   "capa": "HECHO",
+   "fecha": "2017-01-20",
+   "titulo": "Oficio · Oficio de la Corte Suprema a comisión",
+   "etapa": "Primer trámite constitucional",
+   "camara": "Senado",
+   "sesion": "",
+   "origen": "BCN",
+   "fuente": {
+    "nombre": "BCN · datos abiertos",
+    "url": "http://datos.bcn.cl/recurso/cl/proyecto-de-ley/9245-07",
+    "humano": "http://datos.bcn.cl/recurso/cl/documento/676313",
+    "consultado": "2026-12-20T11:51:23.299Z",
+    "oficial": true
+   }
+  },
+  {
+   "id": "H-3e39fa2",
+   "capa": "HECHO",
+   "fecha": "2017-01-24",
+   "titulo": "Oficio · Oficio de ley a Cámara revisora",
+   "etapa": "Primer trámite constitucional",
+   "camara": "Cámara",
+   "sesion": "Cámara · sesión ordinaria 129 · legislatura 364",
+   "origen": "BCN",
+   "fuente": {
+    "nombre": "BCN · datos abiertos",
+    "url": "http://datos.bcn.cl/recurso/cl/proyecto-de-ley/9245-07",
+    "humano": "http://datos.bcn.cl/recurso/cl/documento/676314",
+    "consultado": "2026-12-20T11:51:23.299Z",
+    "oficial": true
+   }
+  },
+  {
+   "id": "H-4486787",
+   "capa": "HECHO",
+   "fecha": "2017-01-24",
+   "titulo": "Discusión particular",
+   "etapa": "Primer trámite constitucional",
+   "camara": "Senado",
+   "sesion": "Senado · sesión ordinaria 83 · legislatura 364",
+   "origen": "BCN",
+   "fuente": {
+    "nombre": "BCN · datos abiertos",
+    "url": "http://datos.bcn.cl/recurso/cl/proyecto-de-ley/9245-07",
+    "humano": "http://datos.bcn.cl/recurso/cl/documento/665881/seccion/akn665881-po1-ds7",
+    "consultado": "2026-12-20T11:51:23.299Z",
+    "oficial": true
+   }
+  },
+  {
+   "id": "H-7fedef4",
+   "capa": "HECHO",
+   "fecha": "2017-01-24",
+   "titulo": "Versión proyecto de ley · Oficio de ley a Cámara revisora",
+   "etapa": "Primer trámite constitucional",
+   "camara": "Cámara",
+   "sesion": "Cámara · sesión ordinaria 129 · legislatura 364",
+   "origen": "BCN",
+   "fuente": {
+    "nombre": "BCN · datos abiertos",
+    "url": "http://datos.bcn.cl/recurso/cl/proyecto-de-ley/9245-07",
+    "humano": "http://datos.bcn.cl/recurso/cl/documento/683377",
+    "consultado": "2026-12-20T11:51:23.299Z",
+    "oficial": true
+   }
+  },
+  {
+   "id": "H-dd56038",
+   "capa": "HECHO",
+   "fecha": "2017-05-16",
+   "titulo": "Informe financiero · Informe financiero del proyecto de ley",
+   "etapa": "Segundo trámite constitucional",
+   "camara": "Cámara",
+   "sesion": "",
+   "origen": "BCN",
+   "fuente": {
+    "nombre": "BCN · datos abiertos",
+    "url": "http://datos.bcn.cl/recurso/cl/proyecto-de-ley/9245-07",
+    "humano": "http://datos.bcn.cl/recurso/cl/documento/683380",
+    "consultado": "2026-12-20T11:51:23.299Z",
+    "oficial": true
+   }
+  },
+  {
+   "id": "H-0cb6e6b",
+   "capa": "HECHO",
+   "fecha": "2017-06-13",
+   "titulo": "Oficio · Indicaciones del Ejecutivo",
+   "etapa": "Segundo trámite constitucional",
+   "camara": "Cámara",
+   "sesion": "",
+   "origen": "BCN",
+   "fuente": {
+    "nombre": "BCN · datos abiertos",
+    "url": "http://datos.bcn.cl/recurso/cl/proyecto-de-ley/9245-07",
+    "humano": "http://datos.bcn.cl/recurso/cl/documento/676327",
+    "consultado": "2026-12-20T11:51:23.299Z",
+    "oficial": true
+   }
+  },
+  {
+   "id": "H-14f66c7",
+   "capa": "HECHO",
+   "fecha": "2017-06-21",
+   "titulo": "Informe comisión legislativa",
+   "etapa": "Segundo trámite constitucional",
+   "camara": "Cámara",
+   "sesion": "Cámara · sesión ordinaria 39 · legislatura 365",
+   "origen": "BCN",
+   "fuente": {
+    "nombre": "BCN · datos abiertos",
+    "url": "http://datos.bcn.cl/recurso/cl/proyecto-de-ley/9245-07",
+    "humano": "http://datos.bcn.cl/recurso/cl/documento/676328",
+    "consultado": "2026-12-20T11:51:23.299Z",
+    "oficial": true
+   }
+  },
+  {
+   "id": "H-0bea95a",
+   "capa": "HECHO",
+   "fecha": "2017-07-11",
+   "titulo": "Informe comisión legislativa",
+   "etapa": "Segundo trámite constitucional",
+   "camara": "Cámara",
+   "sesion": "Cámara · sesión especial 47 · legislatura 365",
+   "origen": "BCN",
+   "fuente": {
+    "nombre": "BCN · datos abiertos",
+    "url": "http://datos.bcn.cl/recurso/cl/proyecto-de-ley/9245-07",
+    "humano": "http://datos.bcn.cl/recurso/cl/documento/676329",
+    "consultado": "2026-12-20T11:51:23.299Z",
+    "oficial": true
+   }
+  },
+  {
+   "id": "H-bfbe00b",
+   "capa": "HECHO",
+   "fecha": "2017-07-21",
+   "titulo": "Oficio · Oficio de la Corte Suprema a comisión",
+   "etapa": "Segundo trámite constitucional",
+   "camara": "Cámara",
+   "sesion": "Cámara · sesión ordinaria 52 · legislatura 365",
+   "origen": "BCN",
+   "fuente": {
+    "nombre": "BCN · datos abiertos",
+    "url": "http://datos.bcn.cl/recurso/cl/proyecto-de-ley/9245-07",
+    "humano": "http://datos.bcn.cl/recurso/cl/documento/683382",
+    "consultado": "2026-12-20T11:51:23.299Z",
+    "oficial": true
+   }
+  },
+  {
+   "id": "H-d4d65f2",
+   "capa": "HECHO",
+   "fecha": "2017-07-28",
+   "titulo": "Oficio · Indicaciones del Ejecutivo",
+   "etapa": "Segundo trámite constitucional",
+   "camara": "Cámara",
+   "sesion": "",
+   "origen": "BCN",
+   "fuente": {
+    "nombre": "BCN · datos abiertos",
+    "url": "http://datos.bcn.cl/recurso/cl/proyecto-de-ley/9245-07",
+    "humano": "http://datos.bcn.cl/recurso/cl/documento/676330",
+    "consultado": "2026-12-20T11:51:23.299Z",
+    "oficial": true
+   }
+  },
+  {
+   "id": "H-f5d2951",
+   "capa": "HECHO",
+   "fecha": "2017-07-31",
+   "titulo": "Informe financiero · Informe financiero del proyecto de ley",
+   "etapa": "Segundo trámite constitucional",
+   "camara": "Cámara",
+   "sesion": "",
+   "origen": "BCN",
+   "fuente": {
+    "nombre": "BCN · datos abiertos",
+    "url": "http://datos.bcn.cl/recurso/cl/proyecto-de-ley/9245-07",
+    "humano": "http://datos.bcn.cl/recurso/cl/documento/683373",
+    "consultado": "2026-12-20T11:51:23.299Z",
+    "oficial": true
+   }
+  },
+  {
+   "id": "H-e914997",
+   "capa": "HECHO",
+   "fecha": "2017-08-02",
+   "titulo": "Informe comisión legislativa · Informe complementario",
+   "etapa": "Segundo trámite constitucional",
+   "camara": "Cámara",
+   "sesion": "Cámara · sesión ordinaria 55 · legislatura 365",
+   "origen": "BCN",
+   "fuente": {
+    "nombre": "BCN · datos abiertos",
+    "url": "http://datos.bcn.cl/recurso/cl/proyecto-de-ley/9245-07",
+    "humano": "http://datos.bcn.cl/recurso/cl/documento/676334",
+    "consultado": "2026-12-20T11:51:23.299Z",
+    "oficial": true
+   }
+  },
+  {
+   "id": "H-69c735b",
+   "capa": "HECHO",
+   "fecha": "2017-08-03",
+   "titulo": "Oficio · Oficio de comisión a la Corte Suprema",
+   "etapa": "Segundo trámite constitucional",
+   "camara": "Cámara",
+   "sesion": "",
+   "origen": "BCN",
+   "fuente": {
+    "nombre": "BCN · datos abiertos",
+    "url": "http://datos.bcn.cl/recurso/cl/proyecto-de-ley/9245-07",
+    "humano": "http://datos.bcn.cl/recurso/cl/documento/676336",
+    "consultado": "2026-12-20T11:51:23.299Z",
+    "oficial": true
+   }
+  },
+  {
+   "id": "H-5824d02",
+   "capa": "HECHO",
+   "fecha": "2017-08-08",
+   "titulo": "Informe comisión legislativa · Informe complementario",
+   "etapa": "Segundo trámite constitucional",
+   "camara": "Cámara",
+   "sesion": "Cámara · sesión ordinaria 55 · legislatura 365",
+   "origen": "BCN",
+   "fuente": {
+    "nombre": "BCN · datos abiertos",
+    "url": "http://datos.bcn.cl/recurso/cl/proyecto-de-ley/9245-07",
+    "humano": "http://datos.bcn.cl/recurso/cl/documento/676335",
+    "consultado": "2026-12-20T11:51:23.299Z",
+    "oficial": true
+   }
+  },
+  {
+   "id": "H-2fcbdbe",
+   "capa": "HECHO",
+   "fecha": "2017-08-09",
+   "titulo": "Versión proyecto de ley · Oficio aprobación con modificaciones",
+   "etapa": "Segundo trámite constitucional",
+   "camara": "Senado",
+   "sesion": "Senado · sesión ordinaria 39 · legislatura 365",
+   "origen": "BCN",
+   "fuente": {
+    "nombre": "BCN · datos abiertos",
+    "url": "http://datos.bcn.cl/recurso/cl/proyecto-de-ley/9245-07",
+    "humano": "http://datos.bcn.cl/recurso/cl/documento/683378",
+    "consultado": "2026-12-20T11:51:23.299Z",
+    "oficial": true
+   }
+  },
+  {
+   "id": "H-79a934a",
+   "capa": "HECHO",
+   "fecha": "2017-08-09",
+   "titulo": "Discusión general",
+   "etapa": "Segundo trámite constitucional",
+   "camara": "Cámara",
+   "sesion": "Cámara · sesión ordinaria 56 · legislatura 365",
+   "origen": "BCN",
+   "fuente": {
+    "nombre": "BCN · datos abiertos",
+    "url": "http://datos.bcn.cl/recurso/cl/proyecto-de-ley/9245-07",
+    "humano": "http://datos.bcn.cl/recurso/cl/documento/673079/seccion/akn673079-po1-ds35",
+    "consultado": "2026-12-20T11:51:23.299Z",
+    "oficial": true
+   }
+  },
+  {
+   "id": "H-51f2092",
+   "capa": "HECHO",
+   "fecha": "2017-08-09",
+   "titulo": "Oficio · Oficio aprobación con modificaciones",
+   "etapa": "Segundo trámite constitucional",
+   "camara": "Senado",
+   "sesion": "Senado · sesión ordinaria 39 · legislatura 365",
+   "origen": "BCN",
+   "fuente": {
+    "nombre": "BCN · datos abiertos",
+    "url": "http://datos.bcn.cl/recurso/cl/proyecto-de-ley/9245-07",
+    "humano": "http://datos.bcn.cl/recurso/cl/documento/676338",
+    "consultado": "2026-12-20T11:51:23.299Z",
+    "oficial": true
+   }
+  },
+  {
+   "id": "H-91bf777",
+   "capa": "HECHO",
+   "fecha": "2017-08-16",
+   "titulo": "Oficio · Oficio de la Corte Suprema a comisión",
+   "etapa": "Tercer trámite constitucional",
+   "camara": "Cámara",
+   "sesion": "Cámara · sesión ordinaria 59 · legislatura 365",
+   "origen": "BCN",
+   "fuente": {
+    "nombre": "BCN · datos abiertos",
+    "url": "http://datos.bcn.cl/recurso/cl/proyecto-de-ley/9245-07",
+    "humano": "http://datos.bcn.cl/recurso/cl/documento/676808",
+    "consultado": "2026-12-20T11:51:23.299Z",
+    "oficial": true
+   }
+  },
+  {
+   "id": "H-cdcd9b1",
+   "capa": "HECHO",
+   "fecha": "2017-09-20",
+   "titulo": "Informe comisión legislativa",
+   "etapa": "Tercer trámite constitucional",
+   "camara": "Senado",
+   "sesion": "Senado · sesión ordinaria 49 · legislatura 365",
+   "origen": "BCN",
+   "fuente": {
+    "nombre": "BCN · datos abiertos",
+    "url": "http://datos.bcn.cl/recurso/cl/proyecto-de-ley/9245-07",
+    "humano": "http://datos.bcn.cl/recurso/cl/documento/683375",
+    "consultado": "2026-12-20T11:51:23.299Z",
+    "oficial": true
+   }
+  },
+  {
+   "id": "H-aefc3f3",
+   "capa": "HECHO",
+   "fecha": "2017-10-10",
+   "titulo": "Oficio · Oficio aprobación de modificaciones",
+   "etapa": "Tercer trámite constitucional",
+   "camara": "Cámara",
+   "sesion": "Cámara · sesión ordinaria 77 · legislatura 365",
+   "origen": "BCN",
+   "fuente": {
+    "nombre": "BCN · datos abiertos",
+    "url": "http://datos.bcn.cl/recurso/cl/proyecto-de-ley/9245-07",
+    "humano": "http://datos.bcn.cl/recurso/cl/documento/676339",
+    "consultado": "2026-12-20T11:51:23.299Z",
+    "oficial": true
+   }
+  },
+  {
+   "id": "H-4f0f474",
+   "capa": "HECHO",
+   "fecha": "2017-10-10",
+   "titulo": "Oficio · Oficio de ley consulta facultad de veto",
+   "etapa": "Trámite Tribunal constitucional",
+   "camara": "Senado",
+   "sesion": "",
+   "origen": "BCN",
+   "fuente": {
+    "nombre": "BCN · datos abiertos",
+    "url": "http://datos.bcn.cl/recurso/cl/proyecto-de-ley/9245-07",
+    "humano": "http://datos.bcn.cl/recurso/cl/documento/676340",
+    "consultado": "2026-12-20T11:51:23.299Z",
+    "oficial": true
+   }
+  },
+  {
+   "id": "H-916c3aa",
+   "capa": "HECHO",
+   "fecha": "2017-10-13",
+   "titulo": "Oficio · Oficio de examen de constitucionalidad",
+   "etapa": "Trámite Tribunal constitucional",
+   "camara": "Senado",
+   "sesion": "",
+   "origen": "BCN",
+   "fuente": {
+    "nombre": "BCN · datos abiertos",
+    "url": "http://datos.bcn.cl/recurso/cl/proyecto-de-ley/9245-07",
+    "humano": "http://datos.bcn.cl/recurso/cl/documento/683370",
+    "consultado": "2026-12-20T11:51:23.299Z",
+    "oficial": true
+   }
+  },
+  {
+   "id": "H-60ec61a",
+   "capa": "HECHO",
+   "fecha": "2017-12-05",
+   "titulo": "Oficio · Sentencia del Tribunal constitucional",
+   "etapa": "Trámite Tribunal constitucional",
+   "camara": "Senado",
+   "sesion": "Senado · sesión ordinaria 71 · legislatura 365",
+   "origen": "BCN",
+   "fuente": {
+    "nombre": "BCN · datos abiertos",
+    "url": "http://datos.bcn.cl/recurso/cl/proyecto-de-ley/9245-07",
+    "humano": "http://datos.bcn.cl/recurso/cl/documento/683374",
+    "consultado": "2026-12-20T11:51:23.299Z",
+    "oficial": true
+   }
+  },
+  {
+   "id": "H-1215214",
+   "capa": "HECHO",
+   "fecha": "2017-12-12",
+   "titulo": "Oficio · Oficio ley as.e.la presidenta de la República",
+   "etapa": "Trámite finalización",
+   "camara": "Senado",
+   "sesion": "",
+   "origen": "BCN",
+   "fuente": {
+    "nombre": "BCN · datos abiertos",
+    "url": "http://datos.bcn.cl/recurso/cl/proyecto-de-ley/9245-07",
+    "humano": "http://datos.bcn.cl/recurso/cl/documento/683371",
+    "consultado": "2026-12-20T11:51:23.299Z",
+    "oficial": true
+   }
+  },
+  {
+   "id": "H-c131ae9",
+   "capa": "HECHO",
+   "fecha": "2017-12-12",
+   "titulo": "Versión proyecto de ley · Oficio ley as.e.la presidenta de la República",
+   "etapa": "Trámite finalización",
+   "camara": "Senado",
+   "sesion": "",
+   "origen": "BCN",
+   "fuente": {
+    "nombre": "BCN · datos abiertos",
+    "url": "http://datos.bcn.cl/recurso/cl/proyecto-de-ley/9245-07",
+    "humano": "http://datos.bcn.cl/recurso/cl/documento/683450",
+    "consultado": "2026-12-20T11:51:23.299Z",
+    "oficial": true
+   }
+  }
+ ],
+ "votaciones": [
+  {
+   "id": "VC37597",
+   "idCamara": "37597",
+   "camara": "Cámara",
+   "fecha": "2017-08-09",
+   "tema": "4°, incisos séptimo, octavo y noveno; 7 inciso final; 8; 9; 10; 12 que pasaría a ser 13; 13 que pasaría a ser 14; 15, que pasaría a ser 16 inciso tercero; 22 que pasaría a ser 23, inciso cuarto y 27 que pasaría a ser 30 y la supresión propuesta por la Comisión de Constitución, Legislación, Justicia y Reglamento de los artículos 18, 29 y 31 propuestos por el Senado.",
+   "etapa": "Segundo Trámite",
+   "reglamentario": "Primer Informe",
+   "tipo": "General",
+   "quorum": "Ley Orgánica Constitucional",
+   "resultado": "Aprobado",
+   "si": 110,
+   "no": 0,
+   "abst": 0,
+   "dispensados": 0,
+   "nominal": [],
+   "capa": "HECHO",
+   "pct_favor": 100,
+   "fuente": {
+    "nombre": "Cámara · datos abiertos",
+    "url": "https://opendata.camara.cl/camaradiputados/WServices/WSLegislativo.asmx/retornarVotacionesXProyectoLey?prmNumeroBoletin=9245-07",
+    "humano": "https://www.camara.cl/legislacion/ProyectosDeLey/tramitacion.aspx?prmBOLETIN=9245-07",
+    "consultado": "2026-12-20T11:51:23.299Z",
+    "oficial": true
+   }
+  },
+  {
+   "id": "VC37596",
+   "idCamara": "37596",
+   "camara": "Cámara",
+   "fecha": "2017-08-09",
+   "tema": "22 que pasaría a ser 23 con la salvedad de su inciso cuarto.",
+   "etapa": "Segundo Trámite",
+   "reglamentario": "Primer Informe",
+   "tipo": "General",
+   "quorum": "Quórum Calificado",
+   "resultado": "Aprobado",
+   "si": 110,
+   "no": 0,
+   "abst": 0,
+   "dispensados": 0,
+   "nominal": [],
+   "capa": "HECHO",
+   "pct_favor": 100,
+   "fuente": {
+    "nombre": "Cámara · datos abiertos",
+    "url": "https://opendata.camara.cl/camaradiputados/WServices/WSLegislativo.asmx/retornarVotacionesXProyectoLey?prmNumeroBoletin=9245-07",
+    "humano": "https://www.camara.cl/legislacion/ProyectosDeLey/tramitacion.aspx?prmBOLETIN=9245-07",
+    "consultado": "2026-12-20T11:51:23.299Z",
+    "oficial": true
+   }
+  },
+  {
+   "id": "VC37595",
+   "idCamara": "37595",
+   "camara": "Cámara",
+   "fecha": "2017-08-09",
+   "tema": "con la salvedad de las normas que requieren quorum especial para su aprobación.",
+   "etapa": "Segundo Trámite",
+   "reglamentario": "Primer Informe",
+   "tipo": "General",
+   "quorum": "Quórum Simple",
+   "resultado": "Aprobado",
+   "si": 110,
+   "no": 0,
+   "abst": 0,
+   "dispensados": 0,
+   "nominal": [],
+   "capa": "HECHO",
+   "pct_favor": 100,
+   "fuente": {
+    "nombre": "Cámara · datos abiertos",
+    "url": "https://opendata.camara.cl/camaradiputados/WServices/WSLegislativo.asmx/retornarVotacionesXProyectoLey?prmNumeroBoletin=9245-07",
+    "humano": "https://www.camara.cl/legislacion/ProyectosDeLey/tramitacion.aspx?prmBOLETIN=9245-07",
+    "consultado": "2026-12-20T11:51:23.299Z",
+    "oficial": true
+   }
+  }
+ ],
+ "patrones": [
+  {
+   "id": "P-DURACION",
+   "capa": "PATRON",
+   "titulo": "Del ingreso a la última actividad registrada",
+   "valor": "1420 días (3.9 años)",
+   "formula": "fecha del último hecho − fecha del primero",
+   "detalle": "No hay un hecho de publicación de la ley en las fuentes consultadas.",
+   "entradas": [
+    "H-9e6cf8b",
+    "H-c131ae9"
+   ]
+  },
+  {
+   "id": "P-PAUSA",
+   "capa": "PATRON",
+   "titulo": "El mayor intervalo entre hechos registrados",
+   "valor": "508 días entre dos hechos registrados",
+   "detalle": "Entre «Boletin indicaciones» (2015-03-06) y «Oficio · Indicación sustitutiva del Ejecutivo» (2016-07-26). No significa que no hubo actividad: significa que las fuentes consultadas no registran hechos entre esas fechas.",
+   "formula": "mayor diferencia entre dos hechos seguidos de la línea de tiempo",
+   "entradas": [
+    "H-4b55b80",
+    "H-2e437ba"
+   ],
+   "pregunta": "¿Hubo actividad en ese intervalo que las fuentes no registran? ¿Qué pasaba en el país?"
+  },
+  {
+   "id": "P-ETAPAS",
+   "capa": "PATRON",
+   "titulo": "Tiempo registrado por etapa",
+   "etapas": [
+    {
+     "etapa": "Ingreso",
+     "desde": "2014-01-22",
+     "hasta": "2014-01-22",
+     "dias": 0,
+     "entradas": [
+      "H-9e6cf8b"
+     ]
+    },
+    {
+     "etapa": "Primer trámite constitucional",
+     "desde": "2014-01-22",
+     "hasta": "2017-01-24",
+     "dias": 1098,
+     "entradas": [
+      "H-950df0c",
+      "H-5779e81",
+      "H-ec4e969",
+      "H-257ed73",
+      "H-ca76870",
+      "H-4b55b80",
+      "H-2e437ba",
+      "H-dfca4a7",
+      "H-313ef1f",
+      "H-e754348",
+      "H-b84b4b0",
+      "H-a5654ea",
+      "H-957c18b",
+      "H-4e85bfb",
+      "H-3e39fa2",
+      "H-4486787",
+      "H-7fedef4"
+     ]
+    },
+    {
+     "etapa": "Segundo trámite constitucional",
+     "desde": "2017-05-16",
+     "hasta": "2017-08-09",
+     "dias": 85,
+     "entradas": [
+      "H-dd56038",
+      "H-0cb6e6b",
+      "H-14f66c7",
+      "H-0bea95a",
+      "H-bfbe00b",
+      "H-d4d65f2",
+      "H-f5d2951",
+      "H-e914997",
+      "H-69c735b",
+      "H-5824d02",
+      "H-2fcbdbe",
+      "H-79a934a",
+      "H-51f2092"
+     ]
+    },
+    {
+     "etapa": "Tercer trámite constitucional",
+     "desde": "2017-08-16",
+     "hasta": "2017-10-10",
+     "dias": 55,
+     "entradas": [
+      "H-91bf777",
+      "H-cdcd9b1",
+      "H-aefc3f3"
+     ]
+    },
+    {
+     "etapa": "Trámite Tribunal constitucional",
+     "desde": "2017-10-10",
+     "hasta": "2017-12-05",
+     "dias": 56,
+     "entradas": [
+      "H-4f0f474",
+      "H-916c3aa",
+      "H-60ec61a"
+     ]
+    },
+    {
+     "etapa": "Trámite finalización",
+     "desde": "2017-12-12",
+     "hasta": "2017-12-12",
+     "dias": 0,
+     "entradas": [
+      "H-1215214",
+      "H-c131ae9"
+     ]
+    }
+   ],
+   "formula": "fecha del último − fecha del primer hecho registrado de cada etapa",
+   "entradas": [
+    "H-9e6cf8b",
+    "H-950df0c",
+    "H-5779e81",
+    "H-ec4e969",
+    "H-257ed73",
+    "H-ca76870",
+    "H-4b55b80",
+    "H-2e437ba",
+    "H-dfca4a7",
+    "H-313ef1f",
+    "H-e754348",
+    "H-b84b4b0",
+    "H-a5654ea",
+    "H-957c18b",
+    "H-4e85bfb",
+    "H-3e39fa2",
+    "H-4486787",
+    "H-7fedef4",
+    "H-dd56038",
+    "H-0cb6e6b",
+    "H-14f66c7",
+    "H-0bea95a",
+    "H-bfbe00b",
+    "H-d4d65f2",
+    "H-f5d2951",
+    "H-e914997",
+    "H-69c735b",
+    "H-5824d02",
+    "H-2fcbdbe",
+    "H-79a934a",
+    "H-51f2092",
+    "H-91bf777",
+    "H-cdcd9b1",
+    "H-aefc3f3",
+    "H-4f0f474",
+    "H-916c3aa",
+    "H-60ec61a",
+    "H-1215214",
+    "H-c131ae9"
+   ]
+  }
+ ],
+ "opacidades": [
+  {
+   "id": "O-SENADO",
+   "capa": "OPACIDAD",
+   "titulo": "El Senado exige demostrar que eres humano",
+   "texto": "El Senado declara sus datos legislativos de libre uso desde el 27 de noviembre de 2012. Hoy, sin embargo, su servicio de datos está detrás de una verificación «soy humano» que impide consultarlo de forma automática: cada expediente hay que abrirlo y copiarlo a mano. La tramitación se puede reconstruir con los datos abiertos de la BCN, pero el voto de cada senador sigue dependiendo de esa copia manual.",
+   "pregunta": "¿Qué tan abierto es un dato que solo se puede leer de a uno?"
+  },
+  {
+   "id": "O-LOBBY",
+   "capa": "OPACIDAD",
+   "titulo": "Lobby sin registro",
+   "desde": "2014-01-22",
+   "hasta": "2014-11-28",
+   "texto": "Antes del 28 de noviembre de 2014 las reuniones de lobby no se registraban públicamente (Ley 20.730). Lo que ocurrió en ese período no se puede reconstruir con datos abiertos."
+  },
+  {
+   "id": "O-FINANCIAMIENTO",
+   "capa": "OPACIDAD",
+   "titulo": "Aportes de campaña reservados",
+   "texto": "Los parlamentarios elegidos antes de la reforma de 2016 (Ley 20.900) pudieron recibir aportes reservados o anónimos. Esos aportes no se pueden conocer."
+  }
+ ],
+ "pendientes": [
+  "Cruce automático con InfoLobby (hoy guiado)",
+  "Aportes de campaña (Servel)"
+ ]
+}

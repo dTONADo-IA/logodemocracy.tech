@@ -1,0 +1,100 @@
+{
+ "nota": "Afirmaciones de la auditoría hecha con ChatGPT (19-20 dic 2026). Gemini debe confirmarlas, refutarlas o declararlas no verificables con evidencia propia; no debe darlas por ciertas.",
+ "afirmaciones": [
+  {
+   "id": "A1",
+   "texto": "Clío presenta el mayor intervalo entre dos hitos recuperados como un período «sin movimiento». En 9245-07 muestra 1.295 días y en 3773-06, 890 días, aunque la Historia de la Ley de la BCN registra actuaciones intermedias en esos períodos.",
+   "revisar": [
+    "https://logodemocracy.tech/api/clio/expediente/9245-07",
+    "https://logodemocracy.tech/api/clio/expediente/3773-06",
+    "https://raw.githubusercontent.com/dTONADo-IA/logodemocracy.tech/main/logodemocracy-api/src/services/clio/fuentesVivas.js"
+   ],
+   "expedientes": [
+    "9245-07",
+    "3773-06"
+   ]
+  },
+  {
+   "id": "A2",
+   "texto": "La consulta a la BCN falla con HTTP 429 en la mayoría de los expedientes de la muestra, y en esos casos el expediente queda solo con datos de la Cámara.",
+   "revisar": [
+    "https://logodemocracy.tech/api/clio/expediente/9895-11",
+    "https://logodemocracy.tech/api/clio/expediente/11882-06"
+   ]
+  },
+  {
+   "id": "A3",
+   "texto": "Los campos ficha.ley y ficha.fecha_publicacion quedan vacíos en los siete expedientes, incluso en 7543-12, que sí trae enlace a LeyChile.",
+   "revisar": [
+    "https://logodemocracy.tech/api/clio/expediente/7543-12"
+   ]
+  },
+  {
+   "id": "A4",
+   "texto": "En 7543-12 hay hitos cuyo título empieza con «Nulo · », como «Nulo · Discusión general».",
+   "revisar": [
+    "https://logodemocracy.tech/api/clio/expediente/7543-12",
+    "https://raw.githubusercontent.com/dTONADo-IA/logodemocracy.tech/main/logodemocracy-api/src/services/clio/bcn.js"
+   ]
+  },
+  {
+   "id": "A5",
+   "texto": "La búsqueda «humedales urbanos» devuelve resultados que solo coinciden con una de las dos palabras.",
+   "revisar": [
+    "https://logodemocracy.tech/api/clio/buscar?q=humedales%20urbanos",
+    "https://raw.githubusercontent.com/dTONADo-IA/logodemocracy.tech/main/logodemocracy-api/src/services/clio/buscador.js"
+   ]
+  },
+  {
+   "id": "A6",
+   "texto": "La ruta /api/clio/votacion/:id responde 400 con los identificadores que aparecen en los expedientes (por ejemplo VC34987), pero funciona con el número de la Cámara (34987).",
+   "revisar": [
+    "https://logodemocracy.tech/api/clio/votacion/VC34987",
+    "https://logodemocracy.tech/api/clio/votacion/34987",
+    "https://raw.githubusercontent.com/dTONADo-IA/logodemocracy.tech/main/logodemocracy-api/src/routes/clioRoutes.js"
+   ]
+  },
+  {
+   "id": "A7",
+   "texto": "La función bloques() de fuentesVivas.js extrae mal etiquetas XML anidadas con el mismo nombre.",
+   "revisar": [
+    "https://raw.githubusercontent.com/dTONADo-IA/logodemocracy.tech/main/logodemocracy-api/src/services/clio/fuentesVivas.js"
+   ]
+  },
+  {
+   "id": "A8",
+   "texto": "leerSenadoPegado() trata un XML cortado que no trae trámites ni votaciones como texto plano, pierde el título y no lo marca como incompleto.",
+   "revisar": [
+    "https://raw.githubusercontent.com/dTONADo-IA/logodemocracy.tech/main/logodemocracy-api/src/services/clio/fuentesVivas.js"
+   ]
+  },
+  {
+   "id": "A9",
+   "texto": "El comparador de votos rotula a quien aparece en una sola votación como «se incorporó» o «dejó de participar», y cuando dos personas tienen la misma clave (nombre normalizado) una sobrescribe a la otra sin aviso.",
+   "revisar": [
+    "https://raw.githubusercontent.com/dTONADo-IA/logodemocracy.tech/main/assets/js/clio-app.js"
+   ]
+  },
+  {
+   "id": "A10",
+   "texto": "El patrón «Cambio en el apoyo» compara la primera y la última votación sin comprobar que sean comparables (en general, en particular, un artículo).",
+   "revisar": [
+    "https://raw.githubusercontent.com/dTONADo-IA/logodemocracy.tech/main/logodemocracy-api/src/services/clio/fuentesVivas.js"
+   ]
+  },
+  {
+   "id": "A11",
+   "texto": "La búsqueda de prensa supone cobertura de GDELT desde 2015 aunque la API DOC de GDELT consultada no ofrece ese archivo completo, y acepta resultados de Tavily sin fecha de publicación.",
+   "revisar": [
+    "https://raw.githubusercontent.com/dTONADo-IA/logodemocracy.tech/main/logodemocracy-api/src/services/clio/prensa.js"
+   ]
+  },
+  {
+   "id": "A12",
+   "texto": "El repositorio no tiene pruebas automáticas específicas de Clío.",
+   "revisar": [
+    "https://api.github.com/repos/dTONADo-IA/logodemocracy.tech/git/trees/main?recursive=1"
+   ]
+  }
+ ]
+}

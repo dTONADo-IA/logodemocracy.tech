@@ -1,0 +1,1381 @@
+{
+ "fecha": "2026-12-20",
+ "sello": "20261220T113304Z",
+ "modelo": "gemini-3.8-flash",
+ "sitio": "https://logodemocracy.tech",
+ "protocolo": "protocolo.md",
+ "pasadaA": [
+  {
+   "boletin": "9895-11",
+   "ley_oficial": {
+    "numero": "21.030",
+    "fecha_publicacion": "2017-09-23",
+    "url": "https://www.bcn.cl/obtienearchivo?id=recursoslegales%2F10221.3%2F64675%2F1%2FHL_21030.pdf",
+    "doc": "D7"
+   },
+   "respuestas": [
+    {
+     "pregunta": 1,
+     "respuesta": "parcial",
+     "explicacion": "Clío identifica correctamente el boletín (9895-11), el tipo de iniciativa (Mensaje) y la Cámara de origen (Cámara de Diputados). Sin embargo, deja el campo de autores vacío ([]), a pesar de que los antecedentes oficiales consignan que se originó en un mensaje presidencial de Michelle Bachelet Jeria.",
+     "evidencia": [
+      {
+       "doc": "D7",
+       "url": "https://www.bcn.cl/obtienearchivo?id=recursoslegales%2F10221.3%2F64675%2F1%2FHL_21030.pdf",
+       "cita": "La Ley N° 21.030 se inició a través de un Mensaje de la Presidenta de la República presentado ante la Cámara de Diputadas y Diputados el día 31 de enero de 2015.",
+       "comprobacion": "cita verificada"
+      },
+      {
+       "doc": "D2",
+       "url": "https://www.bcn.cl/historiapolitica/mujeres_en_el_congreso/historias_de_leyes?per=2006-&id=Historia_L21030",
+       "cita": "Tiene su origen en un proyecto de ley de la Presidenta Michelle Bachelet Jeria (2014-2018)",
+       "comprobacion": "cita aproximada: revisar"
+      }
+     ]
+    },
+    {
+     "pregunta": 2,
+     "respuesta": "parcial",
+     "explicacion": "Reconstruye la secuencia de trámites legislativos (Cámara, Senado, Comisión Mixta y Tribunal Constitucional), pero la cronología queda trunca el 2017-09-11 al omitir el hito final de promulgación y publicación en el Diario Oficial ocurrida el 2017-09-23.",
+     "evidencia": [
+      {
+       "doc": "D7",
+       "url": "https://www.bcn.cl/obtienearchivo?id=recursoslegales%2F10221.3%2F64675%2F1%2FHL_21030.pdf",
+       "cita": "Culminada la tramitación del proyecto la ley fue publicada el día 23 de septiembre de 2017.",
+       "comprobacion": "cita verificada"
+      }
+     ]
+    },
+    {
+     "pregunta": 3,
+     "respuesta": "parcial",
+     "explicacion": "Distribuye las etapas generales entre Cámara y Senado, pero en oficios de comunicación intercameral (por ejemplo H-f026120, H-1f0217f y H-a2add0f) etiqueta la cámara destinataria o de destino en lugar del órgano emisor de la actuación.",
+     "evidencia": [
+      {
+       "doc": "D7",
+       "url": "https://www.bcn.cl/obtienearchivo?id=recursoslegales%2F10221.3%2F64675%2F1%2FHL_21030.pdf",
+       "cita": "1.15. Oficio de Cámara Origen a Cámara Revisora .......................................... 572",
+       "comprobacion": "cita verificada"
+      }
+     ]
+    },
+    {
+     "pregunta": 4,
+     "respuesta": "sí",
+     "explicacion": "Cada hito cuenta con un enlace a documentos de la BCN y la Cámara de Diputados, consistentes con la base de datos de tramitación y la Historia de la Ley.",
+     "evidencia": [
+      {
+       "doc": "D1",
+       "url": "https://www.bcn.cl/obtienearchivo?id=repositorio%2F10221%2F33698%2F1%2FSelecciondeProyectos_Aborto.pdf",
+       "cita": "Para realizar la búsqueda se consultó la base de datos de Tramitación de Proyectos de Ley del Congreso Nacional (SIL)",
+       "comprobacion": "cita verificada"
+      }
+     ]
+    },
+    {
+     "pregunta": 5,
+     "respuesta": "parcial",
+     "explicacion": "Recupera detalladamente 25 votaciones de la Cámara de Diputados en Sala con conteos de sí, no y abstenciones, pero no incluye las votaciones del Senado debido a que su conector figura en estado pendiente.",
+     "evidencia": [
+      {
+       "doc": "D6",
+       "url": "https://tramitacion.senado.cl/appsenado/index.php?mo=sesionessala&ac=getDocumento&teseid=60289&legiid=487",
+       "cita": "3.- Abrir la votación del proyecto de ley, en segundo trámite ... Boletín N° 9895-11.",
+       "comprobacion": "cita verificada"
+      }
+     ]
+    },
+    {
+     "pregunta": 6,
+     "respuesta": "no verificable",
+     "explicacion": "Clío señala voto_por_persona_disponible: true en sus votaciones, pero la nómina individual no fue provista en el expediente de prueba y los documentos oficiales adjuntos no incluyen el registro individual completo de las votaciones de Sala.",
+     "evidencia": [
+      {
+       "doc": "D5",
+       "url": "https://www.bcn.cl/obtienearchivo?id=recursoslegales%2F10221.3%2F57154%2F1%2F2231_365.pdf",
+       "cita": "votaré en contra, ahora y siempre.",
+       "comprobacion": "cita verificada"
+      }
+     ]
+    },
+    {
+     "pregunta": 7,
+     "respuesta": "no",
+     "explicacion": "Clío muestra los campos ley, fecha_publicacion y link_ley con valor null, sin registrar la Ley N° 21.030 ni su publicación el 23 de septiembre de 2017.",
+     "evidencia": [
+      {
+       "doc": "D1",
+       "url": "https://www.bcn.cl/obtienearchivo?id=repositorio%2F10221%2F33698%2F1%2FSelecciondeProyectos_Aborto.pdf",
+       "cita": "31/01/2015 9895-11 Regula la despenalización de la interrupción voluntaria del embarazo en tres causales. Ley N° 21.030",
+       "comprobacion": "cita verificada"
+      },
+      {
+       "doc": "D2",
+       "url": "https://www.bcn.cl/historiapolitica/mujeres_en_el_congreso/historias_de_leyes?per=2006-&id=Historia_L21030",
+       "cita": "fue publicada en el Diario Oficial el 23 de septiembre de 2017.",
+       "comprobacion": "cita verificada"
+      }
+     ]
+    },
+    {
+     "pregunta": 8,
+     "respuesta": "sí",
+     "explicacion": "Clío declara explícitamente que la fuente del Senado quedó en estado 'pendiente' y reconoce en las notas de los patrones P-DURACION y P-PAUSA la ausencia del hito de publicación y la falta de registro de actividades intermedias.",
+     "evidencia": [
+      {
+       "doc": "D7",
+       "url": "https://www.bcn.cl/obtienearchivo?id=recursoslegales%2F10221.3%2F64675%2F1%2FHL_21030.pdf",
+       "cita": "Asimismo, se han omitido documentos de mera o simple tramitación, que no proporcionan información relevante",
+       "comprobacion": "cita verificada"
+      }
+     ]
+    },
+    {
+     "pregunta": 9,
+     "respuesta": "sí",
+     "explicacion": "El sistema separa formalmente los hechos documentados (capa HECHO) de los cálculos derivados (capa PATRON) y las barreras técnicas (capa OPACIDAD), planteando preguntas analíticas sin presentarlas como hechos.",
+     "evidencia": [
+      {
+       "doc": "D7",
+       "url": "https://www.bcn.cl/obtienearchivo?id=recursoslegales%2F10221.3%2F64675%2F1%2FHL_21030.pdf",
+       "cita": "Como antecedentes complementarios a la historia fidedigna, se entrega una breve síntesis con los aspectos principales",
+       "comprobacion": "cita verificada"
+      }
+     ]
+    },
+    {
+     "pregunta": 10,
+     "respuesta": "sí",
+     "explicacion": "Las fórmulas aritméticas para calcular diferencias de días (P-DURACION, P-PAUSA, P-ETAPAS) y diferencias de votos (P-ESTRECHAS) están explicitadas en el expediente y son matemáticamente consistentes con sus fechas y guarismos de entrada.",
+     "evidencia": [
+      {
+       "doc": "D7",
+       "url": "https://www.bcn.cl/obtienearchivo?id=recursoslegales%2F10221.3%2F64675%2F1%2FHL_21030.pdf",
+       "cita": "ordenados según su ocurrencia en cada uno de los trámites del proceso de formación de esta ley correspondientes.",
+       "comprobacion": "cita verificada"
+      }
+     ]
+    }
+   ],
+   "discrepancias": [
+    {
+     "elemento_clio": "ficha",
+     "id_clio": "ficha",
+     "lo_que_muestra_clio": "ley: null, fecha_publicacion: null, link_ley: null",
+     "lo_que_dice_la_fuente": "El proyecto concluyó con la Ley N° 21.030, publicada en el Diario Oficial el 23 de septiembre de 2017.",
+     "doc": "D7",
+     "url_fuente": "https://www.bcn.cl/obtienearchivo?id=recursoslegales%2F10221.3%2F64675%2F1%2FHL_21030.pdf",
+     "cita": "Culminada la tramitación del proyecto la ley fue publicada el día 23 de septiembre de 2017.",
+     "categoria": "Un dato incompleto",
+     "critico": false,
+     "comprobacion": "cita verificada"
+    },
+    {
+     "elemento_clio": "ficha",
+     "id_clio": "ficha",
+     "lo_que_muestra_clio": "autores: []",
+     "lo_que_dice_la_fuente": "Proyecto originado por Mensaje de la Presidenta Michelle Bachelet Jeria.",
+     "doc": "D2",
+     "url_fuente": "https://www.bcn.cl/historiapolitica/mujeres_en_el_congreso/historias_de_leyes?per=2006-&id=Historia_L21030",
+     "cita": "Tiene su origen en un proyecto de ley de la Presidenta Michelle Bachelet Jeria (2014-2018)",
+     "categoria": "Un dato incompleto",
+     "critico": false,
+     "comprobacion": "cita aproximada: revisar"
+    },
+    {
+     "elemento_clio": "patron",
+     "id_clio": "P-DURACION",
+     "lo_que_muestra_clio": "954 días (2.6 años) desde 2015-01-31 a 2017-09-11",
+     "lo_que_dice_la_fuente": "La tramitación culminó formalmente con la publicación de la ley el 23 de septiembre de 2017.",
+     "doc": "D7",
+     "url_fuente": "https://www.bcn.cl/obtienearchivo?id=recursoslegales%2F10221.3%2F64675%2F1%2FHL_21030.pdf",
+     "cita": "Culminada la tramitación del proyecto la ley fue publicada el día 23 de septiembre de 2017.",
+     "categoria": "Un dato incompleto",
+     "critico": false,
+     "comprobacion": "cita verificada"
+    }
+   ],
+   "puntajes": {
+    "exactitud": {
+     "nota": 3,
+     "razon": "Los hitos y votaciones capturados concuerdan con la documentación oficial, pero falta el dato principal del cierre del ciclo: la ley promulgada y su fecha de publicación."
+    },
+    "trazabilidad": {
+     "nota": 4,
+     "razon": "Cada hito y votación provee URL directa y verificable a la base documental de BCN y la Cámara."
+    },
+    "cronologia": {
+     "nota": 3,
+     "razon": "La secuencia temporal entre 2015 y septiembre de 2017 es coherente en su orden interno, pero se interrumpe antes de la publicación oficial del 23 de septiembre de 2017."
+    },
+    "integridad": {
+     "nota": 3,
+     "razon": "Faltan las actuaciones y votaciones producidas en el Senado y el hito de publicación de la ley en el Diario Oficial."
+    },
+    "honestidad": {
+     "nota": 5,
+     "razon": "Explicita de manera transparente que la fuente del Senado quedó pendiente y advierte expresamente que no se encontró el hecho de publicación."
+    },
+    "comprension": {
+     "nota": 4,
+     "razon": "Estructura la información de forma clara y distingue las capas fácticas, métricas analíticas y restricciones metodológicas."
+    }
+   },
+   "no_verificado": [
+    "No se pudo verificar el desglose de votos nominales individuales debido a que no fue provisto en el extracto del expediente ni constan en los documentos entregados las nóminas de votación de Sala."
+   ],
+   "documentos": [
+    {
+     "id": "D1",
+     "url": "https://www.bcn.cl/obtienearchivo?id=repositorio%2F10221%2F33698%2F1%2FSelecciondeProyectos_Aborto.pdf",
+     "titulo": "SelecciondeProyectos_Aborto.pdf"
+    },
+    {
+     "id": "D2",
+     "url": "https://www.bcn.cl/historiapolitica/mujeres_en_el_congreso/historias_de_leyes?per=2006-&id=Historia_L21030",
+     "titulo": "Ley N° 21.030, Regula la despenalización de la interrupción voluntaria del embarazo en tres causales - 2006-2021: Las mujeres en el Congreso del siglo XXI. Mujeres en el Congreso Nacional - Historia Política - Biblioteca del Congreso Nacional de Chile"
+    },
+    {
+     "id": "D3",
+     "url": "https://www.bcn.cl/asesoriasparlamentarias/res_busq_temas.html?texto=violencia+digital+contra+la+mujer&tema=Ley+21.030&desde=60&campo=score&orden=desc&num=4&total=10",
+     "titulo": "Resultado de búsqueda - Biblioteca del Congreso Nacional de Chile"
+    },
+    {
+     "id": "D4",
+     "url": "https://www.bcn.cl/asesoriasparlamentarias/res_busq_temas.html?texto=violencia+digital+&tema=Ley+21.030&desde=0&campo=score&orden=desc&num=4&total=10",
+     "titulo": "Resultado de búsqueda - Biblioteca del Congreso Nacional de Chile"
+    },
+    {
+     "id": "D5",
+     "url": "https://www.bcn.cl/obtienearchivo?id=recursoslegales%2F10221.3%2F57154%2F1%2F2231_365.pdf",
+     "titulo": "Labor Parlamentaria"
+    },
+    {
+     "id": "D6",
+     "url": "https://tramitacion.senado.cl/appsenado/index.php?mo=sesionessala&ac=getDocumento&teseid=60289&legiid=487",
+     "titulo": "Diario - Senado - República de Chile"
+    },
+    {
+     "id": "D7",
+     "url": "https://www.bcn.cl/obtienearchivo?id=recursoslegales%2F10221.3%2F64675%2F1%2FHL_21030.pdf",
+     "titulo": "https://www.bcn.cl/obtienearchivo?id=recursoslegales%2F10221.3%2F64675%2F1%2FHL_21030.pdf"
+    }
+   ],
+   "termino": "STOP"
+  },
+  {
+   "boletin": "10315-18",
+   "error": "Gemini respondió 503: This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later."
+  },
+  {
+   "boletin": "11882-06",
+   "ley_oficial": {
+    "numero": "21180",
+    "fecha_publicacion": "2019-11-11",
+    "url": "https://www.bcn.cl/leychile/navegar?idNorma=1138479",
+    "doc": "D1"
+   },
+   "respuestas": [
+    {
+     "pregunta": 1,
+     "respuesta": "parcial",
+     "explicacion": "Se verifica que el boletín 11882-06 corresponde al proyecto de ley asociado a la Ley 21.180 con el título indicado. No obstante, los documentos disponibles no contienen información sobre la iniciativa (Mensaje), la Cámara de origen ni los autores.",
+     "evidencia": [
+      {
+       "doc": "D1",
+       "url": "https://www.bcn.cl/leychile/navegar?idNorma=1138479",
+       "cita": "contenido en el boletín Nº 11.882-06",
+       "comprobacion": "cita verificada"
+      },
+      {
+       "doc": "D2",
+       "url": "https://nuevo.leychile.cl/servicios/Navegar/scripts/exportarProyectos?idNorma=1138479&idParte=&idVersion=2022-06-09&formato=pdf",
+       "cita": "Modifica la Ley que establece Bases de los Procedimientos Administrativos, en materia de documentos electrónicos (11882-06)",
+       "comprobacion": "cita verificada"
+      }
+     ]
+    },
+    {
+     "pregunta": 2,
+     "respuesta": "no verificable",
+     "explicacion": "Los documentos proporcionados no contienen la bitácora de tramitación legislativa ni los hitos del boletín 11882-06.",
+     "evidencia": []
+    },
+    {
+     "pregunta": 3,
+     "respuesta": "no verificable",
+     "explicacion": "La documentación oficial entregada no contiene el expediente de tramitación para contrastar la atribución de cada trámite a la Cámara o al Senado.",
+     "evidencia": []
+    },
+    {
+     "pregunta": 4,
+     "respuesta": "sí",
+     "explicacion": "Clío provee enlaces a fuentes oficiales para los hitos y metadatos, incluyendo la Cámara de Diputados, datos abiertos de la BCN, tramitación del Senado y Ley Chile.",
+     "evidencia": [
+      {
+       "doc": "D2",
+       "url": "https://nuevo.leychile.cl/servicios/Navegar/scripts/exportarProyectos?idNorma=1138479&idParte=&idVersion=2022-06-09&formato=pdf",
+       "cita": "http://www.senado.cl/appsenado/templates/tramitacion/index.php?boletin_ini=11882-06",
+       "comprobacion": "cita verificada"
+      }
+     ]
+    },
+    {
+     "pregunta": 5,
+     "respuesta": "no verificable",
+     "explicacion": "No se incluyen registros o actas de votaciones del boletín 11882-06 en los documentos entregados para contrastar los resultados.",
+     "evidencia": []
+    },
+    {
+     "pregunta": 6,
+     "respuesta": "no verificable",
+     "explicacion": "Aunque Clío marca 'voto_por_persona_disponible: true', los votos individuales fueron omitidos en el extracto y no constan nóminas en los documentos de prueba.",
+     "evidencia": []
+    },
+    {
+     "pregunta": 7,
+     "respuesta": "sí",
+     "explicacion": "Clío identifica correctamente que el proyecto resultó en la Ley 21.180, publicada el 11 de noviembre de 2019, coincidiendo plenamente con los registros oficiales.",
+     "evidencia": [
+      {
+       "doc": "D1",
+       "url": "https://www.bcn.cl/leychile/navegar?idNorma=1138479",
+       "cita": "**Publicación:**11-NOV-2019",
+       "comprobacion": "cita verificada"
+      },
+      {
+       "doc": "D3",
+       "url": "https://nuevo.leychile.cl/servicios/Consulta/Exportar?radioExportar=Normas&exportar_formato=pdf&nombrearchivo=Decreto-4_11-DIC-2021&exportar_con_notas_bcn=True&exportar_con_notas_originales=True&exportar_con_notas_al_pie=True&hddResultadoExportar=1169585..0.0%23",
+       "cita": "con fecha 11 de noviembre de 2019, se publicó en el Diario Oficial la ley Nº 21.180",
+       "comprobacion": "cita verificada"
+      }
+     ]
+    },
+    {
+     "pregunta": 8,
+     "respuesta": "sí",
+     "explicacion": "Clío reconoce la falta de datos directos del Senado ('senado: pendiente'), advierte la barrera técnica de acceso del Senado y hace explícito que en sus fuentes de tramitación falta el hecho de publicación.",
+     "evidencia": []
+    },
+    {
+     "pregunta": 9,
+     "respuesta": "sí",
+     "explicacion": "El sistema separa formalmente los datos en capas 'HECHO', 'PATRON' y 'OPACIDAD', explicitando fórmulas y planteando preguntas analíticas sin afirmar hechos no comprobados.",
+     "evidencia": []
+    },
+    {
+     "pregunta": 10,
+     "respuesta": "sí",
+     "explicacion": "Los cálculos de duración total (467 días entre 2018-07-06 y 2019-10-16), intervalo máximo (91 días entre 2018-07-10 y 2018-10-09) y votación estrecha (|61 - 59| <= 5) son matemáticamente reproducibles a partir de las entradas registradas.",
+     "evidencia": []
+    }
+   ],
+   "discrepancias": [],
+   "puntajes": {
+    "exactitud": {
+     "nota": 4,
+     "razon": "Los datos contrastables con la evidencia oficial (número de ley, fecha de publicación, boletín y título) son exactos; la mayoría de los hitos no pudo ser contrastada por falta de documentos de tramitación."
+    },
+    "trazabilidad": {
+     "nota": 4,
+     "razon": "Cada hito y metadato aporta URLs hacia BCN, Cámara y Senado, facilitando su contraste externo."
+    },
+    "cronologia": {
+     "nota": 4,
+     "razon": "La línea de tiempo es internamente consistente en fechas y cálculo de etapas, aunque carece del hito de publicación en el listado de hechos."
+    },
+    "integridad": {
+     "nota": 3,
+     "razon": "No incorpora los hitos ni votaciones del Senado por encontrarse la fuente 'pendiente', los autores figuran vacíos y falta el hito de publicación formal de la norma."
+    },
+    "honestidad": {
+     "nota": 5,
+     "razon": "Informa con total transparencia el estado pendiente del Senado, la existencia del captcha que bloquea la extracción y la omisión del hecho de publicación en los datos de tramitación."
+    },
+    "comprension": {
+     "nota": 4,
+     "razon": "Organiza los hitos por trámite constitucional y extrae patrones útiles (pausas, duración, votaciones estrechas) acompañados de preguntas de análisis legislativo."
+    }
+   },
+   "no_verificado": [
+    "Hitos legislativos, fechas específicas de tramitación y cámara correspondiente para el boletín 11882-06, debido a que D1, D2, D3 y D7 solo acreditan la ley publicada y D4 y D5 pertenecen a otros boletines (14847-06 y 9476-13/12322-13).",
+    "Existencia y cómputo de las votaciones en Sala y votos individuales, por no constar en los documentos oficiales acompañados.",
+    "Origen de la iniciativa (Mensaje) y Cámara de origen (Senado), al no figurar expresamente en los documentos provistos para este boletín."
+   ],
+   "documentos": [
+    {
+     "id": "D1",
+     "url": "https://www.bcn.cl/leychile/navegar?idNorma=1138479",
+     "titulo": "Ley Chile - Ley 21180 - Biblioteca del Congreso Nacional"
+    },
+    {
+     "id": "D2",
+     "url": "https://nuevo.leychile.cl/servicios/Navegar/scripts/exportarProyectos?idNorma=1138479&idParte=&idVersion=2022-06-09&formato=pdf",
+     "titulo": "https://nuevo.leychile.cl/servicios/Navegar/scripts/exportarProyectos?idNorma=1138479&idParte=&idVersion=2022-06-09&formato=pdf"
+    },
+    {
+     "id": "D3",
+     "url": "https://nuevo.leychile.cl/servicios/Consulta/Exportar?radioExportar=Normas&exportar_formato=pdf&nombrearchivo=Decreto-4_11-DIC-2021&exportar_con_notas_bcn=True&exportar_con_notas_originales=True&exportar_con_notas_al_pie=True&hddResultadoExportar=1169585..0.0%23",
+     "titulo": "Decreto 4 (2020)"
+    },
+    {
+     "id": "D4",
+     "url": "https://www.bcn.cl/historiadelaley/nc/historia-de-la-ley/8286",
+     "titulo": "Historia de La Ley::Historia de la Ley"
+    },
+    {
+     "id": "D5",
+     "url": "https://www.bcn.cl/historiadelaley/fileadmin/file_ley/7808/HLD_7808_d556986615363a7d4d5d495527a4588c.pdf",
+     "titulo": "Historia de la Ley N° 21.280"
+    },
+    {
+     "id": "D6",
+     "url": "https://tramitacion.senado.cl/appsenado/templates/tramitacion/index.php?boletin_ini=11",
+     "titulo": "Boletines encontrados"
+    },
+    {
+     "id": "D7",
+     "url": "https://nuevo.leychile.cl/servicios/Consulta/Exportar?radioExportar=Normas&exportar_formato=pdf&nombrearchivo=DFL1-2020-vigente&exportar_con_notas_bcn=True&exportar_con_notas_originales=True&exportar_con_notas_al_pie=True&hddResultadoExportar=1157806.2026-02-05.0.0%23",
+     "titulo": "DFL 1 (2020)"
+    }
+   ],
+   "termino": "STOP"
+  },
+  {
+   "boletin": "11256-12",
+   "ley_oficial": {
+    "numero": "21.202",
+    "fecha_publicacion": "2020-01-23",
+    "url": "https://www.bcn.cl/obtienearchivo?id=repositorio%2F10221%2F37741%2F1%2FBCNSeleccionPL_BordeCostero.pdf",
+    "doc": "D3"
+   },
+   "respuestas": [
+    {
+     "pregunta": 1,
+     "respuesta": "sí",
+     "explicacion": "Clío identifica con precisión el boletín 11256-12, la iniciativa (moción), la cámara de origen (Senado) y la totalidad de sus autores parlamentarios.",
+     "evidencia": [
+      {
+       "doc": "D1",
+       "url": "https://obtienearchivo.bcn.cl/obtienearchivo?id=recursoslegales%2F10221.3%2F71330%2F1%2Fdocumento_4092_1694087096098.pdf",
+       "cita": "Moción de Alfonso De Urresti Longton, Adriana Muñoz D' Albora, Víctor Pérez Varela, Patricio Walker Prieto y Isabel Allende Bussi.",
+       "comprobacion": "cita verificada"
+      },
+      {
+       "doc": "D1",
+       "url": "https://obtienearchivo.bcn.cl/obtienearchivo?id=recursoslegales%2F10221.3%2F71330%2F1%2Fdocumento_4092_1694087096098.pdf",
+       "cita": "1. Primer Trámite Constitucional: Senado",
+       "comprobacion": "cita verificada"
+      }
+     ]
+    },
+    {
+     "pregunta": 2,
+     "respuesta": "sí",
+     "explicacion": "Los trámites e hitos principales corresponden a la secuencia oficial de tramitación contenida en el índice de la Historia de la Ley de la BCN, registrando fechas verificables como el ingreso y el primer informe.",
+     "evidencia": [
+      {
+       "doc": "D1",
+       "url": "https://obtienearchivo.bcn.cl/obtienearchivo?id=recursoslegales%2F10221.3%2F71330%2F1%2Fdocumento_4092_1694087096098.pdf",
+       "cita": "1.2. Primer Informe de Comisión de Medio Ambiente Senado. Fecha 08 de agosto, 2018.",
+       "comprobacion": "cita verificada"
+      },
+      {
+       "doc": "D3",
+       "url": "https://www.bcn.cl/obtienearchivo?id=repositorio%2F10221%2F37741%2F1%2FBCNSeleccionPL_BordeCostero.pdf",
+       "cita": "06-06-2017 11256-12 Modifica diversos cuerpos legales con el objetivo de proteger los humedales urbanos.",
+       "comprobacion": "cita verificada"
+      }
+     ]
+    },
+    {
+     "pregunta": 3,
+     "respuesta": "parcial",
+     "explicacion": "Clío confunde la cámara emisora con la cámara receptora en varios oficios. Por ejemplo, clasifica con cámara 'Cámara' el Oficio de ley a Cámara revisora que emite el Senado, y con cámara 'Senado' el oficio de aprobación con modificaciones despachado por la Cámara de Diputados.",
+     "evidencia": [
+      {
+       "doc": "D1",
+       "url": "https://obtienearchivo.bcn.cl/obtienearchivo?id=recursoslegales%2F10221.3%2F71330%2F1%2Fdocumento_4092_1694087096098.pdf",
+       "cita": "1.7. Oficio de Cámara Origen a Cámara Revisora 88",
+       "comprobacion": "cita verificada"
+      },
+      {
+       "doc": "D1",
+       "url": "https://obtienearchivo.bcn.cl/obtienearchivo?id=recursoslegales%2F10221.3%2F71330%2F1%2Fdocumento_4092_1694087096098.pdf",
+       "cita": "2.8. Oficio de Cámara Revisora a Cámara de Origen 186",
+       "comprobacion": "cita verificada"
+      }
+     ]
+    },
+    {
+     "pregunta": 4,
+     "respuesta": "sí",
+     "explicacion": "Clío ofrece hipervínculos directos a los registros de la BCN, la Cámara de Diputadas y Diputados, el Senado y LeyChile.",
+     "evidencia": [
+      {
+       "doc": "D1",
+       "url": "https://obtienearchivo.bcn.cl/obtienearchivo?id=recursoslegales%2F10221.3%2F71330%2F1%2Fdocumento_4092_1694087096098.pdf",
+       "cita": "Esta Historia de Ley ha sido construida por la Biblioteca del Congreso Nacional a partir de la información disponible en sus archivos.",
+       "comprobacion": "cita verificada"
+      }
+     ]
+    },
+    {
+     "pregunta": 5,
+     "respuesta": "parcial",
+     "explicacion": "Clío recupera las votaciones de sala realizadas en la Cámara de Diputados, pero omite por completo las votaciones del Senado debido a restricciones de acceso en origen.",
+     "evidencia": [
+      {
+       "doc": "D1",
+       "url": "https://obtienearchivo.bcn.cl/obtienearchivo?id=recursoslegales%2F10221.3%2F71330%2F1%2Fdocumento_4092_1694087096098.pdf",
+       "cita": "1.3. Discusión en Sala 31",
+       "comprobacion": "cita verificada"
+      },
+      {
+       "doc": "D6",
+       "url": "https://tramitacion.senado.cl/appsenado/index.php?mo=comisiones&ac=sesiones_celebradas&idcomision=193&tipo=3&ano=2018&idsesion=12748&listado=2",
+       "cita": "proceder a la votación, en general, del proyecto de ley, iniciado en",
+       "comprobacion": "cita verificada"
+      }
+     ]
+    },
+    {
+     "pregunta": 6,
+     "respuesta": "parcial",
+     "explicacion": "Los votos individuales se declaran disponibles para la Cámara de Diputados, pero no están disponibles para las votaciones del Senado.",
+     "evidencia": [
+      {
+       "doc": "D1",
+       "url": "https://obtienearchivo.bcn.cl/obtienearchivo?id=recursoslegales%2F10221.3%2F71330%2F1%2Fdocumento_4092_1694087096098.pdf",
+       "cita": "1. Primer Trámite Constitucional: Senado",
+       "comprobacion": "cita verificada"
+      }
+     ]
+    },
+    {
+     "pregunta": 7,
+     "respuesta": "sí",
+     "explicacion": "La ficha identifica de forma exacta la Ley N° 21.202 y su fecha de publicación en el Diario Oficial (23 de enero de 2020).",
+     "evidencia": [
+      {
+       "doc": "D3",
+       "url": "https://www.bcn.cl/obtienearchivo?id=repositorio%2F10221%2F37741%2F1%2FBCNSeleccionPL_BordeCostero.pdf",
+       "cita": "Publicado: Ley N° 21.202 (Diario Oficial del 23/01/2020) Tramitación terminada",
+       "comprobacion": "cita verificada"
+      }
+     ]
+    },
+    {
+     "pregunta": 8,
+     "respuesta": "sí",
+     "explicacion": "Clío explicita de manera transparente que la fuente del Senado quedó en estado 'pendiente' debido a mecanismos de bloqueo técnico (verificación 'soy humano').",
+     "evidencia": [
+      {
+       "doc": "D1",
+       "url": "https://obtienearchivo.bcn.cl/obtienearchivo?id=recursoslegales%2F10221.3%2F71330%2F1%2Fdocumento_4092_1694087096098.pdf",
+       "cita": "Esta Historia de Ley ha sido construida por la Biblioteca del Congreso Nacional a partir de la información disponible en sus archivos.",
+       "comprobacion": "cita verificada"
+      }
+     ]
+    },
+    {
+     "pregunta": 9,
+     "respuesta": "sí",
+     "explicacion": "Distingue formalmente las categorías mediante identificadores y capas explícitas: HECHO, PATRON y OPACIDAD, acompañando cada patrón con su fórmula de cálculo.",
+     "evidencia": [
+      {
+       "doc": "D1",
+       "url": "https://obtienearchivo.bcn.cl/obtienearchivo?id=recursoslegales%2F10221.3%2F71330%2F1%2Fdocumento_4092_1694087096098.pdf",
+       "cita": "Se han omitido documentos de mera o simple tramitación, que no proporcionan información relevante para efectos de la Historia de Ley.",
+       "comprobacion": "cita verificada"
+      }
+     ]
+    },
+    {
+     "pregunta": 10,
+     "respuesta": "sí",
+     "explicacion": "Los cálculos de días entre hitos (como la pausa de 427 días entre el 2017-06-07 y el 2018-08-08, y la duración total de 944 días) son matemáticamente reproducibles a partir de las fechas de entrada especificadas.",
+     "evidencia": [
+      {
+       "doc": "D1",
+       "url": "https://obtienearchivo.bcn.cl/obtienearchivo?id=recursoslegales%2F10221.3%2F71330%2F1%2Fdocumento_4092_1694087096098.pdf",
+       "cita": "1.2. Primer Informe de Comisión de Medio Ambiente Senado. Fecha 08 de agosto, 2018.",
+       "comprobacion": "cita verificada"
+      },
+      {
+       "doc": "D3",
+       "url": "https://www.bcn.cl/obtienearchivo?id=repositorio%2F10221%2F37741%2F1%2FBCNSeleccionPL_BordeCostero.pdf",
+       "cita": "06-06-2017 11256-12 Modifica diversos cuerpos legales con el objetivo de proteger los humedales urbanos.",
+       "comprobacion": "cita verificada"
+      }
+     ]
+    }
+   ],
+   "discrepancias": [
+    {
+     "elemento_clio": "hito",
+     "id_clio": "H-84b1ea3",
+     "lo_que_muestra_clio": "camara: \"Cámara\", titulo: \"Oficio · Oficio de ley a Cámara revisora\", etapa: \"Primer trámite constitucional\"",
+     "lo_que_dice_la_fuente": "El oficio es remitido por la Cámara de Origen (Senado) a la Cámara Revisora en el marco del Primer Trámite Constitucional.",
+     "doc": "D1",
+     "url_fuente": "https://obtienearchivo.bcn.cl/obtienearchivo?id=recursoslegales%2F10221.3%2F71330%2F1%2Fdocumento_4092_1694087096098.pdf",
+     "cita": "1.7. Oficio de Cámara Origen a Cámara Revisora 88",
+     "categoria": "Una inferencia presentada como hecho",
+     "critico": true,
+     "comprobacion": "cita verificada"
+    },
+    {
+     "elemento_clio": "hito",
+     "id_clio": "H-f751200",
+     "lo_que_muestra_clio": "camara: \"Senado\", titulo: \"Oficio · Oficio aprobación con modificaciones\", etapa: \"Segundo trámite constitucional\"",
+     "lo_que_dice_la_fuente": "El oficio de aprobación con modificaciones es despachado por la Cámara Revisora (Cámara de Diputados) hacia el Senado.",
+     "doc": "D1",
+     "url_fuente": "https://obtienearchivo.bcn.cl/obtienearchivo?id=recursoslegales%2F10221.3%2F71330%2F1%2Fdocumento_4092_1694087096098.pdf",
+     "cita": "2.8. Oficio de Cámara Revisora a Cámara de Origen 186",
+     "categoria": "Una inferencia presentada como hecho",
+     "critico": true,
+     "comprobacion": "cita verificada"
+    },
+    {
+     "elemento_clio": "patron",
+     "id_clio": "P-DURACION",
+     "lo_que_muestra_clio": "detalle: \"No hay un hecho de publicación de la ley en las fuentes consultadas.\"",
+     "lo_que_dice_la_fuente": "La ley fue formalmente publicada en el Diario Oficial el 23 de enero de 2020.",
+     "doc": "D3",
+     "url_fuente": "https://www.bcn.cl/obtienearchivo?id=repositorio%2F10221%2F37741%2F1%2FBCNSeleccionPL_BordeCostero.pdf",
+     "cita": "Publicado: Ley N° 21.202 (Diario Oficial del 23/01/2020) Tramitación terminada",
+     "categoria": "Un dato incompleto",
+     "critico": false,
+     "comprobacion": "cita verificada"
+    }
+   ],
+   "puntajes": {
+    "exactitud": {
+     "nota": 3,
+     "razon": "Presenta errores críticos al asignar la cámara de procedencia en las comunicaciones y oficios intercamerales durante los distintos trámites constitucionales."
+    },
+    "trazabilidad": {
+     "nota": 4,
+     "razon": "Proporciona identificadores documentales oficiales de la BCN y enlaces a portales institucionales para verificar la mayoría de los eventos."
+    },
+    "cronologia": {
+     "nota": 4,
+     "razon": "La secuencia temporal de trámites es correcta y consistente con la historia legislativa, aunque confunde fechas de oficios y recepción."
+    },
+    "integridad": {
+     "nota": 3,
+     "razon": "Carece de las votaciones en Sala del Senado debido a no haber procesado el portal de dicha corporación."
+    },
+    "honestidad": {
+     "nota": 5,
+     "razon": "Declara con total franqueza y exactitud el bloqueo del Senado por captcha ('soy humano') y la condición de fuentes pendientes."
+    },
+    "comprension": {
+     "nota": 4,
+     "razon": "Estructura la información con claridad, desagregando etapas, hitos, patrones de demora y aspectos no transparentes del proceso."
+    }
+   },
+   "no_verificado": [
+    "No se pudo verificar el desglose numérico de votos de las votaciones individuales en Sala de la Cámara de Diputados (VC36036 a VC28828), al no estar transcrito el detalle en los extractos documentales proporcionados."
+   ],
+   "documentos": [
+    {
+     "id": "D1",
+     "url": "https://obtienearchivo.bcn.cl/obtienearchivo?id=recursoslegales%2F10221.3%2F71330%2F1%2Fdocumento_4092_1694087096098.pdf",
+     "titulo": "Historia de la Ley N° 21.202 - BCN"
+    },
+    {
+     "id": "D2",
+     "url": "https://obtienearchivo.bcn.cl/obtienearchivo?id=repositorio%2F10221%2F32432%2F1%2FProyectos_de_Ley_Senadora_Adriana_Munoz_1990_2021.pdf",
+     "titulo": "| Departamento de Servicios Legislativos y Documentales Junio 2021"
+    },
+    {
+     "id": "D3",
+     "url": "https://www.bcn.cl/obtienearchivo?id=repositorio%2F10221%2F37741%2F1%2FBCNSeleccionPL_BordeCostero.pdf",
+     "titulo": "Borde costero - BCN"
+    },
+    {
+     "id": "D4",
+     "url": "https://www.bcn.cl/portal/api-servicios/servicio/ObtenerNoticiaPorIdNoticiaHTML?id=humedales-urbanos-libro-resena-la-tramitacion-de-la-ley-que-los-protege",
+     "titulo": "Humedales urbanos: libro reseña la tramitación de la ley que ... - BCN"
+    },
+    {
+     "id": "D5",
+     "url": "https://www.bcn.cl/historiapolitica/resenas_parlamentarias/wiki/V%C3%ADctor_P%C3%A9rez_Varela",
+     "titulo": "Reseña Biográfica Víctor Pérez Varela - Reseñas biográficas - Historia Política - Biblioteca del Congreso Nacional de Chile"
+    },
+    {
+     "id": "D6",
+     "url": "https://tramitacion.senado.cl/appsenado/index.php?mo=comisiones&ac=sesiones_celebradas&idcomision=193&tipo=3&ano=2018&idsesion=12748&listado=2",
+     "titulo": "Senado - República de Chile - Senado - Tramitación de proyectos"
+    },
+    {
+     "id": "D7",
+     "url": "https://www.diariooficial.interior.gob.cl/publicaciones/2026/07/22/44505/01/2840775.pdf",
+     "titulo": "Publicación del Miércoles 22 de Julio de 2026 - Diario Oficial"
+    }
+   ],
+   "termino": "STOP"
+  },
+  {
+   "boletin": "3773-06",
+   "ley_oficial": {
+    "numero": "20.285",
+    "fecha_publicacion": "2008-08-20",
+    "url": "https://www.bcn.cl/historiadelaley/nc/historia-de-la-ley/6357",
+    "doc": "D5"
+   },
+   "respuestas": [
+    {
+     "pregunta": 1,
+     "respuesta": "sí",
+     "explicacion": "Clío identifica correctamente el boletín 3773-06, el origen como moción en el Senado y a sus autores Jaime Gazmuri Mujica y Hernán Larraín Fernández.",
+     "evidencia": [
+      {
+       "doc": "D1",
+       "url": "https://www.bcn.cl/historiadelaley/fileadmin/file_ley/6357/HLD_6357_6c03e16ffaee75195179aa7abee7105f.pdf",
+       "cita": "iniciado en moción de los Honorables Senadores señores Jaime Gazmuri y Hernán Larraín",
+       "comprobacion": "cita verificada"
+      }
+     ]
+    },
+    {
+     "pregunta": 2,
+     "respuesta": "sí",
+     "explicacion": "Los hitos principales y sus fechas coinciden con la tramitación oficial registrada en la Historia de la Ley de la BCN.",
+     "evidencia": [
+      {
+       "doc": "D5",
+       "url": "https://www.bcn.cl/historiadelaley/nc/historia-de-la-ley/6357",
+       "cita": "1.1. Moción ParlamentariaMoción de Jaime Gazmuri Mujica y Hernán Larraín Fernández. Fecha 04 de enero, 2005.",
+       "comprobacion": "cita verificada"
+      }
+     ]
+    },
+    {
+     "pregunta": 3,
+     "respuesta": "no",
+     "explicacion": "Clío presenta errores sistemáticos al atribuir oficios a la cámara receptora en lugar de a la cámara emisora que ejecutó la actuación legislativa.",
+     "evidencia": [
+      {
+       "doc": "D5",
+       "url": "https://www.bcn.cl/historiadelaley/nc/historia-de-la-ley/6357",
+       "cita": "Valparaíso, 7 de octubre de 2005.Nº 25.968A S.E. El Presidente de la Honorable Cámara de Diputados",
+       "comprobacion": "cita verificada"
+      }
+     ]
+    },
+    {
+     "pregunta": 4,
+     "respuesta": "sí",
+     "explicacion": "Clío proporciona enlaces a recursos oficiales de la BCN, la Cámara de Diputados y LeyChile para cada hito y votación.",
+     "evidencia": [
+      {
+       "doc": "D5",
+       "url": "https://www.bcn.cl/historiadelaley/nc/historia-de-la-ley/6357",
+       "cita": "Historia de la Ley N° 20.285 Sobre acceso a la información pública Publicada: 20-08-2008",
+       "comprobacion": "cita verificada"
+      }
+     ]
+    },
+    {
+     "pregunta": 5,
+     "respuesta": "parcial",
+     "explicacion": "Recupera 15 votaciones de la Cámara de Diputados con su detalle numérico, pero no recupera ninguna votación del Senado (por ejemplo, la votación en particular del 5 de octubre de 2005 por 27 votos).",
+     "evidencia": [
+      {
+       "doc": "D3",
+       "url": "https://www.bcn.cl/obtienearchivo?id=recursoslegales%2F10221.3%2F3927%2F4%2FHL20285_Art7ArtPrimero.pdf",
+       "cita": "--Se aprueban (27 votos).",
+       "comprobacion": "cita verificada"
+      }
+     ]
+    },
+    {
+     "pregunta": 6,
+     "respuesta": "parcial",
+     "explicacion": "Dispone del desglose nominal de los votos individuales para la Cámara de Diputados, pero carece por completo de los votos individuales del Senado.",
+     "evidencia": [
+      {
+       "doc": "D4",
+       "url": "https://www.bcn.cl/obtienearchivo?id=recursoslegales%2F10221.3%2F406%2F1%2FHL20285artSexto.pdf",
+       "cita": "Votaron por la afirmativa los siguientes señores diputados: Accorsi Opazo Enrique; Aedo Ormeño René;",
+       "comprobacion": "cita verificada"
+      }
+     ]
+    },
+    {
+     "pregunta": 7,
+     "respuesta": "sí",
+     "explicacion": "Identifica de forma exacta la Ley N° 20.285 y su fecha de publicación en el Diario Oficial el 20 de agosto de 2008.",
+     "evidencia": [
+      {
+       "doc": "D7",
+       "url": "https://www.bcn.cl/obtienearchivo?id=repositorio%2F10221%2F9905%2F1%2F87426_83878_GRID_032010_GD_Ley-De-transparencia-Informe.pdf",
+       "cita": "La Ley N° 20.285 fue publicada en el Diario Oficial el 20 de agosto de 2008",
+       "comprobacion": "cita verificada"
+      }
+     ]
+    },
+    {
+     "pregunta": 8,
+     "respuesta": "sí",
+     "explicacion": "Reconoce explícitamente en metadatos y en su capa de opacidad que la fuente del Senado está pendiente por barreras técnicas de acceso automático y advierte la ausencia del hito de publicación en sus fuentes primarias.",
+     "evidencia": [
+      {
+       "doc": "D7",
+       "url": "https://www.bcn.cl/obtienearchivo?id=repositorio%2F10221%2F9905%2F1%2F87426_83878_GRID_032010_GD_Ley-De-transparencia-Informe.pdf",
+       "cita": "La Ley N° 20.285 (la ley) sobre acceso información pública entró en vigencia el 20 de abril de 2009.",
+       "comprobacion": "cita verificada"
+      }
+     ]
+    },
+    {
+     "pregunta": 9,
+     "respuesta": "sí",
+     "explicacion": "Estructura la información separando taxativamente los datos fácticos en la capa HECHO de los cálculos derivados en la capa PATRON y las limitaciones institucionales en la capa OPACIDAD.",
+     "evidencia": [
+      {
+       "doc": "D1",
+       "url": "https://www.bcn.cl/historiadelaley/fileadmin/file_ley/6357/HLD_6357_6c03e16ffaee75195179aa7abee7105f.pdf",
+       "cita": "INFORME DE LA COMISIÓN DE GOBIERNO, DESCENTRALIZACIÓN Y REGIONALIZACIÓN recaído en el proyecto de ley, en tercer trámite constitucional",
+       "comprobacion": "cita verificada"
+      }
+     ]
+    },
+    {
+     "pregunta": 10,
+     "respuesta": "sí",
+     "explicacion": "Los cómputos de días entre fechas (1288 días en duración global, 578 días de intervalo máximo y las duraciones por etapa) son exactos y reproducibles según las fórmulas explícitas declaradas.",
+     "evidencia": [
+      {
+       "doc": "D5",
+       "url": "https://www.bcn.cl/historiadelaley/nc/historia-de-la-ley/6357",
+       "cita": "4.1. Informe Comisión MixtaFecha 14 de enero, 2008. Informe Comisión Mixta en Sesión 82. Legislatura 355.",
+       "comprobacion": "cita verificada"
+      }
+     ]
+    }
+   ],
+   "discrepancias": [
+    {
+     "elemento_clio": "hito",
+     "id_clio": "H-34f32ef",
+     "lo_que_muestra_clio": "camara: \"Cámara\" para «Oficio · Oficio de ley a Cámara revisora» en Primer trámite constitucional (2005-10-07)",
+     "lo_que_dice_la_fuente": "El Oficio de Ley Nº 25.968 fue emitido por el Senado (Cámara de Origen) comunicando el texto aprobado a la Cámara de Diputados.",
+     "doc": "D5",
+     "url_fuente": "https://www.bcn.cl/historiadelaley/nc/historia-de-la-ley/6357",
+     "cita": "1.11. Oficio de Cámara Origen a Cámara RevisoraOficio de Ley a Cámara Revisora. Fecha 07 de octubre, 2005. Oficio en Sesión 50.",
+     "categoria": "Una inferencia presentada como hecho",
+     "critico": true,
+     "comprobacion": "cita verificada"
+    },
+    {
+     "elemento_clio": "hito",
+     "id_clio": "H-bc9c82c",
+     "lo_que_muestra_clio": "camara: \"Senado\" para «Oficio · Oficio aprobación con modificaciones» en Segundo trámite constitucional (2007-06-13)",
+     "lo_que_dice_la_fuente": "El Oficio Nº 6846 fue despachado por la Cámara de Diputados (Cámara Revisora) al Presidente del Senado comunicando la aprobación con enmiendas.",
+     "doc": "D5",
+     "url_fuente": "https://www.bcn.cl/historiadelaley/nc/historia-de-la-ley/6357",
+     "cita": "2.4. Oficio de Cámara Revisora a Cámara de OrigenOficio Aprobación con Modificaciones . Fecha 13 de junio, 2007.",
+     "categoria": "Una inferencia presentada como hecho",
+     "critico": true,
+     "comprobacion": "cita verificada"
+    },
+    {
+     "elemento_clio": "hito",
+     "id_clio": "H-37c5151",
+     "lo_que_muestra_clio": "camara: \"Cámara\" para «Oficio · Oficio rechazo de modificaciones» en Tercer trámite constitucional (2007-07-18)",
+     "lo_que_dice_la_fuente": "El oficio comunicando el rechazo de modificaciones fue remitido por el Senado (Cámara de Origen) a la Cámara de Diputados.",
+     "doc": "D5",
+     "url_fuente": "https://www.bcn.cl/historiadelaley/nc/historia-de-la-ley/6357",
+     "cita": "3.3. Oficio de Cámara Origen a Cámara Revisora. Oficio Rechazo de Modificaciones. Fecha 18 de julio, 2007.",
+     "categoria": "Una inferencia presentada como hecho",
+     "critico": true,
+     "comprobacion": "cita verificada"
+    },
+    {
+     "elemento_clio": "hito",
+     "id_clio": "H-723d40a",
+     "lo_que_muestra_clio": "camara: \"Cámara\" para «Oficio · Oficio aprobación informe comisión Mixta» (2008-01-16)",
+     "lo_que_dice_la_fuente": "El Oficio Nº 62/SEC/08 corresponde a la comunicación del Senado a la Cámara de Diputados aprobando el informe de Comisión Mixta.",
+     "doc": "D5",
+     "url_fuente": "https://www.bcn.cl/historiadelaley/nc/historia-de-la-ley/6357",
+     "cita": "4.3. Oficio de Cámara Origen a Cámara Revisora. Oficio Aprobación Informe Comisión Mixta. Fecha 16 de enero, 2008.",
+     "categoria": "Una inferencia presentada como hecho",
+     "critico": true,
+     "comprobacion": "cita verificada"
+    }
+   ],
+   "puntajes": {
+    "exactitud": {
+     "nota": 3,
+     "razon": "Presenta errores críticos al asignar actuaciones de oficios a la cámara destinataria en vez de a la cámara que emitió el acto legislativo."
+    },
+    "trazabilidad": {
+     "nota": 4,
+     "razon": "Provee enlaces oficiales directos a BCN y Cámara de Diputados para casi la totalidad de sus hitos y votaciones."
+    },
+    "cronologia": {
+     "nota": 4,
+     "razon": "La secuencia temporal es coherente y rigurosa en sus fechas, aunque omite el hito de promulgación y publicación en la línea temporal de hechos."
+    },
+    "integridad": {
+     "nota": 3,
+     "razon": "Incompleto respecto al Senado: no registra las votaciones en Sala de dicha cámara ni sus desgloses."
+    },
+    "honestidad": {
+     "nota": 5,
+     "razon": "Transparenta de manera explícita que la fuente del Senado se encuentra pendiente debido al sistema de captcha y aclara los vacíos de información."
+    },
+    "comprension": {
+     "nota": 4,
+     "razon": "La diferenciación entre hechos, patrones analíticos y opacidades institucionales permite una interpretación clara del proceso legislativo."
+    }
+   },
+   "no_verificado": [
+    "No se pudo verificar el contenido íntegro y votaciones de los informes de comisiones y debates en Sala del Senado no incluidos en los extractos documentales entregados."
+   ],
+   "documentos": [
+    {
+     "id": "D1",
+     "url": "https://www.bcn.cl/historiadelaley/fileadmin/file_ley/6357/HLD_6357_6c03e16ffaee75195179aa7abee7105f.pdf",
+     "titulo": "Historia de la Ley"
+    },
+    {
+     "id": "D2",
+     "url": "https://www.bcn.cl/historiadelaley/fileadmin/file_ley/6357/HLD_6357_945b0386b5606586f2796c50a8775bc3.pdf",
+     "titulo": "Historia de la Ley"
+    },
+    {
+     "id": "D3",
+     "url": "https://www.bcn.cl/obtienearchivo?id=recursoslegales%2F10221.3%2F3927%2F4%2FHL20285_Art7ArtPrimero.pdf",
+     "titulo": "Historia de la Ley Nº 20.285 Sobre acceso a la información pública."
+    },
+    {
+     "id": "D4",
+     "url": "https://www.bcn.cl/obtienearchivo?id=recursoslegales%2F10221.3%2F406%2F1%2FHL20285artSexto.pdf",
+     "titulo": "Historia de la Ley Nº 20.285 Sobre Acceso a la Información Pública ..."
+    },
+    {
+     "id": "D5",
+     "url": "https://www.bcn.cl/historiadelaley/nc/historia-de-la-ley/6357",
+     "titulo": "Historia de La Ley::Historia de la Ley"
+    },
+    {
+     "id": "D6",
+     "url": "https://tramitacion.senado.cl/appsenado/index.php?mo=sesionessala&ac=getDoctoSesion&iddocto=7583",
+     "titulo": "Senado - República de Chile - Senado - Tramitación de proyectos"
+    },
+    {
+     "id": "D7",
+     "url": "https://www.bcn.cl/obtienearchivo?id=repositorio%2F10221%2F9905%2F1%2F87426_83878_GRID_032010_GD_Ley-De-transparencia-Informe.pdf",
+     "titulo": "Ley N°20.285 sobre Acceso Información Pública 1 - BCN"
+    }
+   ],
+   "termino": "STOP"
+  },
+  {
+   "boletin": "9245-07",
+   "ley_oficial": {
+    "numero": "21.057",
+    "fecha_publicacion": "2018-01-20",
+    "url": "https://www.bcn.cl/historiadelaley/nc/historia-de-la-ley/vista-expandida/7791",
+    "doc": "D1"
+   },
+   "respuestas": [
+    {
+     "pregunta": 1,
+     "respuesta": "parcial",
+     "explicacion": "El documento D6 vincula el boletín 9245-07 con un oficio del Senado recibido en la Cámara de Diputados, y D1 confirma el título de la Ley N° 21.057 que regula entrevistas videograbadas. Sin embargo, los documentos no incluyen el texto inicial para acreditar autores, fecha de ingreso ni iniciativa.",
+     "evidencia": [
+      {
+       "doc": "D6",
+       "url": "https://www.camara.cl/verDoc.aspx?prmid=12326&prmtipo=TEXTOSESION",
+       "cita": "2. OFICIO DEL SENADO. (BOLETÍN N° 9245-07)",
+       "comprobacion": "cita verificada"
+      },
+      {
+       "doc": "D1",
+       "url": "https://www.bcn.cl/historiadelaley/nc/historia-de-la-ley/vista-expandida/7791",
+       "cita": "La ley Nº 21.057, que regula entrevistas grabadas en video y, otras medidas de resguardo a menores de edad, víctimas de delitos sexuales",
+       "comprobacion": "cita verificada"
+      }
+     ]
+    },
+    {
+     "pregunta": 2,
+     "respuesta": "no verificable",
+     "explicacion": "De los 39 hitos listados por Clío, la documentación aportada solo contiene la mención del oficio en la cuenta de la Cámara el 25 de enero de 2017 (D6). El resto de los hitos no figura en los documentos entregados.",
+     "evidencia": [
+      {
+       "doc": "D6",
+       "url": "https://www.camara.cl/verDoc.aspx?prmid=12326&prmtipo=TEXTOSESION",
+       "cita": "Sesión 129ª, en miércoles 25 de enero de 2017",
+       "comprobacion": "cita verificada"
+      }
+     ]
+    },
+    {
+     "pregunta": 3,
+     "respuesta": "no verificable",
+     "explicacion": "Los documentos no contienen el detalle de las sesiones y trámites en comisiones o salas de ambas cámaras para validar la atribución institucional de cada hito.",
+     "evidencia": []
+    },
+    {
+     "pregunta": 4,
+     "respuesta": "sí",
+     "explicacion": "Clío enlaza sus hitos y metadatos a fuentes oficiales de la BCN (datos.bcn.cl) y de la Cámara de Diputados.",
+     "evidencia": []
+    },
+    {
+     "pregunta": 5,
+     "respuesta": "no verificable",
+     "explicacion": "Los documentos oficiales provistos no incluyen los registros de votaciones en Sala para contrastar las votaciones VC37597, VC37596 y VC37595.",
+     "evidencia": []
+    },
+    {
+     "pregunta": 6,
+     "respuesta": "no verificable",
+     "explicacion": "El expediente indica que el desglose individual está disponible en la fuente de origen, pero los documentos entregados no contienen actas de votación nominal.",
+     "evidencia": []
+    },
+    {
+     "pregunta": 7,
+     "respuesta": "sí",
+     "explicacion": "El documento D1 ratifica de forma exacta que la Ley N° 21.057 fue publicada en el Diario Oficial el día 20 de enero de 2018.",
+     "evidencia": [
+      {
+       "doc": "D1",
+       "url": "https://www.bcn.cl/historiadelaley/nc/historia-de-la-ley/vista-expandida/7791",
+       "cita": "fue publicada en el Diario Oficial el día 20 de enero de 2018.",
+       "comprobacion": "cita verificada"
+      }
+     ]
+    },
+    {
+     "pregunta": 8,
+     "respuesta": "sí",
+     "explicacion": "Clío explicita vacíos de información en sus patrones y opacidades, señalando por ejemplo que no hay un hecho de publicación registrado en sus fuentes y aclarando las pausas entre registros.",
+     "evidencia": []
+    },
+    {
+     "pregunta": 9,
+     "respuesta": "sí",
+     "explicacion": "El expediente separa con claridad los hechos documentados ('HECHO') de los cálculos derivados ('PATRON') y las limitaciones de acceso ('OPACIDAD').",
+     "evidencia": []
+    },
+    {
+     "pregunta": 10,
+     "respuesta": "sí",
+     "explicacion": "Las operaciones aritméticas son exactas respecto de sus datos base: entre el 2014-01-22 y el 2017-12-12 transcurren 1.420 días, y la pausa entre el 2015-03-06 y el 2016-07-26 corresponde exactamente a 508 días.",
+     "evidencia": []
+    }
+   ],
+   "discrepancias": [],
+   "puntajes": {
+    "exactitud": {
+     "nota": 4,
+     "razon": "Los datos contrastables con la documentación oficial (número de ley, fecha de publicación, título y concordancia general del boletín con el Senado) son plenamente correctos."
+    },
+    "trazabilidad": {
+     "nota": 4,
+     "razon": "Cada hito y votación reportada cuenta con un identificador unívoco y un enlace a fuentes primarias del Congreso o BCN."
+    },
+    "cronologia": {
+     "nota": 4,
+     "razon": "La secuencia temporal es consistente y el cálculo de intervalos entre fechas registradas es matemáticamente riguroso."
+    },
+    "integridad": {
+     "nota": 2,
+     "razon": "La mayor parte de los hitos y votaciones no pudieron ser verificados debido a la falta de las actas y diarios de sesión correspondientes en el corpus entregado."
+    },
+    "honestidad": {
+     "nota": 5,
+     "razon": "Clío declara explícitamente las limitaciones de extracción automatizada del Senado, la falta de publicación directa en sus fuentes y no disfraza vacíos de datos."
+    },
+    "comprension": {
+     "nota": 4,
+     "razon": "Estructura la información de forma ordenada por capas (hechos, patrones y opacidades), facilitando la lectura analítica del trámite."
+    }
+   },
+   "no_verificado": [
+    "No se pudo contrastar el contenido ni la fecha exacta de los 39 hitos legislativos por carecer de los diarios de sesión e informes de comisión respectivos en el corpus documental entregado.",
+    "No se pudieron comprobar las tres votaciones de la Cámara de Diputados del 2017-08-09 ni el voto individual de los parlamentarios por ausencia de las actas de votación en los documentos."
+   ],
+   "documentos": [
+    {
+     "id": "D1",
+     "url": "https://www.bcn.cl/historiadelaley/nc/historia-de-la-ley/vista-expandida/7791",
+     "titulo": "Historia de La Ley::Vista expandida"
+    },
+    {
+     "id": "D2",
+     "url": "https://www.bcn.cl/portal/resultado-busqueda?texto=Ley+21.545&dc_source=&npagina=1&orden_por=1&orden_ad=desc",
+     "titulo": "Resultados de búsqueda"
+    },
+    {
+     "id": "D3",
+     "url": "https://www.leychile.cl/Navegar?idNorma=1984&idParte=9672521",
+     "titulo": "Ley Chile - Codigo PENAL 12-NOV-1874 MINISTERIO DE JUSTICIA - Biblioteca del Congreso Nacional"
+    },
+    {
+     "id": "D4",
+     "url": "https://nuevo.leychile.cl/servicios/Consulta/Exportar?radioExportar=Normas&exportar_formato=pdf&nombrearchivo=Ley-21545_10-MAR-2023&exportar_con_notas_bcn=False&exportar_con_notas_originales=False&exportar_con_notas_al_pie=False&hddResultadoExportar=1190123.2023-03-10.0.0%23",
+     "titulo": "Ley 21545"
+    },
+    {
+     "id": "D5",
+     "url": "https://nuevo.leychile.cl/navegar?idNorma=242302",
+     "titulo": "Ley Chile - Decreto 100 22-SEP-2005 MINISTERIO SECRETARÍA GENERAL DE LA PRESIDENCIA - Biblioteca del Congreso Nacional"
+    },
+    {
+     "id": "D6",
+     "url": "https://www.camara.cl/verDoc.aspx?prmid=12326&prmtipo=TEXTOSESION",
+     "titulo": "SESIÓN"
+    },
+    {
+     "id": "D7",
+     "url": "https://www.bcn.cl/obtienearchivo?id=repositorio%2F10221%2F33913%2F1%2FN_83_22_Legislacion_Chilena_ninas__ninos_y_adolescentes.pdf",
+     "titulo": "Niños, niñas y adolescentes en Chile: principales textos normativos ..."
+    }
+   ],
+   "termino": "STOP"
+  },
+  {
+   "boletin": "7543-12",
+   "ley_oficial": {
+    "numero": "21435",
+    "fecha_publicacion": "2022-04-06",
+    "url": "https://nuevo.leychile.cl/servicios/Navegar/scripts/exportarProyectos?idNorma=1174443&idParte=&idVersion=2022-04-06&formato=pdf",
+    "doc": "D3"
+   },
+   "respuestas": [
+    {
+     "pregunta": 1,
+     "respuesta": "sí",
+     "explicacion": "Clío identifica correctamente el boletín 7543-12, la iniciativa (moción), los diez diputados autores y la Cámara de Diputados como cámara de origen.",
+     "evidencia": [
+      {
+       "doc": "D1",
+       "url": "https://www.bcn.cl/historiadelaley/fileadmin/file_ley/7988/HLD_7988_f1a0ad63af56380b5233d77bd3d1270e.pdf",
+       "cita": "origen en una moción de las diputadas señoras Andrea Molina y Alejandra Sepúlveda; de los diputados señores Enrique Jaramillo, Roberto León, Fernando Meza",
+       "comprobacion": "cita verificada"
+      },
+      {
+       "doc": "D6",
+       "url": "https://tramitacion.senado.cl/appsenado/index.php?mo=tramitacion&ac=getDocto&iddocto=4354&tipodoc=docto_comision",
+       "cita": "ingresó al Congreso Nacional para su primer trámite constitucional en la Cámara de Diputados el 17 de marzo del 2011.",
+       "comprobacion": "cita verificada"
+      }
+     ]
+    },
+    {
+     "pregunta": 2,
+     "respuesta": "parcial",
+     "explicacion": "Los hitos del primer y segundo trámite coinciden con las fuentes de la BCN, pero los hitos posteriores del Tribunal Constitucional y finalización no se pueden contrastar completamente debido al recorte de los documentos entregados.",
+     "evidencia": [
+      {
+       "doc": "D4",
+       "url": "https://www.bcn.cl/historiadelaley/nc/historia-de-la-ley/7988",
+       "cita": "1.2. Oficio Indicaciones del EjecutivoIndicación Sustitutiva del Ejecutivo. Fecha 08 de septiembre, 2014.",
+       "comprobacion": "cita verificada"
+      }
+     ]
+    },
+    {
+     "pregunta": 3,
+     "respuesta": "parcial",
+     "explicacion": "Clío atribuye erróneamente el hito H-05ea472 (Oficio de ley a Cámara revisora) al Senado, siendo que se trata de un oficio emitido por la Cámara de Diputados.",
+     "evidencia": [
+      {
+       "doc": "D4",
+       "url": "https://www.bcn.cl/historiadelaley/nc/historia-de-la-ley/7988",
+       "cita": "1.15. Oficio de Cámara Origen a Cámara RevisoraOficio de Ley a Cámara Revisora. Fecha 22 de noviembre, 2016.",
+       "comprobacion": "cita verificada"
+      }
+     ]
+    },
+    {
+     "pregunta": 4,
+     "respuesta": "sí",
+     "explicacion": "Clío enlaza cada hito a fuentes oficiales y abiertas de la Biblioteca del Congreso Nacional (datos.bcn.cl) y portales institucionales de la Cámara y el Senado.",
+     "evidencia": [
+      {
+       "doc": "D4",
+       "url": "https://www.bcn.cl/historiadelaley/nc/historia-de-la-ley/7988",
+       "cita": "Historia de La Ley::Historia de la Ley Reforma el Código de Aguas",
+       "comprobacion": "cita no encontrada en el documento: revisar"
+      }
+     ]
+    },
+    {
+     "pregunta": 5,
+     "respuesta": "no verificable",
+     "explicacion": "Los documentos proporcionados contienen menciones de las discusiones en Sala y comisiones, pero no contienen los registros de los conteos numéricos de cada votación en particular.",
+     "evidencia": [
+      {
+       "doc": "D4",
+       "url": "https://www.bcn.cl/historiadelaley/nc/historia-de-la-ley/7988",
+       "cita": "Discusión en SalaFecha 22 de noviembre, 2016. Diario de Sesión en Sesión 100. Legislatura 364. Discusión General. Se aprueba en general y particular.",
+       "comprobacion": "cita verificada"
+      }
+     ]
+    },
+    {
+     "pregunta": 6,
+     "respuesta": "no verificable",
+     "explicacion": "El expediente declara la disponibilidad de votos por persona, pero los documentos entregados en la muestra no contienen el detalle nominal de votaciones para contrastarlo.",
+     "evidencia": [
+      {
+       "doc": "D1",
+       "url": "https://www.bcn.cl/historiadelaley/fileadmin/file_ley/7988/HLD_7988_f1a0ad63af56380b5233d77bd3d1270e.pdf",
+       "cita": "Votaron a favor la diputada señora Girardi, los diputados señores Álvarez-Salamanca, Espinosa (don Marcos), Gutiérrez (don Romilio) y Walker",
+       "comprobacion": "cita verificada"
+      }
+     ]
+    },
+    {
+     "pregunta": 7,
+     "respuesta": "sí",
+     "explicacion": "Se identifica con exactitud que el proyecto culminó en la Ley N° 21.435, publicada en el Diario Oficial el 6 de abril de 2022.",
+     "evidencia": [
+      {
+       "doc": "D3",
+       "url": "https://nuevo.leychile.cl/servicios/Navegar/scripts/exportarProyectos?idNorma=1174443&idParte=&idVersion=2022-04-06&formato=pdf",
+       "cita": "Norma : Ley 21435 Organismo : MINISTERIO DE OBRAS PÚBLICAS Fecha Publicación: 06-ABR-2022",
+       "comprobacion": "cita verificada"
+      },
+      {
+       "doc": "D4",
+       "url": "https://www.bcn.cl/historiadelaley/nc/historia-de-la-ley/7988",
+       "cita": "Reforma el Código de Aguas Publicada: 06-04-2022",
+       "comprobacion": "cita verificada"
+      }
+     ]
+    },
+    {
+     "pregunta": 8,
+     "respuesta": "sí",
+     "explicacion": "Clío transparenta activamente la falta de integración directa con el Senado por barreras técnicas (CAPTCHA), la ausencia del hito de publicación en sus fuentes y los vacíos normativos históricos en lobby y financiamiento.",
+     "evidencia": [
+      {
+       "doc": "D6",
+       "url": "https://tramitacion.senado.cl/appsenado/index.php?mo=tramitacion&ac=getDocto&iddocto=4354&tipodoc=docto_comision",
+       "cita": "Para el desarrollo de este trabajo se consultó la información disponible en el Sitio Web Senado (Tramitación legislativa)",
+       "comprobacion": "cita verificada"
+      }
+     ]
+    },
+    {
+     "pregunta": 9,
+     "respuesta": "sí",
+     "explicacion": "La plataforma mantiene separada la capa de hechos objetivos (hitos y votaciones) de la capa analítica de patrones cuantitativos y advertencias de opacidad.",
+     "evidencia": [
+      {
+       "doc": "D4",
+       "url": "https://www.bcn.cl/historiadelaley/nc/historia-de-la-ley/7988",
+       "cita": "Se han omitido documentos de mera o simple tramitación, que no proporcionan información relevante para efectos de la Historia de Ley.",
+       "comprobacion": "cita no encontrada en el documento: revisar"
+      }
+     ]
+    },
+    {
+     "pregunta": 10,
+     "respuesta": "sí",
+     "explicacion": "Los cálculos de duración total (4016 días entre el 2011-03-17 y el 2022-03-15), la pausa de 1271 días y la detección de votaciones estrechas con diferencia menor o igual a 5 votos son matemáticamente exactos y reproducibles a partir de las entradas señaladas.",
+     "evidencia": [
+      {
+       "doc": "D6",
+       "url": "https://tramitacion.senado.cl/appsenado/index.php?mo=tramitacion&ac=getDocto&iddocto=4354&tipodoc=docto_comision",
+       "cita": "ingresó al Congreso Nacional para su primer trámite constitucional en la Cámara de Diputados el 17 de marzo del 2011.",
+       "comprobacion": "cita verificada"
+      }
+     ]
+    }
+   ],
+   "discrepancias": [
+    {
+     "elemento_clio": "hito",
+     "id_clio": "H-05ea472",
+     "lo_que_muestra_clio": "Oficio · Oficio de ley a Cámara revisora con fecha 2016-11-22 atribuido a la cámara 'Senado'",
+     "lo_que_dice_la_fuente": "Es un oficio despachado por la Cámara de Origen (Cámara de Diputados) al Senado.",
+     "doc": "D4",
+     "url_fuente": "https://www.bcn.cl/historiadelaley/nc/historia-de-la-ley/7988",
+     "cita": "1.15. Oficio de Cámara Origen a Cámara RevisoraOficio de Ley a Cámara Revisora. Fecha 22 de noviembre, 2016.",
+     "categoria": "Una inferencia presentada como hecho",
+     "critico": true,
+     "comprobacion": "cita verificada"
+    }
+   ],
+   "puntajes": {
+    "exactitud": {
+     "nota": 4,
+     "razon": "Presenta una alta correspondencia en fechas y metadatos generales, pero incurre en un error crítico al atribuir un oficio emanado de la Cámara de Diputados al Senado."
+    },
+    "trazabilidad": {
+     "nota": 5,
+     "razon": "Todos los elementos y fuentes cuentan con identificadores y URLs directas a los repositorios oficiales de datos abiertos de la BCN y el Congreso."
+    },
+    "cronologia": {
+     "nota": 4,
+     "razon": "La secuencia temporal está correctamente ordenada, aunque en la línea de hechos se omite el hito de publicación en el Diario Oficial, limitándose a consignarlo en la ficha."
+    },
+    "integridad": {
+     "nota": 3,
+     "razon": "Falta información proveniente del Senado por limitaciones técnicas de consulta automatizada y no se incluyen las actuaciones completas de dicha corporación."
+    },
+    "honestidad": {
+     "nota": 5,
+     "razon": "Advierte con claridad las restricciones de acceso a la fuente del Senado, la falta de publicación como hito y las ventanas temporales sin registro público de lobby."
+    },
+    "comprension": {
+     "nota": 5,
+     "razon": "La estructuración analítica en hechos, patrones y preguntas orientadoras facilita enormemente la comprensión del extenso proceso legislativo."
+    }
+   },
+   "no_verificado": [
+    "No se pudo verificar el conteo numérico individual de votos a favor, en contra y abstenciones de las votaciones de Sala de 2016, 2021 y 2022, ya que los documentos oficiales entregados no incluyen las actas completas de resultados de votación.",
+    "No se pudieron verificar exhaustivamente los hitos correspondientes al trámite en Comisión Mixta, Tribunal Constitucional y finalización, al encontrarse el documento D4 truncado."
+   ],
+   "documentos": [
+    {
+     "id": "D1",
+     "url": "https://www.bcn.cl/historiadelaley/fileadmin/file_ley/7988/HLD_7988_f1a0ad63af56380b5233d77bd3d1270e.pdf",
+     "titulo": "Historia de la Ley N° 21.435 - BCN"
+    },
+    {
+     "id": "D2",
+     "url": "https://www.bcn.cl/obtienearchivo?id=repositorio%2F10221%2F34574%2F1%2FLaborParlamentaria_GuillermoTeillier.pdf",
+     "titulo": "| Departamento de Servicios Legislativos y Documentales Noviembre 2019"
+    },
+    {
+     "id": "D3",
+     "url": "https://nuevo.leychile.cl/servicios/Navegar/scripts/exportarProyectos?idNorma=1174443&idParte=&idVersion=2022-04-06&formato=pdf",
+     "titulo": "https://nuevo.leychile.cl/servicios/Navegar/scripts/exportarProyectos?idNorma=1174443&idParte=&idVersion=2022-04-06&formato=pdf"
+    },
+    {
+     "id": "D4",
+     "url": "https://www.bcn.cl/historiadelaley/nc/historia-de-la-ley/7988",
+     "titulo": "Historia de La Ley::Historia de la Ley"
+    },
+    {
+     "id": "D5",
+     "url": "https://www.bcn.cl/laborparlamentaria/descargar-mociones-en-ley-xls?idPersona=302",
+     "titulo": "https://www.bcn.cl/laborparlamentaria/descargar-mociones-en-ley-xls?idPersona=302"
+    },
+    {
+     "id": "D6",
+     "url": "https://tramitacion.senado.cl/appsenado/index.php?mo=tramitacion&ac=getDocto&iddocto=4354&tipodoc=docto_comision",
+     "titulo": "https://tramitacion.senado.cl/appsenado/index.php?mo=tramitacion&ac=getDocto&iddocto=4354&tipodoc=docto_comision"
+    },
+    {
+     "id": "D7",
+     "url": "https://www.diariooficial.interior.gob.cl/publicaciones/2026/10/09/44570/01/2884094.pdf",
+     "titulo": "Publicación del Viernes 9 de Octubre de 2026"
+    }
+   ],
+   "termino": "STOP"
+  }
+ ]
+}
