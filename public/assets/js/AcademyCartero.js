@@ -256,11 +256,12 @@
       });
   }
 
-  // Copia del activo del documento, sin el texto completo, con datos extra.
+  // Copia del activo del documento, con datos extra. El texto completo solo va en los
+  // documentos públicos de la Academia; los de la biblioteca personal no se envían a la IA.
   function tutorAsset(asset, extra) {
     var copy = JSON.parse(JSON.stringify(asset));
     copy.asset = copy.asset || {};
-    delete copy.asset.content;
+    if (copy.metadata && copy.metadata.personalLibrary) delete copy.asset.content;
     Object.keys(extra || {}).forEach(function (k) {
       if (extra[k] !== undefined) copy.asset[k] = extra[k];
     });
@@ -476,7 +477,7 @@
     // + pregunta) es el primer mensaje que recibe el tutor.
     buildPackage()
       .then(function (packageText) {
-        // Activo del documento sin el texto crudo (nunca se envía a la IA).
+        // Activo del documento (con su texto, si es público de la Academia).
         // Se envía tal cual (no envuelto en otra sesión) para que el
         // servidor sepa de qué documento se trata y lo anote en la
         // evidencia de aprendizaje.

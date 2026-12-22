@@ -8,6 +8,7 @@ const { estadoTurno, porConfirmar } = require('../../services/agora/turnos');
 const { clavePar } = require('../../services/agora/emparejamiento');
 const V = require('../../services/agora/validacion');
 const { registrar } = require('../../services/agora/auditoria');
+const { avisar } = require('../../services/agora/avisos');
 const { h, fallo, idDe, exigirEnGrupo } = require('./comun');
 
 const MIN = 60000;
@@ -121,13 +122,21 @@ const aceptar = h(async (req, res) => {
 });
 
 // Señala una conversación para el equipo y, si corresponde, la pausa.
-async function alertar(c, datos, pausar) {
+// Guarda la alerta y avisa por correo al equipo. Devuelve el envío para esperarlo al final.
+async function crearAlerta(c, datos) {
+  const anteriores = await Alerta.find({ conversacionId: String(c._id) }).lean();
   await Alerta.create(Object.assign({ conversacionId: String(c._id), grupo: c.grupo }, datos));
+  // En el modo de prueba no se molesta al equipo.
+  return { envio: c.prueba ? Promise.resolve('prueba') : avisar({ grupo: c.grupo, categoria: datos.categoria }, anteriores) };
+}
+async function alertar(c, datos, pausar) {
+  const { envio } = await crearAlerta(c, datos);
   if (pausar) {
     const r = await Conversacion.findOneAndUpdate({ _id: c._id, estado: { $in: ['acuerdos', 'activa'] } }, { $set: { estado: 'pausada', pausa: { por: datos.tipo, categoria: datos.categoria, fecha: new Date() } } }, { new: true, lean: true });
     if (r) await sistema(c._id, 'La conversación quedó en pausa mientras el equipo de cuidado la revisa.');
   }
   await conservar(c._id);
+  await envio; // en Vercel, lo que queda pendiente al responder puede no ejecutarse
 }
 // Con una alerta, los mensajes se conservan 180 días para que el equipo pueda revisarlos.
 async function conservar(convId) {
@@ -272,7 +281,7 @@ const reportar = h(async (req, res) => {
   const { c, yo, otro } = await cargar(req);
   const motivo = V.opcion(req.body && req.body.motivo, ['incomodo', 'sexual', 'contacto', 'acoso', 'odio', 'menor', 'otro'], 'El motivo');
   const detalle = V.texto(req.body && req.body.texto, { campo: 'El detalle', max: 600, requerido: false });
-  await Alerta.create({ conversacionId: String(c._id), grupo: c.grupo, tipo: 'reporte', categoria: motivo, explicacion: detalle, quien: otro, reporta: yo, usuario: c.usuarios[otro] });
+  const { envio } = await crearAlerta(c, { tipo: 'reporte', categoria: motivo, explicacion: detalle, quien: otro, reporta: yo, usuario: c.usuarios[otro] });
   await Conversacion.updateOne({ _id: c._id }, { $set: { estado: 'terminada', cerrada: new Date(), ['participantes.' + yo + '.salio']: true, pausa: { por: 'reporte', categoria: motivo, fecha: new Date() } } });
   await sistema(c._id, 'La otra persona salió de la conversación.');
   await conservar(c._id);
@@ -282,6 +291,7 @@ const reportar = h(async (req, res) => {
   const convs = new Set(abiertas.map(a => a.conversacionId));
   if (convs.size >= 2 || (GRAVES_REPORTE[c.grupo] || GRAVES_REPORTE.adulto).includes(motivo)) await suspenderPreventiva(c.usuarios[otro]);
   await registrar({ tipo: 'reporte', objeto: String(c._id), datos: { motivo, grupo: c.grupo } });
+  await envio;
   res.json({ ok: true });
 });
 

@@ -1,9 +1,10 @@
 /* ═══════════════════════════════════════════════════════
-   ALETHEIA.JS — Motor de Ingeniería Inversa del Cinismo Político
+   ALETHEIA.JS — Guía para revisar declaraciones públicas.
+   No analiza textos ni entrega veredictos o puntajes: prepara la revisión y la deriva a Sophia.
    ═══════════════════════════════════════════════════════ */
 
 const ALETHEIA_ENGINE = {
-  // Reglas matemáticas y heurísticas del Open Source Cognitivo de Aletheia
+  // Reglas propuestas, todavía sin programar: se muestran solo como documentación.
   rules: {
     rule1: "VERIFY_ANCHORS: Cruzar declaraciones fácticas con la base histórica verificada de Sophia.",
     rule2: "HermeneuticInversion: Traducir eufemismos institucionales ('Ajuste transitorio' ➔ 'Crisis / Pérdida del 20% del poder adquisitivo').",
@@ -19,18 +20,28 @@ const ALETHEIA_VIEWS = {
         <div class="view-eyebrow">Desmantelamiento del Eufemismo</div>
         <h1 class="view-title">Deconstrucción Hermenéutica</h1>
         <div class="view-body">
-          <p>Los líderes políticos emiten con frecuencia aserciones falsas que la minoría racional detecta de manera inmediata. Aletheia deconstruye estas mentiras corporativas aplicando ingeniería inversa estructural.</p>
+          <p>Una declaración oficial puede ser exacta, parcial o engañosa, y eso no se sabe solo leyéndola. Aletheia te ayuda a preparar la revisión: no analiza el texto ni decide si es verdadero.</p>
           
           <div class="aletheia-input-group" style="margin-top: 20px;">
-            <label>Declaración Pública a Evaluar</label>
-            <textarea id="aletheiaInputText" rows="5" placeholder="Inserte la declaración oficial o extracto de prensa aquí..."></textarea>
+            <label for="aletheiaInputText">Declaración Pública a Evaluar</label>
+            <textarea id="aletheiaInputText" rows="5" aria-describedby="aletheiaAviso" placeholder="Inserte la declaración oficial o extracto de prensa aquí..."></textarea>
           </div>
 
-          <button class="aletheia-btn" id="btnRunAletheia">Aplicar Inversión Hermenéutica</button>
+          <button class="aletheia-btn" id="btnRunAletheia" type="button">Ver qué revisar</button>
+          <p class="aletheia-aviso" id="aletheiaAviso" role="alert" hidden>Escribe o pega una declaración para continuar.</p>
 
           <div class="aletheia-output-box" id="aletheiaOutput">
-            <h3 style="margin: 0 0 10px 0; font-size: 0.8rem; color: var(--accent);">Resultados de la Deconstrucción Algorítmica</h3>
-            <div id="aletheiaOutputContent" style="font-family:'IBM Plex Mono'; font-size:0.75rem; color:rgba(229,231,235,0.8); line-height:1.5;"></div>
+            <h2 class="aletheia-sub" id="aletheiaSub" tabindex="-1">Qué revisar en esta declaración</h2>
+            <p>Estas preguntas son las mismas para cualquier texto. No son un resultado ni un veredicto.</p>
+            <ul class="aletheia-preguntas">
+              <li>¿Qué afirma exactamente? Separa los hechos que se pueden comprobar de las opiniones y las promesas.</li>
+              <li>¿Hay palabras que suavizan o esconden algo? Escribe la misma idea en lenguaje simple y compara.</li>
+              <li>¿De dónde salen las cifras? Busca la fuente original, la fecha y qué se está comparando.</li>
+              <li>¿Qué falta? Piensa en el dato o la voz que cambiaría la impresión que deja el texto.</li>
+              <li>¿Qué diría una persona que apoya esta declaración? Busca su mejor argumento antes de concluir.</li>
+            </ul>
+            <button class="aletheia-btn" id="btnASophia" type="button">Llevar el texto a Sophia</button>
+            <p class="aletheia-nota">Sophia examina cómo está construido el argumento. El texto queda escrito allá y tú decides si lo analizas.</p>
           </div>
         </div>
       </div>`
@@ -43,8 +54,8 @@ const ALETHEIA_VIEWS = {
         <div class="view-eyebrow">Métricas de Cinismo Autocrático</div>
         <h1 class="view-title">¿Qué tan estúpidos creen que somos?</h1>
         <div class="view-body">
-          <p>El <strong>Coeficiente de Subestimación Epistémica (CSE)</strong> es la métrica insignia de Aletheia. No mide la mentira en sí misma, sino la audacia del emisor al formularla.</p>
-          <p>Un CSE elevado indica que el político asume que su audiencia carece de memoria histórica básica, de comprensión matemática elemental o de acceso a datos abiertos.</p>
+          <p>El <strong>Coeficiente de Subestimación Epistémica (CSE)</strong> es una idea en discusión. No mediría la mentira en sí misma, sino la audacia del emisor al formularla.</p>
+          <p>Hoy no se calcula. No existe una forma validada de medir sus términos, así que Aletheia no entrega ningún puntaje.</p>
           
           <div class="metric-display-card">
             <h4 style="margin:0 0 6px 0; color:var(--accent); font-size:0.8rem;">Fórmula de Desviación Epistémica</h4>
@@ -63,7 +74,7 @@ const ALETHEIA_VIEWS = {
         <div class="view-eyebrow">Transparencia Algorítmica</div>
         <h1 class="view-title">Especificación de Ingeniería Inversa</h1>
         <div class="view-body">
-          <p>Para garantizar un análisis neutral y libre de sesgos partidistas, Aletheia opera bajo reglas lógicas fijas expuestas abiertamente a la comunidad:</p>
+          <p>Estas son las reglas que Aletheia se propone seguir. Todavía no están programadas: se publican para que cualquier persona pueda discutirlas.</p>
           
           <div class="cognitive-codeblock-aletheia">
 [Aletheia Core Rules Pipeline]
@@ -73,7 +84,7 @@ const ALETHEIA_VIEWS = {
           </div>
 
           <h2 style="font-size:0.9rem; color:var(--accent); margin-top:20px;">Instrucciones de Descompresión del Discurso:</h2>
-          <p><strong>Filtro de Contradicción Inmediata:</strong> Si un hecho expuesto viola datos duros de Sophia (ej. inflación declarada del 2% cuando los registros abiertos de precios registran 25%), el sistema activa de inmediato el análisis de subestimación, deduciendo el perfil de manipulación utilizado por el emisor.</p>
+          <p><strong>Regla de contradicción:</strong> si una cifra declarada no calza con los registros públicos (por ejemplo, una inflación del 2% cuando los registros muestran 25%), se deben mostrar ambas cifras con sus fuentes antes de sacar conclusiones.</p>
         </div>
       </div>`
   },
@@ -85,8 +96,7 @@ const ALETHEIA_VIEWS = {
         <div class="view-eyebrow">Repositorio del Cinismo</div>
         <h1 class="view-title">Casos Históricos Analizados</h1>
         <div class="view-body">
-          <p>Biblioteca de declaraciones de alto impacto público deconstruidas por la comunidad de LogoDemocracy. Muestra histórica del cinismo institucionalizado.</p>
-          <p style="color:rgba(229,231,235,0.4); font-size:0.75rem;">[Repositorio local vacío. Conexión pendiente con colecciones inmutables IPFS o base de datos central].</p>
+          <p>Aquí se reunirán declaraciones públicas revisadas, cada una con sus fuentes. Todavía no hay casos publicados.</p>
         </div>
       </div>`
   }
@@ -122,25 +132,29 @@ const ALETHEIA_ROUTER = {
     const btn = document.getElementById('btnRunAletheia');
     if (!btn) return;
 
+    const campo = document.getElementById('aletheiaInputText');
+    const aviso = document.getElementById('aletheiaAviso');
+    const caja = document.getElementById('aletheiaOutput');
+
+    // Devuelve el texto escrito, o avisa que falta.
+    const leer = () => {
+      const texto = campo.value.trim();
+      aviso.hidden = !!texto;
+      if (!texto) campo.focus();
+      return texto;
+    };
+
     btn.addEventListener('click', () => {
-      const text = document.getElementById('aletheiaInputText').value.trim();
-      const outputBox = document.getElementById('aletheiaOutput');
-      const outputContent = document.getElementById('aletheiaOutputContent');
+      const texto = leer();
+      caja.classList.toggle('visible', !!texto);
+      if (texto) document.getElementById('aletheiaSub').focus();
+    });
 
-      if (!text) {
-        alert("Por favor inserte una declaración para procesar.");
-        return;
-      }
-
-      outputBox.classList.add('visible');
-      outputContent.innerHTML = `👁 Ejecutando Ingeniería Inversa del Discurso...<br><br>`;
-
-      setTimeout(() => {
-        outputContent.innerHTML += `[ANÁLISIS] Contradicción empírica detectada con los históricos de Sophia.<br>`;
-        outputContent.innerHTML += `[TRADUCCIÓN HERMENÉUTICA] El eufemismo camufla un decrecimiento estructural sistemático.<br>`;
-        outputContent.innerHTML += `[CÓMPUTO] Coeficiente de Subestimación Epistémica (CSE): 8.9/10 (Crítico).<br><br>`;
-        outputContent.innerHTML += `<span style="color:#f43f5e;">➔ VERDICTO: El emisor asume que la ciudadanía cívica objetivo opera con un nivel cognitivo nulo. Manipulación burda detectada.</span>`;
-      }, 800);
+    document.getElementById('btnASophia').addEventListener('click', () => {
+      const texto = leer();
+      if (!texto) return;
+      try { sessionStorage.setItem('ld_texto_sophia', texto); } catch (e) { /* sin almacenamiento, Sophia abre vacía */ }
+      location.href = '/pages/sophia.html';
     });
   }
 };

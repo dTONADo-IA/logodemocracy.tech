@@ -181,3 +181,12 @@ body { font-family: 'IBM Plex Mono', monospace; }
   .topbar .user-menu, .topbar .lang { display: none; }
   .aletheia-btn { min-height: 44px; }
 }
+
+/* Guía de revisión: preguntas, avisos y notas */
+.aletheia-sub { margin: 0 0 10px; font-size: 1rem; color: #e5e7eb; }
+.aletheia-sub:focus { outline: none; }
+.aletheia-preguntas { margin: 12px 0 18px; padding-inline-start: 20px; line-height: 1.6; }
+.aletheia-preguntas li + li { margin-top: 8px; }
+.aletheia-nota { margin: 10px 0 0; font-size: 0.8rem; line-height: 1.5; color: rgba(229,231,235,0.75); }
+.aletheia-aviso { margin: 10px 0 0; font-size: 0.85rem; color: #fca5a5; }
+.aletheia-btn:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
