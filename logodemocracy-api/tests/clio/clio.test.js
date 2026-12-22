@@ -6,6 +6,14 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const path = require('path');
 const S = p => path.join(__dirname, '../../src/services/clio', p);
+// El asistente descuenta del presupuesto diario de IA: aquí la base de datos se simula.
+const usosIA = [];
+{
+  const ruta = require.resolve('../../../modules/database.js');
+  const doc = { reservedUsd: 0, releases: 0 };
+  const col = { findOne: async () => ({ ...doc }), updateOne: async (f, u) => { if (!u.$inc) return { modifiedCount: 0 }; for (const [k, v] of Object.entries(u.$inc)) doc[k] += v; return { modifiedCount: 1 }; } };
+  require.cache[ruta] = { id: ruta, filename: ruta, loaded: true, exports: { connect: async () => ({ collection: () => col }), saveAIUsage: async r => { usosIA.push(r); }, getDailyAIUsage: async () => ({ totalCostUsd: 0 }) } };
+}
 const F = require(S('fuentesVivas.js'));
 const bcn = require(S('bcn.js'));
 const { buscarTema } = require(S('buscador.js'));
@@ -136,6 +144,7 @@ test('asistente: si Groq se queda sin cupo, responde Gemini; y advierte si imput
   assert.ok(usados.some(u => /generativelanguage/.test(u)));
   assert.equal(usados.filter(u => /groq/.test(u)).length, 1);
   assert.match(r.respuesta, /no es un hecho comprobado/);
+  assert.deepEqual(usosIA.map(u => [u.module, u.provider]), [['clio', 'gemini']]);
   assert.ok(PROHIBIDAS.test('presionó'));
   delete process.env.GROQ_API_KEY; delete process.env.GEMINI_API_KEY;
 });

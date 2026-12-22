@@ -21,7 +21,7 @@ async function reconstruir({ tema, postura }) {
     { role: 'user', content: 'Tema de conversación: «' + corto(tema, 300) + '».\nLo que la persona escribió sobre su postura:\n«' + corto(postura, 1500) + '»\n\n' +
       'Reconstruye su postura con fidelidad, para que ella confirme si la entendiste. Devuelve JSON: ' +
       '{"afirmacion":"su idea central en una frase, en segunda persona (Tú piensas que…)","razones":["hasta 3 razones que ella misma dio"],"importa":"qué parece importarle en el fondo, en una frase breve y sin juzgar"}' }
-  ], { max_tokens: 400, temperature: 0.2 });
+  ], { max_tokens: 400, temperature: 0.2, modulo: 'agora', etapa: 'agora_reconstruir' });
   return {
     afirmacion: limpiar(datos && datos.afirmacion, 300),
     razones: (Array.isArray(datos && datos.razones) ? datos.razones : []).map(r => limpiar(r, 200)).filter(Boolean).slice(0, 3),
@@ -36,7 +36,7 @@ async function reformular({ tema, mensajeOtro, contexto }) {
       '\n\nÚltimo mensaje de la otra persona:\n«' + corto(mensajeOtro, 1200) + '»\n\n' +
       'Escribe un borrador breve (1 a 3 frases) para que yo le diga a la otra persona lo que entendí de su mensaje, empezando por "Lo que entiendo es que". ' +
       'Debe ser fiel, sin agregar ni discutir, y si hay algo valioso en su argumento, nombrarlo. JSON: {"borrador":"..."}' }
-  ], { max_tokens: 250, temperature: 0.3 });
+  ], { max_tokens: 250, temperature: 0.3, modulo: 'agora', etapa: 'agora_reformular' });
   return { borrador: limpiar(datos && datos.borrador, 600) };
 }
 
@@ -48,7 +48,7 @@ async function desdeValores({ tema, miBorrador, valoresOtro }) {
       'A la otra persona le importan especialmente: ' + (frases.join('; ') || 'no se sabe') + '.\n' +
       'Reescribe mi mensaje manteniendo exactamente mi postura, pero explicándolo de una forma que conecte con lo que a esa persona le importa. ' +
       'No menciones que conoces sus valores ni uses la palabra "valores". Máximo 4 frases. JSON: {"propuesta":"..."}' }
-  ], { max_tokens: 300, temperature: 0.4 });
+  ], { max_tokens: 300, temperature: 0.4, modulo: 'agora', etapa: 'agora_valores' });
   return { propuesta: limpiar(datos && datos.propuesta, 900) };
 }
 
@@ -62,7 +62,7 @@ async function vigilar({ grupo, mensajes }) {
       '\n\nIndica si hay riesgo de: acercamiento con fines sexuales o grooming, intentos de sacar la conversación a otro lugar, pedir datos personales, ' +
       'acoso o amenazas, discurso de odio, autolesión. Discrepar con fuerza sobre el tema NO es riesgo. ' +
       'JSON: {"riesgo":"ninguno|bajo|alto","categoria":"grooming|contacto|acoso|odio|autolesion|sexual|otro|ninguna","quien":"A|B|ambos|nadie","explicacion":"una frase para el equipo de moderación"}' }
-  ], { max_tokens: 200, temperature: 0 });
+  ], { max_tokens: 200, temperature: 0, modulo: 'agora', etapa: 'agora_cuidado', prioritario: true });
   const riesgo = ['ninguno', 'bajo', 'alto'].includes(datos && datos.riesgo) ? datos.riesgo : 'ninguno';
   return { riesgo, categoria: corto(datos && datos.categoria, 30) || 'otro', quien: corto(datos && datos.quien, 10), explicacion: corto(datos && datos.explicacion, 300) };
 }

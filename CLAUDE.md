@@ -77,11 +77,11 @@ Plataforma en español (Chile), con interfaz en otros 12 idiomas, para examinar 
 
 ## Pendientes de la auditoría (sin corregir, salvo lo que se indica)
 
-- **Ágora:** la protección de adolescentes está en producción desde el 22 de diciembre de 2026. El aviso por correo al equipo (`services/agora/avisos.js`) está listo en local: usa Brevo y los destinatarios de `AGORA_AVISOS_CORREO` (si falta, `AGORA_MODERADORES`), y nunca incluye mensajes ni datos de personas. Falta decidir la supervisión humana en su horario y la revisión legal.
+- **Ágora:** la protección de adolescentes está en producción desde el 22 de diciembre de 2026. El aviso por correo al equipo (`services/agora/avisos.js`) también está en producción, pero necesita sus variables en Vercel: usa Brevo y los destinatarios de `AGORA_AVISOS_CORREO` (si falta, `AGORA_MODERADORES`), y nunca incluye mensajes ni datos de personas. Falta decidir la supervisión humana en su horario y la revisión legal.
 - **Seguridad:** completar las medidas de la auditoría interna y actualizar dependencias.
-- **IA:** el control de presupuesto no cubre todos los módulos.
-- **Aletheia:** ya no entrega un veredicto fijo (corregido en local). Muestra preguntas de revisión y lleva el texto a Sophia; todavía no analiza textos por su cuenta.
-- **Rey Filósofo:** el tutor recibe el texto de los documentos públicos de la Academia (corregido en local, `services/rf/documentText.js`). El de la biblioteca personal no se envía a la IA. El lector de libros todavía no le entrega el texto.
+- **IA:** el presupuesto diario (`AI_DAILY_LIMIT_USD`) cubre todos los módulos. Clío, Ágora y Parecido pasan por `modules/presupuestoIA.js`; el resto, por `vertexClient.js`. Groq se cuenta a costo 0 por su cuota gratuita (si se paga: `AI_GROQ_INPUT_USD_PER_1M` y `AI_GROQ_OUTPUT_USD_PER_1M`). La revisión de cuidado de Ágora registra su gasto, pero nunca se bloquea. Falta un cupo por persona en Sophia, Logos y el tutor. Al llegar al límite, Sophia entrega un informe parcial.
+- **Aletheia:** ya no entrega un veredicto fijo. Muestra preguntas de revisión y lleva el texto a Sophia; todavía no analiza textos por su cuenta.
+- **Rey Filósofo:** el tutor recibe el texto de los documentos públicos de la Academia (`services/rf/documentText.js`). El de la biblioteca personal no se envía a la IA. El lector de libros todavía no le entrega el texto.
 - **Clío:** revisar qué se puede publicar como hecho.
 - **Orden:** la raíz ya está limpia, pero no hay integración continua.
 

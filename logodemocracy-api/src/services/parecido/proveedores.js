@@ -5,6 +5,7 @@
    Los modelos no se escriben a mano: se eligen entre los que el proveedor
    declara disponibles, así un modelo retirado no vuelve a dar 404. */
 'use strict';
+const { conPresupuesto } = require('../../../../modules/presupuestoIA');
 
 const DESCANSO_MS = 60 * 1000;
 const ESPERA_MS = parseInt(process.env.PARECIDO_TIMEOUT_MS || '25000', 10);
@@ -55,8 +56,17 @@ async function pedir(url, clave, cuerpo, metodo) {
     let j = null; try { j = await r.json(); } catch (e) {}
     return { status: r.status, j };
   } catch (e) {
-    return { status: 0, j: null, error: e.name === 'AbortError' ? 'tardó demasiado' : e.message };
+    const vencida = e.name === 'AbortError';
+    return { status: 0, j: null, vencida, error: vencida ? 'tardó demasiado' : e.message };
   } finally { clearTimeout(t); }
+}
+
+// Toda conversación con un modelo pasa por aquí, dentro del presupuesto diario de la plataforma.
+function chatear(p, cuerpo, { modulo = 'parecido', etapa = 'parecido', prioritario = false } = {}) {
+  return conPresupuesto({ modulo, etapa, proveedor: p.id, modelo: cuerpo.model, mensajes: cuerpo.messages, maxTokens: cuerpo.max_tokens, prioritario }, async () => {
+    const r = await pedir(p.base + '/chat/completions', p.clave(), cuerpo);
+    return Object.assign(r, { uso: r.j && r.j.usage });
+  });
 }
 
 async function modeloDe(p) {
@@ -79,7 +89,7 @@ function extraerJSON(txt) {
   return null;
 }
 
-async function llamar(msgs, { json, max_tokens, temperature, idioma }) {
+async function llamar(msgs, { json, max_tokens, temperature, idioma, modulo, etapa, prioritario }) {
   if (idioma !== false) msgs = require('../../../../modules/idiomaIA').aplicarAMensajes(msgs);
   const lista = activos();
   if (!lista.length) throw Object.assign(new Error('La IA de este módulo aún no está activada en el servidor.'), { status: 503 });
@@ -87,17 +97,24 @@ async function llamar(msgs, { json, max_tokens, temperature, idioma }) {
   const ahora = Date.now();
   const orden = lista.filter(p => !(estado[p.id] && estado[p.id].hasta > ahora))
     .concat(lista.filter(p => estado[p.id] && estado[p.id].hasta > ahora));
-  const fallos = [];
+  const fallos = [], gasto = { modulo, etapa, prioritario };
+  let sinPresupuesto = null;
   for (const p of orden) {
     const modelo = await modeloDe(p);
-    let r = await pedir(p.base + '/chat/completions', p.clave(),
-      Object.assign({ model: modelo, messages: msgs, temperature, max_tokens }, p.extra(modelo, json)));
-    // A veces el modo JSON estricto rechaza una respuesta válida (400): se repite sin ese modo
-    // y el JSON se extrae del texto.
-    if (r.status === 400 && json) {
-      const sinModo = p.extra(modelo, json); delete sinModo.response_format;
-      r = await pedir(p.base + '/chat/completions', p.clave(),
-        Object.assign({ model: modelo, messages: msgs, temperature, max_tokens: Math.round(max_tokens * 1.5) }, sinModo));
+    let r;
+    try {
+      r = await chatear(p, Object.assign({ model: modelo, messages: msgs, temperature, max_tokens }, p.extra(modelo, json)), gasto);
+      // A veces el modo JSON estricto rechaza una respuesta válida (400): se repite sin ese modo
+      // y el JSON se extrae del texto.
+      if (r.status === 400 && json) {
+        const sinModo = p.extra(modelo, json); delete sinModo.response_format;
+        r = await chatear(p, Object.assign({ model: modelo, messages: msgs, temperature, max_tokens: Math.round(max_tokens * 1.5) }, sinModo), gasto);
+      }
+    } catch (e) {
+      // Sin presupuesto (o sin poder comprobarlo) no se usa este proveedor; el otro puede atender.
+      if (e.code === 'AI_DAILY_LIMIT_REACHED') sinPresupuesto = e;
+      else console.error('[IA] No se pudo comprobar el presupuesto:', e.message);
+      fallos.push(p.nombre + ': no disponible'); continue;
     }
     if (r.status === 200) {
       const txt = r.j && r.j.choices && r.j.choices[0] && r.j.choices[0].message && r.j.choices[0].message.content;
@@ -114,17 +131,24 @@ async function llamar(msgs, { json, max_tokens, temperature, idioma }) {
     if (r.status === 429 || r.status >= 500 || r.status === 0) e.hasta = Date.now() + DESCANSO_MS;
     fallos.push(p.nombre + ': ' + (r.status === 429 ? 'muchas peticiones' : (r.error || ('código ' + r.status))));
   }
+  if (sinPresupuesto) throw sinPresupuesto;
   throw Object.assign(new Error('La IA está muy ocupada en este momento (' + fallos.join('; ') + '). Intenta de nuevo en un minuto.'), { status: 503 });
 }
 
+// La prueba gasta IA: su resultado se guarda 10 minutos.
+let ultimaPrueba = null;
 async function probar() {
+  if (ultimaPrueba && Date.now() - ultimaPrueba.t < 10 * 60e3) return ultimaPrueba.out;
   const out = {};
   for (const p of PROVEEDORES) {
     if (!p.clave()) { out[p.id] = { configurado: false }; continue; }
     const modelo = await modeloDe(p);
-    const r = await pedir(p.base + '/chat/completions', p.clave(), Object.assign({ model: modelo, messages: [{ role: 'user', content: 'Responde solo: ok' }], max_tokens: 400 }, p.extra(modelo, false)));
+    let r;
+    try { r = await chatear(p, Object.assign({ model: modelo, messages: [{ role: 'user', content: 'Responde solo: ok' }], max_tokens: 400 }, p.extra(modelo, false)), { etapa: 'prueba' }); }
+    catch (e) { r = { status: e.status || 503 }; }
     out[p.id] = { configurado: true, modelo, funciona: r.status === 200, codigo: r.status };
   }
+  ultimaPrueba = { t: Date.now(), out };
   return out;
 }
 

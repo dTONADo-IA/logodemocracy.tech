@@ -59,9 +59,12 @@ async function registrar(req, data) {
   }
 }
 
-router.get('/estado', async (req, res) => {
+// La prueba de proveedores gasta IA, así que descuenta del cupo diario de quien la pide.
+router.get('/estado', (req, res, next) => (req.query.probar === '1' ? next() : next('route')), conIdentidad, async (req, res) => {
+  try { res.json({ version: motor.VERSION, proveedores: ia.configurados(), prueba: await ia.probar() }); } catch (e) { err(res, e); }
+});
+router.get('/estado', (req, res) => {
   const out = { version: motor.VERSION, ia: Object.values(ia.configurados()).some(Boolean), proveedores: ia.configurados(), chat: { invitado: MAX_INVITADO, cuenta: MAX_CUENTA } };
-  if (req.query.probar === '1') out.prueba = await ia.probar();
   res.json(out);
 });
 

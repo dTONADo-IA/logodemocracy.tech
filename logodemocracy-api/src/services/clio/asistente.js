@@ -5,6 +5,7 @@
    u ocultar herramientas que existen y sugerir preguntas guía.
    ========================================================= */
 'use strict';
+const { conPresupuesto } = require('../../../../modules/presupuestoIA');
 const { HERRAMIENTAS, RECETAS, validarConfig } = require('./estante');
 
 const GROQ_URL = 'https://api.groq.com/openai/v1/chat/completions';
@@ -52,21 +53,30 @@ async function conversar({ mensaje, historial, contexto, config }) {
   const msgs = [{ role: 'system', content: require('../../../../modules/idiomaIA').agregarAlSistema(sistema(contexto, config)) }]
     .concat((historial || []).slice(-10).map(m => ({ role: m.rol === 'ia' ? 'assistant' : 'user', content: String(m.texto || '').slice(0, 1200) })))
     .concat([{ role: 'user', content: String(mensaje).slice(0, 1200) }]);
-  let ultimoError = null;
+  let ultimoError = null, sinPresupuesto = null;
   const intentos = (clave ? MODELOS.map(m => ({ url: GROQ_URL, key: clave, modelo: m, prov: 'Groq' })) : [])
     .concat(claveG ? [{ url: GEMINI_URL, key: claveG, modelo: GEMINI_MODELO, prov: 'Gemini' }] : []);
   let saltarGroq = false;
   for (const { url, key, modelo, prov } of intentos) {
     if (saltarGroq && prov === 'Groq') continue;
-    const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), prov === 'Gemini' ? 15000 : 8500);
+    const maxTokens = prov === 'Gemini' ? 2000 : 700;
     try {
-      const r = await fetch(url, {
-        method: 'POST', signal: ctl.signal,
-        headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + key },
-        body: JSON.stringify({ model: modelo, messages: msgs, temperature: 0.3, max_tokens: prov === 'Gemini' ? 2000 : 700, response_format: { type: 'json_object' } })
+      const r = await conPresupuesto({ modulo: 'clio', etapa: 'clio_asistente', proveedor: prov.toLowerCase(), modelo, mensajes: msgs, maxTokens }, async () => {
+        const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), prov === 'Gemini' ? 15000 : 8500);
+        try {
+          const x = await fetch(url, {
+            method: 'POST', signal: ctl.signal,
+            headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + key },
+            body: JSON.stringify({ model: modelo, messages: msgs, temperature: 0.3, max_tokens: maxTokens, response_format: { type: 'json_object' } })
+          });
+          const j = x.ok ? await x.json() : null;
+          return { status: x.ok ? 200 : x.status, j, uso: j && j.usage };
+        } catch (e) { return { status: 0, vencida: e.name === 'AbortError', error: e }; }
+        finally { clearTimeout(t); }
       });
-      if (!r.ok) { ultimoError = new Error(prov + ' ' + r.status); if (r.status === 429 && prov === 'Groq') saltarGroq = true; continue; }
-      const j = await r.json();
+      if (r.error) { ultimoError = r.error; continue; }
+      if (r.status !== 200) { ultimoError = new Error(prov + ' ' + r.status); if (r.status === 429 && prov === 'Groq') saltarGroq = true; continue; }
+      const j = r.j;
       const out = extraerJSON(j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content);
       let respuesta = String((out && out.respuesta) || '').slice(0, 1200) || 'No entendí bien. ¿Me cuentas qué quieres investigar?';
       // El asistente no afirma conductas: si su texto usa palabras que las imputan, se advierte a la persona.
@@ -77,8 +87,9 @@ async function conversar({ mensaje, historial, contexto, config }) {
         herramienta_faltante: out && out.herramienta_faltante ? String(out.herramienta_faltante).slice(0, 200) : null,
         modelo
       };
-    } catch (e) { ultimoError = e; } finally { clearTimeout(t); }
+    } catch (e) { ultimoError = e; if (e.code === 'AI_DAILY_LIMIT_REACHED') sinPresupuesto = e; }
   }
+  if (sinPresupuesto) throw sinPresupuesto;
   throw Object.assign(new Error('El asistente no respondió (' + (ultimoError ? ultimoError.message : 'sin detalle') + '). Intenta de nuevo en un momento.'), { status: 502 });
 }
 
