@@ -294,7 +294,7 @@
   function screenPlan() {
     if (!state.outline) {
       return '<div class="rfl-screen rfl-screen--loader">' +
-        '<div class="rfl-loader-mark">⌛</div>' +
+        (state.error ? '' : LDEspera.icono('conversar')) +
         '<h2 class="rfl-h2">Diseñando tu curso sobre «' + esc(state.answers.tema) + '»…</h2>' +
         '<p class="rfl-p rfl-p--muted">En unos segundos verás los cinco documentos y sus ideas fuerza.</p>' +
         (state.error ? '<p class="rfl-error">' + esc(state.error) + '</p><div class="rfl-actions"><button class="rfl-btn rfl-btn--primary" data-action="retry">Reintentar</button><button class="rfl-btn rfl-btn--ghost" data-action="restart">Volver</button></div>' : '') +
@@ -330,7 +330,7 @@
       '<article class="rfl-reader">' +
         '<div class="rfl-eyebrow">Documento ' + r.order + ' de 5</div>' +
         '<h2>' + esc(r.title) + '</h2>' +
-        (r.html || '<p class="rfl-p--muted">Cargando…</p>') +
+        (r.html || LDEspera.html('leer')) +
       '</article>' +
       '<p class="rfl-p rfl-p--muted">¿Algo no te quedó claro? Ábrelo en la Academia con el tutor: marca el fragmento y pregúntale.</p>' +
       '<div class="rfl-actions" style="justify-content:space-between;">' +

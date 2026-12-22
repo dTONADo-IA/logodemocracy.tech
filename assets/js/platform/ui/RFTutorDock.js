@@ -11,7 +11,7 @@
   'use strict';
   if (window.RFTutorDock) return;
 
-  var V = '20261220c';
+  var V = '20261222';
   var MODULOS = {
     'archive-template': { id: 'academia', nombre: 'la Academia', vacio: 'Pregúntame qué leer, cómo funciona la Academia o cualquier idea que te ronde. Si abres un documento, conversamos sobre ese texto.' },
     'lector-libros': { id: 'lectura', nombre: 'el lector de libros', vacio: 'Pregúntame por el libro que estás leyendo: una palabra, un personaje, una idea o el contexto de la época.' },
@@ -110,13 +110,35 @@
     }).catch(function () { alert('El Rey Filósofo no está disponible en este momento. Intenta de nuevo.'); });
   }
 
+  /* el botón lleva data-no-i18n (su avatar no se traduce): sus etiquetas se piden al catálogo común */
+  function tr(es) { return window.LDI18N && window.LDI18N.t ? window.LDI18N.t(es) : es; }
+  function etiquetar(on) {
+    if (!fab) return;
+    fab.setAttribute('aria-label', on ? tr('Cerrar') + ': ' + tr('Rey Filósofo') : tr('Preguntarle al Rey Filósofo, tu tutor'));
+    fab.title = tr('Rey Filósofo, tu tutor');
+  }
+
   function estado(on) {
     document.body.classList.toggle('rf-dock-abierto', !!on);
     if (fab) {
       fab.setAttribute('aria-expanded', String(!!on));
-      fab.setAttribute('aria-label', on ? 'Cerrar al Rey Filósofo' : 'Preguntarle al Rey Filósofo, tu tutor');
+      etiquetar(!!on);
     }
     if (on) setTimeout(pintar, 0);
+  }
+
+  /* mientras el tutor responde: el mismo indicador de espera del resto de la plataforma */
+  var desde = null;
+  function esperaTutor() {
+    var rf = window.ReyFilosofoChat, st = rf && rf._getState ? rf._getState() : null;
+    if (!st || !st.isSending) { desde = null; return; }
+    desde = desde || Date.now();
+    var burbujas = document.querySelectorAll('#rf-messages > div'), b = burbujas.length && burbujas[burbujas.length - 1];
+    if (!window.LDEspera || !b || b.querySelector('.ld-espera')) return;
+    b.style.animation = 'none';
+    var caja = b.firstElementChild; if (!caja) return;
+    caja.style.fontStyle = 'normal';
+    caja.innerHTML = window.LDEspera.mini('conversar', 'Leyendo tu pregunta y pensando una respuesta…', desde);
   }
 
   function crear() {
@@ -125,8 +147,8 @@
     fab.type = 'button';
     fab.className = 'rf-fab';
     fab.setAttribute('aria-expanded', 'false');
-    fab.setAttribute('aria-label', 'Preguntarle al Rey Filósofo, tu tutor');
-    fab.title = 'Rey Filósofo · tu tutor';
+    etiquetar(false);
+    document.addEventListener('ld:langchange', function () { etiquetar(abierto()); });
     fab.setAttribute('data-no-i18n', '');
     fab.onclick = function () { if (abierto()) cerrar(); else abrir(); };
     document.body.appendChild(fab);
@@ -134,7 +156,7 @@
     pintar();
 
     window.addEventListener('ld:avatar', function (e) { avatar = e.detail || avatar; pintar(); });
-    window.addEventListener('rf:panel', function (e) { estado(e.detail && e.detail.open); });
+    window.addEventListener('rf:panel', function (e) { estado(e.detail && e.detail.open); setTimeout(esperaTutor, 0); });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && abierto()) cerrar(); });
     // El panel de preguntas de la Academia se cierra con sus propios botones.
     var c0 = document.getElementById('academy-cartero');

@@ -90,7 +90,13 @@
   }
 
   function t() {
-    return STRINGS[isEnglish() ? 'en' : 'es'];
+    if (isEnglish()) return STRINGS.en;
+    var i18n = window.LDI18N;
+    if (!i18n || !i18n.current || i18n.current() === 'es') return STRINGS.es;
+    /* otros idiomas: el texto en español es la clave del catálogo común */
+    var out = {};
+    Object.keys(STRINGS.es).forEach(function (k) { out[k] = i18n.t(STRINGS.es[k]); });
+    return out;
   }
 
   function loadScript(src) {
@@ -1165,6 +1171,11 @@
       }
     }
   };
+
+  /* el idioma se carga después: volver a pintar los botones del encabezado */
+  document.addEventListener('ld:langchange', function () {
+    if (typeof AuthService !== 'undefined') window.HeaderAuth.render();
+  });
 
   if (document.readyState === 'loading') {
     document.addEventListener(

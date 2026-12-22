@@ -90,3 +90,12 @@
   #viewContent .sr-bar i{ transition: none; }
 }
 @media (max-width: 640px) { #viewContent .sr{ padding-bottom: 76px; } #viewContent .sr-card{ padding: 22px 16px; border-radius: 14px; } #viewContent .sr-big{ font-size: 52px; } #viewContent .sr-top{ gap: 8px; } }
+
+/* Traza: qué palabra activó cada señal */
+#viewContent .sr-act{ display: grid; gap: 4px; padding: 8px 0; }
+#viewContent .sr-act + .sr-act{ border-top: 1px solid var(--sr-border); }
+#viewContent .sr-act p{ margin: 2px 0; }
+#viewContent .sr-frag{ font-style: italic; overflow-wrap: anywhere; }
+#viewContent .sr-ind{ font-style: normal; font-weight: 700; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; text-decoration-color: var(--sr-accent); }
+@media (max-width: 520px){ #viewContent .sr dl{ grid-template-columns: minmax(0, 1fr); } #viewContent .sr dd + dt{ margin-top: 8px; } }
+.sr-aviso { margin: 14px 0 0; padding: 12px 14px; border-inline-start: 4px solid var(--ld-accent); background: var(--ld-surface); color: var(--ld-text); }

@@ -303,7 +303,7 @@
     if (!root) return;
 
     if (state.loading) {
-      root.innerHTML = '<div class="rfb-loading">Cargando biblioteca…</div>';
+      root.innerHTML = LDEspera.html('cargar', 'Cargando biblioteca…');
       return;
     }
 

@@ -1,0 +1,145 @@
+/* LogoDemocracy · Inicio: presentación de cada herramienta */
+.ix-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.ix-sec { scroll-margin-top: 72px; }
+.ix-lnk { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; color: var(--ld-accent); text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
+.ix-lnk:hover { text-decoration-thickness: 2px; }
+.ix-mod { font: 600 17px/1.3 var(--ix-sans); color: var(--ld-accent); margin-bottom: 8px; }
+.ix-btn.ix-btn-s { min-height: 44px; padding: 0 16px; font-size: 15px; width: auto; }
+
+/* índice por necesidad */
+.ix-idx { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--ld-border); }
+.ix-idx a { display: flex; justify-content: space-between; align-items: baseline; gap: 8px 24px; padding: 14px 4px; border-bottom: 1px solid var(--ld-border); }
+.ix-idx-q { font: 500 clamp(19px, 2.3vw, 25px)/1.3 var(--ix-serif); }
+.ix-idx-m { color: var(--ld-accent); font-weight: 600; white-space: nowrap; }
+.ix-idx a:hover .ix-idx-q { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 5px; }
+
+/* Academia: cuatro estantes */
+.ix-ests { display: grid; grid-template-columns: 1fr 1fr; gap: 40px 56px; margin-bottom: 36px; }
+.ix-est { display: flex; flex-direction: column; }
+.ix-est h3 { font: 600 23px/1.25 var(--ix-serif); margin: 16px 0 6px; }
+.ix-est p { color: var(--ld-muted); }
+.ix-est .ix-est-n { font-size: 14px; margin-top: 4px; }
+.ix-est .ix-est-a { margin-top: auto; padding-top: 6px; }
+.ix-obj { width: 168px; height: auto; display: block; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; fill: none; }
+.ix-obj .b { fill: var(--ld-card); stroke: var(--ld-text); }
+.ix-obj .f { fill: var(--ld-accent-soft); stroke: var(--ld-text); }
+.ix-obj .l { stroke: var(--ld-muted); }
+.ix-obj .a { stroke: var(--ld-accent); stroke-width: 2.4; }
+.ix-obj .p { stroke: var(--ld-text); }
+
+.ix-how { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; }
+.ix-how .ix-cta { margin-top: 24px; }
+.ix-pasos { margin: 0; padding: 0; list-style: none; counter-reset: p; }
+.ix-pasos li { counter-increment: p; position: relative; padding: 0 0 26px; padding-inline-start: 52px; }
+.ix-pasos li::before { content: counter(p); position: absolute; inset-inline-start: 0; top: -2px; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-weight: 600; background: var(--ld-accent-soft); color: var(--ld-accent-soft-text); }
+.ix-pasos h3 { font-size: 18px; line-height: 1.4; }
+.ix-pasos p { color: var(--ld-muted); }
+
+/* demostración del tutor: la hoja rf-tutor.css pone el aspecto; aquí solo se encierra en el marco */
+.ix-demo { position: relative; height: 600px; overflow: hidden; border: 1px solid var(--ld-border); border-radius: 12px; background: var(--ld-bg); }
+.ix-demo-doc { padding: 32px 36px; width: calc(100% - 420px); }
+.ix-demo-doc h3 { font: 600 27px/1.2 var(--ix-serif); margin-bottom: 16px; }
+.ix-demo-doc p { margin-bottom: 14px; }
+.ix-demo-doc .ix-demo-crumb { font-size: 14px; color: var(--ld-muted); }
+.ix-demo[data-vista="pregunta"] .ix-demo-doc mark { background: var(--ld-accent-soft); color: var(--ld-accent-soft-text); }
+.ix-demo-doc mark { background: none; color: inherit; }
+.ix-demo .rf-dock-panel { position: absolute !important; z-index: 1 !important; width: min(420px, 100%) !important; padding-top: 0; animation: none; }
+.ix-demo .entra .rf-dock-panel { animation: rf-entra .18s ease-out; }
+.ix-demo .rf-fab { position: absolute; z-index: 1; cursor: default; }
+.ix-demo i { font-style: normal; color: var(--ld-muted); }
+.ix-t-x { padding: 0 14px; font-size: 20px; color: var(--ld-muted); }
+.ix-t-btn { border: 1px solid var(--ld-border); color: var(--ld-muted); border-radius: 6px; padding: 4px 8px; font-size: .72rem; line-height: 1.3; }
+.ix-t-esc { padding: 8px 10px 0; border-top: 1px solid var(--ld-border); }
+.ix-t-esc p { font-size: .72rem; color: var(--ld-muted); margin-bottom: 6px; }
+.ix-t-esc div { display: flex; gap: 6px; overflow: hidden; padding-bottom: 6px; }
+.ix-t-chip { flex: 0 0 auto; white-space: nowrap; font-size: .72rem; line-height: 1.4; padding: 5px 9px; border-radius: 999px; border: 1px solid var(--ld-border); }
+.ix-t-chip.es-fuerte { background: var(--ld-accent); color: var(--ld-on-accent); }
+.ix-t-piensa { padding: 8px 12px; background: var(--ld-surface); font-style: italic; animation: ix-pulso 1.5s infinite; }
+@keyframes ix-pulso { 50% { opacity: .5; } }
+.ix-t-input { flex: 1; min-width: 0; min-height: 44px; padding: 9px 10px; font-size: 16px; line-height: 1.5; background: var(--ld-bg); border: 1px solid var(--ld-border); border-radius: 10px; }
+.ix-t-send { display: grid; place-items: center; min-height: 44px; padding: 0 14px; border-radius: 10px; font-size: 15px; font-weight: 600; background: var(--ld-accent); color: var(--ld-on-accent); }
+.ix-demo .rf-dock-panel.ix-t-ask { display: block; padding: 24px !important; }
+.ix-t-cab, .ix-t-frh { display: flex; justify-content: space-between; align-items: flex-start; }
+.ix-t-cab { margin-bottom: 12px; }
+.ix-t-ceja { font-size: 12px; font-weight: 600; letter-spacing: .06em; color: var(--ld-accent); }
+.ix-t-ask h3 { font: 600 18px/1.4 var(--ix-sans); margin-top: 6px; }
+.ix-t-frh { font-size: 13px; font-weight: 600; color: var(--ld-muted); margin-bottom: 6px; }
+.ix-t-q { font-size: 14px; font-weight: 400; color: var(--ld-accent); }
+.ix-t-lab { font-size: 15px; font-weight: 500; margin-bottom: 6px; }
+.ix-t-frag { font-size: 15px; padding: 10px 14px; margin-bottom: 18px; border-inline-start: 4px solid var(--ld-accent); background: var(--ld-surface); border-radius: 0 6px 6px 0; }
+.ix-t-area { min-height: 92px; padding: 10px 12px; font-size: 16px; background: var(--ld-bg); border: 1px solid var(--ld-border); border-radius: 8px; }
+.ix-t-acc { display: flex; gap: 10px; margin-top: 14px; }
+.ix-t-acc span { display: grid; place-items: center; min-height: 44px; padding: 0 16px; font-size: 15px; font-weight: 500; border: 1px solid var(--ld-border); border-radius: 6px; }
+.ix-t-acc .es-pri { background: var(--ld-accent); border-color: var(--ld-accent); color: var(--ld-on-accent); }
+.ix-demo-bar { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin: 12px 0 24px; }
+.ix-demo-bar .ix-note { margin: 0; }
+
+/* una sección por herramienta */
+.ix-m { display: grid; grid-template-columns: 5fr 6fr; gap: 64px; align-items: center; }
+.ix-m .ix-sub { margin-bottom: 24px; }
+.ix-mx { margin: 0; min-width: 0; }
+.ix-mx ul { list-style: none; margin: 0; padding: 0; }
+
+.ix-sx blockquote { margin: 0; font: 500 clamp(24px, 3vw, 34px)/1.35 var(--ix-serif); }
+.ix-sx mark { background: var(--ld-accent-soft); color: var(--ld-accent-soft-text); padding: 0 .12em; }
+.ix-sx figcaption { margin-top: 18px; padding-inline-start: 16px; border-inline-start: 3px solid var(--ld-accent); }
+.ix-sx figcaption b, .ix-sx figcaption span, .ix-rx figcaption b, .ix-rx figcaption span { display: block; }
+.ix-sx figcaption span, .ix-rx figcaption span { color: var(--ld-muted); }
+
+.ix-lx { display: grid; grid-template-columns: 1fr 1fr; gap: 0 32px; }
+.ix-lx-p { font: 500 20px/1.4 var(--ix-serif); padding-bottom: 20px; }
+.ix-lx-p:first-child { border-bottom: 2px solid var(--ld-accent); }
+.ix-lx-p:nth-child(2) { border-bottom: 2px solid var(--ld-muted); }
+.ix-lx figcaption { grid-column: 1 / -1; padding-top: 20px; }
+.ix-lx figcaption p + p { margin-top: 8px; }
+
+.ix-cx figcaption { font: 600 21px/1.35 var(--ix-serif); margin-bottom: 18px; }
+.ix-voto { display: grid; grid-template-columns: 48px 1fr; gap: 4px 12px; align-items: center; margin-bottom: 14px; }
+.ix-voto > p:first-child { font-weight: 600; }
+.ix-voto > p:last-child { grid-column: 2; font-size: 15px; color: var(--ld-muted); }
+.ix-voto-b { display: flex; gap: 2px; height: 22px; }
+.ix-voto-b i { background: var(--ld-accent); }
+.ix-voto-b .no { background: var(--ld-muted); }
+.ix-cx-q { font-weight: 600; margin-top: 18px; }
+
+.ix-px p { font: 500 clamp(21px, 2.4vw, 26px)/1.4 var(--ix-serif); }
+.ix-px .ix-ec { margin-top: 22px; font-size: clamp(27px, 4vw, 42px); color: var(--ld-accent); direction: ltr; }
+
+.ix-bx-par { display: flex; justify-content: space-between; gap: 16px; font: 600 clamp(21px, 2.6vw, 28px)/1.3 var(--ix-serif); padding-bottom: 14px; }
+.ix-bx li { padding: 14px 0; border-top: 1px solid var(--ld-border); }
+.ix-bx li:nth-child(2) { margin: 0 4%; } .ix-bx li:nth-child(3) { margin: 0 8%; border-top: 2px solid var(--ld-accent); }
+.ix-bx li b { display: block; }
+
+.ix-ax p { max-width: 26em; padding: 14px 18px; border-radius: 14px; background: var(--ld-surface); }
+.ix-ax p + p { margin-top: 12px; }
+.ix-ax .ix-ax-e { margin-inline-start: auto; background: var(--ld-accent-soft); color: var(--ld-accent-soft-text); }
+.ix-ax .ix-ax-e b { display: block; }
+.ix-ax .ix-ax-r { width: fit-content; }
+
+.ix-rx li { padding: 10px 0; padding-inline-start: 24px; border-inline-start: 2px solid var(--ld-border); position: relative; }
+.ix-rx li::before { content: ""; position: absolute; inset-inline-start: -7px; top: 18px; width: 12px; height: 12px; border-radius: 50%; background: var(--ld-accent); }
+.ix-rx figcaption { margin-top: 8px; padding: 16px 18px; background: var(--ld-card); border: 1px solid var(--ld-border); border-radius: 8px; }
+
+.ix-close .ix-cta { justify-content: center; }
+.ix-foot a { min-height: 32px; }
+
+@media (max-width: 860px) {
+  .ix-m, .ix-how { grid-template-columns: 1fr; gap: 36px; }
+  .ix-ests { gap: 36px 28px; }
+  .ix-btn.ix-btn-s { width: auto; }
+  .ix-demo-doc { width: 100%; }
+}
+@media (max-width: 600px) {
+  .ix-ests { grid-template-columns: 1fr; }
+  .ix-idx a { flex-direction: column; gap: 2px; }
+  .ix-demo { height: 580px; }
+  .ix-demo-doc { padding: 24px 20px; }
+  .ix-lx { gap: 0 20px; }
+  .ix-lx-p { font-size: 18px; }
+}
+@media (prefers-reduced-motion: reduce) { .ix-t-piensa, .ix-demo .entra .rf-dock-panel { animation: none; } }
+.ix-demo .ix-t-ask > div { padding: 0 !important; min-height: 0; }
+.ix-demo .ix-t-ask .ix-t-x { padding: 0; font-size: 24px !important; line-height: 1; }
+
+/* Árabe: el tutor sigue a la derecha, así que el texto de la demostración se corre a la izquierda */
+@media (min-width: 900px) { [dir="rtl"] .ix-demo-doc { margin-right: 420px; } }

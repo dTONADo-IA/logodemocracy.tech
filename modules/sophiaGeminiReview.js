@@ -33,7 +33,41 @@ function computeVPA(fases) {
   return { conteo: puntos.length, categoria, puntos };
 }
 
-async function generateGeminiReview(documentText, localResult, confiabilidadFactual = null) {
+// ─── REVISIÓN SEMÁNTICA (Capa 3) ───────────────────────
+// Lo que el revisor concluyó sobre cada señal, para que la interpretación
+// final no lo contradiga ni lo ignore. No modifica el conteo.
+function seccionRevisionSemantica(semanticReview) {
+  const filas = (semanticReview || []).filter(e => e && e.revision_semantica).map(e => {
+    const r = e.revision_semantica;
+    if (r.error_tecnico) return { id_senal: e.id_senal, atomo: e.atomo, criterio: e.criterio, revision: "no_disponible" };
+    return {
+      id_senal: e.id_senal,
+      atomo: e.atomo,
+      criterio: e.criterio,
+      categoria: r.categoria,
+      falso_positivo: r.falso_positivo,
+      confianza: r.confianza,
+      razon: r.razon
+    };
+  });
+  if (filas.length === 0) return '';
+  return `
+REVISIÓN SEMÁNTICA DE CADA SEÑAL (hecha antes que tú, comparando cada señal con la definición de su átomo):
+${JSON.stringify(filas, null, 2)}
+
+INSTRUCCIÓN: si una señal tiene falso_positivo = true, preséntala como una señal que el contexto explica, no como un problema confirmado. Si discrepas de una revisión, dilo expresamente. Si aparece "no_disponible", no supongas su resultado.
+`;
+}
+
+// Las señales descartadas son detalle de auditoría y pueden ser muchas en
+// documentos largos: a la IA le basta con el total.
+function resumirResultadoLocal(localResult) {
+  if (!localResult || !Array.isArray(localResult.senales_descartadas)) return localResult;
+  const { senales_descartadas, ...resto } = localResult;
+  return { ...resto, total_senales_descartadas: senales_descartadas.length };
+}
+
+async function generateGeminiReview(documentText, localResult, confiabilidadFactual = null, semanticReview = []) {
 
   // 0. Calcular VPA a partir del mismo resultado que ya produjo el motor.
   //    Esto es lo que se le pasa a Gemini como dato central — no el IRD.
@@ -44,11 +78,13 @@ async function generateGeminiReview(documentText, localResult, confiabilidadFact
   if (confiabilidadFactual && !confiabilidadFactual.error) {
 
     // MODIFICACIÓN: Intercepción de estado inactivo
-    if (confiabilidadFactual.estado === "verificacion_no_realizada") {
+    // El coordinador entrega el estado en `estado_verificacion`; `estado` queda por compatibilidad.
+    const estadoVerif = confiabilidadFactual.estado_verificacion || confiabilidadFactual.estado;
+    if (estadoVerif === "verificacion_no_realizada" || estadoVerif === "no_realizada") {
       confiabilidadSection = `
 RESULTADO DEL PIPELINE DE VERIFICACIÓN (Confiabilidad Factual):
 - ESTADO: VERIFICACIÓN NO REALIZADA (Pipeline sin proveedor de búsqueda configurado en esta instancia).
-- Afirmaciones detectadas pero NO verificadas: ${confiabilidadFactual.claims_extraidos || 0}
+- Afirmaciones detectadas pero NO verificadas: ${confiabilidadFactual.claims_extraidos || (confiabilidadFactual.cobertura && confiabilidadFactual.cobertura.afirmaciones_detectadas) || 0}
 
 INSTRUCCIÓN ESTRICTA PARA LA IA: 
 Como la verificación factual NO se realizó por falta de conexión a un buscador, ESTÁ ESTRICTAMENTE PROHIBIDO mencionar que hay "falta de evidencia", "ausencia de soporte factual" o similares. Ignora la factibilidad por ahora y evalúa la estructura del texto asumiendo que los datos aportados por el autor podrían ser correctos. Concéntrate exclusivamente en qué partes del razonamiento vale la pena examinar con más cuidado.
@@ -56,6 +92,7 @@ Como la verificación factual NO se realizó por falta de conexión a un buscado
     } else {
       confiabilidadSection = `
 RESULTADO DEL PIPELINE DE VERIFICACIÓN (Confiabilidad Factual):
+- Estado de la verificación: ${estadoVerif || 'desconocido'}${estadoVerif === 'incompleta' ? ' (algunas afirmaciones no se pudieron revisar por un fallo técnico o por el límite: no las trates como afirmaciones sin evidencia)' : ''}
 - Afirmaciones verificadas: ${confiabilidadFactual.claims_verificados?.length || 0}
 - Afirmaciones refutadas: ${confiabilidadFactual.claims_refutados?.length || 0}
 - Afirmaciones con evidencia en conflicto: ${confiabilidadFactual.claims_en_conflicto?.length || 0}
@@ -99,8 +136,9 @@ ${documentText}
 
 RESULTADO DEL MOTOR LOCAL (SOPHIA ENGINE V4):
 """
-${JSON.stringify(localResult, null, 2)}
+${JSON.stringify(resumirResultadoLocal(localResult), null, 2)}
 """
+${seccionRevisionSemantica(semanticReview)}
 ${confiabilidadSection}
 Devuelve ÚNICAMENTE un objeto JSON válido con la siguiente estructura exacta (sin bloques de código markdown, sin texto previo ni posterior):
 {

@@ -212,6 +212,15 @@ function normalizeSophiaResult(raw) {
       rutas_evaluadas:
         local.rutas_evaluadas || null,
 
+      definiciones_aplicadas:
+        local.definiciones_aplicadas || null,
+
+      senales_descartadas:
+        local.senales_descartadas || [],
+
+      atomos_no_evaluados:
+        local.atomos_no_evaluados || [],
+
       llm: llmOk,
       llmError: llmErr,
 
@@ -251,6 +260,15 @@ function normalizeSophiaResult(raw) {
 
     rutas_evaluadas:
       raw.rutas_evaluadas || null,
+
+    definiciones_aplicadas:
+      raw.definiciones_aplicadas || null,
+
+    senales_descartadas:
+      raw.senales_descartadas || [],
+
+    atomos_no_evaluados:
+      raw.atomos_no_evaluados || [],
 
     llm: null,
     llmError: null,
@@ -337,9 +355,9 @@ function renderFase(faseId) {
             const perfiles = Object.keys(a.perfiles);
             return `
             <div style="margin-bottom: 20px; background: var(--s-panel); padding: 14px; border-left: 2px solid var(--accent);">
-              <div style="display: flex; justify-content: space-between; align-items: center;">
+              <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 2px 12px;">
                 <span style="font-weight: 500; color: #e5e7eb;">${a.criterio} — ${a.nombreCriterio}</span>
-                <span style="font-size: 0.7rem; color: rgba(229,231,235,.4); cursor:pointer;" data-atomo="${a.id}">${a.id}</span>
+                <span style="font-size: 0.7rem; color: rgba(229,231,235,.4); cursor:pointer; overflow-wrap:anywhere;" data-atomo="${a.id}">${a.id}</span>
               </div>
               <div style="font-size: 0.8rem; color: rgba(229,231,235,.6); margin: 8px 0;">${a.definicion}</div>
               <div style="font-size: 0.72rem; color: rgba(229,231,235,.4); margin-bottom: 8px;">
@@ -964,7 +982,7 @@ inicio: {
                   return `
                   <div style="border-bottom:1px solid rgba(255,255,255,.06); padding:10px 0;">
                     <div style="display:flex; justify-content:space-between; align-items:baseline; gap:8px; flex-wrap:wrap;">
-                      <span style="color:var(--accent); font-weight:500; cursor:pointer;" data-atomo="${a.id}">${a.id}</span>
+                      <span style="color:var(--accent); font-weight:500; cursor:pointer; overflow-wrap:anywhere;" data-atomo="${a.id}">${a.id}</span>
                       <span style="font-size:.65rem; color:rgba(229,231,235,.35);">${a.criterio} · ${a.nombreFase}</span>
                     </div>
                     <div style="font-size:.75rem; color:rgba(229,231,235,.6); margin:4px 0;">${a.definicion}</div>
@@ -1504,65 +1522,31 @@ if (text.length > 5000) {
         btn.style.opacity = '0.6';
         btn.style.cursor = 'not-allowed';
 
-        // Frases "¿Sabías que...?" rotando mientras dura el análisis (1-2 min),
-        // para que la espera se sienta informativa en vez de un simple spinner.
-        const shuffled = [...SOPHIA_LOADING_FACTS].sort(() => Math.random() - 0.5);
-        let factIndex = 0;
-        const renderLoading = () => {
-          const loader = document.getElementById('logos-loader');
-          const fact = document.getElementById('sophia-loader-fact');
-
-          if (!loader || !fact) return;
-
-          fact.textContent = shuffled[factIndex % shuffled.length];
-          factIndex++;
-        };
-        renderLoading();
-        const factInterval = setInterval(renderLoading, 20000);
-
-        // Mensajes simpáticos de espera cada 45 segundos.
-        // Complementan las frases "¿Sabías que...?" sin reemplazarlas.
-        const SOPHIA_WAIT_MESSAGES = [
-          "🍳 <strong>Tranquilo, está en el horno.</strong> Una buena mirada necesita su tiempo… y vale la pena la espera.",
-          "🧠 <strong>Seguimos pensando contigo.</strong> SOPHIA está afinando la mirada sobre tu razonamiento.",
-          "🔎 <strong>Una buena idea merece una buena revisión.</strong> Seguimos examinándola con calma…",
-          "☕ <strong>Gracias por la paciencia.</strong> Las ideas interesantes no siempre se dejan examinar a la carrera."
-        ];
-
-        let waitMessageIndex = 0;
-        let waitMessageInterval = null;
-
-        const showWaitMessage = () => {
-          const encouragement = document.getElementById('sophia-loader-encouragement');
-
-          if (!encouragement) return;
-
-          encouragement.innerHTML =
-            SOPHIA_WAIT_MESSAGES[waitMessageIndex % SOPHIA_WAIT_MESSAGES.length];
-
-          waitMessageIndex++;
-          encouragement.style.display = 'block';
-
-          // El mensaje acompaña unos segundos y luego deja nuevamente
-          // protagonismo a la información "¿Sabías que...?".
-          setTimeout(() => {
-            if (encouragement) {
-              encouragement.style.display = 'none';
-            }
-          }, 15000);
-        };
-
-        waitMessageInterval = setInterval(showWaitMessage, 45000);
+        // Espera común (platform/ui/Espera.js). La persona puede cancelar.
+        const controlador = new AbortController();
+        let cancelado = false;
+        let respondioServidor = false;
+        const espera = LDEspera.abrir({
+          id: 'sophia',
+          tipo: 'examinar',
+          titulo: 'Estamos examinando tu idea',
+          pasos: [
+            'Divide tu texto en oraciones y busca señales en cada una.',
+            'La IA revisa cada señal para descartar falsos positivos.',
+            'Extrae los hechos que mencionas y busca evidencia.',
+            'Reúne todo en una lectura final.'
+          ],
+          datos: SOPHIA_LOADING_FACTS,
+          cancelar: () => { cancelado = true; controlador.abort(); }
+        });
 
         try {
           let data = null;
 
           try {
-            const sophiaLoader = document.getElementById('logos-loader');
-      if (sophiaLoader) sophiaLoader.style.display = 'flex';
-
-      const response = await fetch('/api/sophia/evaluate', {
+            const response = await fetch('/api/sophia/evaluate', {
               method: 'POST',
+              signal: controlador.signal,
               headers: { 'Content-Type': 'application/json' },
               body: JSON.stringify({
                 text,
@@ -1573,6 +1557,7 @@ if (text.length > 5000) {
             if (response.ok) {
   const resultado = await response.json();
   data = normalizeSophiaResult(resultado);
+  respondioServidor = true;
 
   if (
     data &&
@@ -1694,6 +1679,7 @@ if (text.length > 5000) {
   );
             }
           } catch (networkError) {
+            if (cancelado) return;
             console.warn('⚠️ No se pudo contactar /api/sophia/evaluate, usando motor local:', networkError.message);
           }
 
@@ -1716,20 +1702,7 @@ if (text.length > 5000) {
           console.error('❌ Error en evaluación:', error);
           out.innerHTML = `<p style="color:#ef4444;">Error: ${error.message}</p>`;
         } finally {
-          clearInterval(factInterval);
-
-          if (waitMessageInterval) {
-            clearInterval(waitMessageInterval);
-            waitMessageInterval = null;
-          }
-
-          const encouragement = document.getElementById('sophia-loader-encouragement');
-          if (encouragement) {
-            encouragement.style.display = 'none';
-          }
-          
-          const sophiaLoader = document.getElementById('logos-loader');
-          if (sophiaLoader) sophiaLoader.style.display = 'none';
+          espera.cerrar(respondioServidor);
 
           btn.disabled = false;
           btn.textContent = originalBtnText;

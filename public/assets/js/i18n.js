@@ -59,13 +59,17 @@
   function isReady(code) { var l = langInfo(code); return !!(l && l.ready); }
 
   /* ---------- catalogo ---------- */
-  function lookup(key) {
+  function lookup(key, sinMarcado) {
     if (!key) return null;
     if (Object.prototype.hasOwnProperty.call(dict, key)) return dict[key];
     for (var i = 0; i < patterns.length; i++) {
       var m = patterns[i].re.exec(key);
-      if (m) {
-        return patterns[i].value.replace(/\{(\d+)\}/g, function (_, n) { return m[+n + 1] != null ? m[+n + 1] : ''; });
+      if (m && !(sinMarcado && m.slice(1).some(function (v) { return /</.test(v || ''); }))) {
+        return patterns[i].value.replace(/\{(\d+)\}/g, function (_, n) {
+          var v = m[+n + 1]; if (v == null) return '';
+          /* lo variable (por ejemplo, un titulo) tambien puede tener traduccion */
+          return Object.prototype.hasOwnProperty.call(dict, v) ? dict[v] : v;
+        });
       }
     }
     return null;
@@ -164,6 +168,14 @@
     var nowKey = norm(now);
     var st = states.get(el);
     var srcKey, srcRaw, srcHasEl;
+    /* Bloques que mezclan rótulos y datos (dentro de [data-i18n-partes]): sin clave propia, se traduce cada pieza */
+    if (hasEl && el.closest('[data-i18n-partes]') && lookup(st && nowKey === st.appliedKey ? st.srcKey : nowKey, true) == null && !(st && !st.partes && st.srcKey !== st.appliedKey)) {
+      var tw = document.createTreeWalker(el, 4), n, nodos = [];
+      while ((n = tw.nextNode())) if (hasLetters(n.nodeValue)) nodos.push(n);
+      nodos.forEach(applyText);
+      states.set(el, { srcKey: st && st.partes ? st.srcKey : nowKey, srcRaw: st && st.partes ? st.srcRaw : now, srcHasEl: true, appliedKey: norm(el.innerHTML), partes: true });
+      return;
+    }
     if (st && nowKey === st.appliedKey) { srcKey = st.srcKey; srcRaw = st.srcRaw; srcHasEl = st.srcHasEl; }
     else { srcKey = nowKey; srcRaw = now; srcHasEl = hasEl; }
     var target = current === SOURCE ? null : lookup(srcKey);

@@ -4,11 +4,17 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>LogoDemocracy — Entender la historia para pensar mejor</title>
-  <meta name="description" content="Documentos de cinco minutos sobre lo que quieras comprender, y herramientas para desarrollar pensamiento crítico: Academia, Rey Filósofo, Sophia y Logos.">
+  <meta name="description" content="Lee, crea tus propias lecturas de cinco minutos y examina tus ideas. Una biblioteca con tutor y ocho herramientas para pensar mejor, a solas o con otros.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="LogoDemocracy: herramientas para pensar mejor">
+  <meta property="og:description" content="Lee, crea tus propias lecturas de cinco minutos y examina tus ideas. Una biblioteca con tutor y ocho herramientas para pensar mejor, a solas o con otros.">
+  <meta property="og:url" content="https://logodemocracy.tech/">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Fraunces:opsz,wght@9..144,500;9..144,600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/assets/css/themes.css?v=20261216_231207">
+  <link rel="stylesheet" href="/assets/css/themes.css?v=20261222">
+  <link rel="stylesheet" href="/assets/css/rf-tutor.css?v=20261220c">
+  <link rel="stylesheet" href="/assets/css/inicio.css?v=20261221b">
   <link rel="stylesheet" href="/assets/css/auth-v2.css?v=20261216_231207">
   <script src="/assets/js/theme.js?v=20261216_231207"></script>
   <script>document.documentElement.classList.add('js');</script>
@@ -34,24 +40,6 @@
     .ix-btn.pri { background: var(--ld-accent); color: var(--ld-on-accent); border-color: var(--ld-accent); }
     .ix-btn.pri:hover { filter: brightness(.94); }
 
-    /* documento de ejemplo */
-    .ix-doc { background: var(--ld-card); border: 1px solid var(--ld-border); border-radius: 16px; padding: 22px 22px 20px; box-shadow: 0 10px 30px rgba(0,0,0,.08); }
-    .ix-doc-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 13px; color: var(--ld-muted); margin-bottom: 14px; }
-    .ix-chip { display: inline-block; font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 999px; background: var(--ld-accent-soft); color: var(--ld-accent-soft-text); }
-    .ix-doc h3 { font-family: var(--ix-serif); font-weight: 600; font-size: 24px; line-height: 1.2; margin-bottom: 14px; }
-    .ix-idea { border-left: 3px solid var(--ld-accent); background: var(--ld-surface); border-radius: 0 10px 10px 0; padding: 12px 14px; font-size: 15px; margin-bottom: 16px; }
-    .ix-idea b { display: block; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--ld-muted); margin-bottom: 4px; font-weight: 600; }
-    .ix-lines { display: grid; gap: 8px; margin-bottom: 18px; }
-    .ix-lines i { display: block; height: 8px; border-radius: 4px; background: var(--ld-track); }
-    .ix-lines i:nth-child(2) { width: 92%; } .ix-lines i:nth-child(3) { width: 76%; }
-    .ix-read { height: 6px; border-radius: 3px; background: var(--ld-track); overflow: hidden; margin-bottom: 14px; }
-    .ix-read span { display: block; height: 100%; width: 0; background: var(--ld-accent); border-radius: 3px; }
-    .ix-doc.go .ix-read span { width: 100%; transition: width 5s linear; }
-    .ix-steps { display: flex; gap: 8px; align-items: center; font-size: 13px; color: var(--ld-muted); }
-    .ix-steps i { width: 26px; height: 6px; border-radius: 3px; background: var(--ld-track); }
-    .ix-steps i.on { background: var(--ld-accent); }
-    .ix-ejemplo { font-size: 12px; color: var(--ld-muted); text-align: center; margin-top: 10px; }
-
     /* secciones */
     .ix-sec { padding: 64px 0; border-top: 1px solid var(--ld-border); }
     .ix-sec.alt { background: var(--ld-surface); }
@@ -63,13 +51,6 @@
     .ix-card { background: var(--ld-card); border: 1px solid var(--ld-border); border-radius: 14px; padding: 22px; }
     .ix-card h3 { font-size: 18px; font-weight: 600; line-height: 1.3; margin-bottom: 8px; }
     .ix-card p { color: var(--ld-muted); font-size: 16px; }
-    .ix-num { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 50%; background: var(--ld-accent); color: var(--ld-on-accent); font-weight: 600; font-size: 15px; margin-bottom: 14px; }
-    a.ix-card { display: block; transition: border-color .15s, transform .15s; }
-    a.ix-card:hover { border-color: var(--ld-accent); transform: translateY(-2px); }
-    .ix-tool-name { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
-    .ix-tool-name h3 { margin: 0; }
-    .ix-go { color: var(--ld-accent); font-weight: 600; font-size: 15px; margin-top: 12px; display: inline-block; }
-    .ix-tag { font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 999px; background: var(--ld-accent-soft); color: var(--ld-accent-soft-text); white-space: nowrap; }
 
     /* cierre */
     .ix-close { padding: 72px 0; text-align: center; }
@@ -91,9 +72,7 @@
     @media (prefers-reduced-motion: reduce) {
       html { scroll-behavior: auto; }
       .js .ix-rv { opacity: 1; transform: none; transition: none; }
-      .ix-doc.go .ix-read span { transition: none; }
-      a.ix-card:hover { transform: none; }
-    }
+      }
 
     @media (max-width: 860px) {
       .ix-sec { padding: 48px 0; }
@@ -104,7 +83,6 @@
     }
 
     /* portada (texto original, centrada) */
-    .ix-kicker { font-size: 13px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--ld-accent); margin-bottom: 14px; }
     .ix-hero h1 { font-family: var(--ix-serif); font-weight: 600; line-height: 1.1; letter-spacing: -.01em; }
     .ix-lead { font-size: 19px; color: var(--ld-muted); max-width: 34em; margin-bottom: 28px; }
     .ix-cta { display: flex; flex-wrap: wrap; gap: 12px; }
@@ -114,10 +92,6 @@
     .ix-hero h1 { font-size: clamp(34px, 5.6vw, 58px); margin-bottom: 22px; }
     .ix-hero .ix-lead { margin-left: auto; margin-right: auto; }
     .ix-hero .ix-cta { justify-content: center; }
-    .ix-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 28px; }
-    .ix-chip-link { display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px; border: 1px solid var(--ld-border); border-radius: 999px; background: var(--ld-card); font-size: 15px; color: var(--ld-text); }
-    .ix-chip-link:hover { border-color: var(--ld-accent); }
-    .ix-chip-link span { color: var(--ld-accent); font-weight: 600; }
 
     /* fundamento */
     .ix-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; margin-bottom: 36px; }
@@ -140,45 +114,16 @@
     .ix-callout p { margin: 0 0 10px; } .ix-callout p:last-child { margin: 0; color: var(--ld-muted); }
     .ix-q { text-align: center; font-weight: 600; font-family: var(--ix-serif); font-size: 22px; line-height: 1.35; margin-top: 26px !important; }
 
-    /* academia */
-    .ix-aca { display: grid; grid-template-columns: 1.05fr .95fr; gap: 44px; align-items: start; }
-    .ix-aca h2 { max-width: 12em; }
-    .ix-aca p { margin-bottom: 14px; }
-    .ix-feat { list-style: none; padding: 0; margin: 18px 0 24px; display: grid; gap: 10px; }
-    .ix-feat li { display: flex; gap: 12px; align-items: flex-start; font-size: 16px; }
-    .ix-feat li::before { content: ""; flex: none; width: 8px; height: 8px; margin-top: 10px; border-radius: 50%; background: var(--ld-accent); }
-    .ix-chat { background: var(--ld-card); border: 1px solid var(--ld-border); border-radius: 16px; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,.08); }
-    .ix-chat-h { display: flex; align-items: center; gap: 10px; padding: 12px 16px; border-bottom: 1px solid var(--ld-border); font-size: 14px; font-weight: 600; background: var(--ld-surface); }
-    .ix-chat-h i { width: 8px; height: 8px; border-radius: 50%; background: var(--ld-accent); }
-    .ix-chat-b { padding: 16px; display: grid; gap: 12px; min-height: 380px; align-content: start; }
-    .ix-msg { max-width: 88%; padding: 11px 14px; border-radius: 14px; font-size: 15px; line-height: 1.55; opacity: 0; transform: translateY(8px); transition: opacity .5s, transform .5s; }
-    .ix-msg.show { opacity: 1; transform: none; }
-    .ix-msg.rey { background: var(--ld-surface); border: 1px solid var(--ld-border); justify-self: start; }
-    .ix-msg.yo { background: var(--ld-accent); color: var(--ld-on-accent); justify-self: end; }
-    .ix-chat-f { padding: 12px 16px; border-top: 1px solid var(--ld-border); font-size: 13px; color: var(--ld-muted); }
-
-    /* biblioteca personal */
-    .ix-why { max-width: 44em; margin-bottom: 36px; }
-    .ix-why p { margin-bottom: 14px; }
-    .ix-why p.big { font-family: var(--ix-serif); font-size: clamp(22px, 3vw, 28px); line-height: 1.3; color: var(--ld-text); }
-    .ix-how { display: grid; grid-template-columns: 1.1fr .9fr; gap: 36px; align-items: start; }
-    .ix-how .ix-grid { gap: 14px; }
-    .ix-how .ix-card { display: grid; grid-template-columns: auto 1fr; gap: 0 16px; align-items: start; }
-    .ix-how .ix-num { margin: 0; grid-row: span 2; }
-    .ix-how .ix-card h3 { margin-bottom: 4px; }
     @media (max-width: 860px) {
       .ix-hero { padding: 48px 0 44px; }
-      .ix-cols, .ix-aca, .ix-how { grid-template-columns: 1fr; gap: 28px; }
+      .ix-cols { grid-template-columns: 1fr; gap: 28px; }
       .ix-formula { grid-template-columns: 1fr; }
       .ix-op { text-align: center; line-height: 1; }
       .ix-att { padding: 26px 20px; }
-      .ix-chat-b { min-height: 0; }
-      .ix-chips .ix-chip-link { width: 100%; justify-content: space-between; }
     }
-    @media (prefers-reduced-motion: reduce) { .ix-msg { opacity: 1; transform: none; transition: none; } }
   </style>
   <meta name="ld-i18n" content="common,index">
-  <script src="/assets/js/i18n.js?v=20261216_233514" defer></script>
+  <script src="/assets/js/i18n.js?v=20261222" defer></script>
 </head>
 <body>
 
@@ -190,7 +135,7 @@
         <div class="pc-list" id="pcList" role="menu" hidden><a role="menuitem" href="/" aria-current="page">Inicio</a><div class="pc-sep" aria-hidden="true"></div><a role="menuitem" href="/pages/archive-template.html">Academia<small>Biblioteca para leer y comprender</small></a><a role="menuitem" href="/pages/logos.html">Logos<small>Entender un desacuerdo</small></a><a role="menuitem" href="/pages/sophia.html">Sophia<small>Examinar tu razonamiento</small></a><a role="menuitem" href="/pages/rey-filosofo.html">Rey Fil&oacute;sofo<small>Tu perfil y tu progreso</small></a><a role="menuitem" href="/pages/clio.html">Cl&iacute;o<small>Investigar el origen de una ley</small></a><a role="menuitem" href="/pages/principia.html">Principia Matem&aacute;tica<small>La matem&aacute;tica como lenguaje</small></a><a role="menuitem" href="/pages/en-que-se-parece.html">&iquest;En qu&eacute; se parece?<small>Comparar con la mirada de Bateson</small></a><div class="pc-sep" aria-hidden="true"></div><a role="menuitem" href="/pages/agora.html">&Aacute;gora<small>Conversar con quien piensa distinto</small></a></div>
       </div>
     <div class="ix-right">
-      <div class="lg-menu" data-lang-switch></div><div class="theme-switch"><button type="button" class="theme-cycle" data-theme-cycle aria-label="Cambiar color de la p&aacute;gina"><span class="ts-dot" aria-hidden="true"></span><span data-no-i18n>Color</span><span class="ts-live" role="status" aria-live="polite"></span></button></div>
+      <div class="lg-menu" data-lang-switch></div><div class="theme-switch"><button type="button" class="theme-cycle" data-theme-cycle aria-label="Cambiar color de la p&aacute;gina"><span class="ts-dot" aria-hidden="true"></span><span>Color</span><span class="ts-live" data-no-i18n role="status" aria-live="polite"></span></button></div>
       <div id="ld-header-auth" data-no-i18n></div>
     </div>
   </div>
@@ -199,23 +144,231 @@
 <main>
   <section class="ix-hero" id="inicio">
     <div class="ix-wrap">
-      <p class="ix-kicker ix-rv">Democracia Aumentada</p>
-      <h1 class="ix-rv" style="--d:80ms">La democracia es un proceso de pensamiento colectivo.</h1>
-      <p class="ix-lead ix-rv" style="--d:160ms">Tecnología e Inteligencia artificial al servicio de la deliberación, la educación y la ciudadanía.</p>
-      <div class="ix-cta ix-rv" style="--d:240ms"><a class="ix-btn pri" href="#concepto">Explorar el ecosistema ↓</a></div>
-      <div class="ix-chips ix-rv" style="--d:320ms">
-        <a class="ix-chip-link" href="/pages/sophia.html">Desafía tu manera de pensar con Sophia <span>→</span></a>
-        <a class="ix-chip-link" href="/pages/logos.html">Piensa con otros en Logos <span>→</span></a>
-        <a class="ix-chip-link" href="/pages/archive-template.html">Conocer al Rey Filósofo en la Academia <span>→</span></a>
+      <h1 class="ix-rv">La democracia es un proceso de pensamiento colectivo.</h1>
+      <p class="ix-lead ix-rv" style="--d:100ms">Tecnología e Inteligencia artificial al servicio de la deliberación, la educación y la ciudadanía.</p>
+      <div class="ix-cta ix-rv" style="--d:200ms"><a class="ix-btn pri" href="#empezar">Elegir por dónde empezar</a></div>
+    </div>
+  </section>
+
+  <section class="ix-sec alt" id="empezar">
+    <div class="ix-wrap">
+      <h2>¿Qué te trae por aquí?</h2>
+      <p class="ix-sub">Cada herramienta es una prótesis cognitiva: no piensa por ti, te ayuda a hacer algo que a solas cuesta más.</p>
+      <ul class="ix-idx">
+        <li><a href="#academia"><span class="ix-idx-q">Quiero leer algo que valga la pena</span> <span class="ix-idx-m">Academia</span></a></li>
+        <li><a href="#tutor"><span class="ix-idx-q">Leo algo y no lo entiendo</span> <span class="ix-idx-m">El tutor</span></a></li>
+        <li><a href="#sophia"><span class="ix-idx-q">No sé si mi argumento se sostiene</span> <span class="ix-idx-m">Sophia</span></a></li>
+        <li><a href="#logos"><span class="ix-idx-q">Discutimos y no avanzamos</span> <span class="ix-idx-m">Logos</span></a></li>
+        <li><a href="#clio"><span class="ix-idx-q">Quiero saber de dónde salió una ley</span> <span class="ix-idx-m">Clío</span></a></li>
+        <li><a href="#principia"><span class="ix-idx-q">Las matemáticas me cuestan</span> <span class="ix-idx-m">Principia</span></a></li>
+        <li><a href="#parecido"><span class="ix-idx-q">Dos cosas me recuerdan una a la otra</span> <span class="ix-idx-m">¿En qué se parece?</span></a></li>
+        <li><a href="#agora"><span class="ix-idx-q">Quiero escuchar a quien piensa distinto</span> <span class="ix-idx-m">Ágora</span></a></li>
+        <li><a href="#rey-filosofo"><span class="ix-idx-q">Quiero saber cómo aprendo</span> <span class="ix-idx-m">Rey Filósofo</span></a></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="ix-sec" id="academia">
+    <div class="ix-wrap">
+      <p class="ix-mod">Academia</p>
+      <h2>Una biblioteca con profesor incorporado</h2>
+      <p class="ix-sub">Cuatro maneras de leer, desde cinco minutos hasta un libro completo. Y si algo no se entiende, el Rey Filósofo está al lado para explicarlo a tu medida.</p>
+      <div class="ix-ests">
+        <article class="ix-est">
+          <svg class="ix-obj" viewBox="0 0 120 84" aria-hidden="true" focusable="false"><rect class="b" x="36" y="6" width="48" height="66" rx="3"/><path class="l" d="M45 20h30M45 29h30M45 38h22"/><path class="a" d="M45 54h30"/><path class="p" d="M10 78h100"/></svg>
+          <h3>Lecturas de 5 minutos</h3>
+          <p>Textos breves sobre democracia, pensamiento crítico e inteligencia artificial. Una sola idea, bien explicada.</p>
+          
+          <p class="ix-est-a"><a class="ix-lnk" href="/pages/archive-template.html">Leer algo ahora</a></p>
+        </article>
+        <article class="ix-est">
+          <svg class="ix-obj" viewBox="0 0 120 84" aria-hidden="true" focusable="false"><rect class="b" x="8" y="22" width="38" height="50" rx="3"/><rect class="b" x="25" y="19" width="38" height="53" rx="3"/><rect class="b" x="42" y="16" width="38" height="56" rx="3"/><rect class="b" x="59" y="13" width="38" height="59" rx="3"/><rect class="b" x="76" y="10" width="38" height="62" rx="3"/><path class="l" d="M84 26h22M84 34h22M84 42h14"/><path class="p" d="M4 78h112"/></svg>
+          <h3>Crear mis documentos</h3>
+          <p>Escribe el tema que quieras, desde la Fórmula 1 hasta la filosofía estoica. Recibes cinco lecturas de unos cinco minutos, hechas para ti.</p>
+          <p class="ix-est-n">Necesitas iniciar sesión.</p>
+          <p class="ix-est-a"><a class="ix-lnk" href="/pages/archive-template.html#espacio=crear">Crear mis lecturas</a></p>
+        </article>
+        <article class="ix-est">
+          <svg class="ix-obj" viewBox="0 0 120 84" aria-hidden="true" focusable="false"><rect class="f" x="18" y="8" width="20" height="64" rx="2"/><rect class="b" x="40" y="16" width="15" height="56" rx="2"/><rect class="b" x="57" y="4" width="24" height="68" rx="2"/><rect class="f" x="84" y="22" width="13" height="50" rx="2" transform="rotate(9 90 72)"/><path class="l" d="M23 18h10M23 23h10M62 16h14M62 21h14"/><path class="p" d="M8 78h104"/></svg>
+          <h3>Libros completos</h3>
+          <p>Más de 70.000 libros de dominio público del Proyecto Gutenberg, para leer enteros aquí. El libro recuerda dónde quedaste.</p>
+          
+          <p class="ix-est-a"><a class="ix-lnk" href="/pages/archive-template.html#espacio=libros">Buscar un libro</a></p>
+        </article>
+        <article class="ix-est">
+          <svg class="ix-obj" viewBox="0 0 120 84" aria-hidden="true" focusable="false"><path class="b" d="M60 22C46 12 26 12 12 18v52c14-6 34-6 48 4 14-10 34-10 48-4V18C94 12 74 12 60 22z"/><path class="l" d="M60 22v52"/><circle class="f" cx="35" cy="36" r="9"/><path class="a" d="M20 58c8-9 14-9 20-2s10 4 14 1"/><path class="l" d="M72 34h24M72 43h24M72 52h15"/></svg>
+          <h3>Leer con tus hijos</h3>
+          <p>Cuentos ilustrados para leer en voz alta, incluso antes de que aprendan a leer. Puedes elegirlos por tema y nivel.</p>
+          
+          <p class="ix-est-a"><a class="ix-lnk" href="/pages/archive-template.html#espacio=ninos">Elegir un cuento</a></p>
+        </article>
       </div>
+      <div class="ix-cta"><a class="ix-btn pri" href="/pages/archive-template.html">Entrar a la Academia</a></div>
+    </div>
+  </section>
+
+  <section class="ix-sec alt" id="biblioteca-personal">
+    <div class="ix-wrap ix-how">
+      <div>
+        <h2>Cinco minutos para detenerte y profundizar en algo</h2>
+        <p>Una lectura de cinco minutos te desconecta por un rato de lo que estás haciendo y te invita a quedarte con una sola idea. No importa cuál sea: algo que te intriga, una época, un concepto, una duda. Lo que importa es decidir dónde poner tu atención y sostenerla el tiempo suficiente para comprender.</p>
+        <div class="ix-cta"><a class="ix-btn pri" href="/pages/archive-template.html#espacio=crear">Crear mis lecturas</a></div>
+        <p class="ix-note">Para crear tus propios documentos necesitas iniciar sesión.</p>
+      </div>
+      <ol class="ix-pasos">
+        <li><h3>Elige algo que te importe</h3><p>Escribe el tema, para qué lo necesitas y cuánto sabes. Si quieres, también el estilo.</p></li>
+        <li><h3>Mira el plan en segundos</h3><p>Aparecen los cinco títulos con su resumen y sus ideas fuerza, desde lo más básico.</p></li>
+        <li><h3>Empieza a leer el primero</h3><p>Mientras lees, el Rey Filósofo escribe los otros cuatro. Quedan guardados en tu cuenta.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="ix-sec" id="tutor">
+    <div class="ix-wrap">
+      <p class="ix-mod">El tutor</p>
+      <h2>No te da la respuesta: te ayuda a llegar</h2>
+      <p class="ix-sub">Mientras lees, abre al Rey Filósofo al costado. Pídele una pista, un ejemplo o una comparación, y luego explícale la idea con tus palabras.</p>
+      <div class="ix-demo" id="ixDemo" role="group" aria-label="Demostración del chat con el Rey Filósofo, dentro de la Academia">
+        <div class="ix-demo-doc">
+          <p class="ix-demo-crumb">Academia / Documento 1 de 5</p>
+          <h3>Por qué las sociedades escriben sus leyes</h3>
+          <p>Una norma escrita permite que muchas personas coordinen lo que esperan unas de otras, sin depender de una sola voz.</p>
+          <p>Cuando una regla vive solo en la memoria, quien la recuerda decide también qué dice. <mark>Al escribirla, la regla se separa de quien la cuenta: otros pueden leerla, compararla y discutirla.</mark></p>
+          <p>Por eso escribir una ley no solo la conserva. También la abre a la crítica.</p>
+        </div>
+        <div class="ix-demo-chat" id="rey-filosofo-root"></div>
+      </div>
+      <div class="ix-demo-bar"><p class="ix-note">Conversación de ejemplo, con la interfaz real del tutor.</p><button type="button" class="ix-btn ix-btn-s" id="ixDemoBtn" hidden>Pausar</button></div>
+      <div class="ix-cta"><a class="ix-btn pri" href="/pages/archive-template.html">Leer con el tutor al lado</a></div>
+    </div>
+  </section>
+
+  <section class="ix-sec alt" id="sophia">
+    <div class="ix-wrap ix-m">
+      <div>
+        <p class="ix-mod">Sophia</p>
+        <h2>¿Tu argumento se sostiene?</h2>
+        <p class="ix-sub">Pega un texto o escribe una idea. Sophia marca las partes que vale la pena revisar y te muestra por qué. No pone nota ni dice quién tiene razón.</p>
+        <div class="ix-cta"><a class="ix-btn pri" href="/pages/sophia.html">Examinar una idea mía</a></div>
+      </div>
+      <figure class="ix-mx ix-sx">
+        <blockquote>«<mark>Todos</mark> los políticos son iguales, por eso no vale la pena votar».</blockquote>
+        <figcaption><b>Generaliza sin un dato que lo respalde.</b> <span>¿La conclusión es más amplia que los casos que la sostienen?</span></figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="ix-sec" id="logos">
+    <div class="ix-wrap ix-m">
+      <div>
+        <p class="ix-mod">Logos</p>
+        <h2>Entiende en qué están en desacuerdo</h2>
+        <p class="ix-sub">Escribe dos posiciones. Logos reconstruye cada una, muestra en qué coinciden y encuentra el punto exacto donde se separan.</p>
+        <div class="ix-cta"><a class="ix-btn pri" href="/pages/logos.html">Comparar dos posiciones</a></div>
+      </div>
+      <figure class="ix-mx ix-lx">
+        <div class="ix-lx-p"><p>«Las tareas refuerzan lo aprendido en clases».</p></div>
+        <div class="ix-lx-p"><p>«Las tareas quitan tiempo para descansar y aprender de otras formas».</p></div>
+        <figcaption>
+          <p><b>Coinciden</b> en que lo importante es aprender mejor.</p>
+          <p><b>Se separan</b> en el camino, no en el objetivo.</p>
+        </figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="ix-sec alt" id="clio">
+    <div class="ix-wrap ix-m">
+      <div>
+        <p class="ix-mod">Clío</p>
+        <h2>¿De dónde salió esa ley?</h2>
+        <p class="ix-sub">Parte por algo que te inquieta: la cuenta de la luz, tu pensión, el agua de tu comuna. Clío busca los proyectos de ley relacionados y te ayuda a reconstruir quién los cambió y quién los votó.</p>
+        <div class="ix-cta"><a class="ix-btn pri" href="/pages/clio.html">Investigar una ley</a></div>
+      </div>
+      <figure class="ix-mx ix-cx">
+        <figcaption>El agua en Chile: once años para cambiar una ley</figcaption>
+        <div class="ix-voto"><p>2016</p><div class="ix-voto-b" aria-hidden="true"><i style="flex:63"></i><i class="no" style="flex:32"></i></div><p>63 a favor, 32 en contra</p></div>
+        <div class="ix-voto"><p>2022</p><div class="ix-voto-b" aria-hidden="true"><i style="flex:128"></i><i class="no" style="flex:2"></i></div><p>128 a favor, 2 en contra</p></div>
+        <p class="ix-cx-q">¿Qué cambió en el camino?</p>
+        <p><a class="ix-lnk" href="/pages/clio-caso.html">Leer esta investigación</a></p>
+      </figure>
+    </div>
+  </section>
+
+  <section class="ix-sec" id="principia">
+    <div class="ix-wrap ix-m">
+      <div>
+        <p class="ix-mod">Principia Matemática</p>
+        <h2>La matemática también se lee</h2>
+        <p class="ix-sub">Empieza desde los números con signo y llega hasta el cálculo, con problemas cotidianos y la historia de quienes inventaron cada idea.</p>
+        <div class="ix-cta"><a class="ix-btn pri" href="/pages/principia.html">Encontrar mi punto de partida</a></div>
+      </div>
+      <figure class="ix-mx ix-px">
+        <p>Un taxi cobra $500 de bajada y $300 por kilómetro. Si pagaste $3.200, ¿cuántos kilómetros recorriste?</p>
+        <p class="ix-ec" data-no-i18n>500 + 300<i>x</i> = 3.200</p>
+      </figure>
+    </div>
+  </section>
+
+  <section class="ix-sec alt" id="parecido">
+    <div class="ix-wrap ix-m">
+      <div>
+        <p class="ix-mod">¿En qué se parece?</p>
+        <h2>Compara dos cosas y descubre qué las conecta</h2>
+        <p class="ix-sub">Primero dices lo que intuyes. Después subes por tres niveles de parecido, con la mirada de Gregory Bateson.</p>
+        <div class="ix-cta"><a class="ix-btn pri" href="/pages/en-que-se-parece.html">Comparar dos cosas</a></div>
+      </div>
+      <figure class="ix-mx ix-bx">
+        <p class="ix-bx-par"><span>Un cangrejo</span> <span>Una langosta</span></p>
+        <ul>
+          <li><b>A simple vista</b> Caparazón, tenazas y mar.</li>
+          <li><b>En su estructura</b> Las mismas partes, con otras proporciones.</li>
+          <li><b>La pauta que conecta</b> Un mismo plan que se dobla, se estira y se transforma.</li>
+        </ul>
+      </figure>
+    </div>
+  </section>
+
+  <section class="ix-sec" id="agora">
+    <div class="ix-wrap ix-m">
+      <div>
+        <p class="ix-mod">Ágora, en etapa piloto</p>
+        <h2>Conversa con quien piensa distinto</h2>
+        <p class="ix-sub">Conversaciones uno a uno para entenderse, no para ganar. Antes de responder, cuentas con tus palabras lo que entendiste de la otra persona.</p>
+        <div class="ix-cta"><a class="ix-btn pri" href="/pages/agora.html">Conocer Ágora</a></div>
+        <p class="ix-note">Antes de entrar debes confirmar tu edad.</p>
+      </div>
+      <figure class="ix-mx ix-ax">
+        <p class="ix-ax-o">«Para mí la seguridad va primero: sin ella no hay libertad posible».</p>
+        <p class="ix-ax-e"><b>Lo que entendí de ti</b> Que la seguridad te importa porque te permite ser libre.</p>
+        <p class="ix-ax-r">Eso es lo que quise decir.</p>
+      </figure>
+    </div>
+  </section>
+
+  <section class="ix-sec alt" id="rey-filosofo">
+    <div class="ix-wrap ix-m">
+      <div>
+        <p class="ix-mod">Rey Filósofo</p>
+        <h2>Mira cómo aprendes</h2>
+        <p class="ix-sub">Lo que lees, explicas y practicas va formando tu perfil de aprendizaje. No es una nota: son hipótesis que cambian cuando aparece nueva evidencia.</p>
+        <div class="ix-cta"><a class="ix-btn pri" href="/pages/rey-filosofo.html">Ver mi perfil</a></div>
+      </div>
+      <figure class="ix-mx ix-rx">
+        <ul>
+          <li>Leíste un documento y lo explicaste con tus palabras.</li>
+          <li>Respondiste un microtest.</li>
+          <li>Resolviste un ejercicio en Principia.</li>
+        </ul>
+        <figcaption><b>Una hipótesis sobre cómo aprendes</b> <span>Muestra en qué evidencias se apoya.</span></figcaption>
+      </figure>
     </div>
   </section>
 
   <section class="ix-sec" id="concepto">
     <div class="ix-wrap">
-      <p class="ix-kicker ix-rv">Fundamento</p>
-      <h2 class="ix-rv">¿Qué significa Democracia Aumentada?</h2>
-      <div class="ix-cols ix-rv" style="margin-top:26px">
+      <h2 >¿Qué significa Democracia Aumentada?</h2>
+      <div class="ix-cols" style="margin-top:26px">
         <div>
           <p>La democracia es, en su esencia, un proceso de comunicación colectiva. Las tecnologías que median esa comunicación determinan las formas en que los ciudadanos deliberan, aprenden y deciden.</p>
           <p>La inteligencia artificial no reemplaza al ciudadano. Aumenta sus capacidades cognitivas: ayuda a comprender argumentos complejos, detecta manipulación, facilita el diálogo y estructura el conocimiento compartido.</p>
@@ -226,7 +379,7 @@
           <p>No es una herramienta de eficiencia. Es un sistema de pensamiento colectivo asistido, diseñado para profundizar —no simplificar— la experiencia democrática.</p>
         </div>
       </div>
-      <div class="ix-formula ix-rv" role="img" aria-label="Democracia más Educación más I.A. igual LogoDemocracy">
+      <div class="ix-formula" role="img" aria-label="Democracia más Educación más I.A. igual LogoDemocracy">
         <div class="ix-fb"><b>Democracia</b><span>Participación, representación, deliberación colectiva</span></div>
         <span class="ix-op" aria-hidden="true">+</span>
         <div class="ix-fb"><b>Educación</b><span>Formación continua, metacognición, ciudadanía crítica</span></div>
@@ -240,7 +393,7 @@
 
   <section class="ix-sec alt" id="atencion">
     <div class="ix-wrap">
-      <div class="ix-att ix-rv">
+      <div class="ix-att">
         <h2>Voluntad colectiva: pensar juntos aquello que nos importa</h2>
         <p><b>Nuestra atención es limitada.</b></p>
         <p>Y nuestra atención tiene valor. Durante años hemos construido tecnologías cada vez más eficientes para capturarla, fragmentarla y mantenerla ocupada. El problema es que cada minuto que entregamos a algo deja de estar disponible para otra cosa.</p>
@@ -260,73 +413,10 @@
     </div>
   </section>
 
-  <section class="ix-sec" id="academia">
-    <div class="ix-wrap ix-aca">
-      <div>
-        <p class="ix-kicker ix-rv">Academia</p>
-        <h2 class="ix-rv">Una biblioteca con profesor incorporado</h2>
-        <p class="ix-rv">La Academia es una biblioteca digital viva para aprender, comprender y desarrollar ideas. Reúne documentos de lectura de unos cinco minutos, conocimientos, herramientas y aportaciones ciudadanas en un mismo lugar, con la ayuda de inteligencia artificial para mejorar la comprensión de lectura y facilitar el aprendizaje.</p>
-        <p class="ix-rv">Y tiene un profesor incorporado: el Rey Filósofo, un tutor personalizado que te explica a tu medida, con peras y manzanas. Puedes aprender sobre democracia y pensamiento crítico, descubrir cómo desarrollar tus propias ideas con inteligencia artificial, conocer los instrumentos de LogoDemocracy o publicar tus propios documentos para someterlos al análisis de Sophia.</p>
-        <ul class="ix-feat ix-rv">
-          <li>Aprende con bibliotecas creadas para ciudadanos</li>
-          <li>Lee acompañado por el Rey Filósofo</li>
-          <li>Examina tus ideas con Sophia</li>
-          <li>Comparte y desarrolla tus propias ideas</li>
-          <li>Aprende a pensar críticamente en el mundo digital</li>
-        </ul>
-        <div class="ix-cta ix-rv"><a class="ix-btn pri" href="/pages/archive-template.html">Entrar a la Academia →</a></div>
-      </div>
-      <div class="ix-rv" style="--d:120ms">
-        <div class="ix-chat" id="ixChat" aria-label="Ejemplo de conversación con el Rey Filósofo">
-          <div class="ix-chat-h"><i></i>Rey Filósofo · tutor cognitivo</div>
-          <div class="ix-chat-b">
-            <div class="ix-msg rey">¿Qué te gustaría aprender hoy?</div>
-            <div class="ix-msg yo">¿Qué significa la pauta que conecta?</div>
-            <div class="ix-msg rey">Es una idea de Gregory Bateson que nos invita a mirar cómo se relacionan las cosas. Una pauta es un patrón que se repite en esas relaciones. Por eso, para entender algo, no basta con mirar cada parte por separado: también hay que observar cómo se conectan entre sí.</div>
-            <div class="ix-msg yo">¿Y eso de qué me sirve?</div>
-            <div class="ix-msg rey">Te sirve para entender mejor lo que pasa a tu alrededor. Cuando algo parece complicado, puedes dejar de mirar solo cada cosa por separado y preguntarte cómo se relacionan. A veces, al mirar esas conexiones, aparece una explicación que antes no podías ver.</div>
-          </div>
-          <div class="ix-chat-f">Ejemplo ilustrativo de una conversación</div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section class="ix-sec alt" id="biblioteca-personal">
-    <div class="ix-wrap">
-      <p class="ix-kicker ix-rv">Tu biblioteca personal</p>
-      <h2 class="ix-rv">Crea tu propia biblioteca: cómo funciona</h2>
-      <div class="ix-why ix-rv" style="margin-top:20px">
-        <p class="big">Cinco minutos para detenerte y profundizar en algo.</p>
-        <p>Una lectura de cinco minutos te desconecta por un rato de lo que estás haciendo y te invita a quedarte con una sola idea. No importa cuál sea: algo que te intriga, una época, un concepto, una duda. Lo que importa es decidir dónde poner tu atención y sostenerla el tiempo suficiente para comprender.</p>
-        <p>En tu biblioteca personal tú eliges el tema, y el Rey Filósofo, con ayuda de la inteligencia artificial, prepara los documentos a tu medida.</p>
-      </div>
-      <div class="ix-how">
-        <div class="ix-grid">
-          <div class="ix-card ix-rv"><span class="ix-num">1</span><h3>Elige algo que te importe</h3><p>Escribe el tema y cuéntale cuánto sabes de él, para qué lo necesitas y con qué estilo prefieres leerlo.</p></div>
-          <div class="ix-card ix-rv" style="--d:100ms"><span class="ix-num">2</span><h3>Recibe cinco documentos</h3><p>Cinco lecturas encadenadas de unos cinco minutos cada una, que parten desde lo más básico y destacan sus ideas fuerza.</p></div>
-          <div class="ix-card ix-rv" style="--d:200ms"><span class="ix-num">3</span><h3>Lee, pregunta y piensa</h3><p>Pregúntale al Rey Filósofo lo que no entiendas, examina tu razonamiento con Sophia o contrasta posiciones en Logos.</p></div>
-        </div>
-        <div class="ix-rv" style="--d:150ms">
-          <div class="ix-doc" id="ixDoc" aria-label="Ejemplo ilustrativo de un documento">
-            <div class="ix-doc-top"><span class="ix-chip">Documento 1 de 5</span><span>5 min de lectura</span></div>
-            <h3>Por qué las sociedades escriben sus leyes</h3>
-            <div class="ix-idea"><b>Idea central</b>Una norma escrita permite que muchas personas coordinen lo que esperan unas de otras, sin depender de una sola voz.</div>
-            <div class="ix-lines" aria-hidden="true"><i></i><i></i><i></i></div>
-            <div class="ix-read" aria-hidden="true"><span></span></div>
-            <div class="ix-steps" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i><i></i></div>
-          </div>
-          <p class="ix-ejemplo">Ejemplo ilustrativo</p>
-        </div>
-      </div>
-      <div class="ix-cta ix-rv" style="margin-top:28px"><a class="ix-btn pri" href="/pages/rey-filosofo.html">Crear mi biblioteca →</a></div>
-      <p class="ix-note ix-rv">Para crear tus propios documentos necesitas iniciar sesión.</p>
-    </div>
-  </section>
-
   <section class="ix-close">
     <div class="ix-wrap">
-      <blockquote class="ix-rv">La democracia no necesita ciudadanos perfectos. <span>Necesita ciudadanos que nunca dejen de aprender.</span></blockquote>
+      <blockquote>La democracia no necesita ciudadanos perfectos. <span>Necesita ciudadanos que nunca dejen de aprender.</span></blockquote>
+      <div class="ix-cta"><a class="ix-btn pri" href="#empezar">Elegir por dónde empezar</a></div>
     </div>
   </section>
 </main>
@@ -334,7 +424,7 @@
 <footer class="ix-foot">
   <div class="ix-wrap">
     <div><span class="ix-logo">LOGODEMOCRACY</span><p>Democracia aumentada · Pensamiento colectivo asistido</p></div>
-    <nav aria-label="Ecosistema"><b>Ecosistema</b><a href="/pages/archive-template.html">Academia</a><a href="/pages/rey-filosofo.html">Rey Filósofo</a><a href="/pages/sophia.html">Sophia</a><a href="/pages/logos.html">Logos</a></nav>
+    <nav aria-label="Ecosistema" class="ix-foot-n"><b>Ecosistema</b><div><a href="/pages/archive-template.html">Academia</a></div><div><a href="/pages/sophia.html">Sophia</a></div><div><a href="/pages/logos.html">Logos</a></div><div><a href="/pages/clio.html">Clío</a></div><div><a href="/pages/principia.html">Principia Matemática</a></div><div><a href="/pages/en-que-se-parece.html">¿En qué se parece?</a></div><div><a href="/pages/agora.html">Ágora</a></div><div><a href="/pages/rey-filosofo.html">Rey Filósofo</a></div></nav>
     <div><b>Contacto</b><a href="mailto:contacto@logodemocracy.tech">contacto@logodemocracy.tech</a><p style="margin-top:8px">Una plataforma en construcción abierta.</p></div>
     <div class="ix-copy">© 2026 LogoDemocracy</div>
   </div>
@@ -343,29 +433,11 @@
 <script>
 (function () {
   var els = document.querySelectorAll('.ix-rv');
-  if (!('IntersectionObserver' in window)) { els.forEach(function (e) { e.classList.add('vis'); }); return; }
-  var io = new IntersectionObserver(function (es) {
-    es.forEach(function (x) { if (x.isIntersecting) { x.target.classList.add('vis'); io.unobserve(x.target); } });
-  }, { threshold: 0.12 });
-  els.forEach(function (e) { io.observe(e); });
-  var d = document.getElementById('ixDoc');
-  if (d) { var io2 = new IntersectionObserver(function (es) { if (es[0].isIntersecting) { d.classList.add('go'); io2.disconnect(); } }, { threshold: 0.4 }); io2.observe(d); }
-  var chat = document.getElementById('ixChat');
-  if (chat) {
-    var msgs = [].slice.call(chat.querySelectorAll('.ix-msg'));
-    var calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (calm || !('IntersectionObserver' in window)) { msgs.forEach(function (m) { m.classList.add('show'); }); }
-    else {
-      var io3 = new IntersectionObserver(function (es) {
-        if (!es[0].isIntersecting) return; io3.disconnect();
-        msgs.forEach(function (m, i) { setTimeout(function () { m.classList.add('show'); }, 600 + i * 1700); });
-      }, { threshold: 0.3 });
-      io3.observe(chat);
-    }
-  }
+  requestAnimationFrame(function () { els.forEach(function (e) { e.classList.add('vis'); }); });
 })();
 </script>
+<script src="/assets/js/inicio-tutor.js?v=20261221" defer></script>
 <script src="/assets/js/menu-pc.js?v=20261216_231207"></script>
-<script src="/assets/js/platform/identity/HeaderAuth.js?v=13"></script>
+<script src="/assets/js/platform/identity/HeaderAuth.js?v=14"></script>
 </body>
 </html>

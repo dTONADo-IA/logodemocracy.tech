@@ -307,7 +307,8 @@ async function runBackgroundAudit({ force = false } = {}) {
           .findOne({
             docId: file,
             content_hash: contentHash,
-            protocol_version: PROTOCOL.version
+            protocol_version: PROTOCOL.version,
+            engine_version: require("./assets/js/sophiaEngineV4.js").version // si cambia el motor, el análisis guardado ya no sirve
           });
 
         if (cached) {
@@ -334,9 +335,10 @@ async function runBackgroundAudit({ force = false } = {}) {
 
       const startedAt = Date.now();
 
-      const report = await evaluate({
+      // Esta evaluación se guarda y la ven todas las personas: siempre en español.
+      const report = await require("./modules/idiomaIA").enEspanol(() => evaluate({
         text: textContent
-      });
+      }));
 
       const duration = Date.now() - startedAt;
 
@@ -359,6 +361,7 @@ async function runBackgroundAudit({ force = false } = {}) {
               docId: file,
               content_hash: contentHash,
               protocol_version: PROTOCOL.version,
+              engine_version: require("./assets/js/sophiaEngineV4.js").version,
               result: report,
               evaluated_at: new Date(),
               audit_forced: force
@@ -669,7 +672,8 @@ app.get(
         .collection("sophia_document_cache")
         .findOne({
           docId: docId,
-          protocol_version: PROTOCOL.version
+          protocol_version: PROTOCOL.version,
+          engine_version: require("./assets/js/sophiaEngineV4.js").version // si cambia el motor, el análisis guardado ya no sirve
         });
 
       if (cached) {
@@ -765,7 +769,8 @@ app.post(
         .collection("sophia_document_cache")
         .findOne({
           docId,
-          protocol_version: PROTOCOL.version
+          protocol_version: PROTOCOL.version,
+          engine_version: require("./assets/js/sophiaEngineV4.js").version // si cambia el motor, el análisis guardado ya no sirve
         });
 
       if (cached) {
@@ -788,9 +793,10 @@ app.post(
         .update(normalizedText)
         .digest("hex");
 
-      const report = await evaluate({
+      // Esta copia la leen todas las personas: se genera siempre en español.
+      const report = await require("./modules/idiomaIA").enEspanol(() => evaluate({
         text: normalizedText
-      });
+      }));
 
       await db
         .collection("sophia_document_cache")
@@ -801,6 +807,7 @@ app.post(
               docId,
               content_hash: contentHash,
               protocol_version: PROTOCOL.version,
+              engine_version: require("./assets/js/sophiaEngineV4.js").version,
               result: report,
               evaluated_at: new Date()
             }

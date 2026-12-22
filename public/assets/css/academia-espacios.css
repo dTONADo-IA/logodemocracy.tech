@@ -35,3 +35,9 @@ body.ac-en-espacio main.document > .document-content,
 body.ac-en-espacio main.document > #acWelcome,
 body.ac-en-espacio main.document > .document-header { display: none !important; }
 .ac-space #rf-estante-libros { display: none; }
+
+/* Documento sin traducción al idioma elegido */
+.ac-sin-traducir { padding: 10px 14px; border-inline-start: 4px solid var(--ld-accent); background: var(--ld-surface); font-size: 15px; }
+
+/* las direcciones largas de las referencias se cortan en vez de salirse del texto */
+article a { overflow-wrap: anywhere; }

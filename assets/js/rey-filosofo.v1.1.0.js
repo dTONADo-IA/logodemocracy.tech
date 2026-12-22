@@ -439,6 +439,74 @@ const MICROTESTS = [
   }
 ];
 
+/* Progreso: reúne los logros de todos los módulos. Solo muestra lo registrado; no inventa avances. */
+const RFProgreso = (function () {
+  const esc = x => String(x == null ? '' : x).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const I = () => window.LDInsignias;
+  const cuenta = (m, g) => m.insignias.filter(i => g[i.id]).length;
+  const ORDEN = ['perfil', 'academia', 'sophia', 'logos', 'principia', 'parecido', 'clio', 'agora'];
+
+  function con(ok, mal) {
+    const listo = () => I().ganadas().then(ok).catch(() => ok({}));
+    if (I()) return listo();
+    const sc = document.createElement('script');
+    sc.src = '/assets/js/platform/insignias.js?v=20261222';
+    sc.onload = listo; sc.onerror = () => mal && mal();
+    document.head.appendChild(sc);
+  }
+  function anillo(n, m) {
+    const largo = 2 * Math.PI * 20, hecho = largo * n / m;
+    return '<svg class="rf-anillo" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="20"/>' +
+      (n ? '<circle class="on" cx="24" cy="24" r="20" stroke-dasharray="' + hecho.toFixed(1) + ' ' + largo.toFixed(1) + '" transform="rotate(-90 24 24)"/>' : '') +
+      (n === m ? '<path class="on" d="M16 24.5l5.5 5.5L32 19"/>' : '') + '</svg>';
+  }
+  function recorrido(g, enlace) {
+    return '<ul class="rf-rec">' + I().catalogo.map(m => {
+      const n = cuenta(m, g), t = m.insignias.length;
+      return '<li><a href="' + enlace(m) + '" class="rf-rec-a' + (n ? ' is-on' : '') + '"' + (enlace(m)[0] === '#' ? ' data-rf-mod="' + m.id + '"' : '') + '>' + anillo(n, t) +
+        '<div><p class="rf-rec-n">' + esc(m.nombre) + '</p><p class="rf-rec-c">' + n + '/' + t + '</p></div></a></li>';
+    }).join('') + '</ul>';
+  }
+  /* Primero los módulos ya empezados (el más avanzado antes) y después los que faltan por conocer. */
+  function cercanas(g) {
+    const pos = m => ORDEN.indexOf(m.id);
+    return I().catalogo.filter(m => cuenta(m, g) < m.insignias.length)
+      .sort((a, b) => (cuenta(b, g) > 0) - (cuenta(a, g) > 0) || cuenta(b, g) / b.insignias.length - cuenta(a, g) / a.insignias.length || pos(a) - pos(b))
+      .slice(0, 3).map(m => ({ m: m, i: m.insignias.find(x => !g[x.id]) }));
+  }
+  function insignia(i, f, extra) {
+    return '<li class="rf-ins' + (f ? ' is-on' : '') + '">' + I().medalla(!!f) + '<div><p class="rf-ins-n">' + esc(i.nombre) + '</p><p class="rf-ins-c">' + esc(i.como) + '</p>' +
+      (f ? '<p class="rf-ins-date">Lograda el ' + esc(String(f).slice(0, 10).split('-').reverse().join('-')) + '</p>' : '') + (extra || '') + '</div></li>';
+  }
+  function resumen(g) {
+    return '<div class="rf-ins-head"><h2 class="rf2-h2">Tu progreso</h2><button type="button" class="rf2-link" data-rf-nav="insignias">Ver mi progreso</button></div>' + recorrido(g, m => m.url);
+  }
+  function completo(g) {
+    const cat = I().catalogo, total = cat.reduce((a, m) => a + m.insignias.length, 0), n = cat.reduce((a, m) => a + cuenta(m, g), 0);
+    const ult = Object.keys(g).filter(id => I().porId[id]).sort((a, b) => String(g[b]).localeCompare(String(g[a]))).slice(0, 3);
+    return '<p class="rf-ins-total">' + (n ? '<strong>' + n + '</strong> de ' + total + ' insignias logradas.' : 'Todavía no tienes insignias. Puedes empezar por cualquiera de las que aparecen más abajo.') + '</p>' +
+      recorrido(g, m => '#rf-mod-' + m.id) +
+      '<div class="rf-prog-2"><section><h2 class="rf-hip-h2">' + (n ? 'Lo que tienes más cerca' : 'Por dónde empezar') + '</h2><ul class="rf-ins-lista">' +
+        cercanas(g).map(c => {
+          const a = I().avance(c.i.id);
+          return insignia(c.i, null, (a && a.van ? '<p class="rf-ins-c">Llevas ' + a.van + ' de ' + a.meta + '</p>' : '') + '<a class="rf-mod-link" href="' + c.m.url + '">Ir al módulo →</a>');
+        }).join('') + '</ul></section>' +
+      (ult.length ? '<section><h2 class="rf-hip-h2">Lo último que lograste</h2><ul class="rf-ins-lista">' + ult.map(id => insignia(I().porId[id], g[id])).join('') + '</ul></section>' : '') + '</div>' +
+      '<h2 class="rf-hip-h2">Todas las insignias</h2>' +
+      cat.map(m => '<details class="rf-ins-mod" id="rf-mod-' + m.id + '"' + (cuenta(m, g) ? ' open' : '') + '><summary><h3>' + esc(m.nombre) + '</h3><span class="rf-ins-count">' + cuenta(m, g) + '/' + m.insignias.length + '</span></summary>' +
+        '<ul class="rf-ins-grid">' + m.insignias.map(i => insignia(i, g[i.id])).join('') + '</ul></details>').join('') +
+      '<p class="rf-hip-small">Las insignias de Academia, Principia, ¿En qué se parece? y tu perfil salen de lo que queda registrado en tu cuenta. Las de Logos, Sophia, Clío y Ágora, y las de cada capítulo de Principia, por ahora se guardan en este dispositivo.</p>';
+  }
+  /* Los enlaces del recorrido abren su sección sin cambiar la ruta (#insignias). */
+  document.addEventListener('click', ev => {
+    const a = ev.target.closest && ev.target.closest('[data-rf-mod]'); if (!a) return;
+    ev.preventDefault(); const d = document.getElementById('rf-mod-' + a.getAttribute('data-rf-mod')); if (!d) return;
+    d.open = true; d.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    d.querySelector('summary').focus({ preventScroll: true });
+  });
+  return { con: con, resumen: resumen, completo: completo };
+})();
+
 const MT_FINAL_MESSAGE = `Gracias por dedicar este tiempo. Con esto se abre tu perfil de aprendizaje: una primera intuición sobre cómo prefieres aprender. Se irá ajustando con lo que hagas al leer en la Academia, y siempre podrás verlo y cuestionarlo.`;
 
 const MT_DESCRIPTIONS = {
@@ -1221,7 +1289,7 @@ function renderAuthenticatedUser(root, user) {
     <div class="view rf2">
       <div class="view-eyebrow">Tu espacio</div>
       <h1 class="view-title">Mi cuenta</h1>
-      <p class="mt-hint">Cargando tu perfil…</p>
+      ${LDEspera.html('cargar', 'Cargando tu perfil…')}
     </div>
   `;
 
@@ -1752,7 +1820,7 @@ var views = {
     usuario: {
       title: 'Rey Filósofo — Mi cuenta',
       render: function() {
-        return '<div class="view rf2"><div class="view-eyebrow">Tu espacio</div><h1 class="view-title">Mi cuenta</h1><p class="mt-hint">Cargando…</p></div>';
+        return '<div class="view rf2"><div class="view-eyebrow">Tu espacio</div><h1 class="view-title">Mi cuenta</h1>' + LDEspera.html('cargar') + '</div>';
       },
       onEnter: function() {
         setupAuthView();
@@ -1775,6 +1843,11 @@ var views = {
         if (window.ReyFilosofoHipotesis && window.ReyFilosofoHipotesis.mountNext) {
           window.ReyFilosofoHipotesis.mountNext(document.getElementById('rf-next'));
         }
+        RFProgreso.con(function (g) {
+          var r = document.getElementById('rf-progreso');
+          if (!r || !Object.keys(g).length) return;   // sin logros todavía, la portada no muestra anillos vacíos
+          r.innerHTML = RFProgreso.resumen(g); r.hidden = false;
+        });
       },
       render: function() {
         return `
@@ -1786,6 +1859,8 @@ var views = {
             </header>
 
             <section class="rf-next" id="rf-next" aria-live="polite"></section>
+
+            <section class="rf2-section" id="rf-progreso" hidden></section>
 
             <section class="rf2-section">
               <h2 class="rf2-h2">Cómo funciona</h2>
@@ -2006,49 +2081,19 @@ var views = {
       }
     },
   insignias: {
-      title: 'Rey Filósofo — Mis insignias',
+      title: 'Rey Filósofo — Mi progreso',
       render: function() {
         return '<div class="view rf2">' +
-          '<div class="view-eyebrow">Tu progreso</div>' +
-          '<h1 class="view-title">Mis insignias</h1>' +
-          '<p class="rf2-lead">Cada módulo tiene sus propias insignias: son recordatorios de lo que ya lograste trabajando en la plataforma. No compiten entre sí ni con otras personas.</p>' +
-          '<div id="rf-ins-root"><p class="rf-hip-small">Cargando tus insignias…</p></div>' +
+          '<h1 class="view-title">Mi progreso</h1>' +
+          '<p class="rf2-lead">Lo que ya lograste en cada módulo y lo que tienes más cerca. No hay puntajes ni comparación con otras personas.</p>' +
+          '<div id="rf-ins-root">' + LDEspera.html('cargar', 'Cargando tu progreso…') + '</div>' +
         '</div>';
       },
       onEnter: function() {
         var root = document.getElementById('rf-ins-root');
-        var esc = function (x) { return String(x == null ? '' : x).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
-        function pintar(ganadas) {
-          var I = window.LDInsignias;
-          var total = 0, logradas = 0;
-          var html = I.catalogo.map(function (m) {
-            var n = m.insignias.filter(function (i) { return ganadas[i.id]; }).length;
-            total += m.insignias.length; logradas += n;
-            return '<section class="rf-ins-mod">' +
-              '<div class="rf-ins-head"><h2 class="rf-hip-h2">' + esc(m.nombre) + '</h2><span class="rf-ins-count">' + n + ' de ' + m.insignias.length + '</span>' +
-              '<a class="rf-mod-link rf-hip-small" href="' + m.url + '">Ir al módulo →</a></div>' +
-              '<ul class="rf-ins-grid">' + m.insignias.map(function (i) {
-                var f = ganadas[i.id];
-                return '<li class="rf-ins' + (f ? ' is-on' : '') + '">' + I.medalla(!!f) +
-                  '<div><strong>' + esc(i.nombre) + '</strong><small>' + esc(i.como) + '</small>' +
-                  (f ? '<small class="rf-ins-date">Lograda el ' + esc(f.split('-').reverse().join('-')) + '</small>' : '') + '</div></li>';
-              }).join('') + '</ul></section>';
-          }).join('');
-          root.innerHTML = '<p class="rf-ins-total"><strong>' + logradas + '</strong> de ' + total + ' insignias logradas.</p>' + html +
-            '<p class="rf-hip-small">Las insignias de Academia, Principia, ¿En qué se parece? y tu perfil salen de lo que queda registrado en tu cuenta. Las de Logos, Sophia, Clío y Ágora, y las de cada capítulo de Principia, por ahora se guardan en este dispositivo.</p>';
-        }
-        function listo() { window.LDInsignias.ganadas().then(pintar).catch(function () { pintar({}); }); }
-        if (window.LDInsignias) listo();
-        else {
-          var sc = document.createElement('script');
-          sc.src = '/assets/js/platform/insignias.js?v=20261220';
-          sc.onload = listo;
-          sc.onerror = function () { root.innerHTML = '<p class="rf-hip-small">No pudimos cargar tus insignias. Recarga la página.</p>'; };
-          document.head.appendChild(sc);
-        }
+        RFProgreso.con(function (g) { root.innerHTML = RFProgreso.completo(g); }, function () { root.innerHTML = '<p class="rf-hip-small">No pudimos cargar tu progreso. Recarga la página.</p>'; });
       }
     },
-
   'perfil-aprendizaje': {
       title: 'Rey Filósofo — Mi perfil de aprendizaje',
       render: function() {
@@ -2104,7 +2149,7 @@ var views = {
 
       if (root) {
         root.innerHTML =
-          '<p class="mt-hint">Cargando Microtests...</p>';
+          LDEspera.html('cargar', 'Cargando Microtests...');
       }
 
       MT_ENGINE.hydrate();

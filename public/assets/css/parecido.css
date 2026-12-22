@@ -56,8 +56,6 @@ body.parecido-page .module-badge { font-size: 15px; }
 #viewContent .pq-msg { max-width: 88%; padding: 10px 14px; border-radius: 14px; font-size: 15px; line-height: 1.55; word-break: break-word; }
 #viewContent .pq-msg.yo { align-self: flex-end; background: var(--lr-accent); color: var(--lr-on); border-bottom-right-radius: 4px; }
 #viewContent .pq-msg.ia { align-self: flex-start; background: var(--lr-surface); border: 1px solid var(--lr-border); color: var(--lr-text); border-bottom-left-radius: 4px; }
-#viewContent .pq-pens { opacity: .7; animation: pq-pulse 1.2s ease-in-out infinite; }
-@keyframes pq-pulse { 50% { opacity: .35; } }
 #viewContent .pq-in { display: flex; gap: 8px; align-items: flex-end; }
 #viewContent .pq .pq-in textarea { min-height: 52px; flex: 1; }
 #viewContent .pq code { font: 13px ui-monospace, Menlo, monospace; }
@@ -70,13 +68,6 @@ body.parecido-page .module-badge { font-size: 15px; }
 #viewContent .pq-idea p { margin: 0; font-size: 15px; line-height: 1.6; color: var(--ld-text, #e6edf3); }
 #viewContent .pq-n { display: inline-flex; width: 28px; height: 28px; border-radius: 50%; align-items: center; justify-content: center; background: var(--ld-accent-soft, #12301b); color: var(--ld-accent-soft-text, #7ee787); font-weight: 700; font-size: 14px; }
 
-/* --- cargando --- */
-#pq-loader { display: none; position: fixed; inset: 0; background: rgba(15,23,42,.88); backdrop-filter: blur(5px); z-index: 999999; flex-direction: column; justify-content: center; align-items: center; color: #f8fafc; font-family: Inter, system-ui, sans-serif; text-align: center; padding: 24px; box-sizing: border-box; }
-#pq-loader .pq-ld-ic { font-size: 52px; animation: pq-turn 3s ease-in-out infinite; }
-#pq-loader .pq-ld-t { margin-top: 16px; font-size: 1.15rem; font-weight: 600; }
-#pq-loader .pq-ld-f { max-width: 620px; margin-top: 22px; padding-top: 18px; border-top: 1px solid rgba(148,163,184,.25); color: rgba(229,231,235,.75); font-size: .9rem; line-height: 1.6; }
-@keyframes pq-turn { 50% { transform: scale(1.15) rotate(8deg); } }
-@media (prefers-reduced-motion: reduce) { #pq-loader .pq-ld-ic, #viewContent .pq-pens { animation: none; } }
 
 /* --- v2: perfil de aprendizaje, formulación, dudas --- */
 #viewContent .pq-form .lr-note { font-size: 14px; margin-top: 10px; color: var(--ld-muted, #9aa4b0); }

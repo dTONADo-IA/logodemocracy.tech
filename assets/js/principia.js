@@ -28,6 +28,12 @@
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
     });
   }
+  /* Traducción (assets/js/i18n.js): el texto en español es la clave. Si no hay catálogo
+   * o traducción, devuelve el español tal cual. Las plantillas usan {0}, {1}… */
+  function tx(s, vals) {
+    var L = window.LDI18N, r = (L && typeof L.t === 'function') ? L.t(s, s) : s;
+    return vals ? String(r).replace(/\{(\d+)\}/g, function (m, n) { return n in vals ? String(vals[n]) : m; }) : r;
+  }
   function rnd(a, b) { return a + Math.floor(Math.random() * (b - a + 1)); }
   function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
   function shuffle(arr) {
@@ -62,12 +68,12 @@
     var tactil = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
     if (tactil) inp.setAttribute('inputmode', 'none');
     var teclas = ['7', '8', '9', 'borrar', '4', '5', '6', '/', '1', '2', '3', '-', '0', ',', 'limpiar', 'ok'];
-    var rot = { borrar: '⌫', '/': '<span class="pm-k-frac">a/b</span>', '-': '−', limpiar: 'C', ok: 'Comprobar' };
-    var aria = { borrar: 'Borrar', '/': 'Fracción', '-': 'Menos', ',': 'Coma decimal', limpiar: 'Borrar todo', ok: 'Comprobar' };
+    var rot = { borrar: '⌫', '/': '<span class="pm-k-frac">a/b</span>', '-': '−', limpiar: 'C', ok: tx('Comprobar') };
+    var aria = { borrar: tx('Borrar'), '/': tx('Fracción'), '-': tx('Menos'), ',': tx('Coma decimal'), limpiar: tx('Borrar todo'), ok: tx('Comprobar') };
     var pad = document.createElement('div');
-    pad.className = 'pm-keypad'; pad.setAttribute('role', 'group'); pad.setAttribute('aria-label', 'Teclado numérico');
+    pad.className = 'pm-keypad'; pad.setAttribute('role', 'group'); pad.setAttribute('aria-label', tx('Teclado numérico'));
     pad.innerHTML = teclas.map(function (t) {
-      return '<button type="button" class="pm-key' + (t === 'ok' ? ' pm-key-ok' : /^\d$/.test(t) ? '' : ' pm-key-op') + '" data-k="' + t + '" aria-label="' + (aria[t] || t) + '">' + (rot[t] || t) + '</button>';
+      return '<button type="button" class="pm-key' + (t === 'ok' ? ' pm-key-ok' : /^\d$/.test(t) ? '' : ' pm-key-op') + '" data-k="' + t + '" aria-label="' + esc(aria[t] || t) + '">' + (rot[t] || t) + '</button>';
     }).join('');
     form.appendChild(pad);
     form.classList.add('pm-con-teclado');
@@ -258,9 +264,9 @@
   function laboratorio(host, cfg, alTerminar) {
     var card = document.createElement('div');
     card.className = 'pm-card';
-    card.innerHTML = '<p class="pm-kicker">Primero, predice</p><p class="pm-predict-q">' + cfg.pregunta + '</p>' +
-      '<div class="pm-opts" role="group" aria-label="Tu predicción"></div>' +
-      '<p class="pm-muted" data-aviso>Elige una opción: el laboratorio se abre cuando te comprometes con una predicción.</p>';
+    card.innerHTML = '<p class="pm-kicker">' + tx('Primero, predice') + '</p><p class="pm-predict-q">' + tx(cfg.pregunta) + '</p>' +
+      '<div class="pm-opts" role="group" aria-label="' + esc(tx('Tu predicción')) + '"></div>' +
+      '<p class="pm-muted" data-aviso>' + tx('Elige una opción: el laboratorio se abre cuando te comprometes con una predicción.') + '</p>';
     host.appendChild(card);
     var opts = card.querySelector('.pm-opts');
     var lab = document.createElement('div');
@@ -270,24 +276,25 @@
     var eleccion = null;
     cfg.opciones.forEach(function (o, i) {
       var b = document.createElement('button');
-      b.type = 'button'; b.className = 'pm-opt'; b.innerHTML = o;
+      b.type = 'button'; b.className = 'pm-opt'; b.innerHTML = tx(o);
       b.addEventListener('click', function () {
         if (eleccion !== null) return;
         eleccion = i;
+        enCurso = true; /* una predicción hecha no se pierde al cambiar de idioma */
         opts.querySelectorAll('.pm-opt').forEach(function (x, j) { x.disabled = true; x.setAttribute('aria-pressed', String(j === i)); });
-        card.querySelector('[data-aviso]').textContent = 'Anotado. Ahora explora y compruébalo tú.';
+        card.querySelector('[data-aviso]').textContent = tx('Anotado. Ahora explora y compruébalo tú.');
         lab.classList.add('on'); lab.removeAttribute('aria-disabled');
         var fin = document.createElement('div');
         fin.className = 'pm-row';
-        fin.innerHTML = '<button type="button" class="pm-btn">Comparar con mi predicción</button>';
+        fin.innerHTML = '<button type="button" class="pm-btn">' + tx('Comparar con mi predicción') + '</button>';
         lab.appendChild(fin);
         fin.querySelector('button').addEventListener('click', function () {
           fin.remove();
           var acierto = i === cfg.correcta;
           var r = document.createElement('div');
           r.className = 'pm-reveal';
-          r.innerHTML = '<p><b>' + (acierto ? 'Tu intuición acertó.' : 'Tu intuición dijo otra cosa, y eso es valioso: ahora sabes dónde mirar.') + '</b></p>' +
-            '<p>Predijiste ' + cfg.opciones[i] + '. Respuesta: ' + cfg.opciones[cfg.correcta] + '.</p><p>' + cfg.explicacion + '</p>';
+          r.innerHTML = '<p><b>' + (acierto ? tx('Tu intuición acertó.') : tx('Tu intuición dijo otra cosa, y eso es valioso: ahora sabes dónde mirar.')) + '</b></p>' +
+            '<p>' + tx('Predijiste {0}. Respuesta: {1}.', [tx(cfg.opciones[i]), tx(cfg.opciones[cfg.correcta])]) + '</p><p>' + tx(cfg.explicacion) + '</p>';
           lab.appendChild(r);
           S.predicciones.push({ cap: cfg.cap, acierto: acierto, ts: new Date().toISOString() });
           evidencia('prediccion', { cap: cfg.cap, acierto: acierto });
@@ -302,7 +309,8 @@
   /* ---------------- generadores de ejercicios ---------------- */
   /* Cada generador devuelve:
      { enunciado, formula?, tipo: 'num'|'opcion', respuesta, opciones?,
-       errores: [{v, msg}], pistas: [2], solucion } */
+       errores: [{v, msg}], pistas: [2], solucion }
+     Los textos pasan por tx() al generarse: el español es la clave del catálogo. */
   var PALABRAS = { 2: 'El doble', 3: 'El triple', 4: 'El cuádruple', 5: 'El quíntuple' };
 
   function opcion(enunciado, formula, correcta, incorrectas, pistas, solucion, msgs) {
@@ -317,10 +325,10 @@
       function () {
         var a = rnd(-9, 9) || 4, b = rnd(2, 5), c = pick([-6, -5, -4, -3, -2, 2, 3, 4]), r = a + b * c;
         return {
-          enunciado: 'Calcula respetando el orden de las operaciones.', formula: a + ' + ' + b + '\\cdot(' + c + ')', tipo: 'num', respuesta: r,
-          errores: [{ v: (a + b) * c, msg: 'Sumaste primero. La multiplicación va antes que la suma.' },
-            { v: a - b * c, msg: 'Revisa el signo: ' + (c < 0 ? 'más por menos da menos.' : 'más por más da más.') }],
-          pistas: ['Primero la multiplicación: ' + T(b + '\\cdot(' + c + ')') + '.', T(b + '\\cdot(' + c + ') = ' + b * c) + '. Ahora súmale ' + par(a) + '.'],
+          enunciado: tx('Calcula respetando el orden de las operaciones.'), formula: a + ' + ' + b + '\\cdot(' + c + ')', tipo: 'num', respuesta: r,
+          errores: [{ v: (a + b) * c, msg: tx('Sumaste primero. La multiplicación va antes que la suma.') },
+            { v: a - b * c, msg: c < 0 ? tx('Revisa el signo: más por menos da menos.') : tx('Revisa el signo: más por más da más.') }],
+          pistas: [tx('Primero la multiplicación: {0}.', [T(b + '\\cdot(' + c + ')')]), tx('{0}. Ahora súmale {1}.', [T(b + '\\cdot(' + c + ') = ' + b * c), par(a)])],
           solucion: T(a + ' + ' + par(b * c) + ' = ' + r)
         };
       },
@@ -328,19 +336,19 @@
         var q = pick([2, 3, 4, 5, 6]), s = pick([2, 3, 4, 6]), p = rnd(1, q - 1), r2 = rnd(1, s - 1);
         var den = q * s / gcd(q, s), num = p * den / q + r2 * den / s, g = gcd(num, den);
         return {
-          enunciado: 'Suma las fracciones. Puedes responder con fracción (ej.: 5/6) o con decimal.', formula: '\\frac{' + p + '}{' + q + '} + \\frac{' + r2 + '}{' + s + '}', tipo: 'num', respuesta: num / den,
-          errores: [{ v: (p + r2) / (q + s), msg: 'Sumaste numeradores y denominadores por separado. Media pizza más media pizza no es 2/4: es una pizza entera.' }],
-          pistas: ['Solo se pueden sumar trozos del mismo tamaño: busca un denominador común.', 'Usa ' + den + ' como denominador común: ' + T('\\frac{' + p * den / q + '}{' + den + '} + \\frac{' + r2 * den / s + '}{' + den + '}') + '.'],
+          enunciado: tx('Suma las fracciones. Puedes responder con fracción (ej.: 5/6) o con decimal.'), formula: '\\frac{' + p + '}{' + q + '} + \\frac{' + r2 + '}{' + s + '}', tipo: 'num', respuesta: num / den,
+          errores: [{ v: (p + r2) / (q + s), msg: tx('Sumaste numeradores y denominadores por separado. Media pizza más media pizza no es 2/4: es una pizza entera.') }],
+          pistas: [tx('Solo se pueden sumar trozos del mismo tamaño: busca un denominador común.'), tx('Usa {0} como denominador común: {1}.', [den, T('\\frac{' + p * den / q + '}{' + den + '} + \\frac{' + r2 * den / s + '}{' + den + '}')])],
           solucion: T('\\frac{' + p * den / q + '}{' + den + '} + \\frac{' + r2 * den / s + '}{' + den + '} = \\frac{' + num + '}{' + den + '}' + (g > 1 ? ' = \\frac{' + num / g + '}{' + den / g + '}' : ''))
         };
       },
       function () {
         var d = pick([3, 4, 5]), n = pick([1, d - 1]), total = d * rnd(3, 30) * 100, r = total / d * n, miles = function (x) { return String(x).replace(/\B(?=(\d{3})+(?!\d))/g, '.'); };
         return {
-          enunciado: 'Una tienda descuenta ' + (n === 1 ? 'un ' : 'los ') + n + '/' + d + ' del precio de un producto de $' + miles(total) + '. ¿De cuántos pesos es el descuento?', formula: '\\frac{' + n + '}{' + d + '}\\ \\text{de}\\ ' + total, tipo: 'num', respuesta: r,
-          errores: [{ v: total * d / n, msg: 'Lo hiciste al revés: «' + n + '/' + d + ' de» significa dividir en ' + d + ' partes y tomar ' + n + '.' },
-            { v: total - r, msg: 'Ese es el precio final. La pregunta es cuánto es el descuento.' }],
-          pistas: ['Divide el total en ' + d + ' partes iguales.', 'Cada parte vale ' + total / d + '. Toma ' + n + ' de esas partes.'],
+          enunciado: n === 1 ? tx('Una tienda descuenta un {0}/{1} del precio de un producto de ${2}. ¿De cuántos pesos es el descuento?', [n, d, miles(total)]) : tx('Una tienda descuenta los {0}/{1} del precio de un producto de ${2}. ¿De cuántos pesos es el descuento?', [n, d, miles(total)]), formula: '\\frac{' + n + '}{' + d + '}\\ \\text{de}\\ ' + total, tipo: 'num', respuesta: r,
+          errores: [{ v: total * d / n, msg: tx('Lo hiciste al revés: «{0}/{1} de» significa dividir en {1} partes y tomar {0}.', [n, d]) },
+            { v: total - r, msg: tx('Ese es el precio final. La pregunta es cuánto es el descuento.') }],
+          pistas: [tx('Divide el total en {0} partes iguales.', [d]), tx('Cada parte vale {0}. Toma {1} de esas partes.', [total / d, n])],
           solucion: T(total + ' \\div ' + d + ' = ' + total / d + ',\\quad ' + total / d + '\\cdot ' + n + ' = ' + r)
         };
       }
@@ -349,28 +357,28 @@
       function () {
         var a = rnd(2, 5), n = a === 5 ? rnd(2, 3) : rnd(2, 4), r = Math.pow(a, n);
         return {
-          enunciado: '¿Cuánto vale esta potencia?', formula: a + '^{' + n + '}', tipo: 'num', respuesta: r,
-          errores: [{ v: a * n, msg: 'Multiplicaste la base por el exponente. El exponente dice cuántas veces se multiplica ' + a + ' por sí mismo.' }],
-          pistas: [T(a + '^{' + n + '}') + ' significa multiplicar ' + a + ' por sí mismo ' + n + ' veces.', T(Array(n + 1).join(a + '\\cdot').slice(0, -5)) + '.'],
+          enunciado: tx('¿Cuánto vale esta potencia?'), formula: a + '^{' + n + '}', tipo: 'num', respuesta: r,
+          errores: [{ v: a * n, msg: tx('Multiplicaste la base por el exponente. El exponente dice cuántas veces se multiplica {0} por sí mismo.', [a]) }],
+          pistas: [tx('{0} significa multiplicar {1} por sí mismo {2} veces.', [T(a + '^{' + n + '}'), a, n]), T(Array(n + 1).join(a + '\\cdot').slice(0, -5)) + '.'],
           solucion: T(Array(n + 1).join(a + '\\cdot').slice(0, -5) + ' = ' + r)
         };
       },
       function () {
         var a = rnd(1, 9), b = rnd(2, 5), c = rnd(2, 4), r = a + b * c * c;
         return {
-          enunciado: 'Calcula respetando el orden de las operaciones.', formula: a + ' + ' + b + '\\cdot ' + c + '^2', tipo: 'num', respuesta: r,
-          errores: [{ v: (a + b) * c * c, msg: 'Sumaste antes de multiplicar. El orden es: potencias, luego multiplicaciones, al final sumas.' },
-            { v: a + (b * c) * (b * c), msg: 'El cuadrado afecta solo al ' + c + ', no a ' + T(b + '\\cdot ' + c) + '.' }],
-          pistas: ['Orden: primero potencias, después multiplicación, al final la suma.', T(c + '^2 = ' + c * c) + '; luego ' + T(b + '\\cdot ' + c * c) + '.'],
+          enunciado: tx('Calcula respetando el orden de las operaciones.'), formula: a + ' + ' + b + '\\cdot ' + c + '^2', tipo: 'num', respuesta: r,
+          errores: [{ v: (a + b) * c * c, msg: tx('Sumaste antes de multiplicar. El orden es: potencias, luego multiplicaciones, al final sumas.') },
+            { v: a + (b * c) * (b * c), msg: tx('El cuadrado afecta solo al {0}, no a {1}.', [c, T(b + '\\cdot ' + c)]) }],
+          pistas: [tx('Orden: primero potencias, después multiplicación, al final la suma.'), tx('{0}; luego {1}.', [T(c + '^2 = ' + c * c), T(b + '\\cdot ' + c * c)])],
           solucion: T(a + ' + ' + b + '\\cdot ' + c * c + ' = ' + a + ' + ' + b * c * c + ' = ' + r)
         };
       },
       function () {
         var k = rnd(2, 6), conPar = Math.random() < 0.5;
         return {
-          enunciado: 'Ojo con el paréntesis: ¿cuánto vale?', formula: conPar ? '(-' + k + ')^2' : '-' + k + '^2', tipo: 'num', respuesta: conPar ? k * k : -k * k,
-          errores: [{ v: conPar ? -k * k : k * k, msg: conPar ? 'Con paréntesis, lo que se eleva es el ' + T('-' + k) + ' completo: menos por menos da más.' : 'Sin paréntesis, el exponente afecta solo al ' + k + '; el signo menos se aplica después.' }],
-          pistas: ['El exponente afecta solo a lo que tiene inmediatamente a su izquierda.', conPar ? T('(-' + k + ')\\cdot(-' + k + ')') : T('-(' + k + '\\cdot ' + k + ')')],
+          enunciado: tx('Ojo con el paréntesis: ¿cuánto vale?'), formula: conPar ? '(-' + k + ')^2' : '-' + k + '^2', tipo: 'num', respuesta: conPar ? k * k : -k * k,
+          errores: [{ v: conPar ? -k * k : k * k, msg: conPar ? tx('Con paréntesis, lo que se eleva es el {0} completo: menos por menos da más.', [T('-' + k)]) : tx('Sin paréntesis, el exponente afecta solo al {0}; el signo menos se aplica después.', [k]) }],
+          pistas: [tx('El exponente afecta solo a lo que tiene inmediatamente a su izquierda.'), conPar ? T('(-' + k + ')\\cdot(-' + k + ')') : T('-(' + k + '\\cdot ' + k + ')')],
           solucion: conPar ? T('(-' + k + ')^2 = (-' + k + ')\\cdot(-' + k + ') = ' + k * k) : T('-' + k + '^2 = -(' + k + '\\cdot ' + k + ') = ' + (-k * k))
         };
       }
@@ -379,33 +387,33 @@
       function () {
         var k = rnd(2, 5), x = rnd(3, 9), b = rnd(1, Math.min(9, k * x - 1)), c = k * x - b;
         return opcion(
-          '«' + PALABRAS[k] + ' de un número, menos ' + b + ', es ' + c + '». ¿Qué ecuación dice exactamente eso?', null,
+          tx('«{0} de un número, menos {1}, es {2}». ¿Qué ecuación dice exactamente eso?', [tx(PALABRAS[k]), b, c]), null,
           T(k + 'x - ' + b + ' = ' + c),
           [T(k + '(x - ' + b + ') = ' + c), T('x^{' + k + '} - ' + b + ' = ' + c)],
-          ['«' + PALABRAS[k] + ' de un número» es ' + k + ' veces x, no x elevado a ' + k + '.', 'Primero se multiplica x y después se resta: el orden de la frase es el orden de las operaciones.'],
-          'La frase multiplica primero (' + T(k + 'x') + ') y después resta ' + b + ': ' + T(k + 'x - ' + b + ' = ' + c) + '.',
-          ['Los paréntesis harían que restaras antes de multiplicar: dirían «' + PALABRAS[k].toLowerCase() + ' de (un número menos ' + b + ')».',
-            'Un exponente dice «multiplicar x por sí mismo», no «multiplicar por ' + k + '».']
+          [tx('«{0} de un número» es {1} veces x, no x elevado a {1}.', [tx(PALABRAS[k]), k]), tx('Primero se multiplica x y después se resta: el orden de la frase es el orden de las operaciones.')],
+          tx('La frase multiplica primero ({0}) y después resta {1}: {2}.', [T(k + 'x'), b, T(k + 'x - ' + b + ' = ' + c)]),
+          [tx('Los paréntesis harían que restaras antes de multiplicar: dirían «{0} de (un número menos {1})».', [tx(PALABRAS[k].toLowerCase()), b]),
+            tx('Un exponente dice «multiplicar x por sí mismo», no «multiplicar por {0}».', [k])]
         );
       },
       function () {
         var a = rnd(2, 6), x = rnd(1, 9), b = rnd(1, 9), c = a * x + b;
         return {
-          enunciado: 'Resuelve: ¿qué número es x?', formula: a + 'x + ' + b + ' = ' + c, tipo: 'num', respuesta: x,
-          errores: [{ v: (c + b) / a, msg: 'Sumaste ' + b + ' en vez de restarlo. Para «deshacer» un +' + b + ' se resta ' + b + ' a ambos lados.' },
-            { v: c - b, msg: 'Vas bien: quitaste el ' + b + '. Falta «deshacer» la multiplicación por ' + a + '.' }],
-          pistas: ['Una ecuación es una balanza: lo que hagas a un lado, hazlo al otro.', 'Resta ' + b + ' a ambos lados y luego divide por ' + a + '.'],
-          solucion: T(a + 'x = ' + c + ' - ' + b + ' = ' + (c - b)) + ', entonces ' + T('x = ' + (c - b) + ' \\div ' + a + ' = ' + x) + '.'
+          enunciado: tx('Resuelve: ¿qué número es x?'), formula: a + 'x + ' + b + ' = ' + c, tipo: 'num', respuesta: x,
+          errores: [{ v: (c + b) / a, msg: tx('Sumaste {0} en vez de restarlo. Para «deshacer» un +{0} se resta {0} a ambos lados.', [b]) },
+            { v: c - b, msg: tx('Vas bien: quitaste el {0}. Falta «deshacer» la multiplicación por {1}.', [b, a]) }],
+          pistas: [tx('Una ecuación es una balanza: lo que hagas a un lado, hazlo al otro.'), tx('Resta {0} a ambos lados y luego divide por {1}.', [b, a])],
+          solucion: tx('{0}, entonces {1}.', [T(a + 'x = ' + c + ' - ' + b + ' = ' + (c - b)), T('x = ' + (c - b) + ' \\div ' + a + ' = ' + x)])
         };
       },
       function () {
         var v = pick([
-          { f: 'A = \\pi r^2', q: 'En la fórmula del área del círculo, ¿qué letra es la que tú puedes elegir libremente?', ok: T('r') + ' (el radio)', mal: [T('\\pi'), T('A')], ms: ['π es una constante: siempre vale lo mismo (≈ 3,1416).', 'A no se elige: es lo que resulta después de elegir r.'] },
-          { f: 'd = v \\cdot t', q: 'Si viajas siempre a la misma velocidad, ¿de qué depende la distancia recorrida?', ok: 'Del tiempo, ' + T('t'), mal: ['De la distancia, ' + T('d'), 'De nada: es constante'], ms: ['d es el resultado, no aquello de lo que depende.', 'Si v es fija pero t crece, d también crece.'] }
+          { f: 'A = \\pi r^2', q: tx('En la fórmula del área del círculo, ¿qué letra es la que tú puedes elegir libremente?'), ok: tx('{0} (el radio)', [T('r')]), mal: [T('\\pi'), T('A')], ms: [tx('π es una constante: siempre vale lo mismo (≈ 3,1416).'), tx('A no se elige: es lo que resulta después de elegir r.')] },
+          { f: 'd = v \\cdot t', q: tx('Si viajas siempre a la misma velocidad, ¿de qué depende la distancia recorrida?'), ok: tx('Del tiempo, {0}', [T('t')]), mal: [tx('De la distancia, {0}', [T('d')]), tx('De nada: es constante')], ms: [tx('d es el resultado, no aquello de lo que depende.'), tx('Si v es fija pero t crece, d también crece.')] }
         ]);
         return opcion(v.q, v.f, v.ok, v.mal,
-          ['En una fórmula hay letras que eliges (entrada), letras fijas (constantes) y una letra que resulta (salida).', 'Pregúntate: ¿cuál de estas letras cambia si yo decido cambiarla?'],
-          'Las fórmulas son oraciones: tienen un sujeto que resulta y palabras que tú eliges. Aquí la entrada es ' + v.ok + '.', v.ms);
+          [tx('En una fórmula hay letras que eliges (entrada), letras fijas (constantes) y una letra que resulta (salida).'), tx('Pregúntate: ¿cuál de estas letras cambia si yo decido cambiarla?')],
+          tx('Las fórmulas son oraciones: tienen un sujeto que resulta y palabras que tú eliges. Aquí la entrada es {0}.', [v.ok]), v.ms);
       }
     ],
     funciones: [
@@ -413,30 +421,30 @@
         var a = rnd(2, 5) * pick([1, -1]), b = rnd(-6, 6), k = rnd(-4, 5), r = a * k + b;
         var f = poly([[a, 'x'], [b, '']]);
         return {
-          enunciado: 'La máquina f recibe un número y lo transforma. ¿Cuánto entrega si le das ' + k + '?', formula: 'f(x) = ' + f + ',\\quad f(' + k + ') = \\, ?',
+          enunciado: tx('La máquina f recibe un número y lo transforma. ¿Cuánto entrega si le das {0}?', [k]), formula: 'f(x) = ' + f + ',\\quad f(' + k + ') = \\, ?',
           tipo: 'num', respuesta: r,
-          errores: [{ v: a * k, msg: 'Multiplicaste bien, pero olvidaste el último paso de la máquina: sumar ' + b + '.' },
-            { v: a + k + b, msg: 'Sumaste ' + a + ' y ' + k + '; pero ' + T(a + 'x') + ' significa ' + a + ' por x.' }],
-          pistas: ['Reemplaza cada x por ' + par(k) + '.', 'Calcula ' + T(a + '\\cdot ' + par(k)) + ' y luego suma ' + par(b) + '.'],
+          errores: [{ v: a * k, msg: tx('Multiplicaste bien, pero olvidaste el último paso de la máquina: sumar {0}.', [b]) },
+            { v: a + k + b, msg: tx('Sumaste {0} y {1}; pero {2} significa {0} por x.', [a, k, T(a + 'x')]) }],
+          pistas: [tx('Reemplaza cada x por {0}.', [par(k)]), tx('Calcula {0} y luego suma {1}.', [T(a + '\\cdot ' + par(k)), par(b)])],
           solucion: T('f(' + k + ') = ' + a + '\\cdot ' + par(k) + (b < 0 ? ' - ' + (-b) : ' + ' + b) + ' = ' + r)
         };
       },
       function () {
         var c = rnd(1, 9), k = pick([-3, -2, 2, 3, 4, 5]), r = k * k - c;
         return {
-          enunciado: '¿Cuánto entrega esta máquina si le das ' + k + '?', formula: 'f(x) = x^2 - ' + c + ',\\quad f(' + k + ') = \\, ?', tipo: 'num', respuesta: r,
-          errores: [{ v: 2 * k - c, msg: 'Elevar al cuadrado no es multiplicar por 2: ' + T('x^2 = x \\cdot x') + '.' },
-            { v: -k * k - c, msg: 'Cuidado con el signo: ' + T('(' + k + ')^2 = ' + par(k) + '\\cdot' + par(k)) + ' es positivo.' }],
-          pistas: ['Reemplaza x por ' + par(k) + ' y respeta el paréntesis.', 'Primero ' + T(par(k) + '^2 = ' + k * k) + ', después resta ' + c + '.'],
+          enunciado: tx('¿Cuánto entrega esta máquina si le das {0}?', [k]), formula: 'f(x) = x^2 - ' + c + ',\\quad f(' + k + ') = \\, ?', tipo: 'num', respuesta: r,
+          errores: [{ v: 2 * k - c, msg: tx('Elevar al cuadrado no es multiplicar por 2: {0}.', [T('x^2 = x \\cdot x')]) },
+            { v: -k * k - c, msg: tx('Cuidado con el signo: {0} es positivo.', [T('(' + k + ')^2 = ' + par(k) + '\\cdot' + par(k))]) }],
+          pistas: [tx('Reemplaza x por {0} y respeta el paréntesis.', [par(k)]), tx('Primero {0}, después resta {1}.', [T(par(k) + '^2 = ' + k * k), c])],
           solucion: T('f(' + k + ') = ' + par(k) + '^2 - ' + c + ' = ' + k * k + ' - ' + c + ' = ' + r)
         };
       },
       function () {
         var a = rnd(2, 5), b = rnd(1, 9), x = rnd(1, 8), y = a * x + b;
         return {
-          enunciado: 'Ahora al revés: la máquina entregó ' + y + '. ¿Qué número le dieron?', formula: 'f(x) = ' + a + 'x + ' + b + ',\\quad f(x) = ' + y, tipo: 'num', respuesta: x,
-          errores: [{ v: a * y + b, msg: 'Calculaste f(' + y + '): eso es usar la máquina hacia adelante. Aquí hay que deshacerla.' }],
-          pistas: ['Plantea la ecuación ' + T(a + 'x + ' + b + ' = ' + y) + '.', 'Deshaz en orden inverso: primero resta ' + b + ', después divide por ' + a + '.'],
+          enunciado: tx('Ahora al revés: la máquina entregó {0}. ¿Qué número le dieron?', [y]), formula: 'f(x) = ' + a + 'x + ' + b + ',\\quad f(x) = ' + y, tipo: 'num', respuesta: x,
+          errores: [{ v: a * y + b, msg: tx('Calculaste f({0}): eso es usar la máquina hacia adelante. Aquí hay que deshacerla.', [y]) }],
+          pistas: [tx('Plantea la ecuación {0}.', [T(a + 'x + ' + b + ' = ' + y)]), tx('Deshaz en orden inverso: primero resta {0}, después divide por {1}.', [b, a])],
           solucion: T(a + 'x + ' + b + ' = ' + y + '\\;\\Rightarrow\\; x = \\frac{' + y + ' - ' + b + '}{' + a + '} = ' + x)
         };
       }
@@ -445,10 +453,10 @@
       function () {
         var m = pick([-4, -3, -2, -1, 1, 2, 3, 4]), x1 = rnd(-3, 3), dx = rnd(1, 4), y1 = rnd(-5, 5), x2 = x1 + dx, y2 = y1 + m * dx;
         return {
-          enunciado: '¿Cuál es la pendiente de la recta que pasa por estos dos puntos?', formula: '(' + x1 + ',\\ ' + y1 + ')\\quad\\text{y}\\quad(' + x2 + ',\\ ' + y2 + ')', tipo: 'num', respuesta: m,
-          errores: [{ v: -m, msg: 'El signo quedó al revés: resta en el mismo orden arriba y abajo (segundo menos primero).' },
-            { v: 1 / m, msg: 'Lo pusiste de cabeza: la pendiente es cuánto sube y por cada paso en x, es decir Δy sobre Δx.' }],
-          pistas: ['Pendiente = ' + T('\\frac{\\Delta y}{\\Delta x}') + ': cuánto cambia y dividido por cuánto cambia x.', T('\\Delta y = ' + y2 + ' - ' + par(y1)) + ' y ' + T('\\Delta x = ' + x2 + ' - ' + par(x1)) + '.'],
+          enunciado: tx('¿Cuál es la pendiente de la recta que pasa por estos dos puntos?'), formula: '(' + x1 + ',\\ ' + y1 + ')\\quad\\text{y}\\quad(' + x2 + ',\\ ' + y2 + ')', tipo: 'num', respuesta: m,
+          errores: [{ v: -m, msg: tx('El signo quedó al revés: resta en el mismo orden arriba y abajo (segundo menos primero).') },
+            { v: 1 / m, msg: tx('Lo pusiste de cabeza: la pendiente es cuánto sube y por cada paso en x, es decir Δy sobre Δx.') }],
+          pistas: [tx('Pendiente = {0}: cuánto cambia y dividido por cuánto cambia x.', [T('\\frac{\\Delta y}{\\Delta x}')]), tx('{0} y {1}.', [T('\\Delta y = ' + y2 + ' - ' + par(y1)), T('\\Delta x = ' + x2 + ' - ' + par(x1))])],
           solucion: T('m = \\frac{' + y2 + ' - ' + par(y1) + '}{' + x2 + ' - ' + par(x1) + '} = \\frac{' + (y2 - y1) + '}{' + dx + '} = ' + m)
         };
       },
@@ -456,50 +464,50 @@
         var k = rnd(1, 3), t1 = rnd(0, 2), t2 = t1 + rnd(1, 3), r = k * (t1 + t2);
         var s = (k === 1 ? '' : k) + 't^2';
         return {
-          enunciado: 'Una pelota rueda cuesta abajo; su posición (en metros) es s(t). ¿Cuál es su velocidad media entre t = ' + t1 + ' s y t = ' + t2 + ' s?', formula: 's(t) = ' + s,
+          enunciado: tx('Una pelota rueda cuesta abajo; su posición (en metros) es s(t). ¿Cuál es su velocidad media entre t = {0} s y t = {1} s?', [t1, t2]), formula: 's(t) = ' + s,
           tipo: 'num', respuesta: r,
-          errores: [{ v: k * t2 * t2 / t2, msg: 'Dividiste toda la posición final por el tiempo final: falta restar dónde estaba al inicio.' },
-            { v: k * (t2 * t2 - t1 * t1), msg: 'Ese es el cambio de posición. La velocidad media divide además por el tiempo transcurrido.' }],
-          pistas: ['Velocidad media = (posición final − posición inicial) ÷ (tiempo final − tiempo inicial).', T('s(' + t2 + ') = ' + k * t2 * t2) + ' y ' + T('s(' + t1 + ') = ' + k * t1 * t1) + '.'],
+          errores: [{ v: k * t2 * t2 / t2, msg: tx('Dividiste toda la posición final por el tiempo final: falta restar dónde estaba al inicio.') },
+            { v: k * (t2 * t2 - t1 * t1), msg: tx('Ese es el cambio de posición. La velocidad media divide además por el tiempo transcurrido.') }],
+          pistas: [tx('Velocidad media = (posición final − posición inicial) ÷ (tiempo final − tiempo inicial).'), tx('{0} y {1}.', [T('s(' + t2 + ') = ' + k * t2 * t2), T('s(' + t1 + ') = ' + k * t1 * t1)])],
           solucion: T('\\bar v = \\frac{s(' + t2 + ') - s(' + t1 + ')}{' + t2 + ' - ' + t1 + '} = \\frac{' + k * t2 * t2 + ' - ' + k * t1 * t1 + '}{' + (t2 - t1) + '} = ' + r) + ' m/s'
         };
       },
       function () {
-        return opcion('En un gráfico de altura (eje vertical) versus tiempo (eje horizontal), un tramo con pendiente negativa significa que…', null,
-          'la altura está disminuyendo', ['la altura está aumentando', 'el objeto está detenido'],
-          ['La pendiente dice cuánto cambia la altura por cada segundo.', 'Negativo = el cambio es una pérdida.'],
-          'Pendiente negativa: por cada segundo que pasa, la altura cambia en una cantidad negativa, o sea, baja.',
-          ['Eso sería una pendiente positiva.', 'Detenido corresponde a pendiente cero (tramo horizontal).']);
+        return opcion(tx('En un gráfico de altura (eje vertical) versus tiempo (eje horizontal), un tramo con pendiente negativa significa que…'), null,
+          tx('la altura está disminuyendo'), [tx('la altura está aumentando'), tx('el objeto está detenido')],
+          [tx('La pendiente dice cuánto cambia la altura por cada segundo.'), tx('Negativo = el cambio es una pérdida.')],
+          tx('Pendiente negativa: por cada segundo que pasa, la altura cambia en una cantidad negativa, o sea, baja.'),
+          [tx('Eso sería una pendiente positiva.'), tx('Detenido corresponde a pendiente cero (tramo horizontal).')]);
       }
     ],
     limites: [
       function () {
         var a = pick([-3, -2, 1, 2, 3, 4, 5]);
         return {
-          enunciado: 'Si reemplazas directamente obtienes 0/0. Aun así, el límite existe. ¿Cuánto vale?', formula: '\\lim_{x \\to ' + a + '} \\frac{x^2 - ' + a * a + '}{x ' + (a < 0 ? '+ ' + (-a) : '- ' + a) + '}',
+          enunciado: tx('Si reemplazas directamente obtienes 0/0. Aun así, el límite existe. ¿Cuánto vale?'), formula: '\\lim_{x \\to ' + a + '} \\frac{x^2 - ' + a * a + '}{x ' + (a < 0 ? '+ ' + (-a) : '- ' + a) + '}',
           tipo: 'num', respuesta: 2 * a,
-          errores: [{ v: 0, msg: '0/0 no vale 0: es una señal de que hay que mirar más de cerca, no un resultado.' },
-            { v: a, msg: 'Casi: simplificaste y te quedó ' + T('x + ' + par(a)) + ', pero olvidaste sumar las dos partes al reemplazar.' }],
-          pistas: ['Diferencia de cuadrados: ' + T('x^2 - a^2 = (x - a)(x + a)') + '.', 'Simplifica el factor que se repite arriba y abajo, y luego reemplaza x = ' + a + '.'],
+          errores: [{ v: 0, msg: tx('0/0 no vale 0: es una señal de que hay que mirar más de cerca, no un resultado.') },
+            { v: a, msg: tx('Casi: simplificaste y te quedó {0}, pero olvidaste sumar las dos partes al reemplazar.', [T('x + ' + par(a))]) }],
+          pistas: [tx('Diferencia de cuadrados: {0}.', [T('x^2 - a^2 = (x - a)(x + a)')]), tx('Simplifica el factor que se repite arriba y abajo, y luego reemplaza x = {0}.', [a])],
           solucion: T('\\frac{(x - ' + par(a) + ')(x + ' + par(a) + ')}{x - ' + par(a) + '} = x + ' + par(a) + '\\;\\to\\; ' + a + ' + ' + par(a) + ' = ' + 2 * a)
         };
       },
       function () {
         var b = rnd(2, 6) * pick([1, -1]), c = rnd(-7, 7), a = rnd(-3, 4), r = b * a + c;
         return {
-          enunciado: 'Cuando la expresión no tiene «trampa», acercarse es lo mismo que llegar. ¿Cuánto vale?', formula: '\\lim_{x \\to ' + a + '} \\left(' + poly([[b, 'x'], [c, '']]) + '\\right)', tipo: 'num', respuesta: r,
-          errores: [{ v: b * a, msg: 'Olvidaste el término ' + par(c) + '.' }],
-          pistas: ['Esta función no tiene saltos ni divisiones por cero.', 'Basta con reemplazar x por ' + par(a) + '.'],
+          enunciado: tx('Cuando la expresión no tiene «trampa», acercarse es lo mismo que llegar. ¿Cuánto vale?'), formula: '\\lim_{x \\to ' + a + '} \\left(' + poly([[b, 'x'], [c, '']]) + '\\right)', tipo: 'num', respuesta: r,
+          errores: [{ v: b * a, msg: tx('Olvidaste el término {0}.', [par(c)]) }],
+          pistas: [tx('Esta función no tiene saltos ni divisiones por cero.'), tx('Basta con reemplazar x por {0}.', [par(a)])],
           solucion: T(b + '\\cdot ' + par(a) + (c < 0 ? ' - ' + (-c) : ' + ' + c) + ' = ' + r)
         };
       },
       function () {
         var a = rnd(2, 7), b = rnd(1, 9);
         return {
-          enunciado: 'Cuando x crece sin tope, ¿a qué número se acerca esta expresión?', formula: '\\lim_{x \\to \\infty} \\frac{' + a + 'x + ' + b + '}{x}', tipo: 'num', respuesta: a,
-          errores: [{ v: a + b, msg: 'Separa la fracción: ' + T('\\frac{' + a + 'x}{x} + \\frac{' + b + '}{x}') + '. El segundo término se hace diminuto.' },
-            { v: b, msg: 'El ' + b + ' queda dividido por un x enorme: se desvanece. Lo que sobrevive es otra cosa.' }],
-          pistas: ['Prueba con x = 1000 y x = 1 000 000. ¿Qué observas?', T('\\frac{' + a + 'x + ' + b + '}{x} = ' + a + ' + \\frac{' + b + '}{x}') + ', y ' + T('\\frac{' + b + '}{x} \\to 0') + '.'],
+          enunciado: tx('Cuando x crece sin tope, ¿a qué número se acerca esta expresión?'), formula: '\\lim_{x \\to \\infty} \\frac{' + a + 'x + ' + b + '}{x}', tipo: 'num', respuesta: a,
+          errores: [{ v: a + b, msg: tx('Separa la fracción: {0}. El segundo término se hace diminuto.', [T('\\frac{' + a + 'x}{x} + \\frac{' + b + '}{x}')]) },
+            { v: b, msg: tx('El {0} queda dividido por un x enorme: se desvanece. Lo que sobrevive es otra cosa.', [b]) }],
+          pistas: [tx('Prueba con x = 1000 y x = 1 000 000. ¿Qué observas?'), tx('{0}, y {1}.', [T('\\frac{' + a + 'x + ' + b + '}{x} = ' + a + ' + \\frac{' + b + '}{x}'), T('\\frac{' + b + '}{x} \\to 0')])],
           solucion: T(a + ' + \\frac{' + b + '}{x} \\;\\to\\; ' + a + ' + 0 = ' + a)
         };
       }
@@ -508,31 +516,31 @@
       function () {
         var n = rnd(2, 4), a = pick([-2, -1, 1, 2, 3]), r = n * Math.pow(a, n - 1);
         return {
-          enunciado: '¿Cuál es la pendiente de la curva justo en x = ' + a + '?', formula: 'f(x) = x^{' + n + '},\\quad f\'(' + a + ') = \\, ?', tipo: 'num', respuesta: r,
-          errores: [{ v: n * Math.pow(a, n), msg: 'Bajaste el exponente, pero no le restaste uno: ' + T('x^' + n + '\\to ' + n + 'x^{' + (n - 1) + '}') + '.' },
-            { v: Math.pow(a, n), msg: 'Ese es el valor de la función (la altura), no su pendiente.' }],
-          pistas: ['Regla de la potencia: ' + T('(x^n)\' = n\\,x^{n-1}') + '.', T('f\'(x) = ' + n + 'x^{' + (n - 1) + '}') + '; ahora reemplaza x = ' + par(a) + '.'],
+          enunciado: tx('¿Cuál es la pendiente de la curva justo en x = {0}?', [a]), formula: 'f(x) = x^{' + n + '},\\quad f\'(' + a + ') = \\, ?', tipo: 'num', respuesta: r,
+          errores: [{ v: n * Math.pow(a, n), msg: tx('Bajaste el exponente, pero no le restaste uno: {0}.', [T('x^' + n + '\\to ' + n + 'x^{' + (n - 1) + '}')]) },
+            { v: Math.pow(a, n), msg: tx('Ese es el valor de la función (la altura), no su pendiente.') }],
+          pistas: [tx('Regla de la potencia: {0}.', [T('(x^n)\' = n\\,x^{n-1}')]), tx('{0}; ahora reemplaza x = {1}.', [T('f\'(x) = ' + n + 'x^{' + (n - 1) + '}'), par(a)])],
           solucion: T('f\'(x) = ' + n + 'x^{' + (n - 1) + '}\\;\\Rightarrow\\; f\'(' + a + ') = ' + n + '\\cdot ' + par(a) + '^{' + (n - 1) + '} = ' + r)
         };
       },
       function () {
         var c = rnd(2, 5), k = rnd(-3, 4), r = 2 * c * k;
         return {
-          enunciado: '¿Qué tan empinada es esta parábola en x = ' + k + '?', formula: 'f(x) = ' + c + 'x^2,\\quad f\'(' + k + ') = \\, ?', tipo: 'num', respuesta: r,
-          errores: [{ v: c * k * k, msg: 'Calculaste la altura ' + T('f(' + k + ')') + '. La derivada mide la inclinación.' },
-            { v: 2 * k, msg: 'Olvidaste el ' + c + ' que multiplica: las constantes se quedan.' }],
-          pistas: ['La derivada de ' + T('x^2') + ' es ' + T('2x') + '. Un número que multiplica se mantiene.', T('f\'(x) = ' + 2 * c + 'x') + '.'],
+          enunciado: tx('¿Qué tan empinada es esta parábola en x = {0}?', [k]), formula: 'f(x) = ' + c + 'x^2,\\quad f\'(' + k + ') = \\, ?', tipo: 'num', respuesta: r,
+          errores: [{ v: c * k * k, msg: tx('Calculaste la altura {0}. La derivada mide la inclinación.', [T('f(' + k + ')')]) },
+            { v: 2 * k, msg: tx('Olvidaste el {0} que multiplica: las constantes se quedan.', [c]) }],
+          pistas: [tx('La derivada de {0} es {1}. Un número que multiplica se mantiene.', [T('x^2'), T('2x')]), T('f\'(x) = ' + 2 * c + 'x') + '.'],
           solucion: T('f\'(x) = ' + c + '\\cdot 2x = ' + 2 * c + 'x\\;\\Rightarrow\\; f\'(' + k + ') = ' + r)
         };
       },
       function () {
         var t = rnd(2, 9), v = rnd(3, 20);
-        return opcion('s(t) es la posición de un ciclista (en metros) y t el tiempo (en segundos). Si ' + T('s\'(' + t + ') = ' + v) + ', eso significa que…', null,
-          'en el instante t = ' + t + ' s va a ' + v + ' m/s',
-          ['a los ' + t + ' s está a ' + v + ' m del inicio', 'en promedio, recorrió ' + v + ' m cada segundo durante los primeros ' + t + ' s'],
-          ['La derivada no es una posición: es un ritmo de cambio.', 'Es la pendiente en un instante, no un promedio sobre un intervalo.'],
-          'La derivada de la posición es la velocidad instantánea: lo que marcaría el velocímetro justo en t = ' + t + '.',
-          ['Eso sería s(' + t + ') = ' + v + ', la posición.', 'Eso es la velocidad media; la derivada es el límite de esas medias cuando el intervalo se encoge.']);
+        return opcion(tx('s(t) es la posición de un ciclista (en metros) y t el tiempo (en segundos). Si {0}, eso significa que…', [T('s\'(' + t + ') = ' + v)]), null,
+          tx('en el instante t = {0} s va a {1} m/s', [t, v]),
+          [tx('a los {0} s está a {1} m del inicio', [t, v]), tx('en promedio, recorrió {0} m cada segundo durante los primeros {1} s', [v, t])],
+          [tx('La derivada no es una posición: es un ritmo de cambio.'), tx('Es la pendiente en un instante, no un promedio sobre un intervalo.')],
+          tx('La derivada de la posición es la velocidad instantánea: lo que marcaría el velocímetro justo en t = {0}.', [t]),
+          [tx('Eso sería s({0}) = {1}, la posición.', [t, v]), tx('Eso es la velocidad media; la derivada es el límite de esas medias cuando el intervalo se encoge.')]);
       }
     ],
     reglas: [
@@ -540,29 +548,29 @@
         var a = rnd(1, 4), b = rnd(-5, 5) || 2, c = rnd(-6, 6) || 1, d = rnd(1, 9);
         var f = poly([[a, 'x^3'], [b, 'x^2'], [c, 'x'], [d, '']]);
         var ok = poly([[3 * a, 'x^2'], [2 * b, 'x'], [c, '']]);
-        return opcion('¿Cuál es la derivada?', 'f(x) = ' + f, T('f\'(x) = ' + ok),
+        return opcion(tx('¿Cuál es la derivada?'), 'f(x) = ' + f, T('f\'(x) = ' + ok),
           [T('f\'(x) = ' + poly([[3 * a, 'x^2'], [2 * b, 'x'], [c + d, '']])), T('f\'(x) = ' + poly([[a, 'x^2'], [b, 'x'], [c, '']])), T('f\'(x) = ' + poly([[3 * a, 'x^3'], [2 * b, 'x^2'], [c, 'x']]))],
-          ['Deriva cada término por separado: la derivada de una suma es la suma de las derivadas.', 'Un número solo (' + d + ') no cambia nunca: su derivada es 0.'],
-          'Término a término: ' + T('(' + a + 'x^3)\' = ' + 3 * a + 'x^2') + ', ' + T('(' + b + 'x^2)\' = ' + 2 * b + 'x') + ', ' + T('(' + c + 'x)\' = ' + c) + ' y ' + T('(' + d + ')\' = 0') + '.',
-          ['La constante ' + d + ' desaparece al derivar: no cambia, así que su ritmo de cambio es 0.', 'Faltó bajar el exponente como factor.', 'Faltó restar 1 a cada exponente.']);
+          [tx('Deriva cada término por separado: la derivada de una suma es la suma de las derivadas.'), tx('Un número solo ({0}) no cambia nunca: su derivada es 0.', [d])],
+          tx('Término a término: {0}, {1}, {2} y {3}.', [T('(' + a + 'x^3)\' = ' + 3 * a + 'x^2'), T('(' + b + 'x^2)\' = ' + 2 * b + 'x'), T('(' + c + 'x)\' = ' + c), T('(' + d + ')\' = 0')]),
+          [tx('La constante {0} desaparece al derivar: no cambia, así que su ritmo de cambio es 0.', [d]), tx('Faltó bajar el exponente como factor.'), tx('Faltó restar 1 a cada exponente.')]);
       },
       function () {
         var a = rnd(1, 5) * pick([1, -1]), b = rnd(-6, 6), c = rnd(-9, 9), k = rnd(-3, 3), r = 2 * a * k + b;
         return {
-          enunciado: 'Calcula la pendiente en x = ' + k + '.', formula: 'f(x) = ' + poly([[a, 'x^2'], [b, 'x'], [c, '']]) + ',\\quad f\'(' + k + ') = \\, ?', tipo: 'num', respuesta: r,
-          errores: [{ v: a * k * k + b * k + c, msg: 'Ese es f(' + k + '): evaluaste la función original, no su derivada.' },
-            { v: 2 * a * k + b + c, msg: 'La constante ' + par(c) + ' no sobrevive a la derivada.' }],
-          pistas: [T('f\'(x) = ' + poly([[2 * a, 'x'], [b, '']])) + '.', 'Reemplaza x = ' + par(k) + ' en la derivada.'],
+          enunciado: tx('Calcula la pendiente en x = {0}.', [k]), formula: 'f(x) = ' + poly([[a, 'x^2'], [b, 'x'], [c, '']]) + ',\\quad f\'(' + k + ') = \\, ?', tipo: 'num', respuesta: r,
+          errores: [{ v: a * k * k + b * k + c, msg: tx('Ese es f({0}): evaluaste la función original, no su derivada.', [k]) },
+            { v: 2 * a * k + b + c, msg: tx('La constante {0} no sobrevive a la derivada.', [par(c)]) }],
+          pistas: [T('f\'(x) = ' + poly([[2 * a, 'x'], [b, '']])) + '.', tx('Reemplaza x = {0} en la derivada.', [par(k)])],
           solucion: T('f\'(' + k + ') = ' + 2 * a + '\\cdot ' + par(k) + (b < 0 ? ' - ' + (-b) : ' + ' + b) + ' = ' + r)
         };
       },
       function () {
         var c = rnd(2, 99);
         return {
-          enunciado: 'Una función que vale siempre lo mismo. ¿Cuál es su derivada?', formula: 'f(x) = ' + c + ',\\quad f\'(x) = \\, ?', tipo: 'num', respuesta: 0,
-          errores: [{ v: c, msg: 'La derivada no pregunta cuánto vale, sino cuánto cambia. Y ' + c + ' nunca cambia.' }, { v: 1, msg: 'Una recta horizontal no sube nada: su pendiente es 0.' }],
-          pistas: ['Dibuja f: es una recta horizontal.', '¿Cuánto sube una recta horizontal?'],
-          solucion: 'Una constante no cambia: ' + T('f\'(x) = 0') + '.'
+          enunciado: tx('Una función que vale siempre lo mismo. ¿Cuál es su derivada?'), formula: 'f(x) = ' + c + ',\\quad f\'(x) = \\, ?', tipo: 'num', respuesta: 0,
+          errores: [{ v: c, msg: tx('La derivada no pregunta cuánto vale, sino cuánto cambia. Y {0} nunca cambia.', [c]) }, { v: 1, msg: tx('Una recta horizontal no sube nada: su pendiente es 0.') }],
+          pistas: [tx('Dibuja f: es una recta horizontal.'), tx('¿Cuánto sube una recta horizontal?')],
+          solucion: tx('Una constante no cambia: {0}.', [T('f\'(x) = 0')])
         };
       }
     ],
@@ -570,33 +578,33 @@
       function () {
         var v = pick([10, 20, 30, 40]), t = v / 10, h = v * t - 5 * t * t;
         return {
-          enunciado: 'Lanzas una pelota hacia arriba; su altura (en metros) a los t segundos es h(t). ¿En qué instante llega a lo más alto?', formula: 'h(t) = ' + v + 't - 5t^2',
+          enunciado: tx('Lanzas una pelota hacia arriba; su altura (en metros) a los t segundos es h(t). ¿En qué instante llega a lo más alto?'), formula: 'h(t) = ' + v + 't - 5t^2',
           tipo: 'num', respuesta: t,
-          errores: [{ v: v / 5, msg: 'Ese es el instante en que vuelve al suelo (h = 0). Lo más alto ocurre cuando deja de subir.' },
-            { v: h, msg: 'Esa es la altura máxima. La pregunta es en qué instante ocurre.' }],
-          pistas: ['En lo más alto, la pelota ni sube ni baja: la pendiente es cero.', T('h\'(t) = ' + v + ' - 10t') + '. Iguálala a 0.'],
-          solucion: T('h\'(t) = ' + v + ' - 10t = 0 \\;\\Rightarrow\\; t = ' + t) + ' s (y allí la altura es ' + h + ' m).'
+          errores: [{ v: v / 5, msg: tx('Ese es el instante en que vuelve al suelo (h = 0). Lo más alto ocurre cuando deja de subir.') },
+            { v: h, msg: tx('Esa es la altura máxima. La pregunta es en qué instante ocurre.') }],
+          pistas: [tx('En lo más alto, la pelota ni sube ni baja: la pendiente es cero.'), tx('{0}. Iguálala a 0.', [T('h\'(t) = ' + v + ' - 10t')])],
+          solucion: tx('{0} s (y allí la altura es {1} m).', [T('h\'(t) = ' + v + ' - 10t = 0 \\;\\Rightarrow\\; t = ' + t), h])
         };
       },
       function () {
         var b = pick([2, 4, 6, 8, 10]) * pick([1, -1]), c = rnd(-5, 9), x = b / 2;
         return {
-          enunciado: '¿En qué x alcanza su punto más alto esta parábola?', formula: 'f(x) = ' + poly([[-1, 'x^2'], [b, 'x'], [c, '']]), tipo: 'num', respuesta: x,
-          errores: [{ v: b, msg: 'Al despejar, ' + T('-2x + ' + par(b) + ' = 0') + ' da x = ' + par(b) + ' ÷ 2.' },
-            { v: -x, msg: 'Revisa el signo al despejar.' }],
-          pistas: ['La cima es donde ' + T('f\'(x) = 0') + '.', T('f\'(x) = ' + poly([[-2, 'x'], [b, '']])) + '.'],
+          enunciado: tx('¿En qué x alcanza su punto más alto esta parábola?'), formula: 'f(x) = ' + poly([[-1, 'x^2'], [b, 'x'], [c, '']]), tipo: 'num', respuesta: x,
+          errores: [{ v: b, msg: tx('Al despejar, {0} da x = {1} ÷ 2.', [T('-2x + ' + par(b) + ' = 0'), par(b)]) },
+            { v: -x, msg: tx('Revisa el signo al despejar.') }],
+          pistas: [tx('La cima es donde {0}.', [T('f\'(x) = 0')]), T('f\'(x) = ' + poly([[-2, 'x'], [b, '']])) + '.'],
           solucion: T('f\'(x) = ' + poly([[-2, 'x'], [b, '']]) + ' = 0 \\;\\Rightarrow\\; x = ' + x)
         };
       },
       function () {
         var L = pick([6, 12, 18, 24]), x = L / 6;
         return {
-          enunciado: 'Con una lámina cuadrada de ' + L + ' cm de lado haces una caja sin tapa: cortas un cuadradito de lado x en cada esquina y doblas. ¿Qué x da el mayor volumen?',
+          enunciado: tx('Con una lámina cuadrada de {0} cm de lado haces una caja sin tapa: cortas un cuadradito de lado x en cada esquina y doblas. ¿Qué x da el mayor volumen?', [L]),
           formula: 'V(x) = x\\,(' + L + ' - 2x)^2', tipo: 'num', respuesta: x,
-          errores: [{ v: L / 2, msg: 'Con x = ' + L / 2 + ' la base desaparece: volumen cero. Ese es el extremo malo.' },
-            { v: L / 4, msg: 'Cerca, pero no es el máximo. Comprueba dónde se anula ' + T('V\'(x)') + '.' }],
-          pistas: [T('V\'(x) = (' + L + ' - 2x)(' + L + ' - 6x)') + ' (lo puedes comprobar derivando).', 'Hay dos x que anulan la derivada; una deja la caja sin base.'],
-          solucion: T('V\'(x) = 0 \\Rightarrow x = ' + L / 2 + '\\ \\text{(sin base)}\\ \\text{o}\\ x = ' + x) + ', con un volumen de ' + x * (L - 2 * x) * (L - 2 * x) + ' cm³.'
+          errores: [{ v: L / 2, msg: tx('Con x = {0} la base desaparece: volumen cero. Ese es el extremo malo.', [L / 2]) },
+            { v: L / 4, msg: tx('Cerca, pero no es el máximo. Comprueba dónde se anula {0}.', [T('V\'(x)')]) }],
+          pistas: [tx('{0} (lo puedes comprobar derivando).', [T('V\'(x) = (' + L + ' - 2x)(' + L + ' - 6x)')]), tx('Hay dos x que anulan la derivada; una deja la caja sin base.')],
+          solucion: tx('{0}, con un volumen de {1} cm³.', [T('V\'(x) = 0 \\Rightarrow x = ' + L / 2 + '\\ \\text{(sin base)}\\ \\text{o}\\ x = ' + x), x * (L - 2 * x) * (L - 2 * x)])
         };
       }
     ],
@@ -604,30 +612,30 @@
       function () {
         var k = rnd(1, 4), a = 2 * rnd(1, 3), r = k * a * a / 2;
         return {
-          enunciado: '¿Cuál es el área bajo la recta entre 0 y ' + a + '?', formula: '\\int_0^{' + a + '} ' + (k === 1 ? '' : k) + 'x\\,dx', tipo: 'num', respuesta: r,
-          errores: [{ v: k * a * a, msg: 'Esa área es un triángulo, no un rectángulo: falta dividir por 2.' }],
-          pistas: ['Dibuja la recta: el área bajo ella forma un triángulo.', 'Base ' + a + ', altura ' + k * a + '. Área de un triángulo = base × altura ÷ 2.'],
+          enunciado: tx('¿Cuál es el área bajo la recta entre 0 y {0}?', [a]), formula: '\\int_0^{' + a + '} ' + (k === 1 ? '' : k) + 'x\\,dx', tipo: 'num', respuesta: r,
+          errores: [{ v: k * a * a, msg: tx('Esa área es un triángulo, no un rectángulo: falta dividir por 2.') }],
+          pistas: [tx('Dibuja la recta: el área bajo ella forma un triángulo.'), tx('Base {0}, altura {1}. Área de un triángulo = base × altura ÷ 2.', [a, k * a])],
           solucion: T('\\frac{' + a + '\\cdot ' + k * a + '}{2} = ' + r)
         };
       },
       function () {
         var a = pick([3, 6]), r = a * a * a / 3;
         return {
-          enunciado: 'Área bajo la parábola entre 0 y ' + a + '.', formula: '\\int_0^{' + a + '} x^2\\,dx', tipo: 'num', respuesta: r,
-          errores: [{ v: a * a * a, msg: 'Subiste el exponente, pero falta dividir por el nuevo exponente (3).' },
-            { v: 2 * a, msg: 'Eso es derivar. Integrar es el camino inverso.' }],
-          pistas: ['Busca una función cuya derivada sea ' + T('x^2') + ': ' + T('\\frac{x^3}{3}') + '.', 'Evalúa ' + T('\\frac{x^3}{3}') + ' en ' + a + ' y réstale su valor en 0.'],
+          enunciado: tx('Área bajo la parábola entre 0 y {0}.', [a]), formula: '\\int_0^{' + a + '} x^2\\,dx', tipo: 'num', respuesta: r,
+          errores: [{ v: a * a * a, msg: tx('Subiste el exponente, pero falta dividir por el nuevo exponente (3).') },
+            { v: 2 * a, msg: tx('Eso es derivar. Integrar es el camino inverso.') }],
+          pistas: [tx('Busca una función cuya derivada sea {0}: {1}.', [T('x^2'), T('\\frac{x^3}{3}')]), tx('Evalúa {0} en {1} y réstale su valor en 0.', [T('\\frac{x^3}{3}'), a])],
           solucion: T('\\left[\\frac{x^3}{3}\\right]_0^{' + a + '} = \\frac{' + a * a * a + '}{3} - 0 = ' + r)
         };
       },
       function () {
         var c = rnd(2, 9), a = rnd(0, 4), b = a + rnd(1, 5), r = c * (b - a);
         return {
-          enunciado: 'Un grifo entrega ' + c + ' litros por minuto, constantes. ¿Cuántos litros salen entre el minuto ' + a + ' y el ' + b + '?', formula: '\\int_{' + a + '}^{' + b + '} ' + c + '\\,dt',
+          enunciado: tx('Un grifo entrega {0} litros por minuto, constantes. ¿Cuántos litros salen entre el minuto {1} y el {2}?', [c, a, b]), formula: '\\int_{' + a + '}^{' + b + '} ' + c + '\\,dt',
           tipo: 'num', respuesta: r,
-          errores: [{ v: c * b, msg: 'Contaste desde el minuto 0. El intervalo empieza en ' + a + '.' }],
-          pistas: ['Con ritmo constante, el área es un rectángulo.', 'Ancho = ' + b + ' − ' + a + ', alto = ' + c + '.'],
-          solucion: T(c + '\\cdot(' + b + ' - ' + a + ') = ' + r) + ' litros.'
+          errores: [{ v: c * b, msg: tx('Contaste desde el minuto 0. El intervalo empieza en {0}.', [a]) }],
+          pistas: [tx('Con ritmo constante, el área es un rectángulo.'), tx('Ancho = {0} − {1}, alto = {2}.', [b, a, c])],
+          solucion: tx('{0} litros.', [T(c + '\\cdot(' + b + ' - ' + a + ') = ' + r)])
         };
       }
     ],
@@ -635,28 +643,28 @@
       function () {
         var a = rnd(0, 3), b = a + rnd(1, 4), r = b * b - a * a;
         return {
-          enunciado: 'Usa el teorema fundamental: busca F con F\' = f y calcula F(b) − F(a).', formula: '\\int_{' + a + '}^{' + b + '} 2x\\,dx', tipo: 'num', respuesta: r,
-          errores: [{ v: (b - a) * (b - a), msg: T('b^2 - a^2') + ' no es lo mismo que ' + T('(b-a)^2') + '.' },
-            { v: 2 * b - 2 * a, msg: 'Evaluaste f, no F. Necesitas una función cuya derivada sea 2x.' }],
-          pistas: ['¿Qué función tiene derivada ' + T('2x') + '? Pista: es una de las primeras que derivaste.', T('F(x) = x^2') + '. Calcula ' + T('F(' + b + ') - F(' + a + ')') + '.'],
+          enunciado: tx('Usa el teorema fundamental: busca F con F\' = f y calcula F(b) − F(a).'), formula: '\\int_{' + a + '}^{' + b + '} 2x\\,dx', tipo: 'num', respuesta: r,
+          errores: [{ v: (b - a) * (b - a), msg: tx('{0} no es lo mismo que {1}.', [T('b^2 - a^2'), T('(b-a)^2')]) },
+            { v: 2 * b - 2 * a, msg: tx('Evaluaste f, no F. Necesitas una función cuya derivada sea 2x.') }],
+          pistas: [tx('¿Qué función tiene derivada {0}? Pista: es una de las primeras que derivaste.', [T('2x')]), tx('{0}. Calcula {1}.', [T('F(x) = x^2'), T('F(' + b + ') - F(' + a + ')')])],
           solucion: T('[x^2]_{' + a + '}^{' + b + '} = ' + b * b + ' - ' + a * a + ' = ' + r)
         };
       },
       function () {
         var b = rnd(1, 4), r = b * b * b;
         return {
-          enunciado: 'Acumula el cambio de 0 a ' + b + '.', formula: '\\int_0^{' + b + '} 3x^2\\,dx', tipo: 'num', respuesta: r,
-          errores: [{ v: 3 * b * b, msg: 'Evaluaste el integrando. Busca F tal que F\'(x) = 3x².' }, { v: 6 * b, msg: 'Eso es derivar 3x². Integrar va en sentido contrario.' }],
-          pistas: ['¿Qué función, al derivarla, da ' + T('3x^2') + '?', T('F(x) = x^3') + '.'],
+          enunciado: tx('Acumula el cambio de 0 a {0}.', [b]), formula: '\\int_0^{' + b + '} 3x^2\\,dx', tipo: 'num', respuesta: r,
+          errores: [{ v: 3 * b * b, msg: tx('Evaluaste el integrando. Busca F tal que F\'(x) = 3x².') }, { v: 6 * b, msg: tx('Eso es derivar 3x². Integrar va en sentido contrario.') }],
+          pistas: [tx('¿Qué función, al derivarla, da {0}?', [T('3x^2')]), T('F(x) = x^3') + '.'],
           solucion: T('[x^3]_0^{' + b + '} = ' + r)
         };
       },
       function () {
-        return opcion('Si F es una función tal que ' + T("F'(x) = f(x)") + ', entonces el área bajo f entre a y b es…', null,
+        return opcion(tx('Si F es una función tal que {0}, entonces el área bajo f entre a y b es…', [T("F'(x) = f(x)")]), null,
           T('F(b) - F(a)'), [T('F(a) - F(b)'), T('f(b) - f(a)')],
-          ['Piensa en F como un «acumulador» de área.', 'Lo acumulado hasta b, menos lo acumulado hasta a.'],
-          'El teorema fundamental: ' + T('\\int_a^b f(x)\\,dx = F(b) - F(a)') + '. Acumular (integrar) y cambiar (derivar) son operaciones inversas.',
-          ['El orden importa: así obtendrías el área con signo opuesto.', 'f es el ritmo de cambio; lo que se acumula se lee en F.']);
+          [tx('Piensa en F como un «acumulador» de área.'), tx('Lo acumulado hasta b, menos lo acumulado hasta a.')],
+          tx('El teorema fundamental: {0}. Acumular (integrar) y cambiar (derivar) son operaciones inversas.', [T('\\int_a^b f(x)\\,dx = F(b) - F(a)')]),
+          [tx('El orden importa: así obtendrías el área con signo opuesto.'), tx('f es el ritmo de cambio; lo que se acumula se lee en F.')]);
       }
     ]
   };
@@ -687,8 +695,8 @@
             cv.linea(a + b, 0, a + b, 2, cv.col.suave, 1, true);
           }
           redibujos.push(dib);
-          deslizador(lab, { etiqueta: 'Saldo inicial a', min: -5, max: 5, paso: 1, valor: -3 }, function (v) { a = v; dib(); upd(); });
-          deslizador(lab, { etiqueta: 'Lo que sumas b', min: -6, max: 6, paso: 1, valor: -5 }, function (v) { b = v; dib(); upd(); });
+          deslizador(lab, { etiqueta: tx('Saldo inicial a'), min: -5, max: 5, paso: 1, valor: -3 }, function (v) { a = v; dib(); upd(); });
+          deslizador(lab, { etiqueta: tx('Lo que sumas b'), min: -6, max: 6, paso: 1, valor: -5 }, function (v) { b = v; dib(); upd(); });
           function upd() { out.innerHTML = T(par(a) + ' + ' + par(b) + ' = ' + (a + b), true); }
         }
       }
@@ -721,7 +729,7 @@
             g.globalAlpha = 1;
           }
           redibujos.push(dib);
-          deslizador(lab, { etiqueta: 'Dobleces', min: 0, max: 10, paso: 1, valor: 4 }, function (v) {
+          deslizador(lab, { etiqueta: tx('Dobleces'), min: 0, max: 10, paso: 1, valor: 4 }, function (v) {
             n = v; dib();
             out.innerHTML = T('2^{' + n + '} = ' + (n ? Array(n + 1).join('2\\cdot').slice(0, -5) : '1') + (n > 1 ? ' = ' + Math.pow(2, n) : ''), true);
           });
@@ -758,9 +766,9 @@
             g.fillStyle = cv.col.var; g.font = '600 14px "IBM Plex Sans", sans-serif'; g.fillText('r', cx + r * esc / 2 - 4, cy - 6);
           }
           redibujos.push(dib);
-          deslizador(lab, { etiqueta: 'Radio r', min: 1, max: 5, paso: 0.5, valor: 2 }, function (v) {
+          deslizador(lab, { etiqueta: tx('Radio r'), min: 1, max: 5, paso: 0.5, valor: 2 }, function (v) {
             r = v; dib();
-            out.innerHTML = T('A = \\pi\\cdot ' + fmtTex(r) + '^2 \\approx ' + fmtTex(Math.PI * r * r, 2)) + '<br><span class="pm-muted">El círculo punteado tiene la mitad del radio y ' + T('\\tfrac14') + ' del área: ' + T('\\approx ' + fmtTex(Math.PI * r * r / 4, 2)) + '</span>';
+            out.innerHTML = T('A = \\pi\\cdot ' + fmtTex(r) + '^2 \\approx ' + fmtTex(Math.PI * r * r, 2)) + '<br><span class="pm-muted">' + tx('El círculo punteado tiene la mitad del radio y {0} del área: {1}', [T('\\tfrac14'), T('\\approx ' + fmtTex(Math.PI * r * r / 4, 2))]) + '</span>';
           });
         }
       }
@@ -790,7 +798,7 @@
             cv.punto(x, f(x), cv.col.op);
           }
           redibujos.push(dib);
-          deslizador(lab, { etiqueta: 'Entrada x', min: -3, max: 3, paso: 0.5, valor: 0 }, function (v) {
+          deslizador(lab, { etiqueta: tx('Entrada x'), min: -3, max: 3, paso: 0.5, valor: 0 }, function (v) {
             x = v; dib();
             maq.innerHTML = T(fmtTex(x) + '\\;\\xrightarrow{\\;(\\cdot)^2\\;}\\;' + fmtTex(x * x) + '\\;\\xrightarrow{\\;-1\\;}\\;' + fmtTex(f(x)), true);
           });
@@ -824,7 +832,7 @@
             cv.texto('Δt', (1 + b) / 2, 0.4, cv.col.var); cv.texto('Δs', b + 0.08, (1 + s(b)) / 2, cv.col.op);
           }
           redibujos.push(dib);
-          deslizador(lab, { etiqueta: 'Segundo instante t', min: 1.5, max: 4, paso: 0.5, valor: 3, mostrar: function (v) { return fmt(v) + ' s'; } }, function (v) {
+          deslizador(lab, { etiqueta: tx('Segundo instante t'), min: 1.5, max: 4, paso: 0.5, valor: 3, mostrar: function (v) { return fmt(v) + ' s'; } }, function (v) {
             b = v; dib();
             out.innerHTML = T('\\bar v = \\frac{\\Delta s}{\\Delta t} = \\frac{' + fmtTex(b * b) + ' - 1}{' + fmtTex(b) + ' - 1} = ' + fmtTex(b + 1) + '\\ \\text{m/s}', true);
           });
@@ -857,11 +865,11 @@
             g.fill(); g.globalAlpha = 1; g.stroke();
           }
           redibujos.push(dib);
-          deslizador(lab, { etiqueta: 'Número de lados', min: 0, max: LADOS.length - 1, paso: 1, valor: 3, mostrar: function (v) { return String(LADOS[v]); } }, function (v) {
+          deslizador(lab, { etiqueta: tx('Número de lados'), min: 0, max: LADOS.length - 1, paso: 1, valor: 3, mostrar: function (v) { return String(LADOS[v]); } }, function (v) {
             n = LADOS[v]; dib();
             var val = n * Math.sin(Math.PI / n);
             out.innerHTML = T('\\frac{\\text{perímetro}}{\\text{diámetro}} = ' + n + '\\,\\sin\\!\\left(\\tfrac{\\pi}{' + n + '}\\right) \\approx ' + fmtTex(val, 6), true) +
-              '<span class="pm-muted">π ≈ 3,141593 · diferencia: ' + fmt(Math.PI - val, 6) + '</span>';
+              '<span class="pm-muted">' + tx('π ≈ 3,141593 · diferencia: {0}', [fmt(Math.PI - val, 6)]) + '</span>';
           });
         }
       }
@@ -891,7 +899,7 @@
             cv.punto(1, 1, cv.col.tinta, 5); cv.punto(1 + h, f(1 + h), cv.col.op, 5);
           }
           redibujos.push(dib);
-          deslizador(lab, { etiqueta: 'Acercar el segundo punto', min: 0, max: 100, paso: 1, valor: 10, mostrar: function (v) { return 'h = ' + fmt(2 * Math.pow(10, -3 * v / 100), 4); } }, function (v) {
+          deslizador(lab, { etiqueta: tx('Acercar el segundo punto'), min: 0, max: 100, paso: 1, valor: 10, mostrar: function (v) { return 'h = ' + fmt(2 * Math.pow(10, -3 * v / 100), 4); } }, function (v) {
             h = 2 * Math.pow(10, -3 * v / 100); dib();
             out.innerHTML = T('\\frac{f(1+h) - f(1)}{h} = ' + fmtTex(2 + h, 4) + '\\quad\\xrightarrow{\\;h\\,\\to\\,0\\;}\\quad 2', true);
           });
@@ -923,8 +931,8 @@
             out.innerHTML = T('f(x) = x^{' + n + '} \\;\\Rightarrow\\; f\'(x) = ' + (n === 1 ? '1' : n + 'x^{' + (n - 1) + '}') + ',\\qquad f\'(' + fmtTex(x) + ') = ' + fmtTex(m, 3), true);
           }
           redibujos.push(dib);
-          deslizador(lab, { etiqueta: 'Exponente n', min: 1, max: 4, paso: 1, valor: 3 }, function (v) { n = v; dib(); });
-          deslizador(lab, { etiqueta: 'Punto x', min: 0, max: 2, paso: 0.25, valor: 1 }, function (v) { x = v; dib(); });
+          deslizador(lab, { etiqueta: tx('Exponente n'), min: 1, max: 4, paso: 1, valor: 3 }, function (v) { n = v; dib(); });
+          deslizador(lab, { etiqueta: tx('Punto x'), min: 0, max: 2, paso: 0.25, valor: 1 }, function (v) { x = v; dib(); });
         }
       }
     },
@@ -957,7 +965,7 @@
             cv.curva(V, cv.col.acento, 2.5, 0, 6); cv.punto(x, V(x), cv.col.op);
           }
           redibujos.push(dib);
-          deslizador(lab, { etiqueta: 'Corte x', min: 0.5, max: 5.5, paso: 0.5, valor: 1, mostrar: function (v) { return fmt(v) + ' cm'; } }, function (v) {
+          deslizador(lab, { etiqueta: tx('Corte x'), min: 0.5, max: 5.5, paso: 0.5, valor: 1, mostrar: function (v) { return fmt(v) + ' cm'; } }, function (v) {
             x = v; dib();
             out.innerHTML = T('V(' + fmtTex(x) + ') = ' + fmtTex(x) + '\\cdot(12 - ' + fmtTex(2 * x) + ')^2 = ' + fmtTex(V(x)) + '\\ \\text{cm}^3', true);
           });
@@ -992,7 +1000,7 @@
             g.globalAlpha = 1; cv.curva(f, cv.col.acento, 2.5, 0, 3.15);
           }
           redibujos.push(dib);
-          deslizador(lab, { etiqueta: 'Número de rectángulos', min: 1, max: 60, paso: 1, valor: 4 }, function (v) {
+          deslizador(lab, { etiqueta: tx('Número de rectángulos'), min: 1, max: 60, paso: 1, valor: 4 }, function (v) {
             n = v; dib();
             var suma = 9 * (n + 1) * (2 * n + 1) / (2 * n * n);
             out.innerHTML = T('\\sum_{i=1}^{' + n + '} f(x_i)\\,\\Delta x = ' + fmtTex(suma, 4) + '\\quad\\longrightarrow\\quad 9', true);
@@ -1026,10 +1034,10 @@
             abajo.curva(function (x) { return x * x; }, abajo.col.op, 2.5, 0, 4.3);
             abajo.linea(t - 1, t * t - 2 * t, t + 1, t * t + 2 * t, abajo.col.big, 2);
             abajo.punto(t, t * t, abajo.col.op);
-            abajo.texto('A(t) = área acumulada', 0.2, 15.5, abajo.col.op);
+            abajo.texto(tx('A(t) = área acumulada'), 0.2, 15.5, abajo.col.op);
           }
           redibujos.push(dib);
-          deslizador(lab, { etiqueta: 'Hasta t', min: 0, max: 4, paso: 0.25, valor: 2 }, function (v) {
+          deslizador(lab, { etiqueta: tx('Hasta t'), min: 0, max: 4, paso: 0.25, valor: 2 }, function (v) {
             t = v; dib();
             out.innerHTML = T('A(' + fmtTex(t) + ') = ' + fmtTex(t * t) + ',\\qquad A\'(' + fmtTex(t) + ') = ' + fmtTex(2 * t) + ' = f(' + fmtTex(t) + ')', true);
           });
@@ -1042,12 +1050,16 @@
 
   /* ---------------- interfaz ---------------- */
   var app, vistaActual = 'portada';
+  /* vistaFn: la última vista, para volver a pintarla al cambiar de idioma.
+     enCurso: hay un ejercicio o una predicción abiertos; no se repinta para no perder el avance. */
+  var vistaFn = null, enCurso = false;
 
   function pintarTex(root) {
     root.querySelectorAll('[data-tex]').forEach(function (n) { n.innerHTML = T(n.getAttribute('data-tex')); n.removeAttribute('data-tex'); });
   }
-  function irA(fn) {
+  function irA(fn, quieto) {
     redibujos = [];
+    vistaFn = fn; enCurso = false;
     app.innerHTML = '';
     var cont = document.createElement('div');
     cont.className = 'pm' + (S.prefs.gramatica ? ' pm-gramatica' : '');
@@ -1055,6 +1067,7 @@
     fn(cont);
     pintarTex(cont);
     actualizarLateral();
+    if (quieto) return;
     try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) { window.scrollTo(0, 0); }
     var h = cont.querySelector('h1, h2');
     if (h) { h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); }
@@ -1149,20 +1162,20 @@
   function tarjetaHipotesis(host) {
     var box = document.createElement('div');
     box.className = 'pm-card pm-hip';
-    box.innerHTML = '<p class="pm-kicker">Tu hipótesis de aprendizaje</p><p class="pm-muted">Consultando a Rey Filósofo…</p>';
+    box.innerHTML = '<p class="pm-kicker">' + tx('Tu hipótesis de aprendizaje') + '</p><p class="pm-muted">' + tx('Consultando a Rey Filósofo…') + '</p>';
     host.appendChild(box);
     cargarHipotesis().then(function (r) {
       if (!document.body.contains(box)) return;
       if (!r || !r.global) {
-        box.innerHTML = '<p class="pm-kicker">Tu hipótesis de aprendizaje</p><p class="pm-muted">Todavía no hay una hipótesis guardada en tu perfil' + (r ? '' : ' (no pudimos conectarnos ahora; tu avance queda guardado y se enviará después)') + '.</p>';
+        box.innerHTML = '<p class="pm-kicker">' + tx('Tu hipótesis de aprendizaje') + '</p><p class="pm-muted">' + (r ? tx('Todavía no hay una hipótesis guardada en tu perfil.') : tx('Todavía no hay una hipótesis guardada en tu perfil (no pudimos conectarnos ahora; tu avance queda guardado y se enviará después).')) + '</p>';
         return;
       }
       var g = r.global;
-      box.innerHTML = '<p class="pm-kicker">Tu hipótesis de aprendizaje · Rey Filósofo</p>' +
-        '<p><span class="pm-nivel n-competente">' + esc(g.zona_nombre || '') + '</span> <span class="pm-nivel">' + esc(ESTADO_TXT[g.estado] || g.estado) + '</span></p>' +
+      box.innerHTML = '<p class="pm-kicker">' + tx('Tu hipótesis de aprendizaje · Rey Filósofo') + '</p>' +
+        '<p><span class="pm-nivel n-competente">' + esc(g.zona_nombre || '') + '</span> <span class="pm-nivel">' + esc(ESTADO_TXT[g.estado] ? tx(ESTADO_TXT[g.estado]) : g.estado) + '</span></p>' +
         '<p>' + esc(g.afirmacion) + '</p>' +
-        '<details><summary>¿Por qué lo creemos?</summary><ul>' + (g.porque || []).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></details>' +
-        '<p class="pm-muted" style="font-size:14px;margin-top:10px">Es una hipótesis, no una nota: cambia con cada ejercicio. Si no te representa, puedes <a href="/pages/rey-filosofo.html">revisarla o cuestionarla en Rey Filósofo</a>.</p>';
+        '<details><summary>' + tx('¿Por qué lo creemos?') + '</summary><ul>' + (g.porque || []).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></details>' +
+        '<p class="pm-muted" style="font-size:14px;margin-top:10px">' + tx('Es una hipótesis, no una nota: cambia con cada ejercicio. Si no te representa, puedes <a href="/pages/rey-filosofo.html">revisarla o cuestionarla en Rey Filósofo</a>.') + '</p>';
       actualizarLateral();
     });
   }
@@ -1172,19 +1185,19 @@
     vistaActual = 'bienvenida';
     var sel = (S.objetivos || []).slice();
     c.innerHTML =
-      '<section class="pm-hero"><p class="pm-kicker">Prótesis cognitiva · beta</p><h1>Principia Matemática</h1>' +
-      '<p>En el colegio aprendimos a resolver ejercicios, pero pocas veces nos dijeron para qué. La matemática es un <b>lenguaje</b>: tiene sustantivos, verbos y oraciones, y con él la humanidad aprendió a medir lo que cambia y a calcular lo que nadie puede ver.</p>' +
-      '<div class="pm-hero-formula pm-gramatica"><div data-f></div><p class="pm-hero-trad">«La distancia recorrida es la suma de todas las velocidades por cada instante.»</p></div></section>' +
-      '<h2>1 · ¿Qué te gustaría lograr?</h2><p class="pm-muted">Elige uno o varios. Con esto armamos tu propuesta.</p><div class="pm-opts" data-obj></div>' +
-      '<h2>2 · Lo que vas a poder resolver</h2><ul class="pm-ejemplos" data-ej></ul>' +
-      '<h2>3 · Tu punto de partida</h2>' +
-      '<p>Para proponerte ejercicios a tu medida —ni tan fáciles que aburran, ni tan difíciles que frustren— necesitamos saber desde dónde partes. Son <b>' + RONDAS_DIAG + ' rondas</b>: en cada una ves varios ejercicios de distinta dificultad y eliges <b>el más difícil que creas poder resolver</b>. Equivocarse también sirve: nos dice dónde está tu próximo paso. Toma unos 5 minutos.</p>' +
-      '<div class="pm-row"><button type="button" class="pm-btn" data-diag>Encontrar mi punto de partida</button><button type="button" class="pm-btn sec" data-saltar>Prefiero ver la ruta completa</button></div>';
+      '<section class="pm-hero"><p class="pm-kicker">' + tx('Prótesis cognitiva · beta') + '</p><h1>' + tx('Principia Matemática') + '</h1>' +
+      '<p>' + tx('En el colegio aprendimos a resolver ejercicios, pero pocas veces nos dijeron para qué. La matemática es un <b>lenguaje</b>: tiene sustantivos, verbos y oraciones, y con él la humanidad aprendió a medir lo que cambia y a calcular lo que nadie puede ver.') + '</p>' +
+      '<div class="pm-hero-formula pm-gramatica"><div data-f></div><p class="pm-hero-trad">' + tx('«La distancia recorrida es la suma de todas las velocidades por cada instante.»') + '</p></div></section>' +
+      '<h2>' + tx('1 · ¿Qué te gustaría lograr?') + '</h2><p class="pm-muted">' + tx('Elige uno o varios. Con esto armamos tu propuesta.') + '</p><div class="pm-opts" data-obj></div>' +
+      '<h2>' + tx('2 · Lo que vas a poder resolver') + '</h2><ul class="pm-ejemplos" data-ej></ul>' +
+      '<h2>' + tx('3 · Tu punto de partida') + '</h2>' +
+      '<p>' + tx('Para proponerte ejercicios a tu medida —ni tan fáciles que aburran, ni tan difíciles que frustren— necesitamos saber desde dónde partes. Son <b>{0} rondas</b>: en cada una ves varios ejercicios de distinta dificultad y eliges <b>el más difícil que creas poder resolver</b>. Equivocarse también sirve: nos dice dónde está tu próximo paso. Toma unos 5 minutos.', [RONDAS_DIAG]) + '</p>' +
+      '<div class="pm-row"><button type="button" class="pm-btn" data-diag>' + tx('Encontrar mi punto de partida') + '</button><button type="button" class="pm-btn sec" data-saltar>' + tx('Prefiero ver la ruta completa') + '</button></div>';
     c.querySelector('[data-f]').innerHTML = T('d = \\int_{t_0}^{t_1} v(t)\\,dt', true);
     var box = c.querySelector('[data-obj]');
     OBJETIVOS.forEach(function (o) {
       var b = document.createElement('button');
-      b.type = 'button'; b.className = 'pm-opt'; b.textContent = o.t;
+      b.type = 'button'; b.className = 'pm-opt'; b.textContent = tx(o.t);
       b.setAttribute('aria-pressed', String(sel.indexOf(o.id) !== -1));
       b.addEventListener('click', function () {
         var i = sel.indexOf(o.id);
@@ -1197,7 +1210,7 @@
     var ej = c.querySelector('[data-ej]');
     ['potencias', 'lenguaje', 'pendiente', 'limites', 'optimizar', 'integral'].forEach(function (id) {
       var k = capPorId(id);
-      ej.insertAdjacentHTML('beforeend', '<li><span class="pm-cap-sym pm-mini">' + T(k.sim) + '</span><span>' + k.ejemplo + ' <small class="pm-muted">· ' + k.titulo + '</small></span></li>');
+      ej.insertAdjacentHTML('beforeend', '<li><span class="pm-cap-sym pm-mini">' + T(k.sim) + '</span><span>' + tx(k.ejemplo) + ' <small class="pm-muted">· ' + tx(k.titulo) + '</small></span></li>');
     });
     c.querySelector('[data-diag]').addEventListener('click', function () { irA(diagnostico); });
     c.querySelector('[data-saltar]').addEventListener('click', function () { S.vioBienvenida = true; guardar(); irA(portada); });
@@ -1212,9 +1225,10 @@
   }
   function diagnostico(c) {
     vistaActual = 'diagnostico';
+    enCurso = true;
     var intentos = [], ronda = 0;
-    c.innerHTML = '<div class="pm-row" style="margin-top:0"><button type="button" class="pm-btn sec" data-volver>← Volver</button></div>' +
-      '<p class="pm-kicker">Tu punto de partida</p><h1>Diagnóstico</h1><div class="pm-steps" data-steps aria-hidden="true"></div><div data-d></div>';
+    c.innerHTML = '<div class="pm-row" style="margin-top:0"><button type="button" class="pm-btn sec" data-volver>' + tx('← Volver') + '</button></div>' +
+      '<p class="pm-kicker">' + tx('Tu punto de partida') + '</p><h1>' + tx('Diagnóstico') + '</h1><div class="pm-steps" data-steps aria-hidden="true"></div><div data-d></div>';
     c.querySelector('[data-volver]').addEventListener('click', function () { irA(S.diag ? portada : bienvenida); });
     var host = c.querySelector('[data-d]'), steps = c.querySelector('[data-steps]');
     function pintarPasos() {
@@ -1227,15 +1241,15 @@
       if (ronda >= RONDAS_DIAG) { terminar(); return; }
       var niveles = opcionesRonda(ronda, intentos);
       var items = niveles.map(function (n) { var k = CAPS[n]; return { k: k, n: n, e: GEN[k.id][DIAG[k.id]]() }; });
-      host.innerHTML = '<p><b>Ronda ' + (ronda + 1) + ' de ' + RONDAS_DIAG + '.</b> Elige el ejercicio <b>más difícil</b> que creas poder resolver.</p>' +
-        '<p class="pm-muted" style="font-size:14px">Aquí no hay pistas ni puntos: solo queremos ver desde dónde partes.</p><div class="pm-ladder pm-gramatica"></div>' +
-        '<div class="pm-row"><button type="button" class="pm-btn sec" data-ninguno>No sé resolver ninguno</button></div>';
+      host.innerHTML = '<p>' + tx('<b>Ronda {0} de {1}.</b> Elige el ejercicio <b>más difícil</b> que creas poder resolver.', [ronda + 1, RONDAS_DIAG]) + '</p>' +
+        '<p class="pm-muted" style="font-size:14px">' + tx('Aquí no hay pistas ni puntos: solo queremos ver desde dónde partes.') + '</p><div class="pm-ladder pm-gramatica"></div>' +
+        '<div class="pm-row"><button type="button" class="pm-btn sec" data-ninguno>' + tx('No sé resolver ninguno') + '</button></div>';
       var lad = host.querySelector('.pm-ladder');
       items.slice().reverse().forEach(function (it) {
         var b = document.createElement('button');
         b.type = 'button'; b.className = 'pm-step';
-        b.innerHTML = '<span class="pm-step-lvl" aria-label="Nivel ' + (it.n + 1) + ' de ' + CAPS.length + '"><b>' + (it.n + 1) + '</b><i>/' + CAPS.length + '</i></span>' +
-          '<span class="pm-step-f">' + T(it.e.formula) + '</span><small>' + it.k.titulo + ' · ' + it.e.enunciado + '</small>';
+        b.innerHTML = '<span class="pm-step-lvl" aria-label="' + esc(tx('Nivel {0} de {1}', [it.n + 1, CAPS.length])) + '"><b>' + (it.n + 1) + '</b><i>/' + CAPS.length + '</i></span>' +
+          '<span class="pm-step-f">' + T(it.e.formula) + '</span><small>' + tx(it.k.titulo) + ' · ' + it.e.enunciado + '</small>';
         b.addEventListener('click', function () { resolver(it); });
         lad.appendChild(b);
       });
@@ -1248,10 +1262,10 @@
     function resolver(it) {
       var e = it.e;
       if (window.Principia) window.Principia._actual = e; /* para pruebas automáticas */
-      host.innerHTML = '<div class="pm-card pm-ex"><p class="pm-kicker">' + it.k.titulo + '</p><p>' + e.enunciado + '</p>' +
+      host.innerHTML = '<div class="pm-card pm-ex"><p class="pm-kicker">' + tx(it.k.titulo) + '</p><p>' + e.enunciado + '</p>' +
         '<div class="pm-ex-formula">' + T(e.formula, true) + '</div>' +
-        '<form class="pm-answer" novalidate><input class="pm-input" inputmode="decimal" autocomplete="off" aria-label="Tu respuesta" placeholder="Tu respuesta"><button type="submit" class="pm-btn">Responder</button></form>' +
-        '<div class="pm-row"><button type="button" class="pm-btn sec" data-nose>No sé</button><button type="button" class="pm-hint-btn" data-otro>Elegir otro ejercicio</button></div><div data-fb aria-live="polite"></div></div>';
+        '<form class="pm-answer" novalidate><input class="pm-input" inputmode="decimal" autocomplete="off" aria-label="' + esc(tx('Tu respuesta')) + '" placeholder="' + esc(tx('Tu respuesta')) + '"><button type="submit" class="pm-btn">' + tx('Responder') + '</button></form>' +
+        '<div class="pm-row"><button type="button" class="pm-btn sec" data-nose>' + tx('No sé') + '</button><button type="button" class="pm-hint-btn" data-otro>' + tx('Elegir otro ejercicio') + '</button></div><div data-fb aria-live="polite"></div></div>';
       var form = host.querySelector('form'), inp = form.querySelector('input'), fb = host.querySelector('[data-fb]');
       teclado(form);
       setTimeout(function () { try { inp.focus({ preventScroll: true }); } catch (x) { inp.focus(); } }, 50);
@@ -1261,15 +1275,15 @@
         host.querySelectorAll('input,button').forEach(function (x) { x.disabled = true; });
         var pista = '';
         if (!ok && !nose && valor !== null) (e.errores || []).forEach(function (er) { if (!pista && igual(valor, er.v)) pista = er.msg + ' '; });
-        fb.innerHTML = '<div class="pm-fb ' + (ok ? 'ok' : 'info') + '">' + (ok ? '<b>Resuelto.</b> Anotado.' : '<b>Anotado.</b> ' + pista + 'Así se resolvía:<div class="pm-sol">' + e.solucion + '</div>') + '</div>' +
-          '<div class="pm-row"><button type="button" class="pm-btn" data-sig>' + (ronda + 1 < RONDAS_DIAG ? 'Siguiente ronda →' : 'Ver mi propuesta') + '</button></div>';
+        fb.innerHTML = '<div class="pm-fb ' + (ok ? 'ok' : 'info') + '">' + (ok ? tx('<b>Resuelto.</b> Anotado.') : tx('<b>Anotado.</b>') + ' ' + pista + tx('Así se resolvía:') + '<div class="pm-sol">' + e.solucion + '</div>') + '</div>' +
+          '<div class="pm-row"><button type="button" class="pm-btn" data-sig>' + (ronda + 1 < RONDAS_DIAG ? tx('Siguiente ronda →') : tx('Ver mi propuesta')) + '</button></div>';
         var nb = fb.querySelector('[data-sig]'); nb.disabled = false; nb.focus();
         nb.addEventListener('click', function () { ronda++; elegir(); });
       }
       form.addEventListener('submit', function (ev) {
         ev.preventDefault();
         var v = parseNum(inp.value);
-        if (isNaN(v)) { fb.innerHTML = '<div class="pm-fb info">Escribe un número (puede ser con coma o una fracción como 7/2), o toca «No sé».</div>'; return; }
+        if (isNaN(v)) { fb.innerHTML = '<div class="pm-fb info">' + tx('Escribe un número (puede ser con coma o una fracción como 7/2), o toca «No sé».') + '</div>'; return; }
         valor = v;
         cerrar(igual(v, e.respuesta), false);
       });
@@ -1295,22 +1309,22 @@
     var sabe = CAPS.slice(0, base + 1), viene = CAPS.slice(idx((zdp[zdp.length - 1] || CAPS[CAPS.length - 1]).id) + 1);
     var obj = OBJETIVOS.filter(function (o) { return (S.objetivos || []).indexOf(o.id) !== -1; });
     c.innerHTML =
-      '<p class="pm-kicker">Tu propuesta</p><h1>Tu punto de partida</h1>' +
-      '<p>Lo explicamos con peras y manzanas: hay cosas que ya resuelves solo, cosas que todavía no, y entremedio una franja donde, con un poco de ayuda, <b>sí lo logras</b>. El psicólogo Lev Vygotsky la llamó <b>zona de desarrollo próximo</b>: ahí es donde más se aprende. Tu ruta parte exactamente ahí.</p>' +
+      '<p class="pm-kicker">' + tx('Tu propuesta') + '</p><h1>' + tx('Tu punto de partida') + '</h1>' +
+      '<p>' + tx('Lo explicamos con peras y manzanas: hay cosas que ya resuelves solo, cosas que todavía no, y entremedio una franja donde, con un poco de ayuda, <b>sí lo logras</b>. El psicólogo Lev Vygotsky la llamó <b>zona de desarrollo próximo</b>: ahí es donde más se aprende. Tu ruta parte exactamente ahí.') + '</p>' +
       '<div class="pm-zonas">' +
-      '<div class="pm-zona z-sabe"><b>Ya lo resuelves</b>' + (sabe.length ? '<ul>' + sabe.map(function (k) { return '<li>' + k.titulo + '</li>'; }).join('') + '</ul>' : '<p class="pm-muted">Partimos desde el principio, sin apuro.</p>') + '</div>' +
-      '<div class="pm-zona z-zdp"><b>Tu zona de desarrollo próximo</b>' + (zdp.length ? '<ul>' + zdp.map(function (k) { return '<li>' + k.titulo + '</li>'; }).join('') + '</ul>' : '<p>¡Resolviste toda la ruta! Te queda el repaso mezclado para dominarla.</p>') + '</div>' +
-      '<div class="pm-zona z-viene"><b>Lo que viene después</b>' + (viene.length ? '<ul>' + viene.map(function (k) { return '<li>' + k.titulo + '</li>'; }).join('') + '</ul>' : '<p class="pm-muted">La meta: Cálculo 1.</p>') + '</div></div>' +
-      (zdp.length ? '<h2>Tu próximo paso</h2>' + zdp.map(function (k, i) {
-        return '<div class="pm-card"><p class="pm-kicker">' + (i === 0 ? 'Empieza aquí' : 'Y después') + '</p><h3>' + k.titulo + '</h3><p>' + k.sub + '. Al terminar podrás responder: <i>' + k.ejemplo + '</i></p>' +
-          (i === 0 ? '<button type="button" class="pm-btn" data-empezar="' + k.id + '">Empezar con ' + k.titulo + ' →</button>' : '') + '</div>';
+      '<div class="pm-zona z-sabe"><b>' + tx('Ya lo resuelves') + '</b>' + (sabe.length ? '<ul>' + sabe.map(function (k) { return '<li>' + tx(k.titulo) + '</li>'; }).join('') + '</ul>' : '<p class="pm-muted">' + tx('Partimos desde el principio, sin apuro.') + '</p>') + '</div>' +
+      '<div class="pm-zona z-zdp"><b>' + tx('Tu zona de desarrollo próximo') + '</b>' + (zdp.length ? '<ul>' + zdp.map(function (k) { return '<li>' + tx(k.titulo) + '</li>'; }).join('') + '</ul>' : '<p>' + tx('¡Resolviste toda la ruta! Te queda el repaso mezclado para dominarla.') + '</p>') + '</div>' +
+      '<div class="pm-zona z-viene"><b>' + tx('Lo que viene después') + '</b>' + (viene.length ? '<ul>' + viene.map(function (k) { return '<li>' + tx(k.titulo) + '</li>'; }).join('') + '</ul>' : '<p class="pm-muted">' + tx('La meta: Cálculo 1.') + '</p>') + '</div></div>' +
+      (zdp.length ? '<h2>' + tx('Tu próximo paso') + '</h2>' + zdp.map(function (k, i) {
+        return '<div class="pm-card"><p class="pm-kicker">' + (i === 0 ? tx('Empieza aquí') : tx('Y después')) + '</p><h3>' + tx(k.titulo) + '</h3><p>' + tx('{0}. Al terminar podrás responder: <i>{1}</i>', [tx(k.sub), tx(k.ejemplo)]) + '</p>' +
+          (i === 0 ? '<button type="button" class="pm-btn" data-empezar="' + k.id + '">' + tx('Empezar con {0} →', [tx(k.titulo)]) + '</button>' : '') + '</div>';
       }).join('') : '') +
-      (obj.length ? '<h2>Cómo te ayuda con lo que quieres lograr</h2><ul class="pm-legend">' + obj.map(function (o) { return '<li><b>' + o.t + '.</b> ' + o.r + '</li>'; }).join('') + '</ul>' : '') +
-      '<details class="pm-card"><summary>¿Cómo llegamos a esto?</summary><ul>' + d.intentos.map(function (a) {
-        return '<li>' + capPorId(a.cap).titulo + ': ' + (a.ok ? 'resuelto ✓' : (a.nose ? 'dijiste que no sabías' : 'no salió')) + '</li>';
-      }).join('') + '</ul><p class="pm-muted" style="font-size:14px">Tu punto de partida es el ejercicio más difícil que resolviste sin fallar uno más fácil. Es una regla prudente: preferimos empezar un paso antes que dejarte un vacío.</p></details>' +
+      (obj.length ? '<h2>' + tx('Cómo te ayuda con lo que quieres lograr') + '</h2><ul class="pm-legend">' + obj.map(function (o) { return '<li><b>' + tx(o.t) + '.</b> ' + tx(o.r) + '</li>'; }).join('') + '</ul>' : '') +
+      '<details class="pm-card"><summary>' + tx('¿Cómo llegamos a esto?') + '</summary><ul>' + d.intentos.map(function (a) {
+        return '<li>' + tx(capPorId(a.cap).titulo) + ': ' + (a.ok ? tx('resuelto ✓') : (a.nose ? tx('dijiste que no sabías') : tx('no salió'))) + '</li>';
+      }).join('') + '</ul><p class="pm-muted" style="font-size:14px">' + tx('Tu punto de partida es el ejercicio más difícil que resolviste sin fallar uno más fácil. Es una regla prudente: preferimos empezar un paso antes que dejarte un vacío.') + '</p></details>' +
       '<div data-hip></div>' +
-      '<div class="pm-row"><button type="button" class="pm-btn sec" data-ruta>Ver toda la ruta</button><button type="button" class="pm-btn sec" data-rehacer>Rehacer el diagnóstico</button></div>';
+      '<div class="pm-row"><button type="button" class="pm-btn sec" data-ruta>' + tx('Ver toda la ruta') + '</button><button type="button" class="pm-btn sec" data-rehacer>' + tx('Rehacer el diagnóstico') + '</button></div>';
     var b = c.querySelector('[data-empezar]');
     if (b) b.addEventListener('click', function () { var k = capPorId(b.getAttribute('data-empezar')); irA(function (x) { capitulo(x, k, cap(k.id).historia ? 'explorar' : 'historia'); }); });
     c.querySelector('[data-ruta]').addEventListener('click', function () { irA(portada); });
@@ -1324,41 +1338,41 @@
     var zdp = capsZdp(), zdpIds = zdp.map(function (k) { return k.id; }), base = S.diag ? S.diag.base : -1;
     var sig = zdp[0];
     c.innerHTML =
-      '<section class="pm-hero"><p class="pm-kicker">Prótesis cognitiva · beta</p><h1>Principia Matemática</h1>' +
-      '<p>La matemática es un lenguaje. Aquí aprendes a leerlo y a hablarlo, desde la aritmética hasta el teorema fundamental del cálculo, siempre desde tu zona de desarrollo próximo.</p>' +
-      (sig ? '<div class="pm-card"><p class="pm-kicker">Tu próximo paso</p><h3>' + sig.titulo + '</h3><p class="pm-muted">' + sig.ejemplo + '</p>' +
-        '<div class="pm-row"><button type="button" class="pm-btn" data-go>Seguir con ' + sig.titulo + ' →</button>' +
-        (puedeRepasar() ? '<button type="button" class="pm-btn sec" data-rep>Repaso mezclado</button>' : '') + '</div></div>' : '') +
-      (S.diag ? '<p><button type="button" class="pm-hint-btn" data-prop>Ver mi propuesta y mi punto de partida</button></p>'
-        : '<div class="pm-card"><p>Todavía no sabemos desde dónde partes. <b>Haz el diagnóstico</b> (5 rondas) para que la ruta se ajuste a tu nivel.</p><button type="button" class="pm-btn" data-diag>Encontrar mi punto de partida</button></div>') +
+      '<section class="pm-hero"><p class="pm-kicker">' + tx('Prótesis cognitiva · beta') + '</p><h1>' + tx('Principia Matemática') + '</h1>' +
+      '<p>' + tx('La matemática es un lenguaje. Aquí aprendes a leerlo y a hablarlo, desde la aritmética hasta el teorema fundamental del cálculo, siempre desde tu zona de desarrollo próximo.') + '</p>' +
+      (sig ? '<div class="pm-card"><p class="pm-kicker">' + tx('Tu próximo paso') + '</p><h3>' + tx(sig.titulo) + '</h3><p class="pm-muted">' + tx(sig.ejemplo) + '</p>' +
+        '<div class="pm-row"><button type="button" class="pm-btn" data-go>' + tx('Seguir con {0} →', [tx(sig.titulo)]) + '</button>' +
+        (puedeRepasar() ? '<button type="button" class="pm-btn sec" data-rep>' + tx('Repaso mezclado') + '</button>' : '') + '</div></div>' : '') +
+      (S.diag ? '<p><button type="button" class="pm-hint-btn" data-prop>' + tx('Ver mi propuesta y mi punto de partida') + '</button></p>'
+        : '<div class="pm-card"><p>' + tx('Todavía no sabemos desde dónde partes. <b>Haz el diagnóstico</b> (5 rondas) para que la ruta se ajuste a tu nivel.') + '</p><button type="button" class="pm-btn" data-diag>' + tx('Encontrar mi punto de partida') + '</button></div>') +
       '</section><div data-hip></div>' +
-      '<h2>Tu ruta hacia Cálculo 1</h2><ol class="pm-map" data-map></ol>' +
-      '<div class="pm-meta">Meta: cuando seas competente en el último capítulo, sabrás leer, escribir y usar las dos ideas centrales del cálculo —la derivada y la integral— y entenderás por qué cambiaron la historia.</div>' +
-      '<h2>Insignias</h2><div class="pm-sellos" data-sellos></div>' +
-      '<p class="pm-muted" style="margin-top:18px;font-size:13px">Cada ejercicio se suma a tu hipótesis de aprendizaje en Rey Filósofo, donde puedes verla, cuestionarla o borrarla.</p>';
+      '<h2>' + tx('Tu ruta hacia Cálculo 1') + '</h2><ol class="pm-map" data-map></ol>' +
+      '<div class="pm-meta">' + tx('Meta: cuando seas competente en el último capítulo, sabrás leer, escribir y usar las dos ideas centrales del cálculo —la derivada y la integral— y entenderás por qué cambiaron la historia.') + '</div>' +
+      '<h2>' + tx('Insignias') + '</h2><div class="pm-sellos" data-sellos></div>' +
+      '<p class="pm-muted" style="margin-top:18px;font-size:13px">' + tx('Cada ejercicio se suma a tu hipótesis de aprendizaje en Rey Filósofo, donde puedes verla, cuestionarla o borrarla.') + '</p>';
     var map = c.querySelector('[data-map]');
     CAPS.forEach(function (k, i) {
       var st = cap(k.id), grupo = null;
       if (S.diag) {
-        if (i === 0 && base >= 0) grupo = 'Ya lo resuelves · repásalo cuando quieras';
-        if (zdpIds[0] === k.id) grupo = 'Tu zona de desarrollo próximo';
-        if (zdp.length && i === idx(zdp[zdp.length - 1].id) + 1) grupo = 'Lo que viene';
+        if (i === 0 && base >= 0) grupo = tx('Ya lo resuelves · repásalo cuando quieras');
+        if (zdpIds[0] === k.id) grupo = tx('Tu zona de desarrollo próximo');
+        if (zdp.length && i === idx(zdp[zdp.length - 1].id) + 1) grupo = tx('Lo que viene');
       }
       if (grupo) map.insertAdjacentHTML('beforeend', '<li class="pm-map-grupo">' + grupo + '</li>');
       var sabe = S.diag && i <= base && st.nivel === 'sin-empezar';
       var enZdp = zdpIds.indexOf(k.id) !== -1;
-      var etiqueta = sabe ? 'Ya lo sabes' : NIVEL_TXT[st.nivel];
+      var etiqueta = sabe ? tx('Ya lo sabes') : tx(NIVEL_TXT[st.nivel]);
       var li = document.createElement('li');
       li.innerHTML = '<button type="button" class="pm-cap' + (enZdp ? ' pm-en-zdp' : '') + (sabe ? ' pm-sabe' : '') + '" data-nivel="' + st.nivel + '">' +
         '<span class="pm-cap-sym">' + T(k.sim) + '</span>' +
-        '<span class="pm-cap-txt"><b>' + (i + 1) + ' · ' + k.titulo + '</b><small>' + k.sub + '</small></span>' +
+        '<span class="pm-cap-txt"><b>' + (i + 1) + ' · ' + tx(k.titulo) + '</b><small>' + tx(k.sub) + '</small></span>' +
         '<span class="pm-nivel n-' + (sabe ? 'familiar' : st.nivel) + '">' + etiqueta + '</span></button>';
       li.querySelector('button').addEventListener('click', function () { irA(function (cc) { capitulo(cc, k, 'historia'); }); });
       map.appendChild(li);
     });
     var sel = c.querySelector('[data-sellos]');
-    CAPS.forEach(function (k) { sel.insertAdjacentHTML('beforeend', '<span class="' + (S.sellos[k.id] ? 'on' : '') + '">' + k.sello + '</span>'); });
-    sel.insertAdjacentHTML('beforeend', '<span class="' + (S.sellos.aquiles ? 'on' : '') + '">Insignia de Aquiles (5 seguidas)</span>');
+    CAPS.forEach(function (k) { sel.insertAdjacentHTML('beforeend', '<span class="' + (S.sellos[k.id] ? 'on' : '') + '">' + tx(k.sello) + '</span>'); });
+    sel.insertAdjacentHTML('beforeend', '<span class="' + (S.sellos.aquiles ? 'on' : '') + '">' + tx('Insignia de Aquiles (5 seguidas)') + '</span>');
     var go = c.querySelector('[data-go]');
     if (go) go.addEventListener('click', function () {
       var st = cap(sig.id);
@@ -1374,10 +1388,10 @@
     var conTaller = !!(window.PrincipiaTaller && window.PrincipiaTaller.tiene(k.id));
     var pasos = conTaller ? ['historia', 'explorar', 'practica', 'taller'] : ['historia', 'explorar', 'practica'];
     var h = document.createElement('div');
-    h.innerHTML = '<div class="pm-row" style="margin-top:0"><button type="button" class="pm-btn sec" data-volver>← Ruta</button>' +
-      (conTaller && paso !== 'taller' ? '<button type="button" class="pm-btn sec" data-taller>Taller de ejercicios</button>' : '') + '</div>' +
-      '<p class="pm-kicker">Capítulo ' + (idx(k.id) + 1) + ' · ' + ['Historia', 'Laboratorio', 'Práctica', 'Taller de ejercicios'][pasos.indexOf(paso)] + '</p>' +
-      '<h1>' + k.titulo + '</h1><div class="pm-steps" aria-hidden="true">' + pasos.map(function (p, i) { return '<span class="' + (i <= pasos.indexOf(paso) ? 'on' : '') + '"></span>'; }).join('') + '</div>';
+    h.innerHTML = '<div class="pm-row" style="margin-top:0"><button type="button" class="pm-btn sec" data-volver>' + tx('← Ruta') + '</button>' +
+      (conTaller && paso !== 'taller' ? '<button type="button" class="pm-btn sec" data-taller>' + tx('Taller de ejercicios') + '</button>' : '') + '</div>' +
+      '<p class="pm-kicker">' + tx('Capítulo {0} · {1}', [idx(k.id) + 1, [tx('Historia'), tx('Laboratorio'), tx('Práctica'), tx('Taller de ejercicios')][pasos.indexOf(paso)]]) + '</p>' +
+      '<h1>' + tx(k.titulo) + '</h1><div class="pm-steps" aria-hidden="true">' + pasos.map(function (p, i) { return '<span class="' + (i <= pasos.indexOf(paso) ? 'on' : '') + '"></span>'; }).join('') + '</div>';
     c.appendChild(h);
     h.querySelector('[data-volver]').addEventListener('click', function () { irA(portada); });
     var bt = h.querySelector('[data-taller]');
@@ -1390,12 +1404,12 @@
     var cuerpo = document.createElement('div');
     c.appendChild(cuerpo);
     if (paso === 'historia') {
-      cuerpo.innerHTML = '<article class="pm-hist"><p class="pm-hist-epoca">' + esc(k.historia.epoca) + '</p><h2>' + esc(k.historia.titulo) + '</h2>' +
-        '<p>' + k.historia.texto + '</p><p class="pm-hist-impacto"><b>Por qué importa hoy.</b> ' + k.historia.impacto + '</p></article>' +
-        '<div class="pm-card"><p class="pm-kicker">Al terminar este capítulo podrás responder</p><p style="margin:0">' + k.ejemplo + '</p></div>' +
-        '<h2>Palabras nuevas para tu diccionario</h2><div class="pm-palabra pm-gramatica">' +
-        k.palabras.map(function (p) { return '<div><span class="pm-palabra-sym">' + T(p.t) + '</span><span>' + p.lee + '</span></div>'; }).join('') + '</div>' +
-        '<div class="pm-row"><button type="button" class="pm-btn" data-sig>Ir al laboratorio →</button></div>';
+      cuerpo.innerHTML = '<article class="pm-hist"><p class="pm-hist-epoca">' + esc(tx(k.historia.epoca)) + '</p><h2>' + esc(tx(k.historia.titulo)) + '</h2>' +
+        '<p>' + tx(k.historia.texto) + '</p><p class="pm-hist-impacto"><b>' + tx('Por qué importa hoy.') + '</b> ' + tx(k.historia.impacto) + '</p></article>' +
+        '<div class="pm-card"><p class="pm-kicker">' + tx('Al terminar este capítulo podrás responder') + '</p><p style="margin:0">' + tx(k.ejemplo) + '</p></div>' +
+        '<h2>' + tx('Palabras nuevas para tu diccionario') + '</h2><div class="pm-palabra pm-gramatica">' +
+        k.palabras.map(function (p) { return '<div><span class="pm-palabra-sym">' + T(p.t) + '</span><span>' + tx(p.lee) + '</span></div>'; }).join('') + '</div>' +
+        '<div class="pm-row"><button type="button" class="pm-btn" data-sig>' + tx('Ir al laboratorio →') + '</button></div>';
       cap(k.id).historia = true;
       k.palabras.forEach(function (p) { S.dict[p.t] = p.lee; });
       guardar();
@@ -1405,7 +1419,7 @@
       cfg.cap = k.id;
       var fin = document.createElement('div');
       fin.className = 'pm-row';
-      fin.innerHTML = '<button type="button" class="pm-btn" data-sig disabled>A practicar →</button><button type="button" class="pm-btn sec" data-saltar>Saltar el laboratorio</button>';
+      fin.innerHTML = '<button type="button" class="pm-btn" data-sig disabled>' + tx('A practicar →') + '</button><button type="button" class="pm-btn sec" data-saltar>' + tx('Saltar el laboratorio') + '</button>';
       laboratorio(cuerpo, cfg, function () {
         cap(k.id).explorado = true; guardar();
         fin.querySelector('[data-sig]').disabled = false;
@@ -1427,14 +1441,15 @@
   function ronda(host, items, alTerminar) {
     var i = 0, combo = 0, res = [];
     function siguiente() {
-      if (i >= items.length) { alTerminar(res); return; }
+      if (i >= items.length) { enCurso = false; alTerminar(res); return; }
+      enCurso = true;
       var it = items[i], e = it.gen(); if (window.Principia) window.Principia._actual = e; var intentos = 0, pistas = 0, cerrado = false, t0 = Date.now();
       host.innerHTML =
-        '<div class="pm-top"><span>Ejercicio ' + (i + 1) + ' de ' + items.length + ((it.rotulo || it.etiqueta) ? ' · ' + (it.rotulo || it.etiqueta) : '') + '</span><span class="pm-combo" aria-live="polite">' + (combo >= 2 ? 'Racha ×' + combo : '') + '</span></div>' +
+        '<div class="pm-top"><span>' + tx('Ejercicio {0} de {1}', [i + 1, items.length]) + ((it.rotulo || it.etiqueta) ? ' · ' + (it.rotulo || tx(it.etiqueta)) : '') + '</span><span class="pm-combo" aria-live="polite">' + (combo >= 2 ? tx('Racha ×{0}', [combo]) : '') + '</span></div>' +
         '<div class="pm-card pm-ex' + (combo >= 5 ? ' pm-combo-5' : combo >= 3 ? ' pm-combo-3' : '') + '"><div class="pm-burst" aria-hidden="true"></div>' +
         '<p>' + e.enunciado + '</p>' + (e.formula ? '<div class="pm-ex-formula">' + T(e.formula, true) + '</div>' : '') +
         '<div data-resp></div><div data-fb aria-live="polite"></div>' +
-        '<button type="button" class="pm-hint-btn" data-pista>¿Una pista?</button><div data-pistas></div>' +
+        '<button type="button" class="pm-hint-btn" data-pista>' + tx('¿Una pista?') + '</button><div data-pistas></div>' +
         '<div class="pm-row" data-acc></div></div>';
       var resp = host.querySelector('[data-resp]'), fb = host.querySelector('[data-fb]'), acc = host.querySelector('[data-acc]');
       var pistaBtn = host.querySelector('[data-pista]'), pistasBox = host.querySelector('[data-pistas]');
@@ -1450,10 +1465,10 @@
           S.xp += xp;
           if (combo >= 5) { S.sellos.aquiles = true; if (window.LDInsignias) LDInsignias.otorgar('principia-cap-aquiles'); }
           celebrar(host, combo);
-          feedback('ok', '<b>' + pick(['¡Exacto!', 'Bien leído.', 'Así se habla este idioma.', 'Correcto.']) + '</b> +' + xp + ' puntos.' + (intentos > 1 ? ' Corregir es parte del método.' : ''));
+          feedback('ok', tx('<b>{0}</b> +{1} puntos.', [pick([tx('¡Exacto!'), tx('Bien leído.'), tx('Así se habla este idioma.'), tx('Correcto.')]), xp]) + (intentos > 1 ? ' ' + tx('Corregir es parte del método.') : ''));
         } else {
           combo = 0;
-          feedback('info', 'Mira cómo se resuelve, paso a paso:<div class="pm-sol">' + e.solucion + '</div>');
+          feedback('info', tx('Mira cómo se resuelve, paso a paso:') + '<div class="pm-sol">' + e.solucion + '</div>');
         }
         res.push({ cap: it.cap, ok: ok, intentos: intentos, pistas: pistas });
         if (typeof it.alResolver === 'function') { try { it.alResolver(ok, intentos, pistas); } catch (x) { /* el taller no debe romper la ronda */ } }
@@ -1461,7 +1476,7 @@
         enviar({ tipo: 'ejercicio', cap: it.cap, ok: ok, intentos: intentos, pistas: pistas, repaso: !!it.etiqueta });
         pistaBtn.remove();
         resp.querySelectorAll('input,button').forEach(function (x) { x.disabled = true; });
-        acc.innerHTML = '<button type="button" class="pm-btn" data-next>' + (i + 1 < items.length ? 'Siguiente →' : 'Ver resultado') + '</button>';
+        acc.innerHTML = '<button type="button" class="pm-btn" data-next>' + (i + 1 < items.length ? tx('Siguiente →') : tx('Ver resultado')) + '</button>';
         if (!ok && e.solucion) { /* ya mostrada */ }
         var nb = acc.querySelector('[data-next]'); nb.focus();
         nb.addEventListener('click', function () { i++; siguiente(); });
@@ -1475,10 +1490,10 @@
         var msg = null;
         (e.errores || []).forEach(function (er) { if (msg) return; if (esOpcion ? er.v === valor : igual(valor, er.v)) msg = er.msg; });
         if (intentos >= 3) { terminar(false); return; }
-        feedback('mal', (msg ? msg : 'Todavía no. Revisa el paso a paso o pide una pista.') + ' <span class="pm-muted">(Intento ' + intentos + ' de 3)</span>');
+        feedback('mal', (msg ? msg : tx('Todavía no. Revisa el paso a paso o pide una pista.')) + ' <span class="pm-muted">' + tx('(Intento {0} de 3)', [intentos]) + '</span>');
       }
       if (e.tipo === 'opcion') {
-        resp.innerHTML = '<div class="pm-opts" role="group" aria-label="Opciones"></div>';
+        resp.innerHTML = '<div class="pm-opts" role="group" aria-label="' + esc(tx('Opciones')) + '"></div>';
         var g = resp.firstChild;
         e.opciones.forEach(function (o, j) {
           var b = document.createElement('button'); b.type = 'button'; b.className = 'pm-opt'; b.innerHTML = o;
@@ -1490,13 +1505,13 @@
           g.appendChild(b);
         });
       } else {
-        resp.innerHTML = '<form class="pm-answer" novalidate><input class="pm-input" inputmode="decimal" autocomplete="off" aria-label="Tu respuesta" placeholder="Ej.: 4 · -2 · 3,5 · 7/2"><button type="submit" class="pm-btn">Comprobar</button></form>';
+        resp.innerHTML = '<form class="pm-answer" novalidate><input class="pm-input" inputmode="decimal" autocomplete="off" aria-label="' + esc(tx('Tu respuesta')) + '" placeholder="' + esc(tx('Ej.: 4 · -2 · 3,5 · 7/2')) + '"><button type="submit" class="pm-btn">' + tx('Comprobar') + '</button></form>';
         var form = resp.firstChild, inp = form.querySelector('input');
         teclado(form);
         comprobar = function (ev) {
           ev.preventDefault();
           var v = parseNum(inp.value);
-          if (isNaN(v)) { feedback('info', 'Escribe un número. Puedes usar coma decimal (3,5) o una fracción (7/2).'); return; }
+          if (isNaN(v)) { feedback('info', tx('Escribe un número. Puedes usar coma decimal (3,5) o una fracción (7/2).')); return; }
           evaluar(v, false);
           if (!cerrado) { inp.select(); }
         };
@@ -1505,9 +1520,9 @@
       }
       pistaBtn.addEventListener('click', function () {
         if (pistas >= e.pistas.length) return;
-        pistasBox.insertAdjacentHTML('beforeend', '<div class="pm-fb info">Pista ' + (pistas + 1) + ': ' + e.pistas[pistas] + '</div>');
+        pistasBox.insertAdjacentHTML('beforeend', '<div class="pm-fb info">' + tx('Pista {0}: {1}', [pistas + 1, e.pistas[pistas]]) + '</div>');
         pistas++;
-        if (pistas >= e.pistas.length) pistaBtn.remove(); else pistaBtn.textContent = 'Otra pista';
+        if (pistas >= e.pistas.length) pistaBtn.remove(); else pistaBtn.textContent = tx('Otra pista');
       });
     }
     siguiente();
@@ -1541,26 +1556,26 @@
     var sig = capsZdp().filter(function (x) { return x.id !== k.id; })[0] || CAPS[idx(k.id) + 1];
     irA(function (cc) {
       vistaActual = k.id;
-      cc.innerHTML = '<section class="pm-summary"><p class="pm-kicker">Capítulo ' + (idx(k.id) + 1) + ' · ' + k.titulo + '</p><h1>Ronda terminada</h1>' +
-        '<div class="pm-big-num">' + aciertos + ' / ' + res.length + '</div><p class="pm-muted">resueltos en máximo dos intentos</p>' +
-        '<p>Nivel: <span class="pm-nivel n-' + st.nivel + '">' + NIVEL_TXT[st.nivel] + '</span></p>' +
-        (selloNuevo ? '<div class="pm-sello">✦ Ganaste la ' + k.sello + '</div>' : '') +
-        (st.nivel === 'competente' ? '<p class="pm-muted">Para llegar a «Dominado», acierta ejercicios de este capítulo en el <b>repaso mezclado</b>: mezclar temas es lo que más fija lo aprendido.</p>' : '') +
-        (pct < 60 ? '<p class="pm-muted">Sin apuro: vuelve a mirar el laboratorio o intenta otra ronda. Los ejercicios cambian cada vez.</p>' : '') +
+      cc.innerHTML = '<section class="pm-summary"><p class="pm-kicker">' + tx('Capítulo {0} · {1}', [idx(k.id) + 1, tx(k.titulo)]) + '</p><h1>' + tx('Ronda terminada') + '</h1>' +
+        '<div class="pm-big-num">' + aciertos + ' / ' + res.length + '</div><p class="pm-muted">' + tx('resueltos en máximo dos intentos') + '</p>' +
+        '<p>' + tx('Nivel: {0}', ['<span class="pm-nivel n-' + st.nivel + '">' + tx(NIVEL_TXT[st.nivel]) + '</span>']) + '</p>' +
+        (selloNuevo ? '<div class="pm-sello">' + tx('✦ Ganaste la {0}', [tx(k.sello)]) + '</div>' : '') +
+        (st.nivel === 'competente' ? '<p class="pm-muted">' + tx('Para llegar a «Dominado», acierta ejercicios de este capítulo en el <b>repaso mezclado</b>: mezclar temas es lo que más fija lo aprendido.') + '</p>' : '') +
+        (pct < 60 ? '<p class="pm-muted">' + tx('Sin apuro: vuelve a mirar el laboratorio o intenta otra ronda. Los ejercicios cambian cada vez.') + '</p>' : '') +
         '</section>' +
-        '<div class="pm-card"><p class="pm-predict-q">Para cerrar (opcional): explica con tus palabras qué dice ' + T(k.palabras[0].t) + '.</p>' +
-        '<textarea class="pm-reflect" maxlength="600" placeholder="Como si se lo contaras a alguien que nunca lo ha visto"></textarea>' +
-        '<div class="pm-row"><button type="button" class="pm-btn sec" data-guardar>Guardar mi explicación</button><span class="pm-muted" data-ok></span></div></div>' +
-        '<div class="pm-row">' + (window.PrincipiaTaller && window.PrincipiaTaller.tiene(k.id) ? '<button type="button" class="pm-btn" data-taller2>Seguir practicando en el taller</button>' : '') + '<button type="button" class="pm-btn' + (window.PrincipiaTaller && window.PrincipiaTaller.tiene(k.id) ? ' sec' : '') + '" data-otra>Otra ronda</button>' +
-        (sig ? '<button type="button" class="pm-btn sec" data-sig>Tu siguiente paso: ' + sig.titulo + '</button>' : '') +
-        (puedeRepasar() ? '<button type="button" class="pm-btn sec" data-rep>Repaso mezclado</button>' : '') +
-        '<button type="button" class="pm-btn sec" data-ruta>Ruta</button></div>';
+        '<div class="pm-card"><p class="pm-predict-q">' + tx('Para cerrar (opcional): explica con tus palabras qué dice {0}.', [T(k.palabras[0].t)]) + '</p>' +
+        '<textarea class="pm-reflect" maxlength="600" placeholder="' + esc(tx('Como si se lo contaras a alguien que nunca lo ha visto')) + '"></textarea>' +
+        '<div class="pm-row"><button type="button" class="pm-btn sec" data-guardar>' + tx('Guardar mi explicación') + '</button><span class="pm-muted" data-ok></span></div></div>' +
+        '<div class="pm-row">' + (window.PrincipiaTaller && window.PrincipiaTaller.tiene(k.id) ? '<button type="button" class="pm-btn" data-taller2>' + tx('Seguir practicando en el taller') + '</button>' : '') + '<button type="button" class="pm-btn' + (window.PrincipiaTaller && window.PrincipiaTaller.tiene(k.id) ? ' sec' : '') + '" data-otra>' + tx('Otra ronda') + '</button>' +
+        (sig ? '<button type="button" class="pm-btn sec" data-sig>' + tx('Tu siguiente paso: {0}', [tx(sig.titulo)]) + '</button>' : '') +
+        (puedeRepasar() ? '<button type="button" class="pm-btn sec" data-rep>' + tx('Repaso mezclado') + '</button>' : '') +
+        '<button type="button" class="pm-btn sec" data-ruta>' + tx('Ruta') + '</button></div>';
       cc.querySelector('[data-guardar]').addEventListener('click', function () {
         var txt = cc.querySelector('.pm-reflect').value.trim();
         if (!txt) return;
         evidencia('autoexplicacion', { cap: k.id, texto: txt });
         enviar({ tipo: 'autoexplicacion', cap: k.id, texto: txt });
-        cc.querySelector('[data-ok]').textContent = 'Guardada. Rey Filósofo la tendrá en cuenta.';
+        cc.querySelector('[data-ok]').textContent = tx('Guardada. Rey Filósofo la tendrá en cuenta.');
       });
       cc.querySelector('[data-otra]').addEventListener('click', function () { irA(function (x) { capitulo(x, k, 'practica'); }); });
       var bt2 = cc.querySelector('[data-taller2]');
@@ -1579,9 +1594,9 @@
   function repaso(c) {
     vistaActual = 'repaso';
     var cs = capsRepasables();
-    c.innerHTML = '<div class="pm-row" style="margin-top:0"><button type="button" class="pm-btn sec" data-volver>← Ruta</button></div>' +
-      '<p class="pm-kicker">Repaso mezclado</p><h1>Temas intercalados</h1>' +
-      '<p class="pm-muted">Aquí no se avisa de qué capítulo es cada ejercicio: elegir la herramienta correcta es la mitad del aprendizaje. En estudios con escolares, mezclar tipos de problemas casi duplicó los resultados en una prueba posterior.</p><div data-r></div>';
+    c.innerHTML = '<div class="pm-row" style="margin-top:0"><button type="button" class="pm-btn sec" data-volver>' + tx('← Ruta') + '</button></div>' +
+      '<p class="pm-kicker">' + tx('Repaso mezclado') + '</p><h1>' + tx('Temas intercalados') + '</h1>' +
+      '<p class="pm-muted">' + tx('Aquí no se avisa de qué capítulo es cada ejercicio: elegir la herramienta correcta es la mitad del aprendizaje. En estudios con escolares, mezclar tipos de problemas casi duplicó los resultados en una prueba posterior.') + '</p><div data-r></div>';
     c.querySelector('[data-volver]').addEventListener('click', function () { irA(portada); });
     var items = [];
     for (var i = 0; i < 6; i++) { var k = cs[i % cs.length]; items.push({ cap: k.id, gen: pick(GEN[k.id]), etiqueta: 'repaso' }); }
@@ -1598,10 +1613,10 @@
       marcarRacha(); guardar();
       evidencia('repaso', { ok: res.filter(function (x) { return x.ok; }).length, total: res.length });
       irA(function (cc) {
-        cc.innerHTML = '<section class="pm-summary"><p class="pm-kicker">Repaso mezclado</p><h1>Repaso terminado</h1>' +
+        cc.innerHTML = '<section class="pm-summary"><p class="pm-kicker">' + tx('Repaso mezclado') + '</p><h1>' + tx('Repaso terminado') + '</h1>' +
           '<div class="pm-big-num">' + res.filter(function (x) { return x.ok && x.intentos <= 2; }).length + ' / ' + res.length + '</div></section>' +
-          '<ul class="pm-legend" style="margin:18px 0">' + Object.keys(resumen).map(function (id) { return '<li>' + capPorId(id).titulo + ': <span class="pm-nivel n-' + resumen[id] + '">' + NIVEL_TXT[resumen[id]] + '</span></li>'; }).join('') + '</ul>' +
-          '<div class="pm-row"><button type="button" class="pm-btn" data-otra>Otro repaso</button><button type="button" class="pm-btn sec" data-ruta>Ruta</button></div>';
+          '<ul class="pm-legend" style="margin:18px 0">' + Object.keys(resumen).map(function (id) { return '<li>' + tx(capPorId(id).titulo) + ': <span class="pm-nivel n-' + resumen[id] + '">' + tx(NIVEL_TXT[resumen[id]]) + '</span></li>'; }).join('') + '</ul>' +
+          '<div class="pm-row"><button type="button" class="pm-btn" data-otra>' + tx('Otro repaso') + '</button><button type="button" class="pm-btn sec" data-ruta>' + tx('Ruta') + '</button></div>';
         cc.querySelector('[data-otra]').addEventListener('click', function () { irA(repaso); });
         cc.querySelector('[data-ruta]').addEventListener('click', function () { irA(portada); });
       });
@@ -1615,25 +1630,25 @@
     var dominados = CAPS.filter(function (k) { return NIVELES.indexOf(cap(k.id).nivel) >= 3; }).length;
     var dict = Object.keys(S.dict);
     side.innerHTML =
-      '<section class="pm-side-block"><h2 class="pm-side-title">Tu avance</h2><div class="pm-stats">' +
-      '<div class="pm-stat"><b>' + S.xp + '</b><span>puntos</span></div>' +
-      '<div class="pm-stat"><b>' + (S.racha.dias || 0) + '</b><span>' + (S.racha.dias === 1 ? 'día seguido' : 'días seguidos') + '</span></div>' +
-      '<div class="pm-stat"><b>' + dominados + '/' + CAPS.length + '</b><span>capítulos competentes</span></div>' +
-      (capsZdp()[0] ? '<div class="pm-stat" style="grid-column:1/-1"><b style="font-size:16px">' + capsZdp()[0].titulo + '</b><span>tu zona de desarrollo próximo' + (S.diag ? '' : ' (haz el diagnóstico para ajustarla)') + '</span></div>' : '') +
-      '<div class="pm-stat"><b>' + dict.length + '</b><span>palabras en tu diccionario</span></div></div>' +
-      '<p class="pm-muted" style="font-size:12px;margin:8px 0 0">La racha mide constancia, no talento. Un día sin practicar no borra lo aprendido.</p></section>' +
-      '<section class="pm-side-block"><h2 class="pm-side-title">Cómo se ve</h2><div class="pm-tools">' +
-      '<button type="button" class="pm-tool" data-esc="-1" aria-label="Achicar letra">A−</button>' +
-      '<button type="button" class="pm-tool" data-esc="1" aria-label="Agrandar letra">A+</button>' +
-      '<button type="button" class="pm-tool" data-gram aria-pressed="' + (S.prefs.gramatica ? 'true' : 'false') + '">Colores de gramática</button></div></section>' +
-      '<section class="pm-side-block"><h2 class="pm-side-title">Gramática de una fórmula</h2><ul class="pm-legend">' +
-      '<li><i class="l-var">x, t, r</i> · sustantivos: las cantidades</li>' +
-      '<li><i class="l-op">+ − ·</i> · verbos: lo que se hace con ellas</li>' +
-      '<li><i class="l-rel">= &lt;</i> · «es»: la relación entre ambos lados</li>' +
-      '<li><i class="l-big">lim ∫ Σ</i> · instrucciones de largo alcance</li></ul></section>' +
-      '<section class="pm-side-block"><h2 class="pm-side-title">Tu diccionario</h2>' +
-      (dict.length ? '<ul class="pm-dict' + (S.prefs.gramatica ? ' pm-gramatica' : '') + '">' + dict.map(function (t) { return '<li><span class="pm-dict-sym">' + T(t) + '</span><span>' + S.dict[t] + '</span></li>'; }).join('') + '</ul>'
-        : '<p class="pm-dict-empty">Cada capítulo te regala palabras nuevas de este idioma. Aparecerán aquí.</p>') + '</section>';
+      '<section class="pm-side-block"><h2 class="pm-side-title">' + tx('Tu avance') + '</h2><div class="pm-stats">' +
+      '<div class="pm-stat"><b>' + S.xp + '</b><span>' + tx('puntos') + '</span></div>' +
+      '<div class="pm-stat"><b>' + (S.racha.dias || 0) + '</b><span>' + (S.racha.dias === 1 ? tx('día seguido') : tx('días seguidos')) + '</span></div>' +
+      '<div class="pm-stat"><b>' + dominados + '/' + CAPS.length + '</b><span>' + tx('capítulos competentes') + '</span></div>' +
+      (capsZdp()[0] ? '<div class="pm-stat" style="grid-column:1/-1"><b style="font-size:16px">' + tx(capsZdp()[0].titulo) + '</b><span>' + (S.diag ? tx('tu zona de desarrollo próximo') : tx('tu zona de desarrollo próximo (haz el diagnóstico para ajustarla)')) + '</span></div>' : '') +
+      '<div class="pm-stat"><b>' + dict.length + '</b><span>' + tx('palabras en tu diccionario') + '</span></div></div>' +
+      '<p class="pm-muted" style="font-size:12px;margin:8px 0 0">' + tx('La racha mide constancia, no talento. Un día sin practicar no borra lo aprendido.') + '</p></section>' +
+      '<section class="pm-side-block"><h2 class="pm-side-title">' + tx('Cómo se ve') + '</h2><div class="pm-tools">' +
+      '<button type="button" class="pm-tool" data-esc="-1" aria-label="' + esc(tx('Achicar letra')) + '">A−</button>' +
+      '<button type="button" class="pm-tool" data-esc="1" aria-label="' + esc(tx('Agrandar letra')) + '">A+</button>' +
+      '<button type="button" class="pm-tool" data-gram aria-pressed="' + (S.prefs.gramatica ? 'true' : 'false') + '">' + tx('Colores de gramática') + '</button></div></section>' +
+      '<section class="pm-side-block"><h2 class="pm-side-title">' + tx('Gramática de una fórmula') + '</h2><ul class="pm-legend">' +
+      '<li><i class="l-var">x, t, r</i> · ' + tx('sustantivos: las cantidades') + '</li>' +
+      '<li><i class="l-op">+ − ·</i> · ' + tx('verbos: lo que se hace con ellas') + '</li>' +
+      '<li><i class="l-rel">= &lt;</i> · ' + tx('«es»: la relación entre ambos lados') + '</li>' +
+      '<li><i class="l-big">lim ∫ Σ</i> · ' + tx('instrucciones de largo alcance') + '</li></ul></section>' +
+      '<section class="pm-side-block"><h2 class="pm-side-title">' + tx('Tu diccionario') + '</h2>' +
+      (dict.length ? '<ul class="pm-dict' + (S.prefs.gramatica ? ' pm-gramatica' : '') + '">' + dict.map(function (t) { return '<li><span class="pm-dict-sym">' + T(t) + '</span><span>' + tx(S.dict[t]) + '</span></li>'; }).join('') + '</ul>'
+        : '<p class="pm-dict-empty">' + tx('Cada capítulo te regala palabras nuevas de este idioma. Aparecerán aquí.') + '</p>') + '</section>';
     side.querySelectorAll('[data-esc]').forEach(function (b) {
       b.addEventListener('click', function () {
         var e = Math.round((S.prefs.escala + 0.1 * +b.getAttribute('data-esc')) * 10) / 10;
@@ -1649,6 +1664,15 @@
     document.querySelectorAll('.pm').forEach(function (n) { n.classList.toggle('pm-gramatica', !!S.prefs.gramatica); });
   }
 
+  /* Al cambiar de idioma (o al terminar de cargar el catálogo) se vuelve a pintar la vista
+     actual. Si hay un ejercicio abierto, solo la barra lateral: el siguiente ya sale en el nuevo idioma. */
+  function alCambiarIdioma() {
+    if (!app) return;
+    if (enCurso || !vistaFn) { actualizarLateral(); return; }
+    irA(vistaFn, true);
+  }
+  document.addEventListener('ld:langchange', alCambiarIdioma);
+
   function iniciar() {
     app = document.getElementById('pmApp');
     if (!app) return;
@@ -1662,7 +1686,7 @@
   window.Principia = {
     version: '1.0.0',
     _gen: GEN, _caps: CAPS, _parseNum: parseNum,
-    _kit: { rnd: rnd, pick: pick, shuffle: shuffle, T: T, par: par, gcd: gcd, opcion: opcion, PALABRAS: PALABRAS, esc: esc, fmtTex: fmtTex, fmt: fmt, poly: poly, igual: igual,
+    _kit: { rnd: rnd, pick: pick, shuffle: shuffle, T: T, tx: tx, par: par, gcd: gcd, opcion: opcion, PALABRAS: PALABRAS, esc: esc, fmtTex: fmtTex, fmt: fmt, poly: poly, igual: igual,
       S: S, guardar: guardar, ronda: ronda, irA: irA, capitulo: capitulo, subirNivel: subirNivel, marcarRacha: marcarRacha, CAPS: CAPS },
     evidencias: function () { return S.evidencias.slice(); },
     estado: function () { return JSON.parse(JSON.stringify(S)); }

@@ -235,4 +235,22 @@ body .ix-head .ix-right { flex-wrap: nowrap; }
   body .md-header .md-iconbtn, body .ac-header .md-iconbtn { width: 32px; }
   body .md-header #ld-header-auth .auth-btn, body .ac-header #ld-header-auth .auth-btn, body .ix-head #ld-header-auth .auth-btn { padding-left: 7px !important; padding-right: 7px !important; font-size: 12px !important; }
 }
+/* Teléfono: con idiomas de palabras largas, los botones del encabezado se acortan en vez de salirse */
+@media (max-width: 640px) {
+  body .md-header .pc-menu, body .ac-header .pc-menu, body .ix-head .pc-menu { flex: 0 1 auto; min-width: 64px; }
+  .pc-btn { max-width: 100%; min-width: 0; }
+  .pc-btn > span { overflow: hidden; text-overflow: ellipsis; }
+  body .md-right, body .ac-right, body .ix-right { flex: 0 1 auto; min-width: 0; }
+  body #ld-header-auth { min-width: 0; }
+  body #ld-header-auth .auth-btn { max-width: 132px; overflow: hidden; text-overflow: ellipsis; }
+  /* El menú de módulos cede espacio antes que el botón de entrar */
+  body .md-right, body .ac-right, body .ix-right, body #ld-header-auth, body #ld-header-auth .auth-btn { flex-shrink: 0; }
+}
 /*LG-END*/
+
+/* Pie de página: el relleno va dentro del ancho, para que no se salga en tablet */
+.footer .container { box-sizing: border-box; max-width: 1184px; }
+@media (min-width: 761px) and (max-width: 1000px) {
+  .footer .footer-inner { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 2rem; }
+}
+.footer .footer-email, .footer .footer-contact-note { max-width: 100%; overflow-wrap: anywhere; }

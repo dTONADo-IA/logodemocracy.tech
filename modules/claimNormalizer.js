@@ -14,7 +14,8 @@ function normalizeText(text) {
     .replace(/["""]/g, '"')
     .replace(/[''']/g, "'")
     .replace(/[–—]/g, '-')
-    .replace(/(\d)\s+(\d)/g, '$1$2')
+    // Solo une separadores de miles («3 500»); «las rutas 4 5» se conserva.
+    .replace(/(\d)\s(?=\d{3}(?!\d))/g, '$1')
     .trim();
 }
 

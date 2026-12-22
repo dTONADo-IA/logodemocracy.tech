@@ -57,11 +57,11 @@
   function cargar() {
     var id = idLibro();
     if (!id) { estado('<p>No se indicó qué libro abrir.</p>', true); return; }
-    estado('<div class="lb-spinner" aria-hidden="true"></div><p>Trayendo el libro desde Project Gutenberg…</p><p class="lb-small">Los libros largos pueden tardar unos segundos la primera vez.</p>', false);
+    estado(LDEspera.html('leer', 'Trayendo el libro desde Project Gutenberg…', 'Los libros largos pueden tardar unos segundos la primera vez.'), false);
     fetch('/api/lectura/libros/' + id, { headers: { Accept: 'application/json' } })
       .then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) { if (!r.ok || !d.ok) throw new Error(d.error || 'No se pudo abrir el libro.'); return d; }); })
       .then(abrir)
-      .catch(function (e) { estado('<p>' + esc(e.message) + '</p>', true); });
+      .catch(function (e) { estado('<p>' + esc(LDEspera.texto(e)) + '</p>', true); });
   }
 
   function abrir(d) {

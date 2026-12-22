@@ -955,12 +955,6 @@
   // esta llamada es consecuencia de una corrección, indica qué lado se
   // corrigió, para poder comparar su reconstrucción anterior vs la nueva.
   async function compareWithLogos(posicionA, posicionB, outEl, sesion, ladoCorregido) {
-    const loader = document.getElementById('logos-loader');
-
-    if (loader) {
-      loader.style.display = 'flex';
-    }
-
     const loadingPhrases = [
       "¿Sabías que...? LOGOS no intenta decidir quién tiene razón. Reconstruye las posiciones para que podamos comprender mejor qué está realmente en juego.",
       "¿Sabías que...? Antes de comparar dos posiciones, LOGOS reconstruye cada una por separado. Comprender primero es una condición para deliberar después.",
@@ -984,32 +978,6 @@
       "¿Sabías que...? El objetivo de LOGOS no es cerrar una discusión, sino hacer visible su estructura para que las personas puedan examinarla y encontrar nuevas posibilidades."
     ];
 
-    // Selección aleatoria de la frase inicial.
-    let phraseIndex = Math.floor(Math.random() * loadingPhrases.length);
-
-    const renderLoading = () => {
-      const loader = document.getElementById('logos-loader');
-      const fact = document.getElementById('logos-loader-fact');
-
-      if (!loader || !fact) return;
-
-      fact.textContent = loadingPhrases[phraseIndex];
-    };
-
-    renderLoading();
-
-    // Cambiar la frase cada 10 segundos sin repetir inmediatamente la anterior.
-    const loadingInterval = setInterval(() => {
-      let nextIndex;
-
-      do {
-        nextIndex = Math.floor(Math.random() * loadingPhrases.length);
-      } while (nextIndex === phraseIndex && loadingPhrases.length > 1);
-
-      phraseIndex = nextIndex;
-      renderLoading();
-    }, 10000);
-
     // Pipelines de varias llamadas a Gemini en serie (reconstrucción A,
     // reconstrucción B, análisis relacional, síntesis) pueden tardar más de
     // lo que tolera un proxy intermedio. Sin límite propio, un fetch()
@@ -1018,6 +986,23 @@
     // 4 llamadas secuenciales a Gemini incluso con cold start de Cloud Run.
     const controlador = new AbortController();
     const timeoutId = setTimeout(() => controlador.abort(), 170000);
+
+    // Espera común (platform/ui/Espera.js). La persona puede cancelar.
+    let cancelado = false;
+    let terminoBien = false;
+    const espera = LDEspera.abrir({
+      id: 'logos',
+      tipo: 'comparar',
+      titulo: 'Analizando el encuentro entre posiciones',
+      pasos: [
+        'Reconstruye la Posición A en su versión más sólida.',
+        'Reconstruye la Posición B en su versión más sólida.',
+        'Compara ambas: qué comparten y en qué difieren.',
+        'Escribe la síntesis.'
+      ],
+      datos: loadingPhrases,
+      cancelar: () => { cancelado = true; controlador.abort(); }
+    });
 
     try {
       const res = await fetch('/api/logos/compare', {
@@ -1093,12 +1078,22 @@
         rv.status = 'PENDING'; // una reconstrucción corregida vuelve a necesitar su propia confirmación
       }
 
+      terminoBien = true;
       LOGOS._lastComparison = { posicionA, posicionB, resultado: data, timestamp: new Date().toISOString() };
 
       // Nunca escribir sobre un #logos-output que ya no está en el DOM
       // (p. ej. si el usuario navegó y volvió mientras la respuesta viajaba).
       renderComparison(data, elementoDestino(outEl), sesion);
 } catch (err) {
+
+  // La persona canceló: queda lo que ya tenía en pantalla.
+  if (cancelado) {
+    if (ladoCorregido && sesion.data) {
+      sesion.reconstructionValidation[ladoCorregido].status = 'PENDING';
+      renderComparison(sesion.data, elementoDestino(outEl), sesion);
+    }
+    return;
+  }
 
   if (err?.code === 'AI_DAILY_LIMIT_REACHED') {
     const destino = elementoDestino(outEl);
@@ -1173,11 +1168,7 @@
   }
     } finally {
       clearTimeout(timeoutId);
-      clearInterval(loadingInterval);
-
-      if (loader) {
-        loader.style.display = 'none';
-      }
+      espera.cerrar(terminoBien);
     }
   }
 

@@ -60,7 +60,7 @@
     vuelta();
   }
   function pintar(t, html) { if (titulo) titulo.textContent = 'Ágora'; root.innerHTML = '<div class="ag">' + html + '</div>'; window.scrollTo(0, 0); }
-  function cargando(t) { pintar(t, '<div class="cargando">Cargando…</div>'); }
+  function cargando(t) { pintar(t, LDEspera.html('cargar')); }
   function falla(t, e) {
     pintar(t, '<div class="panel warn"><h3>No se pudo cargar</h3><p>' + esc(e.message) + '</p><button class="btn" data-act="recargar">Intentar de nuevo</button> <a class="btn link" href="#/">Volver al inicio</a></div>');
   }
@@ -346,7 +346,7 @@
 
   /* ---------- sala de espera ---------- */
   function vSala() {
-    pintar('Buscando', '<div class="center"><div class="pulso" aria-hidden="true"></div><h1>Buscando a alguien</h1><p id="salaTema" class="muted"></p><p id="salaInfo">Conectando…</p><div class="paises" id="salaPaises"></div>' +
+    pintar('Buscando', '<div class="center">' + LDEspera.icono('encontrar') + '<h1>Buscando a alguien</h1><p id="salaTema" class="muted"></p><p id="salaInfo">Conectando…</p><div class="paises" id="salaPaises"></div>' +
       '<div id="salaExtra"></div><button class="btn link" data-act="salirSala">Salir de la sala</button></div>');
     var tic = function () {
       return api('GET', '/espera').then(function (r) {

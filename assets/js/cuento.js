@@ -118,6 +118,7 @@
     return;
   }
   if (!id) { error('No se indicó qué cuento abrir.'); return; }
+  if (window.LDEspera && $('ctEstado')) $('ctEstado').innerHTML = LDEspera.html('leer', 'Abriendo el cuento…');
   fetch('/datos/cuentos/' + id + '.json').then(function (r) { if (!r.ok) throw new Error(); return r.json(); }).then(function (c) {
     cuento = c; total = c.paginas.length;
     document.title = c.titulo + ' — LogoDemocracy';

@@ -30,8 +30,6 @@ body.ct { display: flex; flex-direction: column; background: var(--ld-bg); color
 .ct-btn[hidden] { display: none; }
 .ct-start { min-width: 220px; }
 .ct-state { margin: auto; padding: 24px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 12px; }
-.ct-spinner { width: 34px; height: 34px; border-radius: 50%; border: 3px solid var(--ld-border); border-top-color: var(--ld-accent); animation: ct-gira 1s linear infinite; }
-@keyframes ct-gira { to { transform: rotate(360deg); } }
 body.ct .rf-fab { bottom: calc(84px + env(safe-area-inset-bottom)); }
 body.ct-embed .ct-stage { display: block; overflow: hidden; }
 .ct-frame { display: block; width: 100%; height: 100%; border: 0; background: #fff; }
