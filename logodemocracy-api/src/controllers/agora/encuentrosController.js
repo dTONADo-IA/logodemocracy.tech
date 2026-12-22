@@ -6,7 +6,7 @@ const E = require('../../services/agora/emparejamiento');
 const horario = require('../../services/agora/horario');
 const cuidado = require('../../services/agora/cuidado');
 const V = require('../../services/agora/validacion');
-const { h, fallo, idDe, exigirHabilitada } = require('./comun');
+const { h, fallo, idDe, exigirHabilitada, habilitada } = require('./comun');
 const { temaVigente } = require('./temasController');
 
 const VIVO_MS = 30 * 1000;          // una espera sin consultas por 30 s se considera abandonada
@@ -55,6 +55,8 @@ const entrar = h(async (req, res) => {
     afirmacion: V.texto(b.reconstruccion.afirmacion, { campo: 'La reconstrucción', max: 300, requerido: false }),
     importa: V.texto(b.reconstruccion.importa, { campo: 'La reconstrucción', max: 200, requerido: false })
   } : null;
+  // La otra persona ve la reconstrucción, y llega desde el navegador: pasa por el mismo filtro.
+  if (recon) { const c = cuidado.revisar(recon.afirmacion + '\n' + recon.importa, { grupo }); if (!c.ok) throw fallo(c.motivo, 422); }
   const termAntes = Number.isInteger(Number(b.termAntes)) && b.termAntes !== null && b.termAntes !== '' ? Math.max(0, Math.min(10, Number(b.termAntes))) : null;
 
   const datos = {
@@ -88,11 +90,20 @@ const salir = h(async (req, res) => {
 // Consulta periódica: mantiene viva la espera e intenta emparejar.
 const consultar = h(async (req, res) => { res.json(await estadoEspera(idDe(req), true)); });
 
+// ¿Sigue habilitada en el grupo con que entró a la sala? Si no, sale de la espera.
+async function puedeSeguir(espera) {
+  const p = await Persona.findOne({ userId: espera.userId }).lean();
+  if (habilitada(p).ok && p.verif.grupo === espera.grupo && (p.verif.modo === 'prueba') === !!espera.prueba) return true;
+  await Espera.deleteOne({ _id: espera._id, estado: 'esperando' });
+  return false;
+}
+
 async function estadoEspera(uid, intentar = true) {
   const ahora = new Date();
   let yo = await Espera.findOne({ userId: uid }).lean();
   if (!yo) return { estado: 'fuera' };
   if (yo.estado === 'emparejada') return { estado: 'emparejada', conversacionId: yo.conversacionId };
+  if (!await puedeSeguir(yo)) return { estado: 'fuera' };
   await Espera.updateOne({ _id: yo._id }, { $set: { visto: ahora } });
   if (intentar) {
     const conv = await intentarEmparejar(yo, ahora);
@@ -122,6 +133,7 @@ async function intentarEmparejar(yo, ahora) {
     const elegido = E.elegir(yo, pool, yaHablaron);
     if (!elegido) return null;
     const otro = elegido.candidato;
+    if (!await puedeSeguir(otro)) { pool = pool.filter(c => c.userId !== otro.userId); intento--; continue; }
     // Reserva atómica: primero yo, luego la otra persona. Si alguien se adelantó, se deshace.
     const mia = await Espera.findOneAndUpdate({ _id: yo._id, estado: 'esperando' }, { $set: { estado: 'emparejada' } }, { new: true, lean: true });
     if (!mia) return null;

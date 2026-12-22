@@ -10,6 +10,8 @@ body.agora-page .module-badge { font-size: 15px; }
   --ag-otro: #24476b; --ag-otro-soft: rgba(36,71,107,.10);
   --ag-warn: #9a6512; --ag-warn-soft: rgba(212,167,44,.16); --ag-bad: #b3261e; --ag-bad-soft: rgba(179,38,30,.10);
   max-width: 760px; margin: 0 auto; color: var(--ag-text); font: 16px/1.6 Inter, system-ui, sans-serif; }
+/* Tema oscuro: los avisos y las etiquetas deben poder leerse (AA) */
+[data-theme="oscuro"] #viewContent .ag { --ag-otro: #9cc3ec; --ag-otro-soft: rgba(120,170,225,.16); --ag-warn: #e3b45c; --ag-bad: #ff9a8f; --ag-bad-soft: rgba(255,120,105,.14); }
 #viewContent .ag *, #viewContent .ag *::before, #viewContent .ag *::after { box-sizing: border-box; }
 #viewContent .ag h1 { font: 600 clamp(25px, 5vw, 32px)/1.2 Fraunces, Georgia, serif; margin: 4px 0 10px; color: var(--ag-text); }
 #viewContent .ag h2 { font: 600 21px/1.3 Fraunces, Georgia, serif; margin: 24px 0 10px; color: var(--ag-text); }
@@ -64,7 +66,7 @@ body.agora-page .module-badge { font-size: 15px; }
 #viewContent .ag .check input { width: 22px; height: 22px; margin-top: 2px; accent-color: var(--ag-accent); flex: none; }
 #viewContent .ag .msg { min-height: 1.2em; font-size: 14px; margin: 8px 0 0; }
 #viewContent .ag .msg.err { color: var(--ag-bad); } #viewContent .ag .msg.ok { color: var(--ag-soft-text); }
-#viewContent .ag .hint { font-size: 13px; color: var(--ag-muted); margin: 6px 0 0; }
+#viewContent .ag .hint { font-size: 13px; color: var(--ag-muted); margin: 6px 0 0; overflow-wrap: anywhere; }
 #viewContent .ag .escala { display: flex; justify-content: space-between; font-size: 12px; color: var(--ag-muted); }
 
 /* elegir (afín / distinto / sorpresa) */
@@ -101,6 +103,9 @@ body.agora-page .module-badge { font-size: 15px; }
 
 /* conversación */
 #viewContent .ag .chat-top { position: sticky; top: 0; z-index: 4; background: var(--ag-bg); border-bottom: 1px solid var(--ag-border); padding: 8px 0 10px; display: flex; gap: 10px; align-items: center; }
+#viewContent .ag .chat-top > .sp { min-width: 0; }
+#viewContent .ag .chat-top .tag { white-space: normal; } /* «Reportar» nunca debe quedar fuera de la pantalla */
+#viewContent .ag .chat-top .btn { flex: none; }
 #viewContent .ag .chat-top .quien { font-weight: 600; }
 #viewContent .ag .reloj { font: 600 15px Inter, sans-serif; font-variant-numeric: tabular-nums; padding: 4px 10px; border-radius: 999px; background: var(--ag-surface); }
 #viewContent .ag .reloj.poco { background: var(--ag-warn-soft); color: var(--ag-warn); }

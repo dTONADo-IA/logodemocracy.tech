@@ -1,14 +1,15 @@
 // Ágora: estado del módulo, verificación de edad, perfil de valores y resumen mensual.
 'use strict';
-const { Persona, Conversacion, Colegio, CodigoColegio } = require('../../models/comunidad/conversa');
+const { Persona, Conversacion, Colegio, CodigoColegio, Espera } = require('../../models/comunidad/conversa');
 const codigos = require('../../services/agora/codigos');
 const valores = require('../../services/agora/valores');
 const logos = require('../../services/agora/logosIA');
 const V = require('../../services/agora/validacion');
+const edad = require('../../services/agora/edad');
 const { registrar } = require('../../services/agora/auditoria');
 const { h, fallo, idDe, esModerador, esProbador, personaDe, habilitada } = require('./comun');
 
-const VERSION = '2.1.0-colegios';
+const VERSION = '2.2.0-proteccion-adolescentes';
 const DIA = 86400000;
 
 function iaActiva() {
@@ -45,12 +46,19 @@ const PAISES = /^[A-Z]{3}$/;
 const declararAdulto = h(async (req, res) => {
   const p = await personaDe(req);
   if (p.suspendida) throw fallo('Tu participación en Ágora está en pausa.', 403);
+  // Quien entró como estudiante no puede pasarse al espacio de adultos antes de cumplir 18.
+  const previa = p.verif || {};
+  if (previa.grupo === 'adolescente' && previa.modo === 'colegio' && !(previa.mayorDesde && new Date(previa.mayorDesde) <= new Date())) {
+    await registrar({ tipo: 'adulto_rechazado', actor: p.userId, datos: { motivo: 'cuenta de estudiante' } });
+    throw fallo('Esta cuenta entró como estudiante de 14 a 17 años. Podrá usar el espacio de personas adultas cuando cumplas 18.', 403);
+  }
   if (!(req.body && req.body.acepto === true)) throw fallo('Para continuar debes declarar que tienes 18 años o más.', 400);
   const pais = String(req.body.pais || '');
   if (!PAISES.test(pais)) throw fallo('Elige tu país.', 400);
   await Persona.updateOne({ userId: p.userId }, { $set: {
     'verif.estado': 'aprobada', 'verif.grupo': 'adulto', 'verif.pais': pais, 'verif.modo': 'declaracion', 'verif.colegioId': null, 'verif.codigoId': null,
-    'verif.textoDeclaracion': DECLARACION, 'verif.fecha': new Date(), 'verif.vence': null, 'verif.motivo': null } });
+    'verif.textoDeclaracion': DECLARACION, 'verif.fecha': new Date(), 'verif.vence': null, 'verif.motivo': null, 'verif.adultoDesde': previa.adultoDesde || new Date(), 'verif.mayorDesde': null } });
+  await Espera.deleteOne({ userId: p.userId, estado: 'esperando' });
   await registrar({ tipo: 'declaracion_adulto', actor: p.userId, datos: { pais } });
   res.json(vistaPersona(await personaDe(req), req.user));
 });
@@ -60,9 +68,19 @@ const usarCodigo = h(async (req, res) => {
   const p = await personaDe(req);
   if (p.suspendida) throw fallo('Tu participación en Ágora está en pausa.', 403);
   // Quien ya declaró ser adulto no puede pasar al espacio de adolescentes.
-  if (p.verif && p.verif.grupo === 'adulto' && p.verif.estado === 'aprobada') throw fallo('Esta cuenta está registrada como adulta. El espacio de adolescentes es solo para estudiantes de 14 a 17 años.', 403);
+  if (p.verif && (p.verif.adultoDesde || (p.verif.grupo === 'adulto' && p.verif.modo !== 'prueba'))) throw fallo('Esta cuenta está registrada como adulta. El espacio de adolescentes es solo para estudiantes de 14 a 17 años.', 403);
   if (await Colegio.exists({ responsableUserId: p.userId })) throw fallo('Las cuentas responsables de un colegio no pueden entrar al espacio de adolescentes.', 403);
   if (!(req.body && req.body.acepto === true)) throw fallo('Confirma que tienes entre 14 y 17 años.', 400);
+  const e = edad.analizar(req.body.nacimiento);
+  if (!e) throw fallo('Elige el mes y el año en que naciste.', 400);
+  if (e.menorDe14 || e.mayorDe17) {
+    await registrar({ tipo: 'edad_fuera_de_rango', actor: p.userId, datos: { caso: e.menorDe14 ? 'menor de 14' : 'mayor de 17' } });
+    throw fallo('Este espacio es solo para estudiantes de 14 a 17 años.', 403);
+  }
+  if (e.menorDe16 && req.body.autorizacion !== true) throw fallo('Si tienes menos de 16 años, necesitas la autorización de tu mamá, papá o tutor.', 400, 'autorizacion');
+  // La primera fecha declarada manda: no se puede cambiar para quedarse más tiempo ni para salir antes.
+  const mayorDesde = p.verif && p.verif.mayorDesde ? new Date(p.verif.mayorDesde) : e.mayorDesde;
+  if (mayorDesde <= new Date()) throw fallo('Este espacio es solo para estudiantes de 14 a 17 años.', 403);
   const codigo = codigos.normalizar(req.body && req.body.codigo);
   if (!codigo) throw fallo('El código tiene el formato AGORA-XXXX-XXXX. Revísalo con tu profesor o profesora.', 400);
   const c = await CodigoColegio.findOne({ huella: codigos.huella(codigo, salCodigos()) }).lean();
@@ -75,7 +93,9 @@ const usarCodigo = h(async (req, res) => {
   if (!usado) throw fallo('Este código ya se usó todas las veces permitidas. Pide uno nuevo a tu colegio.', 400);
   await Persona.updateOne({ userId: p.userId }, { $set: {
     'verif.estado': 'aprobada', 'verif.grupo': 'adolescente', 'verif.pais': col.pais, 'verif.modo': 'colegio', 'verif.colegioId': String(col._id), 'verif.codigoId': String(c._id),
-    'verif.textoDeclaracion': 'Confirmo que tengo entre 14 y 17 años.', 'verif.fecha': new Date(), 'verif.vence': new Date(Date.now() + 365 * DIA), 'verif.motivo': null } });
+    'verif.textoDeclaracion': 'Confirmo que tengo entre 14 y 17 años.' + (e.menorDe16 ? ' Mi mamá, papá o tutor autorizó por escrito que participe.' : ''),
+    'verif.fecha': new Date(), 'verif.vence': new Date(Math.min(Date.now() + 365 * DIA, e.salida.getTime(), mayorDesde.getTime())), 'verif.motivo': null, 'verif.mayorDesde': mayorDesde } });
+  await Espera.deleteOne({ userId: p.userId, estado: 'esperando' });
   await registrar({ tipo: 'ingreso_estudiante', actor: p.userId, objeto: String(col._id), datos: { codigo: c.pista } });
   res.json(vistaPersona(await personaDe(req), req.user));
 });
@@ -89,6 +109,7 @@ const verificacionPrueba = h(async (req, res) => {
   const pais = /^[A-Z]{3}$/.test(String(req.body && req.body.pais || '')) ? req.body.pais : 'CHL';
   await personaDe(req);
   await Persona.updateOne({ userId: idDe(req) }, { $set: { 'verif.estado': 'aprobada', 'verif.grupo': grupo, 'verif.pais': pais, 'verif.modo': 'prueba', 'verif.fecha': new Date(), 'verif.vence': null, 'verif.motivo': null } });
+  await Espera.deleteOne({ userId: idDe(req), estado: 'esperando' });
   await registrar({ tipo: 'verificacion_prueba', actor: idDe(req), datos: { grupo, pais } });
   res.json(vistaPersona(await personaDe(req), req.user));
 });

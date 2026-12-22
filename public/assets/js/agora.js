@@ -46,6 +46,7 @@
     return Promise.resolve().then(fn).catch(function (e) {
       if (e.status === 401) { mensaje(msgId, 'Inicia sesión para continuar.', 'err'); pedirSesion(); }
       else mensaje(msgId, e.message, 'err');
+      if (e.codigo === 'apoyo' && $('reporte')) { mensaje(msgId, 'Tu mensaje no se envió. Avisamos al equipo de cuidado, pero no atiende emergencias.', 'err'); $('reporte').innerHTML = ayudaHtml(); $('reporte').scrollIntoView({ block: 'center' }); }
     }).then(function () { ocupado(btn, false); });
   }
   function ir(hash) { if (location.hash === hash) render(); else location.hash = hash; }
@@ -137,7 +138,9 @@
       '<li>No se pueden enviar correos, teléfonos, enlaces ni cuentas de redes sociales; tampoco contenido sexual.</li>' +
       '<li>La IA revisa el patrón de la conversación y puede pausarla y avisar al equipo humano de cuidado.</li>' +
       '<li>En cualquier momento puedes tocar <b>Reportar y salir</b>: la conversación termina y el equipo la revisa.</li>' +
-      '<li>Los mensajes se borran solos a los 30 días, salvo los de conversaciones reportadas, que el equipo conserva para revisarlas.</li></ul>' +
+      '<li>Los mensajes se borran solos a los 30 días, salvo los de conversaciones reportadas, que el equipo conserva para revisarlas.</li>' +
+      '<li>Una cuenta de estudiante no puede pasar al espacio de personas adultas antes de cumplir 18 años, ni una cuenta adulta entrar al de estudiantes.</li>' +
+      '<li>Entre estudiantes, un reporte por contenido sexual, acoso, datos de contacto o edad falsa suspende de inmediato a la persona señalada hasta que el equipo lo revise.</li></ul>' + ayudaHtml() +
       '<h2>Encuentros diarios</h2><p>Todos los días hay un encuentro a las 20:00 (hora de Chile) y uno para adolescentes a las 17:00: dos conversaciones de 20 minutos. También puedes conversar ahora, cuando haya alguien.</p>' +
       '<h2>El tema de la semana</h2><p>Cada lunes proponemos entre 3 y 5 preguntas de actualidad. La comunidad elige con votación cuadrática: tienes 9 créditos y cada voto extra a una misma pregunta cuesta más (1 voto = 1 crédito, 2 votos = 4, 3 votos = 9). La ganadora es el tema de la semana siguiente.</p>' +
       '<p><a class="btn" href="#/">Volver</a></p>');
@@ -163,11 +166,38 @@
       '<button class="btn pri full" data-act="declarar">Confirmar</button><p class="msg" id="vMsgA"></p></div>' +
       '<div class="card"><h3>Soy estudiante (14 a 17 años)</h3><p class="muted">Pide el código de Ágora a tu profesor o profesora. Tiene esta forma: AGORA-XXXX-XXXX.</p>' +
       '<label class="f" for="vCodigo">Código de tu colegio</label><input type="text" id="vCodigo" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="AGORA-XXXX-XXXX">' +
+      '<div class="row"><div class="sp"><label class="f" for="vMes">Mes en que naciste</label><select id="vMes"><option value="">Mes</option>' + MESES.map(function (x, i) { return '<option value="' + (i < 9 ? '0' : '') + (i + 1) + '">' + x + '</option>'; }).join('') + '</select></div>' +
+      '<div class="sp"><label class="f" for="vAnio">Año en que naciste</label><select id="vAnio"><option value="">Año</option>' + opcionesAnio() + '</select></div></div>' +
+      '<p class="hint">No guardamos tu fecha de nacimiento: solo hasta cuándo puedes usar este espacio y desde cuándo el de personas adultas.</p>' +
+      '<div id="vAutCaja" hidden><label class="check"><input type="checkbox" id="vAut"> <span>Mi mamá, papá o tutor autorizó por escrito al colegio para que yo participe en Ágora.</span></label></div>' +
       '<label class="check"><input type="checkbox" id="vTeen"> <span>Confirmo que tengo entre 14 y 17 años.</span></label>' +
       '<button class="btn full" data-act="codigo">Entrar con el código</button><p class="msg" id="vMsgC"></p>' +
       '<p class="hint">¿Tu colegio no tiene código? Muéstrale a tu profesor o profesora esta página: <b>logodemocracy.tech/pages/agora.html#/colegio</b></p></div>';
     if (y.probador) html += '<h2>Modo de prueba (solo equipo)</h2><p class="muted">Las cuentas de prueba conversan solo con otras cuentas de prueba.</p><div class="row"><button class="btn" data-act="prueba" data-grupo="adulto">Probar como adulto</button><button class="btn" data-act="prueba" data-grupo="adolescente">Probar como adolescente</button></div><p class="msg" id="vMsg"></p>';
     pintar('Ágora', html);
+  }
+
+  // Mes y año de nacimiento: el servidor decide y no guarda el dato.
+  var MESES = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
+  function opcionesAnio() {
+    var h = '', a = new Date().getFullYear();
+    for (var n = a - 10; n >= a - 25; n--) h += '<option value="' + n + '">' + n + '</option>';
+    return h;
+  }
+  function nacimiento() { var m = val('vMes'), a = val('vAnio'); return m && a ? a + '-' + m : ''; }
+  function menorDe16() {
+    var m = Number(val('vMes')), a = Number(val('vAnio'));
+    return !!(m && a) && Date.now() < Date.UTC(a + 16, m, 1); // mismo criterio que services/agora/edad.js
+  }
+  function verAutorizacion() { var c = $('vAutCaja'); if (c) c.hidden = !menorDe16(); }
+
+  /* Dónde pedir ayuda. *4141: línea del Ministerio de Salud de Chile, gratuita y a toda hora. */
+  function ayudaHtml() {
+    return '<div class="panel"><h3>Si necesitas ayuda ahora</h3><ul>' +
+      '<li>Habla con una persona adulta de confianza: alguien de tu familia o de tu colegio.</li>' +
+      '<li>En Chile, si piensas en hacerte daño, llama gratis al <b>*4141</b>, a cualquier hora.</li>' +
+      '<li>En otro país, busca una línea de ayuda en <a href="https://findahelpline.com" target="_blank" rel="noopener">findahelpline.com</a>.</li>' +
+      '<li>Si hay peligro inmediato, llama a los servicios de emergencia. El equipo de cuidado no atiende emergencias.</li></ul><a class="btn" href="tel:*4141">Llamar al *4141</a></div>';
   }
 
   /* ---------- colegios ---------- */
@@ -209,7 +239,8 @@
             return '<div class="card"><div class="row"><b>' + esc(k.etiqueta) + '</b><span class="muted small">…' + esc(k.pista) + '</span><span class="sp"></span>' +
               (k.vigente ? '<span class="tag on">Vigente</span>' : '<span class="tag">' + (k.activo ? 'Vencido o completo' : 'Desactivado') + '</span>') + '</div>' +
               '<p class="small muted" style="margin:6px 0 0">' + k.usos + ' de ' + k.maxUsos + ' usos · vence ' + esc(diaLocal(k.vence)) + '</p>' +
-              (k.vigente ? '<button class="btn sm link" data-act="desactivarCodigo" data-id="' + esc(k.id) + '">Desactivar</button>' : '') + '</div>';
+              (k.vigente ? '<button class="btn sm link" data-act="desactivarCodigo" data-id="' + esc(k.id) + '">Desactivar</button>' : '') +
+              (k.usos ? '<button class="btn sm link" data-act="anularCodigo" data-id="' + esc(k.id) + '">Anular y sacar a quienes entraron</button>' : '') + '</div>';
           }).join('') : '<div class="empty">Aún no has creado códigos.</div>');
       }
       pintar('Ágora', html);
@@ -462,7 +493,7 @@
     C.firma = firma;
     var est = '', bot = '';
     if (v.estado === 'pausada') {
-      est = '<div class="panel warn">' + esc(v.pausa.mensaje) + '</div>';
+      est = '<div class="panel warn">' + esc(v.pausa.mensaje) + '</div>' + (v.pausa.apoyo ? ayudaHtml() : '');
     } else {
       (v.porConfirmar || []).forEach(function (seq) {
         var m = C.msgs.filter(function (x) { return x.seq === seq; })[0];
@@ -582,7 +613,7 @@
       }).join('') : '<div class="empty">Aún no hay colegios inscritos.</div>');
       html += '<h2>Alertas abiertas (' + al.abiertas + ')</h2>';
       html += al.alertas.length ? al.alertas.map(function (a) {
-        return '<div class="card"><div class="row"><span class="tag ' + (a.tipo === 'reporte' ? 'warn' : '') + '">' + esc(a.tipo) + '</span><span class="tag">' + esc(a.categoria) + '</span><span class="tag">' + esc(a.grupo === 'adolescente' ? 'adolescentes' : 'adultos') + '</span>' + (a.conversacion && a.conversacion.prueba ? '<span class="tag warn">prueba</span>' : '') + '<span class="sp"></span><span class="small muted">' + esc(new Date(a.fecha).toLocaleString()) + '</span></div>' +
+        return '<div class="card"><div class="row"><span class="tag ' + (a.tipo === 'reporte' ? 'warn' : '') + '">' + esc(a.tipo) + '</span><span class="tag">' + esc(a.categoria) + '</span><span class="tag">' + esc(a.grupo === 'adolescente' ? 'adolescentes' : 'adultos') + '</span>' + (a.conversacion && a.conversacion.prueba ? '<span class="tag warn">prueba</span>' : '') + (a.urgente ? '<span class="tag warn">urgente</span>' : '') + '<span class="sp"></span><span class="small muted">' + esc(new Date(a.fecha).toLocaleString()) + '</span></div>' +
           '<p style="margin-top:8px">' + esc(a.explicacion || '(sin detalle)') + '</p><p class="small muted">Tema: ' + esc(a.conversacion ? a.conversacion.tema : '') + ' · Señalado: ' + esc(a.señalado || '—') + ' · Conversación: ' + esc(a.conversacion ? a.conversacion.estado : '') + '</p>' +
           '<div class="row"><button class="btn sm" data-act="verConv" data-id="' + esc(a.conversacionId) + '">Leer conversación</button>' +
           ['reanudar', 'cerrar', 'suspender', 'descartar'].map(function (x) { return '<button class="btn sm' + (x === 'suspender' ? ' bad' : '') + '" data-act="resolver" data-id="' + esc(a.id) + '" data-accion="' + x + '">' + x[0].toUpperCase() + x.slice(1) + '</button>'; }).join('') + '</div><div id="conv-' + esc(a.conversacionId) + '"></div></div>';
@@ -617,7 +648,9 @@
       case 'codigo': {
         if (!val('vCodigo')) { mensaje('vMsgC', 'Escribe el código de tu colegio.', 'err'); break; }
         if (!$('vTeen').checked) { mensaje('vMsgC', 'Confirma que tienes entre 14 y 17 años.', 'err'); break; }
-        accion(b, 'vMsgC', function () { return api('POST', '/verificacion/codigo', { codigo: val('vCodigo'), acepto: true }).then(function (y) { S.yo = y; ir(y.perfil ? '#/conversar' : '#/valores'); }); });
+        if (!nacimiento()) { mensaje('vMsgC', 'Elige el mes y el año en que naciste.', 'err'); break; }
+        if (menorDe16() && !$('vAut').checked) { mensaje('vMsgC', 'Si tienes menos de 16 años, necesitas la autorización de tu mamá, papá o tutor.', 'err'); break; }
+        accion(b, 'vMsgC', function () { return api('POST', '/verificacion/codigo', { codigo: val('vCodigo'), nacimiento: nacimiento(), autorizacion: menorDe16() && $('vAut').checked, acepto: true }).then(function (y) { S.yo = y; ir(y.perfil ? '#/conversar' : '#/valores'); }); });
         break;
       }
       case 'inscribirColegio': {
@@ -642,6 +675,7 @@
       }); break;
       case 'copiar': try { navigator.clipboard.writeText(b.dataset.txt); b.textContent = 'Copiado ✓'; } catch (e) { prompt('Copia el código:', b.dataset.txt); } break;
       case 'desactivarCodigo': if (confirm('¿Desactivar este código? Las y los estudiantes que ya entraron siguen en Ágora; nadie más podrá usarlo.')) api('DELETE', '/colegios/codigos/' + b.dataset.id).then(vColegio).catch(function (e) { alert(e.message); }); break;
+      case 'anularCodigo': if (confirm('¿Anular este código? Todas las personas que entraron con él pierden el acceso y necesitarán uno nuevo. Úsalo si el código llegó a alguien que no corresponde.')) api('DELETE', '/colegios/codigos/' + b.dataset.id + '?sacar=1').then(vColegio).catch(function (e) { alert(e.message); }); break;
       case 'resolverColegio': {
         var nt = b.dataset.accion === 'aprobar' ? '' : (prompt('Nota para el colegio (opcional):') || '');
         if (b.dataset.accion === 'suspender' && !confirm('Suspender desactiva todos sus códigos y saca a sus estudiantes de Ágora. ¿Continuar?')) break;
@@ -735,7 +769,7 @@
         accion(b, 'chatMsg', function () {
           return api('POST', '/conversaciones/' + C.id + '/reportar', { motivo: motivo, texto: det }).then(function () {
             S.chat = null;
-            pintar('Gracias', '<h1>Saliste de la conversación</h1><div class="panel ok">Gracias por avisarnos. El equipo de cuidado revisará la conversación. La otra persona no puede volver a contactarte.</div><p>Si sientes que estás en peligro, habla con un adulto de confianza o llama a los servicios de emergencia de tu país.</p><a class="btn pri full" href="#/conversar">Volver</a>');
+            pintar('Gracias', '<h1>Saliste de la conversación</h1><div class="panel ok">Gracias por avisarnos. El equipo de cuidado revisará la conversación. La otra persona no puede volver a contactarte.</div>' + ayudaHtml() + '<a class="btn pri full" href="#/conversar">Volver</a>');
           });
         }, 'Saliendo…');
         break;
@@ -784,6 +818,7 @@
     }
   }
   function alCambiar(ev) {
+    if (ev.target.id === 'vMes' || ev.target.id === 'vAnio') verAutorizacion();
     var t = ev.target;
     if (t.classList && t.classList.contains('acu')) { var bt = $('btnAceptar'); if (bt && !(S.chat && S.chat.v && S.chat.v.yo.acepto)) bt.disabled = [].some.call(document.querySelectorAll('.acu'), function (x) { return !x.checked; }); }
     if (t.id === 'pTerm') $('pTermV').textContent = t.value;

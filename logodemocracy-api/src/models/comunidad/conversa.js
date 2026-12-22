@@ -23,7 +23,9 @@ const personaSchema = new Schema({
     textoDeclaracion: { type: String, default: null },
     fecha: { type: Date, default: null },
     vence: { type: Date, default: null },            // los adolescentes renuevan con un código nuevo cada año
-    motivo: { type: String, default: null }
+    motivo: { type: String, default: null },
+    adultoDesde: { type: Date, default: null },     // ya se declaró adulta alguna vez: nunca entra al espacio de adolescentes
+    mayorDesde: { type: Date, default: null }       // adolescentes: desde cuándo puede usar el espacio de adultos
   },
   respuestas: { type: [Number], default: [] },
   perfil: { type: M, default: null },

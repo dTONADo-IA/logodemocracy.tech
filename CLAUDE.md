@@ -31,6 +31,7 @@ Plataforma en español (Chile), con interfaz en otros 12 idiomas, para examinar 
 - `assets/js/platform/ui/Espera.js` y `assets/css/espera.css`: espera y errores comunes (`LDEspera`). Toda espera nueva usa este componente. No muestra un avance inventado: solo qué se hace, el tiempo transcurrido y lo que tardó antes en ese equipo. Sus textos están en `common.json`.
 - `assets/js/platform/insignias.js` (`LDInsignias`): logros de todos los módulos. `avance(id)` devuelve lo registrado y la meta. La vista «Mi progreso» de Rey Filósofo no usa puntos, rachas ni comparaciones.
 - `data-i18n-partes`: en un contenedor que mezcla rótulos y datos (expediente de Clío), el traductor traduce cada pieza y deja en español los datos oficiales. Los textos fijos del servidor de Clío necesitan su clave en `clio.json`.
+- Ágora, edad: `logodemocracy-api/src/services/agora/edad.js`. El mes y año de nacimiento se piden, pero no se guardan. `verif.adultoDesde` y `verif.mayorDesde` no se deben borrar. Todo texto que una persona pueda mostrar a otra pasa por `cuidado.revisar` o `filtrar`.
 - `modules/idiomaIA.js`: hace que la IA responda en el idioma elegido. Lo que se guarda para todas las personas se genera en español (`enEspanol`).
 - Datos en MongoDB; IA de Gemini y Groq.
 
@@ -74,9 +75,9 @@ Plataforma en español (Chile), con interfaz en otros 12 idiomas, para examinar 
 3. Crear un mapa del argumento: afirmación, razones, hechos y átomos.
 4. Comparar los resultados con textos evaluados por especialistas.
 
-## Pendientes de la auditoría (nada de esto está corregido)
+## Pendientes de la auditoría (sin corregir, salvo lo que se indica)
 
-- **Ágora:** reforzar la protección de adolescentes. Es lo más urgente.
+- **Ágora:** la protección de adolescentes está reforzada en local (22 de diciembre de 2026), sin desplegar. Falta decidir la supervisión humana en su horario, cómo avisar al equipo fuera del panel y la revisión legal.
 - **Seguridad:** completar las medidas de la auditoría interna y actualizar dependencias.
 - **IA:** el control de presupuesto no cubre todos los módulos.
 - **Aletheia:** entrega un veredicto fijo que no proviene de un análisis.
