@@ -17,6 +17,21 @@ Plataforma en español (Chile), con interfaz en otros 12 idiomas, para examinar 
 | **Academia** | Documentos analizados con Sophia |
 | **Aletheia, En qué se parece, Lector** | Páginas complementarias |
 
+## Estado al 22 de diciembre de 2026
+
+Está publicado en `www.logodemocracy.tech` todo lo unido a `main` hasta el pull request 7:
+
+| Pull request | Qué trajo |
+|---|---|
+| 3 | Esperas y errores comunes, idiomas, Sophia 4.1, «Mi progreso», Ágora con protección de adolescentes |
+| 4 | Avisos de Ágora por correo, documento completo para el tutor, Aletheia sin veredicto fijo |
+| 5 | Presupuesto diario de IA en todos los módulos |
+| 6 | Cupo diario de IA por persona en Sophia, Logos y el tutor |
+| 7 | Clío: cruce con lobby, fechas de prensa, cerrar investigación y crear contenido |
+
+**Comprobado en producción:** el cruce con lobby, las fechas de prensa y la lectura de la página real del Senado.
+**Sin comprobar con servicios reales:** respuestas de la IA con los límites nuevos, correos de alerta, una conversación completa en Ágora, y cerrar o reabrir una investigación con una cuenta.
+
 ## Cómo está organizado
 
 - `app.js`: servidor Express, desplegado en Vercel (límite de 60 s por solicitud).
@@ -49,13 +64,13 @@ Plataforma en español (Chile), con interfaz en otros 12 idiomas, para examinar 
 
 **Regla de diseño:** la IA nunca cambia el conteo del motor. Las dos lecturas se muestran por separado.
 
-### Hecho en la rama `mejora/sophia-trazabilidad`
+### Trazabilidad y correcciones
 
 - Cada señal conserva palabra activadora, posición exacta, definición y peso (`id_senal`).
 - El informe incluye `senales_descartadas` con su motivo y `atomos_no_evaluados`.
 - La IA revisora recibe la definición del átomo; la lectura final recibe esa revisión.
 - La pantalla muestra la palabra activadora y si la IA cree que es un falso positivo.
-- El conteo no cambió: resultado idéntico al motor anterior en 379 textos.
+- La trazabilidad por sí sola no cambió el conteo; las correcciones siguientes sí.
 - Correcciones de la auditoría A (`VERSION` 4.1; la caché `sophia_document_cache` también exige la versión del motor, así que hay que volver a correr la auditoría de la Academia): una pregunta conserva su signo al segmentarse; una propuesta exige un dato o causa sobre su mismo tema, y las propuestas negadas no cuentan; el normalizador ya no une «4 5»; la lectura final lee `estado_verificacion`. Cambian 69 de 379 textos (`tests/auditoria/sophia-correcciones.test.js`).
 
 ### Límites que siguen vigentes
@@ -75,24 +90,37 @@ Plataforma en español (Chile), con interfaz en otros 12 idiomas, para examinar 
 3. Crear un mapa del argumento: afirmación, razones, hechos y átomos.
 4. Comparar los resultados con textos evaluados por especialistas.
 
-## Pendientes de la auditoría (sin corregir, salvo lo que se indica)
+## Clío
+
+**Regla de diseño:** cada dato lleva su fuente, y lo que no se sabe también se muestra. Las capas son hecho, patrón, hipótesis, zona oscura y pregunta. La IA no agrega hechos.
+
+- `services/clio/fuentesVivas.js` arma el expediente con la Cámara, la BCN y la copia del Senado.
+- **Senado:** exige una persona. Se abre su página, se copia completa y se pega en Clío.
+- **BCN** (`bcn.js`): en producción suele no responder (tiempo de espera o error 429), aunque desde un computador normalmente sí. Se reintenta, se usa la última copia guardada con su fecha y se ofrece volver a pedirla. La causa no está confirmada y falta una solución de fondo.
+- **Lobby** (`lobby.js`): consulta InfoLobby (`datosinfolobby.cplt.cl/sparql`), cuyo índice distingue tildes. Muestra lo que dice el registro: una audiencia es una coincidencia, no una prueba. Tope por conexión: `CLIO_LOBBY_IP_HORA`.
+- **Prensa** (`prensa.js`): toma la fecha del enlace o de los metadatos del medio. Solo abre medios de `MEDIOS_CL`, también al redirigir. Cada búsqueda nueva gasta créditos de Tavily.
+- **Estados de una investigación:** borrador, en revisión, publicada, devuelta y cerrada. Una cerrada es de solo lectura, no se publica y se puede reabrir.
+- **Crear contenido:** arma borradores en español, sin IA, con fuentes e hipótesis señaladas (`redactar` en `assets/js/clio-app.js`).
+
+## Pendientes
 
 - **Ágora:** la protección de adolescentes está en producción desde el 22 de diciembre de 2026. El aviso por correo al equipo (`services/agora/avisos.js`) también está en producción, pero necesita sus variables en Vercel: usa Brevo y los destinatarios de `AGORA_AVISOS_CORREO` (si falta, `AGORA_MODERADORES`), y nunca incluye mensajes ni datos de personas. Falta decidir la supervisión humana en su horario y la revisión legal.
 - **Seguridad:** completar las medidas de la auditoría interna y actualizar dependencias.
 - **IA:** el presupuesto diario (`AI_DAILY_LIMIT_USD`) cubre todos los módulos. Clío, Ágora y Parecido pasan por `modules/presupuestoIA.js`; el resto, por `vertexClient.js`. Groq se cuenta a costo 0 por su cuota gratuita (si se paga: `AI_GROQ_INPUT_USD_PER_1M` y `AI_GROQ_OUTPUT_USD_PER_1M`). La revisión de cuidado de Ágora registra su gasto, pero nunca se bloquea. El cupo diario por persona de Sophia, Logos y el tutor está en `middlewares/cupoIA.js`: por cuenta, o por conexión sin cuenta; se ajusta con `SOPHIA_IA_DIA_CUENTA`, `SOPHIA_IA_DIA_INVITADO` y sus equivalentes `LOGOS_` y `TUTOR_`. Falta un cupo para la creación de bibliotecas. Al llegar al límite, Sophia entrega un informe parcial.
 - **Aletheia:** ya no entrega un veredicto fijo. Muestra preguntas de revisión y lleva el texto a Sophia; todavía no analiza textos por su cuenta.
 - **Rey Filósofo:** el tutor recibe el texto de los documentos públicos de la Academia (`services/rf/documentText.js`). El de la biblioteca personal no se envía a la IA. El lector de libros todavía no le entrega el texto.
-- **Clío:** revisar qué se puede publicar como hecho. En producción la BCN suele no responder (tiempo de espera o 429): se reintenta, se usa la última copia guardada con su fecha y se ofrece volver a pedirla; falta una solución de fondo.
-  - `services/clio/lobby.js` consulta InfoLobby (`datosinfolobby.cplt.cl/sparql`; su índice distingue tildes). Se muestra lo que dice el registro: una audiencia es una coincidencia, no una prueba.
-  - `prensa.js` toma la fecha del enlace o de los metadatos del medio. Solo abre medios de `MEDIOS_CL`, también al redirigir.
-  - Una investigación `cerrada` es de solo lectura, no se publica y se puede reabrir. «Crear contenido» arma borradores en español sin IA.
+- **Clío:** resolver la falta de respuesta de la BCN y revisar qué se puede publicar como hecho (ver la sección Clío).
+- **Academia:** los análisis de Sophia no se ven hasta volver a correr su auditoría con el motor 4.1, que gasta IA.
+- **Dominio:** `logodemocracy.tech`, sin `www`, no respondió en las pruebas del 22 de diciembre de 2026; con `www` funciona. Falta probarlo desde otra red.
+- **Idiomas:** faltan los documentos de la Academia y el contenido largo en 10 idiomas, y la revisión de personas nativas en todos.
 - **Orden:** la raíz ya está limpia, pero no hay integración continua.
 
 ## Pruebas
 
-- `npm test`: Sophia, Logos, límites, presupuesto y menú.
+- `npm test`: Sophia, Logos, límites, presupuesto, cupos, cierre de Clío, idiomas, esperas y menú.
 - `npm run test:rf`, `npm run test:clio`, `npm run test:agora`.
 - `tests/sitio/menu-pc.test.js` compara cada página con la lista de `scripts/sincronizar_menu_pc.py`: si cambia un texto del menú, cambia también esa lista.
+- Al 22 de diciembre de 2026 pasan todas: 81 generales, 20 de Clío, 29 de Ágora y la del tutor.
 - Las pruebas no deben llamar a la IA real, a la base de datos ni a producción.
 
 ## Cuidados al trabajar
@@ -103,4 +131,6 @@ Plataforma en español (Chile), con interfaz en otros 12 idiomas, para examinar 
 - Al cambiar un script o estilo, subir su `?v=` en la página.
 - `scripts/sincronizar_menu_pc.py` reescribe páginas incluso con `--help`.
 - Subir `VERSION` en el motor invalida la caché de Academia y vuelve a gastar IA.
+- Unir a `main` publica el sitio de inmediato en Vercel. Trabajar en una rama y abrir un pull request.
+- Los reportes van en `documentos/`, con fecha en el nombre, y versión si hay más de uno en el día.
 - `.claude/agents/` contiene 11 agentes especializados del proyecto.
