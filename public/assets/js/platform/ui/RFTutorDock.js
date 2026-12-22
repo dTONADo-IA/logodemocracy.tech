@@ -104,7 +104,7 @@
       rf.open({
         source: 'plataforma',
         objective: 'acompañar a la persona en ' + modulo.nombre,
-        asset: { title: document.title, module: modulo.id, page: location.pathname },
+        asset: (window.LDLector && window.LDLector.activo()) || { title: document.title, module: modulo.id, page: location.pathname },
         metadata: { originModule: 'plataforma', modulo: modulo.id, emptyText: modulo.vacio }
       });
     }).catch(function () { alert('El Rey Filósofo no está disponible en este momento. Intenta de nuevo.'); });

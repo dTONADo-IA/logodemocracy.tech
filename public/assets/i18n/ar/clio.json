@@ -363,6 +363,7 @@
 "Investigar un proyecto": "ابحث في مشروع",
 "LOGODEMOCRACY": "LOGODEMOCRACY",
 "La Biblioteca del Congreso no respondió, así que faltan trámites. Puedes volver a pedirlos, o traer los datos del Senado: también incluyen la tramitación de ambas cámaras.": "لم تستجب مكتبة الكونغرس في تشيلي، لذا تنقص بعض الإجراءات. يمكنك طلبها مجددًا أو جلب بيانات مجلس الشيوخ، فهي تشمل أيضًا المسار في المجلسين.",
+"La Biblioteca del Congreso no respondió. Los trámites vienen de una copia del {0}: puede faltar lo ocurrido después.": "لم تستجب مكتبة الكونغرس في تشيلي. المسار التشريعي مأخوذ من نسخة بتاريخ {0}، وقد ينقص ما حدث بعد ذلك.",
 "La Comisión de Agricultura despacha el proyecto. En total pasó por tres comisiones de la Cámara: Recursos Hídricos, Agricultura y Hacienda.": "تقرّ لجنة الزراعة المشروع وتحيله. وقد مرّ في المجموع بثلاث لجان في Cámara: الموارد المائية، والزراعة، والمالية.",
 "La Comisión de Recursos Hídricos aprueba el proyecto en general: 6 votos a favor y 1 abstención. Seis días antes, el gobierno le había puesto urgencia 'suma'.": "توافق لجنة الموارد المائية على المشروع في العموم: 6 أصوات مع وامتناع واحد. قبل ستة أيام كانت الحكومة قد منحته صفة الاستعجال 'suma'.",
 "La Comisión de Recursos Hídricos del Senado empieza a votar las 91 indicaciones presentadas al texto de la Cámara. El proyecto se quedará en el Senado más de cuatro años.": "تبدأ لجنة الموارد المائية في Senado التصويت على التعديلات الـ 91 المقدّمة على نص Cámara. وسيبقى المشروع في Senado أكثر من أربع سنوات.",

@@ -363,6 +363,7 @@
 "Investigar un proyecto": "法案を調べる",
 "LOGODEMOCRACY": "LOGODEMOCRACY",
 "La Biblioteca del Congreso no respondió, así que faltan trámites. Puedes volver a pedirlos, o traer los datos del Senado: también incluyen la tramitación de ambas cámaras.": "チリ国会図書館が応答しなかったため、一部の手続きが欠けています。もう一度取得するか、上院のデータを取り込んでください。上院のデータにも両院の審議が含まれます。",
+"La Biblioteca del Congreso no respondió. Los trámites vienen de una copia del {0}: puede faltar lo ocurrido después.": "チリ国会図書館が応答しませんでした。審議の経過は{0}時点のコピーによるもので、それ以降の動きは含まれていない可能性があります。",
 "La Comisión de Agricultura despacha el proyecto. En total pasó por tres comisiones de la Cámara: Recursos Hídricos, Agricultura y Hacienda.": "農業委員会が法案を送り出します。下院では合計3つの委員会を通りました：水資源、農業、財政。",
 "La Comisión de Recursos Hídricos aprueba el proyecto en general: 6 votos a favor y 1 abstención. Seis días antes, el gobierno le había puesto urgencia 'suma'.": "水資源委員会が、この法案を大筋で承認します：賛成6票、棄権1票。その6日前に、政府はこの法案に「suma（最優先）」の緊急指定をつけていました。",
 "La Comisión de Recursos Hídricos del Senado empieza a votar las 91 indicaciones presentadas al texto de la Cámara. El proyecto se quedará en el Senado más de cuatro años.": "Senadoの水資源委員会が、Cámaraの条文に対して出された91件の修正案の採決を始めます。法案は、4年以上Senadoにとどまることになります。",

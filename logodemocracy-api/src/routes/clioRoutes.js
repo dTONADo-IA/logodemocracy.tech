@@ -67,8 +67,9 @@ const dbOpcional = (req, res, next) => { require('../config/mongooseServerless')
 router.get('/expediente/:boletin', dbOpcional, async (req, res) => {
   try {
     const e = await fuentes.armarExpediente(req.params.boletin);
-    // Un expediente completo se guarda 6 horas en la CDN; uno al que le faltó la BCN, solo 1 minuto, para reintentar pronto.
-    res.set('Cache-Control', e.meta.estado_fuentes.bcn === 'error' ? 'public, s-maxage=60' : 'public, s-maxage=21600, stale-while-revalidate=86400');
+    // Un expediente completo se guarda 6 horas en la CDN; uno al que le faltó la BCN, solo 1 minuto, y uno con copia, 10.
+    const falto = e.meta.estado_fuentes.bcn;
+    res.set('Cache-Control', falto === 'error' ? 'public, s-maxage=60' : falto === 'copia_guardada' ? 'public, s-maxage=600' : 'public, s-maxage=21600, stale-while-revalidate=86400');
     res.json(e);
   } catch (e) { err(res, e); }
 });

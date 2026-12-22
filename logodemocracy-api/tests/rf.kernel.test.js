@@ -11,6 +11,9 @@ const path = require('path');
 
 process.env.RF_UNIT_TEST = 'true';
 
+// Doble de la base de datos: la prueba corre igual con o sin mongoose instalado.
+require('../../tests/auditoria/_dobles').inyectarPaquete('mongoose', require('./agora/fakeMongoose'));
+
 // Doble de la IA: se inyecta en la caché de require antes de cargar el kernel.
 const vertexPath = require.resolve(path.join(__dirname, '../../modules/vertexClient'));
 let lastPrompt = null;

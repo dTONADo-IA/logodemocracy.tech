@@ -188,6 +188,7 @@
     if (S.prensa && S.prensa.res) li.push(['Prensa', S.prensa.res.articulos && S.prensa.res.articulos.length ? 'consultada' : 'sin_registros']);
     var h = '<p class="ca-help" style="margin-top:8px">Estado de las fuentes: ' + li.map(function (x) { return esc(x[0]) + ' <strong>' + esc(NOMBRE_ESTADO[x[1]] || x[1]) + '</strong>'; }).join(' · ') + '.</p>';
     if (ef.bcn === 'error') h += '<div class="ca-note ca-note--warn"><span>La Biblioteca del Congreso no respondió, así que faltan trámites. Puedes volver a pedirlos, o traer los datos del Senado: también incluyen la tramitación de ambas cámaras.</span><div class="ca-actions"><button class="clio-btn" data-act="bcn-reintentar">Volver a pedirlos</button></div><p class="ca-save" id="caBcnMsg" aria-live="polite"></p></div>';
+    if (ef.bcn === 'copia_guardada') h += '<div class="ca-note ca-note--warn"><span>La Biblioteca del Congreso no respondió. Los trámites vienen de una copia del ' + fecha((S.exp.meta.bcn || {}).guardado) + ': puede faltar lo ocurrido después.</span><div class="ca-actions"><button class="clio-btn" data-act="bcn-reintentar">Volver a pedirlos</button></div><p class="ca-save" id="caBcnMsg" aria-live="polite"></p></div>';
     if (ef.senado === 'copia_incompleta') h += '<div class="ca-note ca-note--warn">La copia del Senado parece cortada: puede faltar parte de la tramitación. Vuelve a copiarla completa cuando puedas.</div>';
     return h;
   }
@@ -716,7 +717,7 @@
     }
     if (act === 'bcn-reintentar') {
       t.disabled = true; LDEspera.en(document.getElementById('caBcnMsg'), 'buscar', 'Consultando a la Biblioteca del Congreso…');
-      cargarExpediente(S.exp.meta.boletin, true).then(function (exp) { S.exp = exp; var y9 = window.scrollY; pintarMesa(); window.scrollTo(0, y9); if (exp.meta.estado_fuentes.bcn === 'error') { var bm = document.getElementById('caBcnMsg'); if (bm) bm.textContent = 'Todavía no responde. Intenta de nuevo en unos minutos.'; } })
+      cargarExpediente(S.exp.meta.boletin, true).then(function (exp) { S.exp = exp; var y9 = window.scrollY; pintarMesa(); window.scrollTo(0, y9); if (/^(error|copia_guardada)$/.test(exp.meta.estado_fuentes.bcn)) { var bm = document.getElementById('caBcnMsg'); if (bm) bm.textContent = 'Todavía no responde. Intenta de nuevo en unos minutos.'; } })
         .catch(function (e) { t.disabled = false; var bm = document.getElementById('caBcnMsg'); if (bm) bm.textContent = LDEspera.texto(e); });
       return;
     }

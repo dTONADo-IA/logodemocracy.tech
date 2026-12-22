@@ -425,6 +425,8 @@
           return true;
         }
       } catch (e) {
+        // Sin cupo o presupuesto de IA: se detiene aquí, sin cerrar el curso, para seguir otro día.
+        if (e.status === 429) { delete state.docs[key]; saveDraft(); throw e; }
         console.warn('[LIBRERIA] Documento ' + key + ', intento ' + (attempt + 1) + ':', e.message);
       }
       if (attempt === 0) await sleep(RETRY_PAUSE_MS);

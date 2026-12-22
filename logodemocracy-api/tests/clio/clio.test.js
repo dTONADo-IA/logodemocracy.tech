@@ -86,12 +86,14 @@ test('BCN: reintenta cuando responde 429 y trae número y fecha de publicación 
   const falso = async url => {
     n++;
     if (n === 1) return resp(429, 'demasiadas', { 'retry-after': '0' });
-    const q = decodeURIComponent(String(url));
-    if (/hasNumber/.test(q)) return resp(200, { results: { bindings: [{ num: { value: '21435' }, pub: { value: '2022-04-06' }, prom: { value: '2022-03-25' } }] } });
-    if (/tieneTramitacion/.test(q)) return resp(200, { results: { bindings: [{ t: { value: 't1' }, fecha: { value: '2011-03-17' }, td: { value: 'x#Nulo' }, tr: { value: 'x#DiscusionGeneral' } }] } });
-    return resp(200, { results: { bindings: [{ p: { value: 'http://datos.bcn.cl/ontologies/bcn-norms#leychileCode' }, o: { value: '1174443' } }] } });
+    return resp(200, { results: { bindings: [
+      { t: { value: 't2' }, fecha: { value: '2012-01-10' }, td: { value: 'x#Informe' } },
+      { t: { value: 't1' }, fecha: { value: '2011-03-17' }, td: { value: 'x#Nulo' }, tr: { value: 'x#DiscusionGeneral' } },
+      { p: { value: 'http://datos.bcn.cl/ontologies/bcn-norms#leychileCode' }, o: { value: '1174443' } },
+      { num: { value: '21435' }, pub: { value: '2022-04-06' }, prom: { value: '2022-03-25' } }] } });
   };
   const v = await conFetch(falso, () => bcn.proyectoBCN('99999-01'));
+  assert.equal(n, 2, 'una sola consulta, más el reintento');
   assert.equal(v.tramites[0].descripcion, 'Discusión general');
   assert.deepEqual(v.norma, { numero: '21435', fecha_publicacion: '2022-04-06', fecha_promulgacion: '2022-03-25' });
 });
@@ -229,4 +231,21 @@ test('BCN: si se demora, lo intenta de nuevo', async () => {
   let n = 0;
   const v = await conFetch(async () => { if (++n === 1) throw Object.assign(new Error('lenta'), { name: 'AbortError' }); return resp(200, { results: { bindings: [] } }); }, () => bcn.proyectoBCN('9999-01').catch(e => e));
   assert.ok(n > 1); assert.ok(!(v instanceof Error), v && v.message);
+});
+test('BCN: si no responde, usa la copia incluida con su fecha; sin copia, informa la falla', async () => {
+  const copia = require(S('data/bcn-copia.json')).proyectos, b = '7543-12';
+  const caida = async () => resp(404, 'no');
+  const v = await conFetch(caida, () => bcn.proyectoBCN(b));
+  assert.equal(v.guardado, new Date(copia[b].t).toISOString());
+  assert.ok(v.tramites.length > 10);
+  await assert.rejects(conFetch(caida, () => bcn.proyectoBCN('99999-03')));
+  for (const [k, c] of Object.entries(copia)) {
+    assert.ok(!Number.isNaN(Date.parse(c.t)) && c.v.recurso.endsWith('/' + k) && c.v.tramites.length, k);
+    assert.ok(c.v.tramites.every(t => /^\d{4}-\d{2}-\d{2}$/.test(t.fecha) && t.descripcion), k);
+  }
+});
+test('BCN: si se corta la conexión, lo intenta de nuevo', async () => {
+  let n = 0;
+  await conFetch(async () => { if (++n === 1) throw new TypeError('fetch failed'); return resp(200, { results: { bindings: [] } }); }, () => bcn.proyectoBCN('9999-02'));
+  assert.equal(n, 2);
 });

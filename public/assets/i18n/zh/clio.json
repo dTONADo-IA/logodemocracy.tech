@@ -363,6 +363,7 @@
 "Investigar un proyecto": "研究一项法案",
 "LOGODEMOCRACY": "LOGODEMOCRACY",
 "La Biblioteca del Congreso no respondió, así que faltan trámites. Puedes volver a pedirlos, o traer los datos del Senado: también incluyen la tramitación de ambas cámaras.": "智利国会图书馆没有响应，因此缺少部分程序记录。你可以重新请求，也可以导入参议院的数据，其中同样包含两院的审议过程。",
+"La Biblioteca del Congreso no respondió. Los trámites vienen de una copia del {0}: puede faltar lo ocurrido después.": "智利国会图书馆没有响应。审议过程来自 {0} 的副本，之后发生的内容可能缺失。",
 "La Comisión de Agricultura despacha el proyecto. En total pasó por tres comisiones de la Cámara: Recursos Hídricos, Agricultura y Hacienda.": "农业委员会审议完毕并送出议案。它总共经过众议院的三个委员会：水资源委员会、农业委员会和财政委员会。",
 "La Comisión de Recursos Hídricos aprueba el proyecto en general: 6 votos a favor y 1 abstención. Seis días antes, el gobierno le había puesto urgencia 'suma'.": "水资源委员会原则上通过该法案：6 票赞成，1 票弃权。六天前，政府对它标注了“特急”紧急程度。",
 "La Comisión de Recursos Hídricos del Senado empieza a votar las 91 indicaciones presentadas al texto de la Cámara. El proyecto se quedará en el Senado más de cuatro años.": "参议院水资源委员会开始对针对众议院文本提出的 91 项修正案进行表决。该议案将在参议院停留四年多。",

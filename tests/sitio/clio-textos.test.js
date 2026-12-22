@@ -27,7 +27,7 @@ test('cada traducción de Clío conserva sus espacios variables', () => {
   assert.deepEqual(malas, []);
 });
 test('los textos del cruce con lobby, el cierre y la creación de contenido están traducidos', () => {
-  const claves = ['Crear contenido', 'Cerrar investigación', 'Reabrir para editar', 'Buscar audiencias', '{0} días antes', '{0} días después', 'Volver a pedirlos', 'Copiar el texto', 'Ver la ficha oficial ↗'];
+  const claves = ['Crear contenido', 'Cerrar investigación', 'Reabrir para editar', 'Buscar audiencias', '{0} días antes', '{0} días después', 'Volver a pedirlos', 'La Biblioteca del Congreso no respondió. Los trámites vienen de una copia del {0}: puede faltar lo ocurrido después.', 'Copiar el texto', 'Ver la ficha oficial ↗'];
   const faltan = [];
   for (const l of IDIOMAS) { const d = dic(l); for (const k of claves) if (!d[k]) faltan.push(l + ': ' + k); }
   assert.deepEqual(faltan, []);

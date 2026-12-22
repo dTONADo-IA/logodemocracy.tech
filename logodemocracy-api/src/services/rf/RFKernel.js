@@ -126,7 +126,8 @@ const RFKernel = {
 
     if (externalContext) {
       ctx.sophiaAudit = externalContext.metadata?.sophiaAudit || externalContext.metadata || externalContext;
-      if (isAcademia(externalContext) && externalContext.asset) {
+      const lector = externalContext.metadata && externalContext.metadata.modulo === 'lectura';
+      if ((isAcademia(externalContext) || lector) && externalContext.asset) {
         const separado = documentText.separar(externalContext);
         ctx.cognitiveAsset = separado.asset;
         ctx.documentText = separado.texto;

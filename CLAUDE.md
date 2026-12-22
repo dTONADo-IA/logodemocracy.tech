@@ -96,7 +96,7 @@ Está publicado en `www.logodemocracy.tech` todo lo unido a `main` hasta el pull
 
 - `services/clio/fuentesVivas.js` arma el expediente con la Cámara, la BCN y la copia del Senado.
 - **Senado:** exige una persona. Se abre su página, se copia completa y se pega en Clío.
-- **BCN** (`bcn.js`): en producción suele no responder (tiempo de espera o error 429), aunque desde un computador normalmente sí. Se reintenta, se usa la última copia guardada con su fecha y se ofrece volver a pedirla. La causa no está confirmada y falta una solución de fondo.
+- **BCN** (`bcn.js`): su `robots.txt` pide 10 segundos entre consultas; si llegan seguidas, las demora unos 9 segundos o responde 429. Por eso todo se pide en una sola consulta. Si no responde, se usa la copia más reciente, con su fecha a la vista: la de la base de datos o la incluida en `data/bcn-copia.json` (10 proyectos). Se actualiza con `node scripts/clio/copiar-bcn.js`, sin boletines para renovar los ya copiados o con boletines para agregar. Falta comprobar en producción que la consulta única resuelva la falla.
 - **Lobby** (`lobby.js`): consulta InfoLobby (`datosinfolobby.cplt.cl/sparql`), cuyo índice distingue tildes. Muestra lo que dice el registro: una audiencia es una coincidencia, no una prueba. Tope por conexión: `CLIO_LOBBY_IP_HORA`.
 - **Prensa** (`prensa.js`): toma la fecha del enlace o de los metadatos del medio. Solo abre medios de `MEDIOS_CL`, también al redirigir. Cada búsqueda nueva gasta créditos de Tavily.
 - **Estados de una investigación:** borrador, en revisión, publicada, devuelta y cerrada. Una cerrada es de solo lectura, no se publica y se puede reabrir.
@@ -106,21 +106,22 @@ Está publicado en `www.logodemocracy.tech` todo lo unido a `main` hasta el pull
 
 - **Ágora:** la protección de adolescentes está en producción desde el 22 de diciembre de 2026. El aviso por correo al equipo (`services/agora/avisos.js`) también está en producción, pero necesita sus variables en Vercel: usa Brevo y los destinatarios de `AGORA_AVISOS_CORREO` (si falta, `AGORA_MODERADORES`), y nunca incluye mensajes ni datos de personas. Falta decidir la supervisión humana en su horario y la revisión legal.
 - **Seguridad:** completar las medidas de la auditoría interna y actualizar dependencias.
-- **IA:** el presupuesto diario (`AI_DAILY_LIMIT_USD`) cubre todos los módulos. Clío, Ágora y Parecido pasan por `modules/presupuestoIA.js`; el resto, por `vertexClient.js`. Groq se cuenta a costo 0 por su cuota gratuita (si se paga: `AI_GROQ_INPUT_USD_PER_1M` y `AI_GROQ_OUTPUT_USD_PER_1M`). La revisión de cuidado de Ágora registra su gasto, pero nunca se bloquea. El cupo diario por persona de Sophia, Logos y el tutor está en `middlewares/cupoIA.js`: por cuenta, o por conexión sin cuenta; se ajusta con `SOPHIA_IA_DIA_CUENTA`, `SOPHIA_IA_DIA_INVITADO` y sus equivalentes `LOGOS_` y `TUTOR_`. Falta un cupo para la creación de bibliotecas. Al llegar al límite, Sophia entrega un informe parcial.
+- **IA:** el presupuesto diario (`AI_DAILY_LIMIT_USD`) cubre todos los módulos. Clío, Ágora y Parecido pasan por `modules/presupuestoIA.js`; el resto, por `vertexClient.js`. Groq se cuenta a costo 0 por su cuota gratuita (si se paga: `AI_GROQ_INPUT_USD_PER_1M` y `AI_GROQ_OUTPUT_USD_PER_1M`). La revisión de cuidado de Ágora registra su gasto, pero nunca se bloquea. El cupo diario por persona de Sophia, Logos y el tutor está en `middlewares/cupoIA.js`: por cuenta, o por conexión sin cuenta; se ajusta con `SOPHIA_IA_DIA_CUENTA`, `SOPHIA_IA_DIA_INVITADO` y sus equivalentes `LOGOS_` y `TUTOR_`. Crear cursos en Mi Biblioteca tiene su propio cupo por cuenta: `CURSOS_IA_DIA_CUENTA` (5) y `CURSOS_DOC_IA_DIA_CUENTA` (40). Al llegar al límite, Sophia entrega un informe parcial.
 - **Aletheia:** ya no entrega un veredicto fijo. Muestra preguntas de revisión y lleva el texto a Sophia; todavía no analiza textos por su cuenta.
-- **Rey Filósofo:** el tutor recibe el texto de los documentos públicos de la Academia (`services/rf/documentText.js`). El de la biblioteca personal no se envía a la IA. El lector de libros todavía no le entrega el texto.
-- **Clío:** resolver la falta de respuesta de la BCN y revisar qué se puede publicar como hecho (ver la sección Clío).
+- **Rey Filósofo:** el tutor recibe el texto de los documentos públicos de la Academia (`services/rf/documentText.js`). El de la biblioteca personal no se envía a la IA. El lector de libros le entrega la parte que se está leyendo (`window.LDLector` en `lector-libros.js`), con un tope de 14.000 caracteres.
+- **Clío:** comprobar en producción la consulta única a la BCN y revisar qué se puede publicar como hecho (ver la sección Clío).
 - **Academia:** los análisis de Sophia no se ven hasta volver a correr su auditoría con el motor 4.1, que gasta IA.
 - **Dominio:** `logodemocracy.tech`, sin `www`, no respondió en las pruebas del 22 de diciembre de 2026; con `www` funciona. Falta probarlo desde otra red.
-- **Idiomas:** faltan los documentos de la Academia y el contenido largo en 10 idiomas, y la revisión de personas nativas en todos.
-- **Orden:** la raíz ya está limpia, pero no hay integración continua.
+- **Idiomas:** el resultado de Logos (`assets/js/logos-recorrido.js`) no tiene traducción en ningún idioma y arma frases por partes; la prueba de idiomas no lo detecta. Además faltan los documentos de la Academia y el contenido largo en 10 idiomas, y la revisión de personas nativas en todos.
+- **Orden:** la raíz ya está limpia. `.github/workflows/pruebas.yml` corre las pruebas en cada pull request, sin claves ni instalación; falta verlo funcionar en GitHub.
+- **Logos:** la página dice que el mapa sigue cerrado hasta confirmar ambas posiciones, y `docs/LOGOS_ESPECIFICACION_FUNCIONAL.md` (principio 6) pide permitir un análisis provisional. Hoy rige lo que dice la página; falta decidir.
 
 ## Pruebas
 
 - `npm test`: Sophia, Logos, límites, presupuesto, cupos, cierre de Clío, idiomas, esperas y menú.
 - `npm run test:rf`, `npm run test:clio`, `npm run test:agora`.
 - `tests/sitio/menu-pc.test.js` compara cada página con la lista de `scripts/sincronizar_menu_pc.py`: si cambia un texto del menú, cambia también esa lista.
-- Al 22 de diciembre de 2026 pasan todas: 81 generales, 20 de Clío, 29 de Ágora y la del tutor.
+- Al 22 de diciembre de 2026 pasan todas: 87 generales, 22 de Clío, 29 de Ágora y la del tutor.
 - Las pruebas no deben llamar a la IA real, a la base de datos ni a producción.
 
 ## Cuidados al trabajar

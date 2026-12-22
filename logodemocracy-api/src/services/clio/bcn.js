@@ -13,10 +13,11 @@ const DC = 'http://purl.org/dc/elements/1.1/';
 const cache = new Map();
 
 const dormir = ms => new Promise(r => setTimeout(r, ms));
-// La BCN responde 429 cuando recibe muchas consultas seguidas: se reintenta con espera creciente
-// (o la que indique la BCN, hasta 4 s) antes de declarar que no respondió.
+// La BCN pide 10 segundos entre consultas (robots.txt): si llegan seguidas, demora las siguientes unos 9 segundos
+// o responde 429. Por eso todo se pide en UNA consulta y, si hay que repetirla, se espera esa pausa.
 // «limite» es la hora máxima para terminar: el servidor corta a los 60 segundos.
-async function consultar(q, timeout = 8000, intentos = 3, limite = Date.now() + 26000) {
+const PAUSA = 10000;
+async function consultar(q, timeout = 14000, intentos = 2, limite = Date.now() + 28000) {
   for (let i = 1; ; i++) {
     timeout = Math.min(timeout, limite - Date.now()); if (timeout < 500) throw Object.assign(new Error('tiempo de espera'), { name: 'AbortError' });
     const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), timeout);
@@ -24,13 +25,14 @@ async function consultar(q, timeout = 8000, intentos = 3, limite = Date.now() + 
       const r = await fetch(`${SPARQL}?query=${encodeURIComponent(q)}&format=json`, { signal: ctl.signal, headers: { Accept: 'application/sparql-results+json', 'User-Agent': 'LogoDemocracy-Clio/1.0' } });
       if ((r.status === 429 || r.status >= 500) && i < intentos) {
         const ra = parseInt(r.headers.get('retry-after') || '', 10);
-        await dormir(Math.min(4000, Number.isFinite(ra) ? ra * 1000 : 1200 * i)); continue;
+        await dormir(Math.min(PAUSA, Number.isFinite(ra) ? ra * 1000 : PAUSA)); continue;
       }
       if (!r.ok) throw new Error('HTTP ' + r.status);
       const j = JSON.parse(await r.text());
       return (j.results && j.results.bindings || []).map(b => { const o = {}; for (const k in b) o[k] = b[k].value; return o; });
     } catch (e) {
-      if (e.name !== 'AbortError' || i >= intentos) throw e;   // si se demoró, se reintenta
+      if (!/^(AbortError|TypeError)$/.test(e.name) || i >= intentos) throw e;   // si se demoró o se cortó la conexión, se reintenta
+      if (e.name === 'TypeError') await dormir(1000);
     } finally { clearTimeout(t); }
   }
 }
@@ -61,14 +63,17 @@ function cacheBD() {
   try { const m = require('mongoose'); return m.connection.readyState === 1 ? require('../../models/ClioCache') : null; } catch (e) { return null; }
 }
 const HORAS_CACHE = 24, DIAS_RESPALDO = 180;
-// Si la BCN no responde, se usa la última copia guardada (con su fecha) en vez de dejar el expediente sin cronología.
+// Copia fechada de algunos proyectos, incluida en el sitio (se actualiza con scripts/clio/copiar-bcn.js).
+let COPIA; const copiaIncluida = b => { if (!COPIA) { try { COPIA = require('./data/bcn-copia.json').proyectos || {}; } catch (e) { COPIA = {}; } } return COPIA[b] || null; };
+// Si la BCN no responde, se usa la copia más reciente (con su fecha) en vez de dejar el expediente sin cronología.
 async function proyectoBCN(boletin) {
   try { return await traerBCN(boletin); }
   catch (e) {
-    const BD = cacheBD(); if (!BD) throw e;
-    const g = await BD.findOne({ clave: 'bcn3:' + boletin }).lean().catch(() => null);
-    if (!g || !g.valor || !g.valor.v) throw e;
-    return { ...g.valor.v, guardado: new Date(g.valor.t).toISOString() };
+    const BD = cacheBD();
+    const g = BD ? await BD.findOne({ clave: 'bcn3:' + boletin }).lean().catch(() => null) : null;
+    const copia = [g && g.valor, copiaIncluida(boletin)].filter(c => c && c.v && c.t).sort((x, y) => new Date(y.t) - new Date(x.t))[0];
+    if (!copia) throw e;
+    return { ...copia.v, guardado: new Date(copia.t).toISOString() };
   }
 }
 async function traerBCN(boletin) {
@@ -76,18 +81,16 @@ async function traerBCN(boletin) {
   const BD = cacheBD();
   if (BD) { try { const g = await BD.findOne({ clave: 'bcn3:' + boletin }).lean(); if (g && g.valor && Date.now() - g.valor.t < HORAS_CACHE * 3600e3) { cache.set(boletin, { t: g.valor.t, v: g.valor.v }); return g.valor.v; } } catch (e) {} }
   const P = `<http://datos.bcn.cl/recurso/cl/proyecto-de-ley/${boletin}>`;
-  const qT = `SELECT ?t ?fecha ?tc ?tr ?td ?org ?ses ?doc WHERE { ${P} <${R}tieneTramitacion> ?t . ?t <${DC}date> ?fecha .
+  const qT = `${P} <${R}tieneTramitacion> ?t . ?t <${DC}date> ?fecha .
     OPTIONAL { ?t <${R}tieneTramiteConstitucional> ?tc } OPTIONAL { ?t <${R}tieneTramiteReglamentario> ?tr } OPTIONAL { ?t <${R}tieneTipoDocumento> ?td }
-    OPTIONAL { ?t <${R}creadaPor> ?org } OPTIONAL { ?t <${R}tieneSesion> ?ses } OPTIONAL { ?t <${R}esParteDe> ?doc } } ORDER BY ?fecha`;
-  const qP = `SELECT ?p ?o WHERE { ${P} ?p ?o . FILTER(?p IN (<${N}leychileCode>, <${N}hasHtmlDocument>, <${R}tieneMateria>, <${DC}title>, <http://xmlns.com/foaf/0.1/isPrimaryTopicOf>)) }`;
+    OPTIONAL { ?t <${R}creadaPor> ?org } OPTIONAL { ?t <${R}tieneSesion> ?ses } OPTIONAL { ?t <${R}esParteDe> ?doc }`;
+  const qP = `${P} ?p ?o . FILTER(?p IN (<${N}leychileCode>, <${N}hasHtmlDocument>, <${R}tieneMateria>, <${DC}title>, <http://xmlns.com/foaf/0.1/isPrimaryTopicOf>))`;
   // La ley publicada (número y fechas) se obtiene de la norma que comparte el código de LeyChile con el proyecto.
-  const qN = `SELECT ?num ?pub ?prom WHERE { ${P} <${N}leychileCode> ?c . ?n <${N}leychileCode> ?c . ?n <${N}hasNumber> ?num .
-    OPTIONAL { ?n <${N}publishDate> ?pub } OPTIONAL { ?n <${N}promulgationDate> ?prom } } LIMIT 20`;
-  // En serie, no en paralelo: menos consultas simultáneas a la BCN.
-  const limite = Date.now() + 26000;
-  const filas = await consultar(qT, 8000, 3, limite);
-  const props = await consultar(qP, 8000, 3, limite);
-  let normas = []; try { if (props.some(p => p.p === N + 'leychileCode')) normas = await consultar(qN, 7000, 2, limite); } catch (e) { normas = []; }
+  const qN = `${P} <${N}leychileCode> ?c . ?n <${N}leychileCode> ?c . ?n <${N}hasNumber> ?num .
+    OPTIONAL { ?n <${N}publishDate> ?pub } OPTIONAL { ?n <${N}promulgationDate> ?prom }`;
+  const todo = await consultar(`SELECT ?t ?fecha ?tc ?tr ?td ?org ?ses ?doc ?p ?o ?num ?pub ?prom WHERE { { ${qT} } UNION { ${qP} } UNION { ${qN} } }`);
+  const filas = todo.filter(f => f.t).sort((x, y) => String(x.fecha).localeCompare(String(y.fecha)));
+  const props = todo.filter(f => f.p), normas = todo.filter(f => f.num);
   if (!filas.length && !props.length) { cache.set(boletin, { t: Date.now(), v: null }); return null; }
   const vistos = new Set();
   const tramites = filas.filter(f => { const k = f.t; if (vistos.has(k)) return false; vistos.add(k); return true; }).map((f, i) => {
@@ -118,4 +121,4 @@ async function traerBCN(boletin) {
   if (BD && tramites.length) { try { await BD.updateOne({ clave: 'bcn3:' + boletin }, { $set: { valor: { t: Date.now(), v }, hasta: new Date(Date.now() + DIAS_RESPALDO * 86400e3) } }, { upsert: true }); } catch (e) {} }
   return v;
 }
-module.exports = { proyectoBCN, _etiqueta: etiqueta, _sesionDe: sesionDe };
+module.exports = { proyectoBCN, PAUSA, _traer: traerBCN, _etiqueta: etiqueta, _sesionDe: sesionDe };
