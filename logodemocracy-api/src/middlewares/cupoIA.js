@@ -16,7 +16,10 @@ const UN_DIA = 24 * 60 * 60;
 const CUPOS = {
   sophia: { cuenta: ['SOPHIA_IA_DIA_CUENTA', 30], invitado: ['SOPHIA_IA_DIA_INVITADO', 20] },
   logos: { cuenta: ['LOGOS_IA_DIA_CUENTA', 20], invitado: ['LOGOS_IA_DIA_INVITADO', 15] },
-  tutor: { cuenta: ['TUTOR_IA_DIA_CUENTA', 120], invitado: ['TUTOR_IA_DIA_INVITADO', 60] }
+  tutor: { cuenta: ['TUTOR_IA_DIA_CUENTA', 120], invitado: ['TUTOR_IA_DIA_INVITADO', 60] },
+  // Crear un curso exige cuenta: un plan y cinco documentos, más los reintentos.
+  curso: { cuenta: ['CURSOS_IA_DIA_CUENTA', 5] },
+  curso_doc: { cuenta: ['CURSOS_DOC_IA_DIA_CUENTA', 40] }
 };
 const MENSAJE_CUENTA = 'Llegaste a tu uso diario de IA en este módulo. Vuelve mañana.';
 const MENSAJE_INVITADO = 'Se alcanzó el uso diario sin cuenta desde esta conexión. Inicia sesión para seguir.';
@@ -29,7 +32,7 @@ function cupoIA(modulo, valida) {
   const contar = limitar([
     { nombre: modulo + '_ia_cuenta', ventanaSeg: UN_DIA, max: maximo(c.cuenta),
       clave: req => (valida(req) && req.user ? String(req.user._id || req.user.id) : null) },
-    { nombre: modulo + '_ia_invitado', ventanaSeg: UN_DIA, max: maximo(c.invitado),
+    { nombre: modulo + '_ia_invitado', ventanaSeg: UN_DIA, max: maximo(c.invitado || c.cuenta),
       clave: req => (valida(req) && !req.user ? clientIp(req) : null) }
   ], req => (req.user ? MENSAJE_CUENTA : MENSAJE_INVITADO),
   req => ({ ok: false, code: 'AI_PERSON_LIMIT_REACHED', conCuenta: !!req.user }));

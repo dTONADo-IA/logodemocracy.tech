@@ -1,5 +1,5 @@
 // Texto del documento abierto, para que el tutor responda sobre lo que la persona lee.
-// Solo se usa con los documentos públicos de la Academia: los de la biblioteca personal
+// Solo se usa con los documentos públicos de la Academia y los libros de dominio público del lector: los de la biblioteca personal
 // nunca se envían a la IA (de ellos llegan el título, el resumen y las ideas fuerza).
 'use strict';
 

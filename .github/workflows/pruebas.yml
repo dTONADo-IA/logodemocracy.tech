@@ -1,0 +1,26 @@
+# Corre las pruebas en cada pull request y al unir a main.
+# No necesita claves ni instala dependencias: las pruebas simulan la IA, la base de datos y las fuentes externas.
+name: Pruebas
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: pruebas-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  pruebas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: ["test", "test:rf", "test:clio", "test:agora"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm run ${{ matrix.suite }}

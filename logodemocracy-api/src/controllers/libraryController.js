@@ -14,6 +14,17 @@ const {
   _buildMarkdownFile
 } = require('../../../modules/reyFilosofo/libreriaGenerator');
 
+// Se acabó el presupuesto diario de IA: se avisa como límite, no como una falla.
+function avisarLimite(res, error) {
+  if (!error || error.code !== 'AI_DAILY_LIMIT_REACHED') return false;
+  res.status(429).json({
+    error: 'Se alcanzó el límite de uso por ahora. Vuelve a intentarlo más tarde.',
+    code: error.code,
+    resetAt: error.resetAt
+  });
+  return true;
+}
+
 /* ============================================================
    Helper: título único por usuario.
 ============================================================ */
@@ -132,6 +143,7 @@ exports.generate = async (req, res, next) => {
       await library.save();
 
       console.error('[LIBRERIA] Error generando:', genError.message);
+      if (avisarLimite(res, genError)) return;
       return res.status(502).json({
         error: 'No se pudo generar el curso. Intenta de nuevo en unos instantes.',
         detail: genError.message
@@ -805,6 +817,7 @@ exports.generateOutline = async (req, res, next) => {
     });
   } catch (error) {
     console.error('[LIBRERIA-SEQ] Error en outline:', error.message);
+    if (avisarLimite(res, error)) return;
     next(error);
   }
 };
@@ -902,6 +915,7 @@ exports.generateDocument = async (req, res, next) => {
     });
   } catch (error) {
     console.error('[LIBRERIA-SEQ] Error en doc:', error.message);
+    if (avisarLimite(res, error)) return;
     next(error);
   }
 };

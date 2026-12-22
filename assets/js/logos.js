@@ -1271,6 +1271,10 @@ function desenvolverRespuesta(cuerpo) {
     b_understands_a: mu.b_sobre_a || mu.b_understands_a || ''
   };
 
+  // La mejor versión de cada posición (steelman)
+  const st = d.steelman || {};
+  const steelman = { a: st.a || '', b: st.b || '' };
+
   // --- 3. Acuerdos, desacuerdos, supuestos compartidos ---
   const agreements = Array.isArray(d.acuerdos) ? d.acuerdos : [];
   const sharedAssumptions = Array.isArray(d.supuestos_compartidos) ? d.supuestos_compartidos : [];
@@ -1338,6 +1342,7 @@ function desenvolverRespuesta(cuerpo) {
     ...d,
     reconstructions,
     mutualUnderstanding,
+    steelman,
     agreements,
     sharedAssumptions,
     disagreements,
@@ -1630,6 +1635,18 @@ function desenvolverRespuesta(cuerpo) {
           <div class="s-card"><div class="s-card-title">Cómo entiende B a A</div><div class="s-card-body">${escapeHtml(datosSeguros.mutualUnderstanding.b_understands_a || '')}</div></div>
         </div>
       </div>`));
+
+    bloques.push(seccionSegura('La mejor versión de cada posición', () => {
+      const st = datosSeguros.steelman || {};
+      return !st.a && !st.b ? '' : `
+      <div class="view-section" id="logos-steelman">
+        <div class="view-section-title">La mejor versión de cada posición</div>
+        <div class="card-grid">
+          ${st.a ? `<div class="s-card"><div class="s-card-title">Posición A</div><div class="s-card-body">${escapeHtml(st.a)}</div></div>` : ''}
+          ${st.b ? `<div class="s-card"><div class="s-card-title">Posición B</div><div class="s-card-body">${escapeHtml(st.b)}</div></div>` : ''}
+        </div>
+      </div>`;
+    }));
 
     bloques.push(seccionSegura('Acuerdos', () => {
       const items = (datosSeguros.agreements || []).filter(Boolean);

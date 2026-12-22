@@ -80,7 +80,9 @@ var ApiClient = (function() {
     if (contentType.includes('application/json')) {
       var data = await response.json();
       if (!response.ok) {
-        throw new Error(data.error || data.message || 'Error en la solicitud');
+        var fallo = new Error(data.error || data.message || 'Error en la solicitud');
+        fallo.status = response.status; fallo.code = data.code;
+        throw fallo;
       }
       return data;
     }

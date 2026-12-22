@@ -162,7 +162,7 @@ Posición B reconstruida:
 ${JSON.stringify(reconB, null, 2)}
 
 REGLA ABSOLUTA — DISCIPLINA EPISTÉMICA:
-Trabajás EXCLUSIVAMENTE con lo que está en las reconstrucciones de arriba.
+Trabajas EXCLUSIVAMENTE con lo que está en las reconstrucciones de arriba.
 NUNCA agregues doctrinas, escuelas de pensamiento, autores o argumentos
 externos que no estén presentes en las reconstrucciones provistas.
 

@@ -286,6 +286,32 @@
     if (e.target.closest && e.target.closest('[data-theme-cycle]')) setTimeout(function () { if (libro) actualizar(); }, 50);
   });
 
+  // Lo que el tutor necesita para responder sobre el libro abierto. Son funciones «get»: el chat las lee
+  // al enviar cada pregunta, así siempre recibe la parte que se está leyendo. Los libros son de dominio público.
+  var TEXTO_MAX = 14000;
+  function textoCercano() {
+    var p = libro.secciones[sec].p, i = Math.min(p.length - 1, Math.floor((pags > 1 ? pag / pags : 0) * p.length));
+    if (i < 0) return '';
+    var a = i, b = i, n = p[i].length;
+    for (;;) {
+      var mas = false;
+      if (b + 1 < p.length && n + p[b + 1].length < TEXTO_MAX) { n += p[++b].length; mas = true; }
+      if (a > 0 && n + p[a - 1].length < TEXTO_MAX) { n += p[--a].length; mas = true; }
+      if (!mas) break;
+    }
+    return p.slice(a, b + 1).join('\n\n');
+  }
+  window.LDLector = {
+    activo: function () {
+      if (!libro) return null;
+      return {
+        title: libro.meta.title, authors: (libro.meta.authors || []).join(', '), module: 'lectura', page: location.pathname,
+        get section() { return libro.secciones[sec].t; },
+        get content() { return textoCercano(); }
+      };
+    }
+  };
+
   aplicarAjustes();
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { if (libro) { var r = pags > 1 ? pag / pags : 0; medir(); irPagina(Math.round(r * pags), true); } });
   cargar();

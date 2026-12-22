@@ -135,6 +135,16 @@
       rv('<div class="lr-ask"><small>Pregunta para pensar</small>¿La otra persona reconocería esta descripción de su posición?</div><p class="lr-muted">Esta lectura la genera LOGOS y la parte contraria todavía no la ha validado: tú puedes comprobarlo preguntándole.</p>', 4) + '</article>';
   }
 
+  function cardMejorVersion(ctx) {
+    var m = ctx.data.steelman; if (!m || (!m.a && !m.b)) return '';
+    return '<article class="lr-card" data-key="mejor" data-label="La mejor versión de cada posición">' +
+      rv('<span class="lr-tag l1">Fase 3 · Comprensión mutua</span>', 0) +
+      rv('<h2>La mejor versión de cada posición</h2>', 1) +
+      (m.a ? rv('<h3>Posición A</h3><div class="lr-quote">' + esc(m.a) + '</div>', 2) : '') +
+      (m.b ? rv('<h3>Posición B</h3><div class="lr-quote">' + esc(m.b) + '</div>', 3) : '') +
+      rv('<div class="lr-ask"><small>Pregunta para pensar</small>¿La otra persona reconocería esta descripción de su posición?</div>', 4) + '</article>';
+  }
+
   function cardAcuerdos(ctx) {
     var ag = arr(ctx.data.agreements).filter(Boolean), sa = arr(ctx.data.sharedAssumptions).filter(Boolean);
     if (!ag.length && !sa.length) return '';
@@ -266,7 +276,7 @@
     if (!ctx.open) cards.push(cardPuerta(ctx));
     else {
       var ds = arr(ctx.data.disagreements).filter(Boolean);
-      cards = cards.concat([cardComprension(ctx), cardAcuerdos(ctx)]);
+      cards = cards.concat([cardComprension(ctx), cardMejorVersion(ctx), cardAcuerdos(ctx)]);
       if (ds.length) cards = cards.concat([cardDesResumen(ctx, ds)], ds.map(function (d, i) { return cardDesacuerdo(d, i, ds.length); }));
       else cards.push('<article class="lr-card" data-key="desacuerdos" data-label="Diferencias">' + rv('<span class="lr-tag l1">Fase 3 · Acuerdos y diferencias</span><h2>LOGOS no identificó desacuerdos explícitos</h2><p class="lr-muted">Puede significar que las posiciones son compatibles, o que el material no alcanza para ver la diferencia.</p>', 0) + '</article>');
       cards = cards.concat([cardConvergencias(ctx)], cardSintesis(ctx), [cardAbiertas(ctx), cardTraza(ctx), cardCierre(ctx)]);
