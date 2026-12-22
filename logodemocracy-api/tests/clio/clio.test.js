@@ -171,3 +171,62 @@ test('duración: si la BCN informa la publicación de la ley, la línea de tiemp
   assert.equal(p.titulo, 'Duración total');
   assert.deepEqual(p.entradas, ['H-1', 'H-3']);
 });
+
+/* ---------- Clío de punta a punta (22 dic 2026) ---------- */
+const lobby = require(S('lobby.js'));
+const prensa = require(S('prensa.js'));
+const filaLobby = (id, f, extra = {}) => { const o = { r: 'https://x/registroaudiencia/' + id, f, p: 'Ana Pérez: Diputada', a: 'Luis Soto', e: 'Gremio X - S/I', o: 'Sobre &quot;aguas&quot;', ...extra }; return Object.fromEntries(Object.entries(o).map(([k, v]) => [k, { value: v }])); };
+
+test('lobby: lo que escribe la persona no puede alterar la consulta y las tildes no importan', () => {
+  const x = lobby._expresion(["x' } ; DROP \" código"]);
+  assert.ok(!/[{};"]/.test(x));
+  assert.match(x, /'codigo'/); assert.match(x, /'código'/);
+  assert.equal(lobby._expresion(['de', '']), null);
+});
+test('lobby: entrega ficha oficial, limpia el registro, quita repetidas y busca por autoridad y por tema', async () => {
+  const urls = [];
+  const r = await conFetch(async u => { urls.push(decodeURIComponent(u)); return resp(200, { results: { bindings: [filaLobby('nr006ar1', '2016-11-07T10:00:00'), filaLobby('nr006ar1', '2016-11-07T10:00:00'), filaLobby("a'b", '2016-11-08')] } }); },
+    () => lobby.buscarLobby({ personas: ['Ana Pérez'], temas: ['aguas'], fecha: '2016-11-22', dias: 45 }));
+  assert.equal(urls.length, 2);
+  assert.ok(urls.some(u => u.includes('c:datosPasivos ?x')) && urls.some(u => u.includes('c:observaciones ?x')));
+  assert.equal(r.temas.audiencias.length, 1);
+  const a = r.temas.audiencias[0];
+  assert.equal(a.url, 'https://www.infolobby.cl/Ficha/Audiencia/nr006ar1');
+  assert.equal(a.representados, 'Gremio X'); assert.equal(a.materia, 'Sobre "aguas"');
+});
+test('lobby: antes del registro avisa sin consultar; si una parte falla, la otra se muestra; si fallan todas, da error', async () => {
+  const r = await conFetch(async () => { throw new Error('no debe consultar'); }, () => lobby.buscarLobby({ temas: ['aguas'], fecha: '2011-03-17', dias: 45 }));
+  assert.equal(r.sin_registro, true);
+  const p = await conFetch(async u => u.includes('datosPasivos%20%3Fx') ? resp(500, '') : resp(200, { results: { bindings: [] } }), () => lobby.buscarLobby({ personas: ['Ana'], temas: ['aguas'], fecha: '2016-11-22' }));
+  assert.deepEqual([p.personas.error, p.temas.audiencias.length], [true, 0]);
+  await conFetch(async () => resp(500, ''), () => assert.rejects(lobby.buscarLobby({ temas: ['aguas'], fecha: '2016-11-22' }), e => e.status === 502));
+});
+test('prensa: obtiene la fecha del enlace o de los metadatos del medio, en el día de Chile', () => {
+  assert.equal(prensa._fechaDeEnlace('https://www.emol.com/noticias/2019/03/13/1/x.html'), '2019-03-13');
+  assert.equal(prensa._fechaDeEnlace('https://x.cl/2019/02/31/a'), null);
+  assert.equal(prensa._fechaDePagina('<meta property="article:published_time" content="2019-03-14T01:30:00Z"/>'), '2019-03-13');
+  assert.equal(prensa._fechaDePagina('<script>{"datePublished":"2019-03-24"}</script>'), '2019-03-24');
+  assert.equal(prensa._fechaDePagina('<p>13 de marzo de 2019</p>'), null);
+});
+test('prensa: solo abre medios de la lista, también al redirigir, y descarta lo publicado en otra fecha', async () => {
+  assert.equal(prensa._hostPermitido('https://www.latercera.com/a'), true);
+  for (const u of ['http://www.latercera.com/a', 'https://127.0.0.1/a', 'https://latercera.com.malo.io/a', 'https://latercera.com:8080/a']) assert.equal(prensa._hostPermitido(u), false, u);
+  const antes = process.env.TAVILY_API_KEY; process.env.TAVILY_API_KEY = 'prueba';
+  const abiertas = [];
+  try {
+    const r = await conFetch(async u => {
+      u = String(u);
+      if (u.includes('tavily')) return resp(200, { results: [['a', '/a'], ['b', '/b'], ['c', '/2018/01/01/c']].map(([t, p]) => ({ title: 'Noticia ' + t, url: 'https://www.latercera.com' + p, content: 'x' })) });
+      abiertas.push(u);
+      return u.endsWith('/a') ? resp(200, '<meta property="article:published_time" content="2019-03-20"/>') : resp(302, '', { location: 'https://169.254.169.254/x' });
+    }, () => prensa.buscarPrensa({ terminos: ['prueba de fechas'], fecha: '2019-03-13', dias: 45 }));
+    assert.deepEqual(r.articulos.map(a => [a.titulo, a.fecha, a.fecha_de]), [['Noticia a', '2019-03-20', 'pagina']]);
+    assert.deepEqual([r.sin_fecha.length, r.fuera_de_periodo], [1, 1]);
+    assert.ok(abiertas.every(u => u.startsWith('https://www.latercera.com/')), abiertas.join());
+  } finally { if (antes === undefined) delete process.env.TAVILY_API_KEY; else process.env.TAVILY_API_KEY = antes; }
+});
+test('BCN: si se demora, lo intenta de nuevo', async () => {
+  let n = 0;
+  const v = await conFetch(async () => { if (++n === 1) throw Object.assign(new Error('lenta'), { name: 'AbortError' }); return resp(200, { results: { bindings: [] } }); }, () => bcn.proyectoBCN('9999-01').catch(e => e));
+  assert.ok(n > 1); assert.ok(!(v instanceof Error), v && v.message);
+});

@@ -28,12 +28,12 @@ MODULOS = [
     ("/pages/archive-template.html", "Academia", "Biblioteca para leer y comprender"),
     ("/pages/logos.html", "Logos", "Entender un desacuerdo"),
     ("/pages/sophia.html", "Sophia", "Examinar tu razonamiento"),
-    ("/pages/rey-filosofo.html", "Rey Fil&oacute;sofo", "Tutor personal y tu biblioteca"),
+    ("/pages/rey-filosofo.html", "Rey Fil&oacute;sofo", "Tu perfil y tu progreso"),
     ("/pages/clio.html", "Cl&iacute;o", "Investigar el origen de una ley"),
     ("/pages/principia.html", "Principia Matem&aacute;tica", "La matem&aacute;tica como lenguaje"),
     ("/pages/en-que-se-parece.html", "&iquest;En qu&eacute; se parece?", "Comparar con la mirada de Bateson"),
     None,
-    ("/pages/agora.html", "&Aacute;gora", "Debatir y decidir en comunidad"),
+    ("/pages/agora.html", "&Aacute;gora", "Conversar con quien piensa distinto"),
 ]
 
 # Páginas que pertenecen a un módulo aunque su ruta sea otra.

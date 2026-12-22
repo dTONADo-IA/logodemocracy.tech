@@ -117,7 +117,7 @@ Cada expediente publicado lleva `version_datos` y `hash` (SHA-256 del JSON canó
 | BCN Historia de la Ley | Documentos de tramitación | Abierto | Curado a mano en el piloto |
 | Cámara opendata | Votaciones, diputados | Abierto | Adaptador escrito, sin prueba en vivo |
 | Senado datos abiertos (XML) | Tramitación, votaciones | Abierto | Pendiente |
-| InfoLobby | Audiencias, viajes, donativos | Abierto | Pendiente |
+| InfoLobby | Audiencias (viajes y donativos, pendientes) | Abierto | Adaptador en uso (`lobby.js`) |
 | Servel | Aportes de campaña | Descarga | Pendiente |
 | Tavily | Prensa por hito (solo enlace, medio, fecha) | Clave gratuita | Adaptador escrito |
 | OpenAlex | Estudios académicos | Clave gratuita | Adaptador escrito |

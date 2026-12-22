@@ -42,6 +42,55 @@ function busquedasGuiadas(terminos, desde, hasta) {
   ];
 }
 
+/* ---------- Fecha de publicación cuando el buscador no la trae ----------
+   Se toma del enlace (/2019/03/13/) o de los metadatos que el propio medio publica en la noticia.
+   Solo se abren páginas de los medios de la lista, también si redirigen. */
+const deMedioChileno = m => MEDIOS_CL.some(d => m === d || m.endsWith('.' + d));
+function hostPermitido(url) { try { const u = new URL(url); return u.protocol === 'https:' && !u.port && deMedioChileno(u.hostname.replace(/^www\./, '')); } catch (e) { return false; } }
+function fechaReal(a, m, d) {
+  const iso = `${a}-${m}-${d}`, x = new Date(iso + 'T12:00:00Z');
+  return !isNaN(x) && x.toISOString().slice(0, 10) === iso && +a >= 1990 && iso <= sumarDias(new Date().toISOString().slice(0, 10), 1) ? iso : null;
+}
+function fechaDeEnlace(url) { const m = String(url).match(/\/((?:19|20)\d{2})[/-](\d{2})[/-](\d{2})(?=[/-]|$)/); return m ? fechaReal(m[1], m[2], m[3]) : null; }
+function fechaDePagina(html) {
+  const m = html.match(/<meta[^>]+(?:property|name|itemprop)=["'](?:article:published_time|datePublished|date|DC\.date\.issued)["'][^>]*content=["']([^"']+)["']/i) ||
+    html.match(/<meta[^>]+content=["']([^"']+)["'][^>]*(?:property|name|itemprop)=["'](?:article:published_time|datePublished)["']/i) ||
+    html.match(/"datePublished"\s*:\s*"([^"]+)"/i);
+  if (!m) return null;
+  const v = m[1].trim(), p = v.match(/^(\d{4})-(\d{2})-(\d{2})/); if (!p) return null;
+  // Con zona horaria, se expresa en el día de Chile: una noticia de la noche no debe quedar al día siguiente.
+  if (/T.*(Z|[+-]\d{2}:?\d{2})$/.test(v) && !isNaN(new Date(v))) {
+    const cl = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Santiago', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(v)).split('-');
+    return fechaReal(cl[0], cl[1], cl[2]);
+  }
+  return fechaReal(p[1], p[2], p[3]);
+}
+async function leerPagina(url, signal) {
+  for (let salto = 0; salto < 4; salto++) {
+    if (!hostPermitido(url)) return null;
+    const r = await fetch(url, { signal, redirect: 'manual', headers: { Accept: 'text/html', 'User-Agent': 'Mozilla/5.0 (compatible; LogoDemocracy-Clio/1.0)' } });
+    if (r.status >= 300 && r.status < 400) { const l = r.headers.get('location'); if (!l) return null; url = new URL(l, url).href; continue; }
+    if (!r.ok) return null;
+    if (!r.body || !r.body.getReader) return (await r.text()).slice(0, 600000);
+    const lector = r.body.getReader(), dec = new TextDecoder(); let t = '';
+    while (t.length < 600000) { const { done, value } = await lector.read(); if (done) break; t += dec.decode(value, { stream: true }); if (fechaDePagina(t)) break; }
+    lector.cancel().catch(() => {});
+    return t;
+  }
+  return null;
+}
+async function fecharArticulos(articulos) {
+  const ctl = new AbortController(); const tm = setTimeout(() => ctl.abort(), 9000);
+  try {
+    await Promise.all(articulos.filter(a => !a.fecha).map(async a => {
+      let f = fechaDeEnlace(a.url), de = 'enlace';
+      if (!f) { de = 'pagina'; try { f = fechaDePagina(await leerPagina(a.url, ctl.signal) || ''); } catch (e) { f = null; } }
+      if (f) { a.fecha = f; a.tipo_fecha = 'publicacion'; a.fecha_de = de; }
+    }));
+  } finally { clearTimeout(tm); }
+  return articulos;
+}
+
 async function buscarTavily(terminos, desde, hasta) {
   const ctl = new AbortController(); const tm = setTimeout(() => ctl.abort(), 25000);
   try {
@@ -77,16 +126,16 @@ async function buscarPrensa({ terminos, fecha, dias = 45, permitirTavily = async
   else if (process.env.TAVILY_API_KEY) {
     try {
       const vistos = new Set();
-      const deMedioChileno = m => MEDIOS_CL.some(d => m === d || m.endsWith('.' + d));
-      const articulos = (await buscarTavily(terminos, desde, hasta))
+      const hallados = (await buscarTavily(terminos, desde, hasta))
         .filter(a => a.titulo && /^https?:\/\//.test(a.url || '') && deMedioChileno(a.medio))                 // solo medios de la lista
-        .filter(a => !a.fecha || (a.fecha >= desde && a.fecha <= hasta))                                       // fecha dentro del período
-        .filter(a => !vistos.has(a.url) && vistos.add(a.url))
+        .filter(a => !vistos.has(a.url) && vistos.add(a.url));
+      await fecharArticulos(hallados);
+      const articulos = hallados.filter(a => !a.fecha || (a.fecha >= desde && a.fecha <= hasta))               // fecha dentro del período
         .sort((a, b) => String(a.fecha).localeCompare(String(b.fecha)));
       // Sin fecha de publicación no se puede saber si es de la época: van aparte, nunca mezcladas con las fechadas.
       const fechados = articulos.filter(a => a.fecha), sinFecha = articulos.filter(a => !a.fecha);
       if (articulos.length) {
-        const v = { desde, hasta, cobertura: true, motor: 'Tavily', articulos: fechados, sin_fecha: sinFecha, guiadas,
+        const v = { desde, hasta, cobertura: true, motor: 'Tavily', articulos: fechados, sin_fecha: sinFecha, fuera_de_periodo: hallados.length - articulos.length, guiadas,
           aviso: fechados.length ? null : 'Tavily encontró noticias, pero ninguna con fecha de publicación verificable: puede que no sean de la época.' };
         cache.set(clave, { t: Date.now(), v }); return v;
       }
@@ -118,4 +167,4 @@ async function buscarPrensa({ terminos, fecha, dias = 45, permitirTavily = async
   cache.set(clave, { t: Date.now(), v });
   return v;
 }
-module.exports = { buscarPrensa, _consulta: consulta };
+module.exports = { buscarPrensa, _fechaDeEnlace: fechaDeEnlace, _fechaDePagina: fechaDePagina, _hostPermitido: hostPermitido, _consulta: consulta };

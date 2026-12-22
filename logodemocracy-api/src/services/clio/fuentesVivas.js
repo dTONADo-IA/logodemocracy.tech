@@ -333,7 +333,7 @@ async function armarExpediente(boletinTexto, senadoPegado) {
   }
   const estado = { camara: 'consultada', bcn: 'consultada', senado: 'pendiente' };
   const caidas = [];
-  const pBCN = require('./bcn').proyectoBCN(full).then(v => { if (!v || !v.tramites.length) estado.bcn = 'sin_registros'; return v; })
+  const pBCN = require('./bcn').proyectoBCN(full).then(v => { if (!v || !v.tramites.length) estado.bcn = 'sin_registros'; else if (v.guardado) estado.bcn = 'copia_guardada'; return v; })
     .catch(e => { estado.bcn = 'error'; caidas.push({ id: 'BCN', nombre: 'La Biblioteca del Congreso (BCN)', error: e.name === 'AbortError' ? 'tiempo de espera' : e.message }); return null; });
   let cam; const c = cache.get(full);
   if (c && Date.now() - c.t < 30 * 60e3) cam = c.v;
@@ -348,7 +348,7 @@ async function armarExpediente(boletinTexto, senadoPegado) {
   const sp = senadoPegado && ((senadoPegado.tramites || []).length || (senadoPegado.votaciones || []).length) ? senadoPegado : null;
   if (sp) estado.senado = sp.incompleto ? 'copia_incompleta' : 'copia_incorporada';
   const bcn = await pBCN;
-  const fB = bcn && bcn.tramites.length ? { nombre: 'BCN · datos abiertos', url: bcn.recurso, humano: bcn.recurso, consultado, oficial: true } : null;
+  const fB = bcn && bcn.tramites.length ? { nombre: 'BCN · datos abiertos', url: bcn.recurso, humano: bcn.recurso, consultado: bcn.guardado || consultado, oficial: true } : null;
   const fS = { nombre: sp ? 'Senado · copiado por una persona' : 'Senado', url: urlSenadoXML(b.numero), humano: urlSenadoHumano(full), consultado: sp ? (sp.pegadoAt || consultado) : null, oficial: !!sp, manual: true };
 
   // Línea de tiempo integrada
@@ -361,6 +361,11 @@ async function armarExpediente(boletinTexto, senadoPegado) {
     if (bcn.norma.fecha_publicacion) crudos.push({ fecha: bcn.norma.fecha_publicacion, descripcion: `Publicación de la Ley N° ${bcn.norma.numero} en el Diario Oficial`, etapa: 'Promulgación y publicación', camara: '', fuente: fN, origen: 'BCN' });
   }
   if (sp) (sp.tramites || []).forEach(t => crudos.push({ ...t, fuente: fS, origen: 'Senado (copia)' }));
+  // El Senado escribe «Ley Nº 21.194»: se guarda solo el número. Si la BCN no informó la publicación, vale la del Senado.
+  const leySenado = sp && (String(sp.ley || '').match(/\d[\d.]*/) || [])[0] || null;
+  if (leySenado && sp.fecha_publicacion && !(fB && bcn.norma && bcn.norma.fecha_publicacion) && !crudos.some(t => /publicaci[oó]n de (la )?ley/i.test(t.descripcion || ''))) {
+    crudos.push({ fecha: sp.fecha_publicacion, descripcion: `Publicación de la Ley N° ${leySenado} en el Diario Oficial`, etapa: 'Promulgación y publicación', camara: '', fuente: fS, origen: 'Senado (copia)' });
+  }
   if (!fB && !(sp && (sp.tramites || []).length)) {
     const d_ = new Map();
     cam.votaciones.forEach(v => { const k = v.fecha + '|' + v.etapa; if (!d_.has(k)) d_.set(k, { fecha: v.fecha, etapa: v.etapa, n: 0 }); d_.get(k).n++; });
@@ -377,9 +382,9 @@ async function armarExpediente(boletinTexto, senadoPegado) {
   const ficha = {
     capa: 'HECHO', titulo: cam.titulo || (sp && sp.titulo) || '', fecha_ingreso: cam.fecha_ingreso || (sp && sp.fecha_ingreso),
     iniciativa: cam.iniciativa || (sp && sp.iniciativa), camara_origen: cam.camara_origen || (sp && sp.camara_origen),
-    etapa: sp && sp.etapa, subetapa: sp && sp.subetapa, estado: sp && sp.estado,
+    etapa: sp && sp.etapa, subetapa: sp && /[a-záéíóúñ]/i.test(sp.subetapa || '') ? sp.subetapa : '', estado: sp && sp.estado,
     // Número de ley y fechas: de la norma en la BCN; si no, de la copia del Senado. Se informa de dónde salió.
-    ley: (bcn && bcn.norma && bcn.norma.numero) || (sp && sp.ley) || null,
+    ley: (bcn && bcn.norma && bcn.norma.numero) || leySenado,
     fecha_publicacion: (bcn && bcn.norma && bcn.norma.fecha_publicacion) || (sp && sp.fecha_publicacion) || (bcn && (bcn.tramites.find(t => /publicaci[oó]n de (la )?ley/i.test(t.descripcion)) || {}).fecha) || null,
     fecha_promulgacion: (bcn && bcn.norma && bcn.norma.fecha_promulgacion) || null,
     fuente_ley: bcn && bcn.norma && bcn.norma.numero ? 'BCN · norma vinculada al proyecto (datos.bcn.cl)' : (sp && sp.ley ? 'Senado · copiado por una persona' : null),
@@ -397,7 +402,7 @@ async function armarExpediente(boletinTexto, senadoPegado) {
     ficha, hitos, votaciones,
     patrones: calcularPatrones(base, votaciones, hitos, { completa: !!fB || !!(sp && (sp.tramites || []).length) }),
     opacidades: calcularOpacidades(base, caidas, sp, !!fB),
-    pendientes: ['Cruce automático con InfoLobby (hoy guiado)', 'Aportes de campaña (Servel)']
+    pendientes: ['Aportes de campaña (Servel)']
   };
 }
 

@@ -1,5 +1,6 @@
 // Clío · Investigación de una persona sobre un proyecto de ley.
 // Estados: borrador → en_revision → publicada | devuelta (→ borrador al editar).
+// borrador | devuelta → cerrada: la persona la da por terminada sin publicarla; puede reabrirla (→ borrador).
 'use strict';
 const mongoose = require('mongoose');
 
@@ -36,7 +37,7 @@ const clioInvestigacionSchema = new mongoose.Schema({
   conclusion: { type: String, maxlength: 4000, default: '' },
   pistas: { type: [pistaSchema], default: [] },
   notas: { type: [notaSchema], default: [] },
-  estado: { type: String, enum: ['borrador', 'en_revision', 'publicada', 'devuelta'], default: 'borrador', index: true },
+  estado: { type: String, enum: ['borrador', 'en_revision', 'publicada', 'devuelta', 'cerrada'], default: 'borrador', index: true },
   revision: {
     revisorId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },
     comentario: { type: String, maxlength: 2000, default: '' },
@@ -48,6 +49,7 @@ const clioInvestigacionSchema = new mongoose.Schema({
   snapshot: { type: mongoose.Schema.Types.Mixed, default: null }, // expediente al enviar (reproducibilidad)
   hash: { type: String, default: null },
   enviadaAt: { type: Date, default: null },
+  cerradaAt: { type: Date, default: null },
   publicadaAt: { type: Date, default: null }
 }, { timestamps: true });
 

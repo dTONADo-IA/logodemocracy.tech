@@ -15,8 +15,10 @@ const cache = new Map();
 const dormir = ms => new Promise(r => setTimeout(r, ms));
 // La BCN responde 429 cuando recibe muchas consultas seguidas: se reintenta con espera creciente
 // (o la que indique la BCN, hasta 4 s) antes de declarar que no respondió.
-async function consultar(q, timeout = 9000, intentos = 3) {
+// «limite» es la hora máxima para terminar: el servidor corta a los 60 segundos.
+async function consultar(q, timeout = 8000, intentos = 3, limite = Date.now() + 26000) {
   for (let i = 1; ; i++) {
+    timeout = Math.min(timeout, limite - Date.now()); if (timeout < 500) throw Object.assign(new Error('tiempo de espera'), { name: 'AbortError' });
     const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), timeout);
     try {
       const r = await fetch(`${SPARQL}?query=${encodeURIComponent(q)}&format=json`, { signal: ctl.signal, headers: { Accept: 'application/sparql-results+json', 'User-Agent': 'LogoDemocracy-Clio/1.0' } });
@@ -27,6 +29,8 @@ async function consultar(q, timeout = 9000, intentos = 3) {
       if (!r.ok) throw new Error('HTTP ' + r.status);
       const j = JSON.parse(await r.text());
       return (j.results && j.results.bindings || []).map(b => { const o = {}; for (const k in b) o[k] = b[k].value; return o; });
+    } catch (e) {
+      if (e.name !== 'AbortError' || i >= intentos) throw e;   // si se demoró, se reintenta
     } finally { clearTimeout(t); }
   }
 }
@@ -56,11 +60,21 @@ function sesionDe(uri) {
 function cacheBD() {
   try { const m = require('mongoose'); return m.connection.readyState === 1 ? require('../../models/ClioCache') : null; } catch (e) { return null; }
 }
-const HORAS_CACHE = 24;
+const HORAS_CACHE = 24, DIAS_RESPALDO = 180;
+// Si la BCN no responde, se usa la última copia guardada (con su fecha) en vez de dejar el expediente sin cronología.
 async function proyectoBCN(boletin) {
+  try { return await traerBCN(boletin); }
+  catch (e) {
+    const BD = cacheBD(); if (!BD) throw e;
+    const g = await BD.findOne({ clave: 'bcn3:' + boletin }).lean().catch(() => null);
+    if (!g || !g.valor || !g.valor.v) throw e;
+    return { ...g.valor.v, guardado: new Date(g.valor.t).toISOString() };
+  }
+}
+async function traerBCN(boletin) {
   const c = cache.get(boletin); if (c && Date.now() - c.t < HORAS_CACHE * 3600e3) return c.v;
   const BD = cacheBD();
-  if (BD) { try { const g = await BD.findOne({ clave: 'bcn2:' + boletin, hasta: { $gt: new Date() } }).lean(); if (g) { cache.set(boletin, { t: Date.now(), v: g.valor }); return g.valor; } } catch (e) {} }
+  if (BD) { try { const g = await BD.findOne({ clave: 'bcn3:' + boletin }).lean(); if (g && g.valor && Date.now() - g.valor.t < HORAS_CACHE * 3600e3) { cache.set(boletin, { t: g.valor.t, v: g.valor.v }); return g.valor.v; } } catch (e) {} }
   const P = `<http://datos.bcn.cl/recurso/cl/proyecto-de-ley/${boletin}>`;
   const qT = `SELECT ?t ?fecha ?tc ?tr ?td ?org ?ses ?doc WHERE { ${P} <${R}tieneTramitacion> ?t . ?t <${DC}date> ?fecha .
     OPTIONAL { ?t <${R}tieneTramiteConstitucional> ?tc } OPTIONAL { ?t <${R}tieneTramiteReglamentario> ?tr } OPTIONAL { ?t <${R}tieneTipoDocumento> ?td }
@@ -70,9 +84,10 @@ async function proyectoBCN(boletin) {
   const qN = `SELECT ?num ?pub ?prom WHERE { ${P} <${N}leychileCode> ?c . ?n <${N}leychileCode> ?c . ?n <${N}hasNumber> ?num .
     OPTIONAL { ?n <${N}publishDate> ?pub } OPTIONAL { ?n <${N}promulgationDate> ?prom } } LIMIT 20`;
   // En serie, no en paralelo: menos consultas simultáneas a la BCN.
-  const filas = await consultar(qT);
-  const props = await consultar(qP);
-  let normas = []; try { if (props.some(p => p.p === N + 'leychileCode')) normas = await consultar(qN, 7000, 2); } catch (e) { normas = []; }
+  const limite = Date.now() + 26000;
+  const filas = await consultar(qT, 8000, 3, limite);
+  const props = await consultar(qP, 8000, 3, limite);
+  let normas = []; try { if (props.some(p => p.p === N + 'leychileCode')) normas = await consultar(qN, 7000, 2, limite); } catch (e) { normas = []; }
   if (!filas.length && !props.length) { cache.set(boletin, { t: Date.now(), v: null }); return null; }
   const vistos = new Set();
   const tramites = filas.filter(f => { const k = f.t; if (vistos.has(k)) return false; vistos.add(k); return true; }).map((f, i) => {
@@ -100,7 +115,7 @@ async function proyectoBCN(boletin) {
     tramites
   };
   cache.set(boletin, { t: Date.now(), v });
-  if (BD && tramites.length) { try { await BD.updateOne({ clave: 'bcn2:' + boletin }, { $set: { valor: v, hasta: new Date(Date.now() + HORAS_CACHE * 3600e3) } }, { upsert: true }); } catch (e) {} }
+  if (BD && tramites.length) { try { await BD.updateOne({ clave: 'bcn3:' + boletin }, { $set: { valor: { t: Date.now(), v }, hasta: new Date(Date.now() + DIAS_RESPALDO * 86400e3) } }, { upsert: true }); } catch (e) {} }
   return v;
 }
 module.exports = { proyectoBCN, _etiqueta: etiqueta, _sesionDe: sesionDe };

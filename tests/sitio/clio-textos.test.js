@@ -14,6 +14,7 @@ test('títulos, preguntas y herramientas del expediente están traducidos', () =
   for (const m of vivas.matchAll(/capa: 'OPACIDAD', titulo: '([^']+)'/g)) claves.add(m[1]);
   for (const m of vivas.matchAll(/pregunta: '([^']+)'/g)) claves.add(m[1]);
   for (const m of estante.matchAll(/(?:nombre|para): '([^']+)'/g)) claves.add(m[1]);
+  for (const m of leer('logodemocracy-api/src/services/clio/rigor.js').matchAll(/texto: '([^']+)'/g)) claves.add(m[1]);
   assert.ok(claves.size > 30, 'se encontraron los textos del servidor');
   const faltan = [];
   for (const l of IDIOMAS) { const d = dic(l); for (const k of claves) if (!d[k]) faltan.push(l + ': ' + k); }
@@ -24,4 +25,10 @@ test('cada traducción de Clío conserva sus espacios variables', () => {
   const malas = [];
   for (const l of IDIOMAS) { const d = JSON.parse(leer(`assets/i18n/${l}/clio.json`)); for (const k in d) if (marcas(k) !== marcas(d[k])) malas.push(l + ': ' + k); }
   assert.deepEqual(malas, []);
+});
+test('los textos del cruce con lobby, el cierre y la creación de contenido están traducidos', () => {
+  const claves = ['Crear contenido', 'Cerrar investigación', 'Reabrir para editar', 'Buscar audiencias', '{0} días antes', '{0} días después', 'Volver a pedirlos', 'Copiar el texto', 'Ver la ficha oficial ↗'];
+  const faltan = [];
+  for (const l of IDIOMAS) { const d = dic(l); for (const k of claves) if (!d[k]) faltan.push(l + ': ' + k); }
+  assert.deepEqual(faltan, []);
 });

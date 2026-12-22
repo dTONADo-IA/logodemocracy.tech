@@ -7,7 +7,8 @@
 .ca h1 { font-size: clamp(27px, 6vw, 36px); margin: 0 0 10px; }
 .ca h2 { font-size: clamp(20px, 4.6vw, 24px); margin: 28px 0 10px; }
 .ca h3 { font-size: 18px; margin: 0 0 6px; }
-.ca a { color: var(--ld-accent); }
+.ca a:not(.clio-btn) { color: var(--ld-accent); }
+.ca a.clio-btn { text-decoration: none; }
 .ca-lead { color: var(--ld-muted); font-size: 17px; margin: 0 0 22px; }
 .ca-muted { color: var(--ld-muted); font-size: 14px; }
 .ca-kicker { font: 500 12px "IBM Plex Mono", monospace; letter-spacing: .06em; text-transform: uppercase; color: var(--ld-muted); margin: 0 0 6px; }
@@ -48,6 +49,7 @@ button.ca-item { width: 100%; text-align: left; font: inherit; cursor: pointer; 
 .ca-estado { font: 500 11px "IBM Plex Mono", monospace; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--ld-border); margin-left: 6px; white-space: nowrap; }
 .ca-estado--en_revision { border-color: var(--c-hipo); color: var(--c-hipo-tx); background: var(--c-hipo-bg); }
 .ca-estado--publicada { border-color: var(--c-favor); color: var(--c-favor); }
+.ca-estado--cerrada { border-color: var(--ld-muted); color: var(--ld-muted); }
 .ca-estado--devuelta { border-color: var(--c-contra); color: var(--c-contra); }
 
 /* Avisos */
@@ -173,3 +175,10 @@ button.ca-item[disabled] { opacity: .6; cursor: default; }
 
 /* En el teléfono el encabezado no queda fijo: las pestañas suben hasta el borde */
 @media (max-width: 640px) { .ca-tabs { top: 0; } }
+
+/* Cerrar la investigación y crear contenido */
+.ca-fin { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 14px; }
+.ca-fin .clio-btn { min-height: 44px; }
+.ca .ca-cont-txt { min-height: 340px; }
+.ca-chip[aria-pressed="true"] { border-color: var(--ld-accent); color: var(--ld-text); background: var(--ld-accent-soft); }
+.ca-lob p { margin: 4px 0; }

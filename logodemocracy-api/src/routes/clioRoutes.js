@@ -11,6 +11,8 @@ const Inv = require('../models/ClioInvestigacion');
 const estante = require('../services/clio/estante');
 const asistente = require('../services/clio/asistente');
 const { ClioUsoIA, ClioPedido } = require('../models/ClioUsoIA');
+const { buscarLobby } = require('../services/clio/lobby');
+const { limitar, clientIp, num } = require('../middlewares/rateLimit');
 const LIMITE_DIARIO_IA = parseInt(process.env.CLIO_LIMITE_IA || '40', 10);
 const hoyChile = () => new Date(Date.now() - 3 * 3600e3).toISOString().slice(0, 10);
 
@@ -116,6 +118,19 @@ router.get('/prensa', dbOpcional, async (req, res) => {
     res.json(await require('../services/clio/prensa').buscarPrensa({ terminos, fecha, dias: req.query.dias, permitirTavily }));
   } catch (e) { res.status(e.status || 500).json({ error: e.message, guiadas: e.guiadas || null }); }
 });
+// Audiencias de InfoLobby. El registro es público: la respuesta se guarda un día en la CDN para no repetir consultas.
+const cupoLobby = limitar([{ nombre: 'clio_lobby_ip', ventanaSeg: 3600, max: num(process.env.CLIO_LOBBY_IP_HORA, 60), clave: req => clientIp(req) }], 'Demasiadas búsquedas seguidas. Espera unos minutos.');
+const lista = (v, n) => String(v || '').slice(0, 900).split(/[,;]/).map(x => x.trim().slice(0, 80)).filter(Boolean).slice(0, n);
+router.get('/lobby', dbOpcional, cupoLobby, async (req, res) => {
+  try {
+    const fecha = String(req.query.fecha || '');
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(fecha) || !fuentes.fechaValida(...fecha.split('-'))) return res.status(400).json({ error: 'Fecha no válida' });
+    const r = await buscarLobby({ personas: lista(req.query.personas, 12), temas: lista(req.query.temas, 5), fecha, dias: req.query.dias });
+    const parcial = [r.personas, r.temas].some(x => x && x.error);
+    res.set('Cache-Control', parcial ? 'no-store' : 'public, s-maxage=86400');
+    res.json(r);
+  } catch (e) { err(res, e); }
+});
 router.get('/votacion/:id', async (req, res) => {
   try { res.set('Cache-Control', 'public, s-maxage=86400'); res.json(await fuentes.camaraVotacionDetalle(req.params.id)); } catch (e) { err(res, e); }
 });
@@ -150,7 +165,7 @@ router.post('/investigaciones', db, async (req, res) => {
     const b = fuentes.normalizarBoletin(req.body.boletin);
     if (!b || !b.sufijo) return res.status(400).json({ error: 'Boletín no válido (ej. 7543-12)' });
     const boletin = corto(req.body.boletin, 20).trim();
-    const n = await Inv.countDocuments({ userId: req.user._id, estado: { $ne: 'publicada' } });
+    const n = await Inv.countDocuments({ userId: req.user._id, estado: { $nin: ['publicada', 'cerrada'] } });
     if (n >= 30) return res.status(400).json({ error: 'Tienes 30 investigaciones abiertas. Cierra o borra alguna antes de empezar otra.' });
     const inv = await Inv.create({ userId: req.user._id, autorNombre: req.user.display_name || req.user.name, boletin, tituloProyecto: corto(req.body.tituloProyecto, 600) });
     res.status(201).json(vista(inv));
@@ -167,7 +182,7 @@ router.put('/investigaciones/:id', db, async (req, res) => {
   try {
     const inv = await Inv.findOne({ _id: req.params.id, userId: req.user._id });
     if (!inv) return res.status(404).json({ error: 'No encontrada' });
-    if (!['borrador', 'devuelta'].includes(inv.estado)) return res.status(409).json({ error: 'Esta investigación está en revisión o publicada. Retírala de revisión para editarla.' });
+    if (!['borrador', 'devuelta'].includes(inv.estado)) return res.status(409).json({ error: inv.estado === 'cerrada' ? 'Esta investigación está cerrada. Reábrela para editarla.' : 'Esta investigación está en revisión o publicada. Retírala de revisión para editarla.' });
     const b = req.body || {};
     if ('titulo' in b) inv.titulo = corto(b.titulo, 160);
     if ('pregunta' in b) inv.pregunta = corto(b.pregunta, 400);
@@ -223,6 +238,22 @@ router.post('/investigaciones/:id/retirar', db, async (req, res) => {
   try {
     const inv = await Inv.findOneAndUpdate({ _id: req.params.id, userId: req.user._id, estado: 'en_revision' }, { estado: 'borrador' }, { new: true });
     if (!inv) return res.status(409).json({ error: 'No está en revisión.' });
+    res.json(vista(inv));
+  } catch (e) { err(res, e); }
+});
+
+// Cerrar: la persona da por terminada su investigación sin publicarla. Queda guardada, solo de lectura, y se puede reabrir.
+router.post('/investigaciones/:id/cerrar', db, async (req, res) => {
+  try {
+    const inv = await Inv.findOneAndUpdate({ _id: req.params.id, userId: req.user._id, estado: { $in: ['borrador', 'devuelta'] } }, { estado: 'cerrada', cerradaAt: new Date() }, { new: true });
+    if (!inv) return res.status(409).json({ error: 'Solo se puede cerrar una investigación que estés editando.' });
+    res.json(vista(inv));
+  } catch (e) { err(res, e); }
+});
+router.post('/investigaciones/:id/reabrir', db, async (req, res) => {
+  try {
+    const inv = await Inv.findOneAndUpdate({ _id: req.params.id, userId: req.user._id, estado: 'cerrada' }, { estado: 'borrador', cerradaAt: null }, { new: true });
+    if (!inv) return res.status(409).json({ error: 'Esta investigación no está cerrada.' });
     res.json(vista(inv));
   } catch (e) { err(res, e); }
 });
