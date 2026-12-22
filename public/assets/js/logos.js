@@ -912,6 +912,14 @@
     return div.innerHTML;
   }
 
+  // Sesión de la persona, si la inició: así el cupo diario se cuenta por cuenta y no por conexión.
+  function sesionPersona() {
+    try {
+      const token = window.LDIdentityProvider && LDIdentityProvider.getToken();
+      return token ? { Authorization: 'Bearer ' + token } : {};
+    } catch (e) { return {}; }
+  }
+
   // ─── Estado de sesión de Comparar Posiciones ──────────
   // Vive FUERA del objeto `data` que devuelve el backend, porque cada
   // llamada a /api/logos/compare devuelve un objeto `data` enteramente
@@ -1007,7 +1015,7 @@
     try {
       const res = await fetch('/api/logos/compare', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: Object.assign({ 'Content-Type': 'application/json' }, sesionPersona()),
         body: JSON.stringify({ posicionA, posicionB }),
         signal: controlador.signal
       });
@@ -1033,6 +1041,12 @@
     limitError.resetAt = errorData.resetAt;
 
     throw limitError;
+  }
+
+  if (res.status === 429 && errorData && errorData.code === 'AI_PERSON_LIMIT_REACHED') {
+    const cupoError = new Error(errorData.error);
+    cupoError.code = 'AI_PERSON_LIMIT_REACHED';
+    throw cupoError;
   }
 
   throw new Error(`El servidor respondió ${res.status}`);
@@ -1121,6 +1135,19 @@
         </p>
       </div>`;
 
+    return;
+  }
+
+  // Cupo diario de la persona. Si estaba corrigiendo una postura, conserva la comparación que ya tenía.
+  if (err?.code === 'AI_PERSON_LIMIT_REACHED') {
+    const destino = elementoDestino(outEl);
+    if (ladoCorregido && sesion.data) {
+      sesion.reconstructionValidation[ladoCorregido].status = 'PENDING';
+      renderComparison(sesion.data, destino, sesion);
+      destino.insertAdjacentHTML('afterbegin', LDEspera.error(err));
+    } else {
+      destino.innerHTML = LDEspera.error(err);
+    }
     return;
   }
 

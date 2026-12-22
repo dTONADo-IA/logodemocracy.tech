@@ -393,6 +393,14 @@ function renderFase(faseId) {
 // Se muestran rotando mientras corre la evaluación (1-2 minutos), para que
 // la espera se sienta informativa en vez de vacía. Todas describen el
 // instrumento real — nada inventado ni genérico.
+// Sesión de la persona, si la inició: así el cupo diario se cuenta por cuenta y no por conexión.
+function sophiaSesion() {
+  try {
+    const token = window.LDIdentityProvider && LDIdentityProvider.getToken();
+    return token ? { Authorization: 'Bearer ' + token } : {};
+  } catch (e) { return {}; }
+}
+
 const SOPHIA_LOADING_FACTS = [
   "¿Sabías que? SOPHIA no busca decirte si tu opinión es correcta o incorrecta. Busca mostrar qué aspectos de tu razonamiento vale la pena examinar.",
   "¿Sabías que? VPA significa “Vale la Pena Prestar Atención”. Es la forma en que SOPHIA expresa que encontró una señal que merece una segunda mirada.",
@@ -1547,7 +1555,7 @@ if (text.length > 5000) {
             const response = await fetch('/api/sophia/evaluate', {
               method: 'POST',
               signal: controlador.signal,
-              headers: { 'Content-Type': 'application/json' },
+              headers: Object.assign({ 'Content-Type': 'application/json' }, sophiaSesion()),
               body: JSON.stringify({
                 text,
                 userId: localStorage.getItem('userId') || null
@@ -1666,6 +1674,12 @@ if (text.length > 5000) {
      * Esto evita que data quede null y active
      * evaluateWithBestAvailableEngine().
      */
+    return;
+  }
+
+  // Cupo diario de la persona: se explica y no se usa el motor local en su lugar.
+  if (response.status === 429 && errorData && errorData.code === "AI_PERSON_LIMIT_REACHED") {
+    out.innerHTML = LDEspera.error(new Error(errorData.error));
     return;
   }
 

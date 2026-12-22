@@ -17,6 +17,7 @@ const authRoutes = require("./logodemocracy-api/src/routes/authRoutes");
 const { getAcademyAnalysis } = require("./modules/sophiaAcademyPipeline");
 const connectDB = require("./logodemocracy-api/src/config/db");
 const { mongooseServerless } = require("./logodemocracy-api/src/config/mongooseServerless");
+const { cupoIA, texto: hayTexto } = require("./logodemocracy-api/src/middlewares/cupoIA");
 
 const PROTOCOL = {
   version: "4.0"
@@ -474,12 +475,14 @@ app.get("/api/health", (req, res) => {
 });
 
 // ─── Endpoint de Administración ───────────────────────
-app.post("/api/admin/audit-all", authenticate, (req, res, next) => {
+function soloAdmin(req, res, next) {
   if (!req.user || req.user.role !== "admin") {
     return res.status(403).json({ error: "Solo administradores" });
   }
   next();
-}, async (req, res) => {
+}
+
+app.post("/api/admin/audit-all", authenticate, soloAdmin, async (req, res) => {
   try {
     console.log(
       "🔥 [Admin Audit] Solicitud de auditoría forzada recibida."
@@ -744,8 +747,11 @@ app.get(
 );
 
 // ─── Evaluación SOPHIA con caché robusto ──────────────
+// Solo administradores: gasta IA y guarda un análisis que leen todas las personas.
 app.post(
   "/api/sophia/evaluate-cached",
+  authenticate,
+  soloAdmin,
   async (req, res) => {
     try {
       const {
@@ -836,6 +842,7 @@ app.post(
 // ─── Evaluación con SOPHIA (Sin Caché) ─────────────────
 app.post(
   "/api/sophia/evaluate",
+  cupoIA("sophia", req => hayTexto(req.body?.text) && req.body.text.trim().length <= 5000),
   async (req, res) => {
     try {
       const {
@@ -975,6 +982,7 @@ const {
 
 app.post(
   "/api/logos/compare",
+  cupoIA("logos", req => hayTexto(req.body?.posicionA) && hayTexto(req.body?.posicionB)),
   async (req, res) => {
     try {
       const {

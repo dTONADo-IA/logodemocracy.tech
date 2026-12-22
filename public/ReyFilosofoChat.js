@@ -308,6 +308,12 @@
     throw limitError;
   }
 
+  if (response.status === 429 && errorData && errorData.code === 'AI_PERSON_LIMIT_REACHED') {
+    const cupoError = new Error(errorData.error);
+    cupoError.code = 'AI_PERSON_LIMIT_REACHED';
+    throw cupoError;
+  }
+
   throw new Error(`El servidor respondió ${response.status}`);
       }
 
@@ -346,6 +352,11 @@
           timestamp: new Date().toISOString()
         });
 
+        return;
+      }
+
+      if (error?.code === 'AI_PERSON_LIMIT_REACHED') {
+        state.conversation.push({ role: 'assistant', content: error.message, timestamp: new Date().toISOString() });
         return;
       }
 
