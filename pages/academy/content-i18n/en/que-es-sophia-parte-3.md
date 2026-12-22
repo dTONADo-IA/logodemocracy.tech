@@ -50,22 +50,22 @@ SOPHIA works in four layers. Each retains its own result and none can modify ano
 Layers 2 and 3 run in parallel. The flow can be represented as follows:
 
 ```text
-        DOCUMENTO
-            │
-            ▼
-  1. MOTOR DETERMINISTA
-  (puntos de atención · VPA · riesgo)
-            │
-     ┌──────┴───────┐
-     ▼              ▼
-2. REVISIÓN     3. VERIFICACIÓN
- SEMÁNTICA         FACTUAL
-     └──────┬───────┘
-            ▼
-   4. REVISIÓN GLOBAL
-            │
-            ▼
- LECTURA CRÍTICA DEL USUARIO
+              DOCUMENT
+                  │
+                  ▼
+       1. DETERMINISTIC ENGINE
+ (points of attention · VPA · risk)
+                  │
+        ┌─────────┴─────────┐
+        ▼                   ▼
+   2. SEMANTIC         3. FACTUAL
+     REVIEW           VERIFICATION
+        └─────────┬─────────┘
+                  ▼
+          4. OVERALL REVIEW
+                  │
+                  ▼
+       USER'S CRITICAL READING
 ```
 
 The final goal of the process is not to produce a note.

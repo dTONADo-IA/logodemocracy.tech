@@ -2,6 +2,7 @@
 // antes de guardarlo, y no dependen de la IA (si la IA se cae, siguen funcionando).
 //   1. Datos de contacto: correos, teléfonos, enlaces, cuentas de redes, apps de mensajería.
 //   2. Contenido sexual explícito.
+//   0. Señales de que alguien piensa en hacerse daño: no es una falta, se ofrece ayuda.
 //   3. Señales de riesgo para adolescentes: pedir edad, ubicación, colegio, fotos,
 //      secretos o encontrarse fuera de la plataforma.
 'use strict';
@@ -73,12 +74,28 @@ function riesgo(texto) {
   return null;
 }
 
+// La persona habla de hacerse daño (en primera persona; conversar del tema no se bloquea).
+const AUTOLESION = [
+  /\b(quiero|voy\s+a|pienso\s+en|he\s+pensado\s+en|pense\s+en|tengo\s+ganas\s+de|intente)\s+(matarme|suicidarme|quitarme\s+la\s+vida|cortarme|autolesionarme|hacerme\s+dano|desaparecer\s+para\s+siempre)\b/,
+  /\b(me\s+quiero|quisiera|quiero)\s+(matar|suicidar|morir(me)?)\b(?!\s+de\s+(la\s+)?(risa|verguenza|pena|hambre|sueno|calor|frio|vieja|viejo|viejit[oa]))/,
+  /\bme\s+(voy|quiero)\s+a?\s*(matar|suicidar|cortar\s+(las\s+venas|los\s+brazos))\b/,
+  /\b(me\s+corto|me\s+estoy\s+cortando)\s+(las\s+venas|los\s+brazos|las\s+piernas|cuando)\b/,
+  /\bno\s+quiero\s+(seguir\s+viviendo|vivir\s+mas(?=\s*([.,;!?]|$))|estar\s+viv[oa])|\bya\s+no\s+quiero\s+vivir\b/
+];
+function autolesion(texto) {
+  const s = normalizar(texto);
+  return AUTOLESION.some(re => re.test(s));
+}
+// Línea *4141: Ministerio de Salud de Chile, gratuita, todos los días a toda hora.
+const APOYO = 'Lo que escribiste nos importa. Si estás pensando en hacerte daño, habla ahora con una persona de confianza. En Chile puedes llamar gratis al *4141, a cualquier hora. En otro país, busca una línea de ayuda en findahelpline.com. Si estás en peligro inmediato, llama a emergencias.';
+
 /**
  * Revisa un mensaje antes de guardarlo.
  * @returns {{ ok: true } | { ok: false, motivo, categoria, alerta }}
  *   alerta = true cuando el intento debe quedar registrado para el equipo.
  */
 function revisar(texto, { grupo } = {}) {
+  if (autolesion(texto)) return { ok: false, categoria: 'autolesion', alerta: true, motivo: APOYO };
   const c = contacto(texto);
   if (c) return { ok: false, categoria: 'contacto', alerta: grupo === 'adolescente', motivo: 'Tu mensaje parece incluir ' + c + '. En Ágora no se comparten datos de contacto: las conversaciones son únicas y anónimas.' };
   if (sexual(texto)) return { ok: false, categoria: 'sexual', alerta: true, motivo: 'Tu mensaje incluye contenido sexual explícito, que no está permitido en Ágora.' };
@@ -89,4 +106,4 @@ function revisar(texto, { grupo } = {}) {
   return { ok: true };
 }
 
-module.exports = { normalizar, contacto, sexual, riesgo, revisar };
+module.exports = { normalizar, contacto, sexual, riesgo, autolesion, revisar, APOYO };

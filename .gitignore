@@ -14,3 +14,6 @@ backup_*/
 .backup_*/
 .vercel
 .env*
+
+# Documentos de trabajo (reuniones, auditorías, reportes): no van al repositorio público
+/documentos/

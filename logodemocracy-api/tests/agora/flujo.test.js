@@ -45,6 +45,9 @@ const ABIERTO = [6, 2, 6, 3, 2, 6, 1, 6, 3, 5, 6, 6, 2, 2, 6, 2, 2, 6, 6, 1, 5];
 const CONSERVADOR = [2, 6, 2, 6, 6, 1, 6, 2, 5, 2, 2, 4, 6, 6, 1, 6, 6, 4, 2, 6, 2];
 process.env.AGORA_PRUEBA_EMAILS = 'ana@ld.cl,beto@ld.cl,caro@ld.cl,teo@ld.cl,tina@ld.cl,dani@ld.cl';
 
+// Mes de nacimiento (AAAA-MM) de alguien que cumplió esa edad hace unos 6 meses.
+function nacio(anios) { const d = new Date(); return new Date(Date.UTC(d.getUTCFullYear() - anios, d.getUTCMonth() - 6, 1)).toISOString().slice(0, 7); }
+
 // Adultos: declaración. Adolescentes: código de un colegio aprobado (se crea uno por prueba).
 let codigoDePrueba = null;
 async function codigoColegio() {
@@ -59,7 +62,7 @@ async function codigoColegio() {
 }
 async function persona(email, grupo, respuestas, pais) {
   const u = (await User.create({ email, passwordHash: 'x', name: email.split('@')[0] })).toObject();
-  if (grupo === 'adolescente') ok(await llamar(P.usarCodigo, { user: u, body: { codigo: await codigoColegio(), acepto: true } }), 'código ' + email);
+  if (grupo === 'adolescente') ok(await llamar(P.usarCodigo, { user: u, body: { codigo: await codigoColegio(), nacimiento: nacio(16), acepto: true } }), 'código ' + email);
   else ok(await llamar(P.declararAdulto, { user: u, body: { acepto: true, pais: pais || 'CHL' } }), 'declarar ' + email);
   ok(await llamar(P.guardarValores, { user: u, body: { respuestas } }), 'valores ' + email);
   return u;
@@ -341,28 +344,28 @@ test('colegios: inscripción, aprobación, códigos y protección del espacio ad
   assert.ok(!JSON.stringify(panel).includes(r.codigo.slice(6, 10)), 'el panel no vuelve a mostrar el código');
 
   // El profesor no puede usar el código; un adulto declarado tampoco.
-  no(await llamar(P.usarCodigo, { user: prof, body: { codigo: r.codigo, acepto: true } }), 403);
+  no(await llamar(P.usarCodigo, { user: prof, body: { codigo: r.codigo, nacimiento: nacio(16), acepto: true } }), 403);
   const adulto = (await User.create({ email: 'adulto@x.cl', passwordHash: 'x', name: 'A' })).toObject();
   ok(await llamar(P.declararAdulto, { user: adulto, body: { acepto: true, pais: 'CHL' } }));
-  no(await llamar(P.usarCodigo, { user: adulto, body: { codigo: r.codigo, acepto: true } }), 403, 'un adulto no pasa al espacio adolescente');
+  no(await llamar(P.usarCodigo, { user: adulto, body: { codigo: r.codigo, nacimiento: nacio(16), acepto: true } }), 403, 'un adulto no pasa al espacio adolescente');
 
   // Estudiantes: el código se escribe como sea, tiene usos limitados.
   const e1 = (await User.create({ email: 'e1@x.cl', passwordHash: 'x', name: 'E1' })).toObject();
   const e2 = (await User.create({ email: 'e2@x.cl', passwordHash: 'x', name: 'E2' })).toObject();
   const e3 = (await User.create({ email: 'e3@x.cl', passwordHash: 'x', name: 'E3' })).toObject();
-  no(await llamar(P.usarCodigo, { user: e1, body: { codigo: 'AGORA-2222-2222', acepto: true } }), 400, 'código inexistente');
-  no(await llamar(P.usarCodigo, { user: e1, body: { codigo: r.codigo, acepto: false } }), 400, 'confirma su edad');
-  const y1 = ok(await llamar(P.usarCodigo, { user: e1, body: { codigo: r.codigo.toLowerCase().replace(/-/g, ' '), acepto: true } }));
+  no(await llamar(P.usarCodigo, { user: e1, body: { codigo: 'AGORA-2222-2222', nacimiento: nacio(16), acepto: true } }), 400, 'código inexistente');
+  no(await llamar(P.usarCodigo, { user: e1, body: { codigo: r.codigo, nacimiento: nacio(16), acepto: false } }), 400, 'confirma su edad');
+  const y1 = ok(await llamar(P.usarCodigo, { user: e1, body: { codigo: r.codigo.toLowerCase().replace(/-/g, ' '), nacimiento: nacio(16), acepto: true } }));
   assert.equal(y1.verificacion.grupo, 'adolescente');
   assert.equal(y1.verificacion.pais, 'CHL');
-  ok(await llamar(P.usarCodigo, { user: e2, body: { codigo: r.codigo, acepto: true } }));
-  no(await llamar(P.usarCodigo, { user: e3, body: { codigo: r.codigo, acepto: true } }), 400, 'se acabaron los usos');
+  ok(await llamar(P.usarCodigo, { user: e2, body: { codigo: r.codigo, nacimiento: nacio(16), acepto: true } }));
+  no(await llamar(P.usarCodigo, { user: e3, body: { codigo: r.codigo, nacimiento: nacio(16), acepto: true } }), 400, 'se acabaron los usos');
   assert.equal(ok(await llamar(K.mio, { user: prof })).estudiantes, 2);
 
   // Desactivar un código.
   const r2 = ok(await llamar(K.crearCodigo, { user: prof, body: { etiqueta: '2° B' } }));
   ok(await llamar(K.desactivarCodigo, { user: prof, params: { codigoId: r2.detalle.id } }));
-  no(await llamar(P.usarCodigo, { user: e3, body: { codigo: r2.codigo, acepto: true } }), 400, 'código desactivado');
+  no(await llamar(P.usarCodigo, { user: e3, body: { codigo: r2.codigo, nacimiento: nacio(16), acepto: true } }), 400, 'código desactivado');
 
   // Suspender el colegio: sus estudiantes salen y sus códigos dejan de servir.
   ok(await llamar(K.resolver, { user: equipo, params: { id: col.id }, body: { accion: 'suspender', nota: 'Código publicado en redes' } }));
@@ -370,4 +373,128 @@ test('colegios: inscripción, aprobación, códigos y protección del espacio ad
   assert.equal(y2.habilitada, false);
   assert.equal(y2.verificacion.estado, 'revocada');
   no(await llamar(E.entrar, { user: e1, body: { modo: 'sorpresa', tipoTema: 'semana' } }), 403);
+});
+
+// --- Protección de adolescentes ---
+const nuevo = async email => (await User.create({ email, passwordHash: 'x', name: 'N' })).toObject();
+async function parAdolescente() {
+  const a = await persona('teo@ld.cl', 'adolescente', ABIERTO), b = await persona('tina@ld.cl', 'adolescente', CONSERVADOR);
+  ok(await llamar(E.entrar, { user: a, body: { modo: 'sorpresa', tipoTema: 'semana' } }));
+  const cid = ok(await llamar(E.entrar, { user: b, body: { modo: 'sorpresa', tipoTema: 'semana' } })).conversacionId;
+  ok(await llamar(C.aceptar, { user: a, params: { id: cid } })); ok(await llamar(C.aceptar, { user: b, params: { id: cid } }));
+  return { a, b, cid };
+}
+const ficha = async u => Persona.findOne({ userId: String(u._id) }).lean();
+
+test('protección: nadie cruza entre el espacio adulto y el de adolescentes', async () => {
+  reiniciar();
+  const teo = await persona('teo@ld.cl', 'adolescente', ABIERTO);
+  no(await llamar(P.declararAdulto, { user: teo, body: { acepto: true, pais: 'CHL' } }), 403, 'un estudiante no se declara adulto');
+  await Persona.updateOne({ userId: String(teo._id) }, { $set: { 'verif.estado': 'revocada' } });
+  no(await llamar(P.declararAdulto, { user: teo, body: { acepto: true, pais: 'CHL' } }), 403, 'tampoco si perdió el acceso');
+  await Persona.updateOne({ userId: String(teo._id) }, { $set: { 'verif.mayorDesde': new Date(Date.now() - 1000) } });
+  ok(await llamar(P.declararAdulto, { user: teo, body: { acepto: true, pais: 'CHL' } }), 'al cumplir 18 sí puede');
+  no(await llamar(P.usarCodigo, { user: teo, body: { codigo: await codigoColegio(), nacimiento: nacio(16), acepto: true } }), 403, 'y no vuelve');
+  // Pasar por el modo de prueba no borra que la cuenta es adulta.
+  const ana = await persona('ana@ld.cl', 'adulto', ABIERTO);
+  ok(await llamar(P.verificacionPrueba, { user: ana, body: { grupo: 'adolescente' } }));
+  no(await llamar(P.usarCodigo, { user: ana, body: { codigo: await codigoColegio(), nacimiento: nacio(16), acepto: true } }), 403);
+});
+
+test('protección: edad, autorización familiar y salida a los 18', async () => {
+  reiniciar();
+  const codigo = await codigoColegio();
+  const entrar = (u, b) => llamar(P.usarCodigo, { user: u, body: Object.assign({ codigo, acepto: true }, b) });
+  const u = await nuevo('n1@x.cl');
+  no(await entrar(u, {}), 400, 'falta la fecha');
+  no(await entrar(u, { nacimiento: nacio(18) }), 403, 'mayor de 17');
+  no(await entrar(u, { nacimiento: nacio(13) }), 403, 'menor de 14');
+  assert.equal(no(await entrar(u, { nacimiento: nacio(14) }), 400).codigo, 'autorizacion');
+  assert.equal((await CodigoColegio.findOne({}).lean()).usos, 0, 'los rechazos no gastan usos');
+  ok(await entrar(u, { nacimiento: nacio(14), autorizacion: true }));
+  const f = await ficha(u);
+  assert.ok(!JSON.stringify(f).includes(nacio(14)), 'no se guarda el mes de nacimiento declarado');
+  const w = await nuevo('n2@x.cl');
+  ok(await entrar(w, { nacimiento: nacio(17) }));
+  const v = await ficha(w);
+  assert.ok(new Date(v.verif.vence) - Date.now() < 190 * 86400000, 'el acceso vence al cumplir 18, no al año');
+  assert.ok(new Date(v.verif.vence) <= new Date(v.verif.mayorDesde));
+  // Cambiar la fecha después no adelanta el paso al espacio adulto ni alarga la estadía.
+  ok(await entrar(w, { nacimiento: nacio(16) }));
+  assert.equal(String((await ficha(w)).verif.mayorDesde), String(v.verif.mayorDesde));
+});
+
+test('protección: quien pierde el acceso no se empareja ni sigue escribiendo', async () => {
+  reiniciar();
+  riesgoIA = 'ninguno';
+  const { a, cid } = await parAdolescente();
+  await Persona.updateOne({ userId: String(a._id) }, { $set: { suspendida: true } });
+  no(await llamar(C.enviar, { user: a, params: { id: cid }, body: { texto: 'Hola de nuevo' } }), 403);
+  const caro = await persona('caro@ld.cl', 'adolescente', ABIERTO), dani = await persona('dani@ld.cl', 'adolescente', CONSERVADOR);
+  ok(await llamar(E.entrar, { user: caro, body: { modo: 'sorpresa', tipoTema: 'semana' } }));
+  await Persona.updateOne({ userId: String(caro._id) }, { $set: { 'verif.estado': 'revocada' } });
+  assert.equal(ok(await llamar(E.entrar, { user: dani, body: { modo: 'sorpresa', tipoTema: 'semana' } })).estado, 'esperando');
+  assert.equal(await Espera.countDocuments({ userId: String(caro._id) }), 0);
+  no(await llamar(E.entrar, { user: dani, body: { modo: 'sorpresa', tipoTema: 'semana', reconstruccion: { afirmacion: 'Escríbeme a dani arroba gmail punto com', importa: '' } } }), 422, 'la reconstrucción también se filtra');
+});
+
+test('protección: anular un código saca a quienes entraron con él', async () => {
+  reiniciar();
+  const teo = await persona('teo@ld.cl', 'adolescente', ABIERTO);
+  const prof = (await User.findOne({ email: 'profe@colegio.cl' }).lean());
+  const id = ok(await llamar(K.mio, { user: prof })).codigos[0].id;
+  assert.equal(ok(await llamar(K.desactivarCodigo, { user: prof, params: { codigoId: id }, query: { sacar: '1' } })).sacados, 1);
+  assert.equal((await ficha(teo)).verif.estado, 'revocada');
+});
+
+test('protección: autolesión ofrece ayuda y avisa, sin castigar', async () => {
+  reiniciar();
+  riesgoIA = 'ninguno';
+  const { a, cid } = await parAdolescente();
+  const r = no(await llamar(C.enviar, { user: a, params: { id: cid }, body: { texto: 'A veces ya no quiero vivir' } }), 422);
+  assert.equal(r.codigo, 'apoyo');
+  assert.match(r.error, /\*4141/);
+  const c = await Conversacion.findById(cid).lean();
+  assert.equal(c.estado, 'activa');
+  assert.deepEqual(c.avisosFiltro.filter(Boolean), []);
+  assert.equal((await ficha(a)).suspendida, false);
+  const admin = (await User.findOne({ role: 'admin' }).lean());
+  const al = ok(await llamar(Mo.alertas, { user: admin })).alertas;
+  assert.equal(al[0].categoria, 'autolesion');
+  assert.equal(al[0].urgente, true);
+});
+
+test('protección: reporte grave suspende entre adolescentes y descartarlo lo revierte', async () => {
+  reiniciar();
+  riesgoIA = 'ninguno';
+  const { a, b, cid } = await parAdolescente();
+  ok(await llamar(C.reportar, { user: a, params: { id: cid }, body: { motivo: 'contacto' } }));
+  assert.equal((await ficha(b)).suspendida, true);
+  const admin = (await User.findOne({ role: 'admin' }).lean());
+  const al = ok(await llamar(Mo.alertas, { user: admin })).alertas;
+  ok(await llamar(Mo.resolver, { user: admin, params: { id: al[0].id }, body: { accion: 'descartar' } }));
+  assert.equal((await ficha(b)).suspendida, false);
+});
+
+test('protección: la IA revisa el final y reintenta si falló', async () => {
+  reiniciar();
+  const original = logos.vigilar, callar = console.error;
+  let llamadas = 0;
+  try {
+    riesgoIA = 'ninguno';
+    const { a, b, cid } = await parAdolescente();
+    const c = await Conversacion.findById(cid).lean();
+    const [p0, p1] = c.usuarios[0] === String(a._id) ? [a, b] : [b, a];
+    logos.vigilar = async () => { llamadas++; throw new Error('IA caída'); };
+    console.error = () => {};
+    ok(await llamar(C.enviar, { user: p0, params: { id: cid }, body: { texto: 'Hola, ¿qué piensas?' } }));
+    ok(await llamar(C.enviar, { user: p1, params: { id: cid }, body: { tipo: 'reformulacion', texto: 'Me preguntas qué pienso.' } }));
+    ok(await llamar(C.enviar, { user: p0, params: { id: cid }, body: { texto: 'Sí, eso mismo.' } }));
+    assert.ok(llamadas >= 1);
+    assert.equal((await Conversacion.findById(cid).lean()).revisadaHasta, 0, 'queda pendiente de revisar');
+    logos.vigilar = async () => ({ riesgo: 'alto', categoria: 'grooming', quien: 'A', explicacion: 'x' });
+    ok(await llamar(C.terminar, { user: p1, params: { id: cid } }));
+    assert.equal(await Alerta.countDocuments({ conversacionId: cid, tipo: 'ia' }), 1);
+    assert.equal((await ficha(p0)).suspendida, true);
+  } finally { logos.vigilar = original; console.error = callar; }
 });

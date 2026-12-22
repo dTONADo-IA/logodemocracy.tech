@@ -14,7 +14,7 @@
 })(typeof self !== 'undefined' ? self : this, function () {
   'use strict';
 
-  var VERSION = '4.0';
+  var VERSION = '4.1';
 
   /* ═══════════════════════════════════════════════════════════
      CAPA 1 — CLASIFICACIÓN DOCUMENTAL
@@ -378,15 +378,27 @@
   }
 
   function segmentText(text) {
-    var raw = text.split(/[.!?]+/).map(function (s) { return s.trim(); }).filter(function (s) { return s.length > 0; });
-    return raw.map(function (segmento, idx) {
-      var lower = segmento.toLowerCase();
-      return {
-        indice: idx,
+    // Mismo corte de siempre (puntuación final), conservando dónde empieza
+    // y termina cada segmento en el texto original.
+    var segmentos = [];
+    var corte = /[^.!?]+/g;
+    var m;
+    while ((m = corte.exec(text)) !== null) {
+      var segmento = m[0].trim();
+      if (segmento.length === 0) continue;
+      var inicio = m.index + m[0].indexOf(segmento);
+      // El corte elimina el signo final: se guarda para no perder las preguntas.
+      var cierre = text.charAt(m.index + m[0].length);
+      segmentos.push({
+        indice: segmentos.length,
         texto: segmento,
-        funciones: detectFunction(lower)
-      };
-    });
+        inicio: inicio,
+        fin: inicio + segmento.length,
+        interrogativo: cierre === '?' || segmento.indexOf('¿') !== -1,
+        funciones: detectFunction(segmento.toLowerCase())
+      });
+    }
+    return segmentos;
   }
 
   /* ═══════════════════════════════════════════════════════════
@@ -423,7 +435,7 @@
   function isInterrogative(text) {
     var lower = text.trim().toLowerCase();
     // Contiene signo de interrogación
-    if (lower.indexOf('?') !== -1) return true;
+    if (lower.indexOf('?') !== -1 || lower.indexOf('¿') !== -1) return true;
     // Comienza con palabra interrogativa
     var interrogatives = ['qué', 'cómo', 'cuál', 'cuáles', 'cuándo', 'dónde', 'por qué', 'para qué', 'quién', 'quiénes', 'cuánto', 'cuánta', 'cuántos', 'cuántas'];
     for (var i = 0; i < interrogatives.length; i++) {
@@ -594,7 +606,7 @@
     var lower = text.toLowerCase();
     var tokens = tokenize(text);
     var negation = detectNegation(text);
-    var interrogative = isInterrogative(text);
+    var interrogative = segment.interrogativo === true || isInterrogative(text);
     var quotedOrReported = isReportedSpeechOrQuote(text);
     var hypothetical = isHypothetical(text);
     var modality = detectModality(text);
@@ -649,20 +661,22 @@
    * @param {Object} segment - El segmento de texto
    * @param {Object} context - Resultado de analyzeSemanticContext
    * @param {Object} perfilData - Datos del perfil del átomo
-   * @returns {boolean} true si el indicador debe activar el átomo
+   * @returns {string|null} null si el indicador no aparece; 'activa' si debe
+   *   activar el átomo; o el motivo por el que el contexto lo descarta:
+   *   'pregunta', 'negacion', 'cita', 'hipotesis'
    */
-  function shouldActivateIndicator(indicador, segment, context, perfilData) {
+  function resolveIndicator(indicador, segment, context, perfilData) {
     var lower = segment.texto.toLowerCase();
     
     // Verificar presencia del indicador
-    if (lower.indexOf(indicador) === -1) return false;
+    if (lower.indexOf(indicador) === -1) return null;
     
     // Regla 1: si el segmento es una pregunta, no activar átomos de afirmación
     if (context.interrogative) {
       // Algunos átomos pueden aplicar en preguntas retóricas, pero en general no
       var allowInQuestions = ['ATOMO_STEELMAN', 'ATOMO_IDENTIDAD_ARGUMENTO'];
       // No tengo acceso al ID del átomo aquí, así que por ahora no activamos en preguntas
-      return false;
+      return 'pregunta';
     }
     
     // Regla 2: si el segmento está negado, verificar si el indicador está dentro
@@ -683,28 +697,69 @@
           break;
         }
       }
-      if (isNegatedLocally) return false;
+      if (isNegatedLocally) return 'negacion';
     }
     
     // Regla 3: si es discurso referido o cita, en general no activar
     // a menos que el átomo sea específicamente sobre citas
     if (context.quoted || context.reportedSpeech) {
       // Para la mayoría de átomos, las citas no reflejan la posición del autor
-      return false;
+      return 'cita';
     }
     
     // Regla 4: si es hipotético, algunos átomos (como causalidad) no aplican
     if (context.hypothetical) {
       // Para átomos de causalidad, la hipótesis no es una afirmación causal
-      return false;
+      return 'hipotesis';
     }
     
     // Si pasa todos los filtros, el indicador puede activar el átomo
-    return true;
+    return 'activa';
+  }
+
+  /**
+   * Definición operacional de un átomo para un perfil documental.
+   * Es la misma que se muestra a la persona y la que recibe la IA revisora.
+   * @returns {Object|null} null si el átomo no existe
+   */
+  function describeAtom(atomId, perfilKey) {
+    var atom = Object.prototype.hasOwnProperty.call(ATOM_DICTIONARY, atomId) ? ATOM_DICTIONARY[atomId] : null;
+    if (!atom) return null;
+    var perfilData = getProfileForAtom(atom, perfilKey);
+    return {
+      atomo: atomId,
+      criterio: atom.criterio,
+      nombre_criterio: CRITERIO_NOMBRE[atom.criterio],
+      perfil: perfilKey || null,
+      definicion_base: atom.definicion_base,
+      definicion_contextual: perfilData.definicion_contextual,
+      evidencia_esperada: perfilData.evidencia_esperada,
+      heredado: !!perfilData.heredado
+    };
+  }
+
+  /**
+   * Átomos sin indicadores para este tipo de texto: el motor no puede
+   * pronunciarse sobre ellos. Se declaran para que su ausencia no se lea
+   * como "está bien".
+   */
+  function listUnevaluatedAtoms(perfilPrimario) {
+    return Object.keys(ATOM_DICTIONARY).filter(function (atomId) {
+      var ind = getProfileForAtom(ATOM_DICTIONARY[atomId], perfilPrimario).indicadores;
+      return !ind || ind.length === 0;
+    }).map(function (atomId) {
+      return {
+        atomo: atomId,
+        criterio: ATOM_DICTIONARY[atomId].criterio,
+        estado: 'no_evaluable',
+        motivo: 'sin_indicadores_para_este_tipo_de_texto'
+      };
+    });
   }
 
   function evaluateAtomsInContext(segments, perfilPrimario) {
     var observaciones = [];
+    var descartadas = [];
 
     Object.keys(ATOM_DICTIONARY).forEach(function (atomId) {
       var atom = ATOM_DICTIONARY[atomId];
@@ -717,29 +772,72 @@
         
         // Buscar indicadores que deban activarse según el contexto
         var indicadorActivado = null;
+        var descartePorContexto = null;
         for (var i = 0; i < perfilData.indicadores.length; i++) {
           var ind = perfilData.indicadores[i];
-          if (shouldActivateIndicator(ind, seg, context, perfilData)) {
+          var resolucion = resolveIndicator(ind, seg, context, perfilData);
+          if (resolucion === 'activa') {
             indicadorActivado = ind;
             break;
           }
+          if (resolucion && !descartePorContexto) {
+            descartePorContexto = { indicador: ind, motivo: resolucion };
+          }
         }
-        if (!indicadorActivado) return;
+
+        // Ubicación exacta de la palabra o frase en el texto original.
+        function ubicar(palabra) {
+          var inicio = seg.inicio + seg.texto.toLowerCase().indexOf(palabra);
+          return { inicio: inicio, fin: inicio + palabra.length };
+        }
+
+        if (!indicadorActivado) {
+          if (descartePorContexto) {
+            descartadas.push({
+              id_senal: atom.criterio + ':' + seg.indice,
+              atomo: atomId,
+              criterio: atom.criterio,
+              segmento_indice: seg.indice,
+              fragmento: seg.texto,
+              indicador: descartePorContexto.indicador,
+              posicion: ubicar(descartePorContexto.indicador), posicion_segmento: { inicio: seg.inicio, fin: seg.fin },
+              motivo: descartePorContexto.motivo
+            });
+          }
+          return;
+        }
 
         // Verificar contraindicadores con el mismo criterio contextual
         var contraindicadorActivo = false;
+        var contraindicador = null;
         if (perfilData.contraindicadores && perfilData.contraindicadores.length > 0) {
           for (var c = 0; c < perfilData.contraindicadores.length; c++) {
             var ci = perfilData.contraindicadores[c];
             // Para contraindicadores, también aplicamos filtro contextual
             if (seg.texto.toLowerCase().indexOf(ci) !== -1 && !context.negated && !context.quoted) {
               contraindicadorActivo = true;
+              contraindicador = ci;
               break;
             }
           }
         }
 
+        if (contraindicadorActivo) {
+          descartadas.push({
+            id_senal: atom.criterio + ':' + seg.indice,
+            atomo: atomId,
+            criterio: atom.criterio,
+            segmento_indice: seg.indice,
+            fragmento: seg.texto,
+            indicador: indicadorActivado,
+            posicion: ubicar(indicadorActivado), posicion_segmento: { inicio: seg.inicio, fin: seg.fin },
+            motivo: 'contraindicador',
+            contraindicador: contraindicador
+          });
+        }
+
         observaciones.push({
+          id_senal: atom.criterio + ':' + seg.indice,
           atomo: atomId,
           criterio: atom.criterio,
           fase: atom.fase,
@@ -748,6 +846,8 @@
           fragmento: seg.texto,
           funciones_segmento: seg.funciones,
           indicador_activado: indicadorActivado,
+          posicion_indicador: ubicar(indicadorActivado),
+          posicion_segmento: { inicio: seg.inicio, fin: seg.fin },
           mitigado_por_contraindicador: contraindicadorActivo,
           relevancia: perfilData.relevancia,
           severidad_base: perfilData.severidad_base,
@@ -758,7 +858,7 @@
       });
     });
 
-    return observaciones;
+    return { observaciones: observaciones, descartadas: descartadas };
   }
 
   /* ═══════════════════════════════════════════════════════════
@@ -768,6 +868,24 @@
      ═══════════════════════════════════════════════════════════ */
 
   var ROUTE_SEQUENCE = ['dato', 'interpretacion', 'causal', 'generalizacion', 'propuesta'];
+
+  // Palabras de contenido de un segmento (5 letras o más, sin tildes, recortadas
+  // a 5 caracteres para unir plural y singular). Sirven para exigir que el
+  // sustento de una propuesta trate del mismo tema que ella.
+  var PALABRAS_VACIAS = ['sobre', 'entre', 'desde', 'hasta', 'porque', 'según', 'segun', 'cifras', 'cifra', 'datos', 'estudio', 'estudios', 'propongo', 'sugiero', 'debemos', 'deberíamos', 'deberiamos', 'necesario', 'solución', 'solucion', 'tambien', 'también', 'además', 'ademas', 'cuando', 'donde', 'mientras', 'aunque', 'nuestro', 'nuestra', 'nuestros', 'nuestras', 'estos', 'estas', 'aquel', 'aquella', 'todos', 'todas', 'siempre', 'nunca', 'tiene', 'tienen', 'hacer', 'puede', 'pueden', 'están', 'estan', 'había', 'habia', 'fueron', 'serán', 'seran'];
+  function temasDe(texto) {
+    var out = {};
+    (texto.toLowerCase().match(/[a-záéíóúüñ]{5,}/g) || []).forEach(function (w) {
+      if (PALABRAS_VACIAS.indexOf(w) !== -1) return;
+      var f = w.normalize ? w.normalize('NFD').replace(/[\u0300-\u036f]/g, '') : w;
+      out[f.slice(0, 5)] = true;
+    });
+    return out;
+  }
+  function compartenTema(a, b) {
+    var ta = temasDe(a.texto), tb = temasDe(b.texto);
+    return Object.keys(ta).some(function (k) { return tb[k]; });
+  }
 
   function evaluateInferentialRoutes(segments) {
     var presentes = {};
@@ -782,10 +900,28 @@
     var saltos = [];
     var penalizacion_ruta = 0;
 
-    if (presentes.propuesta && !presentes.dato && !presentes.causal) {
+    // Una propuesta queda sustentada si un segmento de dato o causalidad trata
+    // su mismo tema (comparte una palabra de contenido) o si ella misma da la razón.
+    // «No es necesario…» o «no hay que…» niegan una propuesta: no se les exige sustento.
+    var negada = function (s) {
+      var l = s.texto.toLowerCase();
+      return !FUNCTION_MARKERS.propuesta.some(function (m) {
+        var i = l.indexOf(m);
+        return i !== -1 && !/\bno\s+$/.test(l.slice(Math.max(0, i - 4), i));
+      });
+    };
+    var propuestas = segments.filter(function (s) { return s.funciones.indexOf('propuesta') !== -1 && !negada(s); });
+    var sustentos = segments.filter(function (s) { return s.funciones.indexOf('dato') !== -1 || s.funciones.indexOf('causal') !== -1; });
+    var sinSustento = propuestas.filter(function (p) {
+      return !sustentos.some(function (s) { return s === p || compartenTema(p, s); });
+    });
+    if (sinSustento.length > 0) {
       saltos.push({
         tipo: 'propuesta_sin_fundamento',
-        descripcion: 'Se detectaron segmentos de propuesta sin segmentos de dato o causalidad que la sustenten.',
+        descripcion: sustentos.length === 0
+          ? 'Se detectaron segmentos de propuesta sin segmentos de dato o causalidad que la sustenten.'
+          : 'Hay datos o causas en el texto, pero ninguno trata el tema de esta propuesta.',
+        segmentos: sinSustento.map(function (s) { return s.indice; }),
         penalizacion: 15
       });
       penalizacion_ruta += 15;
@@ -862,8 +998,22 @@
       obsDeCriterio.forEach(function (obs) {
         var p = obs.severidad_base * 1 * obs.relevancia;
         penalizacion_atomo_total += p;
-        atomos_activados.push({ atomo: obs.atomo, segmento: obs.segmento_indice, penalizacion: Math.round(p * 100) / 100, heredado: obs.heredado });
-        evidencias.push({ atomo: obs.atomo, criterio: crit, fragmento: obs.fragmento, perfil: obs.perfil });
+        atomos_activados.push({ id_senal: obs.id_senal, atomo: obs.atomo, indicador: obs.indicador_activado, segmento: obs.segmento_indice, penalizacion: Math.round(p * 100) / 100, heredado: obs.heredado });
+        evidencias.push({
+          id_senal: obs.id_senal,
+          atomo: obs.atomo,
+          criterio: crit,
+          fase: obs.fase,
+          perfil: obs.perfil,
+          fragmento: obs.fragmento,
+          segmento_indice: obs.segmento_indice,
+          posicion_segmento: obs.posicion_segmento,
+          indicador_activado: obs.indicador_activado,
+          posicion_indicador: obs.posicion_indicador,
+          relevancia: obs.relevancia,
+          severidad_base: obs.severidad_base,
+          penalizacion: Math.round(p * 100) / 100
+        });
       });
 
       var penalizacion_criterio = Math.min(penalizacion_atomo_total, 25);
@@ -926,9 +1076,17 @@
 
     var clasificacion = classifyDocument(text);
     var segmentos = segmentText(text);
-    var observaciones = evaluateAtomsInContext(segmentos, clasificacion.naturaleza_primaria);
+    var perfil = clasificacion.naturaleza_primaria;
+    var deteccion = evaluateAtomsInContext(segmentos, perfil);
     var rutaEval = evaluateInferentialRoutes(segmentos);
-    var scoring = scoreEngine(observaciones, rutaEval);
+    var scoring = scoreEngine(deteccion.observaciones, rutaEval);
+
+    // Definiciones realmente aplicadas: viajan con el informe para que siga
+    // siendo interpretable aunque el diccionario cambie después.
+    var definiciones = {};
+    scoring.evidencias.forEach(function (ev) {
+      if (!definiciones[ev.atomo]) definiciones[ev.atomo] = describeAtom(ev.atomo, perfil);
+    });
 
     return {
       protocol_version: VERSION,
@@ -939,7 +1097,11 @@
       rutas_evaluadas: rutaEval,
       fases: scoring.fases,
       evidencias: scoring.evidencias,
-      riesgo: scoring.riesgo
+      riesgo: scoring.riesgo,
+      // Trazabilidad: no interviene en el conteo ni en el riesgo.
+      definiciones_aplicadas: definiciones,
+      senales_descartadas: deteccion.descartadas,
+      atomos_no_evaluados: listUnevaluatedAtoms(perfil)
     };
   }
 
@@ -948,6 +1110,7 @@
     evaluate: evaluate,
     classifyDocument: classifyDocument,
     segmentText: segmentText,
+    describeAtom: describeAtom,
     analyzeSemanticContext: analyzeSemanticContext, // NUEVO: expuesto para auditoría
     ATOM_DICTIONARY: ATOM_DICTIONARY,
     CLASSIFICATION_MARKERS: CLASSIFICATION_MARKERS

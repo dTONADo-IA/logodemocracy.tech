@@ -477,7 +477,7 @@ def publish_docs(lang, store, roots, tree, rootd):
         fm, title, blocks = doc_plan(rootd, f)
         out, ok = [], True
         for t, lit in blocks:
-            if lit: out.append(t)
+            if lit: out.append(store.get(hid(t), t))     # diagramas y ejemplos: traduccion si existe; si no, tal cual
             elif hid(t) in store: out.append(store[hid(t)])
             else: ok = False; break
         if title and hid(title) not in store: ok = False

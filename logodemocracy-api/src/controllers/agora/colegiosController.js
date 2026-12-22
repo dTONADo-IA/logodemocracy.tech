@@ -12,7 +12,8 @@ const COMPROMISOS = [
   'Entregaré los códigos solo a estudiantes de 14 a 17 años de nuestro colegio.',
   'No compartiré los códigos en redes sociales ni en lugares públicos.',
   'Desactivaré un código si sé que llegó a personas que no corresponde.',
-  'El colegio informará a las familias que sus estudiantes participan en Ágora.'
+  'El colegio informará a las familias que sus estudiantes participan en Ágora.',
+  'Antes de entregar un código a estudiantes menores de 16 años, el colegio tendrá la autorización escrita de su mamá, papá o tutor.'
 ];
 
 function vistaColegio(c) {
@@ -20,6 +21,16 @@ function vistaColegio(c) {
 }
 function vistaCodigo(k, ahora = new Date()) {
   return { id: String(k._id), pista: k.pista, etiqueta: k.etiqueta, usos: k.usos, maxUsos: k.maxUsos, vence: k.vence, activo: k.activo, vigente: !codigos.vigente(k, ahora) };
+}
+
+// Saca del espacio a las y los estudiantes que cumplen el filtro (de un colegio o de un código).
+async function sacarEstudiantes(filtro, motivo) {
+  const f = Object.assign({ 'verif.grupo': 'adolescente', 'verif.estado': 'aprobada' }, filtro);
+  const salen = await Persona.find(f).lean();
+  if (!salen.length) return 0;
+  await Persona.updateMany(f, { $set: { 'verif.estado': 'revocada', 'verif.motivo': motivo } });
+  await Espera.deleteMany({ userId: { $in: salen.map(x => x.userId) } });
+  return salen.length;
 }
 
 // Pedir la inscripción. Lo hace una persona adulta (que ya declaró su mayoría de edad).
@@ -88,12 +99,14 @@ const crearCodigo = h(async (req, res) => {
   res.json({ codigo, detalle: vistaCodigo(k.toObject ? k.toObject() : k) });
 });
 
+// Con ?sacar=1 también pierden el acceso quienes ya entraron con él (por si el código se filtró).
 const desactivarCodigo = h(async (req, res) => {
   const c = await miColegio(req);
   const r = await CodigoColegio.findOneAndUpdate({ _id: V.id(req.params.codigoId, 'El código'), colegioId: String(c._id) }, { $set: { activo: false } }, { new: true, lean: true });
   if (!r) throw fallo('No encontramos ese código.', 404);
-  await registrar({ tipo: 'codigo_desactivado', actor: idDe(req), objeto: String(c._id), datos: { pista: r.pista } });
-  res.json({ ok: true });
+  const sacados = String(req.query && req.query.sacar) === '1' ? await sacarEstudiantes({ 'verif.codigoId': String(r._id) }, 'Tu colegio anuló el código con que entraste. Pide uno nuevo a tu profesor o profesora.') : 0;
+  await registrar({ tipo: 'codigo_desactivado', actor: idDe(req), objeto: String(c._id), datos: { pista: r.pista, sacados } });
+  res.json({ ok: true, sacados });
 });
 
 // --- equipo ---
@@ -116,9 +129,7 @@ const resolver = h(async (req, res) => {
   await Colegio.updateOne({ _id: c._id }, { $set: { estado, nota, revisadoPor: idDe(req) } });
   if (accion === 'suspender' || accion === 'rechazar') {
     await CodigoColegio.updateMany({ colegioId: String(c._id) }, { $set: { activo: false } });
-    const salen = await Persona.find({ 'verif.colegioId': String(c._id), 'verif.estado': 'aprobada' }).lean();
-    await Persona.updateMany({ 'verif.colegioId': String(c._id), 'verif.estado': 'aprobada' }, { $set: { 'verif.estado': 'revocada', 'verif.motivo': 'Tu colegio ya no está habilitado en Ágora. Pide un código nuevo a tu colegio.' } });
-    if (salen.length) await Espera.deleteMany({ userId: { $in: salen.map(x => x.userId) } });
+    await sacarEstudiantes({ 'verif.colegioId': String(c._id) }, 'Tu colegio ya no está habilitado en Ágora. Pide un código nuevo a tu colegio.');
   }
   await registrar({ tipo: 'colegio_' + accion, actor: idDe(req), objeto: String(c._id), datos: { nota } });
   res.json({ ok: true, estado });

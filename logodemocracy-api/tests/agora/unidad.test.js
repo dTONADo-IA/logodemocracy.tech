@@ -172,3 +172,22 @@ test('votación cuadrática del tema de la semana', () => {
   assert.equal(Q.validarAsignacion(v, [{ opcionId: 'a', votos: 3 }, { opcionId: 'b', votos: 1 }]).ok, false);
   assert.equal(Q.validarAsignacion(v, [{ opcionId: 'a', votos: -1 }]).ok, false);
 });
+
+test('edad: límites del espacio de adolescentes', () => {
+  const { analizar } = require('../../src/services/agora/edad');
+  const hoy = new Date('2026-12-22T12:00:00Z');
+  for (const x of ['', '2010', '2010-13', '2030-01', null]) assert.equal(analizar(x, hoy), null);
+  assert.equal(analizar('2008-12', hoy).mayorDe17, true, 'cumple 18 este mes: ante la duda, sale');
+  assert.equal(analizar('2009-01', hoy).mayorDe17, false);
+  assert.equal(analizar('2012-12', hoy).menorDe14, true, 'cumple 14 este mes: ante la duda, espera');
+  assert.equal(analizar('2012-11', hoy).menorDe14, false);
+  assert.equal(analizar('2010-12', hoy).menorDe16, true);
+  assert.equal(analizar('2010-11', hoy).menorDe16, false);
+  assert.equal(analizar('2009-12', hoy).mayorDesde.toISOString().slice(0, 10), '2028-01-01');
+});
+
+test('cuidado: distingue pedir ayuda de conversar o exagerar', () => {
+  const cuidado = require('../../src/services/agora/cuidado');
+  for (const t of ['me quiero morir', 'Quiero suicidarme', 'he pensado en matarme', 'ya no quiero vivir', 'me corto los brazos']) assert.equal(cuidado.revisar(t, { grupo: 'adolescente' }).categoria, 'autolesion', t);
+  for (const t of ['me quiero morir de la risa', 'el suicidio es un problema de salud pública', 'no quiero vivir más lejos del colegio', 'mi mamá me va a matar si llego tarde']) assert.equal(cuidado.autolesion(t), false, t);
+});

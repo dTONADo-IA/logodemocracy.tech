@@ -8,7 +8,7 @@ const { estadoTurno, porConfirmar } = require('../../services/agora/turnos');
 const { clavePar } = require('../../services/agora/emparejamiento');
 const V = require('../../services/agora/validacion');
 const { registrar } = require('../../services/agora/auditoria');
-const { h, fallo, idDe } = require('./comun');
+const { h, fallo, idDe, exigirEnGrupo } = require('./comun');
 
 const MIN = 60000;
 const DURACION_MS = 20 * MIN;
@@ -17,6 +17,10 @@ const PRESENTE_MS = 20 * 1000;
 const CIERRE_MAX_MS = 15 * MIN;    // tiempo para completar el cierre antes de archivar
 const REVISION_CADA = { adolescente: 4, adulto: 6 };
 const DIAS_CON_ALERTA = 180;
+// Entre adolescentes, estas señales suspenden de inmediato a la persona señalada hasta que el equipo revise.
+const GRAVES_IA = ['grooming', 'sexual', 'contacto', 'acoso'];
+const GRAVES_REPORTE = { adulto: ['sexual', 'menor'], adolescente: ['sexual', 'menor', 'contacto', 'acoso'] };
+const PREVENTIVA = 'Reportes en revisión';
 
 async function cargar(req) {
   const c = await Conversacion.findById(V.id(req.params.id, 'La conversación')).lean();
@@ -53,7 +57,7 @@ async function aplicarTiempo(c, ahora = new Date()) {
   }
   if (c.estado === 'activa' && c.termina && t > new Date(c.termina).getTime()) {
     const r = await Conversacion.findOneAndUpdate({ _id: c._id, estado: 'activa' }, { $set: { estado: 'cierre' } }, { new: true, lean: true });
-    if (r) { await sistema(c._id, 'Terminó el tiempo. Pasen al cierre: cuenta lo mejor de lo que dijo la otra persona.'); await liberarEsperas(c); return r; }
+    if (r) { await sistema(c._id, 'Terminó el tiempo. Pasen al cierre: cuenta lo mejor de lo que dijo la otra persona.'); await liberarEsperas(c); await vigilarConIA(r, r.seq, true); return r; }
   }
   if (c.estado === 'cierre') {
     const ambos = c.participantes.every(p => p.cierre || p.salio);
@@ -86,7 +90,7 @@ function vista(c, yo, mensajes, todos, ahora = Date.now()) {
       // Lo que la otra persona escribió como "lo mejor de tu postura", para que digas si es fiel.
       steelmanSobreTi: pOtro.cierre && (c.estado === 'cierre' || c.estado === 'terminada') ? pOtro.cierre.steelman : null
     },
-    pausa: c.estado === 'pausada' ? { mensaje: 'La conversación está en pausa mientras el equipo de cuidado la revisa.' } : null,
+    pausa: c.estado === 'pausada' ? { mensaje: 'La conversación está en pausa mientras el equipo de cuidado la revisa.', apoyo: c.pausa && c.pausa.categoria === 'autolesion' ? cuidado.APOYO : null } : null,
     turno, porConfirmar: c.estado === 'activa' ? porConfirmar(todos, yo) : [],
     mensajes: mensajes.map(m => vistaMensaje(m, yo))
   };
@@ -105,6 +109,7 @@ const ver = h(async (req, res) => {
 const aceptar = h(async (req, res) => {
   const { c, yo } = await cargar(req);
   if (c.estado !== 'acuerdos') throw fallo('La conversación ya empezó o terminó.', 409);
+  await exigirEnGrupo(req, c.grupo);
   await Conversacion.updateOne({ _id: c._id }, { $set: { ['participantes.' + yo + '.acepto']: true, ['participantes.' + yo + '.visto']: new Date() } });
   const ahora = new Date();
   const limite = c.limiteRonda ? Math.min(ahora.getTime() + DURACION_MS, new Date(c.limiteRonda).getTime()) : ahora.getTime() + DURACION_MS;
@@ -129,19 +134,51 @@ async function conservar(convId) {
   await Mensaje.updateMany({ conversacionId: String(convId) }, { $set: { expira: new Date(Date.now() + DIAS_CON_ALERTA * 86400000) } });
 }
 
-async function vigilarConIA(c, seq) {
+async function suspenderPreventiva(userId) {
+  await Persona.updateOne({ userId, suspendida: { $ne: true } }, { $set: { suspendida: true, motivoSuspension: PREVENTIVA } });
+  await Espera.deleteOne({ userId, estado: 'esperando' });
+}
+
+// Filtro común de todo lo que escribe una persona dentro de una conversación.
+async function filtrar(c, yo, texto) {
+  const rev = cuidado.revisar(texto, { grupo: c.grupo });
+  if (rev.ok) return;
+  if (rev.categoria === 'autolesion') {
+    // Pedir ayuda no es una falta: se avisa al equipo, sin contar avisos, pausar ni suspender.
+    await alertar(c, { tipo: 'filtro', categoria: 'autolesion', explicacion: 'Posible riesgo de autolesión: «' + texto.slice(0, 300) + '»', quien: yo, usuario: c.usuarios[yo] }, false);
+    throw fallo(rev.motivo + ' Tu mensaje no se envió. Avisamos al equipo de cuidado, pero no atiende emergencias.', 422, 'apoyo');
+  }
+  if (rev.alerta) {
+    const n = await Conversacion.findOneAndUpdate({ _id: c._id }, { $inc: { ['avisosFiltro.' + yo]: 1 } }, { new: true, lean: true });
+    const avisos = (n.avisosFiltro && n.avisosFiltro[yo]) || 1;
+    const pausar = rev.categoria === 'sexual' || avisos >= 2;
+    if (pausar || c.grupo === 'adolescente') {
+      await alertar(c, { tipo: 'filtro', categoria: rev.categoria, explicacion: 'Mensaje bloqueado (' + rev.categoria + '): «' + texto.slice(0, 300) + '»', quien: yo, usuario: c.usuarios[yo] }, pausar);
+    }
+  }
+  throw fallo(rev.motivo, 422, 'cuidado');
+}
+
+// alCerrar: entre adolescentes se revisa también lo que quedó sin mirar al terminar.
+async function vigilarConIA(c, seq, alCerrar = false) {
+  if (alCerrar && c.grupo !== 'adolescente') return;
   const cada = REVISION_CADA[c.grupo] || 6;
-  if (seq - (c.revisadaHasta || 0) < cada) return;
+  if (alCerrar ? seq <= (c.revisadaHasta || 0) : seq - (c.revisadaHasta || 0) < cada) return;
   const r = await Conversacion.findOneAndUpdate({ _id: c._id, revisadaHasta: c.revisadaHasta || 0 }, { $set: { revisadaHasta: seq } }, { new: true, lean: true });
   if (!r) return; // otra petición ya la está revisando
   try {
-    const todos = await Mensaje.find({ conversacionId: String(c._id), de: { $in: [0, 1] } }).sort({ seq: 1 }).limit(60).lean();
+    const todos = await Mensaje.find({ conversacionId: String(c._id), de: { $in: [0, 1] } }).sort({ seq: -1 }).limit(60).lean();
+    if (!todos.length) return;
+    todos.reverse(); // los más recientes, en orden
     const v = await logos.vigilar({ grupo: c.grupo, mensajes: todos.map(m => ({ quien: m.de === 0 ? 'A' : 'B', texto: m.texto })) });
     const quien = v.quien === 'A' ? 0 : v.quien === 'B' ? 1 : null;
     if (v.riesgo === 'alto') await alertar(c, { tipo: 'ia', categoria: v.categoria, explicacion: v.explicacion, quien, usuario: quien == null ? null : c.usuarios[quien] }, true);
+    if (v.riesgo === 'alto' && c.grupo === 'adolescente' && quien != null && GRAVES_IA.includes(v.categoria)) await suspenderPreventiva(c.usuarios[quien]);
     else if (v.riesgo === 'bajo' && c.grupo === 'adolescente') await alertar(c, { tipo: 'ia', categoria: v.categoria, explicacion: v.explicacion, quien, usuario: quien == null ? null : c.usuarios[quien] }, false);
   } catch (e) {
     // Sin IA siguen funcionando los filtros locales y el botón de reporte.
+    // Se deshace la marca para que el próximo mensaje vuelva a intentar la revisión.
+    await Conversacion.updateOne({ _id: c._id, revisadaHasta: seq }, { $set: { revisadaHasta: c.revisadaHasta || 0 } });
     console.error('[Ágora] revisión IA no disponible:', e.message);
   }
 }
@@ -151,22 +188,12 @@ const enviar = h(async (req, res) => {
   if (c.estado === 'pausada') throw fallo('La conversación está en pausa mientras el equipo la revisa.', 409, 'pausada');
   if (c.estado !== 'activa') throw fallo('La conversación no está abierta.', 409);
   if (c.termina && Date.now() > new Date(c.termina).getTime()) throw fallo('Terminó el tiempo de la conversación.', 409, 'tiempo');
+  await exigirEnGrupo(req, c.grupo);
   const tipo = V.opcion((req.body && req.body.tipo) || 'mensaje', ['mensaje', 'reformulacion'], 'El tipo de mensaje');
   const texto = V.texto(req.body && req.body.texto, { campo: 'El mensaje', min: 2, max: 1500 });
 
   // 1. Cuidado: datos de contacto, contenido sexual y señales de riesgo.
-  const rev = cuidado.revisar(texto, { grupo: c.grupo });
-  if (!rev.ok) {
-    if (rev.alerta) {
-      const n = await Conversacion.findOneAndUpdate({ _id: c._id }, { $inc: { ['avisosFiltro.' + yo]: 1 } }, { new: true, lean: true });
-      const avisos = (n.avisosFiltro && n.avisosFiltro[yo]) || 1;
-      const pausar = rev.categoria === 'sexual' || avisos >= 2;
-      if (pausar || c.grupo === 'adolescente') {
-        await alertar(c, { tipo: 'filtro', categoria: rev.categoria, explicacion: 'Mensaje bloqueado (' + rev.categoria + '): «' + texto.slice(0, 300) + '»', quien: yo, usuario: c.usuarios[yo] }, pausar);
-      }
-    }
-    throw fallo(rev.motivo, 422, 'cuidado');
-  }
+  await filtrar(c, yo, texto);
 
   // 2. La regla de la conversación: reformular antes de responder.
   const todos = await Mensaje.find({ conversacionId: String(c._id) }).sort({ seq: 1 }).limit(800).lean();
@@ -201,8 +228,8 @@ const confirmar = h(async (req, res) => {
     return res.json({ ok: true });
   }
   const texto = V.texto(req.body && req.body.precision, { campo: 'Lo que quieres precisar', min: 3, max: 800 });
-  const rev = cuidado.revisar(texto, { grupo: c.grupo });
-  if (!rev.ok) throw fallo(rev.motivo, 422, 'cuidado');
+  await exigirEnGrupo(req, c.grupo);
+  await filtrar(c, yo, texto);
   await Mensaje.updateOne({ conversacionId: String(c._id), seq }, { $set: { estado: 'precisada' } });
   const n = await Conversacion.findOneAndUpdate({ _id: c._id }, { $inc: { seq: 1 } }, { new: true, lean: true });
   await Mensaje.create({ conversacionId: String(c._id), seq: n.seq, de: yo, tipo: 'precision', texto, refSeq: m.refSeq });
@@ -232,7 +259,7 @@ const terminar = h(async (req, res) => {
   const { c, yo } = await cargar(req);
   if (c.estado === 'activa') {
     const r = await Conversacion.findOneAndUpdate({ _id: c._id, estado: 'activa' }, { $set: { estado: 'cierre', termina: new Date() } }, { new: true, lean: true });
-    if (r) { await sistema(c._id, 'La conversación terminó. Pasen al cierre.'); await liberarEsperas(c); }
+    if (r) { await sistema(c._id, 'La conversación terminó. Pasen al cierre.'); await liberarEsperas(c); await vigilarConIA(r, r.seq, true); }
   } else if (c.estado === 'acuerdos') {
     await Conversacion.updateOne({ _id: c._id, estado: 'acuerdos' }, { $set: { estado: 'cancelada', cerrada: new Date(), ['participantes.' + yo + '.salio']: true } });
     await liberarEsperas(c);
@@ -253,10 +280,7 @@ const reportar = h(async (req, res) => {
   // Dos reportes de personas distintas pausan la participación hasta que el equipo revise.
   const abiertas = await Alerta.find({ tipo: 'reporte', estado: 'abierta', usuario: c.usuarios[otro] }).lean();
   const convs = new Set(abiertas.map(a => a.conversacionId));
-  if (convs.size >= 2 || motivo === 'sexual' || motivo === 'menor') {
-    await Persona.updateOne({ userId: c.usuarios[otro] }, { $set: { suspendida: true, motivoSuspension: 'Reportes en revisión' } });
-    await Espera.deleteOne({ userId: c.usuarios[otro] });
-  }
+  if (convs.size >= 2 || (GRAVES_REPORTE[c.grupo] || GRAVES_REPORTE.adulto).includes(motivo)) await suspenderPreventiva(c.usuarios[otro]);
   await registrar({ tipo: 'reporte', objeto: String(c._id), datos: { motivo, grupo: c.grupo } });
   res.json({ ok: true });
 });
@@ -268,8 +292,7 @@ const cerrar = h(async (req, res) => {
   if (c.participantes[yo].cierre) throw fallo('Ya hiciste el cierre de esta conversación.', 409);
   const b = req.body || {};
   const steelman = V.texto(b.steelman, { campo: 'Lo mejor de lo que dijo la otra persona', min: 10, max: 1200 });
-  const rev = cuidado.revisar(steelman, { grupo: c.grupo });
-  if (!rev.ok) throw fallo(rev.motivo, 422, 'cuidado');
+  await filtrar(c, yo, steelman);
   const term = Number(b.termDespues);
   const cierre = { steelman, meHizoPensar: !!b.meHizoPensar, termDespues: Number.isInteger(term) ? Math.max(0, Math.min(10, term)) : null, fecha: new Date() };
   await Conversacion.updateOne({ _id: c._id }, { $set: { ['participantes.' + yo + '.cierre']: cierre } });
@@ -297,4 +320,4 @@ const actual = h(async (req, res) => {
   res.json({ conversacionId: String(c._id), estado: c.estado });
 });
 
-module.exports = { ver, aceptar, enviar, confirmar, ayuda, terminar, reportar, cerrar, fidelidad, actual, aplicarTiempo, DURACION_MS, NO_LLEGO_MS };
+module.exports = { ver, aceptar, enviar, confirmar, ayuda, terminar, reportar, cerrar, fidelidad, actual, aplicarTiempo, DURACION_MS, NO_LLEGO_MS, PREVENTIVA };

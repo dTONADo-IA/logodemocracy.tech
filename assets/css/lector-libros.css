@@ -112,8 +112,6 @@ body.lb-sans .lb-flow { font-family: 'Inter', system-ui, sans-serif; text-align:
 }
 .lb-state[hidden] { display: none; }
 .lb-state p { margin: 6px 0; max-width: 420px; }
-.lb-spinner { width: 34px; height: 34px; border-radius: 50%; border: 3px solid var(--ld-track); border-top-color: var(--ld-accent); animation: lb-gira 1s linear infinite; margin-bottom: 10px; }
-@keyframes lb-gira { to { transform: rotate(360deg); } }
 
 /* Paneles (índice y ajustes) */
 .lb-panel {

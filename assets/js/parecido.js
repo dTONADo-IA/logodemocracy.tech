@@ -16,10 +16,10 @@
   function rv(html, i) { return '<div class="lr-rv" style="--i:' + i + '">' + html + '</div>'; }
   function token() { try { return window.LDIdentityProvider && LDIdentityProvider.getToken ? LDIdentityProvider.getToken() : null; } catch (e) { return null; } }
   function sesionId() { try { return window.LDIdentityProvider && typeof LDIdentityProvider.getSessionId === 'function' ? LDIdentityProvider.getSessionId() : null; } catch (e) { return null; } }
-  function api(ruta, cuerpo) {
+  function api(ruta, cuerpo, senal) {
     var h = { 'Content-Type': 'application/json' }, t = token(); if (t) h.Authorization = 'Bearer ' + t;
     var sid = sesionId(); if (sid && cuerpo && !cuerpo.sessionId) cuerpo.sessionId = sid;
-    return fetch('/api/parecido' + ruta, { method: 'POST', headers: h, body: JSON.stringify(cuerpo) })
+    return fetch('/api/parecido' + ruta, { method: 'POST', headers: h, body: JSON.stringify(cuerpo), signal: senal })
       .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) { var e = new Error(j.error || ('El servidor respondió ' + r.status)); e.datos = j; throw e; } return j; }); });
   }
   function pedirSesion() {
@@ -316,7 +316,7 @@
     }).join('');
     return '<h3>Conversa sobre esta comparación</h3>' +
       '<p class="lr-muted">Pregunta lo que no entiendas, o pídele que te ayude a subir de nivel. La IA te acompaña a razonar; no piensa por ti.</p>' +
-      '<div class="pq-msgs" aria-live="polite">' + (msgs || '<p class="lr-muted pq-vacio">Aún no hay mensajes.</p>') + (ctx.pensando ? '<div class="pq-msg ia pq-pens">Pensando…</div>' : '') + '</div>' +
+      '<div class="pq-msgs" aria-live="polite">' + (msgs || '<p class="lr-muted pq-vacio">Aún no hay mensajes.</p>') + (ctx.pensando ? '<div class="pq-msg ia">' + LDEspera.mini('conversar', 'Pensando…', ctx.desde) + '</div>' : '') + '</div>' +
       (ctx.chatError ? '<p class="lr-note warn">' + esc(ctx.chatError) + (ctx.pedirLogin ? ' <button type="button" class="lr-btn" data-act="login">Iniciar sesión</button>' : '') + '</p>' : '') +
       '<div class="pq-in"><textarea id="pqPreg" rows="2" placeholder="Escribe tu pregunta…"' + (ctx.pensando ? ' disabled' : '') + '></textarea>' +
       '<button type="button" class="lr-btn pri" data-act="enviar"' + (ctx.pensando ? ' disabled' : '') + '>Enviar</button></div>' +
@@ -383,7 +383,7 @@
       if (!texto) { ctx.chatError = 'Escribe tu pregunta antes de enviar.'; ctx.pedirLogin = false; return repintarChat(true); }
       var historial = (ctx.chat || []).slice();
       ctx.chat = historial.concat([{ rol: 'yo', texto: texto }]);
-      ctx.pensando = true; ctx.chatError = null; ctx.pedirLogin = false; ctx.limpiar = true;
+      ctx.pensando = true; ctx.desde = Date.now(); ctx.chatError = null; ctx.pedirLogin = false; ctx.limpiar = true;
       repintarChat();
       api('/conversar', { mensaje: texto, historial: historial, comparacion: ctx.data })
         .then(function (r) {
@@ -392,7 +392,7 @@
         })
         .catch(function (e) {
           ctx.chat.pop();
-          ctx.chatError = e.message || 'No se pudo conversar ahora.';
+          ctx.chatError = LDEspera.texto(e);
           ctx.pedirLogin = !!(e.datos && e.datos.limite && !e.datos.conCuenta);
         })
         .then(function () { ctx.pensando = false; guardar(ctx); repintarChat(true); });
@@ -460,16 +460,8 @@
   function recuperar() { try { var j = JSON.parse(lsGet('ld-pq-ultima') || 'null'); return j && j.data && j.data.entrada ? j : null; } catch (e) { return null; } }
 
   /* ---------- carga ---------- */
-  var loaderT = null;
-  function loader(on) {
-    var l = document.getElementById('pq-loader'); if (!l) return;
-    l.style.display = on ? 'flex' : 'none';
-    clearInterval(loaderT);
-    if (on) {
-      var f = document.getElementById('pq-loader-fact'), i = Math.floor(Math.random() * DATOS_CURIOSOS.length);
-      if (f) f.textContent = DATOS_CURIOSOS[i];
-      loaderT = setInterval(function () { i = (i + 1) % DATOS_CURIOSOS.length; if (f) f.textContent = DATOS_CURIOSOS[i]; }, 6000);
-    }
+  function esperar(cancelar) {
+    return LDEspera.abrir({ id: 'parecido', tipo: 'comparar', titulo: 'Buscando la pauta que conecta', datos: DATOS_CURIOSOS, cancelar: cancelar });
   }
 
   /* ---------- vistas ---------- */
@@ -581,14 +573,17 @@
         };
         if (cuerpo.a.nombre.length < 2 || cuerpo.b.nombre.length < 2) return aviso('Escribe las dos cosas que quieres comparar.');
         if (cuerpo.intuicion.length < 8) { $('pq-int').focus(); return aviso('Antes de ver el análisis, escribe en una frase en qué crees tú que se parecen.'); }
-        msg.textContent = ''; go.disabled = true; var orig = go.textContent; go.textContent = 'Comparando…'; loader(true);
-        api('/analizar', cuerpo)
+        msg.textContent = ''; go.disabled = true; var orig = go.textContent; go.textContent = 'Comparando…';
+        var ctl = new AbortController(), cancelado = false, bien = false;
+        var espera = esperar(function () { cancelado = true; ctl.abort(); });
+        api('/analizar', cuerpo, ctl.signal)
           .then(function (d) {
+            bien = true;
             self.ctx = { chat: [], scroll: true };
             montar(out, d, self.ctx); guardar(self.ctx);
           })
-          .catch(function (e) { aviso(e.message || 'No se pudo hacer la comparación.'); })
-          .then(function () { loader(false); go.disabled = false; go.textContent = orig; });
+          .catch(function (e) { if (!cancelado) aviso(LDEspera.texto(e)); })
+          .then(function () { espera.cerrar(bien); go.disabled = false; go.textContent = orig; });
       });
       var u = opts.limpio ? null : recuperar();
       if (u) {

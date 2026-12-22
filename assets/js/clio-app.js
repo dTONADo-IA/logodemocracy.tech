@@ -44,10 +44,10 @@
   }
   function capa(c) { return '<span class="capa capa--' + c + '">' + ETQ[c] + '</span>'; }
   function go(h) { if (location.hash === h) render(); else location.hash = h; }
-  function cargando(t) { root.innerHTML = '<div class="ca"><p class="ca-spinner">' + esc(t || 'Cargando…') + '</p></div>'; }
+  function cargando(t) { root.innerHTML = '<div class="ca">' + LDEspera.html(t ? 'buscar' : 'cargar', t) + '</div>'; }
   function fallo(e, volver) {
     root.innerHTML = '<div class="ca">' + (volver ? '<a class="ca-back" href="' + volver + '">← Volver</a>' : '') +
-      '<div class="ca-note ca-note--err"><strong>No se pudo completar.</strong><br>' + esc(e && e.message || e) + '</div></div>';
+      LDEspera.error(e, render) + '</div>';
   }
   function pedirSesion() {
     var b = document.querySelector('#ld-header-auth button, #ld-header-auth a');
@@ -101,7 +101,7 @@
     root.innerHTML = '<div class="ca"><a class="ca-back" href="#">← Clío</a><h1>Investigar</h1>' +
       '<p class="ca-lead">Cuéntale a Clío qué te inquieta, con tus palabras. Clío busca los proyectos de ley que tratan ese tema y te muestra qué palabras usó para buscar.</p>' +
       '<form class="ca-search" id="caBuscarF" role="search"><input type="search" id="caQ" value="' + esc(q || '') + '" placeholder="¿Qué te inquieta?" aria-label="¿Qué te inquieta?"><button class="clio-btn clio-btn--primary" type="submit">Buscar</button></form>' +
-      '<div id="caRes">' + (q ? '<p class="ca-spinner">Consultando al Congreso…</p>' : '') + '</div></div>';
+      '<div id="caRes">' + (q ? LDEspera.html('buscar', 'Consultando al Congreso…', 'Los datos vienen de los sitios oficiales, que a veces responden lento.') : '') + '</div></div>';
     document.getElementById('caBuscarF').addEventListener('submit', function (e) { e.preventDefault(); var v = document.getElementById('caQ').value.trim(); if (v) go('#buscar/' + encodeURIComponent(v)); });
     if (!q) { document.getElementById('caQ').focus(); return; }
     try { sessionStorage.setItem('clio-inquietud', q); } catch (e) {}
@@ -116,7 +116,7 @@
           (r.ley ? ' · Ley ' + esc(r.ley) : '') + (r.estado ? ' · ' + esc(r.estado) : '') + (r.iniciativa ? ' · ' + esc(r.iniciativa) : '') + (r.fecha_ingreso ? ' · ingresó ' + fecha(r.fecha_ingreso) : '') + '</span>' + (r.coincidencias && r.coincidencias.length ? (r.cobertura === 'parte' ? '<span class="ca-item-m"><strong>Coincide con una parte</strong>' + (r.faltan && r.faltan.length ? ': no menciona «' + r.faltan.map(esc).join('», «') + '»' : '') + '</span>' : '') + '<span class="ca-item-m">Apareció por: ' + r.coincidencias.map(function (c) { return c.variante === c.palabra ? '«' + esc(c.palabra) + '»' : '«' + esc(c.variante) + '» (por ' + esc(c.palabra) + ')'; }).join(', ') + '</span>' : '') + '</a></li>';
       }).join('') + '</ul>';
       box.innerHTML = h;
-    }).catch(function (e) { var box = document.getElementById('caRes'); if (box) box.innerHTML = '<div class="ca-note ca-note--err">' + esc(e.message) + '</div>'; });
+    }).catch(function (e) { var box = document.getElementById('caRes'); if (box) box.innerHTML = LDEspera.error(e, function () { vBuscar(q); }); });
   }
 
   /* ---------- mesa de trabajo ---------- */
@@ -399,13 +399,40 @@
     return h;
   }
 
+  /* Paso manual del Senado. Tres formas de traer la página: pegar con el teclado (no pide
+     permiso), pegar con el botón (el navegador puede negarlo) o elegir el archivo guardado. */
+  var TACTIL = !!(window.matchMedia && matchMedia('(pointer: coarse)').matches);
+  var TECLA = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent) ? '⌘' : 'Ctrl';
+  function avisoSenado(txt) {
+    var m = document.getElementById('caSenMsg'); if (!m) return;
+    m.innerHTML = txt ? '<p class="ca-note ca-note--warn">' + esc(txt) + '</p>' : '';
+    if (txt) m.scrollIntoView({ block: 'nearest' });
+  }
+  function repintarSenado(aviso) {
+    var y = window.scrollY; pintarMesa(); window.scrollTo(0, y);
+    if (aviso) avisoSenado(aviso);
+  }
   function leerSenado(txt, btn) {
-    var msg = document.getElementById('caSenMsg');
-    if (String(txt).trim().length < 20) { if (msg) msg.textContent = 'No hay nada copiado todavía. Vuelve al paso 2.'; return; }
-    if (btn) btn.disabled = true; if (msg) msg.textContent = 'Leyendo…';
-    api('/senado/leer', { method: 'POST', body: { texto: txt, boletin: S.exp.meta.boletin } })
-      .then(function (r) { S.senadoPrev = r; var y = window.scrollY; pintarMesa(); window.scrollTo(0, y); var pr = root.querySelector('.ca-prop'); if (pr) pr.scrollIntoView({ block: 'center' }); })
-      .catch(function (e) { if (btn) btn.disabled = false; var m = document.getElementById('caSenMsg'); if (m) m.textContent = e.message; });
+    var msg = document.getElementById('caSenMsg'), t = String(txt || '').trim();
+    var fin = t.search(/<\/proyectos\s*>(?![\s\S]*<\/proyectos\s*>)/i); if (fin > 0) t = t.slice(0, t.indexOf('>', fin) + 1);   // lo que el navegador agregue después no es parte de los datos
+    if (t.length < 20) { avisoSenado('No hay nada copiado todavía. Vuelve al paso 2.'); return; }
+    if (t.length < 3000 && /verificaci[oó]n de seguridad|cloudflare|just a moment|eres (un )?humano|not a (ro)?bot/i.test(t)) {
+      avisoSenado('Copiaste la página de verificación, no los datos. Espera a que aparezca el texto técnico del Senado y vuelve a copiar.'); return;
+    }
+    if (btn) btn.disabled = true; if (msg) LDEspera.en(msg, 'leer', 'Leyendo lo que copiaste…');
+    api('/senado/leer', { method: 'POST', body: { texto: t, boletin: S.exp.meta.boletin } })
+      .then(function (r) { S.senadoPrev = r; repintarSenado(); var pr = document.getElementById('caSenRes'); if (pr) { pr.scrollIntoView({ block: 'center' }); pr.focus({ preventScroll: true }); } })
+      .catch(function (e) { S.senadoPrev = null; if (btn) btn.disabled = false; avisoSenado(LDEspera.texto(e)); });
+  }
+  function leerArchivoSenado(f) {
+    if (!f) return;
+    if (f.size > 4e6) { avisoSenado('Ese archivo es demasiado grande para ser la página del Senado. Revisa que sea el que guardaste.'); return; }
+    f.arrayBuffer().then(function (b) {
+      var ini = new TextDecoder('latin1').decode(b.slice(0, 200)), txt;
+      try { txt = new TextDecoder((ini.match(/encoding=["']([\w-]+)/i) || [])[1] || 'utf-8', { fatal: true }).decode(b); }
+      catch (e) { txt = new TextDecoder('windows-1252').decode(b); }
+      leerSenado(txt);
+    }).catch(function () { avisoSenado('No pude abrir ese archivo. Guárdalo de nuevo o copia la página.'); });
   }
   function htmlSenado() {
     var e = S.exp, m = e.meta.senado, fs = e.meta.fuentes.filter(function (f) { return f.manual; })[0] || {};
@@ -419,28 +446,43 @@
       (puede ? (S.senadoForm ? htmlSenadoForm(fs) : '<div class="ca-actions"><button class="clio-btn clio-btn--primary ca-bigbtn" data-act="senado-abrir">' + (conBCN ? 'Traer las votaciones del Senado' : 'Traer los datos del Senado') + ': toca aquí y te guío paso a paso</button></div>') : '') + '</div>';
   }
   function htmlSenadoForm(fs) {
-    var pv = S.senadoPrev, h = '<div class="ca-steps">';
-    h += '<div class="ca-step"><span class="ca-step-n">1</span><div><strong>Abre los datos del Senado</strong>' +
-      '<p>Toca el botón. En otra pestaña se abrirá una página llena de texto técnico, con etiquetas como «&lt;tramite&gt;» o «&lt;FECHA&gt;». Es normal: son los datos en bruto del Senado. Si te pide verificar que eres humano, hazlo (a veces la verificación pasa sola, sin que veas nada).</p>' +
-      '<a class="clio-btn clio-btn--primary ca-bigbtn" href="' + esc(fs.url) + '" target="_blank" rel="noopener">Abrir los datos del Senado ↗</a></div></div>';
-    h += '<div class="ca-step"><span class="ca-step-n">2</span><div><strong>Copia todo, hasta el final</strong>' +
-      '<p>En esa página, mantén el dedo apretado sobre el texto, toca «Seleccionar todo» y luego «Copiar». Tiene que ser la página completa: si copias solo una parte, Clío te avisará.</p></div></div>';
-    h += '<div class="ca-step"><span class="ca-step-n">3</span><div><strong>Vuelve aquí y pega</strong>' +
-      '<p>Toca el botón. Si el navegador te pide permiso para leer lo que copiaste, acéptalo.</p>' +
-      '<button class="clio-btn clio-btn--primary ca-bigbtn" data-act="senado-pegar">Pegar lo que copié</button>' +
-      '<details id="caSenManual"' + (S.senadoManual ? ' open' : '') + '><summary class="ca-more">O pégalo a mano</summary><textarea id="caSenTxt" placeholder="Mantén el dedo apretado aquí y elige «Pegar»" style="margin-top:8px;min-height:110px"></textarea>' +
-      '<div class="ca-actions"><button class="clio-btn" data-act="senado-leer">Leer lo que pegué</button></div></details></div></div>';
-    h += '<p class="ca-save" id="caSenMsg" aria-live="polite" style="text-align:left"></p>';
-    if (pv) {
-      var tr = pv.tramites || [], ini = tr[0], fin = tr[tr.length - 1];
-      h += '<div class="ca-prop"><p class="ca-kicker">Esto es lo que Clío leyó</p>' +
-        '<p><strong>' + tr.length + ' trámites</strong>' + (ini ? ' (del ' + fecha(ini.fecha) + ' al ' + fecha(fin.fecha) + ')' : '') + ' y <strong>' + (pv.votaciones || []).length + ' votaciones</strong>' + (pv.ley ? ' · Ley N° ' + esc(pv.ley) : '') + '.</p>' +
-        (ini ? '<p class="ca-muted">Primer trámite: «' + esc(ini.descripcion) + '». Último: «' + esc(fin.descripcion) + '».</p>' : '') +
-        (pv.incompleto ? '<p class="ca-note ca-note--warn">La copia parece cortada: falta el final de la página. Puedes usar lo que se leyó o volver al paso 2 y copiar todo.</p>' : '') +
-        (pv.formato === 'texto' ? '<p class="ca-muted">Leí el texto sin etiquetas: se recuperan las fechas y los trámites, pero no las votaciones. Para tener también las votaciones, copia la página del paso 1.</p>' : '') +
-        '<div class="ca-actions"><button class="clio-btn clio-btn--primary" data-act="senado-usar">Sumar al expediente</button><button class="clio-btn clio-btn--ghost" data-act="senado-otra">Volver a copiar</button></div></div>';
-    }
+    var paso = S.senadoPrev ? (S.senadoPrev.incompleto ? 2 : 4) : S.senadoPaso || 1;
+    function abre(n) { return '<li class="ca-step' + (n === paso || (n === 3 && paso === 2) ? ' is-ahora' : n < paso ? ' is-hecho' : '') + '"' + (n === paso ? ' aria-current="step"' : '') + '><span class="ca-step-n" aria-hidden="true">' + (n < paso ? '✓' : n) + '</span><div>'; }
+    var h = '<ol class="ca-steps">';
+    h += abre(1) + '<strong>Abre los datos del Senado</strong>' +
+      '<p>Se abrirá otra pestaña con texto técnico, lleno de códigos y fechas. Es normal. Si te pide verificar que eres humano, hazlo y espera a que aparezca ese texto.</p>' +
+      '<a class="clio-btn ' + (paso === 1 ? 'clio-btn--primary ' : '') + 'ca-bigbtn" id="caSenLink" href="' + esc(fs.url) + '" target="_blank" rel="noopener">Abrir los datos del Senado ↗</a></div></li>';
+    h += abre(2) + '<strong>Copia todo, hasta el final</strong>' +
+      (TACTIL ? '<p>En esa página, mantén el dedo apretado sobre el texto, toca «Seleccionar todo» y luego «Copiar».</p>'
+              : '<p>En esa página, haz clic sobre el texto. Presiona ' + TECLA + ' + A para seleccionar todo y ' + TECLA + ' + C para copiar.</p>') +
+      '<details class="ca-sen-alt"><summary class="ca-more">¿No te deja seleccionar todo?</summary>' +
+      (TACTIL ? '<p>Desde el menú de compartir del navegador, guarda la página en tus archivos y elígela aquí.</p>'
+              : '<p>Guarda la página con ' + TECLA + ' + S y elige aquí el archivo guardado. Así no hace falta copiar nada.</p>') +
+      '<label class="clio-btn ca-archivo">Elegir el archivo guardado<input type="file" id="caSenArchivo" accept=".xml,.txt,.html,.htm,.php,text/xml,application/xml,text/plain,text/html"></label></details></div></li>';
+    h += abre(3) + '<strong>Vuelve aquí y pega</strong>' +
+      (TACTIL ? '<p>Toca el botón. Si el navegador te pide permiso para leer lo que copiaste, acéptalo.</p>'
+              : '<p>Vuelve a esta pestaña y presiona ' + TECLA + ' + V. Clío lo lee de inmediato.</p>') +
+      '<button class="clio-btn ' + (paso === 2 && TACTIL ? 'clio-btn--primary ' : '') + 'ca-bigbtn" data-act="senado-pegar">Pegar lo que copié</button>' +
+      (S.senadoManual ? '<label class="ca-sen-man">Pega aquí lo que copiaste<textarea id="caSenTxt" placeholder="' + (TACTIL ? 'Mantén el dedo apretado aquí y elige «Pegar»' : 'Haz clic aquí y pega') + '"></textarea></label>' : '') + '</div></li></ol>';
+    h += '<div id="caSenMsg" aria-live="polite"></div>' + (S.senadoPrev ? htmlSenadoLeido(S.senadoPrev) : '');
     return h + '<div class="ca-actions"><button class="clio-btn clio-btn--ghost" data-act="senado-cerrar">Cancelar</button></div>';
+  }
+  // Lo que se leyó, punto por punto, antes de sumarlo al expediente.
+  function htmlSenadoLeido(pv) {
+    var tr = pv.tramites || [], vo = pv.votaciones || [], fechas = tr.map(function (x) { return x.fecha; }).sort();
+    var nominal = vo.filter(function (v) { return (v.nominal || []).length; }).length, texto = pv.formato === 'texto';
+    function fila(estado, txt) { return '<li class="es-' + estado + '"><span aria-hidden="true" data-no-i18n>' + (estado === 'ok' ? '✓' : estado === 'no' ? '✕' : '?') + '</span><span>' + txt + '</span></li>'; }
+    var h = '<div class="ca-prop" id="caSenRes" tabindex="-1"><strong>' + (pv.incompleto ? 'La copia está cortada' : 'Esto es lo que Clío leyó') + '</strong><ul class="ca-sen-rev">';
+    h += fila('ok', 'Corresponde al boletín ' + esc(pv.boletin));
+    h += pv.incompleto ? fila('no', 'Falta el final de la página') : texto ? fila('duda', 'No se puede comprobar si está completa') : fila('ok', 'Está completa, hasta el final');
+    h += tr.length ? fila(pv.incompleto ? 'duda' : 'ok', 'Trámites leídos: ' + tr.length + ', del ' + fecha(fechas[0]) + ' al ' + fecha(fechas[fechas.length - 1])) : fila('no', 'No trae trámites');
+    h += vo.length ? fila(nominal ? 'ok' : 'duda', 'Votaciones leídas: ' + vo.length + '. Con el voto de cada senador: ' + nominal) : fila('no', 'No trae votaciones');
+    h += '</ul>';
+    if (pv.incompleto) h += '<p>Vuelve al paso 2 y copia la página completa. Si la sumas así, el expediente avisará que puede faltar información.</p>';
+    else if (texto) h += '<p>Tu navegador copió el texto sin sus etiquetas, y por eso no aparecen las votaciones. Para tenerlas, guarda la página como archivo y elígelo en el paso 2.</p>';
+    var otra = 'data-act="senado-otra">Volver a copiar</button>', usar = 'data-act="senado-usar">' + (pv.incompleto ? 'Sumar lo que se leyó' : 'Sumar al expediente') + '</button>';
+    return h + '<div class="ca-actions">' + (pv.incompleto ? '<button class="clio-btn clio-btn--primary" ' + otra + '<button class="clio-btn clio-btn--ghost" ' + usar
+      : '<button class="clio-btn clio-btn--primary" ' + usar + '<button class="clio-btn clio-btn--ghost" ' + otra) + '</div></div>';
   }
   function htmlAsistente() {
     var i = S.inv;
@@ -478,16 +520,16 @@
   function guardarConfig(c) {
     S.inv.config = c; var y = window.scrollY; pintarMesa(); window.scrollTo(0, y);
     api('/investigaciones/' + S.inv.id, { method: 'PUT', body: { config: c } }).then(function (d) { S.inv.config = d.config; })
-      .catch(function (e) { alert('No se pudo guardar la configuración: ' + e.message); });
+      .catch(function (e) { alert('No se pudo guardar la configuración: ' + LDEspera.texto(e)); });
   }
   function enviarChat(txt) {
     S.inv.chat = (S.inv.chat || []).concat([{ rol: 'persona', texto: txt }]); pintarMesa();
-    var m2 = document.getElementById('caChatMsg'); if (m2) m2.textContent = 'El asistente está pensando…';
+    var m2 = document.getElementById('caChatMsg'); if (m2) LDEspera.en(m2, 'conversar', 'El asistente está pensando…');
     api('/investigaciones/' + S.inv.id + '/asistente', { method: 'POST', body: { mensaje: txt } }).then(function (d) {
       S.inv.chat.push({ rol: 'ia', texto: d.respuesta, propuesta: d.propuesta }); S.restantes = d.restantes; pintarMesa();
       var c = document.getElementById('caChat'); if (c && c.lastElementChild) c.lastElementChild.scrollIntoView({ block: 'end' });
     }).catch(function (e) {
-      S.inv.chat.pop(); pintarMesa(); var m3 = document.getElementById('caChatMsg'); if (m3) m3.textContent = e.message;
+      S.inv.chat.pop(); pintarMesa(); var m3 = document.getElementById('caChatMsg'); if (m3) m3.textContent = LDEspera.texto(e);
       var inp = document.getElementById('caChatIn'); if (inp) inp.value = txt;
     });
   }
@@ -554,7 +596,7 @@
           var c = document.getElementById('caCheck'); if (c) c.innerHTML = htmlChecklist();
           var b = document.getElementById('caEnviar'); if (b) b.disabled = !d.checklist.listo;
           var s2 = document.getElementById('caSave'); if (s2) s2.textContent = 'Guardado en tu cuenta';
-        }).catch(function (e) { var s3 = document.getElementById('caSave'); if (s3) s3.textContent = 'No se pudo guardar: ' + e.message; });
+        }).catch(function (e) { var s3 = document.getElementById('caSave'); if (s3) s3.textContent = 'No se pudo guardar: ' + LDEspera.texto(e); });
     }, inmediato ? 0 : 900);
   }
   function togglePin(ref) {
@@ -588,9 +630,9 @@
     }
     if (t.hasAttribute('data-ab')) { var kk = t.getAttribute('data-ab'); S.abiertas[kk] = !S.abiertas[kk]; var y0 = window.scrollY; pintarMesa(); window.scrollTo(0, y0); return; }
     if (t.hasAttribute('data-nom')) {
-      var idv = t.getAttribute('data-nom'); t.disabled = true; t.textContent = 'Consultando a la Cámara…';
+      var idv = t.getAttribute('data-nom'); t.disabled = true; LDEspera.en(t, 'buscar', 'Consultando a la Cámara…');
       api('/votacion/' + encodeURIComponent(idv)).then(function (d) { S.nominal[idv] = d.votos || []; var y1 = window.scrollY; pintarMesa(); window.scrollTo(0, y1); })
-        .catch(function (e) { t.disabled = false; t.textContent = 'No se pudo: ' + e.message; });
+        .catch(function (e) { t.disabled = false; t.textContent = 'No se pudo: ' + LDEspera.texto(e); });
       return;
     }
     if (t.hasAttribute('data-etapa')) { var g = t.getAttribute('data-etapa'); S.abiertas[g] = !S.abiertas[g]; var y = window.scrollY; pintarMesa(); window.scrollTo(0, y); return; }
@@ -604,9 +646,9 @@
     }
     if (act === 'prensa-buscar') {
       var pf = document.getElementById('caPrM').value, pq = document.getElementById('caPrQ').value, pd = +document.getElementById('caPrD').value, pm = document.getElementById('caPrMsg');
-      S.prensa = { fecha: pf, palabras: pq, dias: pd, res: null }; t.disabled = true; pm.textContent = 'Buscando en el archivo de noticias (puede tardar hasta un minuto)…';
+      S.prensa = { fecha: pf, palabras: pq, dias: pd, res: null }; t.disabled = true; LDEspera.en(pm, 'buscar', 'Buscando en el archivo de noticias (puede tardar hasta un minuto)…');
       api('/prensa?fecha=' + encodeURIComponent(pf) + '&dias=' + pd + '&q=' + encodeURIComponent(pq)).then(function (r) { S.prensa.res = r; var y5 = window.scrollY; pintarMesa(); window.scrollTo(0, y5); })
-        .catch(function (e) { S.prensa.res = { cobertura: true, articulos: [], aviso: e.message, guiadas: e.data && e.data.guiadas }; var y6 = window.scrollY; pintarMesa(); window.scrollTo(0, y6); });
+        .catch(function (e) { S.prensa.res = { cobertura: true, articulos: [], aviso: LDEspera.texto(e), guiadas: e.data && e.data.guiadas }; var y6 = window.scrollY; pintarMesa(); window.scrollTo(0, y6); });
       return;
     }
     if (act === 'cv-comparar') {
@@ -616,31 +658,30 @@
       if (va.camara !== vb.camara) { cm.textContent = 'Esas votaciones son de cámaras distintas (' + va.camara + ' y ' + vb.camara + '). Compara dos de la misma cámara: son personas distintas.'; return; }
       var alc = function (v) { var t = ((v.tipo || '') + ' ' + (v.tema || '')).toLowerCase(); return /en general/.test(t) ? 'g' : /en particular/.test(t) && !/art[ií]culo|inciso|n[uú]mero|letra/.test(t) ? 'p' : 'x:' + t.slice(0, 40); };
       S.cvAlcance = alc(va) !== alc(vb);
-      t.disabled = true; cm.textContent = 'Consultando el voto de cada parlamentario…';
+      t.disabled = true; LDEspera.en(cm, 'buscar', 'Consultando el voto de cada parlamentario…');
       var traer = function (v) { return nominalDe(v) ? Promise.resolve() : api('/votacion/' + encodeURIComponent(v.idCamara)).then(function (d) { S.nominal[v.idCamara] = d.votos || []; }); };
       Promise.all([traer(va), traer(vb)]).then(function () {
         if (!nominalDe(va).length || !nominalDe(vb).length) throw new Error('Una de las votaciones no trae el detalle por parlamentario.');
         S.cv = { a: ia, b: ib, res: compararVotos(va, vb), alcanceDistinto: S.cvAlcance }; var y4 = window.scrollY; pintarMesa(); window.scrollTo(0, y4);
-      }).catch(function (e) { t.disabled = false; cm.textContent = e.message; });
+      }).catch(function (e) { t.disabled = false; cm.textContent = LDEspera.texto(e); });
       return;
     }
-    if (act === 'senado-abrir') { S.senadoForm = true; var y2 = window.scrollY; pintarMesa(); window.scrollTo(0, y2); return; }
-    if (act === 'senado-cerrar') { S.senadoForm = false; S.senadoPrev = null; S.senadoManual = false; pintarMesa(); return; }
+    if (act === 'senado-abrir') { S.senadoForm = true; S.senadoPaso = 1; S.senadoPrev = null; repintarSenado(); return; }
+    if (act === 'senado-cerrar') { S.senadoForm = false; S.senadoPrev = null; S.senadoManual = false; S.senadoPaso = 1; repintarSenado(); return; }
     if (act === 'senado-pegar') {
-      var m0 = document.getElementById('caSenMsg');
-      if (!navigator.clipboard || !navigator.clipboard.readText) { S.senadoManual = true; pintarMesa(); var m1 = document.getElementById('caSenMsg'); if (m1) m1.textContent = 'Tu navegador no deja pegar con un botón. Pégalo a mano en el cuadro de abajo.'; return; }
+      var aMano = function (txt) { S.senadoManual = true; repintarSenado(txt); var c = document.getElementById('caSenTxt'); if (c) c.focus(); };
+      if (!navigator.clipboard || !navigator.clipboard.readText) { aMano('Este navegador no deja pegar con un botón. Pégalo en el cuadro del paso 3.'); return; }
+      LDEspera.en(document.getElementById('caSenMsg'), 'leer', 'Leyendo lo que copiaste…');
       navigator.clipboard.readText().then(function (txt) { leerSenado(txt, t); })
-        .catch(function () { S.senadoManual = true; pintarMesa(); var m2 = document.getElementById('caSenMsg'); if (m2) m2.textContent = 'No pude leer lo que copiaste (el navegador no dio permiso). Pégalo a mano en el cuadro de abajo.'; });
-      if (m0) m0.textContent = 'Leyendo lo que copiaste…';
+        .catch(function () { aMano('El navegador no dio permiso para leer lo que copiaste. Pégalo en el cuadro del paso 3.'); });
       return;
     }
-    if (act === 'senado-leer') { leerSenado((document.getElementById('caSenTxt') || {}).value || '', t); return; }
-    if (act === 'senado-otra') { S.senadoPrev = null; pintarMesa(); return; }
+    if (act === 'senado-otra') { S.senadoPrev = null; S.senadoPaso = 2; repintarSenado(); return; }
     if (act === 'senado-usar') {
       var sen = S.senadoPrev, bol = S.exp.meta.boletin; if (!sen) return; t.disabled = true;
       var p = (S.inv && editable()) ? (S.inv.senado = sen, api('/investigaciones/' + S.inv.id, { method: 'PUT', body: { senado: sen } })) : (S.senadoLocal[bol] = sen, Promise.resolve());
-      p.then(function () { return cargarExpediente(bol); }).then(function (exp) { S.senadoForm = false; S.senadoPrev = null; S.exp = exp; pintarMesa(); })
-        .catch(function (e) { t.disabled = false; alert(e.message); });
+      p.then(function () { return cargarExpediente(bol); }).then(function (exp) { S.senadoForm = false; S.senadoPrev = null; S.senadoManual = false; S.senadoPaso = 1; S.exp = exp; pintarMesa(); })
+        .catch(function (e) { t.disabled = false; alert(LDEspera.texto(e)); });
       return;
     }
     if (act === 'login') pedirSesion();
@@ -649,18 +690,32 @@
       api('/investigaciones', { method: 'POST', body: { boletin: S.exp.meta.boletin, tituloProyecto: S.exp.ficha.titulo } })
         .then(function (inv) { var sl = S.senadoLocal[S.exp.meta.boletin], q = inquietud(), body = {}; if (sl) body.senado = sl; if (q && !/^\d/.test(q)) body.pregunta = q.charAt(0).toUpperCase() + q.slice(1); return Object.keys(body).length ? api('/investigaciones/' + inv.id, { method: 'PUT', body: body }).then(function () { return inv; }) : inv; })
         .then(function (inv) { S.tab = 'exp'; location.replace('#inv/' + inv.id); })
-        .catch(function (e) { t.disabled = false; alert(e.message); });
+        .catch(function (e) { t.disabled = false; alert(LDEspera.texto(e)); });
     } else if (act === 'enviar') {
       if (!confirm('Al enviarla, Clío fija una copia del expediente oficial de hoy y la investigación pasa a revisión. Mientras se revisa no podrás editarla. ¿Enviar?')) return;
       t.disabled = true;
       api('/investigaciones/' + S.inv.id + '/enviar', { method: 'POST' }).then(function (d) { S.inv = d; pintarMesa(); window.scrollTo(0, 0); })
-        .catch(function (e) { t.disabled = false; if (e.data && e.data.checklist) { S.inv.checklist = e.data.checklist; pintarMesa(); } alert(e.message); });
+        .catch(function (e) { t.disabled = false; if (e.data && e.data.checklist) { S.inv.checklist = e.data.checklist; pintarMesa(); } alert(LDEspera.texto(e)); });
     } else if (act === 'retirar') {
-      api('/investigaciones/' + S.inv.id + '/retirar', { method: 'POST' }).then(function (d) { S.inv = d; pintarMesa(); }).catch(function (e) { alert(e.message); });
+      api('/investigaciones/' + S.inv.id + '/retirar', { method: 'POST' }).then(function (d) { S.inv = d; pintarMesa(); }).catch(function (e) { alert(LDEspera.texto(e)); });
     } else if (act === 'borrar') {
       if (!confirm('¿Borrar esta investigación? No se puede deshacer.')) return;
-      api('/investigaciones/' + S.inv.id, { method: 'DELETE' }).then(function () { S.inv = null; go('#mis'); }).catch(function (e) { alert(e.message); });
+      api('/investigaciones/' + S.inv.id, { method: 'DELETE' }).then(function () { S.inv = null; go('#mis'); }).catch(function (e) { alert(LDEspera.texto(e)); });
     }
+  });
+  root.addEventListener('click', function (ev) {
+    if (!ev.target.closest('#caSenLink')) return;
+    S.senadoPaso = 2; setTimeout(function () { if (S.senadoForm) repintarSenado(); }, 0);   // después de abrir la pestaña
+  });
+  root.addEventListener('change', function (ev) { if (ev.target.id === 'caSenArchivo') leerArchivoSenado(ev.target.files[0]); });
+  // Pegar con el teclado en cualquier parte de la página: no necesita permiso del navegador.
+  document.addEventListener('paste', function (ev) {
+    if (!S.senadoForm || !S.exp || !document.getElementById('caSenMsg')) return;
+    var en = ev.target && ev.target.closest && ev.target.closest('input, textarea');
+    if (en && en.id !== 'caSenTxt') return;
+    var txt = ev.clipboardData && ev.clipboardData.getData('text/plain');
+    if (!txt) return;
+    ev.preventDefault(); leerSenado(txt);
   });
   root.addEventListener('submit', function (ev) {
     if (ev.target.id !== 'caChatF') return;
@@ -740,14 +795,14 @@
     var c = (document.getElementById('caRevCom') || {}).value || '';
     if (d === 'publicar' && !confirm('¿Publicar esta investigación? Quedará visible para todos en «Investigaciones publicadas».')) return;
     api('/revision/' + S.rev.id, { method: 'POST', body: { decision: d, comentario: c } })
-      .then(function () { go('#revision'); }).catch(function (e) { alert(e.message); });
+      .then(function () { go('#revision'); }).catch(function (e) { alert(LDEspera.texto(e)); });
   }
 
   /* ---------- enrutador ---------- */
   function render() {
     var h = decodeURIComponent(location.hash.replace(/^#/, ''));
     var parts = h.split('/'), r = parts[0], arg = parts.slice(1).join('/');
-    if (r !== 'exp' && r !== 'inv') { S.inv = null; S.exp = null; S.tab = 'exp'; S.abiertas = {}; S.senadoForm = false; S.senadoPrev = null; S.cv = null; S.prensa = null; }
+    if (r !== 'exp' && r !== 'inv') { S.inv = null; S.exp = null; S.tab = 'exp'; S.abiertas = {}; S.senadoForm = false; S.senadoPrev = null; S.senadoManual = false; S.senadoPaso = 1; S.cv = null; S.prensa = null; }
     if (r === 'buscar') vBuscar(arg);
     else if (r === 'exp') vMesa(arg, null);
     else if (r === 'inv') vMesa(null, arg);

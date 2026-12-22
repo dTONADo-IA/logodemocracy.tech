@@ -13,9 +13,9 @@ const { generateGeminiReview } = require("./sophiaGeminiReview");
 const VERSIONS = {
   protocol: "4.0",
   engine: SophiaEngineV4.version || "4.0",
-  semantic_review: "2.0",
+  semantic_review: "2.1",
   fact_checker: "1.0",
-  gemini_review: "1.0"
+  gemini_review: "1.1"
 };
 
 const evaluateText = SophiaEngineV4.evaluate.bind(SophiaEngineV4);
@@ -78,10 +78,11 @@ async function evaluate({ text }) {
             if (inf.saltos && Array.isArray(inf.saltos) && inf.saltos.length > 0) {
               inf.saltos.forEach(salto => {
                 activacionesRutaInf.push({
+                  id_senal: `RUTA-INF:${salto && salto.tipo ? salto.tipo : activacionesRutaInf.length}`,
                   atomo: null,
                   criterio: "RUTA-INF - Ruta Inferencial (Dato→Interpretación→Causalidad→Generalización→Propuesta)",
                   fragmento: text ? text.substring(0, 1500) : "Fragmento no disponible",
-                  perfil: localResult.perfil_documental || localResult.perfil || "No especificado",
+                  perfil: localResult.naturaleza_documental || "No especificado",
                   fase: "fase2",
                   indicador_activado: typeof salto === 'string' ? salto : JSON.stringify(salto),
                   severidad_base: inf.penalizacion || inf.puntaje || inf.severidad_base || 0
@@ -102,8 +103,7 @@ async function evaluate({ text }) {
     if (totalActivaciones.length > 0) {
       try {
         const review = await procesarPenalizaciones(totalActivaciones, text);
-        const fallosRevision = review.filter(e => e.revision_semantica && e.revision_semantica.confianza === 0 &&
-          String(e.revision_semantica.razon || "").startsWith("Fallo en el análisis"));
+        const fallosRevision = review.filter(e => e.revision_semantica?.error_tecnico === true);
         if (fallosRevision.length > 0) {
           etapasFallidas.push(`semantic_review:${fallosRevision.length}_de_${review.length}`);
         }
@@ -195,7 +195,7 @@ async function evaluate({ text }) {
   console.log("🤖 PIPELINE STEP 4: Revisión de Gemini...");
   let geminiReview = null;
   try {
-    geminiReview = await generateGeminiReview(text, localResult, confiabilidadFactual);
+    geminiReview = await generateGeminiReview(text, localResult, confiabilidadFactual, semanticReview);
     console.log("✅ Revisión de Gemini completada");
   } catch (llmError) {
     console.error("❌ Error en Gemini review:", llmError);

@@ -91,7 +91,7 @@
       '.ld-ins-toast{position:fixed;left:16px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:10002;display:flex;align-items:center;gap:12px;' +
       'max-width:min(360px,calc(100vw - 110px));padding:12px 16px;border-radius:14px;background:var(--ld-card,#fff);color:var(--ld-text,#222);' +
       'border:1px solid var(--ld-border,#ddd);box-shadow:0 10px 30px rgba(0,0,0,.2);font:14px/1.35 Inter,system-ui,sans-serif;animation:ld-ins-in .25s ease-out}' +
-      '.ld-ins-toast strong{display:block;font-size:15px}.ld-ins-toast small{color:var(--ld-muted,#666)}' +
+      '.ld-ins-toast p{margin:0}.ld-ins-n{font-size:15px;font-weight:700}.ld-ins-s{font-size:12.5px;color:var(--ld-muted,#666)}' +
       '.ld-ins-toast a{color:var(--ld-accent,#1f7a3f);font-weight:600;text-decoration:none}' +
       '@keyframes ld-ins-in{from{transform:translateY(16px);opacity:0}to{transform:none;opacity:1}}' +
       '@media (prefers-reduced-motion:reduce){.ld-ins-toast{animation:none}}';
@@ -115,9 +115,8 @@
     var el = document.createElement('div');
     el.className = 'ld-ins-toast';
     el.setAttribute('role', 'status');
-    el.setAttribute('data-no-i18n', '');
-    el.innerHTML = medalla(true) + '<div><small>Nueva insignia</small><strong>' + i.nombre + '</strong>' +
-      '<a href="/pages/rey-filosofo.html#insignias">Ver mis insignias</a></div>';
+    el.innerHTML = medalla(true) + '<div><p class="ld-ins-s">Nueva insignia</p><p class="ld-ins-n">' + i.nombre + '</p>' +
+      '<a href="/pages/rey-filosofo.html#insignias">Ver mi progreso</a></div>';
     document.body.appendChild(el);
     setTimeout(function () { el.remove(); siguiente(); }, 5200);
   }
@@ -213,7 +212,16 @@
     };
   }
 
-  window.LDInsignias = { catalogo: CATALOGO, porId: POR_ID, otorgar: otorgar, ganadas: ganadas, medalla: medalla, recargar: function () { cacheServidor = null; return ganadas(); } };
+  // Cuánto falta para una insignia que se gana por cantidad: { van, meta } o null si no se cuenta.
+  function avance(id) {
+    var c = leer(LS_CUENTA);
+    for (var i = 0; i < REGLAS_API.length; i++) {
+      for (var n in REGLAS_API[i].metas) if (REGLAS_API[i].metas[n] === id && +n > 1) return { van: Math.min(c[REGLAS_API[i].cuenta] || 0, +n), meta: +n };
+    }
+    return null;
+  }
+
+  window.LDInsignias = { avance: avance, catalogo: CATALOGO, porId: POR_ID, otorgar: otorgar, ganadas: ganadas, medalla: medalla, recargar: function () { cacheServidor = null; return ganadas(); } };
 
   observarFetch();
   function arrancar() { sincronizarPrincipia(); setTimeout(revisarNuevas, 1500); }

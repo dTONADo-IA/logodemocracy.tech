@@ -231,7 +231,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     // ─── Documento de librería personal ────────────────
     if (typeof name === 'string' && name.indexOf('lib://') === 0) {
-      content.innerHTML = "Cargando...";
+      content.innerHTML = LDEspera.html('leer', 'Abriendo el documento…');
       try {
         const parts = name.replace('lib://', '').split('/');
         const libId = parts[0];
@@ -294,27 +294,39 @@ document.addEventListener("DOMContentLoaded", () => {
         return;
       } catch (err) {
         console.error(err);
-        content.innerHTML = "Error cargando documento personal.";
+        content.innerHTML = LDEspera.error(err, () => loadDocument(name));
         return;
       }
     }
 
     // ─── Documento público ─────────────────────────────
     try {
-      content.innerHTML = "Cargando...";
+      content.innerHTML = LDEspera.html('leer', 'Abriendo el documento…');
       const filePath = `/pages/academy/content/${name}`;
       window.__ldLastDoc = name;
-      let res = null;
+      let res = null, __sinTraducir = false;
       const __lang = (window.LDI18N && window.LDI18N.current && window.LDI18N.current()) || 'es';
       if (__lang !== 'es') {
         try { const r2 = await fetch(`/pages/academy/content-i18n/${__lang}/${name}`); if (r2.ok) res = r2; } catch (e) { /* se muestra el espanol */ }
       }
+      __sinTraducir = !res && __lang !== 'es';
       if (!res) res = await fetch(filePath);
-      if (!res.ok) throw new Error("No se pudo cargar: " + filePath);
+      if (!res.ok) throw new Error(`Error ${res.status}`);
 
       const rawText = await res.text();
       const { meta, body } = parseFrontmatter(rawText);
       content.innerHTML = (window.LDMath ? window.LDMath.parse(body) : marked.parse(body));
+      /* un texto en español se lee de izquierda a derecha aunque la página esté en árabe */
+      if (__sinTraducir) { content.setAttribute('lang', 'es'); content.setAttribute('dir', 'ltr'); }
+      else { content.removeAttribute('lang'); content.removeAttribute('dir'); }
+      if (__sinTraducir) {
+        const aviso = document.createElement('p');
+        aviso.className = 'ac-sin-traducir';
+        aviso.setAttribute('role', 'note');
+        aviso.dir = document.documentElement.dir || 'ltr';
+        aviso.textContent = 'Este documento todavía no está traducido. Lo ves en español.';
+        content.prepend(aviso);
+      }
 
       if (currentDocumentAnalysis && currentDocumentAnalysis.docId !== name) {
         currentDocumentAnalysis = null;
@@ -352,7 +364,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     } catch (err) {
       console.error(err);
-      content.innerHTML = "Error cargando documento.";
+      content.innerHTML = LDEspera.error(err, () => loadDocument(name));
     }
   }
 

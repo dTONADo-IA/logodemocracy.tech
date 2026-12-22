@@ -54,6 +54,15 @@ function habilitada(p, ahora = new Date()) {
   if (!p.perfil) return { ok: false, paso: 'valores', error: 'Primero completa tu perfil de valores.' };
   return { ok: true };
 }
+// Vuelve a comprobar a la persona durante la conversación: pudo quedar suspendida o perder
+// su acceso después de entrar, y nadie sigue conversando en un grupo que ya no es el suyo.
+async function exigirEnGrupo(req, grupo) {
+  const p = await personaDe(req);
+  const e = habilitada(p);
+  if (!e.ok) throw fallo(e.error || 'Aún no puedes conversar.', 403, e.paso);
+  if (p.verif.grupo !== grupo) throw fallo('Esta conversación es de otro espacio.', 403);
+  return p;
+}
 async function exigirHabilitada(req) {
   const p = await personaDe(req);
   const h = habilitada(p);
@@ -61,4 +70,4 @@ async function exigirHabilitada(req) {
   return p;
 }
 
-module.exports = { h, fallo, idDe, esModerador, esProbador, personaDe, habilitada, exigirHabilitada, listaEnv };
+module.exports = { h, fallo, idDe, esModerador, esProbador, personaDe, habilitada, exigirHabilitada, exigirEnGrupo, listaEnv };

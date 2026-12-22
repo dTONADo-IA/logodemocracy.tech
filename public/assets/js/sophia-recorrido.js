@@ -81,10 +81,55 @@
     });
     return pts;
   }
-  function semanticFor(data, atomo) {
+  /* Revisiones de la IA que corresponden a este punto. Se emparejan por señal;
+     los informes guardados antes de id_senal se emparejan por átomo. */
+  function semanticFor(data, p) {
+    var ids = arr(p.inf.atomos_activados).map(function (a) { return a.id_senal; }).filter(Boolean);
+    var esRuta = /^RUTA-INF/.test(String(p.inf.criterio || ''));
     return arr(data.semantic_review).filter(function (it) {
-      return it && typeof it === 'object' && atomo && (pick(it, ['atomo', 'atom', 'ATOMO_CAUSALIDAD']) === atomo);
+      if (!it || typeof it !== 'object') return false;
+      if (esRuta) return /^RUTA-INF/.test(String(it.criterio || ''));
+      if (it.id_senal && ids.length) return ids.indexOf(it.id_senal) >= 0;
+      return !!p.atomo && pick(it, ['atomo', 'atom']) === p.atomo;
     });
+  }
+  var CATEGORIA_IA = {
+    infraccion_confirmada: 'La IA coincide con la señal del motor.',
+    uso_legitimo: 'La IA la considera un falso positivo: uso legítimo.',
+    uso_metadiscursivo: 'La IA la considera un falso positivo: el texto habla sobre el concepto.',
+    uso_critico: 'La IA la considera un falso positivo: el texto critica ese uso.',
+    uso_ironico: 'La IA la considera un falso positivo: es una ironía.',
+    uso_hipotetico: 'La IA la considera un falso positivo: es una hipótesis.',
+    uso_cita: 'La IA la considera un falso positivo: es una cita de otra persona.',
+    ambiguo: 'La IA no pudo decidir.'
+  };
+  var MOTIVO_DESCARTE = {
+    pregunta: 'está en una pregunta',
+    negacion: 'hay una negación cerca',
+    cita: 'parece una cita o las palabras de otra persona',
+    hipotesis: 'está en una hipótesis',
+    contraindicador: 'otra expresión del texto la matiza'
+  };
+  /* Los informes guardados antes de error_tecnico traen la falla en la razón. */
+  function revisionFallo(it) {
+    var r = it && it.revision_semantica;
+    return !!r && (r.error_tecnico === true || (r.confianza === 0 && /^Fallo en el análisis/.test(String(r.razon || ''))));
+  }
+  function veredictoHtml(it) {
+    if (revisionFallo(it)) return '<p>La IA no pudo revisar esta señal. El resultado del motor no depende de ella.</p>';
+    var r = (it && it.revision_semantica) || {};
+    var v = CATEGORIA_IA[r.categoria] || pick(it, ['resultado', 'result', 'veredicto']);
+    var raz = pick(it, ['razon', 'reason', 'observacion', 'descripcion', 'explicacion']);
+    return (v ? '<p><b>' + esc(v) + '</b></p>' : '') + (raz ? '<p class="sr-muted">' + esc(raz) + '</p>' : '') +
+      (r.requiere_revision_humana ? '<p class="sr-muted">La IA tiene poca seguridad en esta lectura: conviene que la revises.</p>' : '');
+  }
+  /* Fragmento con la palabra que activó la señal destacada. */
+  function fragmentoConIndicador(ev) {
+    var frag = String(ev.fragmento || ''), p = ev.posicion_indicador, s = ev.posicion_segmento;
+    if (!p || !s) return esc(frag);
+    var i = p.inicio - s.inicio, j = p.fin - s.inicio;
+    if (!(i >= 0 && j > i && j <= frag.length)) return esc(frag);
+    return esc(frag.slice(0, i)) + '<strong class="sr-ind">' + esc(frag.slice(i, j)) + '</strong>' + esc(frag.slice(j));
   }
   function resaltar(texto, pts) {
     var ranges = [];
@@ -106,12 +151,26 @@
   }
 
   /* ---------- píldoras ---------- */
+  /* El motor reconoce palabras en español: en otro idioma, un cero no significa nada. */
+  function pareceEspanol(texto) {
+    var w = String(texto || '').toLowerCase().match(/[\p{L}]+/gu) || [];
+    if (w.length < 6) return !/[^\u0000-\u024f\u2000-\u20ff]/.test(texto || '');
+    var es = /^(el|la|los|las|un|una|que|de|del|en|y|es|son|por|para|con|no|se|su|al|lo|más|pero|como|porque|esto|esta|este)$/;
+    var otros = /^(the|and|of|to|is|are|le|les|des|et|est|du|der|die|das|und|ist|il|che|di|gli|sono|não|os|as|uma|do|da|na|ya|wa|ni|kwa)$/;
+    var a = 0, b = 0;
+    w.forEach(function (x) { if (es.test(x)) a++; else if (otros.test(x)) b++; });
+    return a / w.length >= 0.12 && a >= b;
+  }
+
   function cardApertura(data, pts, texto) {
     var n = pts.length;
     var words = texto ? texto.trim().split(/\s+/).filter(Boolean).length : 0;
     var nat = data.naturaleza_documental ? (NATURALEZA[data.naturaleza_documental] || data.naturaleza_documental) + (data.hibrido ? ' (híbrido)' : '') : null;
     var cautela = data.naturaleza_documental && (data.confianza_clasificacion || 0) < 0.5
       ? '<p class="sr-muted">SOPHIA no pudo establecer con suficiente confianza qué tipo de texto es; interprétalo con cautela.</p>' : '';
+    if (texto && !pareceEspanol(texto)) {
+      cautela = '<p class="sr-aviso" role="note">El motor de SOPHIA reconoce palabras en español. Como tu texto parece estar en otro idioma, puede no haber detectado señales que sí existen: no tomes un cero como un buen resultado.</p>' + cautela;
+    }
     var riesgo = data.riesgo ? RIESGO_TXT[data.riesgo] || data.riesgo : null;
     var head = n === 0 ? 'No identifiqué puntos de atención' : (n === 1 ? 'Hay un punto que vale la pena examinar' : 'Hay ' + n + ' puntos que valen la pena examinar');
     return '<article class="sr-card" data-key="apertura" data-label="Inicio">' +
@@ -162,22 +221,28 @@
     var g = glosarioDe(p.atomo);
     var preg = (cid && PREGUNTA[cid]) || '¿Qué hay aquí que valga la pena examinar?';
     var frag = p.evid && p.evid.fragmento;
-    var sem = semanticFor(data, p.atomo);
+    var sem = semanticFor(data, p);
     var atomosAct = arr(p.inf.atomos_activados);
+    var d = (data.definiciones_aplicadas || {})[p.atomo] || null;
+    var idsPunto = atomosAct.map(function (a) { return a.id_senal; });
+    var evs = arr(data.evidencias).filter(function (e) { return e && e.id_senal && idsPunto.indexOf(e.id_senal) >= 0; });
     var semHtml = sem.length ? '<details><summary>Lectura con IA de este punto <span class="sr-muted" style="margin-left:8px">(Capa 2)</span></summary><div class="sr-in">' +
       sem.map(function (it) {
-        var res = pick(it, ['resultado', 'result', 'veredicto']), raz = pick(it, ['razon', 'reason', 'observacion', 'descripcion', 'explicacion']);
-        return (res ? '<p><b>' + esc(res) + '</b></p>' : '') + (raz ? '<p class="sr-muted">' + esc(raz) + '</p>' : '');
+        return (sem.length > 1 && it.fragmento && p.atomo ? '<p class="sr-frag">“' + esc(it.fragmento) + '”</p>' : '') + veredictoHtml(it);
       }).join('') + '</div></details>' : '';
     var traza = '<details><summary>Cómo lo detectó el motor <span class="sr-muted" style="margin-left:8px">(Capa 1)</span></summary><div class="sr-in"><dl>' +
       '<dt>Dimensión</dt><dd>' + esc(faseNombre(p.fase)) + '</dd>' +
       '<dt>Criterio</dt><dd>' + esc(p.inf.criterio || nombre) + '</dd>' +
       '<dt>Átomo</dt><dd>' + atomBtn(p.atomo) + '</dd>' +
-      (atomosAct.length ? '<dt>Activaciones</dt><dd>' + atomosAct.map(function (a) {
+      (evs.length ? '<dt>Lo que activó la señal</dt><dd>' + evs.map(function (e) {
+        return '<div class="sr-act"><b>«' + esc(e.indicador_activado) + '»</b><span class="sr-frag">' + fragmentoConIndicador(e) + '</span></div>'; }).join('') + '</dd>' : '') +
+      (!evs.length && atomosAct.length ? '<dt>Activaciones</dt><dd>' + atomosAct.map(function (a) {
         return esc(a.atomo) + (a.segmento !== undefined ? ' · segmento ' + (Number(a.segmento) + 1) : '') + (a.heredado ? ' · heredado' : ''); }).join('<br>') + '</dd>' : '') +
       '<dt>Estado</dt><dd>' + (p.mitigado ? 'Señal contextualizada: el motor encontró algo en el texto que la matiza.' : 'Señal activa: vale la pena examinar.') + '</dd>' +
       (p.inf.meta_regla_aplicada ? '<dt>Meta-regla</dt><dd>' + esc(p.inf.meta_regla_aplicada) + '</dd>' : '') +
-      (g ? '<dt>Definición</dt><dd>' + esc(g.definicion) + '</dd>' : '') + '</dl></div></details>';
+      (d || g ? '<dt>Definición</dt><dd>' + esc(d ? d.definicion_base : g.definicion) + '</dd>' : '') +
+      (d && d.definicion_contextual ? '<dt>En este tipo de texto</dt><dd>' + esc(d.definicion_contextual) + '</dd>' : '') +
+      '</dl>' + (evs.length ? '<p class="sr-muted">El motor reconoce palabras y frases, no su significado. Por eso la señal es una invitación a revisar, no una prueba.</p>' : '') + '</div></details>';
     return '<article class="sr-card" data-key="p' + p.n + '" data-label="Punto ' + (p.n + 1) + '">' +
       rv('<span class="sr-tag l1">Punto ' + (p.n + 1) + ' de ' + total + ' · ' + esc(faseNombre(p.fase)) + '</span>', 0) +
       rv('<h2>' + esc(nombre) + '</h2>', 1) +
@@ -255,10 +320,14 @@
         '<ul>' + g.observaciones.map(function (o) { return '<li>' + (typeof o === 'string' ? esc(o) : '<b>' + esc(o.tipo || '') + '</b> ' + esc(o.descripcion || o.texto || '')) + '</li>'; }).join('') + '</ul>' : '<p>' + esc(g.observaciones) + '</p>');
     }
     if (sem.length) {
+      var fallidas = sem.filter(revisionFallo).length;
+      var falsos = sem.filter(function (it) { return it && it.revision_semantica && it.revision_semantica.falso_positivo === true; }).length;
+      if (falsos) parts += '<p><b>Señales que la IA considera falsos positivos: ' + falsos + ' de ' + sem.length + '</b></p><p class="sr-muted">El conteo del motor no cambia. Compara ambas lecturas y decide tú.</p>';
+      if (fallidas) parts += '<p class="sr-muted">Señales que la IA no pudo revisar: ' + fallidas + ' de ' + sem.length + '</p>';
       parts += '<details><summary>Revisión de cada señal del motor (' + sem.length + ')</summary><div class="sr-in">' + sem.map(function (it) {
         if (!it || typeof it !== 'object') return '<p>' + esc(it) + '</p>';
-        var a = pick(it, ['atomo', 'atom', 'ATOMO_CAUSALIDAD']), c = pick(it, ['criterio', 'criterion']), r = pick(it, ['resultado', 'result', 'veredicto']), z = pick(it, ['razon', 'reason', 'observacion', 'descripcion', 'explicacion']);
-        return '<p>' + (a ? '<span class="sr-muted">' + esc(a) + (c ? ' · ' + esc(c) : '') + '</span><br>' : '') + (r ? '<b>' + esc(r) + '</b> ' : '') + (z ? esc(z) : '') + '</p>';
+        var a = pick(it, ['atomo', 'atom']), c = pick(it, ['criterio', 'criterion']);
+        return '<div class="sr-act"><span class="sr-muted">' + esc(a || 'Ruta inferencial') + (a && c ? ' · ' + esc(c) : '') + (it.indicador_activado && a ? ' · «' + esc(it.indicador_activado) + '»' : '') + '</span>' + veredictoHtml(it) + '</div>';
       }).join('') + '</div></details>';
     }
     var preg = g && arr(g.preguntas_reflexivas).length ? '<div class="sr-ask"><small>Para pensar</small><ul style="margin:6px 0 0;padding-left:18px">' + g.preguntas_reflexivas.map(function (p) { return '<li style="font-size:16px">' + esc(p) + '</li>'; }).join('') + '</ul></div>' : '';
@@ -277,6 +346,15 @@
     pts.forEach(function (p) { if (p.atomo) atomos[p.atomo] = (atomos[p.atomo] || 0) + 1; });
     var atomosHtml = Object.keys(atomos).length ? Object.keys(atomos).map(function (a) { return atomBtn(a) + ' ×' + atomos[a]; }).join('<br>') : 'Ninguno se activó';
     var auth = md.authority_map && typeof md.authority_map === 'object' ? Object.keys(md.authority_map).map(function (k) { return '<dt>' + esc(k) + '</dt><dd>' + esc(typeof md.authority_map[k] === 'object' ? JSON.stringify(md.authority_map[k]) : md.authority_map[k]) + '</dd>'; }).join('') : '';
+    var desc = arr(data.senales_descartadas), noEval = arr(data.atomos_no_evaluados), MAX = 30;
+    var descHtml = desc.length ? '<details><summary>Señales que el motor descartó (' + desc.length + ')</summary><div class="sr-in"><p class="sr-muted">Encontró la palabra, pero el contexto la descartó. No suman al conteo.</p>' +
+      desc.slice(0, MAX).map(function (x) {
+        return '<div class="sr-act"><b>«' + esc(x.indicador) + '»</b> <span class="sr-muted">' + esc(critNombre(x.criterio)) + '</span><span class="sr-frag">' +
+          fragmentoConIndicador({ fragmento: x.fragmento, posicion_indicador: x.posicion, posicion_segmento: x.posicion_segmento }) + '</span>' +
+          '<span class="sr-muted">Motivo: ' + esc(MOTIVO_DESCARTE[x.motivo] || x.motivo) + (x.contraindicador ? ' («' + esc(x.contraindicador) + '»)' : '') + '</span></div>'; }).join('') +
+      (desc.length > MAX ? '<p class="sr-muted">Se muestran las primeras ' + MAX + '.</p>' : '') + '</div></details>' : '';
+    var noEvalHtml = noEval.length ? '<details><summary>Criterios que el motor no pudo evaluar (' + noEval.length + ')</summary><div class="sr-in"><p class="sr-muted">No tiene reglas para ellos en este tipo de texto. Que no aparezcan no significa que estén bien.</p><ul>' +
+      noEval.map(function (x) { return '<li>' + esc(x.criterio) + ' ' + esc(critNombre(x.criterio)) + '</li>'; }).join('') + '</ul></div></details>' : '';
     return '<article class="sr-card" data-key="traza" data-label="Trazabilidad">' +
       rv('<span class="sr-tag l1">Trazabilidad</span>', 0) +
       rv('<h2>Cómo se obtuvo este resultado</h2><p>Los puntos y su conteo los calcula el <b>motor determinista</b>: reglas explícitas, el mismo texto produce el mismo resultado. La lectura con IA se muestra aparte y no los modifica. Así puedes comprobar, repetir y discutir cada hallazgo.</p>', 1) +
@@ -284,7 +362,7 @@
         '<dt>Huella del texto</dt><dd data-huella>calculando…</dd>' +
         '<dt>Fecha del análisis</dt><dd>' + esc(new Date().toLocaleString('es-CL')) + '</dd>' +
         '<dt>Átomos activados</dt><dd>' + atomosHtml + '</dd>' +
-        (md.evidence_density !== undefined ? '<dt>Densidad de evidencia</dt><dd>' + esc(Number(md.evidence_density).toFixed(4)) + '</dd>' : '') + auth + '</dl>', 2) +
+        (md.evidence_density !== undefined ? '<dt>Densidad de evidencia</dt><dd>' + esc(Number(md.evidence_density).toFixed(4)) + '</dd>' : '') + auth + '</dl>' + descHtml + noEvalHtml, 2) +
       rv('<p class="sr-muted" style="margin-top:14px">La huella (SHA-256) identifica el texto exacto que se analizó: si cambias una coma, cambia.</p>', 3) + '</article>';
   }
 

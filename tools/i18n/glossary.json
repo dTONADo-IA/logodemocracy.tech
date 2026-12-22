@@ -38,5 +38,47 @@
   "Academia": "Academy",
   "Mi Biblioteca": "My Library",
   "Átomos Cognitivos": "Cognitive Atoms"
+ },
+ "ru": {
+  "Rey Filósofo": "Царь-философ",
+  "Prótesis cognitiva": "Когнитивный протез",
+  "Academia": "Академия",
+  "Átomos Cognitivos": "Когнитивные атомы"
+ },
+ "zh": {
+  "Rey Filósofo": "哲人王",
+  "Prótesis cognitiva": "认知假体",
+  "Academia": "学院",
+  "Átomos Cognitivos": "认知原子"
+ },
+ "ja": {
+  "Rey Filósofo": "哲人王",
+  "Prótesis cognitiva": "認知プロテーゼ",
+  "Academia": "アカデミア",
+  "Átomos Cognitivos": "認知アトム"
+ },
+ "hi": {
+  "Rey Filósofo": "दार्शनिक राजा",
+  "Prótesis cognitiva": "संज्ञानात्मक प्रोस्थेसिस",
+  "Academia": "अकादमी",
+  "Átomos Cognitivos": "संज्ञानात्मक एटम"
+ },
+ "ar": {
+  "Rey Filósofo": "الملك الفيلسوف",
+  "Prótesis cognitiva": "الدعامة المعرفية",
+  "Academia": "الأكاديمية",
+  "Átomos Cognitivos": "الذرّات المعرفية"
+ },
+ "sw": {
+  "Rey Filósofo": "Mfalme Mwanafalsafa",
+  "Prótesis cognitiva": "Kiungo bandia cha kifikra",
+  "Academia": "Akademia",
+  "Átomos Cognitivos": "Atomu za Kifikra"
+ },
+ "zu": {
+  "Rey Filósofo": "Inkosi Efilosofi",
+  "Prótesis cognitiva": "Isithasiselo sokuqonda",
+  "Academia": "I-Akhademi",
+  "Átomos Cognitivos": "Ama-athomu Okuqonda"
  }
 }

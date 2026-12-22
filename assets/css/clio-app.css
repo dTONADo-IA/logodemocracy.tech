@@ -140,13 +140,36 @@ button.ca-item[disabled] { opacity: .6; cursor: default; }
 .clio-badge.module-badge--avatar { padding: 0; overflow: hidden; background: transparent; }
 .clio-badge .module-badge-img { width: 100%; height: 100%; object-fit: cover; display: block; }
 
-/* Senado: pasos guiados */
-.ca-steps { display: grid; gap: 12px; margin: 12px 0 4px; }
-.ca-step { display: flex; gap: 12px; align-items: flex-start; background: var(--ld-card); border: 1px solid var(--ld-border); border-radius: 12px; padding: 12px 14px; }
-.ca-step p { margin: 4px 0 10px; font-size: 14px; color: var(--ld-muted); }
-.ca-step-n { flex: none; width: 30px; height: 30px; border-radius: 50%; background: var(--ld-accent); color: var(--ld-on-accent); display: grid; place-items: center; font-weight: 700; }
+/* Senado: pasos guiados. Una sola línea une los pasos; el actual se destaca y los hechos se apagan. */
+.md-main .document-content ol.ca-steps, ol.ca-steps { list-style: none; margin: 14px 0 6px; padding: 0; }
+.ca-steps > .ca-step { position: relative; display: flex; gap: 14px; align-items: flex-start; margin: 0; padding: 0 0 22px; }
+.ca-step:not(:last-child)::before { content: ""; position: absolute; inset-inline-start: 14px; top: 34px; bottom: 4px; width: 2px; background: var(--ld-border); }
+.ca-step > div { flex: 1; min-width: 0; }
+.ca-step strong { font-size: 16px; line-height: 30px; }
+.ca-step p { margin: 2px 0 10px; font-size: 15px; line-height: 1.5; color: var(--ld-muted); }
+.ca-step-n { flex: none; width: 30px; height: 30px; box-sizing: border-box; border-radius: 50%; border: 2px solid var(--ld-border); color: var(--ld-muted); display: grid; place-items: center; font-weight: 700; font-size: 14px; }
+.ca-step.is-ahora .ca-step-n { background: var(--ld-accent); border-color: var(--ld-accent); color: var(--ld-on-accent); }
+.ca-step.is-ahora p { color: var(--ld-text); }
+.ca-step.is-hecho .ca-step-n { border-color: var(--ld-accent); color: var(--ld-accent); }
+.ca-sen-alt { margin: 0 0 4px; }
+.ca-sen-alt p { margin-top: 8px; }
+.ca-archivo { position: relative; display: inline-flex; align-items: center; min-height: 44px; cursor: pointer; }
+.ca-archivo input { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer; font-size: 0; }
+.ca-archivo:focus-within { outline: 2px solid var(--ld-accent); outline-offset: 2px; }
+.ca-sen-man { display: block; margin-top: 12px; font-size: 15px; font-weight: 600; }
+.ca-sen-man textarea { display: block; width: 100%; box-sizing: border-box; min-height: 96px; margin-top: 6px; }
+#caSenRes { font-size: 15px; }
+#caSenRes:focus { outline: none; }
+#caSenRes > strong { font-size: 17px; }
+.md-main .document-content ul.ca-sen-rev, ul.ca-sen-rev { list-style: none; margin: 10px 0; padding: 0; }
+.ca-sen-rev li { display: flex; gap: 10px; margin: 0 0 6px; }
+.ca-sen-rev li > span:first-child { flex: none; width: 1.2em; text-align: center; font-weight: 700; color: var(--ld-accent); }
+.ca-sen-rev .es-no > span:first-child, .ca-sen-rev .es-duda > span:first-child { color: var(--ld-text); }
 .ca-bigbtn { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 18px; font-size: 15px; text-align: center; text-decoration: none; width: 100%; box-sizing: border-box; }
 
 /* Auditoría: citas de hechos */
 .ca-cita{font-family:inherit;text-decoration:underline dotted}
 .ca-row--marca{outline:2px solid var(--clio-accent,#c58b2a);outline-offset:2px;transition:outline-color .3s}
+
+/* En el teléfono el encabezado no queda fijo: las pestañas suben hasta el borde */
+@media (max-width: 640px) { .ca-tabs { top: 0; } }

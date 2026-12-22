@@ -5,6 +5,7 @@
 // Solo interpreta activaciones ya producidas por Capa 1. No modifica IRD, átomos ni puntajes.
 
 const { askVertex } = require("./vertexClient");
+const { describeAtom } = require("../assets/js/sophiaEngineV4");
 
 // ─── Umbrales y Constantes ────────────────────────────────
 const UMBRAL_CONFIANZA = 0.65; // Bajo este umbral, se marca para revisión humana
@@ -88,12 +89,15 @@ function validarRespuestaLLM(parsed) {
 /**
  * Extrae una ventana de contexto acotada alrededor del fragmento.
  */
-function extraerContexto(fragmento, documentoCompleto) {
+function extraerContexto(fragmento, documentoCompleto, inicio) {
   if (!fragmento || typeof documentoCompleto !== 'string') {
     return fragmento || '';
   }
 
-  const idx = documentoCompleto.indexOf(fragmento);
+  // Si el motor informó la posición, se usa: un mismo fragmento puede
+  // repetirse y la primera aparición no siempre es la que activó la señal.
+  const posicionValida = Number.isInteger(inicio) && documentoCompleto.startsWith(fragmento, inicio);
+  const idx = posicionValida ? inicio : documentoCompleto.indexOf(fragmento);
   if (idx === -1) {
     return fragmento;
   }
@@ -104,10 +108,30 @@ function extraerContexto(fragmento, documentoCompleto) {
 }
 
 /**
+ * Definición operacional del átomo, tomada del diccionario del motor.
+ */
+function seccionDefinicion(evidencia) {
+  const d = evidencia.atomo ? describeAtom(evidencia.atomo, evidencia.perfil) : null;
+  if (!d) return "";
+  return `
+DEFINICIÓN OPERACIONAL DEL ÁTOMO (es el único criterio con el que debes juzgar la activación):
+- Definición: ${d.definicion_base}
+- En este tipo de texto: ${d.definicion_contextual}
+- Evidencia esperada: ${d.evidencia_esperada}
+
+El motor activó el átomo solo porque encontró la palabra o frase indicada en "Indicador activado". Que esté presente no prueba que se cumpla la definición: compáralas.
+`;
+}
+
+/**
  * Analiza una activación de Capa 1 para determinar si es un falso positivo contextual.
  */
 async function analizarPenalizacion(evidencia, documentoCompleto) {
-  const contextoAcotado = extraerContexto(evidencia.fragmento, documentoCompleto);
+  const contextoAcotado = extraerContexto(
+    evidencia.fragmento,
+    documentoCompleto,
+    evidencia.posicion_segmento && evidencia.posicion_segmento.inicio
+  );
 
   const prompt = `Eres el Revisor Semántico de Capa 3 de SOPHIA.
 
@@ -128,7 +152,7 @@ DATOS DE LA ACTIVACIÓN DE CAPA 1:
 - Fragmento: "${evidencia.fragmento || ''}"
 - Indicador activado: ${evidencia.indicador_activado || 'No especificado'}
 - Severidad base: ${evidencia.severidad_base || 'No especificado'}
-
+${seccionDefinicion(evidencia)}
 CONTEXTO EXCLUSIVO DE LA EVIDENCIA:
 """
 ${contextoAcotado}
@@ -188,6 +212,7 @@ Responde ÚNICAMENTE con el siguiente formato JSON:
       falso_positivo: false,
       confianza: 0,
       requiere_revision_humana: true,
+      error_tecnico: true,
       razon: `Fallo en el análisis: ${error.message}`
     };
   }

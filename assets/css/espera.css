@@ -1,0 +1,78 @@
+/* Espera y errores comunes · ver assets/js/platform/ui/Espera.js
+   Prefijo ld-esp. Los colores salen de themes.css. */
+.ld-espera, .ld-esp-error, .ld-esp-fondo, .ld-esp-ic { --esp-ink: var(--ld-text, #1f2328); --esp-mut: var(--ld-muted, #57534a); --esp-acc: var(--ld-accent, #1a7f37); }
+.ld-espera { display: flex; align-items: center; gap: 16px; padding: 20px 0; color: var(--esp-ink); text-align: start; }
+.ld-espera p, .ld-esp-error p { margin: 0 !important; }
+.ld-esp-c { min-width: 0; max-width: 56ch; }
+.ld-espera .ld-esp-t { font-weight: 600; font-size: 16px; line-height: 1.4; color: var(--esp-ink); }
+.ld-espera .ld-esp-n { font-size: 15px; line-height: 1.5; color: var(--esp-mut); }
+.ld-espera .ld-esp-n:empty { display: none; }
+.ld-espera .ld-esp-s { flex: none; font-size: 15px; font-variant-numeric: tabular-nums; color: var(--esp-mut); }
+.ld-espera [hidden] { display: none !important; }
+
+.ld-esp-ic { flex: none; width: 56px; height: 56px; overflow: visible; fill: none; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+.ld-esp-ic .t { stroke: var(--esp-mut, currentColor); opacity: .55; }
+.ld-esp-ic .a { stroke: var(--esp-acc, currentColor); }
+.ld-esp-ic .a.f { fill: var(--esp-acc); fill-opacity: .16; }
+.ld-esp-ic .t.f { fill: var(--esp-mut); fill-opacity: .16; }
+.ld-esp-ic .a.s { fill: var(--ld-bg, #fff); fill-opacity: .8; }
+
+/* una línea */
+.ld-espera--mini { display: inline-flex; gap: 8px; padding: 0; vertical-align: middle; }
+.ld-espera--mini .ld-esp-ic { width: 24px; height: 24px; stroke-width: 7; }
+.ld-espera--mini .ld-esp-t { font-size: inherit; font-weight: inherit; color: inherit; }
+.ld-espera--mini .ld-esp-s { font-size: .92em; }
+
+/* pantalla de espera */
+.ld-esp-fondo { position: fixed; inset: 0; z-index: 999999; overflow: auto; display: flex; padding: 24px; background: var(--ld-bg, #f6f3ec); }
+.ld-espera--panel { display: block; width: 100%; max-width: 620px; margin: auto; padding: 0; outline: none; font-family: Inter, system-ui, sans-serif; }
+.ld-esp-cab { display: flex; align-items: center; gap: 28px; }
+.ld-espera--panel .ld-esp-ic { width: 128px; height: 128px; stroke-width: 3; }
+.ld-espera--panel h2.ld-esp-t { margin: 0 0 8px; font: 600 clamp(24px, 4vw, 32px)/1.15 Fraunces, Georgia, serif; text-wrap: balance; }
+.ld-esp-tiempo { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; font-size: 16px; line-height: 1.5; color: var(--esp-mut); }
+.ld-espera--panel .ld-esp-s { font-size: 20px; font-weight: 600; color: var(--esp-ink); }
+.ld-espera .ld-esp-sub { margin-top: 28px !important; font-weight: 600; font-size: 16px; }
+.ld-esp-pasos { margin: 8px 0 0; padding-inline-start: 20px; font-size: 16px; line-height: 1.6; color: var(--esp-ink); }
+.ld-esp-pasos li { margin: 2px 0; }
+.ld-esp-pasos li::marker { color: var(--esp-acc); }
+.ld-espera.ld-espera--panel .ld-esp-n { margin-top: 20px !important; font-size: 16px; color: var(--esp-ink); }
+.ld-espera .ld-esp-dato { margin-top: 24px !important; padding-top: 20px; border-top: 1px solid var(--ld-border, #d3ccbb); min-height: 7.2em; font-size: 15px; line-height: 1.6; color: var(--esp-mut); }
+
+.ld-esp-btn { min-height: 44px; margin-top: 16px; padding: 10px 20px; border: 1px solid var(--ld-border, #d3ccbb); border-radius: 8px; background: var(--ld-card, #fcfaf5); color: var(--ld-text, #1f2328); font: 600 16px/1.2 Inter, system-ui, sans-serif; cursor: pointer; }
+.ld-esp-btn:hover { border-color: var(--ld-accent, #1a7f37); }
+.ld-esp-btn:focus-visible { outline: 3px solid var(--ld-accent, #1a7f37); outline-offset: 2px; }
+.ld-esp-btn:disabled { opacity: .6; cursor: default; }
+
+.ld-esp-error { padding: 20px; margin: 16px 0; border: 1px solid var(--ld-border, #d3ccbb); border-radius: 8px; background: var(--ld-card, #fcfaf5); color: var(--esp-ink); font-size: 16px; line-height: 1.55; text-align: start; }
+.ld-esp-error p { max-width: 60ch; color: var(--esp-ink); }
+.ld-esp-error p.ld-esp-t { margin-bottom: 4px !important; font-weight: 600; }
+
+@media (max-width: 560px) {
+  .ld-esp-cab { flex-direction: column; align-items: flex-start; gap: 16px; }
+  .ld-espera--panel .ld-esp-ic { width: 72px; height: 72px; }
+  .ld-espera .ld-esp-sub { margin-top: 20px !important; }
+}
+
+/* movimiento: solo si la persona no pidió reducirlo */
+@media (prefers-reduced-motion: no-preference) {
+  .ld-esp-ic .l1, .ld-esp-ic .l2, .ld-esp-ic .l3 { stroke-dasharray: 1; stroke-dashoffset: 1; animation: ld-esp-linea 3.6s ease-in-out infinite; }
+  .ld-esp-ic .l2 { animation-name: ld-esp-linea2; }
+  .ld-esp-ic .l3 { animation-name: ld-esp-linea3; }
+  .ld-esp-ic .izq { animation: ld-esp-izq 3.2s ease-in-out infinite; }
+  .ld-esp-ic .der { animation: ld-esp-der 3.2s ease-in-out infinite; }
+  .ld-esp-ic .lupa { animation: ld-esp-lupa 4s ease-in-out infinite; }
+  .ld-esp-ic .hoja { transform-origin: 48px 48px; animation: ld-esp-hoja 2.6s ease-in-out infinite; }
+  .ld-esp-ic .b1, .ld-esp-ic .b2, .ld-esp-ic .b3 { animation: ld-esp-b1 2.4s ease-out infinite; }
+  .ld-esp-ic .b2 { animation-name: ld-esp-b2; }
+  .ld-esp-ic .b3 { animation-name: ld-esp-b3; }
+}
+@keyframes ld-esp-linea { 0% { stroke-dashoffset: 1; } 25%, 85% { stroke-dashoffset: 0; opacity: 1; } 95%, 100% { stroke-dashoffset: 0; opacity: 0; } }
+@keyframes ld-esp-linea2 { 0%, 25% { stroke-dashoffset: 1; } 50%, 85% { stroke-dashoffset: 0; opacity: 1; } 95%, 100% { stroke-dashoffset: 0; opacity: 0; } }
+@keyframes ld-esp-linea3 { 0%, 50% { stroke-dashoffset: 1; } 68%, 85% { stroke-dashoffset: 0; opacity: 1; } 95%, 100% { stroke-dashoffset: 0; opacity: 0; } }
+@keyframes ld-esp-izq { 0%, 100% { transform: translateX(-9px); } 50% { transform: translateX(4px); } }
+@keyframes ld-esp-der { 0%, 100% { transform: translateX(9px); } 50% { transform: translateX(-4px); } }
+@keyframes ld-esp-lupa { 0%, 100% { transform: translate(-16px, -12px); } 30% { transform: translate(6px, -10px); } 60% { transform: translate(-14px, 12px); } 80% { transform: translate(4px, 12px); } }
+@keyframes ld-esp-hoja { 0%, 10% { transform: scaleX(1); } 70%, 80% { transform: scaleX(-1); opacity: 1; } 90% { transform: scaleX(-1); opacity: 0; } 91% { transform: scaleX(1); opacity: 0; } 100% { transform: scaleX(1); opacity: 1; } }
+@keyframes ld-esp-b1 { 0% { transform: translateY(-14px); opacity: 0; } 15%, 90% { transform: none; opacity: .55; } 100% { opacity: 0; } }
+@keyframes ld-esp-b2 { 0%, 15% { transform: translateY(-14px); opacity: 0; } 32%, 90% { transform: none; opacity: .55; } 100% { opacity: 0; } }
+@keyframes ld-esp-b3 { 0%, 32% { transform: translateY(-14px); opacity: 0; } 50%, 90% { transform: none; opacity: 1; } 100% { opacity: 0; } }

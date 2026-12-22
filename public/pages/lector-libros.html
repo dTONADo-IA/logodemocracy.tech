@@ -8,11 +8,13 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Literata:opsz,wght@7..72,400;7..72,600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/assets/css/themes.css?v=20261216_231207">
-  <link rel="stylesheet" href="/assets/css/lector-libros.css?v=20261219">
+  <link rel="stylesheet" href="/assets/css/themes.css?v=20261222">
+  <link rel="stylesheet" href="/assets/css/lector-libros.css?v=20261222">
   <script src="/assets/js/theme.js?v=20261216_231207"></script>
   <meta name="ld-i18n" content="common,lector-libros">
-  <script src="/assets/js/i18n.js?v=20261216_233514" defer></script>
+  <script src="/assets/js/i18n.js?v=20261222" defer></script>
+<link rel="stylesheet" href="/assets/css/espera.css?v=1">
+<script src="/assets/js/platform/ui/Espera.js?v=1"></script>
 </head>
 <body class="lb">
   <header class="lb-top" id="lbTop">
@@ -28,7 +30,7 @@
 
   <main class="lb-stage" id="lbStage" aria-live="polite">
     <div class="lb-flow" id="lbFlow" data-no-i18n tabindex="-1"></div>
-    <div class="lb-state" id="lbEstado"><div class="lb-spinner" aria-hidden="true"></div><p>Trayendo el libro desde Project Gutenberg…</p></div>
+    <div class="lb-state" id="lbEstado"><p>Trayendo el libro desde Project Gutenberg…</p></div>
   </main>
 
   <footer class="lb-bottom" id="lbBottom">
@@ -51,7 +53,7 @@
     <div class="lb-row"><span>Tamaño de letra</span><div class="lb-seg"><button type="button" data-aj="menos" aria-label="Letra más pequeña">A−</button><button type="button" data-aj="mas" aria-label="Letra más grande">A+</button></div></div>
     <div class="lb-row"><span>Tipo de letra</span><div class="lb-seg"><button type="button" data-aj="serif" aria-pressed="true">Libro</button><button type="button" data-aj="sans" aria-pressed="false">Simple</button></div></div>
     <div class="lb-row"><span>Interlineado</span><div class="lb-seg"><button type="button" data-aj="junto">Junto</button><button type="button" data-aj="amplio">Amplio</button></div></div>
-    <div class="lb-row"><span>Color</span><div class="theme-switch"><button type="button" class="theme-cycle lb-theme" data-theme-cycle aria-label="Cambiar color"><span class="ts-dot" aria-hidden="true"></span><span>Cambiar</span><span class="ts-live" role="status" aria-live="polite"></span></button></div></div>
+    <div class="lb-row"><span>Color</span><div class="theme-switch"><button type="button" class="theme-cycle lb-theme" data-theme-cycle aria-label="Cambiar color"><span class="ts-dot" aria-hidden="true"></span><span>Cambiar</span><span class="ts-live" data-no-i18n role="status" aria-live="polite"></span></button></div></div>
     <p class="lb-ayuda">Toca el borde derecho para avanzar y el izquierdo para volver. También puedes deslizar el dedo o usar las flechas del teclado. Toca el centro para mostrar u ocultar los menús.</p>
   </aside>
 
@@ -64,7 +66,7 @@
   <script src="/assets/js/platform/identity/AuthService.js"></script>
   <script src="/assets/js/platform/api/ApiClient.js"></script>
   <script src="/assets/js/rey-filosofo-lecturas.js?v=20261219"></script>
-  <script src="/assets/js/lector-libros.js?v=20261219"></script>
-<script src="/assets/js/platform/ui/RFTutorDock.js?v=20261220c" defer></script>
+  <script src="/assets/js/lector-libros.js?v=20261222"></script>
+<script src="/assets/js/platform/ui/RFTutorDock.js?v=20261222b" defer></script>
 </body>
 </html>

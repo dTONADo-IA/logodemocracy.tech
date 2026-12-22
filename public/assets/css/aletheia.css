@@ -165,3 +165,19 @@ body { font-family: 'IBM Plex Mono', monospace; }
   padding: 14px;
   margin-top: 14px;
 }
+
+/* ── Teléfono y tablet: el menú lateral pasa arriba del contenido ── */
+.topbar .topbar-right { width: auto; flex-direction: row; align-items: center; margin-inline-start: auto; padding-top: 0; border-top: 0; flex-shrink: 1; min-width: 0; }
+.topbar .mobile-menu-btn { margin-inline-start: 8px; width: 44px; height: 44px; }
+.topbar .lang { white-space: nowrap; }
+.footer { padding-left: 20px; padding-right: 20px; }
+@media (max-width: 760px) {
+  .layout { flex-direction: column; }
+  .layout > .sidebar, .layout > .sidebar.collapsed { position: static; width: 100%; min-width: 0; max-width: none; height: auto; max-height: none; border-right: 0; border-bottom: 1px solid var(--p-border); }
+  .layout > .sidebar .sidebar-content, .layout > .sidebar.collapsed .sidebar-content { display: flex; }
+  .layout > .sidebar .sidebar-rail, .layout > .sidebar .sidebar-status { display: none; }
+  .aletheia-nav-item { min-height: 44px; font-size: 0.85rem; }
+  .document { width: 100%; min-width: 0; }
+  .topbar .user-menu, .topbar .lang { display: none; }
+  .aletheia-btn { min-height: 44px; }
+}
