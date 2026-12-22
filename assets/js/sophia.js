@@ -2132,6 +2132,16 @@ this._animateBars(out);
     }
   },
 
+  // Texto enviado desde otra página (Aletheia): queda escrito, y la persona decide si lo analiza.
+  recibirTexto() {
+    let texto = '';
+    try { texto = sessionStorage.getItem('ld_texto_sophia') || ''; sessionStorage.removeItem('ld_texto_sophia'); } catch (e) { return; }
+    if (!texto) return;
+    if (!document.getElementById('evalInput')) this.navigate('informe');
+    const input = document.getElementById('evalInput');
+    if (input) { input.value = texto; input.focus(); }
+  },
+
   init() {
     try {
       console.log('🚀 Inicializando SOPHIA...');
@@ -2142,6 +2152,7 @@ this._animateBars(out);
         });
       });
       this.navigate('analisis');
+      this.recibirTexto();
       console.log('✅ SOPHIA inicializada con éxito');
     } catch (e) {
       console.error(`❌ Error en init: ${e.message}`);

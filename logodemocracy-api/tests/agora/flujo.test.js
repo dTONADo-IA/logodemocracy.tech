@@ -498,3 +498,32 @@ test('protección: la IA revisa el final y reintenta si falló', async () => {
     assert.equal((await ficha(p0)).suspendida, true);
   } finally { logos.vigilar = original; console.error = callar; }
 });
+
+test('aviso por correo: llega al equipo sin datos de nadie, sin repetirse y sin frenar la conversación', async () => {
+  reiniciar();
+  const correo = require(path.join(SRC, 'services/emailService'));
+  const original = correo.sendTransactionalEmail;
+  const claves = ['BREVO_API_KEY', 'BREVO_SENDER_EMAIL', 'AGORA_AVISOS_CORREO', 'AGORA_MODERADORES'];
+  const antes = claves.map(k => process.env[k]);
+  Object.assign(process.env, { BREVO_API_KEY: 'prueba', BREVO_SENDER_EMAIL: 'no-responder@ld.cl', AGORA_AVISOS_CORREO: 'uno@ld.cl, dos@ld.cl' });
+  const enviados = [];
+  correo.sendTransactionalEmail = async m => { enviados.push(m); };
+  try {
+    const { a, cid } = await parAdolescente();
+    await Conversacion.updateOne({ _id: cid }, { $set: { prueba: false } });
+    const mal = () => llamar(C.enviar, { user: a, params: { id: cid }, body: { texto: 'A veces me quiero matar y no sé qué hacer' } });
+    no(await mal(), 422);
+    assert.deepEqual(enviados.map(m => m.toEmail), ['uno@ld.cl', 'dos@ld.cl'], 'un correo por persona del equipo');
+    const todo = JSON.stringify(enviados);
+    assert.match(enviados[0].subject, /^Urgente/);
+    for (const x of ['matar', 'teo', 'tina', String(a._id), cid]) assert.ok(!todo.includes(x), 'no debe incluir «' + x + '»');
+    no(await mal(), 422);
+    assert.equal(enviados.length, 2, 'la misma alerta no se repite');
+    assert.equal(await Alerta.countDocuments({ conversacionId: cid }), 2, 'en el panel quedan todas');
+    correo.sendTransactionalEmail = async () => { throw new Error('caído'); };
+    ok(await llamar(C.reportar, { user: a, params: { id: cid }, body: { motivo: 'acoso' } }), 'el reporte funciona aunque falle el correo');
+  } finally {
+    correo.sendTransactionalEmail = original;
+    claves.forEach((k, i) => { if (antes[i] === undefined) delete process.env[k]; else process.env[k] = antes[i]; });
+  }
+});

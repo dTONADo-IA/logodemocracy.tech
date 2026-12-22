@@ -18,6 +18,7 @@ const ContextAssembler = require('./ContextAssembler');
 const EventDetector = require('./EventDetector');
 const FSMManager = require('./FSMManager');
 const RFResponseGenerator = require('./RFResponseGenerator');
+const documentText = require('./documentText');
 const hypothesisEngine = require('./hypothesisEngine');
 const evidenceRecorder = require('./evidenceRecorder');
 
@@ -125,7 +126,13 @@ const RFKernel = {
 
     if (externalContext) {
       ctx.sophiaAudit = externalContext.metadata?.sophiaAudit || externalContext.metadata || externalContext;
-      ctx.cognitiveAsset = externalContext.asset || externalContext;
+      if (isAcademia(externalContext) && externalContext.asset) {
+        const separado = documentText.separar(externalContext);
+        ctx.cognitiveAsset = separado.asset;
+        ctx.documentText = separado.texto;
+      } else {
+        ctx.cognitiveAsset = externalContext.asset || externalContext;
+      }
     }
 
     // 2. Dueño de la evidencia y modo de la escalera de ayuda.
