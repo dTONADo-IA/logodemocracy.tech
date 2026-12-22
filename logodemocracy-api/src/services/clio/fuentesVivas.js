@@ -397,7 +397,7 @@ async function armarExpediente(boletinTexto, senadoPegado) {
   const base = { fecha_ingreso: ficha.fecha_ingreso, fecha_publicacion: ficha.fecha_publicacion };
   return {
     meta: { boletin: full, pais: 'CL', version: 'vivo-6', consultado, capas: { HECHO: 'Hecho', PATRON: 'Patrón', HIPOTESIS: 'Hipótesis', OPACIDAD: 'Zona oscura', PREGUNTA: 'Pregunta' }, fuentes: [fC, fB, fS].filter(Boolean), estado_fuentes: estado,
-      bcn: fB ? { tramites: bcn.tramites.length } : null,
+      bcn: fB ? { tramites: bcn.tramites.length, guardado: bcn.guardado || null } : null,
       senado: sp ? { formato: sp.formato, tramites: (sp.tramites || []).length, votaciones: (sp.votaciones || []).length, pegadoAt: sp.pegadoAt || null, incompleto: !!sp.incompleto } : null },
     ficha, hitos, votaciones,
     patrones: calcularPatrones(base, votaciones, hitos, { completa: !!fB || !!(sp && (sp.tramites || []).length) }),
