@@ -82,14 +82,17 @@ Plataforma en español (Chile), con interfaz en otros 12 idiomas, para examinar 
 - **IA:** el presupuesto diario (`AI_DAILY_LIMIT_USD`) cubre todos los módulos. Clío, Ágora y Parecido pasan por `modules/presupuestoIA.js`; el resto, por `vertexClient.js`. Groq se cuenta a costo 0 por su cuota gratuita (si se paga: `AI_GROQ_INPUT_USD_PER_1M` y `AI_GROQ_OUTPUT_USD_PER_1M`). La revisión de cuidado de Ágora registra su gasto, pero nunca se bloquea. El cupo diario por persona de Sophia, Logos y el tutor está en `middlewares/cupoIA.js`: por cuenta, o por conexión sin cuenta; se ajusta con `SOPHIA_IA_DIA_CUENTA`, `SOPHIA_IA_DIA_INVITADO` y sus equivalentes `LOGOS_` y `TUTOR_`. Falta un cupo para la creación de bibliotecas. Al llegar al límite, Sophia entrega un informe parcial.
 - **Aletheia:** ya no entrega un veredicto fijo. Muestra preguntas de revisión y lleva el texto a Sophia; todavía no analiza textos por su cuenta.
 - **Rey Filósofo:** el tutor recibe el texto de los documentos públicos de la Academia (`services/rf/documentText.js`). El de la biblioteca personal no se envía a la IA. El lector de libros todavía no le entrega el texto.
-- **Clío:** revisar qué se puede publicar como hecho.
+- **Clío:** revisar qué se puede publicar como hecho. En producción la BCN suele no responder (tiempo de espera o 429): se reintenta, se usa la última copia guardada con su fecha y se ofrece volver a pedirla; falta una solución de fondo.
+  - `services/clio/lobby.js` consulta InfoLobby (`datosinfolobby.cplt.cl/sparql`; su índice distingue tildes). Se muestra lo que dice el registro: una audiencia es una coincidencia, no una prueba.
+  - `prensa.js` toma la fecha del enlace o de los metadatos del medio. Solo abre medios de `MEDIOS_CL`, también al redirigir.
+  - Una investigación `cerrada` es de solo lectura, no se publica y se puede reabrir. «Crear contenido» arma borradores en español sin IA.
 - **Orden:** la raíz ya está limpia, pero no hay integración continua.
 
 ## Pruebas
 
 - `npm test`: Sophia, Logos, límites, presupuesto y menú.
 - `npm run test:rf`, `npm run test:clio`, `npm run test:agora`.
-- Falla conocida y anterior: `tests/sitio/menu-pc.test.js` (menús desincronizados).
+- `tests/sitio/menu-pc.test.js` compara cada página con la lista de `scripts/sincronizar_menu_pc.py`: si cambia un texto del menú, cambia también esa lista.
 - Las pruebas no deben llamar a la IA real, a la base de datos ni a producción.
 
 ## Cuidados al trabajar
