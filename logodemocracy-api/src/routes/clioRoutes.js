@@ -4,6 +4,7 @@ const express = require('express');
 const crypto = require('crypto');
 const router = express.Router();
 const { requireAuth } = require('../middlewares/auth');
+const { enLista } = require('../utils/correoConfirmado');
 const { mongooseServerless } = require('../config/mongooseServerless');
 const fuentes = require('../services/clio/fuentesVivas');
 const { revisar, esUrl } = require('../services/clio/rigor');
@@ -34,8 +35,7 @@ function limpiarSenado(x) {
 }
 
 function esRevisor(user) {
-  const lista = String(process.env.CLIO_REVISORES || '').toLowerCase().split(/[,;\s]+/).filter(Boolean);
-  return !!user && (user.role === 'admin' || lista.includes(String(user.email || '').toLowerCase()));
+  return !!user && (user.role === 'admin' || enLista('CLIO_REVISORES', user));
 }
 function vista(inv, conSnapshot) {
   const o = inv.toObject ? inv.toObject() : inv;
@@ -149,6 +149,15 @@ router.get('/lobby', dbOpcional, cupoLobby, async (req, res) => {
     res.set('Cache-Control', parcial ? 'no-store' : 'public, s-maxage=86400');
     res.json(r);
   } catch (e) { err(res, e); }
+});
+// Sanciones ambientales firmes: busca en una copia con fecha del registro público, sin consultar su sitio.
+const cupoSanciones = limitar([{ nombre: 'clio_sanciones_ip', ventanaSeg: 3600, max: num(process.env.CLIO_SANCIONES_IP_HORA, 120), clave: req => clientIp(req) }], 'Demasiadas búsquedas seguidas. Espera unos minutos.');
+router.get('/sanciones', dbOpcional, cupoSanciones, (req, res) => {
+  try {
+    const r = require('../services/clio/sanciones').buscarSanciones(lista(req.query.temas, 5));
+    res.set('Cache-Control', 'public, s-maxage=86400');
+    res.json(r);
+  } catch (e) { res.set('Cache-Control', 'no-store'); err(res, e); }
 });
 // Menciones dentro de lo discutido en el Congreso. La BCN es lenta (hasta 40 s) y pide pausas: la respuesta se guarda.
 const cupoDiscusion = limitar([{ nombre: 'clio_discusion_ip', ventanaSeg: 3600, max: num(process.env.CLIO_DISCUSION_IP_HORA, 20), clave: req => clientIp(req) }], 'Demasiadas búsquedas seguidas. Espera unos minutos.');

@@ -853,7 +853,6 @@
 "Compras y contratos del Estado.": "Okuthengwa uhulumeni nezinkontileka zakhe.",
 "Causas y sentencias de los tribunales.": "Amacala nezahlulelo zezinkantolo.",
 "Cifras oficiales de población, trabajo y precios.": "Izibalo ezisemthethweni zabantu, umsebenzi namanani.",
-"Fiscalizaciones y sanciones de la Superintendencia del Medio Ambiente.": "Ukuhlola nezijeziso zesiphathimandla sezemvelo.",
 "Proyectos que pidieron permiso ambiental y sus documentos.": "Amaphrojekthi acele imvume yezemvelo nemibhalo yawo.",
 "Derechos de agua y mediciones de ríos.": "Amalungelo amanzi nezilinganiso zemifula.",
 "Reclamos, estudios y alertas de consumo.": "Izikhalazo, izifundo nezexwayiso zabathengi.",
@@ -875,5 +874,18 @@
 "No encontré menciones. Escribe las palabras con sus tildes o prueba con otras.": "Angitholanga lapho kukhulunywe khona. Bhala amagama nezimpawu zawo zeSpanishi noma uzame amanye.",
 "Que se haya mencionado al tratar un proyecto no significa que el proyecto trate de eso. Abre el documento para leer el contexto.": "Ukuthi kwakhulunywa ngakho ngesikhathi kudingidwa umthethosivivinywa akusho ukuthi umthethosivivinywa umayelana nakho. Vula idokhumenti ufunde umongo.",
 "Buscando en las discusiones del Congreso (puede tardar hasta un minuto)…": "Kuseshwa ezingxoxweni zeKhongolose (kungathatha kuze kube umzuzu)…",
-"La Biblioteca del Congreso no respondió a tiempo. Intenta de nuevo en un rato.": "Umtapo weKhongolose awuphendulanga ngesikhathi. Zama futhi emva kwesikhashana."
+"La Biblioteca del Congreso no respondió a tiempo. Intenta de nuevo en un rato.": "Umtapo weKhongolose awuphendulanga ngesikhathi. Zama futhi emva kwesikhashana.",
+"Sanciones firmes de la Superintendencia del Medio Ambiente: qué se sancionó, dónde y con qué multa.": "Izijeziso zokugcina ze-Superintendencia del Medio Ambiente: yini eyajeziswa, kuphi nangenhlawulo engakanani.",
+"Una sanción firme prueba el incumplimiento que describe, no que esa instalación sea la causa de todo el problema.": "Isijeziso sokugcina sifakazela ukwephulwa komthetho esikuchazayo, hhayi ukuthi leyo ndawo iyimbangela yenkinga yonke.",
+"Multa total del expediente:": "Inhlawulo yonke yecala:",
+"Sin multa en dinero.": "Ayikho inhlawulo yemali.",
+"Figura como no pagada.": "Ibhalwe njengengakhokhiwe.",
+"Otros hechos sancionados en la misma ficha:": "Okunye okujezisiwe kurekhodi elifanayo:",
+"No se muestra quién es el titular, porque puede ser una persona.": "Umnikazi akavezwa, ngoba angase abe umuntu.",
+"Copia del registro oficial hecha el": "Ikhophi yerejista esemthethweni eyenziwe ngo-",
+"No incluye procedimientos en curso ni cargos absueltos.": "Ayifaki amacala asaqhubeka noma amacala achithiwe.",
+"Ver procedimientos en el sitio oficial ↗": "Bona amacala kusayithi elisemthethweni ↗",
+"UTA es la unidad tributaria anual, la medida con que se fijan estas multas.": "I-UTA iyunithi yentela yonyaka yase-Chile, esetshenziselwa ukubeka lezi zinhlawulo.",
+"Hay más sanciones de las que muestro. Usa palabras más precisas.": "Kunezijeziso eziningi kunalezi engizibonisayo. Sebenzisa amagama acacile kakhudlwana.",
+"Buscando en las sanciones ambientales…": "Kuseshwa izijeziso zemvelo…"
 }

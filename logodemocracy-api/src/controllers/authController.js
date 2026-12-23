@@ -4,13 +4,15 @@ const jwt = require('jsonwebtoken');
 const User = require('../models/User');
 const PedagogicalProfile = require('../models/PedagogicalProfile');
 const LearningMap = require('../models/LearningMap');
-const { sendPasswordResetEmail } = require('../services/emailService');
+const { sendPasswordResetEmail, sendVerificationEmail } = require('../services/emailService');
 const { sesionInvitado } = require('../middlewares/entradaSegura');
 
 const CORREO_RE = /^[^\s@<>"']+@[^\s@<>"']+\.[^\s@<>"']+$/;
 const CLAVE_MAX = 200;
 
 const PASSWORD_RESET_EXPIRES_MS = 60 * 60 * 1000;
+const EMAIL_VERIFY_EXPIRES_MS = 48 * 60 * 60 * 1000;
+const EMAIL_ESPERA_MS = 8000;
 
 const generateToken = (id) => {
   return jwt.sign({ id }, process.env.JWT_SECRET, {
@@ -24,6 +26,64 @@ const normalizeEmail = (email) => {
 
 const hashResetToken = (token) => {
   return crypto.createHash('sha256').update(token).digest('hex');
+};
+
+/**
+ * Envía el enlace para confirmar el correo. Devuelve true si salió.
+ * El código va después de "#": así no queda en registros ni en la cabecera Referer.
+ */
+async function enviarConfirmacion(user) {
+  const token = crypto.randomBytes(32).toString('hex');
+  await User.updateOne({ _id: user._id }, { $set: {
+    emailVerifyTokenHash: hashResetToken(token),
+    emailVerifyExpires: new Date(Date.now() + EMAIL_VERIFY_EXPIRES_MS)
+  } });
+  const base = (process.env.SITE_URL || 'https://www.logodemocracy.tech').replace(/\/+$/, '');
+  let reloj;
+  try {
+    await Promise.race([
+      sendVerificationEmail({ toEmail: user.email, verifyUrl: `${base}/pages/confirmar-correo.html#t=${token}` }),
+      new Promise((_, no) => { reloj = setTimeout(() => no(new Error('tiempo agotado')), EMAIL_ESPERA_MS); })
+    ]);
+    return true;
+  } catch (e) {
+    console.error('[Auth] No se pudo enviar la confirmación de correo:', e.message);
+    return false;
+  } finally { clearTimeout(reloj); }
+}
+
+exports.resendVerification = async (req, res, next) => {
+  try {
+    if (req.user.emailVerifiedAt) return res.json({ confirmado: true });
+    if (!await enviarConfirmacion(req.user)) {
+      return res.status(503).json({ error: 'No pudimos enviar el correo. Intenta de nuevo en unos minutos.' });
+    }
+    res.json({ enviado: true });
+  } catch (error) {
+    next(error);
+  }
+};
+
+/*
+ * Exige la sesión de la misma cuenta. Así, si alguien se registra con un correo ajeno,
+ * que su dueño abra el enlace por error no confirma la cuenta de esa otra persona.
+ */
+exports.verifyEmail = async (req, res, next) => {
+  try {
+    if (req.user.emailVerifiedAt) return res.json({ confirmado: true });
+    const token = typeof req.body.token === 'string' ? req.body.token : '';
+    const user = /^[a-f0-9]{64}$/.test(token) ? await User.findOneAndUpdate(
+      { _id: req.user._id, emailVerifyTokenHash: hashResetToken(token), emailVerifyExpires: { $gt: new Date() } },
+      { $set: { emailVerifiedAt: new Date() }, $unset: { emailVerifyTokenHash: 1, emailVerifyExpires: 1 } },
+      { new: true }
+    ) : null;
+    if (!user) {
+      return res.status(400).json({ error: 'El enlace no corresponde a esta cuenta o ya venció. Pide uno nuevo en «Mi cuenta».' });
+    }
+    res.json({ confirmado: true });
+  } catch (error) {
+    next(error);
+  }
 };
 
 exports.register = async (req, res, next) => {
@@ -87,10 +147,12 @@ exports.register = async (req, res, next) => {
       learningMap = await LearningMap.create({ userId: user._id });
     }
 
+    const correoEnviado = await require('../../../modules/modulosSitio').activa('correo-confirmado') && await enviarConfirmacion(user);
     const token = generateToken(user._id);
 
     res.status(201).json({
       token,
+      correoEnviado,
       user: {
         id: user._id,
         email: user.email,
@@ -168,7 +230,7 @@ exports.forgotPassword = async (req, res, next) => {
     await user.save();
 
     const resetBaseUrl =
-      process.env.PASSWORD_RESET_URL || 'https://logodemocracy.tech/';
+      process.env.PASSWORD_RESET_URL || 'https://www.logodemocracy.tech/';
 
     const separator = resetBaseUrl.includes('?') ? '&' : '?';
     const resetUrl =
@@ -229,7 +291,8 @@ exports.resetPassword = async (req, res, next) => {
         passwordResetExpires: { $gt: new Date() }
       },
       {
-        $set: { passwordHash, passwordChangedAt: new Date() },
+        // El enlace llegó a ese correo: también queda confirmado.
+        $set: { passwordHash, passwordChangedAt: new Date(), emailVerifiedAt: new Date() },
         $unset: {
           passwordResetTokenHash: 1,
           passwordResetExpires: 1

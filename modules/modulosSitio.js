@@ -1,6 +1,7 @@
 /* Módulos del sitio y su interruptor. Esta es la única lista: la usan el servidor, el panel de control
    (pages/control.html) y cada página (assets/js/platform/modulos.js). Para sumar un módulo, agrega una línea aquí
    y marca sus partes de la portada con data-modulo="<id>".
+   nueva: función recién publicada; nace apagada y solo la ven las cuentas administradoras hasta activarla.
    api: rutas que se cierran al pausarlo. Si dos calzan, vale la más larga. */
 'use strict';
 const MODULOS = [
@@ -14,7 +15,9 @@ const MODULOS = [
   { id: 'agora', nombre: 'Ágora', detalle: 'Conversaciones entre personas. En pausa, nadie puede conversar ni enviar reportes.', paginas: ['agora'], api: ['/api/agora'] },
   { id: 'tutor', nombre: 'Tutor', detalle: 'El botón redondo que conversa con IA en todas las páginas.', paginas: [], api: ['/api/reyfilosofo/process', '/api/reyfilosofo/message'] },
   // «Mi cuenta» vive en esta página: en pausa se cierra todo lo demás.
-  { id: 'rey-filosofo', nombre: 'Rey Filósofo', detalle: 'Perfil, progreso y microtests. «Mi cuenta» sigue abierta.', paginas: ['rey-filosofo'], cuenta: true, api: ['/api/reyfilosofo/microtests'] }
+  { id: 'rey-filosofo', nombre: 'Rey Filósofo', detalle: 'Perfil, progreso y microtests. «Mi cuenta» sigue abierta.', paginas: ['rey-filosofo'], cuenta: true, api: ['/api/reyfilosofo/microtests'] },
+  { id: 'clio-sanciones', nueva: true, nombre: 'Clío: sanciones ambientales', detalle: 'Busca sola en el registro de sanciones firmes. Apagada, Clío solo enlaza el sitio oficial.', paginas: [], api: ['/api/clio/sanciones'] },
+  { id: 'correo-confirmado', nueva: true, nombre: 'Confirmación de correo', detalle: 'Envía un enlace al registrarse y exige el correo confirmado para los permisos del equipo. Antes de activarla, comprueba que el correo llegue.', paginas: [], api: ['/auth/resend-verification'] }
 ];
 const IDS = new Set(MODULOS.map(m => m.id));
 const RUTAS = MODULOS.flatMap(m => m.api.map(r => ({ r, id: m.id }))).sort((a, b) => b.r.length - a.r.length);
@@ -27,12 +30,15 @@ function moduloDeRuta(ruta) {
   return m ? m.id : null;
 }
 
-let memoria = { pausados: new Set(), hasta: 0 }, leyendo = null;
+const NUEVAS = MODULOS.filter(m => m.nueva).map(m => m.id);
+const alInicio = () => ({ pausados: new Set(NUEVAS), hasta: 0, conocido: false });
+// Lo de siempre está activo salvo que se pause; lo nuevo está apagado salvo que se active.
+const apagados = d => new Set(MODULOS.filter(m => (m.nueva ? !((d && d.activados) || []).includes(m.id) : ((d && d.pausados) || []).includes(m.id))).map(m => m.id));
+let memoria = alInicio(), leyendo = null;
 async function leer() {
   const { connectMongoServerless } = require('../logodemocracy-api/src/config/mongooseServerless');
   await connectMongoServerless();
-  const d = await require('../logodemocracy-api/src/models/SitioAjuste').findById('modulos').lean();
-  return new Set(((d && d.pausados) || []).filter(id => IDS.has(id)));
+  return apagados(await require('../logodemocracy-api/src/models/SitioAjuste').findById('modulos').lean());
 }
 // Si la base no responde, vale lo último que se supo: una falla no debe apagar el sitio completo.
 async function pausados() {
@@ -40,13 +46,17 @@ async function pausados() {
   if (!leyendo) {
     let reloj;
     leyendo = Promise.race([leer(), new Promise((_, no) => { reloj = setTimeout(() => no(new Error('tiempo agotado')), ESPERA_MS); })])
-      .then(p => { memoria = { pausados: p, hasta: Date.now() + VIGENCIA_MS }; })
+      .then(p => { memoria = { pausados: p, hasta: Date.now() + VIGENCIA_MS, conocido: true }; })
       .catch(() => { memoria.hasta = Date.now() + VIGENCIA_MS; })
       .finally(() => { clearTimeout(reloj); leyendo = null; });
   }
   await leyendo;
   return memoria.pausados;
 }
+
+const activa = async id => !(await pausados()).has(id);
+// Sin esperar, con lo último leído. Si nunca se pudo leer, responde lo más estricto: que sí rige.
+const rige = id => !memoria.conocido || !memoria.pausados.has(id);
 
 async function esAdmin(req) {
   try {
@@ -74,10 +84,10 @@ async function panel(req, res, next) {
   try {
     const Ajuste = require('../logodemocracy-api/src/models/SitioAjuste'), User = require('../logodemocracy-api/src/models/User');
     const [d, admins] = await Promise.all([Ajuste.findById('modulos').lean(), User.find({ role: 'admin' }).select('name email').lean()]);
-    const p = new Set((d && d.pausados) || []);
+    const p = apagados(d);
     res.set('Cache-Control', 'no-store');
     res.json({
-      modulos: MODULOS.map(({ id, nombre, detalle }) => ({ id, nombre, detalle, activo: !p.has(id) })),
+      modulos: MODULOS.map(({ id, nombre, detalle, nueva }) => ({ id, nombre, detalle, nueva: !!nueva, activo: !p.has(id) })),
       historial: ((d && d.historial) || []).slice(-15).reverse(),
       administradores: admins.map(a => ({ nombre: a.name, correo: a.email }))
     });
@@ -89,11 +99,12 @@ async function cambiar(req, res, next) {
     const { modulo, activo } = req.body || {};
     if (!IDS.has(modulo) || typeof activo !== 'boolean') return res.status(400).json({ error: 'El módulo no es válido.' });
     await require('../logodemocracy-api/src/models/SitioAjuste').updateOne({ _id: 'modulos' }, {
-      [activo ? '$pull' : '$addToSet']: { pausados: modulo },
+      $addToSet: { [activo ? 'activados' : 'pausados']: modulo },
+      $pull: { [activo ? 'pausados' : 'activados']: modulo },
       $push: { historial: { $each: [{ modulo, activo, por: String(req.user.name || '').slice(0, 80), fecha: new Date() }], $slice: -50 } }
     }, { upsert: true });
     memoria.hasta = 0;
     await panel(req, res, next);
   } catch (e) { next(e); }
 }
-module.exports = { MODULOS, moduloDeRuta, pausados, compuerta, estadoPublico, panel, cambiar, _olvidar: () => { memoria = { pausados: new Set(), hasta: 0 }; } };
+module.exports = { MODULOS, moduloDeRuta, pausados, activa, rige, compuerta, estadoPublico, panel, cambiar, _olvidar: () => { memoria = alInicio(); } };

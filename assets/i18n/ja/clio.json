@@ -853,7 +853,6 @@
 "Compras y contratos del Estado.": "政府の調達と契約。",
 "Causas y sentencias de los tribunales.": "裁判所の事件と判決。",
 "Cifras oficiales de población, trabajo y precios.": "人口、労働、物価の公式統計。",
-"Fiscalizaciones y sanciones de la Superintendencia del Medio Ambiente.": "環境監督機関による検査と処分。",
 "Proyectos que pidieron permiso ambiental y sus documentos.": "環境許可を申請した事業とその文書。",
 "Derechos de agua y mediciones de ríos.": "水利権と河川の測定値。",
 "Reclamos, estudios y alertas de consumo.": "消費者の苦情、調査、注意喚起。",
@@ -875,5 +874,18 @@
 "No encontré menciones. Escribe las palabras con sus tildes o prueba con otras.": "言及は見つかりませんでした。スペイン語のアクセント記号を付けて入力するか、別の語を試してください。",
 "Que se haya mencionado al tratar un proyecto no significa que el proyecto trate de eso. Abre el documento para leer el contexto.": "法案の審議中に言及されたからといって、その法案の主題とは限りません。文書を開いて文脈を読んでください。",
 "Buscando en las discusiones del Congreso (puede tardar hasta un minuto)…": "議会の議論を検索しています（最大1分かかることがあります）…",
-"La Biblioteca del Congreso no respondió a tiempo. Intenta de nuevo en un rato.": "議会図書館が時間内に応答しませんでした。しばらくしてからもう一度お試しください。"
+"La Biblioteca del Congreso no respondió a tiempo. Intenta de nuevo en un rato.": "議会図書館が時間内に応答しませんでした。しばらくしてからもう一度お試しください。",
+"Sanciones firmes de la Superintendencia del Medio Ambiente: qué se sancionó, dónde y con qué multa.": "Superintendencia del Medio Ambiente による確定した処分。何が、どこで、どれだけの罰金で処分されたか。",
+"Una sanción firme prueba el incumplimiento que describe, no que esa instalación sea la causa de todo el problema.": "確定した処分が証明するのは記載された違反であり、その施設が問題全体の原因だということではありません。",
+"Multa total del expediente:": "案件の罰金総額：",
+"Sin multa en dinero.": "罰金なし。",
+"Figura como no pagada.": "未払いと記録されています。",
+"Otros hechos sancionados en la misma ficha:": "同じ記録にあるほかの違反：",
+"No se muestra quién es el titular, porque puede ser una persona.": "個人の可能性があるため、所有者は表示しません。",
+"Copia del registro oficial hecha el": "公式登録簿の写しの作成日：",
+"No incluye procedimientos en curso ni cargos absueltos.": "進行中の手続きと、認められなかった指摘は含みません。",
+"Ver procedimientos en el sitio oficial ↗": "公式サイトで手続きを見る ↗",
+"UTA es la unidad tributaria anual, la medida con que se fijan estas multas.": "UTAはチリの年間税単位で、この罰金の算定に使われます。",
+"Hay más sanciones de las que muestro. Usa palabras más precisas.": "表示しているより多くの処分があります。もっと具体的な言葉を使ってください。",
+"Buscando en las sanciones ambientales…": "環境に関する処分を検索中…"
 }

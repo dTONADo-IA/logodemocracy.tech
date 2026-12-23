@@ -853,7 +853,6 @@
 "Compras y contratos del Estado.": "مشتريات الدولة وعقودها.",
 "Causas y sentencias de los tribunales.": "قضايا المحاكم وأحكامها.",
 "Cifras oficiales de población, trabajo y precios.": "أرقام رسمية عن السكان والعمل والأسعار.",
-"Fiscalizaciones y sanciones de la Superintendencia del Medio Ambiente.": "عمليات التفتيش والعقوبات الصادرة عن هيئة الرقابة البيئية.",
 "Proyectos que pidieron permiso ambiental y sus documentos.": "مشاريع طلبت ترخيصًا بيئيًا ووثائقها.",
 "Derechos de agua y mediciones de ríos.": "حقوق المياه وقياسات الأنهار.",
 "Reclamos, estudios y alertas de consumo.": "شكاوى المستهلكين ودراسات وتنبيهات.",
@@ -875,5 +874,18 @@
 "No encontré menciones. Escribe las palabras con sus tildes o prueba con otras.": "لم أجد أي ذكر. اكتب الكلمات بعلاماتها الإسبانية أو جرّب غيرها.",
 "Que se haya mencionado al tratar un proyecto no significa que el proyecto trate de eso. Abre el documento para leer el contexto.": "ذكر الأمر أثناء مناقشة مشروع لا يعني أن المشروع يتناوله. افتح الوثيقة لقراءة السياق.",
 "Buscando en las discusiones del Congreso (puede tardar hasta un minuto)…": "جارٍ البحث في مناقشات الكونغرس (قد يستغرق حتى دقيقة)…",
-"La Biblioteca del Congreso no respondió a tiempo. Intenta de nuevo en un rato.": "لم تستجب مكتبة الكونغرس في الوقت المناسب. حاول مجددًا بعد قليل."
+"La Biblioteca del Congreso no respondió a tiempo. Intenta de nuevo en un rato.": "لم تستجب مكتبة الكونغرس في الوقت المناسب. حاول مجددًا بعد قليل.",
+"Sanciones firmes de la Superintendencia del Medio Ambiente: qué se sancionó, dónde y con qué multa.": "العقوبات النهائية الصادرة عن Superintendencia del Medio Ambiente: ما الذي عوقب عليه، وأين، وبأي غرامة.",
+"Una sanción firme prueba el incumplimiento que describe, no que esa instalación sea la causa de todo el problema.": "العقوبة النهائية تثبت المخالفة التي تصفها، ولا تثبت أن هذه المنشأة سبب المشكلة كلها.",
+"Multa total del expediente:": "إجمالي الغرامة في الملف:",
+"Sin multa en dinero.": "بلا غرامة مالية.",
+"Figura como no pagada.": "مسجلة على أنها غير مدفوعة.",
+"Otros hechos sancionados en la misma ficha:": "مخالفات أخرى عوقب عليها في السجل نفسه:",
+"No se muestra quién es el titular, porque puede ser una persona.": "لا يظهر اسم صاحب المنشأة لأنه قد يكون شخصًا.",
+"Copia del registro oficial hecha el": "نسخة من السجل الرسمي بتاريخ",
+"No incluye procedimientos en curso ni cargos absueltos.": "لا تشمل الإجراءات الجارية ولا التهم التي صدرت فيها براءة.",
+"Ver procedimientos en el sitio oficial ↗": "عرض الإجراءات في الموقع الرسمي ↗",
+"UTA es la unidad tributaria anual, la medida con que se fijan estas multas.": "‏UTA هي الوحدة الضريبية السنوية في تشيلي، وبها تُحدد هذه الغرامات.",
+"Hay más sanciones de las que muestro. Usa palabras más precisas.": "هناك عقوبات أكثر مما أعرضه. استخدم كلمات أدق.",
+"Buscando en las sanciones ambientales…": "جارٍ البحث في العقوبات البيئية…"
 }

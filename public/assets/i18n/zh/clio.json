@@ -853,7 +853,6 @@
 "Compras y contratos del Estado.": "政府采购与合同。",
 "Causas y sentencias de los tribunales.": "法院案件和判决。",
 "Cifras oficiales de población, trabajo y precios.": "人口、就业和物价的官方数据。",
-"Fiscalizaciones y sanciones de la Superintendencia del Medio Ambiente.": "环境监管机构的检查和处罚。",
 "Proyectos que pidieron permiso ambiental y sus documentos.": "申请环境许可的项目及其文件。",
 "Derechos de agua y mediciones de ríos.": "用水权和河流测量数据。",
 "Reclamos, estudios y alertas de consumo.": "消费投诉、研究和警示。",
@@ -875,5 +874,18 @@
 "No encontré menciones. Escribe las palabras con sus tildes o prueba con otras.": "没有找到提及。请按西班牙语重音符号输入，或换其他词。",
 "Que se haya mencionado al tratar un proyecto no significa que el proyecto trate de eso. Abre el documento para leer el contexto.": "在审议某法案时被提到，并不代表该法案就是关于这个主题。请打开文件阅读上下文。",
 "Buscando en las discusiones del Congreso (puede tardar hasta un minuto)…": "正在搜索国会讨论（最多可能需要一分钟）…",
-"La Biblioteca del Congreso no respondió a tiempo. Intenta de nuevo en un rato.": "国会图书馆未能及时响应。请稍后再试。"
+"La Biblioteca del Congreso no respondió a tiempo. Intenta de nuevo en un rato.": "国会图书馆未能及时响应。请稍后再试。",
+"Sanciones firmes de la Superintendencia del Medio Ambiente: qué se sancionó, dónde y con qué multa.": "Superintendencia del Medio Ambiente 的最终处罚：处罚了什么、在哪里、罚款多少。",
+"Una sanción firme prueba el incumplimiento que describe, no que esa instalación sea la causa de todo el problema.": "最终处罚证明的是其中所述的违规行为，并不证明该设施是整个问题的原因。",
+"Multa total del expediente:": "案件罚款总额：",
+"Sin multa en dinero.": "没有罚款。",
+"Figura como no pagada.": "登记为未缴。",
+"Otros hechos sancionados en la misma ficha:": "同一记录中其他受处罚的行为：",
+"No se muestra quién es el titular, porque puede ser una persona.": "不显示所有者，因为可能是个人。",
+"Copia del registro oficial hecha el": "官方登记册副本日期：",
+"No incluye procedimientos en curso ni cargos absueltos.": "不包括进行中的程序和被驳回的指控。",
+"Ver procedimientos en el sitio oficial ↗": "在官方网站查看程序 ↗",
+"UTA es la unidad tributaria anual, la medida con que se fijan estas multas.": "UTA是智利的年度税收单位，用于确定这些罚款。",
+"Hay más sanciones de las que muestro. Usa palabras más precisas.": "处罚数量多于显示的内容。请使用更准确的词语。",
+"Buscando en las sanciones ambientales…": "正在搜索环境处罚…"
 }

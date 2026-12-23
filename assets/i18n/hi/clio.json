@@ -853,7 +853,6 @@
 "Compras y contratos del Estado.": "सरकारी खरीद और अनुबंध।",
 "Causas y sentencias de los tribunales.": "अदालतों के मामले और फैसले।",
 "Cifras oficiales de población, trabajo y precios.": "जनसंख्या, रोज़गार और कीमतों के आधिकारिक आँकड़े।",
-"Fiscalizaciones y sanciones de la Superintendencia del Medio Ambiente.": "पर्यावरण नियामक की जाँच और दंड।",
 "Proyectos que pidieron permiso ambiental y sus documentos.": "पर्यावरणीय अनुमति माँगने वाली परियोजनाएँ और उनके दस्तावेज़।",
 "Derechos de agua y mediciones de ríos.": "जल अधिकार और नदियों के माप।",
 "Reclamos, estudios y alertas de consumo.": "उपभोक्ता शिकायतें, अध्ययन और चेतावनियाँ।",
@@ -875,5 +874,18 @@
 "No encontré menciones. Escribe las palabras con sus tildes o prueba con otras.": "कोई उल्लेख नहीं मिला। शब्दों को स्पेनिश मात्रा-चिह्नों के साथ लिखें या दूसरे शब्द आज़माएँ।",
 "Que se haya mencionado al tratar un proyecto no significa que el proyecto trate de eso. Abre el documento para leer el contexto.": "किसी विधेयक पर चर्चा के दौरान उल्लेख होने का अर्थ यह नहीं कि विधेयक उसी विषय पर है। संदर्भ पढ़ने के लिए दस्तावेज़ खोलें।",
 "Buscando en las discusiones del Congreso (puede tardar hasta un minuto)…": "कांग्रेस की चर्चाओं में खोज जारी है (एक मिनट तक लग सकता है)…",
-"La Biblioteca del Congreso no respondió a tiempo. Intenta de nuevo en un rato.": "कांग्रेस पुस्तकालय ने समय पर उत्तर नहीं दिया। थोड़ी देर बाद फिर कोशिश करें।"
+"La Biblioteca del Congreso no respondió a tiempo. Intenta de nuevo en un rato.": "कांग्रेस पुस्तकालय ने समय पर उत्तर नहीं दिया। थोड़ी देर बाद फिर कोशिश करें।",
+"Sanciones firmes de la Superintendencia del Medio Ambiente: qué se sancionó, dónde y con qué multa.": "Superintendencia del Medio Ambiente के अंतिम दंड: किस बात पर दंड मिला, कहाँ और कितना जुर्माना।",
+"Una sanción firme prueba el incumplimiento que describe, no que esa instalación sea la causa de todo el problema.": "अंतिम दंड उसी उल्लंघन को साबित करता है जिसका उसमें वर्णन है, यह नहीं कि वही स्थान पूरी समस्या का कारण है।",
+"Multa total del expediente:": "मामले का कुल जुर्माना:",
+"Sin multa en dinero.": "कोई आर्थिक जुर्माना नहीं।",
+"Figura como no pagada.": "बकाया दर्ज है।",
+"Otros hechos sancionados en la misma ficha:": "इसी रिकॉर्ड में दंडित अन्य उल्लंघन:",
+"No se muestra quién es el titular, porque puede ser una persona.": "मालिक का नाम नहीं दिखाया जाता, क्योंकि वह कोई व्यक्ति हो सकता है।",
+"Copia del registro oficial hecha el": "आधिकारिक रजिस्टर की प्रति की तारीख",
+"No incluye procedimientos en curso ni cargos absueltos.": "इसमें चल रही कार्यवाहियाँ और खारिज आरोप शामिल नहीं हैं।",
+"Ver procedimientos en el sitio oficial ↗": "आधिकारिक साइट पर कार्यवाहियाँ देखें ↗",
+"UTA es la unidad tributaria anual, la medida con que se fijan estas multas.": "UTA चिली की वार्षिक कर इकाई है, जिससे ये जुर्माने तय होते हैं।",
+"Hay más sanciones de las que muestro. Usa palabras más precisas.": "जितने दिखाए गए हैं, उससे अधिक दंड हैं। अधिक सटीक शब्द लिखें।",
+"Buscando en las sanciones ambientales…": "पर्यावरण संबंधी दंड खोजे जा रहे हैं…"
 }

@@ -853,7 +853,6 @@
 "Compras y contratos del Estado.": "Compras e contratos do Estado.",
 "Causas y sentencias de los tribunales.": "Processos e sentenças dos tribunais.",
 "Cifras oficiales de población, trabajo y precios.": "Números oficiais de população, trabalho e preços.",
-"Fiscalizaciones y sanciones de la Superintendencia del Medio Ambiente.": "Fiscalizações e sanções do órgão ambiental.",
 "Proyectos que pidieron permiso ambiental y sus documentos.": "Projetos que pediram licença ambiental e seus documentos.",
 "Derechos de agua y mediciones de ríos.": "Direitos de água e medições de rios.",
 "Reclamos, estudios y alertas de consumo.": "Reclamações, estudos e alertas de consumo.",
@@ -875,5 +874,18 @@
 "No encontré menciones. Escribe las palabras con sus tildes o prueba con otras.": "Não encontrei menções. Escreva as palavras com os acentos em espanhol ou tente outras.",
 "Que se haya mencionado al tratar un proyecto no significa que el proyecto trate de eso. Abre el documento para leer el contexto.": "Ter sido mencionado ao tratar um projeto não significa que o projeto seja sobre isso. Abra o documento para ler o contexto.",
 "Buscando en las discusiones del Congreso (puede tardar hasta un minuto)…": "Buscando nas discussões do Congresso (pode levar até um minuto)…",
-"La Biblioteca del Congreso no respondió a tiempo. Intenta de nuevo en un rato.": "A Biblioteca do Congresso não respondeu a tempo. Tente de novo daqui a pouco."
+"La Biblioteca del Congreso no respondió a tiempo. Intenta de nuevo en un rato.": "A Biblioteca do Congresso não respondeu a tempo. Tente de novo daqui a pouco.",
+"Sanciones firmes de la Superintendencia del Medio Ambiente: qué se sancionó, dónde y con qué multa.": "Sanções definitivas da Superintendencia del Medio Ambiente: o que foi sancionado, onde e com que multa.",
+"Una sanción firme prueba el incumplimiento que describe, no que esa instalación sea la causa de todo el problema.": "Uma sanção definitiva prova o descumprimento que descreve, não que essa instalação seja a causa de todo o problema.",
+"Multa total del expediente:": "Multa total do processo:",
+"Sin multa en dinero.": "Sem multa em dinheiro.",
+"Figura como no pagada.": "Consta como não paga.",
+"Otros hechos sancionados en la misma ficha:": "Outros fatos sancionados na mesma ficha:",
+"No se muestra quién es el titular, porque puede ser una persona.": "O titular não é mostrado, porque pode ser uma pessoa.",
+"Copia del registro oficial hecha el": "Cópia do registro oficial feita em",
+"No incluye procedimientos en curso ni cargos absueltos.": "Não inclui processos em andamento nem acusações com absolvição.",
+"Ver procedimientos en el sitio oficial ↗": "Ver processos no site oficial ↗",
+"UTA es la unidad tributaria anual, la medida con que se fijan estas multas.": "UTA é a unidade tributária anual do Chile, usada para fixar essas multas.",
+"Hay más sanciones de las que muestro. Usa palabras más precisas.": "Há mais sanções do que mostro. Use palavras mais precisas.",
+"Buscando en las sanciones ambientales…": "Buscando nas sanções ambientais…"
 }

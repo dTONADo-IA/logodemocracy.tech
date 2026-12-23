@@ -82,6 +82,21 @@ const userSchema = new mongoose.Schema({
    * Nunca almacenamos el token original:
    * solamente su hash y su fecha de expiración.
    */
+  // Correo confirmado por su dueño: lo exigen los permisos del equipo (utils/correoConfirmado.js).
+  emailVerifiedAt: {
+    type: Date,
+    default: null
+  },
+  emailVerifyTokenHash: {
+    type: String,
+    default: null,
+    select: false
+  },
+  emailVerifyExpires: {
+    type: Date,
+    default: null,
+    select: false
+  },
   // Al cambiar la contraseña se cierran las sesiones anteriores (middlewares/auth.js).
   passwordChangedAt: {
     type: Date,

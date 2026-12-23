@@ -853,7 +853,6 @@
 "Compras y contratos del Estado.": "Закупки и контракты государства.",
 "Causas y sentencias de los tribunales.": "Судебные дела и решения.",
 "Cifras oficiales de población, trabajo y precios.": "Официальные данные о населении, труде и ценах.",
-"Fiscalizaciones y sanciones de la Superintendencia del Medio Ambiente.": "Проверки и санкции экологического надзора.",
 "Proyectos que pidieron permiso ambiental y sus documentos.": "Проекты, запросившие экологическое разрешение, и их документы.",
 "Derechos de agua y mediciones de ríos.": "Права на воду и измерения рек.",
 "Reclamos, estudios y alertas de consumo.": "Жалобы, исследования и предупреждения для потребителей.",
@@ -875,5 +874,18 @@
 "No encontré menciones. Escribe las palabras con sus tildes o prueba con otras.": "Упоминаний не найдено. Напиши слова с испанскими ударениями или попробуй другие.",
 "Que se haya mencionado al tratar un proyecto no significa que el proyecto trate de eso. Abre el documento para leer el contexto.": "Упоминание при обсуждении законопроекта не означает, что он об этом. Открой документ, чтобы прочитать контекст.",
 "Buscando en las discusiones del Congreso (puede tardar hasta un minuto)…": "Идёт поиск в обсуждениях Конгресса (до минуты)…",
-"La Biblioteca del Congreso no respondió a tiempo. Intenta de nuevo en un rato.": "Библиотека Конгресса не ответила вовремя. Попробуй ещё раз чуть позже."
+"La Biblioteca del Congreso no respondió a tiempo. Intenta de nuevo en un rato.": "Библиотека Конгресса не ответила вовремя. Попробуй ещё раз чуть позже.",
+"Sanciones firmes de la Superintendencia del Medio Ambiente: qué se sancionó, dónde y con qué multa.": "Окончательные санкции Superintendencia del Medio Ambiente: за что наказали, где и на какую сумму.",
+"Una sanción firme prueba el incumplimiento que describe, no que esa instalación sea la causa de todo el problema.": "Окончательная санкция доказывает описанное в ней нарушение, но не то, что этот объект — причина всей проблемы.",
+"Multa total del expediente:": "Общая сумма штрафа по делу:",
+"Sin multa en dinero.": "Без денежного штрафа.",
+"Figura como no pagada.": "Указан как неоплаченный.",
+"Otros hechos sancionados en la misma ficha:": "Другие нарушения в той же записи:",
+"No se muestra quién es el titular, porque puede ser una persona.": "Владелец не показан, потому что это может быть частное лицо.",
+"Copia del registro oficial hecha el": "Копия официального реестра сделана",
+"No incluye procedimientos en curso ni cargos absueltos.": "Не включает текущие дела и снятые обвинения.",
+"Ver procedimientos en el sitio oficial ↗": "Смотреть дела на официальном сайте ↗",
+"UTA es la unidad tributaria anual, la medida con que se fijan estas multas.": "UTA — годовая налоговая единица Чили, в которой назначают эти штрафы.",
+"Hay más sanciones de las que muestro. Usa palabras más precisas.": "Санкций больше, чем показано. Используй более точные слова.",
+"Buscando en las sanciones ambientales…": "Поиск по экологическим санкциям…"
 }

@@ -397,7 +397,8 @@ test('protección: nadie cruza entre el espacio adulto y el de adolescentes', as
   no(await llamar(P.usarCodigo, { user: teo, body: { codigo: await codigoColegio(), nacimiento: nacio(16), acepto: true } }), 403, 'y no vuelve');
   // Pasar por el modo de prueba no borra que la cuenta es adulta.
   const ana = await persona('ana@ld.cl', 'adulto', ABIERTO);
-  ok(await llamar(P.verificacionPrueba, { user: ana, body: { grupo: 'adolescente' } }));
+  no(await llamar(P.verificacionPrueba, { user: ana, body: { grupo: 'adolescente' } }), 403, 'sin confirmar su correo no tiene permisos del equipo');
+  ok(await llamar(P.verificacionPrueba, { user: { ...ana, emailVerifiedAt: new Date() }, body: { grupo: 'adolescente' } }));
   no(await llamar(P.usarCodigo, { user: ana, body: { codigo: await codigoColegio(), nacimiento: nacio(16), acepto: true } }), 403);
 });
 
