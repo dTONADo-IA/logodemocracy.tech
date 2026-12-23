@@ -18,7 +18,7 @@
 
 'use strict';
 
-var RULE_VERSION = 'hipotesis-1.1.0';
+var RULE_VERSION = 'hipotesis-1.2.0';
 var mathHypothesis = require('./mathHypothesis');
 var comparisonHypothesis = require('./comparisonHypothesis');
 var readingHypothesis = require('./readingHypothesis');
@@ -68,7 +68,11 @@ var TESTS = {
   reconstruccion_function_1: { nombre: 'Reconstrucción de función 1', dimension: 'reconstruccion_de_funcion' },
   reconstruccion_function_2: { nombre: 'Reconstrucción de función 2', dimension: 'reconstruccion_de_funcion' },
   premisa_oculta_1: { nombre: 'Premisa oculta 1', dimension: 'deteccion_de_premisas_ocultas' },
-  premisa_oculta_2: { nombre: 'Premisa oculta 2', dimension: 'deteccion_de_premisas_ocultas' }
+  premisa_oculta_2: { nombre: 'Premisa oculta 2', dimension: 'deteccion_de_premisas_ocultas' },
+  // Segunda vuelta (crecimiento.js): tres preguntas nuevas, solo cuando la práctica o la persona dan una razón.
+  repaso_entrada: { nombre: 'Brújula, segunda vuelta', dimension: 'entrada_al_contenido' },
+  repaso_funcion: { nombre: 'Reconstrucción de función, segunda vuelta', dimension: 'reconstruccion_de_funcion' },
+  repaso_premisa: { nombre: 'Premisa oculta, segunda vuelta', dimension: 'deteccion_de_premisas_ocultas' }
 };
 
 // Escalera de ayuda (ver contrato §3).

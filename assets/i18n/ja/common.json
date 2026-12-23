@@ -278,5 +278,18 @@
 "Clío: sanciones ambientales": "Clío：環境に関する制裁",
 "Busca sola en el registro de sanciones firmes. Apagada, Clío solo enlaza el sitio oficial.": "確定した制裁の登録簿を自動で検索します。オフのとき、Clíoは公式サイトへのリンクだけを表示します。",
 "Confirmación de correo": "メールの確認",
-"Envía un enlace al registrarse y exige el correo confirmado para los permisos del equipo. Antes de activarla, comprueba que el correo llegue.": "登録時にリンクを送り、チームの権限には確認済みのメールを必要とします。有効にする前に、メールが届くことを確かめてください。"
+"Envía un enlace al registrarse y exige el correo confirmado para los permisos del equipo. Antes de activarla, comprueba que el correo llegue.": "登録時にリンクを送り、チームの権限には確認済みのメールを必要とします。有効にする前に、メールが届くことを確かめてください。",
+"Conversar para pensar": "考えるために話す",
+"Tres conversaciones": "三つの会話",
+"Conversar con el tutor sobre tres textos distintos.": "三つの異なる文章についてチューターと話す。",
+"Lo intentaste otra vez": "もう一度挑戦した",
+"Lograr explicar una idea que al comienzo no te resultó.": "最初はうまくいかなかった考えを説明できるようになる。",
+"Con menos ayuda": "より少ない助けで",
+"Explicar una idea con menos ayuda que en una conversación anterior.": "以前の会話より少ない助けで考えを説明する。",
+"Volviste a la idea": "考えに戻ってきた",
+"Retomar otro día una conversación sobre el mismo texto.": "別の日に、同じ文章についての会話を再開する。",
+"Te volviste a mirar": "自分を見つめ直した",
+"Responder una segunda vuelta de microtests.": "マイクロテストの二周目に答える。",
+"Rey Filósofo: logros y segunda vuelta": "Rey Filósofo：達成と二周目",
+"Logros por conversar, «Antes y ahora» y microtests nuevos según lo que cada persona hace.": "会話による達成、「以前と今」、一人ひとりの行動に応じた新しいマイクロテスト。"
 }

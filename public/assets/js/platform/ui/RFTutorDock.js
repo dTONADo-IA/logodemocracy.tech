@@ -11,7 +11,7 @@
   'use strict';
   if (window.RFTutorDock) return;
 
-  var V = '20261222';
+  var V = '20261223';
   var MODULOS = {
     'archive-template': { id: 'academia', nombre: 'la Academia', vacio: 'Pregúntame qué leer, cómo funciona la Academia o cualquier idea que te ronde. Si abres un documento, conversamos sobre ese texto.' },
     'lector-libros': { id: 'lectura', nombre: 'el lector de libros', vacio: 'Pregúntame por el libro que estás leyendo: una palabra, un personaje, una idea o el contexto de la época.' },

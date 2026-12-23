@@ -77,6 +77,20 @@
   var POR_ID = {};
   CATALOGO.forEach(function (m) { m.insignias.forEach(function (i) { i.modulo = m.id; POR_ID[i.id] = i; }); });
 
+  // Función nueva «rf-crecimiento»: estas se agregan al catálogo solo si está activa en el panel de control.
+  var CONVERSAR = { id: 'conversar', nombre: 'Conversar para pensar', url: '/pages/archive-template.html', insignias: [
+    ins('conversa-tres-textos', 'Tres conversaciones', 'Conversar con el tutor sobre tres textos distintos.'),
+    ins('conversa-insistir', 'Lo intentaste otra vez', 'Lograr explicar una idea que al comienzo no te resultó.'),
+    ins('conversa-menos-ayuda', 'Con menos ayuda', 'Explicar una idea con menos ayuda que en una conversación anterior.'),
+    ins('conversa-volver', 'Volviste a la idea', 'Retomar otro día una conversación sobre el mismo texto.'),
+    ins('conversa-segunda-vuelta', 'Te volviste a mirar', 'Responder una segunda vuelta de microtests.')
+  ] };
+  var listo = (window.LDModulos ? LDModulos.listo : Promise.resolve()).then(function () {
+    if (!window.LDModulos || !LDModulos.activo('rf-crecimiento')) return;
+    CATALOGO.splice(1, 0, CONVERSAR);
+    CONVERSAR.insignias.forEach(function (i) { i.modulo = CONVERSAR.id; POR_ID[i.id] = i; });
+  });
+
   function leer(k) { try { return JSON.parse(localStorage.getItem(k) || '{}') || {}; } catch (e) { return {}; } }
   function escribir(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* sin espacio */ } }
   function hoy() { return new Date().toISOString().slice(0, 10); }
@@ -159,14 +173,14 @@
     return cacheServidor;
   }
   function ganadas() {
-    return delServidor().then(function (srv) {
+    return listo.then(delServidor).then(function (srv) {
       var todo = Object.assign({}, srv, leer(LS));
       return todo;
     });
   }
   // Aviso de las insignias del servidor que la persona aún no ha visto.
   function revisarNuevas() {
-    delServidor().then(function (srv) {
+    listo.then(delServidor).then(function (srv) {
       var v = leer(LS_VISTAS), primera = !Object.keys(v).length;
       Object.keys(srv).forEach(function (id) {
         if (v[id]) return;

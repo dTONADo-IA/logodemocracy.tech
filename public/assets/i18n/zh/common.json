@@ -278,5 +278,18 @@
 "Clío: sanciones ambientales": "Clío：环境处罚",
 "Busca sola en el registro de sanciones firmes. Apagada, Clío solo enlaza el sitio oficial.": "自动检索最终处罚登记。关闭后，Clío 只提供官方网站链接。",
 "Confirmación de correo": "邮箱确认",
-"Envía un enlace al registrarse y exige el correo confirmado para los permisos del equipo. Antes de activarla, comprueba que el correo llegue.": "注册时发送链接，并要求团队权限使用已确认的邮箱。启用前，请先确认邮件能够送达。"
+"Envía un enlace al registrarse y exige el correo confirmado para los permisos del equipo. Antes de activarla, comprueba que el correo llegue.": "注册时发送链接，并要求团队权限使用已确认的邮箱。启用前，请先确认邮件能够送达。",
+"Conversar para pensar": "在交谈中思考",
+"Tres conversaciones": "三次交谈",
+"Conversar con el tutor sobre tres textos distintos.": "与导师讨论三篇不同的文本。",
+"Lo intentaste otra vez": "你又试了一次",
+"Lograr explicar una idea que al comienzo no te resultó.": "讲清一个起初没能讲清的想法。",
+"Con menos ayuda": "更少的帮助",
+"Explicar una idea con menos ayuda que en una conversación anterior.": "用比以往某次交谈更少的帮助讲清一个想法。",
+"Volviste a la idea": "你回到了这个想法",
+"Retomar otro día una conversación sobre el mismo texto.": "改天继续讨论同一篇文本。",
+"Te volviste a mirar": "你重新审视了自己",
+"Responder una segunda vuelta de microtests.": "回答第二轮微测试。",
+"Rey Filósofo: logros y segunda vuelta": "Rey Filósofo：成就与第二轮",
+"Logros por conversar, «Antes y ahora» y microtests nuevos según lo que cada persona hace.": "交谈成就、“过去与现在”，以及根据每个人的做法提出的新微测试。"
 }

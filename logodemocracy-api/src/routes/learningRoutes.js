@@ -7,6 +7,8 @@ const { optionalAuth } = require('../middlewares/auth');
 
 router.get('/hipotesis', optionalAuth, c.getHypothesis);
 router.get('/insignias', optionalAuth, c.getInsignias);
+router.get('/crecimiento', optionalAuth, c.getCrecimiento);
+router.post('/crecimiento', optionalAuth, c.recordSegundaVuelta);
 router.get('/evidencia', optionalAuth, c.listEvidence);
 router.post('/cuestionar', optionalAuth, c.contest);
 router.post('/principia', optionalAuth, c.recordPrincipia);

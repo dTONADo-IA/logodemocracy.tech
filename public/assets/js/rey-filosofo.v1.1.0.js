@@ -444,13 +444,13 @@ const RFProgreso = (function () {
   const esc = x => String(x == null ? '' : x).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const I = () => window.LDInsignias;
   const cuenta = (m, g) => m.insignias.filter(i => g[i.id]).length;
-  const ORDEN = ['perfil', 'academia', 'sophia', 'logos', 'principia', 'parecido', 'clio', 'agora'];
+  const ORDEN = ['perfil', 'conversar', 'academia', 'sophia', 'logos', 'principia', 'parecido', 'clio', 'agora'];
 
   function con(ok, mal) {
     const listo = () => I().ganadas().then(ok).catch(() => ok({}));
     if (I()) return listo();
     const sc = document.createElement('script');
-    sc.src = '/assets/js/platform/insignias.js?v=20261222';
+    sc.src = '/assets/js/platform/insignias.js?v=20261223';
     sc.onload = listo; sc.onerror = () => mal && mal();
     document.head.appendChild(sc);
   }
@@ -485,7 +485,7 @@ const RFProgreso = (function () {
     const cat = I().catalogo, total = cat.reduce((a, m) => a + m.insignias.length, 0), n = cat.reduce((a, m) => a + cuenta(m, g), 0);
     const ult = Object.keys(g).filter(id => I().porId[id]).sort((a, b) => String(g[b]).localeCompare(String(g[a]))).slice(0, 3);
     return '<p class="rf-ins-total">' + (n ? '<strong>' + n + '</strong> de ' + total + ' insignias logradas.' : 'Todavía no tienes insignias. Puedes empezar por cualquiera de las que aparecen más abajo.') + '</p>' +
-      recorrido(g, m => '#rf-mod-' + m.id) +
+      recorrido(g, m => '#rf-mod-' + m.id) + '<div id="rf-antes"></div>' +
       '<div class="rf-prog-2"><section><h2 class="rf-hip-h2">' + (n ? 'Lo que tienes más cerca' : 'Por dónde empezar') + '</h2><ul class="rf-ins-lista">' +
         cercanas(g).map(c => {
           const a = I().avance(c.i.id);
@@ -758,6 +758,7 @@ const MT_ENGINE = {
     if (!root) return;
     root.innerHTML = this.render();
     this.bind(root);
+    if (window.RFCrecimiento) RFCrecimiento.vuelta(document.getElementById('rf-vuelta'));
   },
 
   render() {
@@ -784,7 +785,7 @@ const MT_ENGINE = {
           </div>`;
       }).join('');
 
-      return `<div class="mt-list">${cards}</div>`;
+      return `<div class="mt-list">${cards}</div><div id="rf-vuelta"></div>`;
     },
 
     renderQuestion() {
@@ -2097,7 +2098,7 @@ var views = {
       },
       onEnter: function() {
         var root = document.getElementById('rf-ins-root');
-        RFProgreso.con(function (g) { root.innerHTML = RFProgreso.completo(g); }, function () { root.innerHTML = '<p class="rf-hip-small">No pudimos cargar tu progreso. Recarga la página.</p>'; });
+        RFProgreso.con(function (g) { root.innerHTML = RFProgreso.completo(g); if (window.RFCrecimiento) RFCrecimiento.progreso(document.getElementById('rf-antes')); }, function () { root.innerHTML = '<p class="rf-hip-small">No pudimos cargar tu progreso. Recarga la página.</p>'; });
       }
     },
   'perfil-aprendizaje': {
