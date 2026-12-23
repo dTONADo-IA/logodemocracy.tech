@@ -68,9 +68,33 @@
         return patterns[i].value.replace(/\{(\d+)\}/g, function (_, n) {
           var v = m[+n + 1]; if (v == null) return '';
           /* lo variable (por ejemplo, un titulo) tambien puede tener traduccion */
-          return Object.prototype.hasOwnProperty.call(dict, v) ? dict[v] : v;
+          if (Object.prototype.hasOwnProperty.call(dict, v)) return dict[v];
+          if (/^\d{2}-\d{2}-\d{4}$/.test(v)) return fecha(v);
+          var w = lista(v, sinMarcado); if (w == null) w = lookup(v, sinMarcado);
+          return w != null ? w : v;
         });
       }
+    }
+    return null;
+  }
+
+  /* 05-03-2026 se lee distinto segun el pais: dentro de una frase traducida va con el mes escrito */
+  function fecha(v) {
+    var p = v.split('-');
+    try { return new Date(Date.UTC(+p[2], p[1] - 1, +p[0])).toLocaleDateString(langInfo(current).htmlLang || current, { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }); } catch (e) { return v; }
+  }
+
+  /* «A, B y C»: se traduce solo si cada parte tiene traduccion; una parte puede llevar comas */
+  function lista(v, sinMarcado) {
+    var cortes = /, | y /g, m, uno, resto;
+    while ((m = cortes.exec(v))) {
+      uno = lookup(v.slice(0, m.index), sinMarcado); if (uno == null) continue;
+      resto = v.slice(m.index + m[0].length);
+      var fin = lookup(resto, sinMarcado), cola = fin != null ? [fin] : lista(resto, sinMarcado, true);
+      if (cola == null) continue;
+      cola = [uno].concat(cola);
+      if (arguments[2]) return cola;
+      try { return new Intl.ListFormat(langInfo(current).htmlLang || current, { type: 'conjunction' }).format(cola); } catch (e) { return cola.join(', '); }
     }
     return null;
   }

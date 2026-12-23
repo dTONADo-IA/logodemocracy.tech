@@ -347,9 +347,8 @@ function buildFormaHypotheses(evs, episodes) {
       var top = topSet(c).filter(function (k) { return dim.indicadores[k]; });
       if (top.length && total) {
         porque.push(
-          'En el microtest «' + TESTS[testId].nombre + '» (' + fecha(ev.t) + ') ' + dim.eleccion + ' ' +
-          joinY(top.map(function (k) { return dim.indicadores[k]; })) +
-          ' en ' + c[top[0]] + ' de ' + total + ' preguntas.'
+          'En el microtest «' + TESTS[testId].nombre + '» (' + fecha(ev.t) + '), en ' + c[top[0]] + ' de ' + total + ' preguntas ' +
+          dim.eleccion + ' ' + joinY(top.map(function (k) { return dim.indicadores[k]; })) + '.'
         );
       }
       ids.push(ev.id);
