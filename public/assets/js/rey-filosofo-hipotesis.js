@@ -29,6 +29,21 @@
       .replace(/"/g, '&quot;').replace(/'/g, '&#039;');
   }
 
+  // El servidor redacta en español con datos adentro. Cada frase va en su propio <span>,
+  // dentro de [data-i18n-partes], para que el traductor la reconozca. No corta dentro de «…».
+  function frases(texto) {
+    var s = String(texto == null ? '' : texto), out = [], hondo = 0, ini = 0;
+    for (var i = 0; i < s.length; i++) {
+      if (s[i] === '«') hondo++;
+      else if (s[i] === '»') hondo = Math.max(0, hondo - 1);
+      else if (!hondo && /[.?!]/.test(s[i]) && /^ [A-ZÁÉÍÓÚÑ¿]/.test(s.slice(i + 1, i + 3))) { out.push(s.slice(ini, i + 1)); ini = i + 2; }
+    }
+    out.push(s.slice(ini));
+    return out.map(function (f) { return '<span>' + esc(f) + '</span>'; }).join(' ');
+  }
+  // Avisos del navegador (alert y confirm): el traductor de la página no los ve.
+  function T(k) { return window.LDI18N ? LDI18N.t(k) : k; }
+
   function sessionQuery() {
     var q = {};
     try {
@@ -63,7 +78,7 @@
     try {
       var d = new Date(value);
       if (isNaN(d.getTime())) return '';
-      return d.toLocaleDateString('es-CL', { day: '2-digit', month: 'short', year: 'numeric' });
+      return d.toLocaleDateString(window.LDI18N && LDI18N.current() !== 'es' ? LDI18N.current() : 'es-CL', { day: '2-digit', month: 'short', year: 'numeric' });
     } catch (e) { return ''; }
   }
 
@@ -109,16 +124,16 @@
       ? '<div class="rf-hip-zone rf-hip-zone--' + esc(h.zona) + '">' + esc(h.zona_nombre) + '</div>'
       : '';
 
-    return '<article class="rf-hip-card">' +
+    return '<article class="rf-hip-card" data-i18n-partes>' +
       '<header class="rf-hip-card-head">' +
-        '<div class="rf-hip-card-title">' + esc(h.titulo) + '</div>' +
+        '<div class="rf-hip-card-title">' + frases(h.titulo) + '</div>' +
         badge(h.estado) +
       '</header>' +
       zona +
-      '<p class="rf-hip-claim">' + esc(h.afirmacion) + '</p>' +
+      '<p class="rf-hip-claim">' + frases(h.afirmacion) + '</p>' +
       '<details class="rf-hip-why"' + (h.estado !== 'inicial' ? ' open' : '') + '>' +
         '<summary>¿Por qué lo creemos?</summary>' +
-        '<ul>' + (h.porque || []).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' +
+        '<ul>' + (h.porque || []).map(function (x) { return '<li>' + frases(x) + '</li>'; }).join('') + '</ul>' +
         (h.actualizada ? '<div class="rf-hip-small">Última evidencia: ' + esc(h.actualizada) + ' · regla ' + esc(state.data.rule_version) + '</div>' : '') +
       '</details>' +
       '<div class="rf-hip-card-actions">' + actions + '</div>' +
@@ -146,11 +161,11 @@
     var list = state.evidencia || [];
     var items = list.length
       ? '<ul class="rf-hip-evidence">' + list.map(function (ev) {
-          return '<li class="rf-hip-evidence-item">' +
+          return '<li class="rf-hip-evidence-item" data-i18n-partes>' +
             '<div>' +
-              '<div>' + esc(ev.descripcion) + '</div>' +
-              (ev.texto ? '<div class="rf-hip-quote">«' + esc(ev.texto) + '»</div>' : '') +
-              '<div class="rf-hip-small">' + esc(formatFecha(ev.fecha)) + (ev.juez === 'ia' ? ' · interpretado por el tutor (IA)' : '') + '</div>' +
+              '<div>' + frases(ev.descripcion) + '</div>' +
+              (ev.texto ? '<div class="rf-hip-quote" data-no-i18n>«' + esc(ev.texto) + '»</div>' : '') +
+              '<div class="rf-hip-small">' + '<span data-no-i18n>' + esc(formatFecha(ev.fecha)) + '</span>' + (ev.juez === 'ia' ? ' · <span>interpretado por el tutor (IA)</span>' : '') + '</div>' +
             '</div>' +
             '<button class="rf-hip-link rf-hip-link--danger" data-rf-hip-delete="' + esc(ev.id) + '" aria-label="Borrar esta evidencia">Borrar</button>' +
           '</li>';
@@ -172,7 +187,7 @@
     var n = mt.hechos ? mt.lista.filter(function (t) { return hechos.indexOf(t.id) !== -1; }).length : null;
     var chips = mt.lista.map(function (t) {
       var ok = hechos.indexOf(t.id) !== -1;
-      return '<li class="rf-mt-chip' + (ok ? ' rf-mt-chip--ok' : '') + '">' + (ok ? '✓ ' : '') + esc(t.title) + '</li>';
+      return '<li class="rf-mt-chip' + (ok ? ' rf-mt-chip--ok' : '') + '">' + (ok ? '<span aria-hidden="true">✓</span> ' : '') + '<span>' + esc(t.title) + '</span></li>';
     }).join('');
     var estado = n === null ? ''
       : (n === total ? '<p class="rf-hip-small">Completaste los ' + total + '. Tu punto de partida está listo.</p>'
@@ -184,7 +199,7 @@
       '<div class="rf-step-label">Punto de partida</div>' +
       '<h2 class="rf-hip-h2">Una primera intuición</h2>' +
       '<p>Cinco actividades breves preguntan cómo prefieres entrar a un contenido nuevo. Son opcionales y no tienen puntaje: solo abren tu perfil.</p>' +
-      (chips ? '<ul class="rf-mt-chips">' + chips + '</ul>' : '') + estado +
+      (chips ? '<ul class="rf-mt-chips" data-i18n-partes>' + chips + '</ul>' : '') + estado +
       '<div class="rf-hip-actions">' + boton + '</div>' +
     '</section>';
   }
@@ -223,7 +238,7 @@
     var html = '<div class="rf-hip">' +
       '<p class="rf-hip-lead">Tu perfil reúne lo que haces en cada módulo de LogoDemocracy. Ninguno pesa más que otro: cada uno muestra una forma distinta de pensar. Cada afirmación trae su porqué, y si algo no te representa, lo puedes decir.</p>';
 
-    html += '<nav class="rf-mod-grid" aria-label="Tu perfil por módulo">' + MODULOS.map(function (m) {
+    html += '<nav class="rf-mod-grid" data-i18n-partes aria-label="Tu perfil por módulo">' + MODULOS.map(function (m) {
       var n = porModulo[m.id] || 0;
       var activo = porModulo.hasOwnProperty(m.id);
       return '<a class="rf-mod-card' + (n ? ' is-on' : '') + '" href="' + (activo ? '#rf-mod-' + m.id : m.url) + '">' +
@@ -240,13 +255,13 @@
     '</section>';
 
     var leyenda = ['autonomia', 'zdp', 'apoyo_alto'].map(function (z) {
-      return zonas[z] ? '<li><span class="rf-hip-zone rf-hip-zone--' + z + '">' + esc(zonas[z].nombre) + '</span> ' + esc(zonas[z].texto) + '</li>' : '';
+      return zonas[z] ? '<li><span class="rf-hip-zone rf-hip-zone--' + z + '">' + esc(zonas[z].nombre) + '</span> ' + frases(zonas[z].texto) + '</li>' : '';
     }).join('');
     var abiertos = d.episodios && d.episodios.abiertos;
     html += seccionModulo(MODULOS[0],
       '<h3 class="rf-hip-h3" id="rf-zdp">Dónde estás creciendo al leer</h3>' +
       '<p>Tu zona de desarrollo próximo es la distancia entre lo que ya logras solo y lo que logras con un poco de ayuda (la idea es del psicólogo Lev Vygotsky). Se calcula con cuánta ayuda del tutor necesitaste para explicar con tus palabras la idea de un texto. No es una nota: cambia con cada lectura.</p>' +
-      (leyenda ? '<ul class="rf-zone-list">' + leyenda + '</ul>' : '') +
+      (leyenda ? '<ul class="rf-zone-list" data-i18n-partes>' + leyenda + '</ul>' : '') +
       (zdps.length
         ? zdps.map(hypothesisCard).join('')
         : emptyState(abiertos
@@ -271,8 +286,8 @@
 
     html += evidenceSection();
 
-    html += '<details class="rf-hip-why rf-legend-details"><summary>¿Qué significan los estados?</summary><ul>' +
-      Object.keys(ESTADOS).map(function (k) { return '<li>' + badge(k) + ' ' + esc(ESTADOS[k].help) + '</li>'; }).join('') +
+    html += '<details class="rf-hip-why rf-legend-details"><summary>¿Qué significan los estados?</summary><ul data-i18n-partes>' +
+      Object.keys(ESTADOS).map(function (k) { return '<li>' + badge(k) + ' ' + frases(ESTADOS[k].help) + '</li>'; }).join('') +
       '</ul></details>';
 
     html += '</div>';
@@ -404,7 +419,7 @@
           if (state.showEvidence) return loadEvidence();
           rerender();
         })
-        .catch(function (err) { alert('No se pudo guardar: ' + err.message); t.disabled = false; });
+        .catch(function () { alert(T('No se pudo guardar. Intenta de nuevo.')); t.disabled = false; });
       return;
     }
     if (t.dataset.rfHipWithdraw) {
@@ -414,25 +429,25 @@
           if (state.showEvidence) return loadEvidence();
           rerender();
         })
-        .catch(function (err) { alert('No se pudo guardar: ' + err.message); });
+        .catch(function () { alert(T('No se pudo guardar. Intenta de nuevo.')); });
       return;
     }
     if (t.dataset.rfHipEvidence) {
-      loadEvidence().catch(function (err) { alert('No se pudo cargar la evidencia: ' + err.message); });
+      loadEvidence().catch(function () { alert(T('No se pudo cargar tu evidencia. Intenta de nuevo.')); });
       return;
     }
     if (t.dataset.rfHipDelete) {
-      if (!confirm('¿Borrar esta evidencia? Tu hipótesis se recalculará sin ella.')) return;
+      if (!confirm(T('¿Borrar esta evidencia? Tu hipótesis se recalculará sin ella.'))) return;
       api('DELETE', '/evidencia/' + encodeURIComponent(t.dataset.rfHipDelete))
         .then(function () { return Promise.all([load(), loadEvidence()]); })
-        .catch(function (err) { alert('No se pudo borrar: ' + err.message); });
+        .catch(function () { alert(T('No se pudo borrar. Intenta de nuevo.')); });
       return;
     }
     if (t.dataset.rfHipDeleteAll) {
-      if (!confirm('¿Borrar TODA tu evidencia de aprendizaje? Tu hipótesis quedará vacía. Esto no se puede deshacer.')) return;
+      if (!confirm(T('¿Borrar TODA tu evidencia de aprendizaje? Tu hipótesis quedará vacía. Esto no se puede deshacer.'))) return;
       api('POST', '/evidencia/borrar-todo', { confirmar: true })
         .then(function () { state.evidencia = []; return load(); })
-        .catch(function (err) { alert('No se pudo borrar: ' + err.message); });
+        .catch(function () { alert(T('No se pudo borrar. Intenta de nuevo.')); });
       return;
     }
   }
@@ -477,6 +492,7 @@
     mount: mount,
     mountNext: mountNext,
     unmount: unmount,
-    reload: load
+    reload: load,
+    frases: frases
   };
 })();

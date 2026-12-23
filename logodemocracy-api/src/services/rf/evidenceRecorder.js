@@ -164,10 +164,9 @@ function describe(ev) {
         (N[o.nivel] ? ': nivel ' + o.nivel + ' (' + N[o.nivel] + ')' : '') + (o.preguntas ? ', después de ' + o.preguntas + ' pregunta(s) al chat.' : '.');
     }
     case 'lectura_sesion': {
-      const que = o.formato === 'ilustrado' ? 'la historia ilustrada' : 'el libro';
       const min = parseInt(o.minutos, 10) || 0;
-      if (o.formato === 'ilustrado') return 'Abriste ' + que + ' «' + (o.titulo || '') + '» (StoryWeaver).';
-      return 'Leíste ' + (min ? min + ' min de ' : '') + que + ' «' + (o.titulo || '') + '»' +
+      if (o.formato === 'ilustrado') return 'Abriste la historia ilustrada «' + (o.titulo || '') + '» (StoryWeaver).';
+      return 'Leíste ' + (min ? min + ' min del libro' : 'el libro') + ' «' + (o.titulo || '') + '»' +
         (o.terminado ? ' y lo terminaste.' : (typeof o.avance === 'number' ? ' (vas en ' + o.avance + '%).' : '.'));
     }
     case 'lectura_reflexion':
