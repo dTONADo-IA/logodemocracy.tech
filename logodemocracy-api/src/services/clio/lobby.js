@@ -11,6 +11,8 @@ const SPARQL = 'https://datosinfolobby.cplt.cl/sparql';
 const C = 'https://datosinfolobby.cplt.cl/ontologia/cplt#';
 const REGISTRO_DESDE = '2014-11-28';
 const TOPE = 40;
+// Con varios temas se traen más audiencias de las que se muestran, para poder ordenarlas por cuánto coinciden.
+const TOPE_TEMAS = 400;
 const VACIAS = new Set(['de', 'del', 'la', 'las', 'los', 'el', 'y', 'en', 'con', 'para', 'por', 'que', 'una', 'don', 'dona']);
 const TILDE = { a: 'á', e: 'é', i: 'í', o: 'ó', u: 'ú' };
 
@@ -31,11 +33,11 @@ function expresion(lista) {
     .map(p => '(' + p.map(w => '(' + variantes(w).map(v => `'${v}'`).join(' OR ') + ')').join(' AND ') + ')');
   return partes.length ? partes.join(' OR ') : null;
 }
-function consulta(campo, expr, desde, hasta) {
+function consulta(campo, expr, desde, hasta, tope = TOPE) {
   return `PREFIX c: <${C}> SELECT DISTINCT ?r ?f ?p ?a ?e ?o ?m WHERE { ?r c:${campo} ?x ; c:fechaEvento ?f . ?x bif:contains "${expr}" .
     FILTER(STR(?f) >= "${desde}" && STR(?f) < "${hasta}T99")
     OPTIONAL { ?r c:datosPasivos ?p } OPTIONAL { ?r c:datosActivos ?a } OPTIONAL { ?r c:datosRepresentados ?e }
-    OPTIONAL { ?r c:observaciones ?o } OPTIONAL { ?r c:datosMaterias ?m } } ORDER BY ?f LIMIT ${TOPE + 1}`;
+    OPTIONAL { ?r c:observaciones ?o } OPTIONAL { ?r c:datosMaterias ?m } } ORDER BY ?f LIMIT ${tope + 1}`;
 }
 const ENT = { quot: '"', amp: '&', lt: '<', gt: '>', apos: "'", nbsp: ' ' };
 function limpio(s, n) {
@@ -43,7 +45,21 @@ function limpio(s, n) {
     .replace(/\s+/g, ' ').replace(/^[\s-]+|[\s-]+$/g, '').trim();
   return t.length > n ? t.slice(0, n - 1).trimEnd() + '…' : t;
 }
-async function consultar(q) {
+// Un tema coincide si la materia registrada tiene todas sus palabras. Los temas que aparecen en pocas audiencias pesan más:
+// «río Mapocho» dice más que «contaminación». A igual coincidencia, primero lo más reciente.
+function ordenar(audiencias, textos, temas) {
+  const claves = temas.map(t => ({ tema: String(t).replace(/\s+/g, ' ').trim().slice(0, 80), ws: palabras(t).map(sinTilde) })).filter(x => x.ws.length);
+  const n = claves.map(() => 0);
+  const filas = audiencias.map((a, i) => {
+    const ws = new Set(sinTilde(textos[i].toLowerCase()).replace(/[^a-zñ0-9]+/g, ' ').split(' '));
+    const ok = claves.map((c, k) => { const si = c.ws.every(w => ws.has(w)); if (si) n[k]++; return si; });
+    return { a, ok };
+  });
+  const peso = n.map(x => Math.log(1 + audiencias.length / (1 + x)) + 0.2);
+  filas.forEach(f => { f.p = f.ok.reduce((s, si, k) => s + (si ? peso[k] : 0), 0); f.a.menciona = claves.filter((_, k) => f.ok[k]).map(c => c.tema); });
+  return filas.sort((x, y) => (y.p - x.p) || y.a.fecha.localeCompare(x.a.fecha)).map(f => f.a);
+}
+async function consultar(q, tope = TOPE, temas = null) {
   const ctl = new AbortController(); const tm = setTimeout(() => ctl.abort(), 15000);
   try {
     const r = await fetch(`${SPARQL}?query=${encodeURIComponent(q)}&format=${encodeURIComponent('application/sparql-results+json')}`,
@@ -51,15 +67,16 @@ async function consultar(q) {
     if (!r.ok) throw new Error('HTTP ' + r.status);
     const j = JSON.parse(await r.text());
     const filas = (j.results && j.results.bindings || []).map(b => { const o = {}; for (const k in b) o[k] = b[k].value; return o; });
-    const vistos = new Set(), out = [];
+    const vistos = new Set(), out = [], textos = [];
     for (const f of filas) {
       const id = String(f.r || '').split('/').pop(), fecha = String(f.f || '').slice(0, 10);
       if (!/^[a-z0-9]+$/i.test(id) || vistos.has(id) || !/^\d{4}-\d{2}-\d{2}$/.test(fecha)) continue;
-      vistos.add(id);
+      vistos.add(id); textos.push(limpio(`${f.o || ''} ${f.m || ''}`, 20000));
       out.push({ id, fecha, autoridad: limpio(f.p, 260), asistentes: limpio(f.a, 260), representados: limpio(String(f.e || '').split(/\s-\s/).filter(x => !/^\s*S\/I\s*$/i.test(x)).join(' - '), 200).replace(/^S\/I$/i, ''),
         materia: limpio(f.o, 420) || limpio(f.m, 260), url: 'https://www.infolobby.cl/Ficha/Audiencia/' + id });
     }
-    return { audiencias: out.slice(0, TOPE), hay_mas: filas.length > TOPE };
+    const lista = temas ? ordenar(out, textos, temas) : out;
+    return { audiencias: lista.slice(0, TOPE), hay_mas: out.length > TOPE || filas.length > tope };
   } finally { clearTimeout(tm); }
 }
 function sumarDias(iso, n) { const d = new Date(iso + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); }
@@ -71,7 +88,8 @@ async function buscarLobby({ personas = [], temas = [], fecha, dias = 45 }) {
   if (desde < REGISTRO_DESDE) desde = REGISTRO_DESDE;
   const eP = expresion(personas.slice(0, 12)), eT = expresion(temas.slice(0, 5));
   if (!eP && !eT) throw Object.assign(new Error('Escribe al menos un nombre o un tema para buscar.'), { status: 400 });
-  const [p, t] = await Promise.allSettled([eP ? consultar(consulta('datosPasivos', eP, desde, hasta)) : null, eT ? consultar(consulta('observaciones', eT, desde, hasta)) : null]);
+  const ts = temas.slice(0, 5), varios = ts.filter(x => palabras(x).length).length > 1, tope = varios ? TOPE_TEMAS : TOPE;
+  const [p, t] = await Promise.allSettled([eP ? consultar(consulta('datosPasivos', eP, desde, hasta)) : null, eT ? consultar(consulta('observaciones', eT, desde, hasta, tope), tope, varios ? ts : null) : null]);
   const pedidas = [eP && p, eT && t].filter(Boolean);
   if (pedidas.every(x => x.status === 'rejected')) throw Object.assign(new Error('InfoLobby no respondió. Usa la búsqueda guiada o intenta de nuevo en un rato.'), { status: 502 });
   return { desde, hasta, sin_registro: false, personas: p.status === 'fulfilled' ? p.value : { error: true }, temas: t.status === 'fulfilled' ? t.value : { error: true } };
