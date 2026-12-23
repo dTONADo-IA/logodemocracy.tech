@@ -19,7 +19,7 @@ Plataforma en español (Chile), con interfaz en otros 12 idiomas, para examinar 
 
 ## Estado al 23 de diciembre de 2026
 
-Está publicado en `www.logodemocracy.tech` todo lo unido a `main` hasta el pull request 18:
+Está publicado en `www.logodemocracy.tech` todo lo unido a `main` hasta el pull request 19:
 
 | Pull request | Qué trajo |
 |---|---|
@@ -39,6 +39,7 @@ Está publicado en `www.logodemocracy.tech` todo lo unido a `main` hasta el pull
 | 16 | Clío: leyes y lobby ordenados por cuánto coinciden con el tema |
 | 17 | Clío: búsqueda dentro de lo que se discutió en el Congreso |
 | 18 | Medidas de seguridad en cuentas, entradas y cabeceras |
+| 19 | Panel de control para activar o pausar módulos |
 
 **Comprobado en producción:** la consulta única a la BCN, el cruce con lobby, las fechas de prensa, la lectura de la página real del Senado, ¿En qué se parece? con IA real (Groq, 4 s) y Clío con una cuenta: guardar una pista, cerrar, reabrir y crear contenido. También Clío desde una pregunta: la IA propuso seis preguntas en 5 s, prensa, leyes y lobby respondieron en menos de 3 s, y la investigación quedó guardada.
 **Falla encontrada con IA real:** Logos respondió error 500 las dos veces. Sophia no respondió en 65 s la primera vez, y la segunda entregó un informe parcial en 48 s. Con la corrección publicada (pull request 10), Sophia entregó el informe completo en 19 s. Logos siguió fallando: primero por Gemini saturado y después por cuota agotada. Con el respaldo de Groq publicado (pull request 11), Logos entregó la comparación completa en 11 s, atendida por `openai/gpt-oss-120b`.
@@ -60,6 +61,7 @@ Está publicado en `www.logodemocracy.tech` todo lo unido a `main` hasta el pull
 - `assets/js/platform/insignias.js` (`LDInsignias`): logros de todos los módulos. `avance(id)` devuelve lo registrado y la meta. La vista «Mi progreso» de Rey Filósofo no usa puntos, rachas ni comparaciones.
 - `data-i18n-partes`: en un contenedor que mezcla rótulos y datos (expediente de Clío), el traductor traduce cada pieza y deja en español los datos oficiales. Los textos fijos del servidor de Clío necesitan su clave en `clio.json`.
 - Ágora, edad: `logodemocracy-api/src/services/agora/edad.js`. El mes y año de nacimiento se piden, pero no se guardan. `verif.adultoDesde` y `verif.mayorDesde` no se deben borrar. Todo texto que una persona pueda mostrar a otra pasa por `cuidado.revisar` o `filtrar`.
+- **Módulos y panel de control:** `modules/modulosSitio.js` es la única lista de módulos (páginas y rutas de cada uno). Las cuentas con rol `admin` los pausan en `pages/control.html`; el estado se guarda en `SitioAjuste` y tarda hasta un minuto en verse. `compuerta` cierra las rutas con 503 `modulo_en_pausa` y deja pasar a administración; `assets/js/platform/modulos.js` esconde sus entradas y muestra el aviso. Si la base no responde, vale lo último que se supo. «Mi cuenta» nunca se cierra. Al sumar un módulo: una línea en la lista, `data-modulo` en la portada y el script en sus páginas. El rol `admin` se asigna solo en la base de datos.
 - `modules/idiomaIA.js`: hace que la IA responda en el idioma elegido. Lo que se guarda para todas las personas se genera en español (`enEspanol`).
 - Datos en MongoDB; IA de Gemini y Groq.
 
@@ -142,7 +144,7 @@ Está publicado en `www.logodemocracy.tech` todo lo unido a `main` hasta el pull
 - `npm test`: Sophia, Logos, límites, presupuesto, cupos, cierre de Clío, Clío desde una pregunta, idiomas, esperas y menú.
 - `npm run test:rf`, `npm run test:clio`, `npm run test:agora`.
 - `tests/sitio/menu-pc.test.js` compara cada página con la lista de `scripts/sincronizar_menu_pc.py`: si cambia un texto del menú, cambia también esa lista.
-- Al 23 de diciembre de 2026 pasan todas: 128 generales, 30 de Clío, 29 de Ágora y la del tutor.
+- Al 23 de diciembre de 2026 pasan todas: 133 generales, 30 de Clío, 29 de Ágora y la del tutor.
 - Las pruebas no deben llamar a la IA real, a la base de datos ni a producción.
 
 ## Cuidados al trabajar

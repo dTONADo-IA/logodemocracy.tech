@@ -196,6 +196,10 @@ app.use((req, res, next) => {
 // ─── Rutas del Rey Filósofo (RESTORED) ────────────────
 const rfRoutes = require("./logodemocracy-api/src/routes/rfRoutes");
 const libraryRoutes = require("./logodemocracy-api/src/routes/libraryRoutes");
+// Interruptor de módulos: va antes de las rutas que puede cerrar.
+const modulosSitio = require("./modules/modulosSitio");
+app.use(modulosSitio.compuerta);
+app.get("/api/modulos", modulosSitio.estadoPublico);
 app.use("/api/reyfilosofo/microtests", mongooseServerless, microtestRoutes);
 app.use("/api/profile", mongooseServerless, profileRoutes);
 app.use("/auth", mongooseServerless, authRoutes);
@@ -304,6 +308,9 @@ function soloAdmin(req, res, next) {
   }
   next();
 }
+
+app.get("/api/admin/modulos", authenticate, soloAdmin, modulosSitio.panel);
+app.put("/api/admin/modulos", authenticate, soloAdmin, modulosSitio.cambiar);
 
 // Analiza UN documento por llamada. Se repite hasta que "pendientes" llegue a 0.
 // Cuerpo opcional: { omitir: ["a.md"], rehacer: "b.md" }
