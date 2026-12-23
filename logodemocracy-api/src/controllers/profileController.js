@@ -3,6 +3,7 @@ const User = require('../models/User');
 const LearningMap = require('../models/LearningMap');
 const mongoose = require('mongoose');
 const jwt = require('jsonwebtoken');
+const { sesionInvitado } = require('../middlewares/entradaSegura');
 
 /* URL firmada estable por tramo de 1 hora (vale hasta 2 h): misma URL en cada
    carga de página, así el navegador reutiliza la imagen en caché. */
@@ -18,7 +19,10 @@ function _signedAvatarUrl(avatarId, userId) {
 
 exports.getProfile = async (req, res, next) => {
   try {
-    const query = req.user ? { userId: req.user._id } : { sessionId: req.query.sessionId };
+    const sid = sesionInvitado(req.query.sessionId);
+    if (!req.user && !sid) return res.json({ profile: { completed_tests: [], raw_variables: {} } });
+    // userId: null deja fuera los perfiles que ya pertenecen a una cuenta.
+    const query = req.user ? { userId: req.user._id } : { sessionId: sid, userId: null };
     let profile = await PedagogicalProfile.findOne(query);
 
     if (!profile && req.user) {
@@ -33,11 +37,12 @@ exports.getProfile = async (req, res, next) => {
 
 exports.getLearningMap = async (req, res, next) => {
   try {
+    const sid = sesionInvitado(req.query.sessionId);
     const query = req.user
       ? { userId: req.user._id }
-      : { sessionId: req.query.sessionId };
+      : { sessionId: sid, userId: null };
 
-    if (!req.user && !req.query.sessionId) {
+    if (!req.user && !sid) {
       return res.status(400).json({
         error: 'Se requiere sessionId para usuario invitado.'
       });
@@ -46,7 +51,7 @@ exports.getLearningMap = async (req, res, next) => {
     let learningMap = await LearningMap.findOne(query);
 
     if (!learningMap) {
-      learningMap = await LearningMap.create(query);
+      learningMap = await LearningMap.create(req.user ? { userId: req.user._id } : { sessionId: sid });
     }
 
     res.json({ learningMap });

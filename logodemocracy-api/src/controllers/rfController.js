@@ -5,6 +5,7 @@
 // solo identificadores técnicos para rastrear errores.
 
 const RFKernel = require('../services/rf/RFKernel');
+const { sesionInvitado } = require('../middlewares/entradaSegura');
 
 const rfController = {
 
@@ -13,9 +14,9 @@ const rfController = {
     const requestId = Date.now().toString(36) + '-' + Math.random().toString(36).substring(2, 8);
 
     try {
+      const sessionId = sesionInvitado(req.body.sessionId);
+      const identitySessionId = sesionInvitado(req.body.identitySessionId);
       const {
-        sessionId,
-        identitySessionId,
         provider_module,
         content,
         message,
@@ -31,9 +32,9 @@ const rfController = {
       }
 
       const inputContent =
-        (content && content.trim())
+        (typeof content === 'string' && content.trim())
           ? content.trim()
-          : (message && message.trim())
+          : (typeof message === 'string' && message.trim())
             ? message.trim()
             : null;
 
@@ -41,6 +42,10 @@ const rfController = {
         return res.status(400).json({
           error: "El campo 'content' (o 'message') es obligatorio y no puede estar vacío."
         });
+      }
+
+      if (inputContent.length > 8000) {
+        return res.status(400).json({ error: 'Tu mensaje es demasiado largo. El máximo es de 8.000 caracteres.' });
       }
 
       const userId = req.user ? req.user._id : null;

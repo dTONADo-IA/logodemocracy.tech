@@ -10,7 +10,7 @@ inyectarPaquete('mongoose', { connection: { db: { collection: () => col } } });
 inyectarPaquete('jsonwebtoken', { verify: t => ({ id: t }) });
 inyectarPaquete('@google/genai', { GoogleGenAI: class { constructor() { throw new Error('no debe usarse Gemini'); } } });
 inyectar('logodemocracy-api/src/models/User.js', {
-  findById: id => ({ select(c) { return c === '-passwordHash' ? Promise.resolve({ _id: id }) : { lean: () => ({ maxTimeMS: async () => usuarios[id] }) }; } }),
+  findById: id => ({ select(c) { return /^-passwordHash/.test(c) ? Promise.resolve({ _id: id }) : { lean: () => ({ maxTimeMS: async () => usuarios[id] }) }; } }),
   findByIdAndUpdate: async (id, u) => { if (u.$set) Object.assign(usuarios[id], u.$set); else delete usuarios[id].personalGroqKey; return usuarios[id]; }
 });
 inyectar('logodemocracy-api/src/config/mongooseServerless.js', { connectMongoServerless: async () => {} });

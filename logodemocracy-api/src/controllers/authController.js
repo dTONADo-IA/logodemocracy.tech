@@ -5,6 +5,10 @@ const User = require('../models/User');
 const PedagogicalProfile = require('../models/PedagogicalProfile');
 const LearningMap = require('../models/LearningMap');
 const { sendPasswordResetEmail } = require('../services/emailService');
+const { sesionInvitado } = require('../middlewares/entradaSegura');
+
+const CORREO_RE = /^[^\s@<>"']+@[^\s@<>"']+\.[^\s@<>"']+$/;
+const CLAVE_MAX = 200;
 
 const PASSWORD_RESET_EXPIRES_MS = 60 * 60 * 1000;
 
@@ -15,7 +19,7 @@ const generateToken = (id) => {
 };
 
 const normalizeEmail = (email) => {
-  return String(email || '').trim().toLowerCase();
+  return typeof email === 'string' ? email.trim().toLowerCase().slice(0, 254) : '';
 };
 
 const hashResetToken = (token) => {
@@ -24,15 +28,20 @@ const hashResetToken = (token) => {
 
 exports.register = async (req, res, next) => {
   try {
-    const { email, password, name, sessionId } = req.body;
+    const { email, password } = req.body;
+    const name = typeof req.body.name === 'string' ? req.body.name.trim().slice(0, 80) : '';
+    const sessionId = sesionInvitado(req.body.sessionId);
 
-    if (!email || !password || !name) {
+    if (!email || typeof password !== 'string' || !password || !name) {
       return res.status(400).json({ error: 'Email, contraseña y nombre son obligatorios.' });
     }
 
     // Misma regla que el restablecimiento de contraseña.
-    if (String(password).length < 8) {
+    if (password.length < 8 || password.length > CLAVE_MAX) {
       return res.status(400).json({ error: 'La contraseña debe tener al menos 8 caracteres.' });
+    }
+    if (!CORREO_RE.test(normalizeEmail(email))) {
+      return res.status(400).json({ error: 'Escribe un correo electrónico válido.' });
     }
 
     const normalizedEmail = normalizeEmail(email);
@@ -203,7 +212,7 @@ exports.resetPassword = async (req, res, next) => {
       });
     }
 
-    if (newPassword.length < 8) {
+    if (newPassword.length < 8 || newPassword.length > CLAVE_MAX) {
       return res.status(400).json({
         error: 'La contraseña debe tener al menos 8 caracteres.'
       });
@@ -220,7 +229,7 @@ exports.resetPassword = async (req, res, next) => {
         passwordResetExpires: { $gt: new Date() }
       },
       {
-        $set: { passwordHash },
+        $set: { passwordHash, passwordChangedAt: new Date() },
         $unset: {
           passwordResetTokenHash: 1,
           passwordResetExpires: 1

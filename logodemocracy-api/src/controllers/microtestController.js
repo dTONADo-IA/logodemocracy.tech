@@ -1,6 +1,7 @@
 const PedagogicalProfile = require('../models/PedagogicalProfile');
 const microtestEngine = require('../services/rf/microtestEngine');
 const evidenceRecorder = require('../services/rf/evidenceRecorder');
+const { sesionInvitado } = require('../middlewares/entradaSegura');
 
 /*
  * Controlador diseñado específicamente para empatar con la llamada fetch en rey-filosofo.js (línea 416):
@@ -9,8 +10,8 @@ const evidenceRecorder = require('../services/rf/evidenceRecorder');
  */
 exports.saveMicrotest = async (req, res, next) => {
   try {
+    const sessionId = sesionInvitado(req.body.sessionId);
     const {
-      sessionId,
       testId,
       answers,
       variables,
@@ -20,7 +21,7 @@ exports.saveMicrotest = async (req, res, next) => {
     // Identificamos por token (req.user), por userId explícito en body, o por sessionId anónimo
     // userId del body se ignora: solo la sesión autenticada identifica a un usuario.
     const targetUserId = req.user ? req.user._id : null;
-    const query = targetUserId ? { userId: targetUserId } : { sessionId: sessionId };
+    const query = targetUserId ? { userId: targetUserId } : { sessionId, userId: null };
 
     if (!targetUserId && !sessionId) {
       return res.status(400).json({ error: 'Se requiere identificación de sesión o usuario.' });
@@ -28,7 +29,7 @@ exports.saveMicrotest = async (req, res, next) => {
 
     let profile = await PedagogicalProfile.findOne(query);
     if (!profile) {
-      profile = new PedagogicalProfile(query);
+      profile = new PedagogicalProfile(targetUserId ? { userId: targetUserId } : { sessionId });
     }
 
     // 1. Agregar el test a completados si no existe
@@ -140,11 +141,12 @@ exports.saveMicrotest = async (req, res, next) => {
 
 exports.listCompletedTests = async (req, res, next) => {
   try {
+    const sid = sesionInvitado(req.query.sessionId);
     const query = req.user
       ? { userId: req.user._id }
-      : { sessionId: req.query.sessionId };
+      : { sessionId: sid, userId: null };
 
-    if (!req.user && !req.query.sessionId) {
+    if (!req.user && !sid) {
       return res.json({ completed_tests: [] });
     }
 
@@ -156,7 +158,7 @@ exports.listCompletedTests = async (req, res, next) => {
   } catch (error) {
     console.error('[Microtests] Error listando microtests:', error);
 
-    if (!req.user && req.query.sessionId) {
+    if (!req.user && sid) {
       return res.json({ completed_tests: [] });
     }
 

@@ -37,7 +37,8 @@ function normalizeProviderModule(p) {
 
 const ContextAssembler = {
   async assemble(userId, sessionId, provider_module) {
-    const query = userId ? { userId } : { sessionId };
+    // userId: null deja fuera lo que ya pertenece a una cuenta.
+    const query = userId ? { userId } : { sessionId, userId: null };
     
     // Sniffer de entorno: detecta si estamos corriendo un archivo de test o si Mongoose no está conectado
     // Solo en pruebas explícitas (RF_UNIT_TEST=true). Antes también se activaba

@@ -82,6 +82,11 @@ const userSchema = new mongoose.Schema({
    * Nunca almacenamos el token original:
    * solamente su hash y su fecha de expiración.
    */
+  // Al cambiar la contraseña se cierran las sesiones anteriores (middlewares/auth.js).
+  passwordChangedAt: {
+    type: Date,
+    default: null
+  },
   passwordResetTokenHash: {
     type: String,
     default: null,
@@ -104,6 +109,7 @@ const userSchema = new mongoose.Schema({
 }, { timestamps: true });
 
 userSchema.methods.comparePassword = async function(candidatePassword) {
+  if (typeof candidatePassword !== 'string' || !this.passwordHash) return false;
   return await bcrypt.compare(candidatePassword, this.passwordHash);
 };
 
