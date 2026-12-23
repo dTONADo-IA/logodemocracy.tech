@@ -13,7 +13,9 @@ inyectar('modules/database.js', {
 let pedidos = [], responder;
 inyectarPaquete('@google/genai', { GoogleGenAI: class { constructor() { this.models = { generateContent: async p => { pedidos.push(p); return responder(p); } }; } } });
 process.env.GEMINI_API_KEY = 'prueba';
+delete process.env.GROQ_API_KEY;
 const { askVertex, motivoFalla } = cargar('modules/vertexClient.js');
+const { conModelos } = require('../../modules/modelosIA');
 const bien = { candidates: [{}], text: '{}', usageMetadata: {} };
 const falla = (status, message = 'x') => Object.assign(new Error(message), { status });
 async function pedir(fn, ms = 30000) {
@@ -61,4 +63,32 @@ test('Sophia revisa varias señales a la vez, en orden, y declara las que no alc
   assert.ok(maximo > 1 && maximo <= 4);
   assert.ok(a.every(x => !x.revision_semantica.error_tecnico));
   assert.ok(b.every(x => x.revision_semantica.error_tecnico && x.revision_semantica.motivo === 'tiempo'));
+});
+
+test('si Gemini falla atiende Groq, las etapas siguientes parten por Groq y el informe dice qué modelo respondió', async () => {
+  process.env.GROQ_API_KEY = 'prueba';
+  const original = global.fetch; let aGroq = 0;
+  global.fetch = async url => {
+    assert.ok(String(url).startsWith('https://api.groq.com/'));
+    if (String(url).endsWith('/models')) return { status: 200, json: async () => ({ data: [{ id: 'openai/gpt-oss-120b' }] }) };
+    aGroq++;
+    return { status: 200, json: async () => ({ choices: [{ message: { content: '{"de":"groq"}' } }], usage: { prompt_tokens: 5, completion_tokens: 5, total_tokens: 10 } }) };
+  };
+  try {
+    // Cliente nuevo: en el anterior, Gemini ya descansa por las fallas de las otras pruebas.
+    delete require.cache[require.resolve('../../modules/vertexClient.js')];
+    const { askVertex } = cargar('modules/vertexClient.js');
+    pedidos = []; responder = () => { throw falla(429); };
+    const callar = silenciar();
+    const primera = await askVertex('hola', undefined, 30000, null, 'prueba').finally(callar);
+    assert.strictEqual(primera, '{"de":"groq"}');
+    assert.strictEqual(pedidos.length, 1);
+    pedidos = [];
+    const r = silenciar();
+    const informe = await conModelos(async () => { await askVertex('hola', undefined, 30000, null, 'prueba'); return { metadata: {} }; });
+    r();
+    assert.strictEqual(pedidos.length, 0, 'Gemini descansa');
+    assert.deepStrictEqual(informe.metadata.modelos_ia, ['openai/gpt-oss-120b']);
+    assert.strictEqual(aGroq, 2);
+  } finally { global.fetch = original; delete process.env.GROQ_API_KEY; }
 });

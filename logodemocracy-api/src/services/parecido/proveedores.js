@@ -45,8 +45,8 @@ const estado = {}; // id -> { hasta: ms de descanso, modelo, modeloAt }
 
 function activos() { return PROVEEDORES.filter(p => p.clave()); }
 
-async function pedir(url, clave, cuerpo, metodo) {
-  const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), ESPERA_MS);
+async function pedir(url, clave, cuerpo, metodo, esperaMs) {
+  const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), Math.min(ESPERA_MS, esperaMs || ESPERA_MS));
   try {
     const r = await fetch(url, {
       method: metodo || 'POST', signal: ctl.signal,
@@ -62,9 +62,9 @@ async function pedir(url, clave, cuerpo, metodo) {
 }
 
 // Toda conversación con un modelo pasa por aquí, dentro del presupuesto diario de la plataforma.
-function chatear(p, cuerpo, { modulo = 'parecido', etapa = 'parecido', prioritario = false } = {}) {
+function chatear(p, cuerpo, { modulo = 'parecido', etapa = 'parecido', prioritario = false, esperaMs } = {}) {
   return conPresupuesto({ modulo, etapa, proveedor: p.id, modelo: cuerpo.model, mensajes: cuerpo.messages, maxTokens: cuerpo.max_tokens, prioritario }, async () => {
-    const r = await pedir(p.base + '/chat/completions', p.clave(), cuerpo);
+    const r = await pedir(p.base + '/chat/completions', p.clave(), cuerpo, 'POST', esperaMs);
     return Object.assign(r, { uso: r.j && r.j.usage });
   });
 }
@@ -89,15 +89,15 @@ function extraerJSON(txt) {
   return null;
 }
 
-async function llamar(msgs, { json, max_tokens, temperature, idioma, modulo, etapa, prioritario }) {
+async function llamar(msgs, { json, max_tokens, temperature, idioma, modulo, etapa, prioritario, solo, esperaMs }) {
   if (idioma !== false) msgs = require('../../../../modules/idiomaIA').aplicarAMensajes(msgs);
-  const lista = activos();
+  const lista = activos().filter(p => !solo || p.id === solo);
   if (!lista.length) throw Object.assign(new Error('La IA de este módulo aún no está activada en el servidor.'), { status: 503 });
   // Primero los que no están descansando; si todos descansan, se intenta igual.
   const ahora = Date.now();
   const orden = lista.filter(p => !(estado[p.id] && estado[p.id].hasta > ahora))
     .concat(lista.filter(p => estado[p.id] && estado[p.id].hasta > ahora));
-  const fallos = [], gasto = { modulo, etapa, prioritario };
+  const fallos = [], gasto = { modulo, etapa, prioritario, esperaMs };
   let sinPresupuesto = null;
   for (const p of orden) {
     const modelo = await modeloDe(p);

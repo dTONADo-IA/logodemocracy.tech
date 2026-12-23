@@ -12,6 +12,7 @@
 //   Etapa 3 (síntesis + preguntas) — depende de la Etapa 2
 
 const { askVertex } = require("./vertexClient");
+const { conModelos } = require("./modelosIA");
 
 function extractJson(rawText, etapa = "logos") {
   let cleaned = String(rawText || "").replace(/```json\s?/g, "").replace(/```\s?/g, "").trim();
@@ -296,4 +297,4 @@ async function compare({ posicionA, posicionB }) {
   };
 }
 
-module.exports = { compare };
+module.exports = { compare: datos => conModelos(() => compare(datos)) };

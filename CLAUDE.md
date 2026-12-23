@@ -32,7 +32,7 @@ Está publicado en `www.logodemocracy.tech` todo lo unido a `main` hasta el pull
 | 9 | Clío: consulta única a la BCN y copia de respaldo; cupo de cursos, tutor en el lector, mejor versión en Logos y pruebas automáticas |
 
 **Comprobado en producción:** la consulta única a la BCN, el cruce con lobby, las fechas de prensa, la lectura de la página real del Senado, ¿En qué se parece? con IA real (Groq, 4 s) y Clío con una cuenta: guardar una pista, cerrar, reabrir y crear contenido.
-**Falla encontrada con IA real:** Logos respondió error 500 las dos veces. Sophia no respondió en 65 s la primera vez, y la segunda entregó un informe parcial en 48 s. La corrección está en la rama `mejora/ia-tiempos` y falta comprobarla en producción.
+**Falla encontrada con IA real:** Logos respondió error 500 las dos veces. Sophia no respondió en 65 s la primera vez, y la segunda entregó un informe parcial en 48 s. Con la corrección publicada (pull request 10), Sophia entregó el informe completo en 19 s. Logos siguió fallando: primero por Gemini saturado y después por cuota agotada. El respaldo con Groq está en la rama `mejora/ia-respaldo`, sin comprobar en producción.
 **Sin comprobar con servicios reales:** el tutor, el asistente de Clío, los correos de alerta y una conversación completa en Ágora.
 
 ## Cómo está organizado
@@ -110,7 +110,7 @@ Está publicado en `www.logodemocracy.tech` todo lo unido a `main` hasta el pull
 - **Ágora:** la protección de adolescentes está en producción desde el 22 de diciembre de 2026. El aviso por correo al equipo (`services/agora/avisos.js`) también está en producción, pero necesita sus variables en Vercel: usa Brevo y los destinatarios de `AGORA_AVISOS_CORREO` (si falta, `AGORA_MODERADORES`), y nunca incluye mensajes ni datos de personas. Falta decidir la supervisión humana en su horario y la revisión legal.
 - **Seguridad:** completar las medidas de la auditoría interna y actualizar dependencias.
 - **IA:** el presupuesto diario (`AI_DAILY_LIMIT_USD`) cubre todos los módulos. Clío, Ágora y Parecido pasan por `modules/presupuestoIA.js`; el resto, por `vertexClient.js`. Groq se cuenta a costo 0 por su cuota gratuita (si se paga: `AI_GROQ_INPUT_USD_PER_1M` y `AI_GROQ_OUTPUT_USD_PER_1M`). La revisión de cuidado de Ágora registra su gasto, pero nunca se bloquea. El cupo diario por persona de Sophia, Logos y el tutor está en `middlewares/cupoIA.js`: por cuenta, o por conexión sin cuenta; se ajusta con `SOPHIA_IA_DIA_CUENTA`, `SOPHIA_IA_DIA_INVITADO` y sus equivalentes `LOGOS_` y `TUTOR_`. Crear cursos en Mi Biblioteca tiene su propio cupo por cuenta: `CURSOS_IA_DIA_CUENTA` (5) y `CURSOS_DOC_IA_DIA_CUENTA` (40). Al llegar al límite, Sophia entrega un informe parcial.
-- **Tiempos de la IA** (`vertexClient.js`): Vercel corta a los 60 s. `timeoutMs` es el tiempo total de una llamada con sus reintentos; ante una falla se prueba el modelo siguiente, salvo límite diario o clave rechazada. Gemini usa razonamiento bajo (`GEMINI_THINKING_LEVEL`). Sophia y Logos reparten el tiempo entre sus etapas. El motivo general de una falla (`cuota`, `tiempo`, `saturada`, `modelo`, `clave`) sale en `completitud.motivos_ia` de Sophia y en `motivo` de Logos.
+- **Tiempos de la IA** (`vertexClient.js`): Vercel corta a los 60 s. `timeoutMs` es el tiempo total de una llamada con sus reintentos; si Gemini falla atiende Groq (con `GROQ_API_KEY`) y después los otros modelos de Gemini; el límite diario no se salta. Tras una falla, Gemini descansa 60 s. `metadata.modelos_ia` dice qué modelo respondió (`modules/modelosIA.js`). La verificación con búsqueda usa solo Gemini. Gemini usa razonamiento bajo (`GEMINI_THINKING_LEVEL`). Sophia y Logos reparten el tiempo entre sus etapas. El motivo general de una falla (`cuota`, `tiempo`, `saturada`, `modelo`, `clave`) sale en `completitud.motivos_ia` de Sophia y en `motivo` de Logos.
 - **Aletheia:** ya no entrega un veredicto fijo. Muestra preguntas de revisión y lleva el texto a Sophia; todavía no analiza textos por su cuenta.
 - **Rey Filósofo:** el tutor recibe el texto de los documentos públicos de la Academia (`services/rf/documentText.js`). El de la biblioteca personal no se envía a la IA. El lector de libros le entrega la parte que se está leyendo (`window.LDLector` en `lector-libros.js`), con un tope de 14.000 caracteres.
 - **Clío:** revisar qué se puede publicar como hecho (ver la sección Clío).
@@ -125,7 +125,7 @@ Está publicado en `www.logodemocracy.tech` todo lo unido a `main` hasta el pull
 - `npm test`: Sophia, Logos, límites, presupuesto, cupos, cierre de Clío, idiomas, esperas y menú.
 - `npm run test:rf`, `npm run test:clio`, `npm run test:agora`.
 - `tests/sitio/menu-pc.test.js` compara cada página con la lista de `scripts/sincronizar_menu_pc.py`: si cambia un texto del menú, cambia también esa lista.
-- Al 22 de diciembre de 2026 pasan todas: 95 generales, 22 de Clío, 29 de Ágora y la del tutor.
+- Al 22 de diciembre de 2026 pasan todas: 96 generales, 22 de Clío, 29 de Ágora y la del tutor.
 - Las pruebas no deben llamar a la IA real, a la base de datos ni a producción.
 
 ## Cuidados al trabajar
