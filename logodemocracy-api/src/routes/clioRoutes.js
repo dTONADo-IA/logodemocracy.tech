@@ -150,6 +150,15 @@ router.get('/lobby', dbOpcional, cupoLobby, async (req, res) => {
     res.json(r);
   } catch (e) { err(res, e); }
 });
+// Menciones dentro de lo discutido en el Congreso. La BCN es lenta (hasta 40 s) y pide pausas: la respuesta se guarda.
+const cupoDiscusion = limitar([{ nombre: 'clio_discusion_ip', ventanaSeg: 3600, max: num(process.env.CLIO_DISCUSION_IP_HORA, 20), clave: req => clientIp(req) }], 'Demasiadas búsquedas seguidas. Espera unos minutos.');
+router.get('/discusiones', dbOpcional, cupoDiscusion, async (req, res) => {
+  try {
+    const r = await require('../services/clio/discusiones').buscarDiscusiones(req.query.q);
+    res.set('Cache-Control', 'public, s-maxage=604800');
+    res.json(r);
+  } catch (e) { res.set('Cache-Control', 'no-store'); err(res, e); }
+});
 // Texto inicial y final. Comparar exige hasta tres consultas a la BCN con pausa entre ellas: el resultado se guarda.
 const cupoTextos = limitar([{ nombre: 'clio_textos_ip', ventanaSeg: 3600, max: num(process.env.CLIO_TEXTOS_IP_HORA, 30), clave: req => clientIp(req) }], 'Demasiadas comparaciones seguidas. Espera unos minutos.');
 router.get('/textos/:boletin', dbOpcional, cupoTextos, async (req, res) => {

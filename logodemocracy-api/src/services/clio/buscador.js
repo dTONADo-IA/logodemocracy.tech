@@ -101,4 +101,12 @@ function buscarTema(texto, limite = 20) {
     resultados: res.slice(0, limite).map(r => { const p = I.proyectos[r.i]; return { boletin: p[0], titulo: p[1], fecha_ingreso: p[2], iniciativa: p[3], materias: p[4], fuente: 'Cámara', coincidencias: r.coinc, cobertura: r.todas ? 'todas' : 'parte', faltan: r.faltan, no_menciona: r.faltan.map(dice) }; })
   };
 }
-module.exports = { buscarTema, interpretar, _tokens: tokens };
+// Datos básicos de varios proyectos por su boletín.
+function fichas(boletines) {
+  const b = new Set(boletines), m = new Map();
+  cargar().proyectos.forEach(p => { if (b.has(p[0])) m.set(p[0], { titulo: p[1], fecha_ingreso: p[2] }); });
+  return m;
+}
+// En cuántos títulos aparece una palabra: mientras menos, más precisa es para buscar.
+function rareza(palabra) { cargar(); const t = tokens(palabra)[0]; return t ? DF.get(t) || 0 : Infinity; }
+module.exports = { fichas, rareza, buscarTema, interpretar, _tokens: tokens };

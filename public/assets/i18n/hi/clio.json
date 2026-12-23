@@ -867,5 +867,13 @@
 "← Mis investigaciones": "← मेरे शोध",
 "Menciona:": "इसमें उल्लेख है:",
 "El título no menciona:": "शीर्षक में उल्लेख नहीं है:",
-"Ningún título de proyecto de ley menciona:": "किसी भी विधेयक के शीर्षक में उल्लेख नहीं है:"
+"Ningún título de proyecto de ley menciona:": "किसी भी विधेयक के शीर्षक में उल्लेख नहीं है:",
+"En lo que se discutió en el Congreso": "कांग्रेस में हुई चर्चा में",
+"La búsqueda anterior solo revisa títulos. Esta busca dentro de las sesiones e informes de cada proyecto y puede tardar hasta un minuto.": "पिछली खोज केवल शीर्षक देखती है। यह हर विधेयक के सत्रों और रिपोर्टों के भीतर खोजती है और एक मिनट तक ले सकती है।",
+"Buscar en las discusiones": "चर्चाओं में खोजें",
+"Busqué:": "खोजा गया:",
+"No encontré menciones. Escribe las palabras con sus tildes o prueba con otras.": "कोई उल्लेख नहीं मिला। शब्दों को स्पेनिश मात्रा-चिह्नों के साथ लिखें या दूसरे शब्द आज़माएँ।",
+"Que se haya mencionado al tratar un proyecto no significa que el proyecto trate de eso. Abre el documento para leer el contexto.": "किसी विधेयक पर चर्चा के दौरान उल्लेख होने का अर्थ यह नहीं कि विधेयक उसी विषय पर है। संदर्भ पढ़ने के लिए दस्तावेज़ खोलें।",
+"Buscando en las discusiones del Congreso (puede tardar hasta un minuto)…": "कांग्रेस की चर्चाओं में खोज जारी है (एक मिनट तक लग सकता है)…",
+"La Biblioteca del Congreso no respondió a tiempo. Intenta de nuevo en un rato.": "कांग्रेस पुस्तकालय ने समय पर उत्तर नहीं दिया। थोड़ी देर बाद फिर कोशिश करें।"
 }

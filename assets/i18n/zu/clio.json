@@ -867,5 +867,13 @@
 "← Mis investigaciones": "← Ucwaningo lwami",
 "Menciona:": "Kukhulunywa nge:",
 "El título no menciona:": "Isihloko asikhulumi nge:",
-"Ningún título de proyecto de ley menciona:": "Asikho isihloko somthethosivivinywa esikhuluma nge:"
+"Ningún título de proyecto de ley menciona:": "Asikho isihloko somthethosivivinywa esikhuluma nge:",
+"En lo que se discutió en el Congreso": "Kulokho okwaxoxwa ngakho eKhongolose",
+"La búsqueda anterior solo revisa títulos. Esta busca dentro de las sesiones e informes de cada proyecto y puede tardar hasta un minuto.": "Usesho lwangaphambili luhlola izihloko kuphela. Lolu lusesha ngaphakathi kwezikhathi zomhlangano nemibiko yomthethosivivinywa ngamunye futhi lungathatha kuze kube umzuzu.",
+"Buscar en las discusiones": "Sesha ezingxoxweni",
+"Busqué:": "Ngiseshe:",
+"No encontré menciones. Escribe las palabras con sus tildes o prueba con otras.": "Angitholanga lapho kukhulunywe khona. Bhala amagama nezimpawu zawo zeSpanishi noma uzame amanye.",
+"Que se haya mencionado al tratar un proyecto no significa que el proyecto trate de eso. Abre el documento para leer el contexto.": "Ukuthi kwakhulunywa ngakho ngesikhathi kudingidwa umthethosivivinywa akusho ukuthi umthethosivivinywa umayelana nakho. Vula idokhumenti ufunde umongo.",
+"Buscando en las discusiones del Congreso (puede tardar hasta un minuto)…": "Kuseshwa ezingxoxweni zeKhongolose (kungathatha kuze kube umzuzu)…",
+"La Biblioteca del Congreso no respondió a tiempo. Intenta de nuevo en un rato.": "Umtapo weKhongolose awuphendulanga ngesikhathi. Zama futhi emva kwesikhashana."
 }

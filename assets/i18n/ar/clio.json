@@ -867,5 +867,13 @@
 "← Mis investigaciones": "← أبحاثي",
 "Menciona:": "يذكر:",
 "El título no menciona:": "لا يذكر العنوان:",
-"Ningún título de proyecto de ley menciona:": "لا يذكر أي عنوان لمشروع قانون:"
+"Ningún título de proyecto de ley menciona:": "لا يذكر أي عنوان لمشروع قانون:",
+"En lo que se discutió en el Congreso": "في ما نوقش في الكونغرس",
+"La búsqueda anterior solo revisa títulos. Esta busca dentro de las sesiones e informes de cada proyecto y puede tardar hasta un minuto.": "البحث السابق يفحص العناوين فقط. هذا يبحث داخل جلسات وتقارير كل مشروع وقد يستغرق حتى دقيقة.",
+"Buscar en las discusiones": "البحث في المناقشات",
+"Busqué:": "بحثت عن:",
+"No encontré menciones. Escribe las palabras con sus tildes o prueba con otras.": "لم أجد أي ذكر. اكتب الكلمات بعلاماتها الإسبانية أو جرّب غيرها.",
+"Que se haya mencionado al tratar un proyecto no significa que el proyecto trate de eso. Abre el documento para leer el contexto.": "ذكر الأمر أثناء مناقشة مشروع لا يعني أن المشروع يتناوله. افتح الوثيقة لقراءة السياق.",
+"Buscando en las discusiones del Congreso (puede tardar hasta un minuto)…": "جارٍ البحث في مناقشات الكونغرس (قد يستغرق حتى دقيقة)…",
+"La Biblioteca del Congreso no respondió a tiempo. Intenta de nuevo en un rato.": "لم تستجب مكتبة الكونغرس في الوقت المناسب. حاول مجددًا بعد قليل."
 }

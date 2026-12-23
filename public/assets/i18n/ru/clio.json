@@ -867,5 +867,13 @@
 "← Mis investigaciones": "← Мои исследования",
 "Menciona:": "Упоминает:",
 "El título no menciona:": "В названии не упоминается:",
-"Ningún título de proyecto de ley menciona:": "Ни в одном названии законопроекта не упоминается:"
+"Ningún título de proyecto de ley menciona:": "Ни в одном названии законопроекта не упоминается:",
+"En lo que se discutió en el Congreso": "В обсуждениях Конгресса",
+"La búsqueda anterior solo revisa títulos. Esta busca dentro de las sesiones e informes de cada proyecto y puede tardar hasta un minuto.": "Предыдущий поиск проверяет только названия. Этот ищет в заседаниях и докладах по каждому законопроекту и может занять до минуты.",
+"Buscar en las discusiones": "Искать в обсуждениях",
+"Busqué:": "Искала:",
+"No encontré menciones. Escribe las palabras con sus tildes o prueba con otras.": "Упоминаний не найдено. Напиши слова с испанскими ударениями или попробуй другие.",
+"Que se haya mencionado al tratar un proyecto no significa que el proyecto trate de eso. Abre el documento para leer el contexto.": "Упоминание при обсуждении законопроекта не означает, что он об этом. Открой документ, чтобы прочитать контекст.",
+"Buscando en las discusiones del Congreso (puede tardar hasta un minuto)…": "Идёт поиск в обсуждениях Конгресса (до минуты)…",
+"La Biblioteca del Congreso no respondió a tiempo. Intenta de nuevo en un rato.": "Библиотека Конгресса не ответила вовремя. Попробуй ещё раз чуть позже."
 }

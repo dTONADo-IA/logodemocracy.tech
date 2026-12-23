@@ -867,5 +867,13 @@
 "← Mis investigaciones": "← My investigations",
 "Menciona:": "Mentions:",
 "El título no menciona:": "The title does not mention:",
-"Ningún título de proyecto de ley menciona:": "No bill title mentions:"
+"Ningún título de proyecto de ley menciona:": "No bill title mentions:",
+"En lo que se discutió en el Congreso": "In what was discussed in Congress",
+"La búsqueda anterior solo revisa títulos. Esta busca dentro de las sesiones e informes de cada proyecto y puede tardar hasta un minuto.": "The previous search only checks titles. This one looks inside each bill's sessions and reports and can take up to a minute.",
+"Buscar en las discusiones": "Search the discussions",
+"Busqué:": "I searched for:",
+"No encontré menciones. Escribe las palabras con sus tildes o prueba con otras.": "I found no mentions. Type the words with their Spanish accents or try others.",
+"Que se haya mencionado al tratar un proyecto no significa que el proyecto trate de eso. Abre el documento para leer el contexto.": "Being mentioned while a bill was discussed does not mean the bill is about it. Open the document to read the context.",
+"Buscando en las discusiones del Congreso (puede tardar hasta un minuto)…": "Searching the discussions in Congress (this can take up to a minute)…",
+"La Biblioteca del Congreso no respondió a tiempo. Intenta de nuevo en un rato.": "The Library of Congress of Chile did not respond in time. Try again in a while."
 }

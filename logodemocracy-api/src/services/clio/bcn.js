@@ -121,4 +121,4 @@ async function traerBCN(boletin) {
   if (BD && tramites.length) { try { await BD.updateOne({ clave: 'bcn3:' + boletin }, { $set: { valor: { t: Date.now(), v }, hasta: new Date(Date.now() + DIAS_RESPALDO * 86400e3) } }, { upsert: true }); } catch (e) {} }
   return v;
 }
-module.exports = { proyectoBCN, PAUSA, _traer: traerBCN, _etiqueta: etiqueta, _sesionDe: sesionDe };
+module.exports = { proyectoBCN, consultar, PAUSA, _traer: traerBCN, _etiqueta: etiqueta, _sesionDe: sesionDe };
