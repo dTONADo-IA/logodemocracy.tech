@@ -1,0 +1,44 @@
+/* Panel de control: activa o pausa módulos. El servidor comprueba en cada solicitud que la cuenta sea administradora. */
+(function () {
+  'use strict';
+  var caja = document.getElementById('panel'), estado = document.getElementById('estado'), datos = null;
+  var token = localStorage.getItem('platform_token');
+  function esc(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); }
+  function T(t) { return window.LDI18N && LDI18N.t ? LDI18N.t(t) : t; }
+  function pedir(cuerpo) {
+    return fetch('/api/admin/modulos', { method: cuerpo ? 'PUT' : 'GET', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token }, body: cuerpo ? JSON.stringify(cuerpo) : undefined })
+      .then(function (r) {
+        return r.json().catch(function () { return {}; }).then(function (j) {
+          if (!r.ok) { var e = new Error(j.error || 'No se pudo completar. Intenta de nuevo.'); e.codigo = r.status; throw e; }
+          return j;
+        });
+      });
+  }
+  function nombre(id) { var m = datos.modulos.filter(function (x) { return x.id === id; })[0]; return m ? m.nombre : id; }
+  function pintar() {
+    var n = datos.modulos.filter(function (m) { return m.activo; }).length;
+    caja.innerHTML = '<p>Activa o pausa cada módulo. En pausa desaparece del inicio y del menú, y sus servicios dejan de responder. No se borra nada.</p>' +
+      '<p class="ct-ayuda">El cambio puede tardar hasta un minuto en verse. Las cuentas administradoras siguen entrando a los módulos en pausa.</p>' +
+      '<p><span>Módulos activos:</span> <b data-no-i18n>' + n + ' / ' + datos.modulos.length + '</b></p>' +
+      '<ul class="ct-lista">' + datos.modulos.map(function (m) {
+        return '<li><div><b data-no-i18n>' + esc(m.nombre) + '</b><p>' + esc(m.detalle) + '</p></div>' +
+          '<button type="button" class="ct-sw" role="switch" aria-checked="' + m.activo + '" aria-label="' + esc(m.nombre) + '" data-id="' + esc(m.id) + '"><i aria-hidden="true"></i><span>' + (m.activo ? 'Activo' : 'En pausa') + '</span></button></li>';
+      }).join('') + '</ul>' +
+      '<h2>Cuentas administradoras</h2><p class="ct-ayuda">Revisa que reconozcas todas. Pueden cambiar este panel, moderar Ágora y revisar investigaciones de Clío.</p>' +
+      '<ul class="ct-hist" data-no-i18n>' + datos.administradores.map(function (a) { return '<li>' + esc(a.nombre) + ' <small>' + esc(a.correo) + '</small></li>'; }).join('') + '</ul>' +
+      '<h2>Últimos cambios</h2>' + (datos.historial.length ? '<ul class="ct-hist">' + datos.historial.map(function (h) {
+        return '<li><b data-no-i18n>' + esc(nombre(h.modulo)) + '</b> <span>' + (h.activo ? 'Activado' : 'Pausado') + '</span> <small data-no-i18n>' + esc(h.por) + ', ' + esc(new Date(h.fecha).toLocaleString(document.documentElement.lang || 'es', { dateStyle: 'medium', timeStyle: 'short' })) + '</small></li>';
+      }).join('') + '</ul>' : '<p class="ct-ayuda">Todavía no hay cambios.</p>');
+  }
+  caja.addEventListener('click', function (ev) {
+    var b = ev.target.closest('.ct-sw'); if (!b) return;
+    var id = b.getAttribute('data-id'), activar = b.getAttribute('aria-checked') !== 'true';
+    if (!activar && !confirm(T('¿Pausar este módulo? Quienes lo estén usando dejarán de poder hacerlo.') + '\n\n' + nombre(id))) return;
+    b.disabled = true; estado.textContent = 'Guardando…';
+    pedir({ modulo: id, activo: activar }).then(function (j) { datos = j; pintar(); estado.textContent = 'Listo. El cambio quedó guardado.'; var n = caja.querySelector('[data-id="' + id + '"]'); if (n) n.focus(); })
+      .catch(function (e) { b.disabled = false; estado.textContent = e.message; });
+  });
+  function sinAcceso() { caja.innerHTML = '<p>Este panel es solo para cuentas administradoras.</p><p><a href="/pages/rey-filosofo.html#usuario">Entrar con mi cuenta</a></p>'; }
+  if (!token) return sinAcceso();
+  pedir().then(function (j) { datos = j; pintar(); }).catch(function (e) { if (e.codigo === 401 || e.codigo === 403) sinAcceso(); else caja.innerHTML = '<p>' + esc(e.message) + '</p>'; });
+})();

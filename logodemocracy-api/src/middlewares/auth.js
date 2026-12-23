@@ -41,4 +41,4 @@ const optionalAuth = async (req, res, next) => {
   next();
 };
 
-module.exports = { requireAuth, optionalAuth };
+module.exports = { requireAuth, optionalAuth, personaDelToken };

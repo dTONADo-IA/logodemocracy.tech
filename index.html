@@ -124,6 +124,7 @@
   </style>
   <meta name="ld-i18n" content="common,index">
   <script src="/assets/js/i18n.js?v=20261222" defer></script>
+<script src="/assets/js/platform/modulos.js?v=1"></script>
 </head>
 <body>
 
@@ -155,20 +156,20 @@
       <h2>¿Qué podrás encontrar aquí?</h2>
       <p class="ix-sub">Herramientas para leer, pensar, investigar y conversar. Las llamamos prótesis cognitivas: no piensan por ti ni deciden en tu lugar. Te ayudan a hacer cosas que a solas te resultaban difíciles.</p>
       <ul class="ix-idx">
-        <li><a href="#academia"><span class="ix-idx-q">Quiero leer algo que valga la pena</span> <span class="ix-idx-m">Academia</span></a></li>
-        <li><a href="#tutor"><span class="ix-idx-q">Quiero entender mejor lo que estoy pensando</span> <span class="ix-idx-m">Rey Filósofo</span></a></li>
-        <li><a href="#sophia"><span class="ix-idx-q">¿Estoy pensando bien esto?</span> <span class="ix-idx-m">Sophia</span></a></li>
-        <li><a href="#logos"><span class="ix-idx-q">¿Cómo podemos pensar mejor juntos?</span> <span class="ix-idx-m">Logos</span></a></li>
-        <li><a href="#clio"><span class="ix-idx-q">Quiero saber qué hay detrás de las cosas que nos afectan</span> <span class="ix-idx-m">Clío</span></a></li>
-        <li><a href="#principia"><span class="ix-idx-q">Quiero entender el lenguaje de las matemáticas</span> <span class="ix-idx-m">Principia</span></a></li>
-        <li><a href="#parecido"><span class="ix-idx-q">Quiero pensar a partir de las diferencias</span> <span class="ix-idx-m">¿En qué se parece?</span></a></li>
-        <li><a href="#agora"><span class="ix-idx-q">Quiero aprender a pensar y conversar mejor con otros</span> <span class="ix-idx-m">Ágora</span></a></li>
-        <li><a href="#rey-filosofo"><span class="ix-idx-q">Quiero descubrir cómo aprendo mejor</span> <span class="ix-idx-m">Perfil de aprendizaje</span></a></li>
+        <li data-modulo="academia"><a href="#academia"><span class="ix-idx-q">Quiero leer algo que valga la pena</span> <span class="ix-idx-m">Academia</span></a></li>
+        <li data-modulo="tutor"><a href="#tutor"><span class="ix-idx-q">Quiero entender mejor lo que estoy pensando</span> <span class="ix-idx-m">Rey Filósofo</span></a></li>
+        <li data-modulo="sophia"><a href="#sophia"><span class="ix-idx-q">¿Estoy pensando bien esto?</span> <span class="ix-idx-m">Sophia</span></a></li>
+        <li data-modulo="logos"><a href="#logos"><span class="ix-idx-q">¿Cómo podemos pensar mejor juntos?</span> <span class="ix-idx-m">Logos</span></a></li>
+        <li data-modulo="clio"><a href="#clio"><span class="ix-idx-q">Quiero saber qué hay detrás de las cosas que nos afectan</span> <span class="ix-idx-m">Clío</span></a></li>
+        <li data-modulo="principia"><a href="#principia"><span class="ix-idx-q">Quiero entender el lenguaje de las matemáticas</span> <span class="ix-idx-m">Principia</span></a></li>
+        <li data-modulo="parecido"><a href="#parecido"><span class="ix-idx-q">Quiero pensar a partir de las diferencias</span> <span class="ix-idx-m">¿En qué se parece?</span></a></li>
+        <li data-modulo="agora"><a href="#agora"><span class="ix-idx-q">Quiero aprender a pensar y conversar mejor con otros</span> <span class="ix-idx-m">Ágora</span></a></li>
+        <li data-modulo="rey-filosofo"><a href="#rey-filosofo"><span class="ix-idx-q">Quiero descubrir cómo aprendo mejor</span> <span class="ix-idx-m">Perfil de aprendizaje</span></a></li>
       </ul>
     </div>
   </section>
 
-  <section class="ix-sec" id="cinco-minutos">
+  <section class="ix-sec" id="cinco-minutos" data-modulo="academia">
     <div class="ix-wrap ix-how">
       <div>
         <h2>Cinco minutos de lectura para recuperar tu atención</h2>
@@ -194,7 +195,7 @@
     </div>
   </section>
 
-  <section class="ix-sec alt" id="academia">
+  <section class="ix-sec alt" id="academia" data-modulo="academia">
     <div class="ix-wrap">
       <p class="ix-mod">Academia</p>
       <h2>Una biblioteca con profesor incorporado</h2>
@@ -233,7 +234,7 @@
     </div>
   </section>
 
-  <section class="ix-sec" id="tutor">
+  <section class="ix-sec" id="tutor" data-modulo="tutor">
     <div class="ix-wrap">
       <p class="ix-mod">Rey Filósofo, tu tutor</p>
       <h2>No te da la respuesta: te ayuda a llegar a ella</h2>
@@ -253,7 +254,7 @@
     </div>
   </section>
 
-  <section class="ix-sec alt" id="sophia">
+  <section class="ix-sec alt" id="sophia" data-modulo="sophia">
     <div class="ix-wrap ix-m">
       <div>
         <p class="ix-mod">Sophia</p>
@@ -268,7 +269,7 @@
     </div>
   </section>
 
-  <section class="ix-sec" id="logos">
+  <section class="ix-sec" id="logos" data-modulo="logos">
     <div class="ix-wrap ix-m">
       <div>
         <p class="ix-mod">Logos</p>
@@ -287,7 +288,7 @@
     </div>
   </section>
 
-  <section class="ix-sec alt" id="clio">
+  <section class="ix-sec alt" id="clio" data-modulo="clio">
     <div class="ix-wrap ix-m">
       <div>
         <p class="ix-mod">Clío</p>
@@ -305,7 +306,7 @@
     </div>
   </section>
 
-  <section class="ix-sec" id="principia">
+  <section class="ix-sec" id="principia" data-modulo="principia">
     <div class="ix-wrap ix-m">
       <div>
         <p class="ix-mod">Principia Matemática</p>
@@ -320,7 +321,7 @@
     </div>
   </section>
 
-  <section class="ix-sec alt" id="parecido">
+  <section class="ix-sec alt" id="parecido" data-modulo="parecido">
     <div class="ix-wrap ix-m">
       <div>
         <p class="ix-mod">¿En qué se parece?</p>
@@ -339,7 +340,7 @@
     </div>
   </section>
 
-  <section class="ix-sec" id="agora">
+  <section class="ix-sec" id="agora" data-modulo="agora">
     <div class="ix-wrap ix-m">
       <div>
         <p class="ix-mod">Ágora, en etapa piloto</p>
@@ -356,7 +357,7 @@
     </div>
   </section>
 
-  <section class="ix-sec alt" id="rey-filosofo">
+  <section class="ix-sec alt" id="rey-filosofo" data-modulo="rey-filosofo">
     <div class="ix-wrap ix-m">
       <div>
         <p class="ix-mod">Perfil de aprendizaje</p>
