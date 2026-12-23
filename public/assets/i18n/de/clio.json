@@ -853,7 +853,6 @@
 "Compras y contratos del Estado.": "Einkäufe und Verträge des Staates.",
 "Causas y sentencias de los tribunales.": "Verfahren und Urteile der Gerichte.",
 "Cifras oficiales de población, trabajo y precios.": "Offizielle Zahlen zu Bevölkerung, Arbeit und Preisen.",
-"Fiscalizaciones y sanciones de la Superintendencia del Medio Ambiente.": "Kontrollen und Sanktionen der Umweltaufsicht.",
 "Proyectos que pidieron permiso ambiental y sus documentos.": "Projekte, die eine Umweltgenehmigung beantragt haben, und ihre Unterlagen.",
 "Derechos de agua y mediciones de ríos.": "Wasserrechte und Messungen an Flüssen.",
 "Reclamos, estudios y alertas de consumo.": "Beschwerden, Studien und Verbraucherwarnungen.",
@@ -875,5 +874,18 @@
 "No encontré menciones. Escribe las palabras con sus tildes o prueba con otras.": "Keine Erwähnungen gefunden. Schreibe die Wörter mit ihren spanischen Akzenten oder versuche andere.",
 "Que se haya mencionado al tratar un proyecto no significa que el proyecto trate de eso. Abre el documento para leer el contexto.": "Eine Erwähnung bei der Beratung eines Entwurfs bedeutet nicht, dass der Entwurf davon handelt. Öffne das Dokument, um den Zusammenhang zu lesen.",
 "Buscando en las discusiones del Congreso (puede tardar hasta un minuto)…": "Suche in den Debatten des Kongresses (kann bis zu einer Minute dauern)…",
-"La Biblioteca del Congreso no respondió a tiempo. Intenta de nuevo en un rato.": "Die Kongressbibliothek hat nicht rechtzeitig geantwortet. Versuche es später noch einmal."
+"La Biblioteca del Congreso no respondió a tiempo. Intenta de nuevo en un rato.": "Die Kongressbibliothek hat nicht rechtzeitig geantwortet. Versuche es später noch einmal.",
+"Sanciones firmes de la Superintendencia del Medio Ambiente: qué se sancionó, dónde y con qué multa.": "Rechtskräftige Sanktionen der Superintendencia del Medio Ambiente: was sanktioniert wurde, wo und mit welcher Geldbuße.",
+"Una sanción firme prueba el incumplimiento que describe, no que esa instalación sea la causa de todo el problema.": "Eine rechtskräftige Sanktion beweist den beschriebenen Verstoß, nicht dass diese Anlage das ganze Problem verursacht.",
+"Multa total del expediente:": "Gesamte Geldbuße im Verfahren:",
+"Sin multa en dinero.": "Keine Geldbuße.",
+"Figura como no pagada.": "Als unbezahlt verzeichnet.",
+"Otros hechos sancionados en la misma ficha:": "Weitere sanktionierte Verstöße im selben Eintrag:",
+"No se muestra quién es el titular, porque puede ser una persona.": "Der Inhaber wird nicht angezeigt, weil es eine Privatperson sein kann.",
+"Copia del registro oficial hecha el": "Kopie des amtlichen Registers vom",
+"No incluye procedimientos en curso ni cargos absueltos.": "Laufende Verfahren und Freisprüche sind nicht enthalten.",
+"Ver procedimientos en el sitio oficial ↗": "Verfahren auf der offiziellen Website ansehen ↗",
+"UTA es la unidad tributaria anual, la medida con que se fijan estas multas.": "UTA ist die chilenische Jahressteuereinheit, nach der diese Geldbußen festgelegt werden.",
+"Hay más sanciones de las que muestro. Usa palabras más precisas.": "Es gibt mehr Sanktionen, als ich zeige. Verwende genauere Wörter.",
+"Buscando en las sanciones ambientales…": "Umweltsanktionen werden durchsucht…"
 }

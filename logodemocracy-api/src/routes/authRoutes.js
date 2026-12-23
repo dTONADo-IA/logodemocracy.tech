@@ -6,7 +6,9 @@ const {
   login,
   me,
   forgotPassword,
-  resetPassword
+  resetPassword,
+  resendVerification,
+  verifyEmail
 } = require('../controllers/authController');
 
 const { requireAuth } = require('../middlewares/auth');
@@ -34,11 +36,22 @@ const limiteRestablecer = limitar([
   { nombre: 'restablecer_ip', max: num(process.env.RL_RESTABLECER_IP, 15), ventanaSeg: UNA_HORA, clave: clientIp }
 ], 'Demasiados intentos. Intenta más tarde.');
 
+const cuenta = req => String(req.user._id);
+const limiteReenvio = limitar([
+  { nombre: 'confirmar_envio', max: num(process.env.RL_CONFIRMAR_ENVIO, 3), ventanaSeg: UNA_HORA, clave: cuenta }
+], 'Ya te enviamos varios enlaces. Revisa tu correo, también en spam, o espera una hora.');
+const limiteConfirmar = limitar([
+  { nombre: 'confirmar_cuenta', max: num(process.env.RL_CONFIRMAR, 15), ventanaSeg: UNA_HORA, clave: cuenta }
+], 'Demasiados intentos. Intenta más tarde.');
+
 router.post('/register', limiteRegistro, register);
 router.post('/login', limiteLogin, login);
 router.get('/me', requireAuth, me);
 
 router.post('/forgot-password', limiteRecuperar, forgotPassword);
 router.post('/reset-password', limiteRestablecer, resetPassword);
+
+router.post('/resend-verification', requireAuth, limiteReenvio, resendVerification);
+router.post('/verify-email', requireAuth, limiteConfirmar, verifyEmail);
 
 module.exports = router;

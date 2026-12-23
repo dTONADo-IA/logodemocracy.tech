@@ -130,7 +130,25 @@ Si no solicitaste este cambio, puedes ignorar este mensaje.
   });
 }
 
+/* No incluye el nombre: lo escribe quien se registra y el correo puede ser de otra persona. */
+async function sendVerificationEmail({ toEmail, verifyUrl }) {
+  const lineas = [
+    'Alguien creó una cuenta en LogoDemocracy con este correo.',
+    'Si fuiste tú, confirma tu correo con este enlace. Vale por 48 horas y te pedirá la contraseña de tu cuenta si no tienes la sesión iniciada.'
+  ];
+  const cierre = 'Si no fuiste tú, no abras el enlace. Puedes ignorar este mensaje.';
+  const p = t => '<p>' + t + '</p>';
+  return sendTransactionalEmail({
+    toEmail,
+    subject: 'Confirma tu correo en LogoDemocracy',
+    textContent: [...lineas, verifyUrl, cierre].join('\n\n'),
+    htmlContent: '<!DOCTYPE html><html lang="es"><body style="font-family:Arial,sans-serif;font-size:16px;line-height:1.5">' +
+      lineas.map(p).join('') + p('<a href="' + verifyUrl + '">Confirmar mi correo</a>') + p(cierre) + '</body></html>'
+  });
+}
+
 module.exports = {
+  sendVerificationEmail,
   sendTransactionalEmail,
   sendPasswordResetEmail
 };

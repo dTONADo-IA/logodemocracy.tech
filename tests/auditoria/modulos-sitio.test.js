@@ -13,9 +13,9 @@ inyectar('logodemocracy-api/src/models/User.js', { find: f => ({ select: () => (
 inyectar('logodemocracy-api/src/models/SitioAjuste.js', {
   findById: () => ({ lean: async () => doc }),
   updateOne: async (f, c) => {
-    doc = doc || { pausados: [], historial: [] };
-    if (c.$addToSet && !doc.pausados.includes(c.$addToSet.pausados)) doc.pausados.push(c.$addToSet.pausados);
-    if (c.$pull) doc.pausados = doc.pausados.filter(x => x !== c.$pull.pausados);
+    doc = doc || { pausados: [], activados: [], historial: [] };
+    for (const [k, v] of Object.entries(c.$addToSet)) if (!doc[k].includes(v)) doc[k].push(v);
+    for (const [k, v] of Object.entries(c.$pull)) doc[k] = doc[k].filter(x => x !== v);
     doc.historial.push(...c.$push.historial.$each);
   }
 });
@@ -53,6 +53,21 @@ test('rechaza módulos desconocidos y valores que no sean sí o no', async () =>
   }
 });
 
+test('una función nueva nace apagada, la ve administración y se abre desde el panel', async () => {
+  M._olvidar();
+  assert.equal(M.rige('correo-confirmado'), true, 'sin haber leído el panel, vale lo más estricto');
+  assert.equal(M.moduloDeRuta('/api/clio/sanciones'), 'clio-sanciones');
+  assert.equal((await pedir('/api/clio/sanciones')).codigo, 503);
+  assert.equal(await pedir('/api/clio/lobby'), 'sigue');
+  assert.equal(M.rige('correo-confirmado'), false);
+  usuario = { role: 'admin' }; assert.equal(await pedir('/api/clio/sanciones'), 'sigue'); usuario = null;
+  const r = await pasar(M.cambiar, { user: { name: 'Ana' }, body: { modulo: 'clio-sanciones', activo: true } });
+  assert.deepEqual(r.cuerpo.modulos.filter(m => m.nueva).map(m => [m.id, m.activo]), [['clio-sanciones', true], ['correo-confirmado', false]]);
+  assert.equal(await pedir('/api/clio/sanciones'), 'sigue');
+  caida = true; M._olvidar(); assert.equal((await pedir('/api/clio/sanciones')).codigo, 503, 'si falla la base, lo nuevo sigue apagado');
+  caida = false; M._olvidar();
+});
+
 test('si la base no responde, el sitio sigue abierto', async () => {
   caida = true; M._olvidar();
   assert.equal(await pedir('/api/clio/guia'), 'sigue'); caida = false; M._olvidar();
@@ -60,7 +75,7 @@ test('si la base no responde, el sitio sigue abierto', async () => {
 
 test('cada módulo está marcado en la portada y todas sus páginas cargan el interruptor', () => {
   const leer = p => fs.readFileSync(path.join(RAIZ, p), 'utf8'), inicio = leer('index.html');
-  for (const m of M.MODULOS) {
+  for (const m of M.MODULOS.filter(x => !x.nueva)) {
     assert.ok(inicio.includes(`<section class="ix-sec" id="${m.id}" data-modulo="${m.id}">`) || inicio.includes(`<section class="ix-sec alt" id="${m.id}" data-modulo="${m.id}">`), m.id);
     for (const p of m.paginas) if (p !== 'academy-intro') assert.match(leer(`pages/${p}.html`), /platform\/modulos\.js/, p);
   }

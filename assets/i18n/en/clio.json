@@ -853,7 +853,6 @@
 "Compras y contratos del Estado.": "Government purchases and contracts.",
 "Causas y sentencias de los tribunales.": "Court cases and judgments.",
 "Cifras oficiales de población, trabajo y precios.": "Official figures on population, work and prices.",
-"Fiscalizaciones y sanciones de la Superintendencia del Medio Ambiente.": "Inspections and sanctions by the environmental regulator.",
 "Proyectos que pidieron permiso ambiental y sus documentos.": "Projects that applied for an environmental permit, and their documents.",
 "Derechos de agua y mediciones de ríos.": "Water rights and river measurements.",
 "Reclamos, estudios y alertas de consumo.": "Consumer complaints, studies and alerts.",
@@ -875,5 +874,18 @@
 "No encontré menciones. Escribe las palabras con sus tildes o prueba con otras.": "I found no mentions. Type the words with their Spanish accents or try others.",
 "Que se haya mencionado al tratar un proyecto no significa que el proyecto trate de eso. Abre el documento para leer el contexto.": "Being mentioned while a bill was discussed does not mean the bill is about it. Open the document to read the context.",
 "Buscando en las discusiones del Congreso (puede tardar hasta un minuto)…": "Searching the discussions in Congress (this can take up to a minute)…",
-"La Biblioteca del Congreso no respondió a tiempo. Intenta de nuevo en un rato.": "The Library of Congress of Chile did not respond in time. Try again in a while."
+"La Biblioteca del Congreso no respondió a tiempo. Intenta de nuevo en un rato.": "The Library of Congress of Chile did not respond in time. Try again in a while.",
+"Sanciones firmes de la Superintendencia del Medio Ambiente: qué se sancionó, dónde y con qué multa.": "Final sanctions from Chile's environmental regulator (Superintendencia del Medio Ambiente): what was sanctioned, where and with what fine.",
+"Una sanción firme prueba el incumplimiento que describe, no que esa instalación sea la causa de todo el problema.": "A final sanction proves the breach it describes, not that this facility is the cause of the whole problem.",
+"Multa total del expediente:": "Total fine in the case:",
+"Sin multa en dinero.": "No monetary fine.",
+"Figura como no pagada.": "Listed as unpaid.",
+"Otros hechos sancionados en la misma ficha:": "Other sanctioned acts in the same record:",
+"No se muestra quién es el titular, porque puede ser una persona.": "The holder is not shown, because it may be an individual.",
+"Copia del registro oficial hecha el": "Copy of the official register made on",
+"No incluye procedimientos en curso ni cargos absueltos.": "It does not include ongoing proceedings or dismissed charges.",
+"Ver procedimientos en el sitio oficial ↗": "See proceedings on the official site ↗",
+"UTA es la unidad tributaria anual, la medida con que se fijan estas multas.": "UTA is Chile's annual tax unit, used to set these fines.",
+"Hay más sanciones de las que muestro. Usa palabras más precisas.": "There are more sanctions than I show. Use more precise words.",
+"Buscando en las sanciones ambientales…": "Searching environmental sanctions…"
 }

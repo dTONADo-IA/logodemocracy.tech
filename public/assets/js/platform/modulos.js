@@ -42,12 +42,15 @@
     });
   }
   // Lo último que se supo se aplica de inmediato, para que nada aparezca y desaparezca.
-  var antes = leer(CLAVE); if (Array.isArray(antes)) aplicar(antes);
-  fetch('/api/modulos').then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+  var ultimo = null, antes = leer(CLAVE); if (Array.isArray(antes)) { ultimo = antes; aplicar(antes); }
+  var listoP = fetch('/api/modulos').then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
     if (!j || !Array.isArray(j.modulos)) return;
+    ultimo = j.modulos;
     try { localStorage.setItem(CLAVE, JSON.stringify(j.modulos)); } catch (e) {}
     if (JSON.stringify(antes) !== JSON.stringify(j.modulos)) aplicar(j.modulos);
   }).catch(function () {});
+  // Para las funciones nuevas: LDModulos.listo.then(function () { if (LDModulos.activo('id')) … })
+  window.LDModulos = { listo: listoP, activo: function (id) { return admin || (ultimo || []).some(function (m) { return m.id === id && m.activo; }); } };
 
   // Entrada al panel, solo para cuentas administradoras. El servidor vuelve a comprobar el permiso.
   if (admin) listo(function () {

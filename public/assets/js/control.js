@@ -16,14 +16,19 @@
   }
   function nombre(id) { var m = datos.modulos.filter(function (x) { return x.id === id; })[0]; return m ? m.nombre : id; }
   function pintar() {
-    var n = datos.modulos.filter(function (m) { return m.activo; }).length;
+    var mods = datos.modulos.filter(function (m) { return !m.nueva; }), nuevas = datos.modulos.filter(function (m) { return m.nueva; });
+    var n = mods.filter(function (m) { return m.activo; }).length;
+    function lista(ms) {
+      return '<ul class="ct-lista">' + ms.map(function (m) {
+        return '<li><div><b' + (m.nueva ? '' : ' data-no-i18n') + '>' + esc(m.nombre) + '</b><p>' + esc(m.detalle) + '</p></div>' +
+          '<button type="button" class="ct-sw" role="switch" aria-checked="' + m.activo + '" aria-label="' + esc(m.nombre) + '" data-id="' + esc(m.id) + '"><i aria-hidden="true"></i><span>' + (m.activo ? 'Activo' : m.nueva ? 'Apagada' : 'En pausa') + '</span></button></li>';
+      }).join('') + '</ul>';
+    }
     caja.innerHTML = '<p>Activa o pausa cada módulo. En pausa desaparece del inicio y del menú, y sus servicios dejan de responder. No se borra nada.</p>' +
       '<p class="ct-ayuda">El cambio puede tardar hasta un minuto en verse. Las cuentas administradoras siguen entrando a los módulos en pausa.</p>' +
-      '<p><span>Módulos activos:</span> <b data-no-i18n>' + n + ' / ' + datos.modulos.length + '</b></p>' +
-      '<ul class="ct-lista">' + datos.modulos.map(function (m) {
-        return '<li><div><b data-no-i18n>' + esc(m.nombre) + '</b><p>' + esc(m.detalle) + '</p></div>' +
-          '<button type="button" class="ct-sw" role="switch" aria-checked="' + m.activo + '" aria-label="' + esc(m.nombre) + '" data-id="' + esc(m.id) + '"><i aria-hidden="true"></i><span>' + (m.activo ? 'Activo' : 'En pausa') + '</span></button></li>';
-      }).join('') + '</ul>' +
+      '<p><span>Módulos activos:</span> <b data-no-i18n>' + n + ' / ' + mods.length + '</b></p>' +
+      lista(mods) +
+      (nuevas.length ? '<h2>Funciones nuevas</h2><p class="ct-ayuda">Ya están publicadas, pero solo las ven las cuentas administradoras. Actívalas cuando las hayas revisado.</p>' + lista(nuevas) : '') +
       '<h2>Cuentas administradoras</h2><p class="ct-ayuda">Revisa que reconozcas todas. Pueden cambiar este panel, moderar Ágora y revisar investigaciones de Clío.</p>' +
       '<ul class="ct-hist" data-no-i18n>' + datos.administradores.map(function (a) { return '<li>' + esc(a.nombre) + ' <small>' + esc(a.correo) + '</small></li>'; }).join('') + '</ul>' +
       '<h2>Últimos cambios</h2>' + (datos.historial.length ? '<ul class="ct-hist">' + datos.historial.map(function (h) {
@@ -33,7 +38,7 @@
   caja.addEventListener('click', function (ev) {
     var b = ev.target.closest('.ct-sw'); if (!b) return;
     var id = b.getAttribute('data-id'), activar = b.getAttribute('aria-checked') !== 'true';
-    if (!activar && !confirm(T('¿Pausar este módulo? Quienes lo estén usando dejarán de poder hacerlo.') + '\n\n' + nombre(id))) return;
+    if (!activar && !confirm(T(datos.modulos.some(function (m) { return m.id === id && m.nueva; }) ? '¿Apagar esta función? Solo la verán las cuentas administradoras.' : '¿Pausar este módulo? Quienes lo estén usando dejarán de poder hacerlo.') + '\n\n' + nombre(id))) return;
     b.disabled = true; estado.textContent = 'Guardando…';
     pedir({ modulo: id, activo: activar }).then(function (j) { datos = j; pintar(); estado.textContent = 'Listo. El cambio quedó guardado.'; var n = caja.querySelector('[data-id="' + id + '"]'); if (n) n.focus(); })
       .catch(function (e) { b.disabled = false; estado.textContent = e.message; });

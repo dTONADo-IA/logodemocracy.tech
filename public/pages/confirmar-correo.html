@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Confirmar correo — LogoDemocracy</title>
+<meta name="robots" content="noindex">
+<meta name="ld-i18n" content="common">
+<script src="/assets/js/i18n.js?v=20261222" defer></script>
+<style>
+html,body{margin:0;padding:0;background:#000;color:#fff}
+body{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;box-sizing:border-box;font-family:"Courier New",monospace}
+.box{width:100%;max-width:460px}
+h1{font-size:24px;font-weight:400;margin:0 0 36px;color:#fff}
+label{display:block;font-size:14px;margin:0 0 8px;color:#fff}
+input{display:block;width:100%;height:46px;margin:0 0 22px;padding:0 12px;box-sizing:border-box;background:#111;color:#fff;border:1px solid #555;border-radius:0;font:inherit;font-size:16px}
+button{display:block;width:100%;height:46px;background:#22c55e;color:#000;border:1px solid #22c55e;border-radius:0;font:inherit;font-size:15px;cursor:pointer}
+.toggle-password{display:block;margin:-14px 0 22px;padding:0;background:none;color:#fff;border:0;border-radius:0;font:inherit;font-size:13px;text-decoration:underline;cursor:pointer}
+p{font-size:15px;line-height:1.6;margin:0 0 22px}
+a{color:#22c55e}
+button:disabled{opacity:.6;cursor:default}
+:focus-visible{outline:3px solid #fff;outline-offset:3px}
+#message{margin-top:20px;font-size:14px;line-height:1.5}
+.error{color:#ff6b6b}
+.success{color:#22c55e}
+</style>
+</head>
+<body>
+<main class="box">
+<h1>Confirmar correo</h1>
+<form id="form">
+<div id="acceso" hidden>
+<p>Entra con la cuenta que creaste para confirmar que el correo es tuyo.</p>
+<label for="email">Correo electrónico</label>
+<input id="email" type="email" autocomplete="email">
+<label for="password">Contraseña</label>
+<input id="password" type="password" autocomplete="current-password">
+</div>
+<button type="submit" id="boton">Confirmar mi correo</button>
+</form>
+<div id="message" role="status"></div>
+<p id="seguir" hidden><a href="/pages/rey-filosofo.html">Ir a mi cuenta</a></p>
+</main>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var codigo = (location.hash.match(/^#t=([a-f0-9]{64})$/) || [])[1];
+  var token = localStorage.getItem('platform_token');
+
+  function decir(texto, clase) { $('message').className = clase || ''; $('message').textContent = texto; }
+  function pedirAcceso(si) {
+    $('acceso').hidden = !si;
+    $('email').required = $('password').required = si;
+  }
+  function enviar(ruta, cuerpo) {
+    return fetch('/auth' + ruta, {
+      method: 'POST',
+      headers: Object.assign({ 'Content-Type': 'application/json' }, token ? { Authorization: 'Bearer ' + token } : {}),
+      body: JSON.stringify(cuerpo)
+    }).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (j) {
+        if (!r.ok) { var e = new Error(j.error || 'No se pudo completar. Intenta de nuevo.'); e.codigo = r.status; throw e; }
+        return j;
+      });
+    });
+  }
+
+  if (!codigo) {
+    $('form').hidden = true;
+    decir('Este enlace no está completo. Ábrelo desde el correo o pide uno nuevo en «Mi cuenta».', 'error');
+    $('seguir').hidden = false;
+    return;
+  }
+  pedirAcceso(!token);
+
+  $('form').addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    $('boton').disabled = true;
+    decir('Confirmando…');
+    var antes = $('acceso').hidden ? Promise.resolve() : (token = null, enviar('/login', { email: $('email').value.trim(), password: $('password').value }).then(function (j) {
+      token = j.token;
+      localStorage.setItem('platform_token', j.token);
+      localStorage.setItem('platform_user', JSON.stringify(j.user));
+    }));
+    antes.then(function () { return enviar('/verify-email', { token: codigo }); }).then(function () {
+      history.replaceState(null, '', location.pathname);
+      $('form').hidden = true;
+      $('seguir').hidden = false;
+      decir('Listo. Tu correo quedó confirmado.', 'success');
+    }).catch(function (e) {
+      $('boton').disabled = false;
+      if (e.codigo === 401 && $('acceso').hidden) { pedirAcceso(true); decir('Tu sesión venció. Entra de nuevo para confirmar.', 'error'); return; }
+      if (e.codigo === 400) pedirAcceso(true);
+      decir(e.message, 'error');
+    });
+  });
+})();
+</script>
+</body>
+</html>

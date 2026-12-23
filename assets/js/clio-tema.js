@@ -13,7 +13,15 @@ window.ClioTema = function (c) {
   var VACIAS = ' que qué como cómo cual cuál cuales cuáles quien quién quienes quiénes cuando cuándo donde dónde por porque para con sin los las del una uno unos unas esta está este esto estan están son ser hay tiene tienen sobre entre desde hasta muy mas más pero sus mis nos les the and ';
 
   function fuente(id) { return (fuentes || []).filter(function (f) { return f.id === id; })[0] || null; }
-  function cargarFuentes() { return fuentes ? Promise.resolve() : api('/guia').then(function (d) { fuentes = d.fuentes; return d; }); }
+  // Las sanciones se buscan solas si esa función está activa en el panel de control; si no, se abre el sitio oficial.
+  function cargarFuentes() {
+    if (fuentes) return Promise.resolve();
+    return Promise.all([api('/guia'), window.LDModulos ? LDModulos.listo : null]).then(function (r) {
+      fuentes = r[0].fuentes;
+      fuentes.forEach(function (f) { if (f.id === 'snifa' && window.LDModulos && !LDModulos.activo('clio-sanciones')) f.auto = false; });
+      return r[0];
+    });
+  }
   function claves(txt) {
     var v = {};
     return String(txt || '').toLowerCase().replace(/[^\p{L}\p{N}\s]/gu, ' ').split(/\s+/)
@@ -122,18 +130,25 @@ window.ClioTema = function (c) {
         '<div class="ca-actions"><button class="clio-btn clio-btn--primary" type="submit">Guardar como hecho</button><button class="clio-btn clio-btn--ghost" type="button" data-ct="cerrar-panel">Cancelar</button></div></form></div>';
     }
     h += '<form id="ctBuscar"><label class="ca-lab" for="ctPal">Palabras para buscar (separadas por comas)</label><input type="text" id="ctPal" maxlength="200" required value="' + esc(panel.palabras) + '">';
-    if (f.id !== 'leyes') h += '<label class="ca-lab" for="ctPer">Período</label><select id="ctPer">' + PERIODOS.map(function (o) { return '<option value="' + o[0] + '"' + (panel.periodo === o[0] ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select>' +
+    if (conPeriodo(f.id)) h += '<label class="ca-lab" for="ctPer">Período</label><select id="ctPer">' + PERIODOS.map(function (o) { return '<option value="' + o[0] + '"' + (panel.periodo === o[0] ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select>' +
       '<div id="ctFechaC"' + (panel.periodo === 'fecha' ? '' : ' hidden') + '><label class="ca-lab" for="ctFecha">Fecha</label><input type="date" id="ctFecha" value="' + esc(panel.fecha || '') + '"><p class="ca-help">Se busca un mes y medio antes y después.</p></div>';
     h += '<div class="ca-actions"><button class="clio-btn clio-btn--primary" type="submit">Buscar</button><button class="clio-btn clio-btn--ghost" type="button" data-ct="cerrar-panel">Cerrar</button></div></form><div id="ctRes" aria-live="polite">' + htmlRes(p) + '</div></div>';
     return h;
   }
-  /* Resultados de las tres fuentes automáticas, llevados a una misma forma: qué guardar y qué mostrar. */
+  function conPeriodo(id) { return id === 'prensa' || id === 'lobby'; }
+  function uta(n) { return Number(n).toLocaleString('es-CL', { maximumFractionDigits: 1 }) + ' UTA'; }
+  /* Resultados de las fuentes automáticas, llevados a una misma forma: qué guardar y qué mostrar. */
   function aItems(f, r) {
     if (f === 'prensa') return (r.articulos || []).map(function (a) {
       return { titulo: a.titulo, sub: a.medio, resumen: a.resumen, fecha: a.fecha, url: a.url, nota: { texto: 'Noticia: «' + a.titulo + '»', fuente: a.medio, tipo_fecha: a.tipo_fecha || null } };
     });
     if (f === 'lobby') return ((r.temas && r.temas.audiencias) || []).map(function (a) {
       return { menciona: a.menciona, titulo: a.autoridad, sub: a.asistentes, resumen: a.materia, fecha: a.fecha, url: a.url, nota: { texto: c.textoAudiencia(a), fuente: 'InfoLobby' } };
+    });
+    if (f === 'snifa') return (r.sanciones || []).map(function (a) {
+      var h = a.hecho.length > 300 ? a.hecho.slice(0, 299) + '…' : a.hecho.replace(/\.$/, '');
+      return { menciona: a.menciona, titulo: a.unidad, sub: a.titulares.concat(a.comunas, a.region || []).join(' · '), resumen: a.hecho, fecha: a.fecha, url: a.url, sancion: a,
+        nota: { texto: 'Sanción ambiental firme a «' + a.unidad + '» (expediente ' + a.expediente + '), por: «' + h + '»' + (a.multa_uta ? '. Multa total del expediente: ' + uta(a.multa_uta) : ''), fuente: 'Superintendencia del Medio Ambiente' } };
     });
     return (r.resultados || []).slice(0, 15).map(function (x) {
       return { titulo: x.titulo, sub: x.estado, parte: x.cobertura === 'parte', falta: x.no_menciona, fecha: x.fecha_ingreso, boletin: x.boletin, url: 'https://www.camara.cl/legislacion/ProyectosDeLey/tramitacion.aspx?prmBOLETIN=' + encodeURIComponent(x.boletin),
@@ -143,8 +158,15 @@ window.ClioTema = function (c) {
   var LIMITE = {
     prensa: 'Una noticia prueba que un medio publicó algo, no que lo publicado sea cierto.',
     lobby: 'Una reunión registrada es una coincidencia que vale la pena mirar, no una prueba de influencia.',
+    snifa: 'Una sanción firme prueba el incumplimiento que describe, no que esa instalación sea la causa de todo el problema.',
     leyes: 'Que exista un proyecto no significa que sea ley. Abre su expediente para ver en qué quedó.'
   };
+  function htmlSancion(a) {
+    return '<p>' + (a.multa_uta ? '<span>Multa total del expediente:</span> <b data-no-i18n>' + uta(a.multa_uta) + '</b>' : '<span>Sin multa en dinero.</span>') +
+      (a.multa_uta && /^pendiente/i.test(a.pago) ? ' <span>Figura como no pagada.</span>' : '') + '</p>' +
+      (a.otros_hechos ? '<p><span>Otros hechos sancionados en la misma ficha:</span> <b data-no-i18n>' + a.otros_hechos + '</b></p>' : '') +
+      (!a.titulares.length && a.personas ? '<p>No se muestra quién es el titular, porque puede ser una persona.</p>' : '');
+  }
   // Segunda búsqueda, a pedido: dentro de lo que se discutió, no solo en los títulos.
   function htmlDisc() {
     var d = panel.disc, h = '<h4>En lo que se discutió en el Congreso</h4>';
@@ -160,13 +182,15 @@ window.ClioTema = function (c) {
     if (r.aviso) h += '<div class="ca-note">' + esc(r.aviso) + '</div>';
     if (r.en_ninguno && r.en_ninguno.length && panel.items.length) h += '<div class="ca-note">Ningún título de proyecto de ley menciona: <b data-no-i18n>' + esc(r.en_ninguno.join(', ')) + '</b></div>';
     if (r.temas && r.temas.hay_mas) h += '<div class="ca-note ca-note--warn">Hay más audiencias de las que muestro. Acorta el período o usa palabras más precisas.</div>';
+    if (panel.f === 'snifa') h += '<p class="ca-help"><span>Copia del registro oficial hecha el</span> <span data-no-i18n>' + c.fecha(r.copiado) + '</span>. <span>No incluye procedimientos en curso ni cargos absueltos.</span> <a href="https://snifa.sma.gob.cl/Sancionatorio" target="_blank" rel="noopener">Ver procedimientos en el sitio oficial ↗</a></p><p class="ca-help">UTA es la unidad tributaria anual, la medida con que se fijan estas multas.</p>' +
+      (r.hay_mas ? '<div class="ca-note ca-note--warn">Hay más sanciones de las que muestro. Usa palabras más precisas.</div>' : '');
     if (!panel.items.length) h += '<p>No encontré nada con esas palabras. Eso no prueba que no exista: prueba con otras palabras o con otro período.</p>';
     panel.items.forEach(function (x, k) {
       if (x.disc && !(panel.items[k - 1] || {}).disc) h += htmlDisc();
       var ya = hechosDe(S.inv, p.id).some(function (n) { return n.url === x.url; });
       h += '<div class="ca-row"><div class="ca-row-main"><div class="ca-date">' + (x.fecha ? c.fecha(x.fecha) : 'sin fecha') + '</div><a href="' + esc(x.url) + '" target="_blank" rel="noopener" data-no-i18n lang="es">' + esc(x.titulo) + ' ↗</a>' +
         (x.parte ? '<p>' + (x.falta && x.falta.length ? 'El título no menciona: <b data-no-i18n>' + esc(x.falta.join(', ')) + '</b>' : 'Coincide solo con una parte de tus palabras.') + '</p>' : '') +
-        (x.menciona && x.menciona.length ? '<p>Menciona: <b data-no-i18n>' + esc(x.menciona.join(', ')) + '</b></p>' : '') + (x.sub ? '<p data-no-i18n lang="es">' + esc(x.sub) + '</p>' : '') + (x.resumen ? '<p data-no-i18n lang="es">' + esc(x.resumen) + '</p>' : '') +
+        (x.menciona && x.menciona.length ? '<p>Menciona: <b data-no-i18n>' + esc(x.menciona.join(', ')) + '</b></p>' : '') + (x.sub ? '<p data-no-i18n lang="es">' + esc(x.sub) + '</p>' : '') + (x.resumen ? '<p data-no-i18n lang="es">' + esc(x.resumen) + '</p>' : '') + (x.sancion ? htmlSancion(x.sancion) : '') +
         (x.boletin ? '<p><a href="#exp/' + encodeURIComponent(x.boletin) + '">Abrir su expediente en Clío</a></p>' : '') + '</div>' +
         '<button class="ca-pin" data-ct-guardar="' + k + '" aria-pressed="' + ya + '" aria-label="Guardar como hecho"' + (ya ? ' disabled' : '') + '>' + (ya ? '✓' : '+') + '</button></div>';
     });
@@ -250,13 +274,13 @@ window.ClioTema = function (c) {
     ev.preventDefault();
     var p = panel, pal = document.getElementById('ctPal').value.trim(), fe = '', dias = 45; if (!pal) return;
     p.palabras = pal; p.items = p.error = p.res = p.disc = p.discError = null;
-    if (p.f !== 'leyes') {
+    if (conPeriodo(p.f)) {
       p.periodo = document.getElementById('ctPer').value; p.fecha = document.getElementById('ctFecha').value;
       if (p.periodo === 'fecha') { fe = p.fecha; if (!fe) { document.getElementById('ctFecha').focus(); return; } } else { dias = +p.periodo / 2; fe = hoy(dias); }
     }
-    var ruta = p.f === 'leyes' ? '/buscar?q=' + encodeURIComponent(pal.replace(/[,;]/g, ' ')) : p.f === 'prensa' ? '/prensa?fecha=' + fe + '&dias=' + dias + '&q=' + encodeURIComponent(pal) : '/lobby?fecha=' + fe + '&dias=' + dias + '&temas=' + encodeURIComponent(pal);
+    var ruta = p.f === 'leyes' ? '/buscar?q=' + encodeURIComponent(pal.replace(/[,;]/g, ' ')) : p.f === 'prensa' ? '/prensa?fecha=' + fe + '&dias=' + dias + '&q=' + encodeURIComponent(pal) : p.f === 'snifa' ? '/sanciones?temas=' + encodeURIComponent(pal) : '/lobby?fecha=' + fe + '&dias=' + dias + '&temas=' + encodeURIComponent(pal);
     ev.target.querySelector('[type=submit]').disabled = true;
-    LDEspera.en(document.getElementById('ctRes'), 'buscar', p.f === 'prensa' ? 'Buscando en el archivo de noticias (puede tardar hasta un minuto)…' : p.f === 'lobby' ? 'Consultando el registro de lobby…' : 'Consultando al Congreso…');
+    LDEspera.en(document.getElementById('ctRes'), 'buscar', p.f === 'prensa' ? 'Buscando en el archivo de noticias (puede tardar hasta un minuto)…' : p.f === 'lobby' ? 'Consultando el registro de lobby…' : p.f === 'snifa' ? 'Buscando en las sanciones ambientales…' : 'Consultando al Congreso…');
     api(ruta).then(function (r) { if (r.temas && r.temas.error) throw new Error('InfoLobby no respondió. Intenta de nuevo en un rato.'); p.res = r; p.items = aItems(p.f, r); }).catch(function (e) { p.error = LDEspera.texto(e); })
       .then(function () { if (panel === p && S.inv && S.tab === 'exp' && document.getElementById('ctPanel')) repintar(); });
   });

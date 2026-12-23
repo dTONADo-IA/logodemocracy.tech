@@ -67,7 +67,7 @@ test('cambiar la contraseña cierra las sesiones anteriores', async () => {
   usuario = { _id: 'u1', passwordChangedAt: new Date(2000500) };
   decodificado = { id: 'u1', iat: 1999 }; assert.equal((await llamar(requireAuth, con('t'))).codigo, 401);
   decodificado = { id: 'u1', iat: 2000 }; assert.ok((await llamar(requireAuth, con('t'))).siguio);
-  assert.match(leer('logodemocracy-api/src/controllers/authController.js'), /\$set: \{ passwordHash, passwordChangedAt: new Date\(\) \}/);
+  assert.match(leer('logodemocracy-api/src/controllers/authController.js'), /\$set: \{ passwordHash, passwordChangedAt: new Date\(\), emailVerifiedAt: new Date\(\) \}/);
 });
 
 test('un error interno no muestra su detalle', async () => {

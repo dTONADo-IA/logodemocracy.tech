@@ -1,6 +1,7 @@
 // Utilidades compartidas por los controladores de Ágora.
 'use strict';
 const { Persona } = require('../../models/comunidad/conversa');
+const { enLista } = require('../../utils/correoConfirmado');
 
 function fallo(mensaje, status, codigo) { return Object.assign(new Error(mensaje), { status: status || 400, codigo }); }
 
@@ -28,13 +29,13 @@ function listaEnv(nombre) {
 function esModerador(user) {
   if (!user) return false;
   if (user.role === 'admin') return true;
-  return listaEnv('AGORA_MODERADORES').includes(String(user.email || '').toLowerCase());
+  return enLista('AGORA_MODERADORES', user);
 }
 // Personas autorizadas a usar el modo de prueba (sin verificación real).
 function esProbador(user) {
   if (!user) return false;
   if (user.role === 'admin') return true;
-  return listaEnv('AGORA_PRUEBA_EMAILS').includes(String(user.email || '').toLowerCase());
+  return enLista('AGORA_PRUEBA_EMAILS', user);
 }
 
 async function personaDe(req) {

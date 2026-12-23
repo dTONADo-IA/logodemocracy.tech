@@ -853,7 +853,6 @@
 "Compras y contratos del Estado.": "Manunuzi na mikataba ya serikali.",
 "Causas y sentencias de los tribunales.": "Kesi na hukumu za mahakama.",
 "Cifras oficiales de población, trabajo y precios.": "Takwimu rasmi za idadi ya watu, kazi na bei.",
-"Fiscalizaciones y sanciones de la Superintendencia del Medio Ambiente.": "Ukaguzi na adhabu za mamlaka ya mazingira.",
 "Proyectos que pidieron permiso ambiental y sus documentos.": "Miradi iliyoomba kibali cha mazingira na hati zake.",
 "Derechos de agua y mediciones de ríos.": "Haki za maji na vipimo vya mito.",
 "Reclamos, estudios y alertas de consumo.": "Malalamiko, tafiti na tahadhari za watumiaji.",
@@ -875,5 +874,18 @@
 "No encontré menciones. Escribe las palabras con sus tildes o prueba con otras.": "Sikupata kutajwa kokote. Andika maneno na alama zake za Kihispania au jaribu mengine.",
 "Que se haya mencionado al tratar un proyecto no significa que el proyecto trate de eso. Abre el documento para leer el contexto.": "Kutajwa wakati mswada unajadiliwa hakumaanishi kwamba mswada unahusu jambo hilo. Fungua hati usome muktadha.",
 "Buscando en las discusiones del Congreso (puede tardar hasta un minuto)…": "Inatafuta katika mijadala ya Bunge (inaweza kuchukua hadi dakika moja)…",
-"La Biblioteca del Congreso no respondió a tiempo. Intenta de nuevo en un rato.": "Maktaba ya Bunge haikujibu kwa wakati. Jaribu tena baadaye kidogo."
+"La Biblioteca del Congreso no respondió a tiempo. Intenta de nuevo en un rato.": "Maktaba ya Bunge haikujibu kwa wakati. Jaribu tena baadaye kidogo.",
+"Sanciones firmes de la Superintendencia del Medio Ambiente: qué se sancionó, dónde y con qué multa.": "Adhabu za mwisho za Superintendencia del Medio Ambiente: nini kiliadhibiwa, wapi na kwa faini gani.",
+"Una sanción firme prueba el incumplimiento que describe, no que esa instalación sea la causa de todo el problema.": "Adhabu ya mwisho inathibitisha ukiukaji unaoelezwa, si kwamba kituo hicho ndicho chanzo cha tatizo lote.",
+"Multa total del expediente:": "Faini yote ya kesi:",
+"Sin multa en dinero.": "Hakuna faini ya fedha.",
+"Figura como no pagada.": "Imeandikwa kuwa haijalipwa.",
+"Otros hechos sancionados en la misma ficha:": "Makosa mengine yaliyoadhibiwa katika rekodi hiyo hiyo:",
+"No se muestra quién es el titular, porque puede ser una persona.": "Mmiliki haonyeshwi, kwa sababu anaweza kuwa mtu binafsi.",
+"Copia del registro oficial hecha el": "Nakala ya rejista rasmi iliyofanywa",
+"No incluye procedimientos en curso ni cargos absueltos.": "Haijumuishi kesi zinazoendelea wala mashtaka yaliyofutwa.",
+"Ver procedimientos en el sitio oficial ↗": "Tazama kesi kwenye tovuti rasmi ↗",
+"UTA es la unidad tributaria anual, la medida con que se fijan estas multas.": "UTA ni kipimo cha kodi cha mwaka cha Chile, kinachotumika kupanga faini hizi.",
+"Hay más sanciones de las que muestro. Usa palabras más precisas.": "Kuna adhabu zaidi ya ninazoonyesha. Tumia maneno mahususi zaidi.",
+"Buscando en las sanciones ambientales…": "Inatafuta katika adhabu za mazingira…"
 }
