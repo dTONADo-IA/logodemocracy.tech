@@ -19,7 +19,7 @@ Plataforma en español (Chile), con interfaz en otros 12 idiomas, para examinar 
 
 ## Estado al 23 de diciembre de 2026
 
-Está publicado en `www.logodemocracy.tech` todo lo unido a `main` hasta el pull request 22:
+Está publicado en `www.logodemocracy.tech` todo lo unido a `main` hasta el pull request 23:
 
 | Pull request | Qué trajo |
 |---|---|
@@ -43,6 +43,7 @@ Está publicado en `www.logodemocracy.tech` todo lo unido a `main` hasta el pull
 | 20 | Funciones nuevas que nacen apagadas: sanciones ambientales en Clío y confirmación de correo |
 | 21 | Rey Filósofo: logros por conversar y segunda vuelta de microtests (apagado) |
 | 22 | Perfil de Rey Filósofo completo en los 12 idiomas |
+| 23 | Los cinco microtests iniciales en los 12 idiomas |
 
 **Comprobado en producción:** la consulta única a la BCN, el cruce con lobby, las fechas de prensa, la lectura de la página real del Senado, ¿En qué se parece? con IA real (Groq, 4 s) y Clío con una cuenta: guardar una pista, cerrar, reabrir y crear contenido. También Clío desde una pregunta: la IA propuso seis preguntas en 5 s, prensa, leyes y lobby respondieron en menos de 3 s, y la investigación quedó guardada.
 **Falla encontrada con IA real:** Logos respondió error 500 las dos veces. Sophia no respondió en 65 s la primera vez, y la segunda entregó un informe parcial en 48 s. Con la corrección publicada (pull request 10), Sophia entregó el informe completo en 19 s. Logos siguió fallando: primero por Gemini saturado y después por cuota agotada. Con el respaldo de Groq publicado (pull request 11), Logos entregó la comparación completa en 11 s, atendida por `openai/gpt-oss-120b`.
@@ -136,7 +137,7 @@ Está publicado en `www.logodemocracy.tech` todo lo unido a `main` hasta el pull
 - **Tiempos de la IA** (`vertexClient.js`): Vercel corta a los 60 s. `timeoutMs` es el tiempo total de una llamada con sus reintentos; si Gemini falla atiende Groq (con `GROQ_API_KEY`) y después los otros modelos de Gemini; el límite diario no se salta. Tras una falla, Gemini descansa 60 s. `metadata.modelos_ia` dice qué modelo respondió (`modules/modelosIA.js`). Cerebras y Mistral también pueden atender si se configuran `CEREBRAS_API_KEY` o `MISTRAL_API_KEY`: al hacerlo, los textos de las personas, incluidos los de Ágora, pueden llegar a esos proveedores, y su gasto se cuenta con la tarifa de Gemini. La verificación con búsqueda usa solo Gemini. Gemini usa razonamiento bajo (`GEMINI_THINKING_LEVEL`). Sophia y Logos reparten el tiempo entre sus etapas. El motivo general de una falla (`cuota`, `tiempo`, `saturada`, `modelo`, `clave`) sale en `completitud.motivos_ia` de Sophia y en `motivo` de Logos.
 - **Aletheia:** ya no entrega un veredicto fijo. Muestra preguntas de revisión y lleva el texto a Sophia; todavía no analiza textos por su cuenta.
 - **Rey Filósofo, logros y segunda vuelta** (`rf-crecimiento`, apagada; `services/rf/crecimiento.js`, `assets/js/rf-crecimiento.js`): reglas deterministas, sin IA, puntos ni rachas. Suma logros por conversar con el tutor (`CONVERSACION` en `services/rf/insignias.js`; su catálogo está en `platform/insignias.js`), «Antes y ahora» en «Mi progreso» y tres preguntas nuevas de microtest solo cuando hay una razón: la persona cuestionó esa parte de su perfil, su práctica no coincide o sumó 12 interacciones. Los identificadores `repaso_*` no cuentan como los cinco microtests iniciales.
-- **Rey Filósofo, perfil en 12 idiomas:** el servidor redacta el perfil y el expediente en español, con datos adentro (`hypothesisEngine.js`, `mathHypothesis.js`, `comparisonHypothesis.js`, `readingHypothesis.js`, `describe` en `evidenceRecorder.js`). La pantalla separa cada frase (`frases` en `rey-filosofo-hipotesis.js`) y el traductor la reconoce con claves como «El {0} leíste «{1}».» en `rey-filosofo.json`; las más específicas van primero. Si cambias una frase del servidor, cambia su clave en los 12: `tests/auditoria/perfil-idiomas.test.js` genera todas y falla si alguna queda en español. Los cinco microtests iniciales siguen solo en español.
+- **Rey Filósofo, perfil en 12 idiomas:** el servidor redacta el perfil y el expediente en español, con datos adentro (`hypothesisEngine.js`, `mathHypothesis.js`, `comparisonHypothesis.js`, `readingHypothesis.js`, `describe` en `evidenceRecorder.js`). La pantalla separa cada frase (`frases` en `rey-filosofo-hipotesis.js`) y el traductor la reconoce con claves como «El {0} leíste «{1}».» en `rey-filosofo.json`; las más específicas van primero. Si cambias una frase del servidor, cambia su clave en los 12: `tests/auditoria/perfil-idiomas.test.js` genera todas y falla si alguna queda en español. Los cinco microtests iniciales también están en los 12: la clave es el texto de `MICROTESTS` y `tests/auditoria/microtests-idiomas.test.js` falla si falta uno. Se guarda la letra de la respuesta, no su texto. En «Reconstrucción de función 1», la opción que nombra la señal debe citarla igual que la pregunta.
 - **Rey Filósofo:** el tutor recibe el texto de los documentos públicos de la Academia (`services/rf/documentText.js`). El de la biblioteca personal no se envía a la IA. El lector de libros le entrega la parte que se está leyendo (`window.LDLector` en `lector-libros.js`), con un tope de 14.000 caracteres.
 - **Clío:** revisión legal de qué se puede publicar como hecho; decidir si las personas que investigan algo parecido podrán contactarse; traer sin pasos manuales los datos abiertos del Estado (`datos.gob.cl` pide en su `robots.txt` no usar su API con programas automáticos); probar el paso del Senado en un teléfono real.
 - **Academia:** los análisis de Sophia no se ven hasta volver a correr su auditoría con el motor 4.1, que gasta IA. Se corre con `POST /api/admin/audit-all` (solo administradores), que analiza un documento por llamada y dice cuántos quedan (`modules/auditoriaAcademia.js`). Son 78. Un informe incompleto no se guarda y sigue pendiente.
@@ -152,7 +153,7 @@ Está publicado en `www.logodemocracy.tech` todo lo unido a `main` hasta el pull
 - `npm test`: Sophia, Logos, límites, presupuesto, cupos, cierre de Clío, Clío desde una pregunta, idiomas, esperas y menú.
 - `npm run test:rf`, `npm run test:clio`, `npm run test:agora`.
 - `tests/sitio/menu-pc.test.js` compara cada página con la lista de `scripts/sincronizar_menu_pc.py`: si cambia un texto del menú, cambia también esa lista.
-- Al 23 de diciembre de 2026 pasan todas: 151 generales, 36 de Clío, 29 de Ágora y la del tutor.
+- Al 23 de diciembre de 2026 pasan todas: 155 generales, 36 de Clío, 29 de Ágora y la del tutor.
 - Las pruebas no deben llamar a la IA real, a la base de datos ni a producción.
 
 ## Cuidados al trabajar

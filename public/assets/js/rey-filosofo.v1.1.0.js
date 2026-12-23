@@ -828,7 +828,7 @@ const MT_ENGINE = {
 
         <div class="mt-prompt">${q.prompt}</div>
 
-        <div class="mt-options">${optionsHtml}</div>
+        <div class="mt-options" data-i18n-partes>${optionsHtml}</div>
 
         <div class="mt-actions">
           <button
