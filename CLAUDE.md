@@ -1,6 +1,6 @@
 # LogoDemocracy: contexto del proyecto
 
-Última actualización: 22 de diciembre de 2026.
+Última actualización: 23 de diciembre de 2026.
 El repositorio es público: aquí no van claves, datos personales ni detalles explotables de seguridad.
 
 ## Qué es
@@ -17,9 +17,9 @@ Plataforma en español (Chile), con interfaz en otros 12 idiomas, para examinar 
 | **Academia** | Documentos analizados con Sophia |
 | **Aletheia, En qué se parece, Lector** | Páginas complementarias |
 
-## Estado al 22 de diciembre de 2026
+## Estado al 23 de diciembre de 2026
 
-Está publicado en `www.logodemocracy.tech` todo lo unido a `main` hasta el pull request 11:
+Está publicado en `www.logodemocracy.tech` todo lo unido a `main` hasta el pull request 14:
 
 | Pull request | Qué trajo |
 |---|---|
@@ -32,6 +32,9 @@ Está publicado en `www.logodemocracy.tech` todo lo unido a `main` hasta el pull
 | 9 | Clío: consulta única a la BCN y copia de respaldo; cupo de cursos, tutor en el lector, mejor versión en Logos y pruebas automáticas |
 | 10 | Sophia y Logos: reintentos y tiempos de la IA |
 | 11 | Respaldo con Groq cuando Gemini falla |
+| 12 | Clío: texto inicial y final; Logos en 12 idiomas; auditoría de la Academia por tandas; librerías al día; opciones de IA apagadas |
+| 13 | Clío: campo más grande para la pregunta y búsqueda más limpia |
+| 14 | Portada nueva: cada herramienta desde una necesidad y cinco minutos de lectura |
 
 **Comprobado en producción:** la consulta única a la BCN, el cruce con lobby, las fechas de prensa, la lectura de la página real del Senado, ¿En qué se parece? con IA real (Groq, 4 s) y Clío con una cuenta: guardar una pista, cerrar, reabrir y crear contenido.
 **Falla encontrada con IA real:** Logos respondió error 500 las dos veces. Sophia no respondió en 65 s la primera vez, y la segunda entregó un informe parcial en 48 s. Con la corrección publicada (pull request 10), Sophia entregó el informe completo en 19 s. Logos siguió fallando: primero por Gemini saturado y después por cuota agotada. Con el respaldo de Groq publicado (pull request 11), Logos entregó la comparación completa en 11 s, atendida por `openai/gpt-oss-120b`.
@@ -43,6 +46,7 @@ Está publicado en `www.logodemocracy.tech` todo lo unido a `main` hasta el pull
 - `modules/`: Sophia, Logos, Academia y verificación de hechos.
 - `logodemocracy-api/`: API de Rey Filósofo, Clío, Ágora y Parecido.
 - `assets/` y `pages/`: código fuente de la interfaz, sin framework.
+- `index.html`: portada. Sus textos están en `assets/i18n/<idioma>/index.json`. No debe prometer lo que un módulo todavía no hace (por ejemplo, Clío hoy investiga a través de las leyes).
 - `public/`: **copia que se publica**. Todo cambio en `assets/` o `pages/` debe copiarse a `public/`.
 - `assets/i18n/<idioma>/`: interfaz en 12 idiomas además del español. El texto en español es la clave, incluidas sus etiquetas HTML internas: si cambias un texto, cambia su clave en los 12. `ready.json` dice cuáles muestra el selector.
 - Documentos de la Academia: los 77 están en inglés y portugués (`pages/academy/content-i18n/<idioma>/`), a partir de `tools/i18n/state/docs-<idioma>.json`. En los otros 10 idiomas se ven en español, con un aviso. Si cambias un documento, su traducción no se actualiza sola.

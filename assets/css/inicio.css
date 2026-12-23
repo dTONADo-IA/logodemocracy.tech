@@ -29,11 +29,17 @@
 
 .ix-how { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; }
 .ix-how .ix-cta { margin-top: 24px; }
+.ix-how > div > p { margin-bottom: 14px; }
+.ix-how .ix-matrix { font: 500 clamp(20px, 2.2vw, 24px)/1.35 var(--ix-serif); color: var(--ld-accent); margin-bottom: 18px; }
+.ix-ruta h3 { font: 600 24px/1.25 var(--ix-serif); margin-bottom: 10px; }
+.ix-ruta .ix-ruta-ej { font-weight: 600; margin: 22px 0 16px; }
+/* cinco lecturas como un solo recorrido: una línea las une y cada etapa avanza un poco */
 .ix-pasos { margin: 0; padding: 0; list-style: none; counter-reset: p; }
-.ix-pasos li { counter-increment: p; position: relative; padding: 0 0 26px; padding-inline-start: 52px; }
-.ix-pasos li::before { content: counter(p); position: absolute; inset-inline-start: 0; top: -2px; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-weight: 600; background: var(--ld-accent-soft); color: var(--ld-accent-soft-text); }
-.ix-pasos h3 { font-size: 18px; line-height: 1.4; }
-.ix-pasos p { color: var(--ld-muted); }
+.ix-pasos li { counter-increment: p; position: relative; padding: 3px 0 19px; padding-inline-start: 50px; font-weight: 500; }
+.ix-pasos li::before { content: counter(p); position: absolute; z-index: 1; inset-inline-start: 0; top: 0; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-weight: 600; background: var(--ld-accent-soft); color: var(--ld-accent-soft-text); }
+.ix-pasos li:not(:last-child)::after { content: ""; position: absolute; inset-inline-start: 16px; top: 34px; bottom: 0; width: 2px; background: var(--ld-accent); }
+.ix-pasos li:last-child { padding-bottom: 3px; }
+.ix-pasos li:last-child::before { background: var(--ld-accent); color: var(--ld-on-accent); }
 
 /* demostración del tutor: la hoja rf-tutor.css pone el aspecto; aquí solo se encierra en el marco */
 .ix-demo { position: relative; height: 600px; overflow: hidden; border: 1px solid var(--ld-border); border-radius: 12px; background: var(--ld-bg); }
