@@ -377,6 +377,26 @@ function motivoFalla(err) {
 
 
 /* ============================================================
+   RESPALDO CON GROQ Y MODELOS USADOS
+============================================================ */
+
+const GROQ = 'groq';
+let geminiDescansaHasta = 0;
+
+// Devuelve la misma forma que una respuesta de Gemini. El gasto lo registra presupuestoIA.
+async function pedirAGroq({ prompt, stage, timeoutMs, temperature = 0.3 }) {
+  const { pedirTexto } = require("../logodemocracy-api/src/services/parecido/proveedores");
+  const r = await pedirTexto(
+    [{ role: "user", content: typeof prompt === "string" ? prompt : JSON.stringify(prompt) }],
+    { solo: GROQ, idioma: false, max_tokens: 3500, temperature, modulo: "respaldo", etapa: stage, esperaMs: timeoutMs }
+  );
+  return { candidates: [{}], text: r.texto, modelVersion: r.modelo, usageMetadata: {} };
+}
+
+const { anotarModelo } = require("./modelosIA");
+
+
+/* ============================================================
    ASK VERTEX
 ============================================================ */
 
@@ -406,45 +426,49 @@ async function askVertex(
   const DELAYS_MS = [800, 2000];
   const limite = Date.now() + timeoutMs;
 
-  // Cadena de modelos: empezamos con el solicitado, después los fallback.
-  const modelChain = [model].concat(
-    FALLBACK_MODELS.filter(m => m !== model)
-  );
+  // Si Gemini falla, atiende Groq; si Groq tampoco puede, los otros modelos de Gemini.
+  // Tras una falla, Gemini descansa un minuto y las etapas siguientes parten por Groq.
+  const [principal, ...otros] = [model].concat(FALLBACK_MODELS.filter(m => m !== model));
+  const hayGroq = !!process.env.GROQ_API_KEY;
+  const cadena = !hayGroq ? [principal, ...otros]
+    : geminiDescansaHasta > Date.now() ? [GROQ, principal, ...otros]
+    : [principal, GROQ, ...otros];
 
   const _callGemini = async () => {
     let lastError = null;
+    let claveRechazada = false;
 
-    for (let attempt = 0; attempt < modelChain.length; attempt++) {
-      const currentModel = modelChain[attempt];
+    for (let attempt = 0; attempt < cadena.length; attempt++) {
+      const actual = cadena[attempt];
       const restante = limite - Date.now();
       if (attempt > 0 && restante < MIN_ATTEMPT_MS) break;
+      if (claveRechazada && actual !== GROQ) continue;
+      const tiempo = Math.min(PER_ATTEMPT_TIMEOUT, restante);
 
       try {
         console.log(
-          '[SOPHIA-GENAI] Intento ' + (attempt + 1) + '/' + modelChain.length +
-          ' model=' + currentModel
+          '[SOPHIA-GENAI] Intento ' + (attempt + 1) + '/' + cadena.length +
+          ' model=' + actual
         );
-        return await guardedGenerate({
-          client,
-          model: currentModel,
-          prompt,
-          config: requestConfig,
-          timeoutMs: Math.min(PER_ATTEMPT_TIMEOUT, restante),
-          stage
-        });
+        const response = actual === GROQ
+          ? await pedirAGroq({ prompt, stage, timeoutMs: tiempo, temperature: requestConfig.temperature })
+          : await guardedGenerate({ client, model: actual, prompt, config: requestConfig, timeoutMs: tiempo, stage });
+        anotarModelo(response?.modelVersion || actual);
+        return response;
       } catch (err) {
-        lastError = err;
-        // El límite diario y una clave rechazada no se arreglan con otro modelo.
-        // Todo lo demás sí puede arreglarse: saturación, cuota de ese modelo,
-        // modelo retirado o respuesta lenta.
-        if (['limite', 'clave'].includes(motivoFalla(err))) throw err;
+        const motivo = motivoFalla(err);
+        // El límite diario de la plataforma vale para todos los proveedores.
+        if (motivo === 'limite') throw err;
+        // Se informa la falla de Gemini: Groq es solo el respaldo.
+        if (actual !== GROQ || !lastError) lastError = err;
+        if (actual !== GROQ) geminiDescansaHasta = Date.now() + 60000;
+        claveRechazada = claveRechazada || (motivo === 'clave' && actual !== GROQ);
 
         console.warn(
-          '[SOPHIA-GENAI] Falló ' + currentModel + ' stage=' + stage +
-          ' motivo=' + motivoFalla(err)
+          '[SOPHIA-GENAI] Falló ' + actual + ' stage=' + stage + ' motivo=' + motivo
         );
-        const wait = DELAYS_MS[attempt];
-        if (attempt < modelChain.length - 1 && limite - Date.now() - wait >= MIN_ATTEMPT_MS) {
+        const wait = DELAYS_MS[attempt] || 0;
+        if (!hayGroq && !claveRechazada && attempt < cadena.length - 1 && limite - Date.now() - wait >= MIN_ATTEMPT_MS) {
           await new Promise(r => setTimeout(r, wait));
         }
       }

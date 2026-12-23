@@ -7,6 +7,7 @@ const { extractClaims, extractionCoverage } = require("./claimExtractor");
 const { normalizeClaims } = require("./claimNormalizer");
 const { verifyClaims } = require("./evidencePipeline");
 const { procesarPenalizaciones } = require("./semanticReview");
+const { conModelos } = require("./modelosIA");
 const { generateGeminiReview } = require("./sophiaGeminiReview");
 
 // ─── Registro de Versiones Cognitivas ─────────────────────
@@ -250,4 +251,4 @@ async function evaluate({ text }) {
   return finalReport;
 }
 
-module.exports = { evaluate };
+module.exports = { evaluate: datos => conModelos(() => evaluate(datos)) };
