@@ -1,4 +1,4 @@
-// Clío · Investigación de una persona sobre un proyecto de ley.
+// Clío · Investigación de una persona sobre un proyecto de ley (con boletín) o sobre un tema (sin boletín, con guía).
 // Estados: borrador → en_revision → publicada | devuelta (→ borrador al editar).
 // borrador | devuelta → cerrada: la persona la da por terminada sin publicarla; puede reabrirla (→ borrador).
 'use strict';
@@ -24,13 +24,15 @@ const notaSchema = new mongoose.Schema({
   fecha_fuente: { type: String, maxlength: 10, default: null }, // AAAA-MM-DD: fecha del documento citado (p. ej. publicación de la noticia)
   tipo_fecha: { type: String, maxlength: 30, default: null },    // 'publicacion' o 'registro_gdelt'
   contraste: { type: String, maxlength: 1000, default: null }, // obligatoria en HIPOTESIS
+  pregunta_id: { type: String, maxlength: 20, default: null },  // pregunta de la guía a la que responde
   creada: { type: Date, default: Date.now }
 }, { _id: false });
 
 const clioInvestigacionSchema = new mongoose.Schema({
   userId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true, index: true },
   autorNombre: { type: String, maxlength: 120 },
-  boletin: { type: String, required: true, index: true },
+  boletin: { type: String, default: null, index: true },       // null: la investigación parte de una pregunta, no de una ley
+  guia: { type: mongoose.Schema.Types.Mixed, default: null },  // inquietud, palabras para buscar y preguntas con sus fuentes (ver services/clio/guia.js)
   tituloProyecto: { type: String, maxlength: 600 },
   titulo: { type: String, maxlength: 160, default: '' },       // titular de la investigación
   pregunta: { type: String, maxlength: 400, default: '' },     // pregunta gancho

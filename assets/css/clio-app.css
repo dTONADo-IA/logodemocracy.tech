@@ -193,3 +193,26 @@ button.ca-item[disabled] { opacity: .6; cursor: default; }
 .ca-tx-p { overflow-wrap: anywhere; }
 .ca-tx-p del { color: var(--ld-muted); text-decoration: line-through; }
 .ca-tx-p ins { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; font-weight: 600; }
+
+/* Investigar desde una pregunta */
+.md-main .document-content ul.ct-elegir, ul.ct-elegir { list-style: none; margin: 16px 0; padding: 0; border-top: 1px solid var(--ld-border); }
+.ct-elegir li { display: flex; gap: 12px; align-items: flex-start; margin: 0; padding: 12px 0; border-bottom: 1px solid var(--ld-border); }
+.ct-elegir li > div { flex: 1; min-width: 0; }
+.ct-elegir input[type=checkbox] { flex: none; width: 24px; height: 24px; margin: 10px 0 0; accent-color: var(--ld-accent); }
+.ca textarea.ct-libre { min-height: 44px; resize: none; overflow: hidden; font-weight: 600; }
+.ct-elegir li.is-no textarea { font-weight: 400; color: var(--ld-muted); text-decoration: line-through; }
+.ct-p { border-top: 1px solid var(--ld-border); padding: 20px 0 16px; scroll-margin-top: 130px; }
+.ct-p-t { display: flex; gap: 12px; justify-content: space-between; align-items: flex-start; }
+.ca .ct-p h2 { margin: 0 0 6px; font-size: 20px; overflow-wrap: anywhere; }
+.ct-p-t .ca-more { flex: none; min-height: 44px; margin-top: -8px; }
+.ct-p .ca-chip { min-height: 44px; }
+.ct-mas > summary { display: inline-flex; align-items: center; }
+.md-main .document-content ul.ct-hechos, ul.ct-hechos { list-style: none; margin: 6px 0 10px; padding: 0; display: grid; gap: 10px; }
+.ct-hechos li { margin: 0; overflow-wrap: anywhere; font-size: 15px; }
+.ct-hechos .ca-date { display: block; }
+.ct-hechos .ca-more { min-height: 44px; margin-inline-start: 8px; }
+.ct-linea { border-inline-start: 2px solid var(--ld-border); }
+.md-main .document-content ul.ct-linea, ul.ct-linea { padding-inline-start: 14px; }
+.ct-faltan { padding-inline-start: 20px; }
+.ct-pasos { padding-inline-start: 20px; margin: 10px 0; display: grid; gap: 8px; }
+.ca input[type=date] { width: 100%; max-width: 240px; box-sizing: border-box; min-height: 44px; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--ld-border); background: var(--ld-surface, var(--ld-card)); color: var(--ld-text); font: 400 16px "IBM Plex Sans", sans-serif; }
