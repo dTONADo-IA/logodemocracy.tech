@@ -98,7 +98,10 @@ test('un error del proveedor no se cobra y una espera vencida sí', async () => 
 });
 
 test('ningún archivo del servidor llama a Gemini o Groq fuera del control', () => {
-  const permitidos = ['modules/vertexClient.js', SRC + 'parecido/proveedores.js', SRC + 'clio/asistente.js'];
+  // userGroqKey solo valida la clave personal pidiendo la lista de modelos, que no gasta IA.
+  const valida = SRC + 'userGroqKey.js';
+  assert.deepEqual(fs.readFileSync(path.join(RAIZ, valida), 'utf8').match(/api\.groq\.com[^'"`]*/g), ['api.groq.com/openai/v1/models']);
+  const permitidos = ['modules/vertexClient.js', SRC + 'parecido/proveedores.js', SRC + 'clio/asistente.js', valida];
   const hallados = [];
   const ver = dir => {
     for (const f of fs.readdirSync(path.join(RAIZ, dir), { withFileTypes: true })) {

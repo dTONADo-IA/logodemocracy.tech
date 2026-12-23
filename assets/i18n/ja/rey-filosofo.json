@@ -151,5 +151,22 @@
 "¿Quién es el Rey Filósofo?": "哲人王とは誰？",
 "¿Qué hace un rey con su poder?": "王は、その力で何をするのでしょうか？",
 "🏛 Rey Filósofo · Dialogador Epistémico": "🏛 哲人王 · 認識論的な対話者",
-"🔍 Profundizar lo que ya sé": "🔍 すでに知っていることを深める"
+"🔍 Profundizar lo que ya sé": "🔍 すでに知っていることを深める",
+"Tu propia clave de IA": "自分の AI キー",
+"Cuando agotes tu uso diario, Sophia, Logos y el tutor pueden seguir con tu clave de Groq. Tus textos pasarán por tu cuenta de Groq y ese uso corre por tu cuenta.": "1日の利用分を使い切ると、Sophia、Logos、チューターはあなたの Groq キーで続けられます。文章はあなたの Groq アカウントを通り、その利用分はあなたの負担になります。",
+"Clave guardada. Termina en": "キーを保存しました。末尾：",
+"Borrar clave": "キーを削除",
+"Clave de Groq": "Groq キー",
+"Guardar clave": "キーを保存",
+"Crear una clave en Groq": "Groq でキーを作成",
+"Se guarda cifrada y no se vuelve a mostrar. Groq pide tener al menos 18 años para abrir una cuenta.": "暗号化して保存され、再表示されません。Groq のアカウント開設は18歳以上に限られます。",
+"Clave borrada.": "キーを削除しました。",
+"Eso no parece una clave de Groq. Empieza con gsk_.": "Groq キーではないようです。gsk_ で始まります。",
+"La clave de Groq no es válida.": "Groq キーが無効です。",
+"Groq no pudo validar la clave en este momento.": "現在 Groq でキーを確認できませんでした。",
+"No fue posible conectar con Groq para validar la clave.": "キーを確認するための Groq への接続ができませんでした。",
+"Demasiados cambios de clave. Intenta de nuevo más tarde.": "キーの変更が多すぎます。しばらくしてからもう一度お試しください。",
+"No se pudo completar. Intenta de nuevo.": "完了できませんでした。もう一度お試しください。",
+"Comprobando…": "確認中…",
+"Listo.": "完了しました。"
 }

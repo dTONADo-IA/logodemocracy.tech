@@ -151,5 +151,22 @@
 "¿Quién es el Rey Filósofo?": "من هو الملك الفيلسوف؟",
 "¿Qué hace un rey con su poder?": "ماذا يفعل ملك بسلطته؟",
 "🏛 Rey Filósofo · Dialogador Epistémico": "🏛 الملك الفيلسوف · المحاور المعرفي",
-"🔍 Profundizar lo que ya sé": "🔍 التعمّق فيما أعرفه"
+"🔍 Profundizar lo que ya sé": "🔍 التعمّق فيما أعرفه",
+"Tu propia clave de IA": "مفتاح الذكاء الاصطناعي الخاص بك",
+"Cuando agotes tu uso diario, Sophia, Logos y el tutor pueden seguir con tu clave de Groq. Tus textos pasarán por tu cuenta de Groq y ese uso corre por tu cuenta.": "عندما ينفد استخدامك اليومي، يمكن لـ Sophia وLogos والمعلم المتابعة بمفتاح Groq الخاص بك. ستمر نصوصك عبر حسابك في Groq، وهذا الاستخدام على حسابك.",
+"Clave guardada. Termina en": "حُفظ المفتاح. ينتهي بـ",
+"Borrar clave": "حذف المفتاح",
+"Clave de Groq": "مفتاح Groq",
+"Guardar clave": "حفظ المفتاح",
+"Crear una clave en Groq": "إنشاء مفتاح في Groq",
+"Se guarda cifrada y no se vuelve a mostrar. Groq pide tener al menos 18 años para abrir una cuenta.": "يُحفظ مشفرًا ولا يُعرض مرة أخرى. يشترط Groq ألا يقل عمرك عن 18 عامًا لفتح حساب.",
+"Clave borrada.": "حُذف المفتاح.",
+"Eso no parece una clave de Groq. Empieza con gsk_.": "لا يبدو هذا مفتاح Groq. يبدأ بـ gsk_.",
+"La clave de Groq no es válida.": "مفتاح Groq غير صالح.",
+"Groq no pudo validar la clave en este momento.": "لم يتمكن Groq من التحقق من المفتاح الآن.",
+"No fue posible conectar con Groq para validar la clave.": "تعذر الاتصال بـ Groq للتحقق من المفتاح.",
+"Demasiados cambios de clave. Intenta de nuevo más tarde.": "تغييرات كثيرة للمفتاح. حاول لاحقًا.",
+"No se pudo completar. Intenta de nuevo.": "تعذر الإكمال. حاول مرة أخرى.",
+"Comprobando…": "جارٍ التحقق…",
+"Listo.": "تم."
 }

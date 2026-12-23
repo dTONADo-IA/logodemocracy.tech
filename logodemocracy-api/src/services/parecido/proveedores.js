@@ -1,5 +1,5 @@
 /* ¿En qué se parece? · Proveedores de IA con relevo automático.
-   Orden: Groq (rápido) → Google AI Studio (Gemini, misma clave GEMINI_API_KEY
+   Orden: Groq (rápido) → Cerebras y Mistral (si tienen clave) → Google AI Studio (Gemini, misma clave GEMINI_API_KEY
    que ya usan Sophia y Logos). Si un proveedor responde «demasiadas
    peticiones» (429) o falla, se descansa 60 s y atiende el otro.
    Los modelos no se escriben a mano: se eligen entre los que el proveedor
@@ -22,10 +22,31 @@ const PROVEEDORES = [
     elegir: ids => ids.find(i => /gpt-oss|llama|qwen|kimi/i.test(i) && !/guard|whisper|tts|prompt/i.test(i)),
     extra: (modelo, json) => Object.assign(json ? { response_format: { type: 'json_object' } } : {}, /gpt-oss/.test(modelo) ? { reasoning_effort: 'medium' } : {})
   },
+  // Opcionales: solo atienden si su clave está configurada en el servidor.
+  {
+    id: 'cerebras',
+    nombre: 'Cerebras',
+    clave: () => process.env.CEREBRAS_API_KEY,
+    base: 'https://api.cerebras.ai/v1',
+    fijo: () => process.env.CEREBRAS_MODEL,
+    preferidos: ['gpt-oss-120b'],
+    elegir: ids => ids.find(i => /gpt-oss|llama|qwen/i.test(i)),
+    extra: (modelo, json) => json ? { response_format: { type: 'json_object' } } : {}
+  },
+  {
+    id: 'mistral',
+    nombre: 'Mistral',
+    clave: () => process.env.MISTRAL_API_KEY,
+    base: 'https://api.mistral.ai/v1',
+    fijo: () => process.env.MISTRAL_MODEL,
+    preferidos: ['mistral-medium-latest', 'mistral-small-latest'],
+    elegir: ids => ids.find(i => /^mistral-(medium|small|large)/.test(i)),
+    extra: (modelo, json) => json ? { response_format: { type: 'json_object' } } : {}
+  },
   {
     id: 'gemini',
     nombre: 'Google AI Studio',
-    clave: () => process.env.GEMINI_API_KEY,
+    clave: () => require('../../../../modules/geminiActivo')() ? process.env.GEMINI_API_KEY : null,
     base: 'https://generativelanguage.googleapis.com/v1beta/openai',
     fijo: () => process.env.PARECIDO_GEMINI_MODEL,
     preferidos: [],
@@ -40,6 +61,9 @@ const PROVEEDORES = [
     extra: () => ({ reasoning_effort: 'low' })
   }
 ];
+
+// Con la clave personal de alguien atiende solo Groq, con esa clave (modules/clavePropia.js).
+const propia = clave => Object.assign({}, PROVEEDORES[0], { id: 'groq_personal', nombre: 'Tu clave de Groq', clave: () => clave });
 
 const estado = {}; // id -> { hasta: ms de descanso, modelo, modeloAt }
 
@@ -91,7 +115,9 @@ function extraerJSON(txt) {
 
 async function llamar(msgs, { json, max_tokens, temperature, idioma, modulo, etapa, prioritario, solo, esperaMs }) {
   if (idioma !== false) msgs = require('../../../../modules/idiomaIA').aplicarAMensajes(msgs);
-  const lista = activos().filter(p => !solo || p.id === solo);
+  const personal = require('../../../../modules/clavePropia').actual();
+  const lista = personal ? [propia(personal)] : activos().filter(p => !solo || solo.includes(p.id));
+  const fin = esperaMs ? Date.now() + esperaMs : 0;   // esperaMs es el tiempo total, aunque atiendan varios
   if (!lista.length) throw Object.assign(new Error('La IA de este módulo aún no está activada en el servidor.'), { status: 503 });
   // Primero los que no están descansando; si todos descansan, se intenta igual.
   const ahora = Date.now();
@@ -100,6 +126,7 @@ async function llamar(msgs, { json, max_tokens, temperature, idioma, modulo, eta
   const fallos = [], gasto = { modulo, etapa, prioritario, esperaMs };
   let sinPresupuesto = null;
   for (const p of orden) {
+    if (fin) { gasto.esperaMs = fin - Date.now(); if (fallos.length && gasto.esperaMs < 3000) break; }
     const modelo = await modeloDe(p);
     let r;
     try {
@@ -128,10 +155,11 @@ async function llamar(msgs, { json, max_tokens, temperature, idioma, modulo, eta
     }
     const e = estado[p.id] || (estado[p.id] = {});
     if (r.status === 404) e.modelo = null;          // modelo retirado: volver a elegir
-    if (r.status === 429 || r.status >= 500 || r.status === 0) e.hasta = Date.now() + DESCANSO_MS;
+    if (!personal && (r.status === 429 || r.status >= 500 || r.status === 0)) e.hasta = Date.now() + DESCANSO_MS;
     fallos.push(p.nombre + ': ' + (r.status === 429 ? 'muchas peticiones' : (r.error || ('código ' + r.status))));
   }
   if (sinPresupuesto) throw sinPresupuesto;
+  if (personal) throw Object.assign(new Error('Tu clave de Groq no respondió. Revísala en «Mi cuenta» o vuelve mañana.'), { status: 503 });
   throw Object.assign(new Error('La IA está muy ocupada en este momento (' + fallos.join('; ') + '). Intenta de nuevo en un minuto.'), { status: 503 });
 }
 
@@ -158,5 +186,7 @@ module.exports = {
   configurados: () => PROVEEDORES.reduce((a, p) => (a[p.id] = !!p.clave(), a), {}),
   probar,
   _extraerJSON: extraerJSON,
-  _elegirGemini: ids => PROVEEDORES[1].elegir(ids)
+  // Proveedores de respaldo de Gemini que tienen clave, en orden.
+  respaldos: () => activos().map(p => p.id).filter(id => id !== 'gemini'),
+  _elegirGemini: ids => PROVEEDORES.find(p => p.id === 'gemini').elegir(ids)
 };

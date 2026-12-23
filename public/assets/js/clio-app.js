@@ -422,6 +422,43 @@
       (S.inv && editable() ? '<div class="ca-actions"><button class="clio-btn" data-act="lobby-nota">+ Agregar una audiencia a mi cuaderno</button></div>' : '') + '</details>';
     return h + '</div>';
   }
+  /* Texto inicial y final: comparación párrafo a párrafo, calculada sin IA en el servidor. */
+  function textoNota(tipo, k) {
+    var r = S.textos.res, m = tipo === 'modificados' ? r.modificados[k] : null;
+    var tx = m ? (m.dif ? m.dif.filter(function (d) { return d[0] !== '-'; }).map(function (d) { return d[1]; }).join(' ') : m.despues) : r[tipo][k];
+    var pre = { modificados: 'Texto modificado durante la tramitación. Quedó así: «', nuevos: 'Texto que no estaba en el proyecto original y sí en el final: «', quitados: 'Texto del proyecto original que no está en el final: «' }[tipo];
+    var o = tipo === 'quitados' ? r.inicial : r.final;
+    return { texto: pre + (tx.length > 400 ? tx.slice(0, 400).replace(/\s+\S*$/, '') + '…' : tx) + '»', url: o.url, fecha: o.fecha };
+  }
+  function htmlCambios(tipo, titulo) {
+    var r = S.textos.res, l = r[tipo], n = r.totales[tipo]; if (!n) return '';
+    var ver = S.textos.ver[tipo] || 5, h = '<details class="ca-tx"' + (S.textos.abierto[tipo] ? ' open' : '') + ' data-tx="' + tipo + '"><summary class="ca-more"><span>' + titulo + '</span> <span>(' + n + ')</span></summary>';
+    l.slice(0, ver).forEach(function (x, k) {
+      var cuerpo = tipo !== 'modificados' ? esc(x) : x.dif ? x.dif.map(function (d) { return d[0] === '=' ? esc(d[1]) : d[0] === '-' ? '<del>' + esc(d[1]) + '</del>' : '<ins>' + esc(d[1]) + '</ins>'; }).join(' ') : '<del>' + esc(x.antes) + '</del> <ins>' + esc(x.despues) + '</ins>';
+      var nt = textoNota(tipo, k), ya = S.inv && S.inv.notas.some(function (q) { return q.texto === nt.texto; });
+      h += '<div class="ca-row"><div class="ca-row-main"><p class="ca-tx-p" data-no-i18n lang="es">' + cuerpo + '</p></div>' +
+        (S.inv ? '<button class="ca-pin" data-txn="' + tipo + ':' + k + '" aria-pressed="' + !!ya + '" aria-label="Guardar como hecho en el cuaderno"' + (editable() && !ya ? '' : ' disabled') + '>' + (ya ? '✓' : '+') + '</button>' : '') + '</div>';
+    });
+    if (l.length > ver) h += '<button class="ca-more" data-txmas="' + tipo + '">Ver más</button>';
+    else if (n > l.length) h += '<p class="ca-help">La lista está recortada. El resto está en los documentos oficiales.</p>';
+    return h + '</details>';
+  }
+  function secTexto() {
+    var T = S.textos && S.textos.boletin === S.exp.meta.boletin ? S.textos : null, r = T && T.res;
+    var h = '<h2>Texto inicial y final</h2><p class="ca-muted">Compara el texto con que entró el proyecto con el último que aprobó el Congreso. Muestra qué cambió, no por qué cambió ni quién lo propuso.</p><div class="ca-nb-block">';
+    if (!r) return h + '<div class="ca-actions"><button class="clio-btn clio-btn--primary" data-act="texto-comparar">Comparar los textos</button></div><p class="ca-save" id="caTxMsg" aria-live="polite" style="text-align:left"></p>' +
+      (T && T.error ? '<div class="ca-note ca-note--warn">' + esc(T.error) + '</div>' : '') + '</div>';
+    var w = r.palabras, pc = function (n) { var x = w.final ? 100 * n / w.final : 0; return x.toLocaleString('es-CL', { maximumFractionDigits: (x > 0 && x < 1) || (x > 99 && x < 100) ? 1 : 0 }) + ' %'; }, li = function (t, v) { return '<li><span>' + t + '</span> <strong>' + v + '</strong></li>'; };
+    h += '<div class="ca-row-head">' + capa('PATRON') + '<span class="ca-row-t">Cómo se reparten las palabras del texto final</span></div>' +
+      '<ul class="ca-tx-r">' + li('En párrafos nuevos:', pc(w.nuevas)) + li('En párrafos modificados:', pc(w.modificadas)) + li('En párrafos que no cambiaron:', pc(w.iguales)) +
+      li('Palabras del texto inicial:', w.inicial.toLocaleString('es-CL')) + li('Palabras del texto final:', w.final.toLocaleString('es-CL')) + '</ul>' +
+      '<p class="ca-help">Tachado: se quitó. Subrayado: se agregó.</p>' +
+      htmlCambios('modificados', 'Párrafos modificados') + htmlCambios('nuevos', 'Párrafos nuevos') + htmlCambios('quitados', 'Párrafos que se quitaron') +
+      '<p class="ca-help">Cómo se calcula: cada párrafo del texto final se empareja con el más parecido del inicial. Si comparten menos del 60 % de las palabras, cuenta como nuevo. Un cambio de numeración no cuenta como cambio. Un párrafo muy reescrito puede aparecer como quitado y como nuevo a la vez.</p>' +
+      (r.final.es_ley ? '' : '<div class="ca-note ca-note--warn">Este proyecto todavía no es ley: se compara con el último texto aprobado que tiene la Biblioteca.</div>') +
+      '<p class="ca-src"><a href="' + esc(r.inicial.url) + '" target="_blank" rel="noopener">Texto inicial ↗</a><span>' + fecha(r.inicial.fecha) + '</span></p><p class="ca-src"><a href="' + esc(r.final.url) + '" target="_blank" rel="noopener">Texto final ↗</a><span>' + fecha(r.final.fecha) + '</span></p>';
+    return h + '</div>';
+  }
   function secProximamente(t) {
     return '<div class="ca-row ca-row--OPACIDAD"><div class="ca-row-main"><div class="ca-row-head"><span class="ca-badge">Próximamente</span><span class="ca-row-t">' + esc(t.nombre) + '</span></div><p>' + esc(t.para) + ' Mientras tanto, puedes agregar lo que encuentres en tu cuaderno como hechos con su enlace.</p></div></div>';
   }
@@ -436,7 +473,7 @@
     var c = configActual(), h = '', r = receta(c.receta);
     h += '<div class="ca-cfg"><span>Banco de trabajo: <strong>' + esc(r ? r.nombre : 'Personalizado') + '</strong></span><button class="ca-more" data-tab="ia">Ajustar con el asistente</button></div>';
     if (c.preguntas && c.preguntas.length) h += '<div class="ca-guia"><p class="ca-kicker">Preguntas que guían tu investigación</p><ul>' + c.preguntas.map(function (p) { return '<li>' + esc(p) + '</li>'; }).join('') + '</ul></div>';
-    var SEC = { ficha: secFicha, senado: htmlSenado, calculos: secCalculos, zonas: secZonas, votaciones: secVotaciones, cambio_voto: secCambioVoto, prensa: secPrensa, lobby: secLobby, linea: secLinea, preguntas: secPreguntas };
+    var SEC = { ficha: secFicha, senado: htmlSenado, calculos: secCalculos, zonas: secZonas, votaciones: secVotaciones, cambio_voto: secCambioVoto, prensa: secPrensa, lobby: secLobby, texto: secTexto, linea: secLinea, preguntas: secPreguntas };
     c.herramientas.forEach(function (id) {
       if (SEC[id]) h += SEC[id]();
       else { var t = herramienta(id); if (t) h += '<h2>' + esc(t.nombre) + '</h2>' + secProximamente(t); }
@@ -658,6 +695,7 @@
     else { var it = itemPorRef(ref); if (!it) return; it.ref = ref; it.comentario = ''; S.inv.pistas.push(it); }
     var y = window.scrollY; pintarMesa(); window.scrollTo(0, y); guardar(true);
   }
+  root.addEventListener('toggle', function (ev) { var d = ev.target; if (d.matches && d.matches('details[data-tx]') && S.textos) S.textos.abierto[d.getAttribute('data-tx')] = d.open; }, true);
   root.addEventListener('click', function (ev) {
     var ci = ev.target.closest('[data-cita]');
     if (ci && root.contains(ci)) { ev.preventDefault(); var dest = document.getElementById('h-' + ci.getAttribute('data-cita')); if (dest) { dest.scrollIntoView({ behavior: 'smooth', block: 'center' }); dest.classList.add('ca-row--marca'); setTimeout(function () { dest.classList.remove('ca-row--marca'); }, 1800); } else { ci.title = 'Ese hecho está en una sección oculta o colapsada.'; } return; }
@@ -678,6 +716,12 @@
       var lp = t.getAttribute('data-lobby').split(':'), au = S.lobby.res[lp[0]].audiencias[+lp[1]]; if (!au || !editable()) return;
       S.inv.notas.push({ id: 'n' + Date.now().toString(36), capa: 'HECHO', texto: textoAudiencia(au), url: au.url, fuente: 'InfoLobby', fecha_fuente: au.fecha, contraste: '' });
       var y10 = window.scrollY; pintarMesa(); window.scrollTo(0, y10); guardar(true); return;
+    }
+    if (t.hasAttribute('data-txmas')) { var tm = t.getAttribute('data-txmas'); S.textos.ver[tm] = (S.textos.ver[tm] || 5) + 10; S.textos.abierto[tm] = true; var y12 = window.scrollY; pintarMesa(); window.scrollTo(0, y12); return; }
+    if (t.hasAttribute('data-txn')) {
+      var tp = t.getAttribute('data-txn').split(':'), nt = textoNota(tp[0], +tp[1]); if (!editable()) return;
+      S.inv.notas.push({ id: 'n' + Date.now().toString(36), capa: 'HECHO', texto: nt.texto, url: nt.url, fuente: 'BCN', fecha_fuente: nt.fecha, contraste: '' });
+      var y13 = window.scrollY; pintarMesa(); window.scrollTo(0, y13); guardar(true); return;
     }
     if (t.hasAttribute('data-formato')) { S.formato = t.getAttribute('data-formato'); pintarContenido(); return; }
     if (t.hasAttribute('data-preg')) {
@@ -706,6 +750,13 @@
       S.prensa = { fecha: pf, palabras: pq, dias: pd, res: null }; t.disabled = true; LDEspera.en(pm, 'buscar', 'Buscando en el archivo de noticias (puede tardar hasta un minuto)…');
       api('/prensa?fecha=' + encodeURIComponent(pf) + '&dias=' + pd + '&q=' + encodeURIComponent(pq)).then(function (r) { S.prensa.res = r; var y5 = window.scrollY; pintarMesa(); window.scrollTo(0, y5); })
         .catch(function (e) { S.prensa.res = { cobertura: true, articulos: [], aviso: LDEspera.texto(e), guiadas: e.data && e.data.guiadas }; var y6 = window.scrollY; pintarMesa(); window.scrollTo(0, y6); });
+      return;
+    }
+    if (act === 'texto-comparar') {
+      var tz = S.textos = { boletin: S.exp.meta.boletin, res: null, error: null, ver: {}, abierto: { modificados: true } };
+      t.disabled = true; LDEspera.en(document.getElementById('caTxMsg'), 'comparar', 'Comparando los dos textos (puede tardar hasta un minuto)…');
+      api('/textos/' + encodeURIComponent(tz.boletin)).then(function (r) { tz.res = r; }).catch(function (e) { tz.error = LDEspera.texto(e); })
+        .then(function () { if (!S.exp || S.textos !== tz) return; var y11 = window.scrollY; pintarMesa(); window.scrollTo(0, y11); });
       return;
     }
     if (act === 'lobby-buscar') {
@@ -961,7 +1012,7 @@
   function render() {
     var h = decodeURIComponent(location.hash.replace(/^#/, ''));
     var parts = h.split('/'), r = parts[0], arg = parts.slice(1).join('/');
-    if (r !== 'exp' && r !== 'inv') { S.inv = null; S.exp = null; S.tab = 'exp'; S.abiertas = {}; S.senadoForm = false; S.senadoPrev = null; S.senadoManual = false; S.senadoPaso = 1; S.cv = null; S.prensa = null; S.lobby = null; }
+    if (r !== 'exp' && r !== 'inv') { S.inv = null; S.exp = null; S.tab = 'exp'; S.abiertas = {}; S.senadoForm = false; S.senadoPrev = null; S.senadoManual = false; S.senadoPaso = 1; S.cv = null; S.prensa = null; S.lobby = null; S.textos = null; }
     if (r === 'buscar') vBuscar(arg);
     else if (r === 'exp') vMesa(arg, null);
     else if (r === 'inv') vMesa(null, arg);

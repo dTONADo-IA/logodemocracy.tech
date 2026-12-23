@@ -16,13 +16,13 @@ const HERRAMIENTAS = [
   { id: 'preguntas', nombre: 'Preguntas abiertas', para: 'Reúne las preguntas que dejan los cálculos, las zonas oscuras y tu receta.' },
   { id: 'lobby', nombre: 'Cruce con lobby', para: 'Audiencias de lobby registradas en InfoLobby (desde fines de 2014) con los autores y sobre la materia del proyecto. Coincidencias, no culpas.' },
   { id: 'prensa', nombre: 'Prensa de la época', para: 'Noticias de medios chilenos publicadas alrededor de un hito o una votación (por defecto, un mes y medio antes y después).' },
-  { id: 'texto', nombre: 'Texto inicial y final', para: 'Qué cambió entre lo que se propuso y lo que se aprobó.', proximamente: true }
+  { id: 'texto', nombre: 'Texto inicial y final', para: 'Qué cambió entre lo que se propuso y lo que se aprobó.' }
 ];
 const IDS = HERRAMIENTAS.map(h => h.id);
 
 const RECETAS = [
   { id: 'completo', nombre: 'Expediente completo', para: 'Todas las herramientas, en el orden habitual.',
-    herramientas: ['ficha', 'senado', 'calculos', 'zonas', 'votaciones', 'cambio_voto', 'prensa', 'lobby', 'linea', 'preguntas'], preguntas: [] },
+    herramientas: ['ficha', 'senado', 'calculos', 'zonas', 'votaciones', 'cambio_voto', 'prensa', 'lobby', 'texto', 'linea', 'preguntas'], preguntas: [] },
   { id: 'tardo', nombre: '¿Por qué tardó tanto?', para: 'Para entender pausas, urgencias y frenos en la tramitación.',
     herramientas: ['ficha', 'calculos', 'linea', 'prensa', 'senado', 'zonas', 'preguntas'],
     preguntas: ['¿Dónde está la pausa más larga y qué pasaba en el país en ese momento?', '¿Cuándo puso urgencia el Gobierno y cuándo dejó de hacerlo?', '¿En qué etapa se quedó detenido más tiempo y quién la conducía?'] },

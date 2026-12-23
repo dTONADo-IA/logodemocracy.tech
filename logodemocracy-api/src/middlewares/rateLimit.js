@@ -62,8 +62,9 @@ async function consumir({ nombre, clave, max, ventanaSeg }) {
  * Middleware. `reglas` es una lista de { nombre, max, ventanaSeg, clave(req) }.
  * Si cualquiera se excede, responde 429 con `mensaje` (texto o función req→texto).
  * `extra(req)` permite sumar campos a la respuesta (p. ej. conCuenta).
+ * `alExceder(req, next)` puede atender el exceso de otra forma: si devuelve true, no se responde 429.
  */
-function limitar(reglas, mensaje, extra) {
+function limitar(reglas, mensaje, extra, alExceder) {
   return async function rateLimit(req, res, next) {
     try {
       for (const regla of reglas) {
@@ -71,6 +72,7 @@ function limitar(reglas, mensaje, extra) {
         if (clave == null || clave === '') continue;
         const r = await consumir({ nombre: regla.nombre, clave, max: regla.max, ventanaSeg: regla.ventanaSeg });
         if (!r.permitido) {
+          if (alExceder && await alExceder(req, next)) return;
           res.setHeader('Retry-After', String(r.reintentarEnSeg));
           const texto = typeof mensaje === 'function' ? mensaje(req) : mensaje;
           return res.status(429).json(Object.assign(

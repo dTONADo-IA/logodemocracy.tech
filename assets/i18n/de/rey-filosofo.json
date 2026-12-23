@@ -151,5 +151,22 @@
 "¿Quién es el Rey Filósofo?": "Wer ist der Philosophenkönig?",
 "¿Qué hace un rey con su poder?": "Was macht ein König mit seiner Macht?",
 "🏛 Rey Filósofo · Dialogador Epistémico": "🏛 Philosophenkönig · Epistemischer Dialogpartner",
-"🔍 Profundizar lo que ya sé": "🔍 Vertiefen, was ich schon weiß"
+"🔍 Profundizar lo que ya sé": "🔍 Vertiefen, was ich schon weiß",
+"Tu propia clave de IA": "Dein eigener KI-Schlüssel",
+"Cuando agotes tu uso diario, Sophia, Logos y el tutor pueden seguir con tu clave de Groq. Tus textos pasarán por tu cuenta de Groq y ese uso corre por tu cuenta.": "Wenn deine tägliche Nutzung aufgebraucht ist, können Sophia, Logos und der Tutor mit deinem Groq-Schlüssel weiterarbeiten. Deine Texte laufen dann über dein Groq-Konto, und diese Nutzung geht auf deine Rechnung.",
+"Clave guardada. Termina en": "Schlüssel gespeichert. Er endet auf",
+"Borrar clave": "Schlüssel löschen",
+"Clave de Groq": "Groq-Schlüssel",
+"Guardar clave": "Schlüssel speichern",
+"Crear una clave en Groq": "Schlüssel bei Groq erstellen",
+"Se guarda cifrada y no se vuelve a mostrar. Groq pide tener al menos 18 años para abrir una cuenta.": "Er wird verschlüsselt gespeichert und nicht wieder angezeigt. Für ein Konto bei Groq musst du mindestens 18 Jahre alt sein.",
+"Clave borrada.": "Schlüssel gelöscht.",
+"Eso no parece una clave de Groq. Empieza con gsk_.": "Das sieht nicht wie ein Groq-Schlüssel aus. Er beginnt mit gsk_.",
+"La clave de Groq no es válida.": "Der Groq-Schlüssel ist ungültig.",
+"Groq no pudo validar la clave en este momento.": "Groq konnte den Schlüssel gerade nicht prüfen.",
+"No fue posible conectar con Groq para validar la clave.": "Keine Verbindung zu Groq, um den Schlüssel zu prüfen.",
+"Demasiados cambios de clave. Intenta de nuevo más tarde.": "Zu viele Schlüsseländerungen. Versuche es später noch einmal.",
+"No se pudo completar. Intenta de nuevo.": "Der Vorgang konnte nicht abgeschlossen werden. Versuche es noch einmal.",
+"Comprobando…": "Wird geprüft…",
+"Listo.": "Fertig."
 }

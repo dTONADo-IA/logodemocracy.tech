@@ -213,5 +213,7 @@
 "🔁 Una comparación": "🔁 Сравнение",
 "🧩 Un ejemplo": "🧩 Пример",
 "🧭 La idea general": "🧭 Общая идея",
-"🪜 Paso a paso": "🪜 Шаг за шагом"
+"🪜 Paso a paso": "🪜 Шаг за шагом",
+"Llegaste a tu uso diario de IA en este módulo. Vuelve mañana o agrega tu propia clave de Groq en «Mi cuenta».": "Вы исчерпали дневной лимит ИИ в этом модуле. Возвращайтесь завтра или добавьте собственный ключ Groq в разделе «Мой аккаунт».",
+"Tu clave de Groq no respondió. Revísala en «Mi cuenta» o vuelve mañana.": "Ваш ключ Groq не ответил. Проверьте его в разделе «Мой аккаунт» или возвращайтесь завтра."
 }

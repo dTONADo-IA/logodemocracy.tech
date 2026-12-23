@@ -151,5 +151,22 @@
 "¿Quién es el Rey Filósofo?": "Кто такой Царь-философ?",
 "¿Qué hace un rey con su poder?": "Что царь делает со своей властью?",
 "🏛 Rey Filósofo · Dialogador Epistémico": "🏛 Царь-философ · Эпистемический собеседник",
-"🔍 Profundizar lo que ya sé": "🔍 Углубить то, что я уже знаю"
+"🔍 Profundizar lo que ya sé": "🔍 Углубить то, что я уже знаю",
+"Tu propia clave de IA": "Ваш собственный ключ ИИ",
+"Cuando agotes tu uso diario, Sophia, Logos y el tutor pueden seguir con tu clave de Groq. Tus textos pasarán por tu cuenta de Groq y ese uso corre por tu cuenta.": "Когда дневной лимит закончится, Sophia, Logos и наставник смогут продолжить работу с вашим ключом Groq. Ваши тексты будут проходить через ваш аккаунт Groq, и это использование оплачиваете вы.",
+"Clave guardada. Termina en": "Ключ сохранён. Заканчивается на",
+"Borrar clave": "Удалить ключ",
+"Clave de Groq": "Ключ Groq",
+"Guardar clave": "Сохранить ключ",
+"Crear una clave en Groq": "Создать ключ в Groq",
+"Se guarda cifrada y no se vuelve a mostrar. Groq pide tener al menos 18 años para abrir una cuenta.": "Он хранится в зашифрованном виде и больше не показывается. Чтобы открыть аккаунт в Groq, нужно быть не младше 18 лет.",
+"Clave borrada.": "Ключ удалён.",
+"Eso no parece una clave de Groq. Empieza con gsk_.": "Это не похоже на ключ Groq. Он начинается с gsk_.",
+"La clave de Groq no es válida.": "Ключ Groq недействителен.",
+"Groq no pudo validar la clave en este momento.": "Groq сейчас не смог проверить ключ.",
+"No fue posible conectar con Groq para validar la clave.": "Не удалось подключиться к Groq для проверки ключа.",
+"Demasiados cambios de clave. Intenta de nuevo más tarde.": "Слишком много изменений ключа. Попробуйте позже.",
+"No se pudo completar. Intenta de nuevo.": "Не удалось завершить. Попробуйте ещё раз.",
+"Comprobando…": "Проверка…",
+"Listo.": "Готово."
 }

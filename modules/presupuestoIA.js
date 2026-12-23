@@ -13,6 +13,7 @@ const db = require('./database');
 const tarifa = nombre => { const n = Number(process.env[nombre] || '0'); return Number.isFinite(n) && n > 0 ? n : 0; };
 
 function costo(proveedor, entrada, salida) {
+  if (proveedor === 'groq_personal') return 0; // la paga la persona
   if (proveedor === 'groq') return (entrada * tarifa('AI_GROQ_INPUT_USD_PER_1M') + salida * tarifa('AI_GROQ_OUTPUT_USD_PER_1M')) / 1e6;
   return guard.calculateEstimatedCost({ promptTokens: entrada, outputTokens: salida });
 }

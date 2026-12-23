@@ -213,5 +213,7 @@
 "🔁 Una comparación": "🔁 たとえ",
 "🧩 Un ejemplo": "🧩 例",
 "🧭 La idea general": "🧭 全体像",
-"🪜 Paso a paso": "🪜 ステップごと"
+"🪜 Paso a paso": "🪜 ステップごと",
+"Llegaste a tu uso diario de IA en este módulo. Vuelve mañana o agrega tu propia clave de Groq en «Mi cuenta».": "このモジュールの1日の AI 利用上限に達しました。明日また来るか、「マイアカウント」で自分の Groq キーを追加してください。",
+"Tu clave de Groq no respondió. Revísala en «Mi cuenta» o vuelve mañana.": "あなたの Groq キーが応答しませんでした。「マイアカウント」で確認するか、明日また来てください。"
 }

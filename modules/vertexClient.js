@@ -377,23 +377,26 @@ function motivoFalla(err) {
 
 
 /* ============================================================
-   RESPALDO CON GROQ Y MODELOS USADOS
+   RESPALDO CON OTROS PROVEEDORES Y MODELOS USADOS
 ============================================================ */
 
-const GROQ = 'groq';
+const RESPALDO = 'respaldo'; // Groq y, si tienen clave, Cerebras y Mistral
+const respaldos = () => require("../logodemocracy-api/src/services/parecido/proveedores").respaldos();
 let geminiDescansaHasta = 0;
 
 // Devuelve la misma forma que una respuesta de Gemini. El gasto lo registra presupuestoIA.
-async function pedirAGroq({ prompt, stage, timeoutMs, temperature = 0.3 }) {
+async function pedirAlRespaldo({ prompt, stage, timeoutMs, temperature = 0.3 }) {
   const { pedirTexto } = require("../logodemocracy-api/src/services/parecido/proveedores");
   const r = await pedirTexto(
     [{ role: "user", content: typeof prompt === "string" ? prompt : JSON.stringify(prompt) }],
-    { solo: GROQ, idioma: false, max_tokens: 3500, temperature, modulo: "respaldo", etapa: stage, esperaMs: timeoutMs }
+    { solo: respaldos(), idioma: false, max_tokens: 3500, temperature, modulo: "respaldo", etapa: stage, esperaMs: timeoutMs }
   );
   return { candidates: [{}], text: r.texto, modelVersion: r.modelo, usageMetadata: {} };
 }
 
 const { anotarModelo } = require("./modelosIA");
+const geminiActivo = require("./geminiActivo");
+const clavePropia = require("./clavePropia");
 
 
 /* ============================================================
@@ -414,8 +417,10 @@ async function askVertex(
     `[SOPHIA-GENAI] CALL stage=${stage} model=${model}`
   );
 
-  const client =
-    getVertex();
+  // Sin Gemini (sin clave o apagado) atiende solo el respaldo.
+  const personal = clavePropia.actual();
+  const hayRespaldo = !!personal || respaldos().length > 0;
+  const client = !personal && (geminiActivo() || !hayRespaldo) ? getVertex() : null;
 
   const requestConfig = { ...configRapida(), ...(generationConfig || {}) };
 
@@ -426,13 +431,13 @@ async function askVertex(
   const DELAYS_MS = [800, 2000];
   const limite = Date.now() + timeoutMs;
 
-  // Si Gemini falla, atiende Groq; si Groq tampoco puede, los otros modelos de Gemini.
-  // Tras una falla, Gemini descansa un minuto y las etapas siguientes parten por Groq.
+  // Si Gemini falla, atiende el respaldo; si tampoco puede, los otros modelos de Gemini.
+  // Tras una falla, Gemini descansa un minuto y las etapas siguientes parten por el respaldo.
   const [principal, ...otros] = [model].concat(FALLBACK_MODELS.filter(m => m !== model));
-  const hayGroq = !!process.env.GROQ_API_KEY;
-  const cadena = !hayGroq ? [principal, ...otros]
-    : geminiDescansaHasta > Date.now() ? [GROQ, principal, ...otros]
-    : [principal, GROQ, ...otros];
+  const cadena = !client ? [RESPALDO]
+    : !hayRespaldo ? [principal, ...otros]
+    : geminiDescansaHasta > Date.now() ? [RESPALDO, principal, ...otros]
+    : [principal, RESPALDO, ...otros];
 
   const _callGemini = async () => {
     let lastError = null;
@@ -442,16 +447,16 @@ async function askVertex(
       const actual = cadena[attempt];
       const restante = limite - Date.now();
       if (attempt > 0 && restante < MIN_ATTEMPT_MS) break;
-      if (claveRechazada && actual !== GROQ) continue;
-      const tiempo = Math.min(PER_ATTEMPT_TIMEOUT, restante);
+      if (claveRechazada && actual !== RESPALDO) continue;
+      const tiempo = client ? Math.min(PER_ATTEMPT_TIMEOUT, restante) : restante;
 
       try {
         console.log(
           '[SOPHIA-GENAI] Intento ' + (attempt + 1) + '/' + cadena.length +
           ' model=' + actual
         );
-        const response = actual === GROQ
-          ? await pedirAGroq({ prompt, stage, timeoutMs: tiempo, temperature: requestConfig.temperature })
+        const response = actual === RESPALDO
+          ? await pedirAlRespaldo({ prompt, stage, timeoutMs: tiempo, temperature: requestConfig.temperature })
           : await guardedGenerate({ client, model: actual, prompt, config: requestConfig, timeoutMs: tiempo, stage });
         anotarModelo(response?.modelVersion || actual);
         return response;
@@ -459,16 +464,16 @@ async function askVertex(
         const motivo = motivoFalla(err);
         // El límite diario de la plataforma vale para todos los proveedores.
         if (motivo === 'limite') throw err;
-        // Se informa la falla de Gemini: Groq es solo el respaldo.
-        if (actual !== GROQ || !lastError) lastError = err;
-        if (actual !== GROQ) geminiDescansaHasta = Date.now() + 60000;
-        claveRechazada = claveRechazada || (motivo === 'clave' && actual !== GROQ);
+        // Se informa la falla de Gemini, que es el principal.
+        if (actual !== RESPALDO || !lastError) lastError = err;
+        if (actual !== RESPALDO) geminiDescansaHasta = Date.now() + 60000;
+        claveRechazada = claveRechazada || (motivo === 'clave' && actual !== RESPALDO);
 
         console.warn(
           '[SOPHIA-GENAI] Falló ' + actual + ' stage=' + stage + ' motivo=' + motivo
         );
         const wait = DELAYS_MS[attempt] || 0;
-        if (!hayGroq && !claveRechazada && attempt < cadena.length - 1 && limite - Date.now() - wait >= MIN_ATTEMPT_MS) {
+        if (!hayRespaldo && !claveRechazada && attempt < cadena.length - 1 && limite - Date.now() - wait >= MIN_ATTEMPT_MS) {
           await new Promise(r => setTimeout(r, wait));
         }
       }
@@ -573,12 +578,27 @@ async function askVertexWithSearch(
   prompt,
   model = "gemini-3.6-flash",
   timeoutMs = 50000,
-  stage = "unknown"
+  stage = "unknown",
+  consulta = prompt
 ) {
 
   console.log(
     `[SOPHIA-GENAI] CALL stage=${stage} model=${model} search=true`
   );
+
+  // La clave personal no paga búsquedas de la plataforma.
+  if (clavePropia.actual()) throw Object.assign(new Error("Verificación no disponible con la clave personal"), { motivo: "busqueda" });
+
+  if (!geminiActivo() && respaldos().length) {
+    return require("./busquedaRespaldo").verificar({
+      prompt, consulta, timeoutMs,
+      pedir: async (p, ms) => {
+        const r = await pedirAlRespaldo({ prompt: p, stage, timeoutMs: ms, temperature: 0.1 });
+        anotarModelo(r.modelVersion);
+        return r.text;
+      }
+    });
+  }
 
   const client =
     getVertex();

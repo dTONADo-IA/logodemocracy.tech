@@ -41,7 +41,8 @@ Devuelve EXCLUSIVAMENTE un JSON, sin texto adicional, sin comillas de markdown:
     prompt,
     undefined,
     timeoutMs,
-    "factual_verification"
+    "factual_verification",
+    claim.canonical_text
   );
 
   let cleaned = text.replace(/```json\s?/g, '').replace(/```\s?/g, '').trim();

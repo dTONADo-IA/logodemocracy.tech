@@ -249,3 +249,44 @@ test('BCN: si se corta la conexión, lo intenta de nuevo', async () => {
   await conFetch(async () => { if (++n === 1) throw new TypeError('fetch failed'); return resp(200, { results: { bindings: [] } }); }, () => bcn.proyectoBCN('9999-02'));
   assert.equal(n, 2);
 });
+const textos = require(S('textos'));
+const akn = (ps, cuerpo = 'mainBody') => `<akomaNtoso><doc><meta><x>Artículo 9.- fuera</x></meta><${cuerpo} id="b">${ps.map(p => `<p>${p}</p>`).join('')}</${cuerpo}></doc></akomaNtoso>`;
+const TRAM = [
+  { fecha: '2020-01-02', descripcion: 'Mensaje · Ingreso proyecto de ley', doc: 'http://datos.bcn.cl/recurso/cl/documento/1' },
+  { fecha: '2020-01-02', descripcion: 'Oficio · Ingreso proyecto de ley', doc: 'http://datos.bcn.cl/recurso/cl/documento/9' },
+  { fecha: '2021-05-04', descripcion: 'Oficio · Oficio de ley consulta facultad de veto', doc: 'http://datos.bcn.cl/recurso/cl/documento/2' },
+  { fecha: '2021-06-04', descripcion: 'Oficio · Oficio ley a Presidente de la República', doc: 'http://datos.bcn.cl/recurso/cl/documento/3' },
+  { fecha: '2021-06-04', descripcion: 'Versión proyecto de ley · Oficio ley a Presidente de la República', doc: 'http://datos.bcn.cl/recurso/cl/documento/4' }];
+test('textos: elige el ingreso y el último texto aprobado, y no la consulta de veto', () => {
+  const c = textos.candidatos(TRAM), n = l => l.map(t => t.doc.split('/').pop());
+  assert.deepEqual([n(c.inicial), n(c.final), c.es_ley], [['1'], ['4', '3'], true]);
+  assert.equal(textos.candidatos(TRAM.slice(0, 3)).final.length, 0);
+});
+test('textos: separa el articulado de los fundamentos y de las firmas, en los dos formatos', () => {
+  const ps = ['El artículo 19 importa.', 'PROYECTO DE LEY:', 'Artículo 1.- El agua es de todos &amp; todas.', 'Dios guarde a V.E.', 'Una persona'];
+  assert.deepEqual(textos._articulado(textos._parrafos(akn(ps))), ['Artículo 1.- El agua es de todos & todas.']);
+  assert.deepEqual(textos._parrafos('</meta><body><article><num>Artículo 2.-</num><content><p>Rige desde hoy.</p></content></article></body>'), ['Artículo 2.- Rige desde hoy.']);
+  assert.deepEqual(textos._articulado(['Sin nada que comparar.']), []);
+});
+test('textos: distingue igual, modificado, nuevo y quitado; renumerar no es cambiar', () => {
+  const c = textos._comparar(
+    ['Artículo 1.- La biblioteca abre todos los días hábiles del año.', 'Artículo 2.- El director nombra a dos personas para la comisión.', 'Artículo 3.- Queda prohibido fumar dentro del recinto municipal.'],
+    ['Artículo 1.- El director nombra a tres personas para la comisión.', 'Artículo 5.- La biblioteca abre todos los días hábiles del año.', 'Artículo 6.- Habrá un registro público con cada préstamo realizado.']);
+  assert.deepEqual([c.iguales, c.modificados.length, c.nuevos.length, c.quitados.length], [1, 1, 1, 1]);
+  assert.match(c.quitados[0], /fumar/); assert.match(c.nuevos[0], /registro/);
+  assert.equal(c.palabras.final, c.palabras.iguales + c.palabras.modificadas + c.palabras.nuevas);
+  const o = textos._comparar(['1) Agrégase el siguiente artículo 4 bis:'], ['20. Agrégase el siguiente artículo 56 bis:']);
+  assert.deepEqual([o.modificados.length, o.nuevos.length], [0, 1]);
+  const d = textos._diferencia('nombra a dos personas', 'nombra a tres personas');
+  assert.deepEqual(d, [['=', 'nombra a'], ['-', 'dos'], ['+', 'tres'], ['=', 'personas']]);
+});
+test('textos: si un documento falla usa el otro de la misma fecha, y sin texto final lo dice', async () => {
+  const pedidos = [];
+  const v = await conFetch(async u => {
+    const id = String(u).match(/(\d+)\.xml$/)[1]; pedidos.push(id);
+    return id === '4' ? resp(500, 'error') : resp(200, akn(['PROYECTO DE LEY', 'Artículo 1.- Texto ' + (id === '1' ? 'inicial' : 'final') + ' del proyecto sobre el agua potable.']));
+  }, () => textos.calcular(TRAM, { pausa: 0 }));
+  assert.deepEqual(pedidos, ['1', '4', '3']);
+  assert.ok(v.final.url.endsWith('/3')); assert.equal(v.totales.modificados, 1);
+  await assert.rejects(textos.calcular(TRAM.slice(0, 1), { pausa: 0 }), e => e.status === 404);
+});

@@ -8,6 +8,8 @@
     return String(v === null || v === undefined ? '' : v)
       .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
   }
+  // Lo que escribe la IA o la persona no pasa por el traductor de la interfaz: ya viene en su idioma.
+  function ia(v) { return '<span data-no-i18n>' + esc(v) + '</span>'; }
   function arr(x) { return Array.isArray(x) ? x : []; }
   function plural(n, s, p) { return n === 1 ? s : p; }
   function reduced() { try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } }
@@ -31,6 +33,9 @@
     for (var i = 0; i < TIPOS.length; i++) if (TIPOS[i].re.test(s)) return TIPOS[i];
     return { nombre: s || 'Sin clasificar', que: 'LOGOS no pudo clasificar esta diferencia con certeza.', preg: '¿Es una diferencia sobre hechos, sobre valores o sobre cómo se definen las palabras?' };
   }
+  // Análisis provisional sin confirmar las posiciones (principio 6 de la especificación). Decisión pendiente:
+  // hoy solo se activa para probarlo, con ?provisional=1. Para dejarlo siempre, cambiar a true.
+  var PROVISIONAL = /[?&]provisional=1(&|$)/.test(window.location.search);
   var FASES = ['Reconstruir', 'Verificar', 'Acuerdos y diferencias', 'Convergencias', 'Síntesis'];
 
   /* ---------- afirmaciones (trazabilidad epistemica) ---------- */
@@ -44,9 +49,9 @@
   }
   function claimLi(c) {
     var ev = arr(c.evidence).filter(Boolean);
-    return '<li class="lr-claim">' + (c.id ? '<span class="lr-id">' + esc(c.id) + '</span>' : '') + esc(c.text || '') +
+    return '<li class="lr-claim">' + (c.id ? '<span class="lr-id">' + esc(c.id) + '</span>' : '') + ia(c.text || '') +
       (ev.length ? '<details><summary>En qué parte del texto aparece</summary><div class="lr-in">' + ev.map(function (e) {
-        return '<p class="lr-q">“' + esc(e.quote || '') + '”' + (e.source ? ' <span class="lr-muted">— ' + esc(e.source) + '</span>' : '') + '</p>';
+        return '<p class="lr-q">“' + ia(e.quote || '') + '”' + (e.source ? ' <span class="lr-muted" data-no-i18n>— ' + esc(e.source) + '</span>' : '') + '</p>';
       }).join('') + '</div></details>' : '') + '</li>';
   }
 
@@ -57,7 +62,7 @@
       rv('<h2>No vamos a decidir quién tiene razón</h2>', 1) +
       rv('<p>LOGOS ayuda a <b>comprender</b> un desacuerdo: qué sostiene cada posición, en qué coinciden y dónde se separan de verdad. Qué posición aceptar sigue siendo una decisión de las personas.</p>', 2) +
       rv('<div class="lr-route">' + FASES.map(function (f, i) { return (i ? '<span class="lr-arrow">→</span>' : '') + '<span class="lr-step"><b>' + (i + 1) + '</b> ' + esc(f) + '</span>'; }).join('') + '</div>', 3) +
-      rv('<p class="lr-muted">Primero comprobamos que entendimos bien cada posición. <b>Hasta que ambas queden confirmadas, el resto del mapa permanece cerrado:</b> un análisis construido sobre una lectura equivocada no sirve.</p>', 4) +
+      rv('<p class="lr-muted">' + (PROVISIONAL ? '<span>Primero comprobamos que entendimos bien cada posición.</span> <span>Puedes avanzar sin confirmarlas, pero el mapa quedará marcado como provisional.</span>' : 'Primero comprobamos que entendimos bien cada posición. <b>Hasta que ambas queden confirmadas, el resto del mapa permanece cerrado:</b> un análisis construido sobre una lectura equivocada no sirve.') + '</p>', 4) +
       rv('<div class="lr-layers"><div class="lr-layer lr-l1"><b>Explícito</b><span>Aparece efectivamente en los textos. Siempre puedes ver en qué parte.</span></div>' +
         '<div class="lr-layer lr-l2"><b>Inferencia de LOGOS</b><span>LOGOS la reconstruyó a partir del material. Revísala con más cuidado: aquí es donde más puede alejarse de lo que querías decir.</span></div></div>', 5) +
       '</article>';
@@ -96,7 +101,7 @@
     }
     var g = grupos(rec);
     var body = '';
-    if (rec.summary) body += '<div class="lr-quote">' + esc(rec.summary) + '</div>';
+    if (rec.summary) body += '<div class="lr-quote">' + ia(rec.summary) + '</div>';
     if (g.exp.length) body += '<h3><span class="lr-b exp">Explícito</span> Lo que la posición sostiene (' + g.exp.length + ')</h3><ul class="lr-claims">' + g.exp.map(claimLi).join('') + '</ul>';
     if (g.inf.length) body += '<h3><span class="lr-b inf">Inferencia de LOGOS</span> Lo que LOGOS dedujo (' + g.inf.length + ')</h3><p class="lr-muted">Son supuestos o ideas que el texto no dice tal cual. Si alguna no te representa, es una buena razón para corregir.</p><ul class="lr-claims">' + g.inf.map(claimLi).join('') + '</ul>';
     if (g.na.length) body += '<h3><span class="lr-b na">Sin clasificar</span> (' + g.na.length + ')</h3><p class="lr-muted">El servidor no declaró si aparecen en el texto o son inferencias.</p><ul class="lr-claims">' + g.na.map(claimLi).join('') + '</ul>';
@@ -115,6 +120,7 @@
     var both = stOf(ses, 'a') === 'CONFIRMED' && stOf(ses, 'b') === 'CONFIRMED';
     return row('a') + row('b') + (both
       ? '<p>Las dos reconstrucciones fueron confirmadas. Ahora sí podemos mirar cómo se relacionan.</p><div class="lr-act"><button type="button" class="lr-btn pri" data-act="open">Abrir el mapa del desacuerdo →</button></div>'
+      : PROVISIONAL ? '<p class="lr-muted">Puedes ver el mapa ahora como provisional. Si una posición está mal entendida, el resto también puede estarlo.</p><div class="lr-act"><button type="button" class="lr-btn pri" data-act="open">Ver el mapa provisional</button></div>'
       : '<p class="lr-muted">🔒 El mapa sigue cerrado. Confirma (o corrige) las dos posiciones para abrirlo.</p>');
   }
   function cardPuerta(ctx) {
@@ -130,8 +136,8 @@
     return '<article class="lr-card" data-key="comprension" data-label="Comprensión mutua">' +
       rv('<span class="lr-tag l1">Fase 3 · Comprensión mutua</span>', 0) +
       rv('<h2>Cómo se entiende cada posición a la otra</h2>', 1) +
-      rv('<h3>Lo que A entiende de B</h3><div class="lr-quote">' + esc(m.a_understands_b || '(sin texto)') + '</div>', 2) +
-      rv('<h3>Lo que B entiende de A</h3><div class="lr-quote">' + esc(m.b_understands_a || '(sin texto)') + '</div>', 3) +
+      rv('<h3>Lo que A entiende de B</h3><div class="lr-quote">' + (m.a_understands_b ? ia(m.a_understands_b) : '(sin texto)') + '</div>', 2) +
+      rv('<h3>Lo que B entiende de A</h3><div class="lr-quote">' + (m.b_understands_a ? ia(m.b_understands_a) : '(sin texto)') + '</div>', 3) +
       rv('<div class="lr-ask"><small>Pregunta para pensar</small>¿La otra persona reconocería esta descripción de su posición?</div><p class="lr-muted">Esta lectura la genera LOGOS y la parte contraria todavía no la ha validado: tú puedes comprobarlo preguntándole.</p>', 4) + '</article>';
   }
 
@@ -140,8 +146,8 @@
     return '<article class="lr-card" data-key="mejor" data-label="La mejor versión de cada posición">' +
       rv('<span class="lr-tag l1">Fase 3 · Comprensión mutua</span>', 0) +
       rv('<h2>La mejor versión de cada posición</h2>', 1) +
-      (m.a ? rv('<h3>Posición A</h3><div class="lr-quote">' + esc(m.a) + '</div>', 2) : '') +
-      (m.b ? rv('<h3>Posición B</h3><div class="lr-quote">' + esc(m.b) + '</div>', 3) : '') +
+      (m.a ? rv('<h3>Posición A</h3><div class="lr-quote">' + ia(m.a) + '</div>', 2) : '') +
+      (m.b ? rv('<h3>Posición B</h3><div class="lr-quote">' + ia(m.b) + '</div>', 3) : '') +
       rv('<div class="lr-ask"><small>Pregunta para pensar</small>¿La otra persona reconocería esta descripción de su posición?</div>', 4) + '</article>';
   }
 
@@ -151,8 +157,8 @@
     return '<article class="lr-card" data-key="acuerdos" data-label="Coincidencias">' +
       rv('<span class="lr-tag l1">Fase 3 · Acuerdos y diferencias</span>', 0) +
       rv('<h2>En qué coinciden</h2><p class="lr-muted">Dos posiciones que parecen opuestas pueden compartir buena parte de sus premisas. A veces el desacuerdo se concentra en uno o dos puntos.</p>', 1) +
-      (ag.length ? rv('<h3>Acuerdos (' + ag.length + ')</h3><ul class="lr-pills">' + ag.map(function (a) { return '<li>' + esc(a) + '</li>'; }).join('') + '</ul>', 2) : '') +
-      (sa.length ? rv('<h3>Supuestos compartidos (' + sa.length + ')</h3><p class="lr-muted">Ideas que ambas dan por sentadas, aunque no siempre lo digan.</p><ul class="lr-pills">' + sa.map(function (a) { return '<li>' + esc(a) + '</li>'; }).join('') + '</ul>', 3) : '') +
+      (ag.length ? rv('<h3>Acuerdos (' + ag.length + ')</h3><ul class="lr-pills">' + ag.map(function (a) { return '<li>' + ia(a) + '</li>'; }).join('') + '</ul>', 2) : '') +
+      (sa.length ? rv('<h3>Supuestos compartidos (' + sa.length + ')</h3><p class="lr-muted">Ideas que ambas dan por sentadas, aunque no siempre lo digan.</p><ul class="lr-pills">' + sa.map(function (a) { return '<li>' + ia(a) + '</li>'; }).join('') + '</ul>', 3) : '') +
       rv('<div class="lr-ask"><small>Pregunta para pensar</small>¿Habías notado este terreno común?</div>', 4) + '</article>';
   }
 
@@ -176,11 +182,11 @@
     return '<article class="lr-card" data-key="d' + i + '" data-label="Diferencia ' + (i + 1) + '">' +
       rv('<span class="lr-tag l1">Desacuerdo ' + (i + 1) + ' de ' + total + '</span>', 0) +
       rv('<h2>Un desacuerdo ' + esc(info.nombre.toLowerCase()) + '</h2><p class="lr-muted">' + esc(info.que) + '</p>', 1) +
-      rv('<div class="lr-quote">' + esc(d.text || '') + '</div>', 2) +
+      rv('<div class="lr-quote">' + ia(d.text || '') + '</div>', 2) +
       rv('<div class="lr-ask"><small>Pregunta para examinarlo</small>' + esc(info.preg) + '</div>', 3) +
-      rv('<details><summary>De dónde sale esta clasificación</summary><div class="lr-in"><dl><dt>Tipo principal</dt><dd>' + esc(d.primaryType || 'Sin clasificar') + '</dd>' +
-        (sec.length ? '<dt>También</dt><dd>' + sec.map(esc).join(', ') + '</dd>' : '') +
-        '<dt>Basado en</dt><dd>' + (base.length ? base.map(esc).join(', ') : 'El servidor no indicó en qué afirmaciones se apoya.') + '</dd></dl></div></details>', 4) + '</article>';
+      rv('<details><summary>De dónde sale esta clasificación</summary><div class="lr-in"><dl><dt>Tipo principal</dt><dd>' + esc(info.nombre) + '</dd>' +
+        (sec.length ? '<dt>También</dt><dd>' + sec.map(ia).join(', ') + '</dd>' : '') +
+        '<dt>Basado en</dt><dd>' + (base.length ? base.map(ia).join(', ') : 'El servidor no indicó en qué afirmaciones se apoya.') + '</dd></dl></div></details>', 4) + '</article>';
   }
 
   function cardConvergencias(ctx) {
@@ -192,8 +198,8 @@
       rv('<ul class="lr-pills">' + cs.map(function (c) {
         var raw = String(c.status || '').toLowerCase();
         var enc = raw.indexOf('encontr') >= 0 || raw.indexOf('found') >= 0, pos = raw.indexOf('posible') >= 0 || raw.indexOf('possible') >= 0;
-        return '<li><span class="lr-b ' + (enc ? 'exp' : 'inf') + '">' + (enc ? 'Encontrada' : (pos ? 'Posible' : esc(c.status || 'Estado no especificado'))) + '</span> ' + esc(c.text || '') +
-          (c.condition ? '<br><span class="lr-muted">Condición: ' + esc(c.condition) + '</span>' : '') + '</li>';
+        return '<li><span class="lr-b ' + (enc ? 'exp' : 'inf') + '">' + (enc ? 'Encontrada' : (pos ? 'Posible' : esc(c.status || 'Estado no especificado'))) + '</span> ' + ia(c.text || '') +
+          (c.condition ? '<br><span class="lr-muted"><span>Condición:</span> ' + ia(c.condition) + '</span>' : '') + '</li>';
       }).join('') + '</ul>', 2) +
       rv('<div class="lr-ask"><small>Pregunta para pensar</small>Si se cumpliera la condición, ¿ambas partes aceptarían este punto de encuentro?</div>', 3) + '</article>';
   }
@@ -205,14 +211,14 @@
     if (abst) {
       out.push('<article class="lr-card" data-key="sintesis" data-label="Síntesis">' +
         rv('<span class="lr-tag l1">Fase 5 · Síntesis</span>', 0) +
-        rv('<h2>LOGOS prefirió no sintetizar</h2><p>' + esc(el.reason || 'El motor determinó que todavía no se cumplen las condiciones mínimas para sintetizar.') + '</p>', 1) +
+        rv('<h2>LOGOS prefirió no sintetizar</h2><p>' + (el.reason ? ia(el.reason) : 'El motor determinó que todavía no se cumplen las condiciones mínimas para sintetizar.') + '</p>', 1) +
         rv('<p class="lr-muted">Esto no es un error: es el motor negándose a inventar una síntesis cuando el material no la sostiene.</p>', 2) + '</article>');
       return out;
     }
     var rel = d.synthesis && d.synthesis.relational;
     if (rel) out.push('<article class="lr-card" data-key="sintesis" data-label="Síntesis">' +
       rv('<span class="lr-tag l1">Fase 5 · Síntesis relacional</span>', 0) +
-      rv('<h2>¿Cómo se relacionan A y B?</h2>', 1) + rv('<p>' + esc(rel) + '</p>', 2) +
+      rv('<h2>¿Cómo se relacionan A y B?</h2>', 1) + rv('<p>' + ia(rel) + '</p>', 2) +
       rv('<p class="lr-muted">Una síntesis es una propuesta de lectura, no una conclusión obligatoria.</p>', 3) + '</article>');
     arr(d.synthesis && d.synthesis.generative).filter(Boolean).forEach(function (s, i) {
       var prob = s.type === 'problema', df = s.derivedFrom || {};
@@ -220,10 +226,10 @@
       var nuevos = arr(df.newElements).filter(Boolean);
       out.push('<article class="lr-card" data-key="gen' + i + '" data-label="' + (prob ? 'Otra pregunta' : 'Propuesta') + '">' +
         rv('<span class="lr-tag l2">Fase 5 · Síntesis generativa · propuesta, no conclusión</span>', 0) +
-        rv('<h2>' + (prob ? 'Quizá la pregunta estaba mal planteada' : 'Una propuesta que ninguna posición tenía por separado') + (s.title ? ' — ' + esc(s.title) : '') + '</h2>', 1) +
-        rv('<div class="lr-quote">' + esc(s.text || '') + '</div>', 2) +
+        rv('<h2><span>' + (prob ? 'Quizá la pregunta estaba mal planteada' : 'Una propuesta que ninguna posición tenía por separado') + '</span>' + (s.title ? ' — ' + ia(s.title) : '') + '</h2>', 1) +
+        rv('<div class="lr-quote">' + ia(s.text || '') + '</div>', 2) +
         rv('<div class="lr-ask"><small>Pregunta para pensar</small>' + (prob ? '¿Qué dimensión del problema no estaba mirando ninguna de las dos posiciones?' : '¿Qué tendría que cumplirse para que ambas partes consideraran esto aceptable?') + '</div>', 3) +
-        ((from.length || nuevos.length) ? rv('<details><summary>De dónde surge</summary><div class="lr-in"><dl>' + (from.length ? '<dt>Surge de</dt><dd>' + from.map(esc).join(', ') + '</dd>' : '') + (nuevos.length ? '<dt>Elementos nuevos de LOGOS</dt><dd>' + nuevos.map(esc).join(', ') + '</dd>' : '') + '</dl></div></details>', 4) : '') + '</article>');
+        ((from.length || nuevos.length) ? rv('<details><summary>De dónde surge</summary><div class="lr-in"><dl>' + (from.length ? '<dt>Surge de</dt><dd>' + from.map(ia).join(', ') + '</dd>' : '') + (nuevos.length ? '<dt>Elementos nuevos de LOGOS</dt><dd>' + nuevos.map(ia).join(', ') + '</dd>' : '') + '</dl></div></details>', 4) : '') + '</article>');
     });
     return out;
   }
@@ -233,29 +239,32 @@
     if (!q.length && !u.length) return '';
     return '<article class="lr-card" data-key="abiertas" data-label="Lo abierto">' +
       rv('<p class="lr-kicker">Lo que sigue abierto</p><h2>Preguntas para seguir deliberando</h2>', 0) +
-      (q.length ? rv('<div class="lr-ask"><small>Preguntas deliberativas</small><ul>' + q.map(function (p) { return '<li>' + esc(p) + '</li>'; }).join('') + '</ul></div>', 1) : '') +
-      (u.length ? rv('<details><summary>Incertidumbres declaradas (' + u.length + ')</summary><div class="lr-in"><ul>' + u.map(function (p) { return '<li>' + esc(p) + '</li>'; }).join('') + '</ul></div></details>', 2) : '') + '</article>';
+      (q.length ? rv('<div class="lr-ask"><small>Preguntas deliberativas</small><ul>' + q.map(function (p) { return '<li>' + ia(p) + '</li>'; }).join('') + '</ul></div>', 1) : '') +
+      (u.length ? rv('<details><summary>Incertidumbres declaradas (' + u.length + ')</summary><div class="lr-in"><ul>' + u.map(function (p) { return '<li>' + ia(p) + '</li>'; }).join('') + '</ul></div></details>', 2) : '') + '</article>';
   }
 
   var CRIT = { questionAlignment: 'Alineación con la pregunta', informationSufficiency: 'Suficiencia de información', conceptualClarity: 'Claridad conceptual', evidenceSufficiency: 'Suficiencia de evidencia' };
   function cardTraza(ctx) {
     var d = ctx.data, ses = ctx.ses, el = d.synthesisEligibility || {};
-    function cnt(l) { var g = grupos((d.reconstructions || {})[l]); return g.exp.length + plural(g.exp.length, ' explícita', ' explícitas') + ' · ' + g.inf.length + plural(g.inf.length, ' inferida', ' inferidas') + (g.na.length ? ' · ' + g.na.length + ' sin clasificar' : ''); }
-    var crit = Object.keys(CRIT).map(function (k) { var c = (el.criteria || {})[k]; return c && c.reason && c.reason !== 'Asumido' ? '<dt>' + esc(CRIT[k]) + '</dt><dd>' + esc(c.status || '') + ' — ' + esc(c.reason) + '</dd>' : ''; }).join('');
+    function cnt(l) {
+      var g = grupos((d.reconstructions || {})[l]);
+      return '<span>' + g.exp.length + plural(g.exp.length, ' explícita', ' explícitas') + '</span> · <span>' + g.inf.length + plural(g.inf.length, ' inferida', ' inferidas') + '</span>' + (g.na.length ? ' · <span>' + g.na.length + ' sin clasificar</span>' : '');
+    }
+    var crit = Object.keys(CRIT).map(function (k) { var c = (el.criteria || {})[k]; return c && c.reason && c.reason !== 'Asumido' ? '<dt>' + esc(CRIT[k]) + '</dt><dd>' + ia((c.status || '') + ' — ' + c.reason) + '</dd>' : ''; }).join('');
     var mapeado = /mapeado/i.test(String(d.protocolVersion || ''));
     var itA = ses.reconstructionValidation.a.iteration, itB = ses.reconstructionValidation.b.iteration;
     return '<article class="lr-card" data-key="traza" data-label="Trazabilidad">' +
       rv('<span class="lr-tag l1">Trazabilidad</span>', 0) +
       rv('<h2>Cómo se construyó este mapa</h2><p>Cada afirmación indica si es <b>explícita</b> o una <b>inferencia de LOGOS</b>, y la reconstrucción solo se usó después de que fue confirmada. Así puedes revisar, repetir y discutir cada paso.</p>', 1) +
-      rv('<dl><dt>Protocolo</dt><dd>' + esc(d.protocolVersion || 'no informado') + '</dd>' +
-        (d.sessionId ? '<dt>Sesión</dt><dd>' + esc(d.sessionId) + '</dd>' : '') +
-        '<dt>Última fase completada</dt><dd>' + esc(d.lastCompletedPhase || 'no informada') + '</dd>' +
-        '<dt>Prueba de Reconstrucción</dt><dd>A: ' + (stOf(ses, 'a') === 'CONFIRMED' ? 'confirmada' : 'pendiente') + ' · iteración ' + itA + '<br>B: ' + (stOf(ses, 'b') === 'CONFIRMED' ? 'confirmada' : 'pendiente') + ' · iteración ' + itB + '</dd>' +
-        '<dt>Afirmaciones de A</dt><dd>' + esc(cnt('a')) + '</dd><dt>Afirmaciones de B</dt><dd>' + esc(cnt('b')) + '</dd>' +
+      rv('<dl><dt>Protocolo</dt><dd>' + (d.protocolVersion ? ia(d.protocolVersion) : 'no informado') + '</dd>' +
+        (d.sessionId ? '<dt>Sesión</dt><dd>' + ia(d.sessionId) + '</dd>' : '') +
+        '<dt>Última fase completada</dt><dd>' + (d.lastCompletedPhase ? ia(d.lastCompletedPhase) : 'no informada') + '</dd>' +
+        '<dt>Prueba de Reconstrucción</dt><dd>A: <span>' + (stOf(ses, 'a') === 'CONFIRMED' ? 'confirmada' : 'pendiente') + '</span> · <span>iteración ' + itA + '</span><br>B: <span>' + (stOf(ses, 'b') === 'CONFIRMED' ? 'confirmada' : 'pendiente') + '</span> · <span>iteración ' + itB + '</span></dd>' +
+        '<dt>Afirmaciones de A</dt><dd>' + cnt('a') + '</dd><dt>Afirmaciones de B</dt><dd>' + cnt('b') + '</dd>' +
         '<dt>Huella del texto A</dt><dd data-huella="a">calculando…</dd><dt>Huella del texto B</dt><dd data-huella="b">calculando…</dd>' +
-        '<dt>Fecha</dt><dd>' + esc(new Date().toLocaleString('es-CL')) + '</dd>' + crit + '</dl>', 2) +
-      rv('<p class="lr-muted" style="margin-top:14px">La huella (SHA-256) identifica el texto exacto enviado' + ((itA > 1 || itB > 1) ? ', incluidas tus aclaraciones' : '') + ': si cambias una coma, cambia.' +
-        (mapeado ? ' Esta respuesta llegó en un formato anterior del motor, por eso algunos datos de trazabilidad (por ejemplo, en qué afirmaciones se apoya cada desacuerdo) no están disponibles.' : '') + '</p>', 3) + '</article>';
+        '<dt>Fecha</dt><dd>' + esc(new Date().toLocaleString(window.LDI18N && LDI18N.current() !== 'es' ? LDI18N.current() : 'es-CL')) + '</dd>' + crit + '</dl>', 2) +
+      rv('<p class="lr-muted" style="margin-top:14px"><span>' + ((itA > 1 || itB > 1) ? 'La huella (SHA-256) identifica el texto exacto enviado, incluidas tus aclaraciones: si cambias una coma, cambia.' : 'La huella (SHA-256) identifica el texto exacto enviado: si cambias una coma, cambia.') + '</span>' +
+        (mapeado ? ' <span>Esta respuesta llegó en un formato anterior del motor, por eso algunos datos de trazabilidad (por ejemplo, en qué afirmaciones se apoya cada desacuerdo) no están disponibles.</span>' : '') + '</p>', 3) + '</article>';
   }
 
   function cardCierre(ctx) {
@@ -282,8 +291,11 @@
       cards = cards.concat([cardConvergencias(ctx)], cardSintesis(ctx), [cardAbiertas(ctx), cardTraza(ctx), cardCierre(ctx)]);
     }
     cards = cards.filter(Boolean);
+    if (ctx.open && ctx.prov) cards = cards.map(function (c) {
+      return /data-key="(apertura|reca|recb)"/.test(c) ? c : c.replace('>', '><p class="lr-prov">Provisional: aún no se confirman ambas posiciones.</p>');
+    });
     var mode = lsGet('ld-lr-mode') === 'all' ? 'all' : 'step';
-    return '<div class="lr" data-mode="' + mode + '">' +
+    return '<div class="lr" data-i18n-partes data-mode="' + mode + '">' +
       '<div class="lr-top"><div class="lr-dots" role="tablist" aria-label="Pasos del mapa"></div><span class="lr-count" aria-live="polite"></span>' +
       '<div class="lr-mode" role="group" aria-label="Modo de lectura"><button type="button" data-mode="step">Paso a paso</button><button type="button" data-mode="all">Ver todo</button></div></div>' +
       '<div class="lr-deck">' + cards.join('') + '</div>' +
@@ -303,7 +315,7 @@
     var ctx = { ses: ses, data: ses.data || {}, key: hash32((ses.posicionA_original || '') + '\u0001' + (ses.posicionB_original || '')) };
     var both = stOf(ses, 'a') === 'CONFIRMED' && stOf(ses, 'b') === 'CONFIRMED';
     if (!both) ses.lrUnlocked = false;
-    ctx.open = !!(ses.lrUnlocked && both);
+    ctx.open = !!(ses.lrUnlocked && both); ctx.prov = false;
     [].forEach.call(out.children, function (c) { c.style.display = 'none'; c.setAttribute('data-lr-legacy', '1'); });
     var jump = ses.lrJump || null; ses.lrJump = null;
     render(out, ctx, jump);
@@ -343,7 +355,7 @@
       cur = Math.max(0, Math.min(cards.length - 1, i));
       cards.forEach(function (c, j) { c.classList.toggle('on', j === cur); });
       dots.forEach(function (d, j) { d.classList.toggle('on', j === cur); d.classList.toggle('done', j < cur); d.setAttribute('aria-current', j === cur ? 'step' : 'false'); });
-      count.textContent = (cur + 1) + ' de ' + cards.length;
+      count.textContent = 'Paso ' + (cur + 1) + ' de ' + cards.length;
       prev.disabled = cur === 0; next.disabled = cur === cards.length - 1;
       next.textContent = cards[cur + 1] && cards[cur + 1].dataset.key === 'cierre' ? 'Tu turno →' : 'Siguiente →';
       bars(cards[cur]);
@@ -375,6 +387,7 @@
         var lb = legacyBtn('.logos-valid-btn[data-lado="' + lado + '"][data-valor="confirmada"]');
         if (lb) lb.click(); else { ses.reconstructionValidation[lado].status = 'CONFIRMED'; ses.reconstructionValidation[lado].correction = null; }
         refresh(lado);
+        if (ctx.prov && stOf(ses, 'a') === 'CONFIRMED' && stOf(ses, 'b') === 'CONFIRMED') { ctx.prov = false; render(out, ctx, 'rec' + lado); }
       } else if (k === 'reject') {
         var lr = legacyBtn('.logos-valid-btn[data-lado="' + lado + '"][data-valor="rechazada"]');
         if (lr) lr.click(); else ses.reconstructionValidation[lado].status = 'REJECTED';
@@ -395,6 +408,7 @@
         var cb = legacyBtn('#logos-continuar-btn');
         try { if (cb && !cb.disabled) cb.click(); } catch (er) { console.warn('LOGOS recorrido: la vista anterior no pudo abrirse.', er); }
         ses.lrUnlocked = true; ctx.open = true;
+        ctx.prov = stOf(ses, 'a') !== 'CONFIRMED' || stOf(ses, 'b') !== 'CONFIRMED';
         render(out, ctx, 'comprension');
       } else if (k === 'rey') { try { window.LOGOS.openReyFilosofo(); } catch (er) { console.error(er); }
       } else if (k === 'otra') { window.LOGOS.navigate('comparar');
