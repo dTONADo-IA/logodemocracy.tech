@@ -23,7 +23,7 @@
 "Cambiar color. Ahora: Verde (3 de 5)": "切换颜色。当前：绿色（3/5）",
 "Cambiar contraseña": "修改密码",
 "Cancelar": "取消",
-"Cargando Microtests...": "正在加载微测试……",
+"Cargando Microtests...": "正在加载微测验……",
 "Cargando biblioteca…": "正在加载图书馆……",
 "Cargando tu perfil…": "正在加载你的个人资料……",
 "Cargando tus insignias…": "正在加载你的徽章……",
@@ -270,7 +270,7 @@
 "Comparación de dos cosas.": "比较两样事物。",
 "Conversaciones entre personas. En pausa, nadie puede conversar ni enviar reportes.": "人与人之间的对话。暂停后，任何人都无法对话或发送举报。",
 "El botón redondo que conversa con IA en todas las páginas.": "在所有页面上与 AI 对话的圆形按钮。",
-"Perfil, progreso y microtests. «Mi cuenta» sigue abierta.": "个人资料、进度和小测验。“我的账户”保持开放。",
+"Perfil, progreso y microtests. «Mi cuenta» sigue abierta.": "个人资料、进度和微测验。“我的账户”保持开放。",
 "Funciones nuevas": "新功能",
 "Ya están publicadas, pero solo las ven las cuentas administradoras. Actívalas cuando las hayas revisado.": "这些功能已发布，但只有管理员账户能看到。检查后再启用。",
 "Apagada": "已关闭",
@@ -289,7 +289,7 @@
 "Volviste a la idea": "你回到了这个想法",
 "Retomar otro día una conversación sobre el mismo texto.": "改天继续讨论同一篇文本。",
 "Te volviste a mirar": "你重新审视了自己",
-"Responder una segunda vuelta de microtests.": "回答第二轮微测试。",
+"Responder una segunda vuelta de microtests.": "回答第二轮微测验。",
 "Rey Filósofo: logros y segunda vuelta": "Rey Filósofo：成就与第二轮",
 "Logros por conversar, «Antes y ahora» y microtests nuevos según lo que cada persona hace.": "交谈成就、“过去与现在”，以及根据每个人的做法提出的新微测试。"
 }
