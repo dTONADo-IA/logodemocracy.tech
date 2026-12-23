@@ -20,6 +20,7 @@ inyectar('logodemocracy-api/src/config/mongooseServerless.js', { mongooseServerl
 inyectar('logodemocracy-api/src/middlewares/auth.js', { requireAuth: () => {} });
 inyectar('logodemocracy-api/src/middlewares/rateLimit.js', { limitar: () => () => {}, clientIp: () => 'x', num: (v, d) => d });
 inyectar('logodemocracy-api/src/services/clio/asistente.js', {});
+inyectar('logodemocracy-api/src/services/clio/guia.js', {});
 cargar('logodemocracy-api/src/routes/clioRoutes.js');
 
 async function llamar(ruta, id, userId) {
@@ -48,7 +49,7 @@ test('BCN caída: usa la última copia guardada y declara su fecha', async () =>
 test('contenido: cada hecho lleva su enlace, la hipótesis se anuncia y se dice si pasó por revisión', () => {
   const js = fs.readFileSync(path.join(RAIZ, 'assets/js/clio-app.js'), 'utf8');
   const cod = js.slice(js.indexOf('  function recorta(s, n)'), js.indexOf('  function vContenido('));
-  const ctx = { fecha: f => f, location: { origin: 'https://sitio' } }; vm.createContext(ctx); vm.runInContext(cod + ';this.redactar = redactar', ctx);
+  const ctx = { fecha: f => f, fechaEs: f => f, location: { origin: 'https://sitio' } }; vm.createContext(ctx); vm.runInContext(cod + ';this.redactar = redactar', ctx);
   const inv = { id: '1', boletin: '1-01', estado: 'borrador', titulo: 'T', pregunta: '¿P?', conclusion: 'C',
     pistas: [{ capa: 'HECHO', titulo: 'Se votó', fecha: '2019-01-01', url: 'https://fuente/1' }],
     notas: [{ capa: 'HECHO', texto: 'Sin respaldo', url: '' }, { capa: 'HIPOTESIS', texto: 'Quizás', contraste: 'Mirar' }] };

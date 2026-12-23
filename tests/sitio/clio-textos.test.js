@@ -32,3 +32,16 @@ test('los textos del cruce con lobby, el cierre y la creación de contenido est�
   for (const l of IDIOMAS) { const d = dic(l); for (const k of claves) if (!d[k]) faltan.push(l + ': ' + k); }
   assert.deepEqual(faltan, []);
 });
+test('investigar desde una pregunta: preguntas, fuentes y avisos están traducidos', () => {
+  const guia = leer('logodemocracy-api/src/services/clio/guia.js'), tema = leer('assets/js/clio-tema.js'), claves = new Set();
+  for (const m of guia.matchAll(/(?:para|texto): '([^']+)'/g)) claves.add(m[1]);
+  // Las instituciones conservan su nombre oficial; las demás fuentes se traducen.
+  for (const k of ['Prensa chilena', 'Proyectos de ley', 'Reuniones de lobby', 'Datos abiertos del Estado', 'Sanciones ambientales', 'Evaluación ambiental', 'Preguntas con algún hecho guardado: {0} de {1}']) claves.add(k);
+  // Frases completas que dibuja la pantalla: entre etiquetas o como texto suelto terminado en punto.
+  for (const m of tema.matchAll(/<(?:p|h1|h2|h3|label)(?: [^<>]*)?>([^<>'{}]{12,}?)(?=<\/)/g)) claves.add(m[1].trim());
+  for (const m of tema.matchAll(/: '([¿A-ZÁÉÍÓÚ][^'<>]{25,}[.?])'/g)) claves.add(m[1]);
+  assert.ok(claves.size > 55, 'se encontraron los textos: ' + claves.size);
+  const faltan = [];
+  for (const l of IDIOMAS) { const d = dic(l); for (const k of claves) if (!d[k]) faltan.push(l + ': ' + k); }
+  assert.deepEqual(faltan, []);
+});

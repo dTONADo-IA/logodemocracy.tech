@@ -10,6 +10,7 @@ const { revisar, esUrl } = require('../services/clio/rigor');
 const Inv = require('../models/ClioInvestigacion');
 const estante = require('../services/clio/estante');
 const asistente = require('../services/clio/asistente');
+const guia = require('../services/clio/guia');
 const { ClioUsoIA, ClioPedido } = require('../models/ClioUsoIA');
 const { buscarLobby } = require('../services/clio/lobby');
 const { limitar, clientIp, num } = require('../middlewares/rateLimit');
@@ -51,6 +52,23 @@ function publica(inv) {
 
 /* ---------- Estante (herramientas y recetas) ---------- */
 router.get('/estante', (req, res) => { res.set('Cache-Control', 'public, max-age=300'); res.json({ herramientas: estante.HERRAMIENTAS, recetas: estante.RECETAS }); });
+
+/* ---------- Investigar desde una pregunta ----------
+   GET: las fuentes y las preguntas de siempre, sin IA ni cuenta. POST: preguntas propuestas por la IA para esa inquietud. */
+router.get('/guia', (req, res) => { res.set('Cache-Control', 'public, max-age=300'); res.json({ fuentes: guia.FUENTES, preguntas: guia.preguntasBase() }); });
+router.post('/guia', db, async (req, res) => {
+  try {
+    const inquietud = guia.limpio(req.body && req.body.inquietud, 400);
+    if (inquietud.length < 10) return res.status(400).json({ error: 'Cuéntame un poco más: escribe al menos una frase.' });
+    const u = await ClioUsoIA.findOneAndUpdate({ userId: req.user._id, dia: hoyChile() }, { $inc: { n: 1 } }, { upsert: true, new: true });
+    if (u.n > LIMITE_DIARIO_IA) return res.json({ origen: 'base', motivo: 'limite', preguntas: guia.preguntasBase(), terminos: [] });
+    try { res.json({ origen: 'ia', ...(await guia.proponer(inquietud)) }); }
+    catch (e) {
+      await ClioUsoIA.updateOne({ _id: u._id }, { $inc: { n: -1 } });
+      res.json({ origen: 'base', motivo: 'ia', preguntas: guia.preguntasBase(), terminos: [] });   // sin IA se puede investigar igual
+    }
+  } catch (e) { err(res, e); }
+});
 
 /* ---------- Salud (solo sí/no; nunca muestra valores) ---------- */
 router.get('/salud', (req, res) => {
@@ -151,7 +169,7 @@ router.get('/votacion/:id', async (req, res) => {
 router.get('/publicadas', mongooseServerless, async (req, res) => {
   try {
     const l = await Inv.find({ estado: 'publicada' }).sort({ publicadaAt: -1 }).limit(60)
-      .select('titulo pregunta boletin tituloProyecto autorNombre publicadaAt hash').lean();
+      .select('titulo pregunta boletin guia.inquietud tituloProyecto autorNombre publicadaAt hash').lean();
     res.json(l.map(x => ({ ...x, id: String(x._id), _id: undefined })));
   } catch (e) { err(res, e); }
 });
@@ -174,12 +192,14 @@ router.get('/investigaciones', db, async (req, res) => {
 });
 router.post('/investigaciones', db, async (req, res) => {
   try {
-    const b = fuentes.normalizarBoletin(req.body.boletin);
-    if (!b || !b.sufijo) return res.status(400).json({ error: 'Boletín no válido (ej. 7543-12)' });
-    const boletin = corto(req.body.boletin, 20).trim();
+    const deTema = !req.body.boletin && req.body.guia ? guia.validarGuia(req.body.guia) : null;
+    if (!req.body.boletin && req.body.guia && !deTema) return res.status(400).json({ error: 'Elige o escribe al menos una pregunta.' });
+    const b = deTema ? null : fuentes.normalizarBoletin(req.body.boletin);
+    if (!deTema && (!b || !b.sufijo)) return res.status(400).json({ error: 'Boletín no válido (ej. 7543-12)' });
+    const boletin = deTema ? null : corto(req.body.boletin, 20).trim();
     const n = await Inv.countDocuments({ userId: req.user._id, estado: { $nin: ['publicada', 'cerrada'] } });
     if (n >= 30) return res.status(400).json({ error: 'Tienes 30 investigaciones abiertas. Cierra o borra alguna antes de empezar otra.' });
-    const inv = await Inv.create({ userId: req.user._id, autorNombre: req.user.display_name || req.user.name, boletin, tituloProyecto: corto(req.body.tituloProyecto, 600) });
+    const inv = await Inv.create({ userId: req.user._id, autorNombre: req.user.display_name || req.user.name, boletin, ...(deTema ? { guia: deTema, pregunta: deTema.inquietud } : { tituloProyecto: corto(req.body.tituloProyecto, 600) }) });
     res.status(201).json(vista(inv));
   } catch (e) { err(res, e); }
 });
@@ -199,7 +219,12 @@ router.put('/investigaciones/:id', db, async (req, res) => {
     if ('titulo' in b) inv.titulo = corto(b.titulo, 160);
     if ('pregunta' in b) inv.pregunta = corto(b.pregunta, 400);
     if ('conclusion' in b) inv.conclusion = corto(b.conclusion, 4000);
-    if ('senado' in b) {
+    if ('guia' in b && !inv.boletin) {
+      const g = guia.validarGuia(b.guia);
+      if (!g) return res.status(400).json({ error: 'Elige o escribe al menos una pregunta.' });
+      inv.guia = g; inv.markModified('guia');
+    }
+    if ('senado' in b && inv.boletin) {
       const sen = limpiarSenado(b.senado);
       if (sen && !fuentes.mismoBoletin(sen.boletin, inv.boletin)) return res.status(400).json({ error: 'Los datos del Senado no corresponden al boletín de esta investigación.' });
       inv.senado = sen; inv.markModified('senado');
@@ -215,7 +240,7 @@ router.put('/investigaciones/:id', db, async (req, res) => {
       id: corto(n.id, 40) || crypto.randomUUID(), capa: ['HECHO', 'HIPOTESIS', 'PREGUNTA'].includes(n.capa) ? n.capa : 'PREGUNTA',
       texto: corto(n.texto, 2000), url: n.url ? corto(n.url, 600) : null, fuente: n.fuente ? corto(n.fuente, 200) : null,
       fecha_fuente: n.fecha_fuente && fuentes.fechaISO(String(n.fecha_fuente)) || null, tipo_fecha: ['publicacion', 'registro_gdelt'].includes(n.tipo_fecha) ? n.tipo_fecha : null,
-      contraste: n.contraste ? corto(n.contraste, 1000) : null, creada: n.creada || new Date()
+      contraste: n.contraste ? corto(n.contraste, 1000) : null, pregunta_id: n.pregunta_id ? corto(n.pregunta_id, 20) : null, creada: n.creada || new Date()
     }));
     if (inv.estado === 'devuelta') inv.estado = 'borrador';
     await inv.save();
@@ -238,7 +263,8 @@ router.post('/investigaciones/:id/enviar', db, async (req, res) => {
     if (!c.listo) return res.status(400).json({ error: 'Faltan requisitos de rigor.', checklist: c });
     // Foto del expediente al momento de enviar: así la revisión y la publicación son reproducibles.
     let snap = null;
-    try { snap = await fuentes.armarExpediente(inv.boletin, inv.senado); } catch (e) { return res.status(502).json({ error: 'No se pudo consultar el expediente oficial para fijarlo. Intenta de nuevo.' }); }
+    if (!inv.boletin) snap = { meta: { consultado: new Date().toISOString(), sin_ley: true, fuentes: [] }, guia: inv.guia };   // sin ley no hay expediente que fijar: se fija la guía
+    else try { snap = await fuentes.armarExpediente(inv.boletin, inv.senado); } catch (e) { return res.status(502).json({ error: 'No se pudo consultar el expediente oficial para fijarlo. Intenta de nuevo.' }); }
     inv.snapshot = snap;
     inv.estado = 'en_revision'; inv.enviadaAt = new Date();
     inv.revision = { revisorId: null, comentario: '', fecha: null };
@@ -277,6 +303,7 @@ router.post('/investigaciones/:id/asistente', db, async (req, res) => {
     if (mensaje.length < 2) return res.status(400).json({ error: 'Escribe tu mensaje.' });
     const inv = await Inv.findOne({ _id: req.params.id, userId: req.user._id });
     if (!inv) return res.status(404).json({ error: 'No encontrada' });
+    if (!inv.boletin) return res.status(400).json({ error: 'El asistente ordena el expediente de una ley. Esta investigación parte de una pregunta.' });
     const dia = hoyChile();
     const u = await ClioUsoIA.findOneAndUpdate({ userId: req.user._id, dia }, { $inc: { n: 1 } }, { upsert: true, new: true });
     if (u.n > LIMITE_DIARIO_IA) return res.status(429).json({ error: `Llegaste al límite de ${LIMITE_DIARIO_IA} mensajes de hoy con el asistente. Mañana se renueva. Mientras tanto puedes ordenar tus herramientas a mano.` });
@@ -318,7 +345,7 @@ router.post('/revision/:id', db, soloRevisor, async (req, res) => {
     inv.revision = { revisorId: req.user._id, comentario, fecha: new Date() };
     if (decision === 'publicar') {
       inv.estado = 'publicada'; inv.publicadaAt = new Date();
-      const canon = JSON.stringify({ titulo: inv.titulo, pregunta: inv.pregunta, conclusion: inv.conclusion, pistas: inv.pistas, notas: inv.notas, boletin: inv.boletin, snapshot: inv.snapshot });
+      const canon = JSON.stringify({ titulo: inv.titulo, pregunta: inv.pregunta, conclusion: inv.conclusion, pistas: inv.pistas, notas: inv.notas, boletin: inv.boletin, snapshot: inv.snapshot, ...(inv.boletin ? {} : { guia: inv.guia }) });
       inv.hash = crypto.createHash('sha256').update(canon).digest('hex');
     } else if (decision === 'devolver') {
       inv.estado = 'devuelta';
