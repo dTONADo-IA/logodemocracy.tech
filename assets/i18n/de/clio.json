@@ -867,5 +867,13 @@
 "← Mis investigaciones": "← Meine Recherchen",
 "Menciona:": "Erwähnt:",
 "El título no menciona:": "Der Titel erwähnt nicht:",
-"Ningún título de proyecto de ley menciona:": "Kein Titel eines Gesetzentwurfs erwähnt:"
+"Ningún título de proyecto de ley menciona:": "Kein Titel eines Gesetzentwurfs erwähnt:",
+"En lo que se discutió en el Congreso": "In den Debatten des Kongresses",
+"La búsqueda anterior solo revisa títulos. Esta busca dentro de las sesiones e informes de cada proyecto y puede tardar hasta un minuto.": "Die vorherige Suche prüft nur Titel. Diese sucht in den Sitzungen und Berichten zu jedem Entwurf und kann bis zu einer Minute dauern.",
+"Buscar en las discusiones": "In den Debatten suchen",
+"Busqué:": "Gesucht:",
+"No encontré menciones. Escribe las palabras con sus tildes o prueba con otras.": "Keine Erwähnungen gefunden. Schreibe die Wörter mit ihren spanischen Akzenten oder versuche andere.",
+"Que se haya mencionado al tratar un proyecto no significa que el proyecto trate de eso. Abre el documento para leer el contexto.": "Eine Erwähnung bei der Beratung eines Entwurfs bedeutet nicht, dass der Entwurf davon handelt. Öffne das Dokument, um den Zusammenhang zu lesen.",
+"Buscando en las discusiones del Congreso (puede tardar hasta un minuto)…": "Suche in den Debatten des Kongresses (kann bis zu einer Minute dauern)…",
+"La Biblioteca del Congreso no respondió a tiempo. Intenta de nuevo en un rato.": "Die Kongressbibliothek hat nicht rechtzeitig geantwortet. Versuche es später noch einmal."
 }

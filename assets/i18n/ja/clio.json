@@ -867,5 +867,13 @@
 "← Mis investigaciones": "← 私の調査",
 "Menciona:": "言及している語:",
 "El título no menciona:": "題名に出てこない語:",
-"Ningún título de proyecto de ley menciona:": "どの法案の題名にも出てこない語:"
+"Ningún título de proyecto de ley menciona:": "どの法案の題名にも出てこない語:",
+"En lo que se discutió en el Congreso": "議会で議論された内容",
+"La búsqueda anterior solo revisa títulos. Esta busca dentro de las sesiones e informes de cada proyecto y puede tardar hasta un minuto.": "前の検索は題名だけを調べます。この検索は各法案の会議録と報告書の中を調べ、最大1分かかることがあります。",
+"Buscar en las discusiones": "議論の中を検索",
+"Busqué:": "検索した語:",
+"No encontré menciones. Escribe las palabras con sus tildes o prueba con otras.": "言及は見つかりませんでした。スペイン語のアクセント記号を付けて入力するか、別の語を試してください。",
+"Que se haya mencionado al tratar un proyecto no significa que el proyecto trate de eso. Abre el documento para leer el contexto.": "法案の審議中に言及されたからといって、その法案の主題とは限りません。文書を開いて文脈を読んでください。",
+"Buscando en las discusiones del Congreso (puede tardar hasta un minuto)…": "議会の議論を検索しています（最大1分かかることがあります）…",
+"La Biblioteca del Congreso no respondió a tiempo. Intenta de nuevo en un rato.": "議会図書館が時間内に応答しませんでした。しばらくしてからもう一度お試しください。"
 }

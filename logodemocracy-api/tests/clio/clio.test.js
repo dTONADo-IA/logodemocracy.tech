@@ -323,3 +323,19 @@ test('lobby: con varios temas, primero la audiencia que coincide con el tema má
   assert.deepEqual(r.temas.audiencias[0].menciona, ['río Mapocho', 'contaminación']);
   assert.equal(r.temas.audiencias.length, 40); assert.equal(r.temas.hay_mas, true);
 });
+
+test('discusiones: una sola consulta con el tema más preciso, sin que lo escrito la altere, y primero donde más pesa', async () => {
+  const d = require(S('discusiones.js'));
+  assert.equal(d._elegir('contaminación, río Mapocho, calidad del agua').tema, 'río Mapocho');
+  assert.ok(!/DROP|}\s*;/.test(d._consulta(d._elegir("x' } ; DROP espera").ws)));
+  const fila = (b, sec, sc, n) => ({ p: { value: 'http://datos.bcn.cl/recurso/cl/proyecto-de-ley/' + b }, s: { value: 'http://datos.bcn.cl/recurso/cl/documento/' + sec }, sc: { value: String(sc) }, n: { value: String(n) }, f: { value: '2015-01-14' } });
+  let n = 0, url = '';
+  const f = async u => { n++; url = decodeURIComponent(u); return resp(200, { results: { bindings: [fila('10300-05', '1/seccion/a', 60, 900000), fila('5684-11', '2/seccion/b', 58, 9000), fila('5684-11', '3/seccion/c', 20, 9000), fila('ley-17322', '4/seccion/d', 99, 10), fila('5684-11', 'x" onclick', 99, 10)] } }); };
+  const r = await conFetch(f, () => d.buscarDiscusiones('listas de espera'));
+  assert.match(url, /'listas' NEAR 'espera'/);
+  assert.deepEqual(r.resultados.map(x => [x.boletin, x.menciones]), [['5684-11', 2], ['10300-05', 1]]);
+  assert.equal(r.resultados[0].url, 'https://datos.bcn.cl/recurso/cl/documento/2/seccion/b');
+  await conFetch(f, () => d.buscarDiscusiones('listas de espera')); assert.equal(n, 1);
+  await assert.rejects(conFetch(async () => resp(500, ''), () => d.buscarDiscusiones('otra cosa')), e => e.status === 502);
+  await assert.rejects(d.buscarDiscusiones(' , '), e => e.status === 400);
+});

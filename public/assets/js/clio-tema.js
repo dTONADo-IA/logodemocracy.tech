@@ -145,6 +145,14 @@ window.ClioTema = function (c) {
     lobby: 'Una reunión registrada es una coincidencia que vale la pena mirar, no una prueba de influencia.',
     leyes: 'Que exista un proyecto no significa que sea ley. Abre su expediente para ver en qué quedó.'
   };
+  // Segunda búsqueda, a pedido: dentro de lo que se discutió, no solo en los títulos.
+  function htmlDisc() {
+    var d = panel.disc, h = '<h4>En lo que se discutió en el Congreso</h4>';
+    if (!d) return h + '<p class="ca-help">La búsqueda anterior solo revisa títulos. Esta busca dentro de las sesiones e informes de cada proyecto y puede tardar hasta un minuto.</p><button class="clio-btn" type="button" data-ct="discusiones">Buscar en las discusiones</button><div id="ctDisc" aria-live="polite">' + (panel.discError ? '<div class="ca-note ca-note--warn">' + esc(panel.discError) + '</div>' : '') + '</div>';
+    h += '<p class="ca-help">Busqué: <b data-no-i18n>' + esc(d.buscado) + '</b></p>';
+    if (!d.resultados.length) return h + '<p>No encontré menciones. Escribe las palabras con sus tildes o prueba con otras.</p>';
+    return h + '<p class="ca-help">Que se haya mencionado al tratar un proyecto no significa que el proyecto trate de eso. Abre el documento para leer el contexto.</p>';
+  }
   function htmlRes(p) {
     if (panel.error) return '<div class="ca-note ca-note--warn">' + esc(panel.error) + '</div>';
     if (!panel.items) return '';
@@ -154,6 +162,7 @@ window.ClioTema = function (c) {
     if (r.temas && r.temas.hay_mas) h += '<div class="ca-note ca-note--warn">Hay más audiencias de las que muestro. Acorta el período o usa palabras más precisas.</div>';
     if (!panel.items.length) h += '<p>No encontré nada con esas palabras. Eso no prueba que no exista: prueba con otras palabras o con otro período.</p>';
     panel.items.forEach(function (x, k) {
+      if (x.disc && !(panel.items[k - 1] || {}).disc) h += htmlDisc();
       var ya = hechosDe(S.inv, p.id).some(function (n) { return n.url === x.url; });
       h += '<div class="ca-row"><div class="ca-row-main"><div class="ca-date">' + (x.fecha ? c.fecha(x.fecha) : 'sin fecha') + '</div><a href="' + esc(x.url) + '" target="_blank" rel="noopener" data-no-i18n lang="es">' + esc(x.titulo) + ' ↗</a>' +
         (x.parte ? '<p>' + (x.falta && x.falta.length ? 'El título no menciona: <b data-no-i18n>' + esc(x.falta.join(', ')) + '</b>' : 'Coincide solo con una parte de tus palabras.') + '</p>' : '') +
@@ -161,6 +170,7 @@ window.ClioTema = function (c) {
         (x.boletin ? '<p><a href="#exp/' + encodeURIComponent(x.boletin) + '">Abrir su expediente en Clío</a></p>' : '') + '</div>' +
         '<button class="ca-pin" data-ct-guardar="' + k + '" aria-pressed="' + ya + '" aria-label="Guardar como hecho"' + (ya ? ' disabled' : '') + '>' + (ya ? '✓' : '+') + '</button></div>';
     });
+    if (panel.f === 'leyes' && !panel.items.some(function (x) { return x.disc; })) h += htmlDisc();
     if (r.sin_fecha && r.sin_fecha.length) h += '<details><summary class="ca-more">Noticias sin fecha verificable</summary><ul class="ct-hechos">' + r.sin_fecha.map(function (a) { return '<li><a href="' + esc(a.url) + '" target="_blank" rel="noopener" data-no-i18n>' + esc(a.titulo) + ' ↗</a></li>'; }).join('') + '</ul></details>';
     if (r.guiadas && !panel.items.length) h += '<p class="ca-help">También puedes buscar a mano:</p><div class="ca-ex">' + r.guiadas.map(function (g) { return '<a class="ca-chip" href="' + esc(g.url) + '" target="_blank" rel="noopener">' + esc(g.nombre) + ' ↗</a>'; }).join('') + '</div>';
     return h;
@@ -239,7 +249,7 @@ window.ClioTema = function (c) {
     if (ev.target.id !== 'ctBuscar') return;
     ev.preventDefault();
     var p = panel, pal = document.getElementById('ctPal').value.trim(), fe = '', dias = 45; if (!pal) return;
-    p.palabras = pal; p.items = p.error = p.res = null;
+    p.palabras = pal; p.items = p.error = p.res = p.disc = p.discError = null;
     if (p.f !== 'leyes') {
       p.periodo = document.getElementById('ctPer').value; p.fecha = document.getElementById('ctFecha').value;
       if (p.periodo === 'fecha') { fe = p.fecha; if (!fe) { document.getElementById('ctFecha').focus(); return; } } else { dias = +p.periodo / 2; fe = hoy(dias); }
@@ -271,6 +281,19 @@ window.ClioTema = function (c) {
       repintar(); var pn = document.getElementById('ctPanel'); if (pn) pn.scrollIntoView({ block: 'nearest' }); return;
     }
     if (a === 'cerrar-panel') { panel = null; repintar(); return; }
+    if (a === 'discusiones') {
+      var pd = panel; t.disabled = true; pd.discError = null;
+      LDEspera.en(document.getElementById('ctDisc'), 'buscar', 'Buscando en las discusiones del Congreso (puede tardar hasta un minuto)…');
+      api('/discusiones?q=' + encodeURIComponent(pd.palabras)).then(function (r) {
+        pd.disc = r;
+        pd.items = pd.items.concat(r.resultados.map(function (x) {
+          return { disc: true, titulo: x.titulo, fecha: x.fecha, url: x.url, boletin: x.boletin,
+            nota: { texto: 'Se mencionó «' + r.buscado + '» al tratar el proyecto «' + x.titulo + '» (boletín ' + x.boletin + ')', fuente: 'Biblioteca del Congreso Nacional' } };
+        }));
+      }).catch(function (e) { pd.discError = LDEspera.texto(e); })
+        .then(function () { if (panel === pd && S.inv && S.tab === 'exp' && document.getElementById('ctPanel')) repintar(); });
+      return;
+    }
     if (!editable()) return;
     if (t.hasAttribute('data-ct-guardar')) { var it = panel.items[+t.getAttribute('data-ct-guardar')]; sumarHecho({ texto: it.nota.texto, url: it.url, fuente: it.nota.fuente, fecha: it.fecha, tipo_fecha: it.nota.tipo_fecha }); repintar(); }
     else if (t.hasAttribute('data-ct-quitar')) { var id = t.getAttribute('data-ct-quitar'); if (!confirm(T('¿Quitar este hecho?'))) return; S.inv.notas = S.inv.notas.filter(function (n) { return n.id !== id; }); repintar(); c.guardar(true); }

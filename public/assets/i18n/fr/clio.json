@@ -867,5 +867,13 @@
 "← Mis investigaciones": "← Mes enquêtes",
 "Menciona:": "Mentionne :",
 "El título no menciona:": "Le titre ne mentionne pas :",
-"Ningún título de proyecto de ley menciona:": "Aucun titre de projet de loi ne mentionne :"
+"Ningún título de proyecto de ley menciona:": "Aucun titre de projet de loi ne mentionne :",
+"En lo que se discutió en el Congreso": "Dans ce qui a été discuté au Congrès",
+"La búsqueda anterior solo revisa títulos. Esta busca dentro de las sesiones e informes de cada proyecto y puede tardar hasta un minuto.": "La recherche précédente ne vérifie que les titres. Celle-ci cherche dans les séances et les rapports de chaque projet et peut prendre jusqu'à une minute.",
+"Buscar en las discusiones": "Chercher dans les discussions",
+"Busqué:": "J'ai cherché :",
+"No encontré menciones. Escribe las palabras con sus tildes o prueba con otras.": "Aucune mention trouvée. Écris les mots avec leurs accents en espagnol ou essaie-en d'autres.",
+"Que se haya mencionado al tratar un proyecto no significa que el proyecto trate de eso. Abre el documento para leer el contexto.": "Une mention lors de l'examen d'un projet ne signifie pas que le projet porte sur ce sujet. Ouvre le document pour lire le contexte.",
+"Buscando en las discusiones del Congreso (puede tardar hasta un minuto)…": "Recherche dans les discussions du Congrès (cela peut prendre jusqu'à une minute)…",
+"La Biblioteca del Congreso no respondió a tiempo. Intenta de nuevo en un rato.": "La Bibliothèque du Congrès n'a pas répondu à temps. Réessaie dans un moment."
 }
