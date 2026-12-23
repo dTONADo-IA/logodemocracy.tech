@@ -105,6 +105,7 @@ Está publicado en `www.logodemocracy.tech` todo lo unido a `main` hasta el pull
 - **Lobby** (`lobby.js`): consulta InfoLobby (`datosinfolobby.cplt.cl/sparql`), cuyo índice distingue tildes. Muestra lo que dice el registro: una audiencia es una coincidencia, no una prueba. Tope por conexión: `CLIO_LOBBY_IP_HORA`.
 - **Prensa** (`prensa.js`): toma la fecha del enlace o de los metadatos del medio. Solo abre medios de `MEDIOS_CL`, también al redirigir. Cada búsqueda nueva gasta créditos de Tavily.
 - **Texto inicial y final** (`textos.js`, ruta `/api/clio/textos/:boletin`): compara, sin IA, el texto con que ingresó el proyecto y el último que aprobó el Congreso, párrafo contra párrafo. Lee los documentos abiertos de la BCN (`datos.bcn.cl/recurso/cl/documento/<id>.xml`), que vienen en dos formatos; algunos responden 500 y entonces se usa el otro documento de la misma fecha. Dice qué cambió, no por qué ni quién lo propuso. Renumerar no cuenta como cambio. Usa la copia incluida en `data/textos-copia.json` mientras los documentos sean los mismos; se actualiza con `node scripts/clio/copiar-textos.js`. Tope por conexión: `CLIO_TEXTOS_IP_HORA` (30). LeyChile rechaza las consultas automáticas: solo se enlaza.
+- **Pregunta inicial** (`buscador.js`): `CHARLA` quita de la pregunta, no del índice, palabras que no dicen el tema («inquieta», «pasando»). Los campos `ca-libre` crecen con el texto; Enter envía. Está propuesto investigar sin partir de una ley: hoy `boletin` es obligatorio en `ClioInvestigacion`.
 - **Estados de una investigación:** borrador, en revisión, publicada, devuelta y cerrada. Una cerrada es de solo lectura, no se publica y se puede reabrir.
 - **Crear contenido:** arma borradores en español, sin IA, con fuentes e hipótesis señaladas (`redactar` en `assets/js/clio-app.js`).
 
@@ -130,7 +131,7 @@ Está publicado en `www.logodemocracy.tech` todo lo unido a `main` hasta el pull
 - `npm test`: Sophia, Logos, límites, presupuesto, cupos, cierre de Clío, idiomas, esperas y menú.
 - `npm run test:rf`, `npm run test:clio`, `npm run test:agora`.
 - `tests/sitio/menu-pc.test.js` compara cada página con la lista de `scripts/sincronizar_menu_pc.py`: si cambia un texto del menú, cambia también esa lista.
-- Al 22 de diciembre de 2026 pasan todas: 112 generales, 26 de Clío, 29 de Ágora y la del tutor.
+- Al 22 de diciembre de 2026 pasan todas: 112 generales, 27 de Clío, 29 de Ágora y la del tutor.
 - Las pruebas no deben llamar a la IA real, a la base de datos ni a producción.
 
 ## Cuidados al trabajar
@@ -142,5 +143,5 @@ Está publicado en `www.logodemocracy.tech` todo lo unido a `main` hasta el pull
 - `scripts/sincronizar_menu_pc.py` reescribe páginas incluso con `--help`.
 - Subir `VERSION` en el motor invalida la caché de Academia y vuelve a gastar IA.
 - Unir a `main` publica el sitio de inmediato en Vercel. Trabajar en una rama y abrir un pull request.
-- Los reportes van en `documentos/`, con fecha en el nombre, y versión si hay más de uno en el día.
+- Los reportes van en `documentos/Reportes/`, con fecha en el nombre, y versión si hay más de uno en el día. Ahí queda solo el vigente; los demás, en `Anteriores/`.
 - `.claude/agents/` contiene 11 agentes especializados del proyecto.

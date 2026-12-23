@@ -110,6 +110,14 @@ test('votación: acepta el número de la Cámara y el identificador del expedien
   await assert.rejects(() => F.camaraVotacionDetalle('abc'), /no válida/);
 });
 
+test('búsqueda: una pregunta larga usa solo las palabras del tema', () => {
+  const pal = q => buscarTema(q).terminos.map(t => t.palabra);
+  assert.deepEqual(pal('Me inquieta saber qué está pasando con el agua del río Mapocho, cuál es el nivel de su contaminación y quiénes son los responsables'), ['agua', 'rio', 'mapocho', 'contaminacion']);
+  assert.deepEqual(buscarTema('Quiero entender por qué sube tanto la cuenta de la luz').resultados.map(r => r.boletin), buscarTema('la cuenta de la luz').resultados.map(r => r.boletin));
+  // Si la pregunta no tiene otra cosa, se busca igual con lo que hay.
+  assert.ok(pal('quiénes son los responsables').length > 0);
+});
+
 test('búsqueda: primero lo que coincide con todas las palabras y se explica lo que falta (A5)', () => {
   const r = buscarTema('humedales urbanos');
   assert.ok(r.resultados.length > 0);
