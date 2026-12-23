@@ -216,3 +216,4 @@ button.ca-item[disabled] { opacity: .6; cursor: default; }
 .ct-faltan { padding-inline-start: 20px; }
 .ct-pasos { padding-inline-start: 20px; margin: 10px 0; display: grid; gap: 8px; }
 .ca input[type=date] { width: 100%; max-width: 240px; box-sizing: border-box; min-height: 44px; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--ld-border); background: var(--ld-surface, var(--ld-card)); color: var(--ld-text); font: 400 16px "IBM Plex Sans", sans-serif; }
+.ca-par { margin-top: 32px; border-top: 1px solid var(--ld-border); }

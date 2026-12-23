@@ -92,7 +92,7 @@ window.ClioTema = function (c) {
       '<h1 data-no-i18n>' + esc(i.titulo || i.pregunta || i.guia.inquietud) + '</h1>' +
       '<div class="ca-fin"><a class="clio-btn" href="#contenido/inv/' + esc(i.id) + '">Crear contenido</a>' + (editable() ? '<button class="clio-btn clio-btn--ghost" data-act="cerrar">Cerrar investigación</button>' : i.estado === 'cerrada' ? '<button class="clio-btn" data-act="reabrir">Reabrir para editar</button>' : '') + '</div>' +
       '<div class="ca-tabs" role="tablist">' + b('exp', 'Preguntas') + b('vista', 'Panorama') + b('nb', 'Cuaderno' + (n ? '<small>' + n + '</small>' : '')) + '</div>' +
-      '<div id="caPanel">' + (tab === 'nb' ? c.htmlCuaderno() : tab === 'vista' ? htmlPanorama(i) : htmlPreguntas(i)) + '</div>' + (tab === 'nb' ? '' : '<p class="ca-save" id="caSave" aria-live="polite"></p>') + '</div>';
+      '<div id="caPanel">' + (tab === 'nb' ? c.htmlCuaderno() : tab === 'vista' ? htmlPanorama(i) : htmlPreguntas(i)) + '</div>' + (tab === 'nb' ? '' : '<p class="ca-save" id="caSave" aria-live="polite"></p>') + c.htmlParecidas() + '</div>';
     ajustar();
   }
   function hechoHtml(n, quitar) {
@@ -239,7 +239,7 @@ window.ClioTema = function (c) {
   }
 
   /* ---------- acciones ---------- */
-  function repintar() { var y = window.scrollY; mesa(); window.scrollTo(0, y); }
+  function repintar() { var y = window.scrollY; mesa(); c.verParecidas(); window.scrollTo(0, y); }
   function hoy(menos) { var d = new Date(); d.setDate(d.getDate() - (menos || 0)); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
   function idNuevo(pre) { return pre + Date.now().toString(36) + Math.random().toString(36).slice(2, 5); }
   function sumarHecho(o) {

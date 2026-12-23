@@ -228,6 +228,17 @@ router.get('/investigaciones/:id', db, async (req, res) => {
     res.json(vista(inv));
   } catch (e) { err(res, e); }
 });
+// Otras ya publicadas sobre la misma ley o el mismo tema. Parte de la investigación guardada de quien pregunta: su tema no viaja en la dirección.
+router.get('/parecidas/:id', db, async (req, res) => {
+  try {
+    res.set('Cache-Control', 'no-store');
+    const inv = await Inv.findOne({ _id: req.params.id, userId: req.user._id }).select('boletin guia tituloProyecto titulo pregunta').lean();
+    if (!inv) return res.status(404).json({ error: 'No encontrada' });
+    const l = await Inv.find({ estado: 'publicada', userId: { $ne: req.user._id } }).sort({ publicadaAt: -1 }).limit(500)
+      .select('titulo pregunta boletin guia.inquietud guia.terminos tituloProyecto autorNombre publicadaAt').lean();
+    res.json({ parecidas: require('../services/clio/parecidas').parecidas(inv, l) });
+  } catch (e) { err(res, e); }
+});
 router.put('/investigaciones/:id', db, async (req, res) => {
   try {
     const inv = await Inv.findOne({ _id: req.params.id, userId: req.user._id });
