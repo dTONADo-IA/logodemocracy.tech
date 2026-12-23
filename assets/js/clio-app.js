@@ -60,6 +60,18 @@
     return api('/yo').then(function (d) { S.yo = d; pintarLateral(); return d; }).catch(function () { S.yo = null; return null; });
   }
 
+  /* ---------- campo de texto que crece ----------
+     Muestra completo lo que se escribe, para poder releerlo y corregirlo. Enter envía; Mayús + Enter agrega una línea. */
+  function campoLibre(id, valor, pista, nombre, max, tecla) {
+    return '<textarea class="ca-libre" id="' + id + '" rows="1" maxlength="' + max + '" enterkeyhint="' + tecla + '" placeholder="' + pista + '" aria-label="' + nombre + '">' + esc(valor || '') + '</textarea>';
+  }
+  function crecer(t) { if (!t) return; t.style.height = 'auto'; t.style.height = (t.scrollHeight + t.offsetHeight - t.clientHeight) + 'px'; }
+  root.addEventListener('input', function (ev) { if (ev.target.classList.contains('ca-libre')) crecer(ev.target); });
+  root.addEventListener('keydown', function (ev) {
+    if (ev.key !== 'Enter' || ev.shiftKey || ev.isComposing || !ev.target.classList.contains('ca-libre')) return;
+    ev.preventDefault(); ev.target.form.requestSubmit();
+  });
+
   /* ---------- lateral ---------- */
   function pintarLateral() {
     var n = document.getElementById('clioSideNav'); if (!n) return;
@@ -77,7 +89,7 @@
       '<div class="ca-doors">' +
         '<section class="ca-door ca-door--main"><span class="ca-badge">Beta</span><h2 style="margin:0">Investigar</h2>' +
           '<p>Toda investigación empieza con una inquietud. Cuéntale a Clío qué quieres entender y te mostrará los proyectos de ley que tratan ese tema.</p>' +
-          '<form class="ca-search" id="caBuscarF" role="search"><input type="search" id="caQ" placeholder="¿Qué te inquieta?" aria-label="¿Qué te inquieta?"><button class="clio-btn clio-btn--primary" type="submit">Buscar</button></form>' +
+          '<form class="ca-search" id="caBuscarF" role="search">' + campoLibre('caQ', '', '¿Qué te inquieta?', '¿Qué te inquieta?', 400, 'search') + '<button class="clio-btn clio-btn--primary" type="submit">Buscar</button></form>' +
           '<div class="ca-ex">' + ['la cuenta de la luz', 'las pensiones', 'la sequía y el agua', 'las deudas con los bancos'].map(function (q) { return '<button class="ca-chip" data-q="' + q + '">' + q + '</button>'; }).join('') + '</div><p class="ca-help">Si ya conoces el número de boletín de un proyecto, también puedes escribirlo.</p>' +
         '</section>' +
         '<section class="ca-door"><h2 style="margin:0">Investigaciones publicadas</h2>' +
@@ -101,9 +113,10 @@
   function vBuscar(q) {
     root.innerHTML = '<div class="ca"><a class="ca-back" href="#">← Clío</a><h1>Investigar</h1>' +
       '<p class="ca-lead">Cuéntale a Clío qué te inquieta, con tus palabras. Clío busca los proyectos de ley que tratan ese tema y te muestra qué palabras usó para buscar.</p>' +
-      '<form class="ca-search" id="caBuscarF" role="search"><input type="search" id="caQ" value="' + esc(q || '') + '" placeholder="¿Qué te inquieta?" aria-label="¿Qué te inquieta?"><button class="clio-btn clio-btn--primary" type="submit">Buscar</button></form>' +
+      '<form class="ca-search" id="caBuscarF" role="search">' + campoLibre('caQ', q, '¿Qué te inquieta?', '¿Qué te inquieta?', 400, 'search') + '<button class="clio-btn clio-btn--primary" type="submit">Buscar</button></form>' +
       '<div id="caRes">' + (q ? LDEspera.html('buscar', 'Consultando al Congreso…', 'Los datos vienen de los sitios oficiales, que a veces responden lento.') : '') + '</div></div>';
     document.getElementById('caBuscarF').addEventListener('submit', function (e) { e.preventDefault(); var v = document.getElementById('caQ').value.trim(); if (v) go('#buscar/' + encodeURIComponent(v)); });
+    crecer(document.getElementById('caQ'));
     if (!q) { document.getElementById('caQ').focus(); return; }
     try { sessionStorage.setItem('clio-inquietud', q); } catch (e) {}
     api('/buscar?q=' + encodeURIComponent(q)).then(function (d) {
@@ -583,7 +596,7 @@
           (ed ? '<div class="ca-actions"><button class="clio-btn clio-btn--primary" data-aplicar="' + k + '">Aplicar</button></div>' : '') + '</div>';
       }
     });
-    h += '</div><form class="ca-search" id="caChatF"><input type="text" id="caChatIn" maxlength="1200" placeholder="Escribe aquí…" aria-label="Mensaje para el asistente"><button class="clio-btn clio-btn--primary" type="submit">Enviar</button></form><p class="ca-save" id="caChatMsg" aria-live="polite">' + (S.restantes != null ? S.restantes + ' mensajes disponibles hoy' : '') + '</p>';
+    h += '</div><form class="ca-search" id="caChatF">' + campoLibre('caChatIn', '', 'Escribe aquí…', 'Mensaje para el asistente', 1200, 'send') + '<button class="clio-btn clio-btn--primary" type="submit">Enviar</button></form><p class="ca-save" id="caChatMsg" aria-live="polite">' + (S.restantes != null ? S.restantes + ' mensajes disponibles hoy' : '') + '</p>';
     h += '<h2>Recetas</h2><ul class="ca-list">' + (S.estante ? S.estante.recetas : []).map(function (r) {
       var act = c.receta === r.id;
       return '<li><button class="ca-item" data-receta="' + esc(r.id) + '"' + (ed ? '' : ' disabled') + '><span class="ca-item-t">' + esc(r.nombre) + (act ? '<span class="ca-estado ca-estado--publicada">En uso</span>' : '') + '</span><span class="ca-item-m">' + esc(r.para) + '</span></button></li>';
@@ -612,7 +625,7 @@
       var c = document.getElementById('caChat'); if (c && c.lastElementChild) c.lastElementChild.scrollIntoView({ block: 'end' });
     }).catch(function (e) {
       S.inv.chat.pop(); pintarMesa(); var m3 = document.getElementById('caChatMsg'); if (m3) m3.textContent = LDEspera.texto(e);
-      var inp = document.getElementById('caChatIn'); if (inp) inp.value = txt;
+      var inp = document.getElementById('caChatIn'); if (inp) { inp.value = txt; crecer(inp); }
     });
   }
 

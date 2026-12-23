@@ -50,8 +50,11 @@ const SINONIMOS = [
 
 // Grupos que solo matizan (precio, cuenta…): suman puntaje, pero no bastan por sí solos
 const GENERICOS = ['precio'];
+// Palabras con que se cuenta una inquietud, pero que no dicen el tema. Se quitan solo de la pregunta, no del índice.
+const CHARLA = new Set('inquieta inquietud preocupa preocupacion saber entender comprender averiguar investigar conocer quiero quisiera gustaria necesito creo pasa pasando paso ocurre ocurriendo ocurrio sucede sucediendo quienes cuanto cuanta cuantos cuantas nivel niveles responsable responsables culpable culpables detras realmente'.split(' ').map(raiz));
 function interpretar(texto) {
-  const base = [...new Set(tokens(texto))];
+  const todas = [...new Set(tokens(texto))], tema = todas.filter(t => !CHARLA.has(t));
+  const base = tema.length ? tema : todas;
   return base.slice(0, 8).map(t => {
     const g = SINONIMOS.find(gr => gr.some(s => s === t || (t.length > 4 && s.startsWith(t)) || (s.length > 4 && t.startsWith(s))));
     return { palabra: t, variantes: [...new Set([t].concat(g || []))].slice(0, 10), generico: !!g && GENERICOS.includes(g[0]) };
