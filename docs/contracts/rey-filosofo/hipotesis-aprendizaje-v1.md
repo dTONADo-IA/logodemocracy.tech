@@ -94,6 +94,16 @@ Zona de cada episodio cerrado:
 
 Los estados son palabras (`inicial`, `sostenida`, `en_revision`, `cuestionada`). Cada hipótesis trae su «porqué» en lenguaje simple y los identificadores de la evidencia que la sostiene. El motor es una función pura: la misma evidencia produce siempre el mismo resultado (se prueba en `hypothesisEngine.test.js`).
 
+### 4.5 Segunda vuelta de microtests (`hipotesis-1.2.0`)
+
+Función nueva `rf-crecimiento`; reglas en `services/rf/crecimiento.js`. Son tres preguntas nuevas sobre una sola dimensión, y solo se proponen con una razón que la persona puede leer, en este orden:
+
+1. `cuestionada`: dijo que esa parte de su perfil no la representa.
+2. `practica`: su práctica en la Academia apunta a otra forma, y sumó al menos 3 interacciones desde el último microtest de esa dimensión.
+3. `interaccion`: sumó al menos 12 interacciones desde ese microtest.
+
+Se guarda como `microtest_resultado` con `testId` `repaso_*`, `vuelta`, `razon` y `counts`. El servidor calcula los indicadores y nunca los envía al navegador. Rutas: `GET` y `POST /aprendizaje/crecimiento`.
+
 ## 5. Del perfil a la respuesta
 
 `pedagogyFor(hipótesis, documento)` entrega al tutor solo hipótesis no cuestionadas:

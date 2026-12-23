@@ -8,6 +8,7 @@
 // (assets/js/platform/insignias.js), con el mismo catálogo.
 
 'use strict';
+var motor = require('./hypothesisEngine');
 
 function uniq(a) { return a.filter(function (x, i) { return x != null && a.indexOf(x) === i; }); }
 function t(ev) { var d = new Date(ev.createdAt || ev.t || 0).getTime(); return isNaN(d) ? 0 : d; }
@@ -27,9 +28,41 @@ function enesimoDistinto(lista, n, clave) {
   return 0;
 }
 
+function esRepaso(ev) { return /^repaso_/.test(String(ev.observation.testId)); }
+function dia(ev) { return fecha(t(ev)); }
+
+// Logros de conversación. Se suman solo cuando la función «rf-crecimiento» está activa.
+var CONVERSACION = {
+  'conversa-tres-textos': function (e) { return enesimoDistinto(e.of('tutor_interaccion'), 3, function (ev) { return ev.context.documentId; }); },
+  // Explicó una idea, no le resultó, y en la misma conversación volvió a intentarlo y lo logró.
+  'conversa-insistir': function (e) {
+    var fallo = {}, l = e.of('tutor_reformulacion');
+    for (var i = 0; i < l.length; i++) {
+      var id = l[i].episodeId; if (!id) continue;
+      if (l[i].observation.verdict !== 'logrado') fallo[id] = true; else if (fallo[id]) return t(l[i]);
+    }
+    return 0;
+  },
+  // Logró explicar una idea con menos ayuda que en alguna conversación anterior.
+  'conversa-menos-ayuda': function (e) {
+    var max = 0, l = e.episodios;
+    for (var i = 0; i < l.length; i++) { if (l[i].level < max) return l[i].t; max = Math.max(max, l[i].level); }
+    return 0;
+  },
+  'conversa-volver': function (e) {
+    var primero = {}, l = e.of('tutor_interaccion');
+    for (var i = 0; i < l.length; i++) {
+      var d = l[i].context.documentId; if (!d) continue;
+      if (!primero[d]) primero[d] = dia(l[i]); else if (primero[d] !== dia(l[i])) return t(l[i]);
+    }
+    return 0;
+  },
+  'conversa-segunda-vuelta': function (e) { return enesimo(e.of('microtest_resultado').filter(esRepaso), 1); }
+};
+
 var REGLAS = {
   // Rey Filósofo · punto de partida
-  'perfil-intuicion': function (e) { return enesimoDistinto(e.of('microtest_resultado'), 5, function (ev) { return ev.observation.testId; }); },
+  'perfil-intuicion': function (e) { return enesimoDistinto(e.of('microtest_resultado'), 5, function (ev) { return esRepaso(ev) ? null : ev.observation.testId; }); },
   'perfil-discute': function (e) { return enesimo(e.of('cuestionamiento'), 1); },
 
   // Academia
@@ -76,17 +109,19 @@ function preparar(evidence) {
     return ev.observation.mode && ev.observation.mode !== 'pregunta' && ev.observation.mode !== 'seguimiento';
   }).map(function (ev) { return ev.episodeId; }));
   var sinAyuda = logradas.filter(function (ev) { return ev.episodeId && conAyuda.indexOf(ev.episodeId) < 0; });
-  return { of: of, logradas: logradas, sinAyuda: sinAyuda };
+  var episodios = motor._buildEpisodes(evidence).map(function (ep) { return ep.outcome; })
+    .filter(function (o) { return o && o.verdict === 'logrado'; }).sort(function (a, b) { return a.t - b.t; });
+  return { of: of, logradas: logradas, sinAyuda: sinAyuda, episodios: episodios };
 }
 
 /** → { 'academia-primera-idea': '2026-12-19', … } solo las ganadas. */
-function calcular(evidence) {
-  var e = preparar(evidence), out = {};
-  Object.keys(REGLAS).forEach(function (id) {
-    var ms = REGLAS[id](e);
+function calcular(evidence, conConversacion) {
+  var e = preparar(evidence), out = {}, reglas = conConversacion ? Object.assign({}, REGLAS, CONVERSACION) : REGLAS;
+  Object.keys(reglas).forEach(function (id) {
+    var ms = reglas[id](e);
     if (ms) out[id] = fecha(ms);
   });
   return out;
 }
 
-module.exports = { calcular: calcular, IDS: Object.keys(REGLAS) };
+module.exports = { calcular: calcular, IDS: Object.keys(REGLAS), IDS_CONVERSACION: Object.keys(CONVERSACION) };

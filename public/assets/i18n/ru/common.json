@@ -278,5 +278,18 @@
 "Clío: sanciones ambientales": "Clío: экологические санкции",
 "Busca sola en el registro de sanciones firmes. Apagada, Clío solo enlaza el sitio oficial.": "Сама ищет в реестре окончательных санкций. Если выключена, Clío только даёт ссылку на официальный сайт.",
 "Confirmación de correo": "Подтверждение почты",
-"Envía un enlace al registrarse y exige el correo confirmado para los permisos del equipo. Antes de activarla, comprueba que el correo llegue.": "Отправляет ссылку при регистрации и требует подтверждённую почту для прав команды. Перед включением проверь, что письмо доходит."
+"Envía un enlace al registrarse y exige el correo confirmado para los permisos del equipo. Antes de activarla, comprueba que el correo llegue.": "Отправляет ссылку при регистрации и требует подтверждённую почту для прав команды. Перед включением проверь, что письмо доходит.",
+"Conversar para pensar": "Говорить, чтобы думать",
+"Tres conversaciones": "Три разговора",
+"Conversar con el tutor sobre tres textos distintos.": "Поговорить с наставником о трёх разных текстах.",
+"Lo intentaste otra vez": "Ещё одна попытка",
+"Lograr explicar una idea que al comienzo no te resultó.": "Суметь объяснить идею, которая сначала не получилась.",
+"Con menos ayuda": "С меньшей помощью",
+"Explicar una idea con menos ayuda que en una conversación anterior.": "Объяснить идею с меньшей помощью, чем в прежнем разговоре.",
+"Volviste a la idea": "Возвращение к идее",
+"Retomar otro día una conversación sobre el mismo texto.": "В другой день вернуться к разговору о том же тексте.",
+"Te volviste a mirar": "Новый взгляд на себя",
+"Responder una segunda vuelta de microtests.": "Ответить на второй круг микротестов.",
+"Rey Filósofo: logros y segunda vuelta": "Rey Filósofo: достижения и второй круг",
+"Logros por conversar, «Antes y ahora» y microtests nuevos según lo que cada persona hace.": "Достижения за разговоры, «Раньше и сейчас» и новые микротесты в зависимости от того, что делает каждый человек."
 }

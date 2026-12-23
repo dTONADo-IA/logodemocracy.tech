@@ -417,3 +417,18 @@ details.rf-ins-mod { border-top: 1px solid var(--ld-border); scroll-margin-top: 
 .rf-ins-mod[open] summary::after { transform: rotate(-135deg); }
 .md-main .document-content .rf2 .rf-ins-mod summary h3, .rf-ins-mod summary h3 { margin: 0; font: 600 17px/1.35 Inter, system-ui, sans-serif; color: var(--ld-text); }
 .rf-ins-count { font-size: 14px; color: var(--ld-muted); }
+
+/* Crecimiento: «Antes y ahora» y segunda vuelta de microtests */
+.rf-cre{margin:32px 0}
+.rf-cre-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:28px;margin-top:18px}
+.rf-cre-idea{margin:0;padding-left:16px;border-left:2px solid var(--ld-border)}
+.rf-cre-idea:last-child{border-left-color:var(--ld-accent)}
+.rf-cre-idea h3{margin:0;font-size:1rem}
+.rf-cre-idea blockquote{margin:10px 0;font-family:Fraunces,Georgia,serif;font-size:1.12rem;line-height:1.5;overflow-wrap:anywhere}
+.rf-cre-ayuda{margin:0;color:var(--ld-muted);font-size:.94rem}
+.rf-cre-preg{border:0;background:none;margin:24px 0;padding:0;min-width:0}
+.rf-cre-preg legend{padding:0;margin-bottom:8px;font-weight:600;line-height:1.45}
+.rf-cre-preg label{display:flex;gap:12px;align-items:flex-start;min-height:44px;padding:10px 12px;border:1px solid var(--ld-border);border-radius:8px;margin-top:8px;cursor:pointer}
+.rf-cre-preg label:has(input:checked){border-color:var(--ld-accent)}
+.rf-cre-preg input{margin:4px 0 0;accent-color:var(--ld-accent);flex:none}
+.rf-cre-preg label:focus-within{outline:2px solid var(--ld-accent);outline-offset:2px}

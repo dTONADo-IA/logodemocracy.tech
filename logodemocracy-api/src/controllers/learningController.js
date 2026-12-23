@@ -262,6 +262,35 @@ exports.recordLectura = async (req, res, next) => {
 };
 
 
+// Función nueva «rf-crecimiento»: la ven todas las personas si está activa; si no, solo administración.
+const conCrecimiento = async req => !!(req.user && req.user.role === 'admin') || require('../../../modules/modulosSitio').activa('rf-crecimiento');
+
+exports.getCrecimiento = async (req, res, next) => {
+  try {
+    const owner = await requireOwner(req, res);
+    if (!owner) return;
+    const crecimiento = require('../services/rf/crecimiento');
+    const evidence = await recorder.load(owner);
+    res.json({ ok: true, siguiente: crecimiento.siguiente(evidence), recorrido: crecimiento.antesYAhora(evidence) });
+  } catch (error) {
+    next(error);
+  }
+};
+
+exports.recordSegundaVuelta = async (req, res, next) => {
+  try {
+    const owner = await requireOwner(req, res);
+    if (!owner) return;
+    const data = require('../services/rf/crecimiento').evaluar(await recorder.load(owner), req.body && req.body.respuestas);
+    if (!data) return res.status(409).json({ error: 'Estas preguntas ya no están vigentes. Recarga la página.' });
+    const doc = await recorder.record(owner, data);
+    if (!doc) return res.status(503).json({ error: 'No se pudo guardar. Intenta de nuevo.' });
+    res.json({ ok: true });
+  } catch (error) {
+    next(error);
+  }
+};
+
 // Insignias calculadas desde la evidencia (las de módulos sin evidencia se dan en el navegador).
 exports.getInsignias = async (req, res, next) => {
   try {
@@ -269,7 +298,7 @@ exports.getInsignias = async (req, res, next) => {
     if (!owner) return;
     const insignias = require('../services/rf/insignias');
     const evidence = await recorder.load(owner);
-    res.json({ ok: true, ganadas: insignias.calcular(evidence) });
+    res.json({ ok: true, ganadas: insignias.calcular(evidence, await conCrecimiento(req)) });
   } catch (error) {
     next(error);
   }

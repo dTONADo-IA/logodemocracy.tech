@@ -17,7 +17,8 @@ const MODULOS = [
   // «Mi cuenta» vive en esta página: en pausa se cierra todo lo demás.
   { id: 'rey-filosofo', nombre: 'Rey Filósofo', detalle: 'Perfil, progreso y microtests. «Mi cuenta» sigue abierta.', paginas: ['rey-filosofo'], cuenta: true, api: ['/api/reyfilosofo/microtests'] },
   { id: 'clio-sanciones', nueva: true, nombre: 'Clío: sanciones ambientales', detalle: 'Busca sola en el registro de sanciones firmes. Apagada, Clío solo enlaza el sitio oficial.', paginas: [], api: ['/api/clio/sanciones'] },
-  { id: 'correo-confirmado', nueva: true, nombre: 'Confirmación de correo', detalle: 'Envía un enlace al registrarse y exige el correo confirmado para los permisos del equipo. Antes de activarla, comprueba que el correo llegue.', paginas: [], api: ['/auth/resend-verification'] }
+  { id: 'correo-confirmado', nueva: true, nombre: 'Confirmación de correo', detalle: 'Envía un enlace al registrarse y exige el correo confirmado para los permisos del equipo. Antes de activarla, comprueba que el correo llegue.', paginas: [], api: ['/auth/resend-verification'] },
+  { id: 'rf-crecimiento', nueva: true, nombre: 'Rey Filósofo: logros y segunda vuelta', detalle: 'Logros por conversar, «Antes y ahora» y microtests nuevos según lo que cada persona hace.', paginas: [], api: ['/api/reyfilosofo/aprendizaje/crecimiento'] }
 ];
 const IDS = new Set(MODULOS.map(m => m.id));
 const RUTAS = MODULOS.flatMap(m => m.api.map(r => ({ r, id: m.id }))).sort((a, b) => b.r.length - a.r.length);
