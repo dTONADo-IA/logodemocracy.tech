@@ -682,7 +682,7 @@
   }
 
   function pintarMesa() {
-    if (S.inv && !S.inv.boletin) { Tema.mesa(); pintarLateral(); return; }
+    if (S.inv && !S.inv.boletin) { Tema.mesa(); pintarLateral(); verParecidas(); return; }
     var e = S.exp, i = S.inv;
     var n = i ? i.pistas.length + i.notas.length : 0;
     root.innerHTML = '<div class="ca"><a class="ca-back" href="' + (i ? '#mis' : '#buscar/' + encodeURIComponent(inquietud() || '')) + '">← ' + (i ? 'Mis investigaciones' : 'Volver a los resultados') + '</a>' +
@@ -690,8 +690,28 @@
       '<h1>' + esc(e.ficha.titulo) + '</h1>' +
       (i ? '<div class="ca-fin"><a class="clio-btn" href="#contenido/inv/' + esc(i.id) + '">Crear contenido</a>' + (editable() ? '<button class="clio-btn clio-btn--ghost" data-act="cerrar">Cerrar investigación</button>' : i.estado === 'cerrada' ? '<button class="clio-btn" data-act="reabrir">Reabrir para editar</button>' : '') + '</div>' : '') +
       '<div class="ca-tabs" role="tablist"><button role="tab" data-tab="exp" aria-selected="' + (S.tab === 'exp') + '">Expediente</button><button role="tab" data-tab="nb" aria-selected="' + (S.tab === 'nb') + '">Cuaderno' + (n ? '<small>' + n + '</small>' : '') + '</button><button role="tab" data-tab="ia" aria-selected="' + (S.tab === 'ia') + '">Asistente</button></div>' +
-      '<div id="caPanel">' + (S.tab === 'exp' ? htmlExpediente() : S.tab === 'nb' ? htmlCuaderno() : htmlAsistente()) + '</div></div>';
-    pintarLateral();
+      '<div id="caPanel">' + (S.tab === 'exp' ? htmlExpediente() : S.tab === 'nb' ? htmlCuaderno() : htmlAsistente()) + '</div>' + (i ? htmlParecidas() : '') + '</div>';
+    pintarLateral(); verParecidas();
+  }
+
+  /* ---------- investigaciones parecidas (función nueva: solo si está activa en el panel de control) ---------- */
+  function htmlParecidas() { return '<section class="ca-par" id="caPar" aria-label="Investigaciones parecidas" hidden></section>'; }
+  function verParecidas() {
+    var i = S.inv; if (!i || !window.LDModulos) return;
+    LDModulos.listo.then(function () {
+      if (!LDModulos.activo('clio-parecidas')) return;
+      if (!S.par || S.par.id !== i.id) S.par = { id: i.id, p: api('/parecidas/' + encodeURIComponent(i.id)) };
+      return S.par.p.then(function (r) {
+        var d = document.getElementById('caPar'); if (!d || !S.inv || S.inv.id !== i.id) return;
+        d.innerHTML = '<h2>Investigaciones parecidas</h2>' + (r.parecidas.length ?
+          '<p class="ca-muted">Ya están publicadas y revisadas. Sus autores no ven tu investigación.</p><ul class="ca-list">' + r.parecidas.map(function (x) {
+            return '<li><a class="ca-item" href="' + (x.url ? esc(x.url) : '#leer/' + esc(x.id)) + '"><span class="ca-item-t"' + (x.url ? '' : ' data-no-i18n') + '>' + esc(x.titulo) + '</span>' +
+              '<span class="ca-item-m">' + origen(x) + (x.autorNombre ? ' · <span data-no-i18n>' + esc(x.autorNombre) + '</span>' : '') + (x.publicadaAt ? ' · ' + fecha(x.publicadaAt) : '') + '</span>' +
+              '<span class="ca-item-m">' + (x.misma_ley ? '<span>Misma ley</span>' : '<span>En común:</span> <span data-no-i18n>' + esc(x.comun.join(', ')) + '</span>') + '</span></a></li>';
+          }).join('') + '</ul>' : '<p class="ca-muted">Todavía no hay investigaciones publicadas sobre un tema parecido.</p>');
+        d.hidden = false;
+      });
+    }).catch(function () { S.par = null; });   // es un complemento: si falla, la mesa sigue igual
   }
 
   /* ---------- acciones de la mesa ---------- */
@@ -1036,13 +1056,13 @@
       .then(function () { go('#revision'); }).catch(function (e) { alert(LDEspera.texto(e)); });
   }
 
-  var Tema = window.ClioTema({ S: S, api: api, esc: esc, fecha: fecha, root: root, go: go, token: token, cargando: cargando, fallo: fallo, guardar: guardar, crecer: crecer, htmlCuaderno: htmlCuaderno, textoAudiencia: textoAudiencia, ESTADOS: ESTADOS });
+  var Tema = window.ClioTema({ S: S, api: api, esc: esc, fecha: fecha, root: root, go: go, token: token, cargando: cargando, fallo: fallo, guardar: guardar, crecer: crecer, htmlCuaderno: htmlCuaderno, htmlParecidas: htmlParecidas, verParecidas: verParecidas, textoAudiencia: textoAudiencia, ESTADOS: ESTADOS });
 
   /* ---------- enrutador ---------- */
   function render() {
     var h = decodeURIComponent(location.hash.replace(/^#/, ''));
     var parts = h.split('/'), r = parts[0], arg = parts.slice(1).join('/');
-    if (r !== 'exp' && r !== 'inv') { S.inv = null; S.exp = null; S.tab = 'exp'; S.abiertas = {}; S.senadoForm = false; S.senadoPrev = null; S.senadoManual = false; S.senadoPaso = 1; S.cv = null; S.prensa = null; S.lobby = null; S.textos = null; }
+    if (r !== 'exp' && r !== 'inv') { S.inv = null; S.exp = null; S.tab = 'exp'; S.abiertas = {}; S.senadoForm = false; S.senadoPrev = null; S.senadoManual = false; S.senadoPaso = 1; S.cv = null; S.prensa = null; S.lobby = null; S.textos = null; S.par = null; }
     if (r === 'buscar') vBuscar(arg);
     else if (r === 'tema') Tema.vTema(arg);
     else if (r === 'exp') vMesa(arg, null);
