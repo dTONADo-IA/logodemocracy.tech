@@ -133,10 +133,10 @@ window.ClioTema = function (c) {
       return { titulo: a.titulo, sub: a.medio, resumen: a.resumen, fecha: a.fecha, url: a.url, nota: { texto: 'Noticia: «' + a.titulo + '»', fuente: a.medio, tipo_fecha: a.tipo_fecha || null } };
     });
     if (f === 'lobby') return ((r.temas && r.temas.audiencias) || []).map(function (a) {
-      return { titulo: a.autoridad, sub: a.asistentes, resumen: a.materia, fecha: a.fecha, url: a.url, nota: { texto: c.textoAudiencia(a), fuente: 'InfoLobby' } };
+      return { menciona: a.menciona, titulo: a.autoridad, sub: a.asistentes, resumen: a.materia, fecha: a.fecha, url: a.url, nota: { texto: c.textoAudiencia(a), fuente: 'InfoLobby' } };
     });
     return (r.resultados || []).slice(0, 15).map(function (x) {
-      return { titulo: x.titulo, sub: x.estado, parte: x.cobertura === 'parte', fecha: x.fecha_ingreso, boletin: x.boletin, url: 'https://www.camara.cl/legislacion/ProyectosDeLey/tramitacion.aspx?prmBOLETIN=' + encodeURIComponent(x.boletin),
+      return { titulo: x.titulo, sub: x.estado, parte: x.cobertura === 'parte', falta: x.no_menciona, fecha: x.fecha_ingreso, boletin: x.boletin, url: 'https://www.camara.cl/legislacion/ProyectosDeLey/tramitacion.aspx?prmBOLETIN=' + encodeURIComponent(x.boletin),
         nota: { texto: 'Proyecto de ley «' + x.titulo + '» (boletín ' + x.boletin + ')', fuente: 'Cámara de Diputadas y Diputados' } };
     });
   }
@@ -150,12 +150,14 @@ window.ClioTema = function (c) {
     if (!panel.items) return '';
     var r = panel.res, h = '<p class="ca-help">' + LIMITE[panel.f] + '</p>';
     if (r.aviso) h += '<div class="ca-note">' + esc(r.aviso) + '</div>';
+    if (r.en_ninguno && r.en_ninguno.length && panel.items.length) h += '<div class="ca-note">Ningún título de proyecto de ley menciona: <b data-no-i18n>' + esc(r.en_ninguno.join(', ')) + '</b></div>';
     if (r.temas && r.temas.hay_mas) h += '<div class="ca-note ca-note--warn">Hay más audiencias de las que muestro. Acorta el período o usa palabras más precisas.</div>';
     if (!panel.items.length) h += '<p>No encontré nada con esas palabras. Eso no prueba que no exista: prueba con otras palabras o con otro período.</p>';
     panel.items.forEach(function (x, k) {
       var ya = hechosDe(S.inv, p.id).some(function (n) { return n.url === x.url; });
       h += '<div class="ca-row"><div class="ca-row-main"><div class="ca-date">' + (x.fecha ? c.fecha(x.fecha) : 'sin fecha') + '</div><a href="' + esc(x.url) + '" target="_blank" rel="noopener" data-no-i18n lang="es">' + esc(x.titulo) + ' ↗</a>' +
-        (x.parte ? '<p>Coincide solo con una parte de tus palabras.</p>' : '') + (x.sub ? '<p data-no-i18n lang="es">' + esc(x.sub) + '</p>' : '') + (x.resumen ? '<p data-no-i18n lang="es">' + esc(x.resumen) + '</p>' : '') +
+        (x.parte ? '<p>' + (x.falta && x.falta.length ? 'El título no menciona: <b data-no-i18n>' + esc(x.falta.join(', ')) + '</b>' : 'Coincide solo con una parte de tus palabras.') + '</p>' : '') +
+        (x.menciona && x.menciona.length ? '<p>Menciona: <b data-no-i18n>' + esc(x.menciona.join(', ')) + '</b></p>' : '') + (x.sub ? '<p data-no-i18n lang="es">' + esc(x.sub) + '</p>' : '') + (x.resumen ? '<p data-no-i18n lang="es">' + esc(x.resumen) + '</p>' : '') +
         (x.boletin ? '<p><a href="#exp/' + encodeURIComponent(x.boletin) + '">Abrir su expediente en Clío</a></p>' : '') + '</div>' +
         '<button class="ca-pin" data-ct-guardar="' + k + '" aria-pressed="' + ya + '" aria-label="Guardar como hecho"' + (ya ? ' disabled' : '') + '>' + (ya ? '✓' : '+') + '</button></div>';
     });

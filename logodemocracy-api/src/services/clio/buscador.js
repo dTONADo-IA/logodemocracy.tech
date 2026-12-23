@@ -10,6 +10,7 @@ let INDICE = null, TOKS = null, DF = null;
 function cargar() {
   if (INDICE) return INDICE;
   try { INDICE = require('./data/indice-proyectos.json'); } catch (e) { INDICE = { proyectos: [] }; }
+  INDICE.proyectos.forEach(p => { p[1] = String(p[1] || '').replace(/&quot;/g, '"').replace(/&#0?39;|&apos;/g, "'").replace(/&amp;/g, '&'); });
   TOKS = INDICE.proyectos.map(p => new Set(tokens(p[1] + ' ' + (p[4] || ''))));
   DF = new Map(); TOKS.forEach(s => s.forEach(t => DF.set(t, (DF.get(t) || 0) + 1)));
   return INDICE;
@@ -64,13 +65,16 @@ function buscarTema(texto, limite = 20) {
   const I = cargar();
   if (!I.proyectos.length) return { disponible: false, terminos: [], resultados: [] };
   const grupos = interpretar(texto);
+  // Cómo escribió la persona cada palabra, para mostrársela igual y no recortada.
+  const escrita = {}; String(texto || '').split(/[^\p{L}\p{N}]+/u).forEach(w => { const k = tokens(w)[0]; if (k && !escrita[k]) escrita[k] = w.toLowerCase(); });
+  const dice = t => escrita[t] || t;
   if (!grupos.length) return { disponible: true, terminos: [], resultados: [] };
   const N = I.proyectos.length;
   const idf = t => Math.log(1 + N / (1 + (DF.get(t) || 0)));
   const res = [];
   const hayTema = grupos.some(g => !g.generico);
   I.proyectos.forEach((p, i) => {
-    const toks = TOKS[i]; let puntaje = 0, grupos_ok = 0, tema_ok = !hayTema; const coinc = [];
+    const toks = TOKS[i]; let puntaje = 0, grupos_ok = 0, literales = 0, tema_ok = !hayTema; const coinc = [];
     let textoNorm = null; // título + materias, para expresiones de varias palabras
     grupos.forEach(g => {
       let mejor = 0, cual = null;
@@ -80,18 +84,21 @@ function buscarTema(texto, limite = 20) {
         const peso = esta ? (k === 0 ? 1.4 : 1) * (partes.length > 1 ? 4 : idf(v)) : 0;
         if (peso > mejor) { mejor = peso; cual = v; }
       });
-      if (mejor) { puntaje += g.generico ? mejor * 0.5 : mejor; grupos_ok++; if (!g.generico) tema_ok = true; coinc.push({ palabra: g.palabra, variante: cual }); }
+      if (mejor) { puntaje += g.generico ? mejor * 0.5 : mejor; grupos_ok++; if (!g.generico) tema_ok = true; coinc.push({ palabra: g.palabra, variante: cual }); if (!g.generico && cual === g.palabra) literales++; }
     });
     // Títulos cortos y centrados en el tema pesan más que menciones de pasada en títulos largos
     const temas = grupos.filter(g => !g.generico); const faltan = temas.filter(g => !coinc.some(c => c.palabra === g.palabra)).map(g => g.palabra);
-    if (grupos_ok && tema_ok) res.push({ i, coinc, faltan, todas: !faltan.length, puntaje: puntaje * (1 + 0.6 * (grupos_ok - 1)) / Math.pow(Math.max(3, toks.size), 0.35) + (p[2] ? (parseInt(p[2], 10) - 2000) * 0.01 : 0) });
+    if (grupos_ok && tema_ok) res.push({ i, coinc, faltan, literales, todas: !faltan.length, puntaje: puntaje * (1 + 0.6 * (grupos_ok - 1)) / Math.pow(Math.max(3, toks.size), 0.35) + (p[2] ? (parseInt(p[2], 10) - 2000) * 0.01 : 0) });
   });
-  // Primero los que coinciden con todas las palabras de la inquietud; después los que coinciden con una parte.
-  res.sort((a, b) => (b.todas - a.todas) || (b.puntaje - a.puntaje));
+  // Primero los que coinciden con todas las palabras de la inquietud. Entre los que coinciden con una parte, primero los que
+  // tienen más palabras escritas por la persona: un sinónimo lejano («clima» por «contaminación») no debe ganarles.
+  res.sort((a, b) => (b.todas - a.todas) || (a.todas ? 0 : b.literales - a.literales) || (b.puntaje - a.puntaje));
   return {
     disponible: true, generado: I.generado, total: res.length, total_todas: res.filter(r => r.todas).length,
+    // Palabras que no aparecen en ningún proyecto, ni ellas ni sus sinónimos.
+    en_ninguno: grupos.filter(g => !res.some(r => r.coinc.some(c => c.palabra === g.palabra)) && !g.variantes.some(v => DF.get(v))).map(g => dice(g.palabra)),
     terminos: grupos.map(g => ({ palabra: g.palabra, variantes: g.variantes })),
-    resultados: res.slice(0, limite).map(r => { const p = I.proyectos[r.i]; return { boletin: p[0], titulo: p[1], fecha_ingreso: p[2], iniciativa: p[3], materias: p[4], fuente: 'Cámara', coincidencias: r.coinc, cobertura: r.todas ? 'todas' : 'parte', faltan: r.faltan }; })
+    resultados: res.slice(0, limite).map(r => { const p = I.proyectos[r.i]; return { boletin: p[0], titulo: p[1], fecha_ingreso: p[2], iniciativa: p[3], materias: p[4], fuente: 'Cámara', coincidencias: r.coinc, cobertura: r.todas ? 'todas' : 'parte', faltan: r.faltan, no_menciona: r.faltan.map(dice) }; })
   };
 }
 module.exports = { buscarTema, interpretar, _tokens: tokens };

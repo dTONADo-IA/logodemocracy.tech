@@ -298,3 +298,28 @@ test('textos: si un documento falla usa el otro de la misma fecha, y sin texto f
   assert.ok(v.final.url.endsWith('/3')); assert.equal(v.totales.modificados, 1);
   await assert.rejects(textos.calcular(TRAM.slice(0, 1), { pausa: 0 }), e => e.status === 404);
 });
+
+test('búsqueda: entre coincidencias parciales gana lo que la persona escribió, y se dice qué palabra no está en ningún proyecto', () => {
+  const r = buscarTema('río Mapocho contaminación calidad del agua');
+  const lit = x => x.coincidencias.filter(c => c.palabra === c.variante).length;
+  const n = r.resultados.filter(x => x.cobertura === 'parte').map(lit);
+  assert.deepEqual(n, [...n].sort((a, b) => b - a));
+  assert.ok(n[0] >= 2);
+  assert.deepEqual(r.en_ninguno, ['mapocho']);
+  assert.ok(r.resultados[0].no_menciona.includes('río') && r.resultados[0].no_menciona.includes('mapocho'));
+  assert.ok(!r.resultados.some(x => /&quot;|&amp;/.test(x.titulo)));
+});
+
+test('lobby: con varios temas, primero la audiencia que coincide con el tema más preciso, aunque sea posterior', async () => {
+  const fila = (id, f, o) => ({ r: { value: 'x/' + id }, f: { value: f }, p: { value: 'A' }, o: { value: o } });
+  const filas = [];
+  for (let i = 0; i < 60; i++) filas.push(fila('c' + i, '2026-05-01', 'Contaminación marina por plásticos'));
+  filas.push(fila('m1', '2026-07-14', 'Estado del RIO Mapocho'), fila('m2', '2026-08-01', 'Contaminacion del río Mapocho'));
+  let url = '';
+  const r = await conFetch(async u => { url = decodeURIComponent(u); return resp(200, { results: { bindings: filas } }); },
+    () => lobby.buscarLobby({ temas: ['río Mapocho', 'contaminación'], fecha: '2026-08-01', dias: 120 }));
+  assert.match(url, /LIMIT 401/);
+  assert.deepEqual(r.temas.audiencias.slice(0, 2).map(a => a.id), ['m2', 'm1']);
+  assert.deepEqual(r.temas.audiencias[0].menciona, ['río Mapocho', 'contaminación']);
+  assert.equal(r.temas.audiencias.length, 40); assert.equal(r.temas.hay_mas, true);
+});

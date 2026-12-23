@@ -237,7 +237,7 @@ async function buscar(texto) {
   }
   const r = require('./buscador').buscarTema(texto2);
   if (!r.disponible) return { tipo: 'tema', resultados: [], terminos: [], avisos: ['El índice de proyectos todavía no está cargado. Mientras tanto, puedes buscar por número de boletín.'] };
-  return { tipo: 'tema', resultados: r.resultados, terminos: r.terminos, total: r.total, indice: r.generado,
+  return { tipo: 'tema', resultados: r.resultados, terminos: r.terminos, en_ninguno: r.en_ninguno, total: r.total, indice: r.generado,
     avisos: r.resultados.length ? [] : ['No encontré proyectos con esas palabras. Prueba describiéndolo de otra forma, por ejemplo con el nombre de la institución o del servicio.'] };
 }
 
