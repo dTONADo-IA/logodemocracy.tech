@@ -3,14 +3,11 @@ const path = require("path");
 const fs = require("fs");
 const cors = require("cors");
 require("dotenv").config();
-const bcrypt = require("bcryptjs");
-const jwt = require("jsonwebtoken");
 const crypto = require("crypto");
 
 // ─── Módulos propios ──────────────────────────────────
 const { connect } = require("./modules/database");
 const { evaluate } = require("./modules/sophiaEvaluationPipeline");
-const { mergeGuestProfileIntoUser } = require("./modules/reyFilosofoService");
 const microtestRoutes = require("./logodemocracy-api/src/routes/microtestRoutes");
 const profileRoutes = require("./logodemocracy-api/src/routes/profileRoutes");
 const authRoutes = require("./logodemocracy-api/src/routes/authRoutes");
@@ -18,21 +15,20 @@ const { getAcademyAnalysis } = require("./modules/sophiaAcademyPipeline");
 const connectDB = require("./logodemocracy-api/src/config/db");
 const { mongooseServerless } = require("./logodemocracy-api/src/config/mongooseServerless");
 const { cupoIA, texto: hayTexto } = require("./logodemocracy-api/src/middlewares/cupoIA");
+const { requireAuth } = require("./logodemocracy-api/src/middlewares/auth");
+const { entradaSegura } = require("./logodemocracy-api/src/middlewares/entradaSegura");
+const { limitar, clientIp: ipDe, num } = require("./logodemocracy-api/src/middlewares/rateLimit");
+
+// El rol se lee siempre de la base de datos, nunca del token.
+const authenticate = [mongooseServerless, requireAuth];
 
 const PROTOCOL = {
   version: "4.0"
 };
 
-// JWT_SECRET es obligatorio: sin él no se firma ni se acepta ningún token.
-function requireJwtSecret() {
-  const secret = process.env.JWT_SECRET;
-  if (!secret) {
-    throw new Error("JWT_SECRET no está configurada");
-  }
-  return secret;
-}
-
 const app = express();
+app.disable("x-powered-by");
+app.set("query parser", "simple"); // ?a[b]=c no se convierte en un objeto
 const PORT = process.env.PORT || 3000;
 
 // IP del cliente detrás del proxy de Vercel (primera de x-forwarded-for).
@@ -121,16 +117,20 @@ app.use((req, res, next) => {
   res.setHeader("X-Frame-Options", "SAMEORIGIN");
   res.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
   res.setHeader("Permissions-Policy", "camera=(), microphone=(), geolocation=()");
+  // Las páginas estáticas las sirve Vercel: sus cabeceras están en vercel.json y deben coincidir.
+  res.setHeader("Content-Security-Policy", "object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'");
   next();
 });
 app.use(express.json({ limit: "10mb" }));
+app.use(entradaSegura);
 app.use(require("./modules/idiomaIA").middleware);
 // express.static(__dirname) servía también el código fuente y la configuración.
 // Se bloquean antes de servir estáticos (los assets públicos siguen igual).
-const BLOQUEADOS_RE = /^\/(app\.js|package(-lock)?\.json|vercel\.json|logodemocracy-api|modules|routes|scripts|tests|docs|cache|analytics|sql|metadata|backup[^/]*|\.(env[^/]*|git|vercel))(\/|$)|\.(py|log|bak|jso)$/i;
+const BLOQUEADOS_RE = /^\/(app\.js|package(-lock)?\.json|vercel\.json|logodemocracy-api|modules|routes|scripts|tests|tools|docs|documentos|auditoria|cache|analytics|sql|metadata|node_modules|backup[^/]*|\.(?!well-known)[^/]+|[^/]+\.(md|csv))(\/|$)|\.(py|log|bak|jso)$/i;
 app.use((req, res, next) => {
   let p = req.path;
   try { p = decodeURIComponent(p); } catch (e) { return res.sendStatus(400); }
+  p = p.replace(/[\\/]+/g, "/"); // "//app.js" es lo mismo que "/app.js"
   if (BLOQUEADOS_RE.test(p)) return res.sendStatus(404);
   next();
 });
@@ -320,160 +320,6 @@ app.post("/api/admin/audit-all", authenticate, soloAdmin, async (req, res) => {
   }
 });
 
-// ─── Autenticación ────────────────────────────────────
-app.post("/api/register", async (req, res) => {
-  console.log("📝 Registro de usuario:", req.body.email);
-
-  try {
-    const { email, password } = req.body;
-
-    if (!email || !password) {
-      return res.status(400).json({
-        error: "Email y contraseña requeridos"
-      });
-    }
-
-    const db = await connect();
-
-    const existing = await db
-      .collection("users")
-      .findOne({ email });
-
-    if (existing) {
-      return res.status(400).json({
-        error: "El usuario ya existe"
-      });
-    }
-
-    const hashed = await bcrypt.hash(password, 10);
-
-    await db.collection("users").insertOne({
-      email,
-      password: hashed,
-      createdAt: new Date(),
-      role: "citizen"
-    });
-
-    console.log("✅ Usuario registrado:", email);
-
-    res.json({
-      message: "Usuario registrado correctamente"
-    });
-  } catch (error) {
-    console.error(
-      "❌ Error en /api/register:",
-      error
-    );
-
-    res.status(500).json({
-      error: "Error interno del servidor"
-    });
-  }
-});
-
-app.post("/api/login", async (req, res) => {
-  console.log("🔑 Intento de login:", req.body.email);
-
-  try {
-    const {
-      email,
-      password,
-      sessionId
-    } = req.body;
-
-    if (!email || !password) {
-      return res.status(400).json({
-        error: "Email y contraseña requeridos"
-      });
-    }
-
-    const db = await connect();
-
-    const user = await db
-      .collection("users")
-      .findOne({ email });
-
-    if (
-      !user ||
-      !(await bcrypt.compare(password, user.password))
-    ) {
-      return res.status(401).json({
-        error: "Credenciales inválidas"
-      });
-    }
-
-    const token = jwt.sign(
-      {
-        userId: user._id,
-        email: user.email,
-        role: user.role || "citizen"
-      },
-      requireJwtSecret(),
-      {
-        expiresIn: "7d"
-      }
-    );
-
-    console.log(
-      "✅ Login exitoso:",
-      email
-    );
-
-    if (sessionId) {
-      try {
-        await mergeGuestProfileIntoUser({
-          userId: user._id.toString(),
-          sessionId
-        });
-      } catch (mergeError) {
-        console.error(
-          "⚠️ No se pudo fusionar perfil invitado:",
-          mergeError.message
-        );
-      }
-    }
-
-    res.json({
-      token,
-      userId: user._id,
-      email: user.email,
-      role: user.role || "citizen"
-    });
-  } catch (error) {
-    console.error(
-      "❌ Error en /api/login:",
-      error
-    );
-
-    res.status(500).json({
-      error: "Error interno del servidor"
-    });
-  }
-});
-
-function authenticate(req, res, next) {
-  const authHeader = req.headers.authorization;
-
-  if (!authHeader) {
-    return res.status(401).json({
-      error: "Token no proporcionado"
-    });
-  }
-
-  try {
-    req.user = jwt.verify(
-      authHeader.split(" ")[1],
-      requireJwtSecret()
-    );
-
-    next();
-  } catch (error) {
-    return res.status(401).json({
-      error: "Token inválido o expirado"
-    });
-  }
-}
-
 // ─── LECTURA PURA DE CACHÉ ─────────────────────────────
 app.get(
   "/api/sophia/analysis/:docId",
@@ -662,13 +508,10 @@ app.post(
   cupoIA("sophia", req => hayTexto(req.body?.text) && req.body.text.trim().length <= 5000),
   async (req, res) => {
     try {
-      const {
-        text,
-        userId
-      } = req.body;
+      const { text } = req.body;
 
       if (
-        !text ||
+        typeof text !== "string" ||
         text.trim().length === 0
       ) {
         return res.status(400).json({
@@ -690,34 +533,6 @@ app.post(
         text
       });
 
-      if (userId) {
-        try {
-          const db = await connect();
-
-          const textHash = crypto
-            .createHash("sha256")
-            .update(text)
-            .digest("hex");
-
-          await db
-            .collection("evaluations")
-            .insertOne({
-              userId,
-              text_hash: textHash,
-              text_preview: text.substring(0, 500),
-              protocol_version: PROTOCOL.version,
-              model_used: "gemini-2.5-flash",
-              evaluated_at: new Date(),
-              result: report
-            });
-        } catch (dbError) {
-          console.error(
-            "❌ Error al guardar en DB:",
-            dbError
-          );
-        }
-      }
-
       res.json(report);
     } catch (error) {
       console.error(
@@ -732,23 +547,22 @@ app.post(
   }
 );
 
+// Los comentarios no exigen cuenta: se limita cuántos llegan por conexión y cuánto miden.
+const cupoComentarios = [mongooseServerless, limitar([
+  { nombre: "comentarios_ip", ventanaSeg: 3600, max: num(process.env.COMENTARIOS_IP_HORA, 30), clave: ipDe }
+], "Demasiados comentarios seguidos. Espera unos minutos.")];
+const textoCorto = (v, max) => (typeof v === "string" && v.trim() ? v.trim().slice(0, max) : null);
+const fechaValida = v => (typeof v === "string" && v.length <= 40 && !isNaN(Date.parse(v)) ? v : new Date().toISOString());
+
 // ─── Feedback de usuarios sobre evaluaciones ───────────
 app.post(
   "/api/sophia/feedback",
+  cupoComentarios,
   async (req, res) => {
     try {
-      const {
-        comentario,
-        texto_evaluado,
-        ird_global,
-        userId,
-        timestamp
-      } = req.body;
+      const comentario = textoCorto(req.body.comentario, 4000);
 
-      if (
-        !comentario ||
-        !comentario.trim()
-      ) {
+      if (!comentario) {
         return res.status(400).json({
           error: "Comentario requerido"
         });
@@ -760,12 +574,8 @@ app.post(
         .collection("feedback")
         .insertOne({
           comentario,
-          texto_evaluado:
-            texto_evaluado || null,
-          userId: userId || null,
-          timestamp:
-            timestamp ||
-            new Date().toISOString(),
+          texto_evaluado: textoCorto(req.body.texto_evaluado, 6000),
+          timestamp: fechaValida(req.body.timestamp),
           created_at: new Date()
         });
 
@@ -797,9 +607,12 @@ const {
   "./modules/logosEvaluationPipeline"
 );
 
+// La página ya limita cada posición a 5.000 caracteres; el servidor también, porque cada texto gasta IA.
+const posicionValida = v => hayTexto(v) && v.trim().length <= 5000;
+
 app.post(
   "/api/logos/compare",
-  cupoIA("logos", req => hayTexto(req.body?.posicionA) && hayTexto(req.body?.posicionB)),
+  cupoIA("logos", req => posicionValida(req.body?.posicionA) && posicionValida(req.body?.posicionB)),
   async (req, res) => {
     try {
       const {
@@ -808,14 +621,20 @@ app.post(
       } = req.body;
 
       if (
-        !posicionA ||
-        !posicionA.trim() ||
-        !posicionB ||
-        !posicionB.trim()
+        !hayTexto(posicionA) ||
+        !hayTexto(posicionB)
       ) {
         return res.status(400).json({
           error:
             "posicionA y posicionB son requeridos"
+        });
+      }
+
+      if (!posicionValida(posicionA) || !posicionValida(posicionB)) {
+        return res.status(400).json({
+          ok: false,
+          code: "LOGOS_INPUT_TOO_LONG",
+          error: "Cada posición puede tener hasta 5.000 caracteres."
         });
       }
 
@@ -870,18 +689,12 @@ app.post(
 // ─── Feedback de usuarios sobre comparaciones de Logos ─────────────────
 app.post(
   "/api/logos/feedback",
+  cupoComentarios,
   async (req, res) => {
     try {
-      const {
-        comentario,
-        validacion,
-        timestamp
-      } = req.body;
+      const comentario = textoCorto(req.body.comentario, 4000);
 
-      if (
-        !comentario ||
-        !comentario.trim()
-      ) {
+      if (!comentario) {
         return res.status(400).json({
           error: "Comentario requerido"
         });
@@ -893,11 +706,7 @@ app.post(
         .collection("logos_feedback")
         .insertOne({
           comentario,
-          validacion:
-            validacion || null,
-          timestamp:
-            timestamp ||
-            new Date().toISOString(),
+          timestamp: fechaValida(req.body.timestamp),
           created_at: new Date()
         });
 
@@ -922,14 +731,6 @@ app.post(
   }
 );
 
-// ─── Endpoint protegido ────────────────────────────────
-app.get(
-  "/api/profile",
-  authenticate,
-  (req, res) => {
-    res.json({
-      user: req.user
-    });
-  }
-);
+app.use(require("./logodemocracy-api/src/middlewares/errorHandler"));
+
 module.exports = app;

@@ -1429,7 +1429,7 @@ const SOPHIA = {
           reader.onload = async (e) => {
             try {
               const typedarray = new Uint8Array(e.target.result);
-              const pdf = await pdfjsLib.getDocument({ data: typedarray }).promise;
+              const pdf = await pdfjsLib.getDocument({ data: typedarray, isEvalSupported: false }).promise;
               let fullText = '';
               for (let i = 1; i <= pdf.numPages; i++) {
                 const page = await pdf.getPage(i);
@@ -1557,8 +1557,7 @@ if (text.length > 5000) {
               signal: controlador.signal,
               headers: Object.assign({ 'Content-Type': 'application/json' }, sophiaSesion()),
               body: JSON.stringify({
-                text,
-                userId: localStorage.getItem('userId') || null
+                text
               })
             });
 
@@ -1772,7 +1771,6 @@ if (text.length > 5000) {
               comentario,
               texto_evaluado: originalText,
               vpa_conteo: evaluationData && evaluationData.vpa ? evaluationData.vpa.conteo : null,
-              userId: localStorage.getItem('userId') || null,
               timestamp: new Date().toISOString()
             })
           });

@@ -64,7 +64,7 @@ async function adoptGuestEvidence(req, sessionId) {
 
 function ownerQuery(owner) {
   if (!owner) return null;
-  return owner.userId ? { userId: owner.userId } : { sessionId: owner.sessionId };
+  return owner.userId ? { userId: owner.userId } : { sessionId: owner.sessionId, userId: null };
 }
 
 async function record(owner, data) {

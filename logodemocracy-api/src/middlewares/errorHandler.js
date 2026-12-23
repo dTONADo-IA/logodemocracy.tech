@@ -1,27 +1,14 @@
-const errorHandler = (err, req, res, next) => {
-  // Loggear el error en el servidor (con stack)
-  console.error(`[Error] ${err.message}`, err.stack);
+// Último recurso para errores no atendidos. El detalle queda en los registros;
+// a la persona solo le llega un mensaje general, sin datos internos.
+'use strict';
 
-  // Determinar el código de estado
-  let statusCode = res.statusCode !== 200 ? res.statusCode : 500;
-
-  // Si el error es un SyntaxError (JSON malformado), forzar 400
-  if (err instanceof SyntaxError && err.status === 400 && 'body' in err) {
-    statusCode = 400;
-  }
-
-  // Construir la respuesta de error (NUNCA incluir stack)
-  const errorResponse = {
-    error: err.message || 'Error interno del servidor de LogoDemocracy'
-  };
-
-  // Si es un error de validación (400) y tenemos un mensaje específico, usarlo
-  if (statusCode === 400 && err.message) {
-    errorResponse.error = err.message;
-  }
-
-  // Enviar respuesta
-  res.status(statusCode).json(errorResponse);
+module.exports = function errorHandler(err, req, res, next) {
+  if (res.headersSent) return next(err);
+  const pedido = Number(err && (err.status || err.statusCode));
+  const status = pedido >= 400 && pedido < 500 ? pedido : (err && err.name === 'CastError' ? 400 : 500);
+  if (status >= 500) console.error('[Error]', req.method, req.path, err && err.message);
+  const mensaje = status === 413 ? 'El contenido enviado es demasiado grande.'
+    : status < 500 ? 'La solicitud no es válida.'
+    : 'Ocurrió un error interno. Intenta de nuevo.';
+  res.status(status).json({ error: mensaje });
 };
-
-module.exports = errorHandler;

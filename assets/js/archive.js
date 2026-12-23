@@ -226,6 +226,22 @@ document.addEventListener("DOMContentLoaded", () => {
 
   document.addEventListener('ld:langchange', function () { if (window.__ldLastDoc) loadDocument(window.__ldLastDoc); });
 
+  // El texto de un documento personal lo escribe la IA: se muestra con formato, nunca se ejecuta.
+  function limpiarHtml(html) {
+    const caja = new DOMParser().parseFromString(html, 'text/html').body;
+    caja.querySelectorAll('script,style,iframe,frame,object,embed,form,input,button,textarea,select,link,meta,base,svg,math,template,noscript').forEach((n) => n.remove());
+    caja.querySelectorAll('*').forEach((n) => {
+      Array.from(n.attributes).forEach((a) => {
+        const k = a.name.toLowerCase();
+        const enlace = k === 'href' || k === 'src';
+        const permitido = ['class', 'title', 'alt', 'colspan', 'rowspan', 'start', 'data-tex', 'data-display'].includes(k);
+        if (enlace ? !/^(https?:|mailto:|#|\/(?!\/))/i.test(a.value.trim()) : !permitido) n.removeAttribute(a.name);
+      });
+      if (n.tagName === 'A') n.setAttribute('rel', 'noopener noreferrer');
+    });
+    return caja.innerHTML;
+  }
+
   async function loadDocument(name) {
     if (!content) return;
 
@@ -261,8 +277,10 @@ document.addEventListener("DOMContentLoaded", () => {
         // Quitar ## Título del principio del body (ya lo insertamos como h1).
         body = body.replace(/^##\s+.*\n+/, '');
 
-        const html = (window.LDMath ? window.LDMath.parse(body) : marked.parse(body));
-        const titleHtml = '<h1>' + (doc.title || '') + '</h1>';
+        const html = limpiarHtml(window.LDMath ? window.LDMath.parse(body) : marked.parse(body));
+        const h1 = document.createElement('h1');
+        h1.textContent = doc.title || '';
+        const titleHtml = h1.outerHTML;
         // Usamos la clase .content existente para heredar todos los estilos
         // de los documentos públicos de Academia.
         content.innerHTML = '<div class="content">' + titleHtml + html + '</div>';
