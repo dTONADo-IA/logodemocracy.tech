@@ -33,6 +33,11 @@ const MAX_FACTUAL_CHECKS = Number(process.env.SOPHIA_MAX_FACTUAL_CHECKS || "8");
  *                       de afirmaciones o errores técnicos en algunas)
  *   no_realizada      → la extracción o verificación falló por completo
  */
+// Vercel corta la solicitud a los 60 segundos y entonces no llega nada. Las
+// etapas con IA terminan antes: es mejor un informe parcial y declarado.
+const TIEMPO_ETAPAS_MS = 34000;
+const TIEMPO_TOTAL_MS = 54000;
+
 console.log(`🧠 Sophia Engine cargado (v${VERSIONS.engine})`);
 
 /**
@@ -43,6 +48,8 @@ console.log(`🧠 Sophia Engine cargado (v${VERSIONS.engine})`);
  * @returns {Object} Informe final de evaluación estructurado por capas
  */
 async function evaluate({ text }) {
+  const inicio = Date.now();
+  const hastaEtapas = inicio + TIEMPO_ETAPAS_MS;
   console.log("📊 Iniciando Pipeline Cognitivo");
   console.log(`📝 Texto recibido (${text?.length || 0} caracteres)`);
 
@@ -65,6 +72,8 @@ async function evaluate({ text }) {
   
   // Etapas que no terminaron bien: el informe lo declara en "completitud".
   const etapasFallidas = [];
+  // Por qué falló la IA (cuota, tiempo, saturada…), sin detalles internos.
+  const motivosIA = new Set();
 
   const semanticTask = (async () => {
     let evidenciasOriginales = localResult.evidencias || [];
@@ -102,9 +111,10 @@ async function evaluate({ text }) {
 
     if (totalActivaciones.length > 0) {
       try {
-        const review = await procesarPenalizaciones(totalActivaciones, text);
+        const review = await procesarPenalizaciones(totalActivaciones, text, hastaEtapas);
         const fallosRevision = review.filter(e => e.revision_semantica?.error_tecnico === true);
         if (fallosRevision.length > 0) {
+          fallosRevision.forEach(e => motivosIA.add(e.revision_semantica.motivo || "otro"));
           etapasFallidas.push(`semantic_review:${fallosRevision.length}_de_${review.length}`);
         }
         const falsosPositivos = review.filter(e => e.revision_semantica?.falso_positivo === true);
@@ -124,7 +134,7 @@ async function evaluate({ text }) {
   const factualTask = (async () => {
     const cobertura = extractionCoverage(text);
     try {
-      const rawClaims = await extractClaims(text);
+      const rawClaims = await extractClaims(text, 20000);
       const normalizedClaims = await normalizeClaims(rawClaims);
       const verificablesTodos = normalizedClaims.filter(c => c.verificable);
       const noAplicables = normalizedClaims.filter(c => !c.verificable);
@@ -132,7 +142,7 @@ async function evaluate({ text }) {
       const verificables = verificablesTodos.slice(0, MAX_FACTUAL_CHECKS);
       const omitidas = verificablesTodos.slice(MAX_FACTUAL_CHECKS);
 
-      const confiabilidad = await verifyClaims(verificables);
+      const confiabilidad = await verifyClaims(verificables, 50000, hastaEtapas);
       confiabilidad.claims_no_aplicables = noAplicables;
       confiabilidad.claims_no_verificados_por_limite = omitidas.map(c => ({
         claim_id: c.claim_id,
@@ -144,7 +154,7 @@ async function evaluate({ text }) {
         ...(confiabilidad.claims_refutados || []),
         ...(confiabilidad.claims_en_conflicto || []),
         ...(confiabilidad.claims_evidencia_insuficiente || [])
-      ].filter(c => c.error_tecnico === true).length;
+      ].filter(c => c.error_tecnico === true && motivosIA.add(c.motivo || "otro")).length;
 
       let estado;
       if (verificablesTodos.length === 0 && !cobertura.truncado) {
@@ -175,6 +185,7 @@ async function evaluate({ text }) {
     } catch (factualError) {
       console.error("❌ Error en verificación factual:", factualError);
       etapasFallidas.push("claim_extraction");
+      motivosIA.add(factualError.motivo || "otro");
       return {
         error: "La verificación factual no está disponible en este momento.",
         estado_verificacion: "no_realizada",
@@ -195,8 +206,11 @@ async function evaluate({ text }) {
   console.log("🤖 PIPELINE STEP 4: Revisión de Gemini...");
   let geminiReview = null;
   try {
-    geminiReview = await generateGeminiReview(text, localResult, confiabilidadFactual, semanticReview);
-    console.log("✅ Revisión de Gemini completada");
+    geminiReview = await generateGeminiReview(text, localResult, confiabilidadFactual, semanticReview, Math.max(12000, inicio + TIEMPO_TOTAL_MS - Date.now()));
+    if (geminiReview && geminiReview.error_tecnico) {
+      etapasFallidas.push("gemini_review");
+      motivosIA.add(geminiReview.motivo);
+    } else console.log("✅ Revisión de Gemini completada");
   } catch (llmError) {
     console.error("❌ Error en Gemini review:", llmError);
     etapasFallidas.push("gemini_review");
@@ -220,6 +234,7 @@ async function evaluate({ text }) {
     completitud: {
       status: etapasFallidas.length === 0 ? "complete" : "partial",
       etapas_fallidas: etapasFallidas,
+      motivos_ia: [...motivosIA],
       verificacion_factual: confiabilidadFactual && confiabilidadFactual.estado_verificacion
     },
     

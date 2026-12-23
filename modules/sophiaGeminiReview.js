@@ -67,7 +67,7 @@ function resumirResultadoLocal(localResult) {
   return { ...resto, total_senales_descartadas: senales_descartadas.length };
 }
 
-async function generateGeminiReview(documentText, localResult, confiabilidadFactual = null, semanticReview = []) {
+async function generateGeminiReview(documentText, localResult, confiabilidadFactual = null, semanticReview = [], timeoutMs) {
 
   // 0. Calcular VPA a partir del mismo resultado que ya produjo el motor.
   //    Esto es lo que se le pasa a Gemini como dato central — no el IRD.
@@ -150,7 +150,7 @@ Devuelve ÚNICAMENTE un objeto JSON válido con la siguiente estructura exacta (
 `;
 
   try {
-    const rawResponse = await askVertex(prompt, undefined, undefined, undefined, "gemini_review");
+    const rawResponse = await askVertex(prompt, undefined, timeoutMs, undefined, "gemini_review");
 
     // Limpiamos la respuesta en caso de que Vertex devuelva el JSON envuelto en markdown
     let cleanJson = rawResponse.replace(/```json/g, '').replace(/```/g, '').trim();
@@ -167,6 +167,8 @@ Devuelve ÚNICAMENTE un objeto JSON válido con la siguiente estructura exacta (
   } catch (error) {
     console.error("[SOPHIA-GEMINI-REVIEW] Error procesando la revisión:", error);
     return {
+      error_tecnico: true,
+      motivo: error.motivo || "otro",
       interpretacion: "No se pudo generar la interpretación semántica.",
       contexto: "Error de conexión, timeout o formato irrecuperable con la capa cognitiva.",
       observaciones: "Requiere revisión manual.",

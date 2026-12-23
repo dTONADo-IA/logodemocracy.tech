@@ -349,6 +349,34 @@ async function guardedGenerate({
 
 
 /* ============================================================
+   VELOCIDAD Y MOTIVO DE LAS FALLAS
+============================================================ */
+
+// Los modelos Gemini 3 «piensan» antes de responder, y eso tarda. Con el nivel
+// bajo alcanzan a responder dentro del minuto que da Vercel.
+// GEMINI_THINKING_LEVEL cambia el nivel; «defecto» deja el del modelo.
+function configRapida() {
+  const nivel = String(process.env.GEMINI_THINKING_LEVEL || 'low').toLowerCase();
+  return nivel === 'defecto' ? {} : { thinkingConfig: { thinkingLevel: nivel.toUpperCase() } };
+}
+
+// Motivo de una falla, sin detalles internos: se puede mostrar en la respuesta.
+function motivoFalla(err) {
+  if (!err) return 'otro';
+  if (err.code === 'AI_DAILY_LIMIT_REACHED') return 'limite';
+  if (err.code === 'AI_TIMEOUT') return 'tiempo';
+  const msg = String(err.message || '');
+  const codigo = Number(err.status) || Number((msg.match(/"code"\s*:\s*(\d{3})/) || [])[1]) || 0;
+  if (codigo === 429 || /RESOURCE_EXHAUSTED/.test(msg)) return 'cuota';
+  if (codigo === 401 || codigo === 403) return 'clave';
+  if (codigo === 404) return 'modelo';
+  if (codigo === 400) return 'solicitud';
+  if (codigo >= 500 || /UNAVAILABLE|overloaded|high demand/.test(msg)) return 'saturada';
+  return 'otro';
+}
+
+
+/* ============================================================
    ASK VERTEX
 ============================================================ */
 
@@ -369,28 +397,14 @@ async function askVertex(
   const client =
     getVertex();
 
-  const requestConfig =
-    generationConfig
-      ? { ...generationConfig }
-      : undefined;
+  const requestConfig = { ...configRapida(), ...(generationConfig || {}) };
 
-  // Timeout POR INTENTO (no global).
-  // Cada intento tiene su propio presupuesto. Si un intento se cuelga,
-  // se cancela y se pasa al siguiente. El timeout global se reserva
-  // solo como red de seguridad externa.
-  const PER_ATTEMPT_TIMEOUT = Math.max(8000, Math.floor(timeoutMs / 3));
-  const MAX_ATTEMPTS = 3;
+  // timeoutMs es el tiempo TOTAL de la llamada, con todos sus intentos.
+  // Cada intento se corta solo; no se empieza otro si ya no alcanza a responder.
+  const PER_ATTEMPT_TIMEOUT = Math.max(12000, Math.floor(timeoutMs / 3));
+  const MIN_ATTEMPT_MS = 5000;
   const DELAYS_MS = [800, 2000];
-
-  const _attemptGeminiWithModel = (attemptNum, currentModel) =>
-    guardedGenerate({
-      client,
-      model: currentModel,
-      prompt,
-      config: requestConfig,
-      timeoutMs: PER_ATTEMPT_TIMEOUT,
-      stage
-    });
+  const limite = Date.now() + timeoutMs;
 
   // Cadena de modelos: empezamos con el solicitado, después los fallback.
   const modelChain = [model].concat(
@@ -400,55 +414,45 @@ async function askVertex(
   const _callGemini = async () => {
     let lastError = null;
 
-    for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt++) {
-      const currentModel = modelChain[attempt] || modelChain[0];
+    for (let attempt = 0; attempt < modelChain.length; attempt++) {
+      const currentModel = modelChain[attempt];
+      const restante = limite - Date.now();
+      if (attempt > 0 && restante < MIN_ATTEMPT_MS) break;
 
       try {
         console.log(
-          '[SOPHIA-GENAI] Intento ' + (attempt + 1) + '/' + MAX_ATTEMPTS +
-          ' model=' + currentModel +
-          ' (timeout por intento: ' + PER_ATTEMPT_TIMEOUT + 'ms)'
+          '[SOPHIA-GENAI] Intento ' + (attempt + 1) + '/' + modelChain.length +
+          ' model=' + currentModel
         );
-        return await _attemptGeminiWithModel(attempt, currentModel);
+        return await guardedGenerate({
+          client,
+          model: currentModel,
+          prompt,
+          config: requestConfig,
+          timeoutMs: Math.min(PER_ATTEMPT_TIMEOUT, restante),
+          stage
+        });
       } catch (err) {
         lastError = err;
-        const msg = (err && err.message) || '';
+        // El límite diario y una clave rechazada no se arreglan con otro modelo.
+        // Todo lo demás sí puede arreglarse: saturación, cuota de ese modelo,
+        // modelo retirado o respuesta lenta.
+        if (['limite', 'clave'].includes(motivoFalla(err))) throw err;
 
-        const isTimeout = msg.indexOf('Timeout por intento') !== -1;
-        const isTransient =
-          isTimeout ||
-          (err && err.status === 503) ||
-          msg.indexOf('503') !== -1 ||
-          msg.indexOf('UNAVAILABLE') !== -1 ||
-          msg.indexOf('high demand') !== -1 ||
-          msg.indexOf('overloaded') !== -1;
-
-        // El límite diario nunca se reintenta.
-        if (err && err.code === 'AI_DAILY_LIMIT_REACHED') {
-          throw err;
-        }
-
-        if (!isTransient || attempt === MAX_ATTEMPTS - 1) {
-          throw err;
-        }
-
-        const wait = DELAYS_MS[attempt] || 2000;
         console.warn(
-          '[SOPHIA-GENAI] Retry ' + (attempt + 1) + '/' + MAX_ATTEMPTS +
-          ' tras ' + (isTimeout ? 'timeout' : 'error transitorio') +
-          '. Siguiente modelo: ' + (modelChain[attempt + 1] || 'ninguno') +
-          '. Esperando ' + wait + 'ms.'
+          '[SOPHIA-GENAI] Falló ' + currentModel + ' stage=' + stage +
+          ' motivo=' + motivoFalla(err)
         );
-        await new Promise(r => setTimeout(r, wait));
+        const wait = DELAYS_MS[attempt];
+        if (attempt < modelChain.length - 1 && limite - Date.now() - wait >= MIN_ATTEMPT_MS) {
+          await new Promise(r => setTimeout(r, wait));
+        }
       }
     }
 
     throw lastError || new Error('Error desconocido en llamadas a Gemini');
   };
 
-  // Ya no hace falta un timeout global con Promise.race: cada intento
-  // se cancela solo con su AbortSignal, así que _callGemini termina
-  // como máximo en MAX_ATTEMPTS × PER_ATTEMPT_TIMEOUT + esperas.
   const startTime =
     Date.now();
 
@@ -531,6 +535,7 @@ async function askVertex(
       ` message=${err.message}`
     );
 
+    if (err && typeof err === 'object') err.motivo = motivoFalla(err);
     throw err;
   }
 }
@@ -569,7 +574,7 @@ async function askVertexWithSearch(
         client,
         model,
         prompt,
-        config: { tools: [googleSearchTool] },
+        config: { ...configRapida(), tools: [googleSearchTool] },
         timeoutMs,
         stage,
         searchEnabled: true
@@ -693,6 +698,7 @@ async function askVertexWithSearch(
       ` message=${err.message}`
     );
 
+    if (err && typeof err === 'object') err.motivo = motivoFalla(err);
     throw err;
   }
 }
@@ -705,5 +711,6 @@ async function askVertexWithSearch(
 module.exports = {
   getVertex,
   askVertex,
-  askVertexWithSearch
+  askVertexWithSearch,
+  motivoFalla
 };

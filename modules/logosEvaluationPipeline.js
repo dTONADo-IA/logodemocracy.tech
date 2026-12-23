@@ -103,7 +103,7 @@ function validarSintesis(r) {
 }
 
 // ─── ETAPA 1 — Reconstrucción (síntesis descriptiva) ──────────────────
-async function reconstructPosition(texto, etiqueta) {
+async function reconstructPosition(texto, etiqueta, timeoutMs) {
   console.log(`   🧩 [Logos] Reconstruyendo Posición ${etiqueta}...`);
 
   const prompt = `
@@ -142,14 +142,14 @@ Devuelve EXCLUSIVAMENTE un JSON, sin texto adicional:
   "supuestos": [{ "texto": "..." }]
 }`;
 
-  const raw = await askVertex(prompt, "gemini-3.6-flash", 50000, { temperature: 0.15 }, `reconstruction_${etiqueta}`);
+  const raw = await askVertex(prompt, "gemini-3.6-flash", timeoutMs, { temperature: 0.15 }, `reconstruction_${etiqueta}`);
   return validarReconstruccion(extractJson(raw, `reconstrucción ${etiqueta}`), etiqueta);
 }
 
 // ─── ETAPA 2 — Análisis relacional unificado (Comprensión Cruzada + Steelman + Mapeo) ───
 // Fusión optimizada: procesa las reconstrucciones de A y B en una sola llamada a la IA
 // para evitar duplicar el input en la red y optimizar uso de tokens.
-async function relationalAnalysis(reconA, reconB) {
+async function relationalAnalysis(reconA, reconB, timeoutMs) {
   console.log(`   🔄🗺️ [Logos] Análisis relacional unificado (Comprensión cruzada, steelman y mapeo)...`);
 
   const prompt = `
@@ -201,12 +201,12 @@ Devuelve EXCLUSIVAMENTE un JSON con esta estructura exacta:
   "convergencias": [{ "texto": "...", "estado": "encontrada" }]
 }`;
 
-  const raw = await askVertex(prompt, "gemini-3.6-flash", 50000, { temperature: 0.25 }, "relational_analysis");
+  const raw = await askVertex(prompt, "gemini-3.6-flash", timeoutMs, { temperature: 0.25 }, "relational_analysis");
   return validarRelacional(extractJson(raw, "análisis relacional"));
 }
 
 // ─── ETAPA 3 — Síntesis relacional + generativa + preguntas ──────────
-async function synthesize(reconA, reconB, analisisRelacional) {
+async function synthesize(reconA, reconB, analisisRelacional, timeoutMs) {
   console.log(`   ✨ [Logos] Síntesis relacional y generativa...`);
 
   const prompt = `
@@ -238,7 +238,7 @@ Devuelve EXCLUSIVAMENTE un JSON:
   "preguntas_deliberativas": ["..."]
 }`;
 
-  const raw = await askVertex(prompt, "gemini-3.6-flash", 50000, { temperature: 0.4 }, "synthesis");
+  const raw = await askVertex(prompt, "gemini-3.6-flash", timeoutMs, { temperature: 0.4 }, "synthesis");
   return validarSintesis(extractJson(raw, "síntesis"));
 }
 
@@ -250,20 +250,25 @@ async function compare({ posicionA, posicionB }) {
     throw new Error("Ambas posiciones (A y B) son requeridas.");
   }
 
+  // Las tres etapas van en fila y deben caber en los 60 segundos de Vercel:
+  // cada una recibe su parte del tiempo que queda.
+  const fin = Date.now() + 55000;
+  const parte = etapas => Math.max(12000, Math.floor((fin - Date.now()) / etapas));
+
   // Etapa 1 — Reconstrucciones en paralelo.
   console.log("📊 [Logos] PIPELINE STEP 1: Reconstrucción de A y B...");
   const [reconA, reconB] = await Promise.all([
-    reconstructPosition(posicionA, "A"),
-    reconstructPosition(posicionB, "B")
+    reconstructPosition(posicionA, "A", parte(3)),
+    reconstructPosition(posicionB, "B", parte(3))
   ]);
 
   // Etapa 2 — Análisis relacional unificado (Fusión de 2a y 2b).
   console.log("📊 [Logos] PIPELINE STEP 2: Análisis relacional unificado...");
-  const analisisRelacional = await relationalAnalysis(reconA, reconB);
+  const analisisRelacional = await relationalAnalysis(reconA, reconB, parte(2));
 
   // Etapa 3 — Síntesis basada en el análisis unificado.
   console.log("📊 [Logos] PIPELINE STEP 3: Síntesis...");
-  const sintesis = await synthesize(reconA, reconB, analisisRelacional);
+  const sintesis = await synthesize(reconA, reconB, analisisRelacional, parte(1));
 
   console.log("🏁 [Logos] PIPELINE COMPLETE");
 
