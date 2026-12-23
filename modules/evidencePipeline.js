@@ -77,7 +77,9 @@ async function mapConLimite(items, limite, fn) {
   return resultados;
 }
 
-async function verifyClaims(claims, timeoutMs = 50000) {
+// hasta: momento (ms) en que debe terminar. Lo que no alcanza a verificarse
+// queda como error técnico, nunca como "sin evidencia".
+async function verifyClaims(claims, timeoutMs = 50000, hasta = Infinity) {
   const results = {
     claims_verificados: [],
     claims_refutados: [],
@@ -92,7 +94,9 @@ async function verifyClaims(claims, timeoutMs = 50000) {
     async (claim) => {
       console.log(`   🔎 Verificando con búsqueda real (Vertex grounding): "${claim.canonical_text.substring(0, 80)}..."`);
       try {
-        const evaluation = await evaluateClaim(claim, timeoutMs);
+        const restante = hasta - Date.now();
+        if (restante < 5000) throw Object.assign(new Error("No alcanzó el tiempo para verificar esta afirmación"), { motivo: "tiempo" });
+        const evaluation = await evaluateClaim(claim, Math.min(timeoutMs, restante));
         return { claim, evaluation };
       } catch (err) {
         console.error(`   ❌ Error al verificar claim ${claim.claim_id}:`, err.message);
@@ -103,7 +107,8 @@ async function verifyClaims(claims, timeoutMs = 50000) {
             estado: "evidencia_insuficiente",
             fuentes_relevantes: [],
             error_tecnico: true,
-            error_mensaje: err.message
+            error_mensaje: err.message,
+            motivo: err.motivo || "otro"
           }
         };
       }
@@ -120,6 +125,7 @@ async function verifyClaims(claims, timeoutMs = 50000) {
       ...(evaluation.error_tecnico === true
         ? {
             error_tecnico: true,
+            motivo: evaluation.motivo,
             error_mensaje:
               evaluation.error_mensaje ||
               "Error técnico durante la verificación"

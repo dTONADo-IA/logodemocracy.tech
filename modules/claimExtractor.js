@@ -23,7 +23,7 @@ function extractionCoverage(text) {
   };
 }
 
-async function extractClaims(text) {
+async function extractClaims(text, timeoutMs) {
   const prompt = `
 Eres un extractor de datos empíricos y evidencia del sistema SOPHIA. Tu única función es identificar en el texto enunciados con pretensión de verdad empírica o estadística QUE PUEDAN SER CONTRASTADOS con fuentes externas.
 
@@ -57,7 +57,7 @@ Devuelve EXCLUSIVAMENTE un array JSON con este formato, sin texto adicional ni e
   // error. Antes se devolvía [], y eso era indistinguible de "el
   // documento no tiene afirmaciones verificables". En SOPHIA la
   // ausencia de evidencia encontrada no es evidencia de ausencia.
-  const response = await askVertex(prompt, undefined, undefined, undefined, "claim_extraction");
+  const response = await askVertex(prompt, undefined, timeoutMs, undefined, "claim_extraction");
 
   let cleaned = String(response || "").replace(/```json\s?/g, '').replace(/```\s?/g, '').trim();
   // Tolerar texto alrededor del array.

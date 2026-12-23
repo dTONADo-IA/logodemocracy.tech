@@ -123,10 +123,24 @@ El motor activó el átomo solo porque encontró la palabra o frase indicada en 
 `;
 }
 
+// Resultado de una señal que la IA no alcanzó a revisar.
+function sinRevisar(error) {
+  return {
+    schema: "SOPHIA.semanticReview.v2",
+    categoria: "ambiguo",
+    falso_positivo: false,
+    confianza: 0,
+    requiere_revision_humana: true,
+    error_tecnico: true,
+    motivo: error.motivo || "otro",
+    razon: `Fallo en el análisis: ${error.message}`
+  };
+}
+
 /**
  * Analiza una activación de Capa 1 para determinar si es un falso positivo contextual.
  */
-async function analizarPenalizacion(evidencia, documentoCompleto) {
+async function analizarPenalizacion(evidencia, documentoCompleto, timeoutMs) {
   const contextoAcotado = extraerContexto(
     evidencia.fragmento,
     documentoCompleto,
@@ -175,7 +189,7 @@ Responde ÚNICAMENTE con el siguiente formato JSON:
 }`;
 
   try {
-    const response = await askVertex(prompt, undefined, undefined, undefined, "semantic_review");
+    const response = await askVertex(prompt, undefined, timeoutMs, undefined, "semantic_review");
     let cleaned = response.replace(/```json\s?/g, '').replace(/```\s?/g, '').trim();
 
     const jsonMatch = cleaned.match(/\{[\s\S]*\}/);
@@ -206,32 +220,36 @@ Responde ÚNICAMENTE con el siguiente formato JSON:
       `Error en Revisor Semántico para criterio ${evidencia.criterio || 'desconocido'}:`,
       error.message
     );
-    return {
-      schema: "SOPHIA.semanticReview.v2",
-      categoria: "ambiguo",
-      falso_positivo: false,
-      confianza: 0,
-      requiere_revision_humana: true,
-      error_tecnico: true,
-      razon: `Fallo en el análisis: ${error.message}`
-    };
+    return sinRevisar(error);
   }
 }
 
 /**
  * Procesa todas las activaciones de una evaluación.
  */
-async function procesarPenalizaciones(evidencias, documentoCompleto) {
+// Antes se revisaban una por una y un texto con varias señales no alcanzaba a
+// terminar. Ahora van de a varias, conservando el orden. hasta: momento (ms) en
+// que debe terminar; las que no alcanzan quedan declaradas como no revisadas.
+const REVISIONES_A_LA_VEZ = Math.max(1, Number(process.env.SEMANTIC_CONCURRENCY || "4"));
+
+async function procesarPenalizaciones(evidencias, documentoCompleto, hasta = Infinity) {
   if (!evidencias || evidencias.length === 0) return [];
 
-  const resultados = [];
-  for (const evidencia of evidencias) {
-    const revision = await analizarPenalizacion(evidencia, documentoCompleto);
-    resultados.push({
-      ...evidencia,
-      revision_semantica: revision
-    });
+  const resultados = new Array(evidencias.length);
+  let siguiente = 0;
+  async function trabajador() {
+    while (siguiente < evidencias.length) {
+      const i = siguiente++;
+      const restante = hasta - Date.now();
+      resultados[i] = {
+        ...evidencias[i],
+        revision_semantica: restante < 5000
+          ? sinRevisar(Object.assign(new Error("no alcanzó el tiempo"), { motivo: "tiempo" }))
+          : await analizarPenalizacion(evidencias[i], documentoCompleto, Math.min(50000, restante))
+      };
+    }
   }
+  await Promise.all(Array.from({ length: Math.min(REVISIONES_A_LA_VEZ, evidencias.length) }, trabajador));
   return resultados;
 }
 

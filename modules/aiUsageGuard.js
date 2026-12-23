@@ -262,7 +262,9 @@ async function reserveAIBudget({ stage = "unknown", estimateUsd }) {
     if (e && e.code !== 11000) throw e;
   }
 
-  for (let intento = 0; intento < 6; intento++) {
+  // Sophia reserva hasta 5 llamadas a la vez: con pocos intentos, chocar entre
+  // ellas se confundía con haber llegado al límite.
+  for (let intento = 0; intento < 15; intento++) {
     const doc = await col.findOne({ _id: key });
     const reservedUsd = Number(doc && doc.reservedUsd) || 0;
     const releases = Number(doc && doc.releases) || 0;

@@ -1025,6 +1025,16 @@ app.post(
         });
       }
 
+      // La IA no respondió: se dice el motivo general, sin detalles internos.
+      if (error?.motivo) {
+        return res.status(503).json({
+          ok: false,
+          code: "AI_UNAVAILABLE",
+          motivo: error.motivo,
+          error: "La IA no pudo responder en este momento. Intenta de nuevo en unos minutos."
+        });
+      }
+
       if (error?.code === "LOGOS_INVALID_AI_RESPONSE") {
         return res.status(502).json({
           ok: false,

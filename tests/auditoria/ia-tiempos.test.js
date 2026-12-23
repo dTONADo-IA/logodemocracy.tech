@@ -1,0 +1,64 @@
+// La IA real mostró (22-12-2026) que Sophia y Logos fallaban en producción: se rendían ante
+// la primera falla y la suma de etapas pasaba los 60 segundos de Vercel.
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert');
+const { inyectar, inyectarPaquete, cargar, silenciar } = require('./_dobles');
+
+const col = { async updateOne() { return { matchedCount: 1, modifiedCount: 1 }; }, async findOne() { return { reservedUsd: 0, releases: 0 }; } };
+inyectar('modules/database.js', {
+  async connect() { return { collection: () => col }; },
+  async saveAIUsage() {}, async getDailyAIUsage() { return { totalCostUsd: 0, calls: 0, totalTokens: 0 }; }
+});
+let pedidos = [], responder;
+inyectarPaquete('@google/genai', { GoogleGenAI: class { constructor() { this.models = { generateContent: async p => { pedidos.push(p); return responder(p); } }; } } });
+process.env.GEMINI_API_KEY = 'prueba';
+const { askVertex, motivoFalla } = cargar('modules/vertexClient.js');
+const bien = { candidates: [{}], text: '{}', usageMetadata: {} };
+const falla = (status, message = 'x') => Object.assign(new Error(message), { status });
+async function pedir(fn, ms = 30000) {
+  pedidos = []; responder = fn; const r = silenciar();
+  try { return await askVertex('hola', 'gemini-3.6-flash', ms, { temperature: 0.2 }, 'prueba').catch(e => e); } finally { r(); }
+}
+
+for (const [codigo, nombre] of [[429, 'cuota agotada'], [404, 'modelo retirado'], [503, 'saturación']]) {
+  test(`${nombre}: prueba con el siguiente modelo`, async () => {
+    const r = await pedir(p => { if (p.model === 'gemini-3.6-flash') throw falla(codigo); return bien; });
+    assert.strictEqual(r, '{}');
+    assert.strictEqual(pedidos.length, 2);
+    assert.notStrictEqual(pedidos[1].model, pedidos[0].model);
+  });
+}
+test('una clave rechazada no se reintenta, y la falla dice su motivo', async () => {
+  const e = await pedir(() => { throw falla(403); });
+  assert.strictEqual(pedidos.length, 1);
+  assert.strictEqual(e.motivo, 'clave');
+});
+test('pide razonamiento bajo y conserva la configuración de la etapa', async () => {
+  await pedir(() => bien);
+  assert.strictEqual(pedidos[0].config.thinkingConfig.thinkingLevel, 'LOW');
+  assert.strictEqual(pedidos[0].config.temperature, 0.2);
+});
+test('no empieza un intento que ya no alcanza a responder', async () => {
+  const e = await pedir(() => { throw falla(503); }, 4900);
+  assert.strictEqual(pedidos.length, 1);
+  assert.strictEqual(e.motivo, 'saturada');
+});
+test('reconoce el motivo aunque venga solo en el texto del error', () => {
+  assert.strictEqual(motivoFalla(new Error('{"error":{"code":429,"status":"RESOURCE_EXHAUSTED"}}')), 'cuota');
+  assert.strictEqual(motivoFalla({ code: 'AI_TIMEOUT' }), 'tiempo');
+});
+test('Sophia revisa varias señales a la vez, en orden, y declara las que no alcanzan', async () => {
+  const { procesarPenalizaciones } = cargar('modules/semanticReview.js');
+  let activas = 0, maximo = 0;
+  responder = async () => { maximo = Math.max(maximo, ++activas); await new Promise(r => setTimeout(r, 15)); activas--;
+    return { ...bien, text: '{"categoria":"infraccion_confirmada","confianza":0.9,"explicacion":"ok"}' }; };
+  const senales = Array.from({ length: 6 }, (_, i) => ({ id_senal: 's' + i, criterio: '1.4', fragmento: 'x' }));
+  const r = silenciar();
+  const a = await procesarPenalizaciones(senales, 'texto'), b = await procesarPenalizaciones(senales, 'texto', Date.now());
+  r();
+  assert.deepStrictEqual(a.map(x => x.id_senal), senales.map(x => x.id_senal));
+  assert.ok(maximo > 1 && maximo <= 4);
+  assert.ok(a.every(x => !x.revision_semantica.error_tecnico));
+  assert.ok(b.every(x => x.revision_semantica.error_tecnico && x.revision_semantica.motivo === 'tiempo'));
+});
