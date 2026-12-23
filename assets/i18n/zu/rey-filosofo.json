@@ -151,5 +151,22 @@
 "¿Quién es el Rey Filósofo?": "Ngubani uInkosi Efilosofi?",
 "¿Qué hace un rey con su poder?": "Inkosi yenzani ngamandla ayo?",
 "🏛 Rey Filósofo · Dialogador Epistémico": "🏛 Inkosi Efilosofi · Umxoxisi Wolwazi",
-"🔍 Profundizar lo que ya sé": "🔍 Julisa lokho esengikwaziyo"
+"🔍 Profundizar lo que ya sé": "🔍 Julisa lokho esengikwaziyo",
+"Tu propia clave de IA": "Ukhiye wakho we-AI",
+"Cuando agotes tu uso diario, Sophia, Logos y el tutor pueden seguir con tu clave de Groq. Tus textos pasarán por tu cuenta de Groq y ese uso corre por tu cuenta.": "Uma usuqede ukusebenzisa kwakho kosuku, i-Sophia, i-Logos nomfundisi bangaqhubeka ngokhiye wakho we-Groq. Imibhalo yakho izodlula ku-akhawunti yakho ye-Groq futhi lokho kusebenzisa kukhokhelwa nguwe.",
+"Clave guardada. Termina en": "Ukhiye ulondoloziwe. Ugcina ngo-",
+"Borrar clave": "Susa ukhiye",
+"Clave de Groq": "Ukhiye we-Groq",
+"Guardar clave": "Londoloza ukhiye",
+"Crear una clave en Groq": "Dala ukhiye ku-Groq",
+"Se guarda cifrada y no se vuelve a mostrar. Groq pide tener al menos 18 años para abrir una cuenta.": "Ulondolozwa ubethelwe futhi awuphinde uboniswe. I-Groq idinga ukuthi ube neminyaka okungenani engu-18 ukuze uvule i-akhawunti.",
+"Clave borrada.": "Ukhiye ususiwe.",
+"Eso no parece una clave de Groq. Empieza con gsk_.": "Lokhu akubukeki njengokhiye we-Groq. Uqala ngo-gsk_.",
+"La clave de Groq no es válida.": "Ukhiye we-Groq awuvumelekile.",
+"Groq no pudo validar la clave en este momento.": "I-Groq ayikwazanga ukuqinisekisa ukhiye okwamanje.",
+"No fue posible conectar con Groq para validar la clave.": "Akukwazekanga ukuxhuma ku-Groq ukuze kuqinisekiswe ukhiye.",
+"Demasiados cambios de clave. Intenta de nuevo más tarde.": "Ukhiye ushintshwe kaningi kakhulu. Zama futhi kamuva.",
+"No se pudo completar. Intenta de nuevo.": "Akuqedwanga. Zama futhi.",
+"Comprobando…": "Iyahlola…",
+"Listo.": "Kwenziwe."
 }

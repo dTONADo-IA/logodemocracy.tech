@@ -13,7 +13,7 @@ inyectar('modules/database.js', {
 let pedidos = [], responder;
 inyectarPaquete('@google/genai', { GoogleGenAI: class { constructor() { this.models = { generateContent: async p => { pedidos.push(p); return responder(p); } }; } } });
 process.env.GEMINI_API_KEY = 'prueba';
-delete process.env.GROQ_API_KEY;
+['GROQ_API_KEY', 'CEREBRAS_API_KEY', 'MISTRAL_API_KEY'].forEach(k => delete process.env[k]);
 const { askVertex, motivoFalla } = cargar('modules/vertexClient.js');
 const { conModelos } = require('../../modules/modelosIA');
 const bien = { candidates: [{}], text: '{}', usageMetadata: {} };

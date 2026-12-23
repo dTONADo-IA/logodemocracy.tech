@@ -151,5 +151,22 @@
 "¿Quién es el Rey Filósofo?": "Qui est le Roi-philosophe ?",
 "¿Qué hace un rey con su poder?": "Que fait un roi de son pouvoir ?",
 "🏛 Rey Filósofo · Dialogador Epistémico": "🏛 Roi-philosophe · Interlocuteur épistémique",
-"🔍 Profundizar lo que ya sé": "🔍 Approfondir ce que je sais déjà"
+"🔍 Profundizar lo que ya sé": "🔍 Approfondir ce que je sais déjà",
+"Tu propia clave de IA": "Votre propre clé d’IA",
+"Cuando agotes tu uso diario, Sophia, Logos y el tutor pueden seguir con tu clave de Groq. Tus textos pasarán por tu cuenta de Groq y ese uso corre por tu cuenta.": "Quand vous aurez épuisé votre usage quotidien, Sophia, Logos et le tuteur pourront continuer avec votre clé Groq. Vos textes passeront par votre compte Groq et cet usage est à votre charge.",
+"Clave guardada. Termina en": "Clé enregistrée. Elle se termine par",
+"Borrar clave": "Supprimer la clé",
+"Clave de Groq": "Clé Groq",
+"Guardar clave": "Enregistrer la clé",
+"Crear una clave en Groq": "Créer une clé sur Groq",
+"Se guarda cifrada y no se vuelve a mostrar. Groq pide tener al menos 18 años para abrir una cuenta.": "Elle est conservée chiffrée et n’est plus affichée. Groq exige d’avoir au moins 18 ans pour ouvrir un compte.",
+"Clave borrada.": "Clé supprimée.",
+"Eso no parece una clave de Groq. Empieza con gsk_.": "Cela ne ressemble pas à une clé Groq. Elle commence par gsk_.",
+"La clave de Groq no es válida.": "La clé Groq n’est pas valide.",
+"Groq no pudo validar la clave en este momento.": "Groq n’a pas pu valider la clé pour le moment.",
+"No fue posible conectar con Groq para validar la clave.": "Impossible de se connecter à Groq pour valider la clé.",
+"Demasiados cambios de clave. Intenta de nuevo más tarde.": "Trop de changements de clé. Réessayez plus tard.",
+"No se pudo completar. Intenta de nuevo.": "L’opération n’a pas abouti. Réessayez.",
+"Comprobando…": "Vérification…",
+"Listo.": "C’est fait."
 }

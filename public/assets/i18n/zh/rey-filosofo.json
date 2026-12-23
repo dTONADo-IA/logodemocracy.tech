@@ -151,5 +151,22 @@
 "¿Quién es el Rey Filósofo?": "哲人王是谁？",
 "¿Qué hace un rey con su poder?": "国王用他的权力做什么？",
 "🏛 Rey Filósofo · Dialogador Epistémico": "🏛 哲人王 · 认识论对话者",
-"🔍 Profundizar lo que ya sé": "🔍 深入我已经知道的"
+"🔍 Profundizar lo que ya sé": "🔍 深入我已经知道的",
+"Tu propia clave de IA": "你自己的 AI 密钥",
+"Cuando agotes tu uso diario, Sophia, Logos y el tutor pueden seguir con tu clave de Groq. Tus textos pasarán por tu cuenta de Groq y ese uso corre por tu cuenta.": "当你用完每日额度后，Sophia、Logos 和导师可以继续使用你的 Groq 密钥。你的文本将通过你的 Groq 账户处理，相关用量由你承担。",
+"Clave guardada. Termina en": "密钥已保存，结尾为",
+"Borrar clave": "删除密钥",
+"Clave de Groq": "Groq 密钥",
+"Guardar clave": "保存密钥",
+"Crear una clave en Groq": "在 Groq 创建密钥",
+"Se guarda cifrada y no se vuelve a mostrar. Groq pide tener al menos 18 años para abrir una cuenta.": "密钥会加密保存，之后不再显示。Groq 要求开户者年满 18 岁。",
+"Clave borrada.": "密钥已删除。",
+"Eso no parece una clave de Groq. Empieza con gsk_.": "这看起来不像 Groq 密钥。它以 gsk_ 开头。",
+"La clave de Groq no es válida.": "Groq 密钥无效。",
+"Groq no pudo validar la clave en este momento.": "Groq 目前无法验证该密钥。",
+"No fue posible conectar con Groq para validar la clave.": "无法连接 Groq 验证密钥。",
+"Demasiados cambios de clave. Intenta de nuevo más tarde.": "密钥更改次数过多，请稍后再试。",
+"No se pudo completar. Intenta de nuevo.": "未能完成，请重试。",
+"Comprobando…": "正在检查…",
+"Listo.": "完成。"
 }

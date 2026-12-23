@@ -199,6 +199,7 @@ const libraryRoutes = require("./logodemocracy-api/src/routes/libraryRoutes");
 app.use("/api/reyfilosofo/microtests", mongooseServerless, microtestRoutes);
 app.use("/api/profile", mongooseServerless, profileRoutes);
 app.use("/auth", mongooseServerless, authRoutes);
+app.use("/api/mi-clave", mongooseServerless, require("./logodemocracy-api/src/routes/clavePropiaRoutes"));
 app.use("/api/reyfilosofo/library", mongooseServerless, libraryRoutes);
 // Hipótesis y evidencia de aprendizaje (contrato hipotesis-aprendizaje v1)
 const learningRoutes = require("./logodemocracy-api/src/routes/learningRoutes");
@@ -226,202 +227,18 @@ function normalizeTextForHash(text) {
 // AUDITORÍA INTERNA DE DOCUMENTOS SOPHIA
 // ═══════════════════════════════════════════════════════
 
-/**
- * Ejecuta la auditoría de todos los documentos de la Academia.
- *
- * force = false
- *   Respeta la caché existente.
- *
- * force = true
- *   Reevalúa todos los documentos aunque ya exista
- *   una entrada idéntica en sophia_document_cache.
- *
- * La auditoría forzada se utiliza desde:
- *
- *   POST /api/admin/audit-all
- *
- * Esto permite volver a evaluar los documentos después de
- * cambios en Gemini, SOPHIA o el pipeline cognitivo.
- */
-async function runBackgroundAudit({ force = false } = {}) {
-  console.log("🔍 [Audit] Iniciando auditoría de documentos...");
-
-  if (force) {
-    console.log(
-      "🔥 [Audit] MODO FORZADO: se ignorará la caché existente."
-    );
-  }
-
-  const contentDir = path.join(__dirname, "pages/academy/content");
-
-  if (!fs.existsSync(contentDir)) {
-    console.log(
-      `⚠️ [Audit] Directorio de contenido no encontrado: ${contentDir}`
-    );
-
-    return {
-      audited: 0,
-      skipped: 0,
-      errors: 0,
-      forced: force
-    };
-  }
-
-  const files = fs
-    .readdirSync(contentDir)
-    .filter((f) => f.endsWith(".md"));
-
-  console.log(`📚 [Audit] Documentos Markdown encontrados: ${files.length}`);
-
+/** Analiza el siguiente documento pendiente (ver modules/auditoriaAcademia.js). */
+async function auditarSiguienteDocumento(opciones = {}) {
   const db = await connect();
-
-  const auditTasks = files.map(async (file) => {
-    try {
-      const filePath = path.join(contentDir, file);
-
-      const rawText = fs.readFileSync(filePath, "utf8");
-      const textContent = normalizeTextForHash(rawText);
-
-      if (textContent.length < 50) {
-        console.log(
-          `⚠️ [Audit] Omitiendo ${file} (texto demasiado corto o vacío)`
-        );
-
-        return {
-          file,
-          status: "skipped"
-        };
-      }
-
-      const contentHash = crypto
-        .createHash("sha256")
-        .update(textContent)
-        .digest("hex");
-
-      // ─────────────────────────────────────────────────
-      // CACHE
-      // ─────────────────────────────────────────────────
-
-      if (!force) {
-        const cached = await db
-          .collection("sophia_document_cache")
-          .findOne({
-            docId: file,
-            content_hash: contentHash,
-            protocol_version: PROTOCOL.version,
-            engine_version: require("./assets/js/sophiaEngineV4.js").version // si cambia el motor, el análisis guardado ya no sirve
-          });
-
-        if (cached) {
-          console.log(`♻️ [Audit] Caché válida: ${file}`);
-
-          return {
-            file,
-            status: "skipped"
-          };
-        }
-      } else {
-        console.log(
-          `🔥 [Audit] Forzando reevaluación: ${file}`
-        );
-      }
-
-      // ─────────────────────────────────────────────────
-      // EVALUACIÓN SOPHIA
-      // ─────────────────────────────────────────────────
-
-      console.log(
-        `⚡ [Audit] Evaluando contenido: ${file}...`
-      );
-
-      const startedAt = Date.now();
-
-      // Esta evaluación se guarda y la ven todas las personas: siempre en español.
-      const report = await require("./modules/idiomaIA").enEspanol(() => evaluate({
-        text: textContent
-      }));
-
-      const duration = Date.now() - startedAt;
-
-      console.log(
-        `✅ [Audit] Evaluación completada: ${file} (${duration}ms)`
-      );
-
-      // ─────────────────────────────────────────────────
-      // GUARDAR RESULTADO
-      // ─────────────────────────────────────────────────
-
-      await db
-        .collection("sophia_document_cache")
-        .updateOne(
-          {
-            docId: file
-          },
-          {
-            $set: {
-              docId: file,
-              content_hash: contentHash,
-              protocol_version: PROTOCOL.version,
-              engine_version: require("./assets/js/sophiaEngineV4.js").version,
-              result: report,
-              evaluated_at: new Date(),
-              audit_forced: force
-            }
-          },
-          {
-            upsert: true
-          }
-        );
-
-      console.log(
-        `💾 [Audit] Resultado guardado en caché: ${file}`
-      );
-
-      return {
-        file,
-        status: "audited"
-      };
-    } catch (err) {
-      console.error(
-        `❌ [Audit] Error en ${file}:`,
-        err.message
-      );
-
-      return {
-        file,
-        status: "error",
-        error: err.message
-      };
-    }
+  return require("./modules/auditoriaAcademia").auditarSiguiente({
+    ...opciones,
+    dir: path.join(__dirname, "pages/academy/content"),
+    coleccion: db.collection("sophia_document_cache"),
+    protocolo: PROTOCOL.version,
+    motor: require("./assets/js/sophiaEngineV4.js").version,
+    // Este análisis se guarda y lo ven todas las personas: siempre en español.
+    evaluar: text => require("./modules/idiomaIA").enEspanol(() => evaluate({ text }))
   });
-
-  // Ejecutamos las auditorías en paralelo.
-  const results = await Promise.all(auditTasks);
-
-  const audited = results.filter(
-    (r) => r.status === "audited"
-  ).length;
-
-  const skipped = results.filter(
-    (r) => r.status === "skipped"
-  ).length;
-
-  const errors = results.filter(
-    (r) => r.status === "error"
-  ).length;
-
-  console.log(
-    `🎉 [Audit] Finalizada. Evaluados: ${audited}, ` +
-    `En caché/Omitidos: ${skipped}, ` +
-    `Errores: ${errors}`
-  );
-
-  return {
-    audited,
-    skipped,
-    errors,
-    forced: force
-  };
 }
 
 // ─── Ejecutor único automático ────────────────────────
@@ -437,10 +254,16 @@ async function runAutomaticAuditOnce() {
       "🤖 [Sophia Auto-Audit] Ejecutando proceso automático por única vez..."
     );
 
-    // La auditoría automática NO fuerza reevaluación.
-    await runBackgroundAudit({
-      force: false
-    });
+    const omitir = [];
+    for (;;) {
+      const r = await auditarSiguienteDocumento({ omitir });
+      if (!r.documento) break;
+      console.log(`📚 [Audit] ${r.documento}: ${r.estado}. Quedan ${r.pendientes}.`);
+      if (r.estado === "incompleto") {
+        omitir.push(r.documento);
+        if (r.motivos.includes("cuota")) break; // sin cuota no tiene sentido seguir
+      }
+    }
 
     hasRunAudit = true;
 
@@ -482,29 +305,18 @@ function soloAdmin(req, res, next) {
   next();
 }
 
+// Analiza UN documento por llamada. Se repite hasta que "pendientes" llegue a 0.
+// Cuerpo opcional: { omitir: ["a.md"], rehacer: "b.md" }
 app.post("/api/admin/audit-all", authenticate, soloAdmin, async (req, res) => {
   try {
-    console.log(
-      "🔥 [Admin Audit] Solicitud de auditoría forzada recibida."
-    );
-
-    const result = await runBackgroundAudit({
-      force: true
-    });
-
-    res.json({
-      message: "Auditoría forzada completada",
-      result
-    });
+    const { omitir, rehacer } = req.body || {};
+    res.json(await auditarSiguienteDocumento({
+      omitir: Array.isArray(omitir) ? omitir.map(String).slice(0, 500) : [],
+      rehacer: typeof rehacer === "string" ? rehacer : null
+    }));
   } catch (error) {
-    console.error(
-      "❌ Error en /api/admin/audit-all:",
-      error
-    );
-
-    res.status(500).json({
-      error: "Error procesando la auditoría"
-    });
+    console.error("❌ Error en /api/admin/audit-all:", error);
+    res.status(500).json({ error: "Error procesando la auditoría" });
   }
 });
 
@@ -803,6 +615,11 @@ app.post(
       const report = await require("./modules/idiomaIA").enEspanol(() => evaluate({
         text: normalizedText
       }));
+
+      // Un informe incompleto no se guarda: lo leerían todas las personas.
+      if (!report.completitud || report.completitud.status !== "complete") {
+        return res.json(report);
+      }
 
       await db
         .collection("sophia_document_cache")

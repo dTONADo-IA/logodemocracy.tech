@@ -151,5 +151,22 @@
 "¿Quién es el Rey Filósofo?": "Who is the Philosopher King?",
 "¿Qué hace un rey con su poder?": "What does a king do with his power?",
 "🏛 Rey Filósofo · Dialogador Epistémico": "🏛 Philosopher King · Epistemic Dialoguer",
-"🔍 Profundizar lo que ya sé": "🔍 Go deeper into what I already know"
+"🔍 Profundizar lo que ya sé": "🔍 Go deeper into what I already know",
+"Tu propia clave de IA": "Your own AI key",
+"Cuando agotes tu uso diario, Sophia, Logos y el tutor pueden seguir con tu clave de Groq. Tus textos pasarán por tu cuenta de Groq y ese uso corre por tu cuenta.": "When you use up your daily allowance, Sophia, Logos and the tutor can continue with your Groq key. Your texts will go through your Groq account and that usage is charged to you.",
+"Clave guardada. Termina en": "Key saved. It ends in",
+"Borrar clave": "Delete key",
+"Clave de Groq": "Groq key",
+"Guardar clave": "Save key",
+"Crear una clave en Groq": "Create a key on Groq",
+"Se guarda cifrada y no se vuelve a mostrar. Groq pide tener al menos 18 años para abrir una cuenta.": "It is stored encrypted and is not shown again. Groq requires you to be at least 18 to open an account.",
+"Clave borrada.": "Key deleted.",
+"Eso no parece una clave de Groq. Empieza con gsk_.": "That does not look like a Groq key. It starts with gsk_.",
+"La clave de Groq no es válida.": "The Groq key is not valid.",
+"Groq no pudo validar la clave en este momento.": "Groq could not validate the key right now.",
+"No fue posible conectar con Groq para validar la clave.": "Could not connect to Groq to validate the key.",
+"Demasiados cambios de clave. Intenta de nuevo más tarde.": "Too many key changes. Try again later.",
+"No se pudo completar. Intenta de nuevo.": "It could not be completed. Try again.",
+"Comprobando…": "Checking…",
+"Listo.": "Done."
 }

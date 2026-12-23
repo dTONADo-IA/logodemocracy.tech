@@ -91,6 +91,15 @@ const userSchema = new mongoose.Schema({
     type: Date,
     default: null,
     select: false
+  },
+
+  /* Clave personal de Groq, cifrada con AES-256-GCM (services/personalKeyCrypto.js) */
+  personalGroqKey: {
+    ciphertext: { type: String, select: false },
+    iv: { type: String, select: false },
+    authTag: { type: String, select: false },
+    lastFour: { type: String },
+    updatedAt: { type: Date }
   }
 }, { timestamps: true });
 

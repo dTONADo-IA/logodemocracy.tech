@@ -132,6 +132,17 @@ router.get('/lobby', dbOpcional, cupoLobby, async (req, res) => {
     res.json(r);
   } catch (e) { err(res, e); }
 });
+// Texto inicial y final. Comparar exige hasta tres consultas a la BCN con pausa entre ellas: el resultado se guarda.
+const cupoTextos = limitar([{ nombre: 'clio_textos_ip', ventanaSeg: 3600, max: num(process.env.CLIO_TEXTOS_IP_HORA, 30), clave: req => clientIp(req) }], 'Demasiadas comparaciones seguidas. Espera unos minutos.');
+router.get('/textos/:boletin', dbOpcional, cupoTextos, async (req, res) => {
+  try {
+    const b = fuentes.normalizarBoletin(req.params.boletin);
+    if (!b || !b.sufijo) return res.status(400).json({ error: 'Número de boletín no válido' });
+    const r = await require('../services/clio/textos').textosDe(`${b.numero}-${b.sufijo}`);
+    res.set('Cache-Control', 'public, s-maxage=86400');
+    res.json(r);
+  } catch (e) { res.set('Cache-Control', 'no-store'); err(res, e); }
+});
 router.get('/votacion/:id', async (req, res) => {
   try { res.set('Cache-Control', 'public, s-maxage=86400'); res.json(await fuentes.camaraVotacionDetalle(req.params.id)); } catch (e) { err(res, e); }
 });

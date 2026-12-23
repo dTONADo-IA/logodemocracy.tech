@@ -182,3 +182,10 @@ button.ca-item[disabled] { opacity: .6; cursor: default; }
 .ca .ca-cont-txt { min-height: 340px; }
 .ca-chip[aria-pressed="true"] { border-color: var(--ld-accent); color: var(--ld-text); background: var(--ld-accent-soft); }
 .ca-lob p { margin: 4px 0; }
+
+/* Texto inicial y final */
+.ca-tx-r { list-style: none; margin: 8px 0 14px; padding: 0; display: grid; gap: 4px; }
+.ca-tx { margin-top: 10px; }
+.ca-tx-p { overflow-wrap: anywhere; }
+.ca-tx-p del { color: var(--ld-muted); text-decoration: line-through; }
+.ca-tx-p ins { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; font-weight: 600; }

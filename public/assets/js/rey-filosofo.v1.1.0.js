@@ -1373,6 +1373,8 @@ function renderProfileView(root) {
         <button type="button" class="rf2-btn" data-rf-nav="expediente">Ver y borrar mi evidencia</button>
       </section>
 
+      <section class="rf2-panel" id="rfClavePropia" hidden></section>
+
       <div id="profileMessage" class="profile-message"></div>
 
       <div class="rf2-session">
@@ -1381,6 +1383,8 @@ function renderProfileView(root) {
       </div>
     </div>
   `;
+
+  if (window.LDClavePropia) LDClavePropia.montar(document.getElementById('rfClavePropia'));
 
   var editBtn = document.getElementById('profileEdit');
   if (editBtn) {

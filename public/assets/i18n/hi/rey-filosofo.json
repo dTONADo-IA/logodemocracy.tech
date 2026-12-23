@@ -151,5 +151,22 @@
 "¿Quién es el Rey Filósofo?": "दार्शनिक राजा कौन है?",
 "¿Qué hace un rey con su poder?": "एक राजा अपनी शक्ति का क्या करता है?",
 "🏛 Rey Filósofo · Dialogador Epistémico": "🏛 दार्शनिक राजा · ज्ञानमीमांसीय संवादकर्ता",
-"🔍 Profundizar lo que ya sé": "🔍 जो मैं पहले से जानता/जानती हूँ, उसे और गहरा करें"
+"🔍 Profundizar lo que ya sé": "🔍 जो मैं पहले से जानता/जानती हूँ, उसे और गहरा करें",
+"Tu propia clave de IA": "आपकी अपनी AI कुंजी",
+"Cuando agotes tu uso diario, Sophia, Logos y el tutor pueden seguir con tu clave de Groq. Tus textos pasarán por tu cuenta de Groq y ese uso corre por tu cuenta.": "जब आपका दैनिक उपयोग समाप्त हो जाए, तो Sophia, Logos और ट्यूटर आपकी Groq कुंजी से जारी रह सकते हैं। आपके पाठ आपके Groq खाते से गुज़रेंगे और उस उपयोग का खर्च आपका होगा।",
+"Clave guardada. Termina en": "कुंजी सहेजी गई। अंतिम अक्षर",
+"Borrar clave": "कुंजी हटाएँ",
+"Clave de Groq": "Groq कुंजी",
+"Guardar clave": "कुंजी सहेजें",
+"Crear una clave en Groq": "Groq पर कुंजी बनाएँ",
+"Se guarda cifrada y no se vuelve a mostrar. Groq pide tener al menos 18 años para abrir una cuenta.": "यह एन्क्रिप्ट करके रखी जाती है और दोबारा नहीं दिखाई जाती। Groq पर खाता खोलने के लिए आयु कम से कम 18 वर्ष होनी चाहिए।",
+"Clave borrada.": "कुंजी हटा दी गई।",
+"Eso no parece una clave de Groq. Empieza con gsk_.": "यह Groq कुंजी नहीं लगती। वह gsk_ से शुरू होती है।",
+"La clave de Groq no es válida.": "Groq कुंजी मान्य नहीं है।",
+"Groq no pudo validar la clave en este momento.": "Groq अभी कुंजी की जाँच नहीं कर सका।",
+"No fue posible conectar con Groq para validar la clave.": "कुंजी की जाँच के लिए Groq से संपर्क नहीं हो सका।",
+"Demasiados cambios de clave. Intenta de nuevo más tarde.": "कुंजी बहुत बार बदली गई। बाद में फिर कोशिश करें।",
+"No se pudo completar. Intenta de nuevo.": "पूरा नहीं हो सका। फिर कोशिश करें।",
+"Comprobando…": "जाँच हो रही है…",
+"Listo.": "हो गया।"
 }

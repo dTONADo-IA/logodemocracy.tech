@@ -151,5 +151,22 @@
 "¿Quién es el Rey Filósofo?": "Mfalme Mwanafalsafa ni nani?",
 "¿Qué hace un rey con su poder?": "Mfalme hufanya nini na mamlaka yake?",
 "🏛 Rey Filósofo · Dialogador Epistémico": "🏛 Mfalme Mwanafalsafa · Mjadili wa Kiepistemolojia",
-"🔍 Profundizar lo que ya sé": "🔍 Kuzama katika ninachojua tayari"
+"🔍 Profundizar lo que ya sé": "🔍 Kuzama katika ninachojua tayari",
+"Tu propia clave de IA": "Ufunguo wako wa AI",
+"Cuando agotes tu uso diario, Sophia, Logos y el tutor pueden seguir con tu clave de Groq. Tus textos pasarán por tu cuenta de Groq y ese uso corre por tu cuenta.": "Ukimaliza matumizi yako ya siku, Sophia, Logos na mkufunzi wanaweza kuendelea kwa ufunguo wako wa Groq. Maandishi yako yatapitia akaunti yako ya Groq na gharama ya matumizi hayo ni yako.",
+"Clave guardada. Termina en": "Ufunguo umehifadhiwa. Unaishia na",
+"Borrar clave": "Futa ufunguo",
+"Clave de Groq": "Ufunguo wa Groq",
+"Guardar clave": "Hifadhi ufunguo",
+"Crear una clave en Groq": "Tengeneza ufunguo kwenye Groq",
+"Se guarda cifrada y no se vuelve a mostrar. Groq pide tener al menos 18 años para abrir una cuenta.": "Unahifadhiwa kwa usimbaji na hauonyeshwi tena. Groq inahitaji uwe na angalau miaka 18 ili kufungua akaunti.",
+"Clave borrada.": "Ufunguo umefutwa.",
+"Eso no parece una clave de Groq. Empieza con gsk_.": "Huu hauonekani kuwa ufunguo wa Groq. Huanza na gsk_.",
+"La clave de Groq no es válida.": "Ufunguo wa Groq si sahihi.",
+"Groq no pudo validar la clave en este momento.": "Groq haikuweza kuthibitisha ufunguo kwa sasa.",
+"No fue posible conectar con Groq para validar la clave.": "Haikuwezekana kuunganishwa na Groq ili kuthibitisha ufunguo.",
+"Demasiados cambios de clave. Intenta de nuevo más tarde.": "Ufunguo umebadilishwa mara nyingi mno. Jaribu tena baadaye.",
+"No se pudo completar. Intenta de nuevo.": "Haikuweza kukamilika. Jaribu tena.",
+"Comprobando…": "Inakagua…",
+"Listo.": "Tayari."
 }

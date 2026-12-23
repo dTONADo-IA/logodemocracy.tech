@@ -48,7 +48,7 @@ function extraerJSON(txt) {
 }
 
 async function conversar({ mensaje, historial, contexto, config }) {
-  const clave = process.env.GROQ_API_KEY, claveG = process.env.GEMINI_API_KEY;
+  const clave = process.env.GROQ_API_KEY, claveG = require('../../../../modules/geminiActivo')() ? process.env.GEMINI_API_KEY : null;
   if (!clave && !claveG) throw Object.assign(new Error('El asistente aún no está activado en el servidor (faltan las claves de IA).'), { status: 503 });
   const msgs = [{ role: 'system', content: require('../../../../modules/idiomaIA').agregarAlSistema(sistema(contexto, config)) }]
     .concat((historial || []).slice(-10).map(m => ({ role: m.rol === 'ia' ? 'assistant' : 'user', content: String(m.texto || '').slice(0, 1200) })))
