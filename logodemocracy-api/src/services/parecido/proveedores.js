@@ -1,5 +1,5 @@
 /* ¿En qué se parece? · Proveedores de IA con relevo automático.
-   Orden: Groq (rápido) → Cerebras y Mistral (si tienen clave) → Google AI Studio (Gemini, misma clave GEMINI_API_KEY
+   Orden: Groq (rápido) → Cerebras, Mistral y Cloudflare (si tienen clave) → Google AI Studio (Gemini, misma clave GEMINI_API_KEY
    que ya usan Sophia y Logos). Si un proveedor responde «demasiadas
    peticiones» (429) o falla, se descansa 60 s y atiende el otro.
    Los modelos no se escriben a mano: se eligen entre los que el proveedor
@@ -10,6 +10,9 @@ const { conPresupuesto } = require('../../../../modules/presupuestoIA');
 const DESCANSO_MS = 60 * 1000;
 const ESPERA_MS = parseInt(process.env.PARECIDO_TIMEOUT_MS || '25000', 10);
 const UA = 'LogoDemocracy-parecido/2';
+
+// El número de cuenta va en la dirección: solo se acepta con su formato.
+const cuentaCloudflare = () => { const c = String(process.env.CLOUDFLARE_ACCOUNT_ID || '').trim(); return /^[a-f0-9]{32}$/i.test(c) ? c : null; };
 
 const PROVEEDORES = [
   {
@@ -42,6 +45,18 @@ const PROVEEDORES = [
     preferidos: ['mistral-medium-latest', 'mistral-small-latest'],
     elegir: ids => ids.find(i => /^mistral-(medium|small|large)/.test(i)),
     extra: (modelo, json) => json ? { response_format: { type: 'json_object' } } : {}
+  },
+  // Cloudflare Workers AI: necesita el token y el número de cuenta. Su documentación no confirma un listado de
+  // modelos ni el modo JSON para gpt-oss, así que el modelo va fijo y el JSON se extrae del texto.
+  {
+    id: 'cloudflare',
+    nombre: 'Cloudflare',
+    clave: () => cuentaCloudflare() ? process.env.CLOUDFLARE_API_TOKEN : null,
+    get base() { return 'https://api.cloudflare.com/client/v4/accounts/' + cuentaCloudflare() + '/ai/v1'; },
+    fijo: () => process.env.CLOUDFLARE_MODEL || '@cf/openai/gpt-oss-120b',
+    preferidos: [],
+    elegir: () => null,
+    extra: () => ({})
   },
   {
     id: 'gemini',

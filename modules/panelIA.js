@@ -4,7 +4,7 @@
 const db = require('./database');
 const guard = require('./aiUsageGuard');
 const ia = () => require('../logodemocracy-api/src/services/parecido/proveedores');
-const NOMBRES = { groq: 'Groq', cerebras: 'Cerebras', mistral: 'Mistral', gemini: 'Google Gemini' };
+const NOMBRES = { groq: 'Groq', cerebras: 'Cerebras', mistral: 'Mistral', cloudflare: 'Cloudflare', gemini: 'Google Gemini' };
 const DIAS = 7;
 
 // Sophia, Logos, el tutor y los cursos se registran juntos: el módulo se reconoce por la etapa.
