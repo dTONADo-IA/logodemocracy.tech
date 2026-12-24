@@ -380,7 +380,7 @@ function motivoFalla(err) {
    RESPALDO CON OTROS PROVEEDORES Y MODELOS USADOS
 ============================================================ */
 
-const RESPALDO = 'respaldo'; // Groq y, si tienen clave, Cerebras y Mistral
+const RESPALDO = 'respaldo'; // Groq y, si tienen clave, Cerebras, Mistral y Cloudflare
 const respaldos = () => require("../logodemocracy-api/src/services/parecido/proveedores").respaldos();
 let geminiDescansaHasta = 0;
 
