@@ -328,5 +328,7 @@
 "De 3 a 5 personas adultas conversan 40 minutos sobre el tema de la semana. LOGOS puede ordenar lo dicho. Gasta IA.": "3 至 5 名成年人围绕本周主题对话 40 分钟。LOGOS 可整理内容。会消耗 AI。",
 "Encuentros: comunidad y autoridad": "会面：社区与主管部门",
 "Demostración con un caso ficticio: una comunidad prepara sus puntos, conversa por turnos con una autoridad y recibe un acta. No guarda datos ni usa IA.": "使用虚构案例的演示：社区准备议题，与主管部门轮流对话，并收到会议记录。不保存数据，也不使用人工智能。",
-"Abrir": "打开"
+"Abrir": "打开",
+"Municipal: vecinos y municipio": "市政：居民与市政府",
+"Los vecinos cuentan problemas y hacen preguntas. El municipio responde, pero no puede borrarlas. Usa una comuna ficticia. No usa IA.": "居民反映问题并提问。市政府可以回复，但不能删除。使用虚构城镇，不使用人工智能。"
 }

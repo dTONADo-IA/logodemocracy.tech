@@ -328,5 +328,7 @@
 "De 3 a 5 personas adultas conversan 40 minutos sobre el tema de la semana. LOGOS puede ordenar lo dicho. Gasta IA.": "大人3〜5人が今週のテーマについて40分話します。LOGOSが発言を整理できます。AIを使います。",
 "Encuentros: comunidad y autoridad": "対話の場：コミュニティと行政",
 "Demostración con un caso ficticio: una comunidad prepara sus puntos, conversa por turnos con una autoridad y recibe un acta. No guarda datos ni usa IA.": "架空の事例によるデモです。コミュニティが論点を準備し、行政と順番に話し、記録を受け取ります。データは保存せず、AIも使いません。",
-"Abrir": "開く"
+"Abrir": "開く",
+"Municipal: vecinos y municipio": "自治体：住民と役所",
+"Los vecinos cuentan problemas y hacen preguntas. El municipio responde, pero no puede borrarlas. Usa una comuna ficticia. No usa IA.": "住民が困りごとを伝え、質問します。役所は回答できますが、削除はできません。架空の町を使い、AIは使いません。"
 }

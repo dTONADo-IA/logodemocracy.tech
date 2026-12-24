@@ -9,7 +9,7 @@
     "test": "node --test tests/auditoria/*.test.js tests/sitio/*.test.js",
     "test:rf": "node logodemocracy-api/tests/rf.kernel.test.js",
     "test:clio": "node --test logodemocracy-api/tests/clio/clio.test.js logodemocracy-api/tests/clio/sanciones.test.js",
-    "test:agora": "node --test logodemocracy-api/tests/agora/unidad.test.js logodemocracy-api/tests/agora/flujo.test.js logodemocracy-api/tests/agora/grupos.test.js"
+    "test:agora": "node --test logodemocracy-api/tests/agora/unidad.test.js logodemocracy-api/tests/agora/flujo.test.js logodemocracy-api/tests/agora/grupos.test.js logodemocracy-api/tests/municipal.test.js"
   },
   "dependencies": {
     "@google/genai": "^2.17.1",

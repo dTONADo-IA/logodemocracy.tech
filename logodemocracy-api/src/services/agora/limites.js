@@ -12,6 +12,7 @@ const LIMITES = {
   perfil: { max: 30, ventana: 3600 },
   verificacion: { max: 10, ventana: 86400 },   // declaraciones por día
   codigo: { max: 10, ventana: 3600 },          // intentos de código de colegio por hora (evita adivinar códigos)
+  aporte: { max: 10, ventana: 3600 },          // problemas y preguntas al municipio
   admin: { max: 120, ventana: 3600 }
 };
 

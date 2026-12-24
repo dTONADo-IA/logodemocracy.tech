@@ -328,5 +328,7 @@
 "De 3 a 5 personas adultas conversan 40 minutos sobre el tema de la semana. LOGOS puede ordenar lo dicho. Gasta IA.": "3 to 5 adults talk for 40 minutes about the topic of the week. LOGOS can organize what was said. Uses AI.",
 "Encuentros: comunidad y autoridad": "Meetings: community and authority",
 "Demostración con un caso ficticio: una comunidad prepara sus puntos, conversa por turnos con una autoridad y recibe un acta. No guarda datos ni usa IA.": "Demo with a fictional case: a community prepares its points, talks in turns with an authority and receives a record. It stores no data and uses no AI.",
-"Abrir": "Open"
+"Abrir": "Open",
+"Municipal: vecinos y municipio": "Municipal: neighbours and city hall",
+"Los vecinos cuentan problemas y hacen preguntas. El municipio responde, pero no puede borrarlas. Usa una comuna ficticia. No usa IA.": "Neighbours report problems and ask questions. City hall replies but cannot delete them. It uses a fictional town and no AI."
 }

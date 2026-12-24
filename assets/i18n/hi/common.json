@@ -328,5 +328,7 @@
 "De 3 a 5 personas adultas conversan 40 minutos sobre el tema de la semana. LOGOS puede ordenar lo dicho. Gasta IA.": "3 से 5 वयस्क सप्ताह के विषय पर 40 मिनट बात करते हैं। LOGOS कही बातों को क्रम में रख सकता है। AI खर्च होता है।",
 "Encuentros: comunidad y autoridad": "मुलाक़ातें: समुदाय और प्राधिकरण",
 "Demostración con un caso ficticio: una comunidad prepara sus puntos, conversa por turnos con una autoridad y recibe un acta. No guarda datos ni usa IA.": "काल्पनिक मामले वाला प्रदर्शन: एक समुदाय अपने मुद्दे तैयार करता है, बारी-बारी से एक अधिकारी से बात करता है और कार्यवृत्त पाता है। कोई डेटा सहेजा नहीं जाता और AI का उपयोग नहीं होता।",
-"Abrir": "खोलें"
+"Abrir": "खोलें",
+"Municipal: vecinos y municipio": "नगरपालिका: निवासी और नगरपालिका",
+"Los vecinos cuentan problemas y hacen preguntas. El municipio responde, pero no puede borrarlas. Usa una comuna ficticia. No usa IA.": "निवासी समस्याएँ बताते हैं और सवाल पूछते हैं। नगरपालिका जवाब देती है, पर उन्हें हटा नहीं सकती। काल्पनिक नगर का उपयोग करता है। AI का उपयोग नहीं।"
 }
