@@ -328,5 +328,7 @@
 "De 3 a 5 personas adultas conversan 40 minutos sobre el tema de la semana. LOGOS puede ordenar lo dicho. Gasta IA.": "От 3 до 5 взрослых 40 минут обсуждают тему недели. LOGOS может упорядочить сказанное. Расходует ИИ.",
 "Encuentros: comunidad y autoridad": "Встречи: сообщество и власть",
 "Demostración con un caso ficticio: una comunidad prepara sus puntos, conversa por turnos con una autoridad y recibe un acta. No guarda datos ni usa IA.": "Демонстрация на вымышленном примере: сообщество готовит свои вопросы, по очереди беседует с представителем власти и получает протокол. Не сохраняет данные и не использует ИИ.",
-"Abrir": "Открыть"
+"Abrir": "Открыть",
+"Municipal: vecinos y municipio": "Муниципалитет: жители и администрация",
+"Los vecinos cuentan problemas y hacen preguntas. El municipio responde, pero no puede borrarlas. Usa una comuna ficticia. No usa IA.": "Жители сообщают о проблемах и задают вопросы. Администрация отвечает, но не может их удалить. Используется вымышленный город, без ИИ."
 }

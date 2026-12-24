@@ -328,5 +328,7 @@
 "De 3 a 5 personas adultas conversan 40 minutos sobre el tema de la semana. LOGOS puede ordenar lo dicho. Gasta IA.": "De 3 a 5 pessoas adultas conversam 40 minutos sobre o tema da semana. LOGOS pode organizar o que foi dito. Gasta IA.",
 "Encuentros: comunidad y autoridad": "Encontros: comunidade e autoridade",
 "Demostración con un caso ficticio: una comunidad prepara sus puntos, conversa por turnos con una autoridad y recibe un acta. No guarda datos ni usa IA.": "Demonstração com um caso fictício: uma comunidade prepara seus pontos, conversa por turnos com uma autoridade e recebe uma ata. Não guarda dados nem usa IA.",
-"Abrir": "Abrir"
+"Abrir": "Abrir",
+"Municipal: vecinos y municipio": "Municipal: vizinhos e prefeitura",
+"Los vecinos cuentan problemas y hacen preguntas. El municipio responde, pero no puede borrarlas. Usa una comuna ficticia. No usa IA.": "Os vizinhos relatam problemas e fazem perguntas. A prefeitura responde, mas não pode apagá-las. Usa um município fictício. Não usa IA."
 }

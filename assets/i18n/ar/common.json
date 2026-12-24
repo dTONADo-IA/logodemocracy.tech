@@ -328,5 +328,7 @@
 "De 3 a 5 personas adultas conversan 40 minutos sobre el tema de la semana. LOGOS puede ordenar lo dicho. Gasta IA.": "يتحاور من 3 إلى 5 بالغين 40 دقيقة حول موضوع الأسبوع. يمكن لـ LOGOS ترتيب ما قيل. يستهلك الذكاء الاصطناعي.",
 "Encuentros: comunidad y autoridad": "لقاءات: المجتمع والسلطة",
 "Demostración con un caso ficticio: una comunidad prepara sus puntos, conversa por turnos con una autoridad y recibe un acta. No guarda datos ni usa IA.": "عرض توضيحي بحالة خيالية: يُعِدّ مجتمع نقاطه، ويتحاور بالتناوب مع مسؤول، ويتلقى محضرًا. لا يحفظ بيانات ولا يستخدم الذكاء الاصطناعي.",
-"Abrir": "فتح"
+"Abrir": "فتح",
+"Municipal: vecinos y municipio": "البلدية: السكان والبلدية",
+"Los vecinos cuentan problemas y hacen preguntas. El municipio responde, pero no puede borrarlas. Usa una comuna ficticia. No usa IA.": "يبلغ السكان عن المشكلات ويطرحون الأسئلة. تجيب البلدية لكنها لا تستطيع حذفها. يستخدم بلدة خيالية ولا يستخدم الذكاء الاصطناعي."
 }

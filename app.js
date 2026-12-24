@@ -218,6 +218,8 @@ app.use("/api/parecido", parecidoRoutes);
 // Ágora · participación democrática (base de datos comunitaria aparte: ld_comunidad)
 const agoraRoutes = require("./logodemocracy-api/src/routes/agoraRoutes");
 app.use("/api/agora", agoraRoutes);
+// Municipal: problemas del barrio y preguntas al municipio (función nueva)
+app.use("/api/municipal", require("./logodemocracy-api/src/routes/municipalRoutes"));
 
 const lecturaRoutes = require("./logodemocracy-api/src/routes/lecturaRoutes");
 app.use("/api/lectura", lecturaRoutes);
