@@ -19,7 +19,7 @@ Plataforma en español (Chile), con interfaz en otros 12 idiomas, para examinar 
 
 ## Estado al 24 de diciembre de 2026
 
-Está publicado en `www.logodemocracy.tech` todo lo unido a `main` hasta el pull request 25:
+Está publicado en `www.logodemocracy.tech` todo lo unido a `main` hasta el pull request 26:
 
 | Pull request | Qué trajo |
 |---|---|
@@ -46,6 +46,7 @@ Está publicado en `www.logodemocracy.tech` todo lo unido a `main` hasta el pull
 | 23 | Los cinco microtests iniciales en los 12 idiomas |
 | 24 | Clío: investigaciones parecidas ya publicadas (apagado) |
 | 25 | Ágora: revisar el propio mensaje antes de enviarlo (apagado) |
+| 26 | Sophia 4.2 con palabras completas; gasto y proveedores de IA en el panel de control |
 
 **Comprobado en producción:** la consulta única a la BCN, el cruce con lobby, las fechas de prensa, la lectura de la página real del Senado, ¿En qué se parece? con IA real (Groq, 4 s) y Clío con una cuenta: guardar una pista, cerrar, reabrir y crear contenido. También Clío desde una pregunta: la IA propuso seis preguntas en 5 s, prensa, leyes y lobby respondieron en menos de 3 s, y la investigación quedó guardada.
 **Falla encontrada con IA real:** Logos respondió error 500 las dos veces. Sophia no respondió en 65 s la primera vez, y la segunda entregó un informe parcial en 48 s. Con la corrección publicada (pull request 10), Sophia entregó el informe completo en 19 s. Logos siguió fallando: primero por Gemini saturado y después por cuota agotada. Con el respaldo de Groq publicado (pull request 11), Logos entregó la comparación completa en 11 s, atendida por `openai/gpt-oss-120b`.
@@ -90,6 +91,7 @@ Está publicado en `www.logodemocracy.tech` todo lo unido a `main` hasta el pull
 
 ### Trazabilidad y correcciones
 
+- Desde la versión 4.2 busca palabras completas (`donde` en el motor): admite plurales y verbos en plural («datos», «generan»), pero «general» ya no cuenta como «genera». En los 87 textos medidos, las señales bajaron de 572 a 372.
 - Cada señal conserva palabra activadora, posición exacta, definición y peso (`id_senal`).
 - El informe incluye `senales_descartadas` con su motivo y `atomos_no_evaluados`.
 - La IA revisora recibe la definición del átomo; la lectura final recibe esa revisión.
@@ -101,7 +103,6 @@ Está publicado en `www.logodemocracy.tech` todo lo unido a `main` hasta el pull
 
 - El motor busca palabras, no significado. No detecta contradicciones reales.
 - Solo reconoce español: en otro idioma da casi cero señales. La pantalla lo advierte.
-- Busca dentro de otras palabras: «es» se activa en «Nuestro».
 - Algunas buenas prácticas, como citar una fuente, suman puntos de atención.
 - Los textos informativos no tienen ninguna regla, y los normativos solo una.
 - Los hechos no se conectan con las conclusiones que dependen de ellos.
@@ -109,7 +110,7 @@ Está publicado en `www.logodemocracy.tech` todo lo unido a `main` hasta el pull
 
 ### Próximos pasos propuestos
 
-1. Buscar palabras completas y separar virtudes de riesgos.
+1. Separar virtudes de riesgos.
 2. Implementar los estados: satisfecho, parcial, no satisfecho y no evaluable.
 3. Crear un mapa del argumento: afirmación, razones, hechos y átomos.
 4. Comparar los resultados con textos evaluados por especialistas.
@@ -137,14 +138,14 @@ Está publicado en `www.logodemocracy.tech` todo lo unido a `main` hasta el pull
 
 - **Ágora:** la protección de adolescentes está en producción desde el 22 de diciembre de 2026. El aviso por correo al equipo (`services/agora/avisos.js`) también está en producción, pero necesita sus variables en Vercel: usa Brevo y los destinatarios de `AGORA_AVISOS_CORREO` (si falta, `AGORA_MODERADORES`), y nunca incluye mensajes ni datos de personas. Falta decidir la supervisión humana en su horario y la revisión legal.
 - **Seguridad:** toda entrada pasa por `middlewares/entradaSegura.js`; la sesión de invitado se lee siempre con `sesionInvitado` y sus consultas llevan `userId: null`. Las cuentas son solo las de `/auth`; el rol se lee de la base de datos (`authenticate` en `app.js`). Cambiar la contraseña cierra las sesiones anteriores. Las cabeceras están en `app.js` y `vercel.json` y deben coincidir (`tests/auditoria/seguridad.test.js`). El texto escrito por la IA se muestra con `limpiarHtml` (`archive.js`). Las librerías de CDN llevan versión fija y huella. Confirmar el correo (`/auth/resend-verification`, `/auth/verify-email`, `pages/confirmar-correo.html`) no se exige para usar el sitio, pero sí para los permisos que se dan por correo (`utils/correoConfirmado.js`); el enlace pide la sesión de la misma cuenta. Usa Brevo. Falta: una política de contenido completa para los scripts y una revisión externa. Las librerías se actualizaron el 22 de diciembre de 2026: de 15 avisos quedan 2 moderados, solo en `nodemon` (desarrollo). `mongodb` pasó de la versión 6 a la 7.9, la misma que usa `mongoose`. En producción ya se comprobó que lee y que guarda. Ahora se necesita Node 20.19 o superior.
-- **IA:** el presupuesto diario (`AI_DAILY_LIMIT_USD`) cubre todos los módulos. Clío, Ágora y Parecido pasan por `modules/presupuestoIA.js`; el resto, por `vertexClient.js`. Groq se cuenta a costo 0 por su cuota gratuita (si se paga: `AI_GROQ_INPUT_USD_PER_1M` y `AI_GROQ_OUTPUT_USD_PER_1M`). La revisión de cuidado de Ágora registra su gasto, pero nunca se bloquea. El cupo diario por persona de Sophia, Logos y el tutor está en `middlewares/cupoIA.js`: por cuenta, o por conexión sin cuenta; se ajusta con `SOPHIA_IA_DIA_CUENTA`, `SOPHIA_IA_DIA_INVITADO` y sus equivalentes `LOGOS_` y `TUTOR_`. Crear cursos en Mi Biblioteca tiene su propio cupo por cuenta: `CURSOS_IA_DIA_CUENTA` (5) y `CURSOS_DOC_IA_DIA_CUENTA` (40). Al llegar al límite, Sophia entrega un informe parcial.
+- **IA:** el presupuesto diario cubre todos los módulos. El límite se cambia en el panel de control (`ai_ajustes`, tope `AI_DAILY_LIMIT_MAX_USD`, 50); sin ajuste rige `AI_DAILY_LIMIT_USD`. El panel (`modules/panelIA.js`, `/api/admin/ia`) muestra el gasto por día y por módulo, y qué proveedores tienen clave, sin mostrarlas; «Probar los proveedores» hace una consulta mínima a cada uno. Clío, Ágora y Parecido pasan por `modules/presupuestoIA.js`; el resto, por `vertexClient.js`. Groq se cuenta a costo 0 por su cuota gratuita (si se paga: `AI_GROQ_INPUT_USD_PER_1M` y `AI_GROQ_OUTPUT_USD_PER_1M`). La revisión de cuidado de Ágora registra su gasto, pero nunca se bloquea. El cupo diario por persona de Sophia, Logos y el tutor está en `middlewares/cupoIA.js`: por cuenta, o por conexión sin cuenta; se ajusta con `SOPHIA_IA_DIA_CUENTA`, `SOPHIA_IA_DIA_INVITADO` y sus equivalentes `LOGOS_` y `TUTOR_`. Crear cursos en Mi Biblioteca tiene su propio cupo por cuenta: `CURSOS_IA_DIA_CUENTA` (5) y `CURSOS_DOC_IA_DIA_CUENTA` (40). Al llegar al límite, Sophia entrega un informe parcial.
 - **Tiempos de la IA** (`vertexClient.js`): Vercel corta a los 60 s. `timeoutMs` es el tiempo total de una llamada con sus reintentos; si Gemini falla atiende Groq (con `GROQ_API_KEY`) y después los otros modelos de Gemini; el límite diario no se salta. Tras una falla, Gemini descansa 60 s. `metadata.modelos_ia` dice qué modelo respondió (`modules/modelosIA.js`). Cerebras y Mistral también pueden atender si se configuran `CEREBRAS_API_KEY` o `MISTRAL_API_KEY`: al hacerlo, los textos de las personas, incluidos los de Ágora, pueden llegar a esos proveedores, y su gasto se cuenta con la tarifa de Gemini. La verificación con búsqueda usa solo Gemini. Gemini usa razonamiento bajo (`GEMINI_THINKING_LEVEL`). Sophia y Logos reparten el tiempo entre sus etapas. El motivo general de una falla (`cuota`, `tiempo`, `saturada`, `modelo`, `clave`) sale en `completitud.motivos_ia` de Sophia y en `motivo` de Logos.
 - **Aletheia:** ya no entrega un veredicto fijo. Muestra preguntas de revisión y lleva el texto a Sophia; todavía no analiza textos por su cuenta.
 - **Rey Filósofo, logros y segunda vuelta** (`rf-crecimiento`, apagada; `services/rf/crecimiento.js`, `assets/js/rf-crecimiento.js`): reglas deterministas, sin IA, puntos ni rachas. Suma logros por conversar con el tutor (`CONVERSACION` en `services/rf/insignias.js`; su catálogo está en `platform/insignias.js`), «Antes y ahora» en «Mi progreso» y tres preguntas nuevas de microtest solo cuando hay una razón: la persona cuestionó esa parte de su perfil, su práctica no coincide o sumó 12 interacciones. Los identificadores `repaso_*` no cuentan como los cinco microtests iniciales.
 - **Rey Filósofo, perfil en 12 idiomas:** el servidor redacta el perfil y el expediente en español, con datos adentro (`hypothesisEngine.js`, `mathHypothesis.js`, `comparisonHypothesis.js`, `readingHypothesis.js`, `describe` en `evidenceRecorder.js`). La pantalla separa cada frase (`frases` en `rey-filosofo-hipotesis.js`) y el traductor la reconoce con claves como «El {0} leíste «{1}».» en `rey-filosofo.json`; las más específicas van primero. Si cambias una frase del servidor, cambia su clave en los 12: `tests/auditoria/perfil-idiomas.test.js` genera todas y falla si alguna queda en español. Los cinco microtests iniciales también están en los 12: la clave es el texto de `MICROTESTS` y `tests/auditoria/microtests-idiomas.test.js` falla si falta uno. Se guarda la letra de la respuesta, no su texto. En «Reconstrucción de función 1», la opción que nombra la señal debe citarla igual que la pregunta.
 - **Rey Filósofo:** el tutor recibe el texto de los documentos públicos de la Academia (`services/rf/documentText.js`). El de la biblioteca personal no se envía a la IA. El lector de libros le entrega la parte que se está leyendo (`window.LDLector` en `lector-libros.js`), con un tope de 14.000 caracteres.
 - **Clío:** revisión legal de qué se puede publicar como hecho; decidir si las personas que investigan algo parecido podrán contactarse (hoy solo ven lo publicado); traer sin pasos manuales los datos abiertos del Estado (`datos.gob.cl` pide en su `robots.txt` no usar su API con programas automáticos); probar el paso del Senado en un teléfono real.
-- **Academia:** los análisis de Sophia no se ven hasta volver a correr su auditoría con el motor 4.1, que gasta IA. Se corre con `POST /api/admin/audit-all` (solo administradores), que analiza un documento por llamada y dice cuántos quedan (`modules/auditoriaAcademia.js`). Son 78. Un informe incompleto no se guarda y sigue pendiente.
+- **Academia:** los análisis de Sophia no se ven hasta volver a correr su auditoría con el motor 4.2, que gasta IA. Se corre con `POST /api/admin/audit-all` (solo administradores), que analiza un documento por llamada y dice cuántos quedan (`modules/auditoriaAcademia.js`). Son 78. Un informe incompleto no se guarda y sigue pendiente.
 - **Dominio:** `logodemocracy.tech`, sin `www`, no respondió en las pruebas del 22 de diciembre de 2026; con `www` funciona. Falta probarlo desde otra red.
 - **Idiomas:** el resultado de Logos (`assets/js/logos-recorrido.js`) está en los 12 idiomas. Sus textos están en `tools/i18n/fuentes/logos-recorrido.json`, y lo que escribe la IA va dentro de `ia()`, que lo deja fuera del traductor. Faltan los documentos de la Academia y el contenido largo en 10 idiomas, y la revisión de personas nativas en todos.
 - **Orden:** la raíz ya está limpia. `.github/workflows/pruebas.yml` corre las pruebas en cada pull request, sin claves ni instalación.
@@ -157,7 +158,7 @@ Está publicado en `www.logodemocracy.tech` todo lo unido a `main` hasta el pull
 - `npm test`: Sophia, Logos, límites, presupuesto, cupos, cierre de Clío, Clío desde una pregunta, idiomas, esperas y menú.
 - `npm run test:rf`, `npm run test:clio`, `npm run test:agora`.
 - `tests/sitio/menu-pc.test.js` compara cada página con la lista de `scripts/sincronizar_menu_pc.py`: si cambia un texto del menú, cambia también esa lista.
-- Al 24 de diciembre de 2026 pasan todas: 162 generales, 36 de Clío, 31 de Ágora y la del tutor.
+- Al 24 de diciembre de 2026 pasan todas: 166 generales, 36 de Clío, 31 de Ágora y la del tutor.
 - Las pruebas no deben llamar a la IA real, a la base de datos ni a producción.
 
 ## Cuidados al trabajar
