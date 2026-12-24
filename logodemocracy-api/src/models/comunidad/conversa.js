@@ -123,6 +123,29 @@ const conversacionSchema = new Schema({
   cerrada: { type: Date, default: null }
 }, { versionKey: false, minimize: false });
 
+// Grupo de 3 a 5 personas adultas (función «agora-grupos»). Sus mensajes viven en AgoraMensaje.
+// participantes[i] corresponde a usuarios[i]; nadie se quita de la lista, se marca salio.
+const circuloSchema = new Schema({
+  usuarios: { type: [String], default: [], index: true },
+  participantes: { type: [M], default: [] },        // { userId, alias, pais, visto, salio, expulsado, avisos, cierre }
+  activos: { type: Number, default: 0 },
+  grupo: { type: String, enum: ['adulto'], default: 'adulto' },
+  prueba: { type: Boolean, default: false },
+  tema: { type: String, required: true },
+  temaClave: { type: String, required: true },
+  estado: { type: String, enum: ['reuniendo', 'activa', 'pausada', 'cierre', 'terminada', 'cancelada'], default: 'reuniendo' },
+  seq: { type: Number, default: 0 },
+  revisadaHasta: { type: Number, default: 0 },
+  mapa: { type: M, default: null },
+  mapas: { type: Number, default: 0 },
+  pausa: { type: M, default: null },
+  listoDesde: { type: Date, default: null },
+  creada: { type: Date, default: () => new Date() },
+  inicio: { type: Date, default: null },
+  termina: { type: Date, default: null },
+  cerrada: { type: Date, default: null }
+}, { versionKey: false, minimize: false });
+circuloSchema.index({ estado: 1, temaClave: 1 });
 // Mensajes: se borran solos a los 30 días, salvo los de conversaciones con alerta (180 días).
 const mensajeSchema = new Schema({
   conversacionId: { type: String, required: true, index: true },
@@ -131,6 +154,7 @@ const mensajeSchema = new Schema({
   tipo: { type: String, enum: ['mensaje', 'reformulacion', 'precision', 'sistema'], required: true },
   texto: { type: String, required: true, maxlength: 2000 },
   refSeq: { type: Number, default: null },
+  entiendo: { type: String, maxlength: 1000 },       // en grupos: qué entendió de refSeq antes de responder
   estado: { type: String, enum: ['pendiente', 'confirmada', 'precisada', null], default: null },
   fecha: { type: Date, default: () => new Date() },
   expira: { type: Date, default: () => new Date(Date.now() + 30 * DIAS) }
@@ -208,6 +232,7 @@ module.exports = {
   CodigoColegio: modelo('AgoraCodigoColegio', codigoSchema),
   Espera: modelo('AgoraEspera', esperaSchema),
   Conversacion: modelo('AgoraConversacion', conversacionSchema),
+  Circulo: modelo('AgoraCirculo', circuloSchema),
   Mensaje: modelo('AgoraMensaje', mensajeSchema),
   Par: modelo('AgoraPar', parSchema),
   Alerta: modelo('AgoraAlerta', alertaSchema),

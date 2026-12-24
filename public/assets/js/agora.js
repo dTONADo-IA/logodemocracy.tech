@@ -320,7 +320,7 @@
         // Conversar ahora
         html += '<h2>Conversar ahora</h2><div class="card"><p>Tema de la semana: <b>' + esc(t.vigente.texto) + '</b></p><button class="btn pri full" data-act="prepSemana">Conversar sobre este tema</button>';
         if (!adolescente) html += '<p class="hint">¿Otro tema? Propón el tuyo y espera a que alguien se sume.</p><button class="btn full" data-act="prepPropio">Proponer mi tema</button>';
-        html += '</div>';
+        html += '</div>' + (adolescente ? '' : '<div id="agGrupos"></div>');
         if (mesas.length) {
           html += '<h3>Personas esperando conversar sobre su tema</h3>' + mesas.map(function (m) {
             return '<div class="card"><p><b>' + esc(m.tema) + '</b></p><div class="row">' + relTag(m.relacion) + '<span class="tag">' + esc(pais(m.pais)) + '</span><span class="sp"></span><button class="btn sm pri" data-act="prepMesa" data-id="' + esc(m.id) + '" data-tema="' + esc(m.tema) + '">Conversar</button></div></div>';
@@ -333,6 +333,7 @@
         }
         html += '<p class="center"><a class="btn link" href="#/resumen">Mi mes en Ágora</a> · <a class="btn link" href="#/perfil">Mis valores</a></p>';
         pintar('Conversar', html);
+        if (window.LDAgoraGrupos) LDAgoraGrupos.tarjeta($('agGrupos'));
         S.temaSemana = t.vigente.texto;
       }).catch(function (e) { falla('Conversar', e); });
   }
@@ -873,13 +874,13 @@
     parar();
     var h = (location.hash || '#/').replace(/^#\/?/, '');
     var partes = h.split('/'), vista = partes[0] || 'inicio';
-    marcarSidebar(vista === 'c' || vista === 'sala' || vista === 'preparar' ? 'conversar' : vista);
+    marcarSidebar(vista === 'c' || vista === 'g' || vista === 'sala' || vista === 'preparar' ? 'conversar' : vista);
     if (vista === 'como') return vComo();
     if (vista === 'colegio' && !sesion()) return pintar('Ágora', '<h1>Ágora para colegios</h1><p>Para inscribir a tu colegio, inicia sesión con tu cuenta.</p><button class="btn pri full" data-act="login">Iniciar sesión</button>');
     if (!sesion()) { S.yo = null; return vInicio(); }
     cargando('Ágora');
     (S.yo ? Promise.resolve(S.yo) : cargarYo()).then(function (y) {
-      marcarSidebar(vista === 'c' || vista === 'sala' || vista === 'preparar' ? 'conversar' : vista);
+      marcarSidebar(vista === 'c' || vista === 'g' || vista === 'sala' || vista === 'preparar' ? 'conversar' : vista);
       var falta = pasoPendiente(y);
       if (vista === 'inicio') return vInicio();
       if (vista === 'verificar') return vVerificar();
@@ -893,6 +894,10 @@
       if (vista === 'preparar') return vPreparar();
       if (vista === 'sala') return vSala();
       if (vista === 'c' && partes[1]) return vChat(partes[1]);
+      if (vista === 'g' && window.LDAgoraGrupos) return LDModulos.listo.then(function () {
+        if (!LDAgoraGrupos.activa() || y.verificacion.grupo !== 'adulto') return ir('#/conversar');
+        return partes[1] ? LDAgoraGrupos.ver(partes[1]) : LDAgoraGrupos.preparar();
+      });
       if (vista === 'tema') return vTema();
       if (vista === 'resumen') return vResumen();
       return vInicio();
@@ -916,5 +921,7 @@
     api('GET', '/estado').then(function (e) { S.estado = e; }).catch(function () {});
     render();
   }
+  // Lo que usa agora-grupos.js.
+  window.LDAgora = { api: api, esc: esc, $: $, val: val, pintar: pintar, cargando: cargando, falla: falla, accion: accion, ir: ir, parar: parar, cada: cada, mmss: mmss, ayudaHtml: ayudaHtml, mensaje: mensaje, MOTIVOS: MOTIVOS };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar); else iniciar();
 })();
