@@ -8,6 +8,7 @@ const P = require('../controllers/agora/perfilController');
 const T = require('../controllers/agora/temasController');
 const E = require('../controllers/agora/encuentrosController');
 const C = require('../controllers/agora/conversacionController');
+const G = require('../controllers/agora/gruposController');
 const M = require('../controllers/agora/moderacionController');
 const K = require('../controllers/agora/colegiosController');
 
@@ -50,6 +51,17 @@ r.post('/conversaciones/:id/terminar', C.terminar);
 r.post('/conversaciones/:id/reportar', limitar('reporte'), C.reportar);
 r.post('/conversaciones/:id/cierre', C.cerrar);
 r.post('/conversaciones/:id/fidelidad', C.fidelidad);
+
+// Grupos de personas adultas: función nueva con su propio interruptor (agora-grupos).
+r.post('/grupos/entrar', limitar('espera'), G.entrar);
+r.get('/grupos/actual', G.actual);
+r.get('/grupos/:id', G.ver);
+r.post('/grupos/:id/mensajes', limitar('mensaje'), G.enviar);
+r.post('/grupos/:id/confirmar', limitar('mensaje'), G.confirmar);
+r.post('/grupos/:id/mapa', limitar('ia'), G.mapa);
+r.post('/grupos/:id/salir', G.salir);
+r.post('/grupos/:id/reportar', limitar('reporte'), G.reportar);
+r.post('/grupos/:id/cierre', limitar('mensaje'), G.cerrar);
 
 r.get('/colegios/mio', K.mio);
 r.post('/colegios', limitar('perfil'), K.solicitar);

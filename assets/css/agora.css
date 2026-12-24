@@ -147,3 +147,6 @@ body.agora-page .module-badge { font-size: 15px; }
 #viewContent .ag .revision ul { list-style: none; margin: 10px 0; padding: 0; display: grid; gap: 8px; }
 #viewContent .ag .revision li q { display: block; font-weight: 600; overflow-wrap: anywhere; }
 #viewContent .ag .revision .row { margin-top: 12px; }
+
+/* Grupos: lo que alguien entendió antes de responder. */
+.ag .g-entendio { border-inline-start: 3px solid currentColor; padding-inline-start: 10px; margin: 6px 0 10px; opacity: .88; }

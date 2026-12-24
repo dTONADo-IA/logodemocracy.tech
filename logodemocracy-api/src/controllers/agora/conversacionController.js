@@ -348,4 +348,4 @@ const actual = h(async (req, res) => {
   res.json({ conversacionId: String(c._id), estado: c.estado });
 });
 
-module.exports = { ver, aceptar, enviar, confirmar, ayuda, revisar, terminar, reportar, cerrar, fidelidad, actual, aplicarTiempo, DURACION_MS, NO_LLEGO_MS, PREVENTIVA };
+module.exports = { crearAlerta, conservar, suspenderPreventiva, ver, aceptar, enviar, confirmar, ayuda, revisar, terminar, reportar, cerrar, fidelidad, actual, aplicarTiempo, DURACION_MS, NO_LLEGO_MS, PREVENTIVA };
