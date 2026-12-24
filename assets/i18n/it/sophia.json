@@ -171,5 +171,20 @@
 "Revisión de cada señal del motor ({0})": "Revisione di ogni segnale del motore ({0})",
 "Pregúntame cómo leer el análisis de Sophia o cómo mejorar tu razonamiento.": "Chiedimi come leggere l'analisi di Sophia o come migliorare il tuo ragionamento.",
 "El motor de SOPHIA reconoce palabras en español. Como tu texto parece estar en otro idioma, puede no haber detectado señales que sí existen: no tomes un cero como un buen resultado.": "Il motore di SOPHIA riconosce parole in spagnolo. Il tuo testo sembra in un'altra lingua, quindi potrebbe non aver rilevato segnali che ci sono: non considerare uno zero un buon risultato.",
-"Instrumento de Pensamiento Crítico · v4.1": "Strumento di pensiero critico · v4.1"
+"Instrumento de Pensamiento Crítico · v4.1": "Strumento di pensiero critico · v4.1",
+"Una segunda lectura": "Una seconda lettura",
+"Un modelo de IA distinto revisa las mismas señales, sin conocer la primera lectura. No cambia el conteo del motor. Usa un análisis de tu cupo diario.": "Un altro modello di IA esamina gli stessi segnali, senza conoscere la prima lettura. Non cambia il conteggio del motore. Usa un'analisi della tua quota giornaliera.",
+"Pedir una segunda lectura": "Chiedi una seconda lettura",
+"Otro modelo está revisando las señales…": "Un altro modello sta esaminando i segnali…",
+"Modelo que hizo la segunda lectura:": "Modello che ha fatto la seconda lettura:",
+"<b>Las dos lecturas coinciden en {0} de {1} señales.</b>": "<b>Le due letture coincidono in {0} segnali su {1}.</b>",
+"No hay una primera lectura con la que comparar.": "Non c'è una prima lettura con cui confrontare.",
+"Que dos IA coincidan no prueba que tengan razón. Las diferencias muestran qué conviene revisar.": "Che due IA coincidano non prova che abbiano ragione. Le differenze mostrano che cosa conviene verificare.",
+"Se revisaron las primeras {0} señales de {1}.": "Sono stati esaminati i primi {0} segnali su {1}.",
+"<b>Las lecturas no coinciden</b>": "<b>Le letture non coincidono</b>",
+"Primera lectura": "Prima lettura",
+"Segunda lectura": "Seconda lettura",
+"Ahora no hay otro modelo de IA disponible para una segunda lectura.": "Al momento non c'è un altro modello di IA disponibile per una seconda lettura.",
+"La segunda lectura no llegó completa. Intenta de nuevo.": "La seconda lettura non è arrivata completa. Riprova.",
+"No se pudo hacer la segunda lectura. Intenta de nuevo.": "Non è stato possibile fare la seconda lettura. Riprova."
 }

@@ -171,5 +171,20 @@
 "Revisión de cada señal del motor ({0})": "Проверка каждого сигнала механизма ({0})",
 "Pregúntame cómo leer el análisis de Sophia o cómo mejorar tu razonamiento.": "Спроси меня, как читать анализ Sophia или как улучшить твои рассуждения.",
 "El motor de SOPHIA reconoce palabras en español. Como tu texto parece estar en otro idioma, puede no haber detectado señales que sí existen: no tomes un cero como un buen resultado.": "Движок SOPHIA распознаёт испанские слова. Похоже, твой текст на другом языке, поэтому он мог пропустить сигналы, которые там есть: не считай ноль хорошим результатом.",
-"Instrumento de Pensamiento Crítico · v4.1": "Инструмент критического мышления · v4.1"
+"Instrumento de Pensamiento Crítico · v4.1": "Инструмент критического мышления · v4.1",
+"Una segunda lectura": "Второе прочтение",
+"Un modelo de IA distinto revisa las mismas señales, sin conocer la primera lectura. No cambia el conteo del motor. Usa un análisis de tu cupo diario.": "Другая модель ИИ проверяет те же сигналы, не зная первого прочтения. Подсчёт движка не меняется. Расходуется один анализ из дневного лимита.",
+"Pedir una segunda lectura": "Запросить второе прочтение",
+"Otro modelo está revisando las señales…": "Другая модель проверяет сигналы…",
+"Modelo que hizo la segunda lectura:": "Модель второго прочтения:",
+"<b>Las dos lecturas coinciden en {0} de {1} señales.</b>": "<b>Оба прочтения совпадают по {0} из {1} сигналов.</b>",
+"No hay una primera lectura con la que comparar.": "Нет первого прочтения для сравнения.",
+"Que dos IA coincidan no prueba que tengan razón. Las diferencias muestran qué conviene revisar.": "Совпадение двух ИИ не доказывает их правоту. Различия показывают, что стоит проверить.",
+"Se revisaron las primeras {0} señales de {1}.": "Проверены первые {0} из {1} сигналов.",
+"<b>Las lecturas no coinciden</b>": "<b>Прочтения не совпадают</b>",
+"Primera lectura": "Первое прочтение",
+"Segunda lectura": "Второе прочтение",
+"Ahora no hay otro modelo de IA disponible para una segunda lectura.": "Сейчас нет другой модели ИИ для второго прочтения.",
+"La segunda lectura no llegó completa. Intenta de nuevo.": "Второе прочтение получено не полностью. Попробуй ещё раз.",
+"No se pudo hacer la segunda lectura. Intenta de nuevo.": "Не удалось выполнить второе прочтение. Попробуй ещё раз."
 }

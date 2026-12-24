@@ -171,5 +171,20 @@
 "Revisión de cada señal del motor ({0})": "Ukaguzi wa kila ishara ya injini ({0})",
 "Pregúntame cómo leer el análisis de Sophia o cómo mejorar tu razonamiento.": "Niulize jinsi ya kusoma uchambuzi wa Sophia au jinsi ya kuboresha hoja yako.",
 "El motor de SOPHIA reconoce palabras en español. Como tu texto parece estar en otro idioma, puede no haber detectado señales que sí existen: no tomes un cero como un buen resultado.": "Injini ya SOPHIA hutambua maneno ya Kihispania. Maandishi yako yanaonekana kuwa katika lugha nyingine, kwa hiyo huenda haikugundua ishara zilizopo: usichukulie sifuri kuwa matokeo mazuri.",
-"Instrumento de Pensamiento Crítico · v4.1": "Zana ya Fikra Makini · v4.1"
+"Instrumento de Pensamiento Crítico · v4.1": "Zana ya Fikra Makini · v4.1",
+"Una segunda lectura": "Usomaji wa pili",
+"Un modelo de IA distinto revisa las mismas señales, sin conocer la primera lectura. No cambia el conteo del motor. Usa un análisis de tu cupo diario.": "Modeli tofauti ya AI inakagua ishara zilezile bila kujua usomaji wa kwanza. Haibadilishi hesabu ya injini. Inatumia uchambuzi mmoja wa kiwango chako cha siku.",
+"Pedir una segunda lectura": "Omba usomaji wa pili",
+"Otro modelo está revisando las señales…": "Modeli nyingine inakagua ishara…",
+"Modelo que hizo la segunda lectura:": "Modeli iliyofanya usomaji wa pili:",
+"<b>Las dos lecturas coinciden en {0} de {1} señales.</b>": "<b>Usomaji wote wawili unakubaliana katika ishara {0} kati ya {1}.</b>",
+"No hay una primera lectura con la que comparar.": "Hakuna usomaji wa kwanza wa kulinganisha.",
+"Que dos IA coincidan no prueba que tengan razón. Las diferencias muestran qué conviene revisar.": "AI mbili kukubaliana hakuthibitishi kuwa ziko sahihi. Tofauti zinaonyesha kinachofaa kukaguliwa.",
+"Se revisaron las primeras {0} señales de {1}.": "Ishara {0} za kwanza kati ya {1} zilikaguliwa.",
+"<b>Las lecturas no coinciden</b>": "<b>Usomaji haukubaliani</b>",
+"Primera lectura": "Usomaji wa kwanza",
+"Segunda lectura": "Usomaji wa pili",
+"Ahora no hay otro modelo de IA disponible para una segunda lectura.": "Kwa sasa hakuna modeli nyingine ya AI kwa usomaji wa pili.",
+"La segunda lectura no llegó completa. Intenta de nuevo.": "Usomaji wa pili haukufika kamili. Jaribu tena.",
+"No se pudo hacer la segunda lectura. Intenta de nuevo.": "Usomaji wa pili haukuwezekana. Jaribu tena."
 }

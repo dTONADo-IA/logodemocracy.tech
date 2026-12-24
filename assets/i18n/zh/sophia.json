@@ -171,5 +171,20 @@
 "Revisión de cada señal del motor ({0})": "对引擎每个信号的审查 ({0})",
 "Pregúntame cómo leer el análisis de Sophia o cómo mejorar tu razonamiento.": "可以问我如何阅读 Sophia 的分析，或如何改进你的推理。",
 "El motor de SOPHIA reconoce palabras en español. Como tu texto parece estar en otro idioma, puede no haber detectado señales que sí existen: no tomes un cero como un buen resultado.": "SOPHIA 的引擎只识别西班牙语词汇。你的文本似乎是其他语言，因此可能漏掉了实际存在的信号：不要把零当作好结果。",
-"Instrumento de Pensamiento Crítico · v4.1": "批判性思维工具 · v4.1"
+"Instrumento de Pensamiento Crítico · v4.1": "批判性思维工具 · v4.1",
+"Una segunda lectura": "第二次解读",
+"Un modelo de IA distinto revisa las mismas señales, sin conocer la primera lectura. No cambia el conteo del motor. Usa un análisis de tu cupo diario.": "另一个 AI 模型会在不知道第一次解读的情况下检查相同的信号。它不改变引擎的计数。会使用你每日额度中的一次分析。",
+"Pedir una segunda lectura": "请求第二次解读",
+"Otro modelo está revisando las señales…": "另一个模型正在检查信号…",
+"Modelo que hizo la segunda lectura:": "进行第二次解读的模型：",
+"<b>Las dos lecturas coinciden en {0} de {1} señales.</b>": "<b>两次解读在 {1} 个信号中有 {0} 个一致。</b>",
+"No hay una primera lectura con la que comparar.": "没有可供比较的第一次解读。",
+"Que dos IA coincidan no prueba que tengan razón. Las diferencias muestran qué conviene revisar.": "两个 AI 一致并不证明它们是对的。差异说明哪些地方值得检查。",
+"Se revisaron las primeras {0} señales de {1}.": "已检查 {1} 个信号中的前 {0} 个。",
+"<b>Las lecturas no coinciden</b>": "<b>两次解读不一致</b>",
+"Primera lectura": "第一次解读",
+"Segunda lectura": "第二次解读",
+"Ahora no hay otro modelo de IA disponible para una segunda lectura.": "目前没有其他 AI 模型可用于第二次解读。",
+"La segunda lectura no llegó completa. Intenta de nuevo.": "第二次解读不完整。请重试。",
+"No se pudo hacer la segunda lectura. Intenta de nuevo.": "无法进行第二次解读。请重试。"
 }

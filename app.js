@@ -558,6 +558,10 @@ app.post(
   }
 );
 
+// Segunda lectura, a pedido, con un modelo distinto del que revisó primero.
+const auditorSophia = require("./modules/auditorSophia");
+app.post("/api/sophia/auditor", cupoIA("sophia", auditorSophia.valida), auditorSophia.ruta);
+
 // Los comentarios no exigen cuenta: se limita cuántos llegan por conexión y cuánto miden.
 const cupoComentarios = [mongooseServerless, limitar([
   { nombre: "comentarios_ip", ventanaSeg: 3600, max: num(process.env.COMENTARIOS_IP_HORA, 30), clave: ipDe }

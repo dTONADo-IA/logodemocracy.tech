@@ -171,5 +171,20 @@
 "Revisión de cada señal del motor ({0})": "इंजन के हर संकेत की समीक्षा ({0})",
 "Pregúntame cómo leer el análisis de Sophia o cómo mejorar tu razonamiento.": "मुझसे पूछिए कि Sophia का विश्लेषण कैसे पढ़ें या अपना तर्क कैसे बेहतर करें।",
 "El motor de SOPHIA reconoce palabras en español. Como tu texto parece estar en otro idioma, puede no haber detectado señales que sí existen: no tomes un cero como un buen resultado.": "SOPHIA का इंजन स्पेनिश शब्द पहचानता है। आपका पाठ किसी दूसरी भाषा में लगता है, इसलिए हो सकता है कि मौजूद संकेत छूट गए हों: शून्य को अच्छा परिणाम न मानें।",
-"Instrumento de Pensamiento Crítico · v4.1": "आलोचनात्मक चिंतन का औज़ार · v4.1"
+"Instrumento de Pensamiento Crítico · v4.1": "आलोचनात्मक चिंतन का औज़ार · v4.1",
+"Una segunda lectura": "दूसरा पाठ",
+"Un modelo de IA distinto revisa las mismas señales, sin conocer la primera lectura. No cambia el conteo del motor. Usa un análisis de tu cupo diario.": "एक अलग AI मॉडल पहला पाठ जाने बिना उन्हीं संकेतों की समीक्षा करता है। इससे इंजन की गिनती नहीं बदलती। आपके दैनिक कोटे से एक विश्लेषण लगता है।",
+"Pedir una segunda lectura": "दूसरा पाठ माँगें",
+"Otro modelo está revisando las señales…": "दूसरा मॉडल संकेतों की समीक्षा कर रहा है…",
+"Modelo que hizo la segunda lectura:": "दूसरा पाठ करने वाला मॉडल:",
+"<b>Las dos lecturas coinciden en {0} de {1} señales.</b>": "<b>दोनों पाठ {1} में से {0} संकेतों पर सहमत हैं।</b>",
+"No hay una primera lectura con la que comparar.": "तुलना के लिए कोई पहला पाठ नहीं है।",
+"Que dos IA coincidan no prueba que tengan razón. Las diferencias muestran qué conviene revisar.": "दो AI का सहमत होना यह साबित नहीं करता कि वे सही हैं। अंतर दिखाते हैं कि क्या जाँचना चाहिए।",
+"Se revisaron las primeras {0} señales de {1}.": "{1} में से पहले {0} संकेतों की समीक्षा की गई।",
+"<b>Las lecturas no coinciden</b>": "<b>पाठ सहमत नहीं हैं</b>",
+"Primera lectura": "पहला पाठ",
+"Segunda lectura": "दूसरा पाठ",
+"Ahora no hay otro modelo de IA disponible para una segunda lectura.": "अभी दूसरे पाठ के लिए कोई और AI मॉडल उपलब्ध नहीं है।",
+"La segunda lectura no llegó completa. Intenta de nuevo.": "दूसरा पाठ पूरा नहीं आया। फिर कोशिश करें।",
+"No se pudo hacer la segunda lectura. Intenta de nuevo.": "दूसरा पाठ नहीं हो सका। फिर कोशिश करें।"
 }

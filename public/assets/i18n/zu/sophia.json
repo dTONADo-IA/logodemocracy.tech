@@ -171,5 +171,20 @@
 "Revisión de cada señal del motor ({0})": "Ukubuyekezwa kwesignali ngasinye senjini ({0})",
 "Pregúntame cómo leer el análisis de Sophia o cómo mejorar tu razonamiento.": "Ngibuze ukuthi ngifunda kanjani ukuhlaziya kwe-Sophia noma ngingakuthuthukisa kanjani ukucabanga kwami.",
 "El motor de SOPHIA reconoce palabras en español. Como tu texto parece estar en otro idioma, puede no haber detectado señales que sí existen: no tomes un cero como un buen resultado.": "Injini ye-SOPHIA ibona amagama eSpanishi. Umbhalo wakho ubonakala ungolunye ulimi, ngakho kungenzeka ayizibonanga izimpawu ezikhona: ungathathi uziro njengomphumela omuhle.",
-"Instrumento de Pensamiento Crítico · v4.1": "Ithuluzi Lokucabanga Okujulile · v4.1"
+"Instrumento de Pensamiento Crítico · v4.1": "Ithuluzi Lokucabanga Okujulile · v4.1",
+"Una segunda lectura": "Ukufunda kwesibili",
+"Un modelo de IA distinto revisa las mismas señales, sin conocer la primera lectura. No cambia el conteo del motor. Usa un análisis de tu cupo diario.": "Imodeli ye-AI ehlukile ihlola izimpawu ezifanayo ingakwazi ukufunda kokuqala. Ayishintshi ukubala kwenjini. Isebenzisa ukuhlaziya okukodwa kwesabelo sakho sosuku.",
+"Pedir una segunda lectura": "Cela ukufunda kwesibili",
+"Otro modelo está revisando las señales…": "Enye imodeli ihlola izimpawu…",
+"Modelo que hizo la segunda lectura:": "Imodeli eyenze ukufunda kwesibili:",
+"<b>Las dos lecturas coinciden en {0} de {1} señales.</b>": "<b>Ukufunda kokubili kuyavumelana ezimpawini ezingu-{0} kwezingu-{1}.</b>",
+"No hay una primera lectura con la que comparar.": "Akukho ukufunda kokuqala okungaqhathaniswa nakho.",
+"Que dos IA coincidan no prueba que tengan razón. Las diferencias muestran qué conviene revisar.": "Ukuvumelana kwama-AI amabili akufakazeli ukuthi aqinisile. Umehluko ubonisa okufanele kuhlolwe.",
+"Se revisaron las primeras {0} señales de {1}.": "Kuhlolwe izimpawu zokuqala ezingu-{0} kwezingu-{1}.",
+"<b>Las lecturas no coinciden</b>": "<b>Ukufunda akuvumelani</b>",
+"Primera lectura": "Ukufunda kokuqala",
+"Segunda lectura": "Ukufunda kwesibili",
+"Ahora no hay otro modelo de IA disponible para una segunda lectura.": "Okwamanje ayikho enye imodeli ye-AI yokufunda kwesibili.",
+"La segunda lectura no llegó completa. Intenta de nuevo.": "Ukufunda kwesibili akufikanga kuphelele. Zama futhi.",
+"No se pudo hacer la segunda lectura. Intenta de nuevo.": "Ukufunda kwesibili akukwazanga ukwenziwa. Zama futhi."
 }
