@@ -20,6 +20,7 @@ const MODULOS = [
   { id: 'clio-parecidas', nueva: true, nombre: 'Clío: investigaciones parecidas', detalle: 'Muestra investigaciones ya publicadas sobre la misma ley o el mismo tema. No permite contactar a sus autores.', paginas: [], api: ['/api/clio/parecidas'] },
   { id: 'agora-revisar', nueva: true, nombre: 'Ágora: revisar antes de enviar', detalle: 'LOGOS señala partes del propio mensaje y propone otra forma de decirlo. La persona decide. Gasta IA.', paginas: [], api: ['/api/agora/revisar'] },
   { id: 'agora-grupos', nueva: true, nombre: 'Ágora: grupos', detalle: 'De 3 a 5 personas adultas conversan 40 minutos sobre el tema de la semana. LOGOS puede ordenar lo dicho. Gasta IA.', paginas: [], api: ['/api/agora/grupos'] },
+  { id: 'encuentros', nueva: true, nombre: 'Encuentros: comunidad y autoridad', detalle: 'Demostración con un caso ficticio: una comunidad prepara sus puntos, conversa por turnos con una autoridad y recibe un acta. No guarda datos ni usa IA.', paginas: ['encuentros'], api: [] },
   { id: 'sophia-auditor', nueva: true, nombre: 'Sophia: segunda lectura', detalle: 'Un modelo de IA distinto revisa las mismas señales y se comparan ambas lecturas. No cambia el conteo. Gasta IA.', paginas: [], api: ['/api/sophia/auditor'] },
   { id: 'correo-confirmado', nueva: true, nombre: 'Confirmación de correo', detalle: 'Envía un enlace al registrarse y exige el correo confirmado para los permisos del equipo. Antes de activarla, comprueba que el correo llegue.', paginas: [], api: ['/auth/resend-verification'] },
   { id: 'rf-crecimiento', nueva: true, nombre: 'Rey Filósofo: logros y segunda vuelta', detalle: 'Logros por conversar, «Antes y ahora» y microtests nuevos según lo que cada persona hace.', paginas: [], api: ['/api/reyfilosofo/aprendizaje/crecimiento'] }
@@ -92,7 +93,7 @@ async function panel(req, res, next) {
     const p = apagados(d);
     res.set('Cache-Control', 'no-store');
     res.json({
-      modulos: MODULOS.map(({ id, nombre, detalle, nueva }) => ({ id, nombre, detalle, nueva: !!nueva, activo: !p.has(id) })),
+      modulos: MODULOS.map(({ id, nombre, detalle, nueva, paginas }) => ({ id, nombre, detalle, nueva: !!nueva, pagina: nueva ? paginas[0] : undefined, activo: !p.has(id) })),
       historial: ((d && d.historial) || []).slice(-15).reverse(),
       administradores: admins.map(a => ({ nombre: a.name, correo: a.email }))
     });

@@ -1,0 +1,32 @@
+/* Encuentros: comunidad y autoridad conversan por turnos. Usa control.css como base. */
+.en{max-width:48rem}
+.en [hidden]{display:none!important}
+.en-aviso{padding:12px 16px;border-inline-start:4px solid var(--ld-accent);background:var(--ld-surface);margin:0 0 24px}
+.en-etapas{display:flex;flex-wrap:wrap;gap:4px 24px;list-style:none;margin:0 0 20px;padding:0;color:var(--ld-muted)}
+.en-etapas [aria-current]{color:var(--ld-text);font-weight:600;box-shadow:0 3px 0 var(--ld-accent)}
+.en-lugar{border:0;margin:0 0 8px;padding:0}
+.en-lugar legend{padding:0;margin-bottom:8px;font-weight:600}
+.en-fila{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.en-lugar label{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border:1px solid var(--ld-muted);border-radius:8px;cursor:pointer}
+.en-lugar label:has(input:checked){border-color:var(--ld-accent);box-shadow:inset 0 0 0 1px var(--ld-accent);font-weight:600}
+.en-lugar input{accent-color:var(--ld-accent)}
+.en textarea,.en input[type=date],.en select{display:block;width:100%;box-sizing:border-box;min-height:44px;margin:4px 0 14px;padding:10px 12px;font:inherit;color:inherit;background:var(--ld-card);border:1px solid var(--ld-muted);border-radius:8px}
+.en textarea{min-height:88px;resize:vertical}
+.en-b2{min-height:44px;padding:0 16px;font:inherit;font-weight:500;color:inherit;background:none;border:1px solid var(--ld-muted);border-radius:8px;cursor:pointer}
+.en-b2[aria-pressed=true]{border-color:var(--ld-accent);box-shadow:inset 0 0 0 1px var(--ld-accent);font-weight:600}
+.en-puntos{list-style:none;margin:0;padding:0}
+.en-puntos>li{padding:18px 0;border-top:1px solid var(--ld-border)}
+.en-puntos p{margin:0 0 8px}
+.en details{margin:6px 0 10px}
+.en summary{min-height:32px;cursor:pointer;color:var(--ld-accent)}
+.en-nota{color:var(--ld-muted);font-size:.94rem}
+.en-m{max-width:86%;margin:0 0 14px;padding:12px 16px;border-radius:10px;background:var(--ld-card);border:1px solid var(--ld-border)}
+.en-m.autoridad{margin-inline-start:auto;background:var(--ld-surface)}
+.en-m p{margin:4px 0 0;overflow-wrap:anywhere}
+.en-m blockquote{margin:8px 0;padding-inline-start:12px;border-inline-start:3px solid var(--ld-muted);overflow-wrap:anywhere}
+.en-acta{margin-top:20px;padding:28px;border:1px solid var(--ld-border);background:var(--ld-card)}
+.en-acta h2:first-child{margin-top:0}
+.en-acta h3{margin-bottom:.3em}
+.en-acta ul{margin:0;padding-inline-start:1.2em}
+@media(max-width:480px){.en{padding-inline:16px}.en-m{max-width:none}.en-acta{padding:18px}}
+@media print{.ct-top,.en-aviso,.en-etapas,.en-lugar,.en-acciones,.rf-fab,.ct-estado,#ldPausa{display:none!important}.en-acta{border:0;padding:0}}
