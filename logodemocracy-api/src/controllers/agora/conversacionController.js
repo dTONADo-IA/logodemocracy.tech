@@ -263,6 +263,24 @@ const ayuda = h(async (req, res) => {
   res.json(rev.ok ? r : { propuesta: '' });
 });
 
+// Revisar el propio mensaje antes de enviarlo. No se guarda ni lo ve la otra persona, y nunca es obligatorio.
+const revisar = h(async (req, res) => {
+  const { c, yo } = await cargar(req);
+  if (c.estado !== 'activa') throw fallo('La conversación no está abierta.', 409);
+  await exigirEnGrupo(req, c.grupo);
+  const texto = V.texto(req.body && req.body.texto, { campo: 'El mensaje', min: 5, max: 1500 });
+  const rev = cuidado.revisar(texto, { grupo: c.grupo });
+  if (!rev.ok) {
+    // Entre adolescentes, y siempre que alguien habla de hacerse daño, rige el mismo cuidado que al enviar.
+    // Entre adultos basta con decir por qué no se podría enviar: un borrador no cuenta como falta.
+    if (c.grupo === 'adolescente' || rev.categoria === 'autolesion') await filtrar(c, yo, texto);
+    throw fallo(rev.motivo, 422, 'cuidado');
+  }
+  const r = await logos.revisar({ tema: c.tema, texto });
+  if (r.propuesta && !cuidado.revisar(r.propuesta, { grupo: c.grupo }).ok) r.propuesta = '';
+  res.json(r);
+});
+
 // Terminar antes de tiempo y pasar al cierre.
 const terminar = h(async (req, res) => {
   const { c, yo } = await cargar(req);
@@ -330,4 +348,4 @@ const actual = h(async (req, res) => {
   res.json({ conversacionId: String(c._id), estado: c.estado });
 });
 
-module.exports = { ver, aceptar, enviar, confirmar, ayuda, terminar, reportar, cerrar, fidelidad, actual, aplicarTiempo, DURACION_MS, NO_LLEGO_MS, PREVENTIVA };
+module.exports = { ver, aceptar, enviar, confirmar, ayuda, revisar, terminar, reportar, cerrar, fidelidad, actual, aplicarTiempo, DURACION_MS, NO_LLEGO_MS, PREVENTIVA };

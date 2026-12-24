@@ -139,3 +139,11 @@ body.agora-page .module-badge { font-size: 15px; }
 #viewContent .ag .tabla { width: 100%; border-collapse: collapse; font-size: 14px; margin: 10px 0; }
 #viewContent .ag .tabla th, #viewContent .ag .tabla td { border-bottom: 1px solid var(--ag-border); padding: 8px 6px; text-align: left; vertical-align: top; }
 @media (prefers-reduced-motion: reduce) { #viewContent .ag * { transition: none !important; animation: none !important; } }
+#viewContent .ag .revision { scroll-margin-top: 104px; }
+#viewContent .ag .revision h4 { margin: 12px 0 4px; font-size: 14px; }
+#viewContent .ag .revision h3:focus { outline: none; }
+#viewContent .ag .revision blockquote { margin: 0; padding: 8px 12px; border-inline-start: 3px solid var(--ag-border); white-space: pre-wrap; overflow-wrap: anywhere; }
+#viewContent .ag .revision blockquote.prop { border-inline-start-color: var(--ag-accent); background: var(--ag-soft); }
+#viewContent .ag .revision ul { list-style: none; margin: 10px 0; padding: 0; display: grid; gap: 8px; }
+#viewContent .ag .revision li q { display: block; font-weight: 600; overflow-wrap: anywhere; }
+#viewContent .ag .revision .row { margin-top: 12px; }
