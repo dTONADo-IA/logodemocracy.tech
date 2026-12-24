@@ -19,7 +19,7 @@ Plataforma en español (Chile), con interfaz en otros 12 idiomas, para examinar 
 
 ## Estado al 24 de diciembre de 2026
 
-Está publicado en `www.logodemocracy.tech` todo lo unido a `main` hasta el pull request 30:
+Está publicado en `www.logodemocracy.tech` todo lo unido a `main` hasta el pull request 31:
 
 | Pull request | Qué trajo |
 |---|---|
@@ -51,6 +51,7 @@ Está publicado en `www.logodemocracy.tech` todo lo unido a `main` hasta el pull
 | 28 | Cloudflare como proveedor de IA de respaldo, sin efecto hasta cargar su clave |
 | 29 | Sophia: segunda lectura con otro modelo de IA (apagado) |
 | 30 | Ágora en grupos de 3 a 5 personas adultas (apagado) |
+| 31 | Encuentros entre una comunidad y una autoridad: demostración con un caso ficticio (apagado) |
 
 **Comprobado en producción:** la consulta única a la BCN, el cruce con lobby, las fechas de prensa, la lectura de la página real del Senado, ¿En qué se parece? con IA real (Groq, 4 s) y Clío con una cuenta: guardar una pista, cerrar, reabrir y crear contenido. También Clío desde una pregunta: la IA propuso seis preguntas en 5 s, prensa, leyes y lobby respondieron en menos de 3 s, y la investigación quedó guardada.
 **Falla encontrada con IA real:** Logos respondió error 500 las dos veces. Sophia no respondió en 65 s la primera vez, y la segunda entregó un informe parcial en 48 s. Con la corrección publicada (pull request 10), Sophia entregó el informe completo en 19 s. Logos siguió fallando: primero por Gemini saturado y después por cuota agotada. Con el respaldo de Groq publicado (pull request 11), Logos entregó la comparación completa en 11 s, atendida por `openai/gpt-oss-120b`.
@@ -75,8 +76,9 @@ Está publicado en `www.logodemocracy.tech` todo lo unido a `main` hasta el pull
 - Ágora, edad: `logodemocracy-api/src/services/agora/edad.js`. El mes y año de nacimiento se piden, pero no se guardan. `verif.adultoDesde` y `verif.mayorDesde` no se deben borrar. Todo texto que una persona pueda mostrar a otra pasa por `cuidado.revisar` o `filtrar`.
 - **Ágora, revisar antes de enviar** (`agora-revisar`, apagada; `revisar` en `services/agora/logosIA.js`, ruta `/api/agora/revisar/:id`): LOGOS marca partes del propio mensaje (`persona`, `grupo`, `intencion`, `dato`) y propone otra forma de decirlo. Es voluntaria, muestra el original junto a la propuesta y no se guarda. `comprobarRevision` descarta citas que la persona no escribió y propuestas con cifras nuevas. Criticar con dureza una idea no se marca. Antes de la IA pasa por `cuidado.revisar`: entre adolescentes, y siempre ante autolesión, rige lo mismo que al enviar (alerta incluida); entre adultos solo se explica el motivo. Gasta IA (límite `ia` de Ágora). Solo se ha probado con IA simulada.
 - **Ágora en grupos** (`agora-grupos`, apagada; `controllers/agora/gruposController.js`, reglas de turno en `services/agora/turnosGrupo.js`, pantalla en `assets/js/agora-grupos.js`, rutas `/api/agora/grupos`): de 3 a 5 personas adultas, 40 minutos, sobre el tema de la semana. Nunca para adolescentes. Primero cada persona da su mirada; después, para hablar hay que elegir un mensaje ajeno y contar qué se entendió, sin hablar dos veces seguidas (a los 90 segundos de silencio se puede seguir). Usa los mismos filtros, alertas y panel de cuidado que las conversaciones de a dos: a la segunda falta grave sale quien la comete, y un reporte grave o dos reportes sacan a la persona señalada. Quienes ya coincidieron no vuelven a hacerlo. LOGOS ordena lo dicho hasta dos veces por grupo, sin decir quién tiene razón. No usa procesos de fondo: los cambios por tiempo se aplican al consultar. La portada no debe prometer grupos mientras esté apagada. Solo se ha probado con IA y base simuladas.
+- **Encuentros** (`encuentros`, apagada; `pages/encuentros.html`, reglas en `assets/js/encuentros-reglas.js`, pantalla y caso ficticio en `assets/js/encuentros.js`): una comunidad de 50 personas o más prepara sus puntos, quien la representa conversa por turnos con una autoridad y las dos partes reciben la misma acta. Es una demostración en una sola pantalla: no usa servidor, IA ni cuentas, y no guarda nada. Quien paga no puede tocar lo que plantea la comunidad (`PERMISOS`), y hay acuerdo solo si ambas partes marcan lo mismo. El mínimo, el quórum y los 40 minutos son propuestas. Está solo en español. Antes de usarla con personas reales faltan cuentas, comprobar el mandato, los filtros de cuidado de Ágora y la revisión legal.
 - **Módulos y panel de control:** `modules/modulosSitio.js` es la única lista de módulos (páginas y rutas de cada uno). Las cuentas con rol `admin` los pausan en `pages/control.html`; el estado se guarda en `SitioAjuste` y tarda hasta un minuto en verse. `compuerta` cierra las rutas con 503 `modulo_en_pausa` y deja pasar a administración; `assets/js/platform/modulos.js` esconde sus entradas y muestra el aviso. Si la base no responde, vale lo último que se supo. «Mi cuenta» nunca se cierra. Al sumar un módulo: una línea en la lista, `data-modulo` en la portada y el script en sus páginas. El rol `admin` se asigna solo en la base de datos.
-- **Funciones nuevas:** se publican apagadas. Van en la misma lista con `nueva: true` y su ruta en `api`: solo las ven las cuentas `admin` hasta activarlas en el panel (`SitioAjuste.activados`), y si la base no responde siguen apagadas. En la página se consulta con `LDModulos.listo` y `LDModulos.activo('id')`; en el servidor, con `activa(id)`. Hoy son `clio-sanciones` (apagada, Clío enlaza el sitio oficial), `clio-parecidas`, `agora-revisar`, `agora-grupos`, `sophia-auditor`, `correo-confirmado` (no activar sin comprobar antes que Brevo envía) y `rf-crecimiento` (Rey Filósofo).
+- **Funciones nuevas:** se publican apagadas. Van en la misma lista con `nueva: true` y su ruta en `api`: solo las ven las cuentas `admin` hasta activarlas en el panel (`SitioAjuste.activados`), y si la base no responde siguen apagadas. En la página se consulta con `LDModulos.listo` y `LDModulos.activo('id')`; en el servidor, con `activa(id)`. Hoy son `clio-sanciones` (apagada, Clío enlaza el sitio oficial), `clio-parecidas`, `agora-revisar`, `agora-grupos`, `encuentros`, `sophia-auditor`, `correo-confirmado` (no activar sin comprobar antes que Brevo envía) y `rf-crecimiento` (Rey Filósofo).
 - `modules/idiomaIA.js`: hace que la IA responda en el idioma elegido. Lo que se guarda para todas las personas se genera en español (`enEspanol`).
 - Datos en MongoDB; IA de Gemini y Groq.
 
@@ -165,7 +167,7 @@ Está publicado en `www.logodemocracy.tech` todo lo unido a `main` hasta el pull
 - `npm test`: Sophia, Logos, límites, presupuesto, cupos, cierre de Clío, Clío desde una pregunta, idiomas, esperas y menú.
 - `npm run test:rf`, `npm run test:clio`, `npm run test:agora`.
 - `tests/sitio/menu-pc.test.js` compara cada página con la lista de `scripts/sincronizar_menu_pc.py`: si cambia un texto del menú, cambia también esa lista.
-- Al 24 de diciembre de 2026 pasan todas: 173 generales, 36 de Clío, 42 de Ágora y la del tutor.
+- Al 24 de diciembre de 2026 pasan todas: 180 generales, 36 de Clío, 42 de Ágora y la del tutor.
 - Las pruebas no deben llamar a la IA real, a la base de datos ni a producción.
 
 ## Cuidados al trabajar

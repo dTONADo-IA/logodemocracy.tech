@@ -325,5 +325,8 @@
 "Sophia: segunda lectura": "Sophia: second reading",
 "Un modelo de IA distinto revisa las mismas señales y se comparan ambas lecturas. No cambia el conteo. Gasta IA.": "A different AI model reviews the same signals and both readings are compared. It does not change the count. Uses AI.",
 "Ágora: grupos": "Ágora: groups",
-"De 3 a 5 personas adultas conversan 40 minutos sobre el tema de la semana. LOGOS puede ordenar lo dicho. Gasta IA.": "3 to 5 adults talk for 40 minutes about the topic of the week. LOGOS can organize what was said. Uses AI."
+"De 3 a 5 personas adultas conversan 40 minutos sobre el tema de la semana. LOGOS puede ordenar lo dicho. Gasta IA.": "3 to 5 adults talk for 40 minutes about the topic of the week. LOGOS can organize what was said. Uses AI.",
+"Encuentros: comunidad y autoridad": "Meetings: community and authority",
+"Demostración con un caso ficticio: una comunidad prepara sus puntos, conversa por turnos con una autoridad y recibe un acta. No guarda datos ni usa IA.": "Demo with a fictional case: a community prepares its points, talks in turns with an authority and receives a record. It stores no data and uses no AI.",
+"Abrir": "Open"
 }

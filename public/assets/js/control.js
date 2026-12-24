@@ -20,7 +20,7 @@
     var n = mods.filter(function (m) { return m.activo; }).length;
     function lista(ms) {
       return '<ul class="ct-lista">' + ms.map(function (m) {
-        return '<li><div><b' + (m.nueva ? '' : ' data-no-i18n') + '>' + esc(m.nombre) + '</b><p>' + esc(m.detalle) + '</p></div>' +
+        return '<li><div><b' + (m.nueva ? '' : ' data-no-i18n') + '>' + esc(m.nombre) + '</b><p>' + esc(m.detalle) + '</p>' + (m.nueva && m.pagina ? '<a href="/pages/' + esc(m.pagina) + '.html">Abrir</a>' : '') + '</div>' +
           '<button type="button" class="ct-sw" role="switch" aria-checked="' + m.activo + '" aria-label="' + esc(m.nombre) + '" data-id="' + esc(m.id) + '"><i aria-hidden="true"></i><span>' + (m.activo ? 'Activo' : m.nueva ? 'Apagada' : 'En pausa') + '</span></button></li>';
       }).join('') + '</ul>';
     }
