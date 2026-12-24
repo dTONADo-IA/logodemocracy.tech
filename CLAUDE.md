@@ -1,6 +1,6 @@
 # LogoDemocracy: contexto del proyecto
 
-Última actualización: 23 de diciembre de 2026.
+Última actualización: 24 de diciembre de 2026.
 El repositorio es público: aquí no van claves, datos personales ni detalles explotables de seguridad.
 
 ## Qué es
@@ -17,9 +17,9 @@ Plataforma en español (Chile), con interfaz en otros 12 idiomas, para examinar 
 | **Academia** | Documentos analizados con Sophia |
 | **Aletheia, En qué se parece, Lector** | Páginas complementarias |
 
-## Estado al 23 de diciembre de 2026
+## Estado al 24 de diciembre de 2026
 
-Está publicado en `www.logodemocracy.tech` todo lo unido a `main` hasta el pull request 24:
+Está publicado en `www.logodemocracy.tech` todo lo unido a `main` hasta el pull request 25:
 
 | Pull request | Qué trajo |
 |---|---|
@@ -45,6 +45,7 @@ Está publicado en `www.logodemocracy.tech` todo lo unido a `main` hasta el pull
 | 22 | Perfil de Rey Filósofo completo en los 12 idiomas |
 | 23 | Los cinco microtests iniciales en los 12 idiomas |
 | 24 | Clío: investigaciones parecidas ya publicadas (apagado) |
+| 25 | Ágora: revisar el propio mensaje antes de enviarlo (apagado) |
 
 **Comprobado en producción:** la consulta única a la BCN, el cruce con lobby, las fechas de prensa, la lectura de la página real del Senado, ¿En qué se parece? con IA real (Groq, 4 s) y Clío con una cuenta: guardar una pista, cerrar, reabrir y crear contenido. También Clío desde una pregunta: la IA propuso seis preguntas en 5 s, prensa, leyes y lobby respondieron en menos de 3 s, y la investigación quedó guardada.
 **Falla encontrada con IA real:** Logos respondió error 500 las dos veces. Sophia no respondió en 65 s la primera vez, y la segunda entregó un informe parcial en 48 s. Con la corrección publicada (pull request 10), Sophia entregó el informe completo en 19 s. Logos siguió fallando: primero por Gemini saturado y después por cuota agotada. Con el respaldo de Groq publicado (pull request 11), Logos entregó la comparación completa en 11 s, atendida por `openai/gpt-oss-120b`.
@@ -67,8 +68,9 @@ Está publicado en `www.logodemocracy.tech` todo lo unido a `main` hasta el pull
 - `i18n.js`, dentro de las frases con datos: traduce también cada dato que tenga clave, une las listas con la conjunción del idioma y escribe las fechas `dd-mm-aaaa` con el mes en palabras.
 - `data-i18n-partes`: en un contenedor que mezcla rótulos y datos (expediente de Clío), el traductor traduce cada pieza y deja en español los datos oficiales. Los textos fijos del servidor de Clío necesitan su clave en `clio.json`.
 - Ágora, edad: `logodemocracy-api/src/services/agora/edad.js`. El mes y año de nacimiento se piden, pero no se guardan. `verif.adultoDesde` y `verif.mayorDesde` no se deben borrar. Todo texto que una persona pueda mostrar a otra pasa por `cuidado.revisar` o `filtrar`.
+- **Ágora, revisar antes de enviar** (`agora-revisar`, apagada; `revisar` en `services/agora/logosIA.js`, ruta `/api/agora/revisar/:id`): LOGOS marca partes del propio mensaje (`persona`, `grupo`, `intencion`, `dato`) y propone otra forma de decirlo. Es voluntaria, muestra el original junto a la propuesta y no se guarda. `comprobarRevision` descarta citas que la persona no escribió y propuestas con cifras nuevas. Criticar con dureza una idea no se marca. Antes de la IA pasa por `cuidado.revisar`: entre adolescentes, y siempre ante autolesión, rige lo mismo que al enviar (alerta incluida); entre adultos solo se explica el motivo. Gasta IA (límite `ia` de Ágora). Solo se ha probado con IA simulada.
 - **Módulos y panel de control:** `modules/modulosSitio.js` es la única lista de módulos (páginas y rutas de cada uno). Las cuentas con rol `admin` los pausan en `pages/control.html`; el estado se guarda en `SitioAjuste` y tarda hasta un minuto en verse. `compuerta` cierra las rutas con 503 `modulo_en_pausa` y deja pasar a administración; `assets/js/platform/modulos.js` esconde sus entradas y muestra el aviso. Si la base no responde, vale lo último que se supo. «Mi cuenta» nunca se cierra. Al sumar un módulo: una línea en la lista, `data-modulo` en la portada y el script en sus páginas. El rol `admin` se asigna solo en la base de datos.
-- **Funciones nuevas:** se publican apagadas. Van en la misma lista con `nueva: true` y su ruta en `api`: solo las ven las cuentas `admin` hasta activarlas en el panel (`SitioAjuste.activados`), y si la base no responde siguen apagadas. En la página se consulta con `LDModulos.listo` y `LDModulos.activo('id')`; en el servidor, con `activa(id)`. Hoy son `clio-sanciones` (apagada, Clío enlaza el sitio oficial), `clio-parecidas`, `correo-confirmado` (no activar sin comprobar antes que Brevo envía) y `rf-crecimiento` (Rey Filósofo).
+- **Funciones nuevas:** se publican apagadas. Van en la misma lista con `nueva: true` y su ruta en `api`: solo las ven las cuentas `admin` hasta activarlas en el panel (`SitioAjuste.activados`), y si la base no responde siguen apagadas. En la página se consulta con `LDModulos.listo` y `LDModulos.activo('id')`; en el servidor, con `activa(id)`. Hoy son `clio-sanciones` (apagada, Clío enlaza el sitio oficial), `clio-parecidas`, `agora-revisar`, `correo-confirmado` (no activar sin comprobar antes que Brevo envía) y `rf-crecimiento` (Rey Filósofo).
 - `modules/idiomaIA.js`: hace que la IA responda en el idioma elegido. Lo que se guarda para todas las personas se genera en español (`enEspanol`).
 - Datos en MongoDB; IA de Gemini y Groq.
 
@@ -155,7 +157,7 @@ Está publicado en `www.logodemocracy.tech` todo lo unido a `main` hasta el pull
 - `npm test`: Sophia, Logos, límites, presupuesto, cupos, cierre de Clío, Clío desde una pregunta, idiomas, esperas y menú.
 - `npm run test:rf`, `npm run test:clio`, `npm run test:agora`.
 - `tests/sitio/menu-pc.test.js` compara cada página con la lista de `scripts/sincronizar_menu_pc.py`: si cambia un texto del menú, cambia también esa lista.
-- Al 23 de diciembre de 2026 pasan todas: 162 generales, 36 de Clío, 29 de Ágora y la del tutor.
+- Al 24 de diciembre de 2026 pasan todas: 162 generales, 36 de Clío, 31 de Ágora y la del tutor.
 - Las pruebas no deben llamar a la IA real, a la base de datos ni a producción.
 
 ## Cuidados al trabajar

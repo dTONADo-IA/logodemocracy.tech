@@ -528,3 +528,46 @@ test('aviso por correo: llega al equipo sin datos de nadie, sin repetirse y sin 
     claves.forEach((k, i) => { if (antes[i] === undefined) delete process.env[k]; else process.env[k] = antes[i]; });
   }
 });
+
+test('revisar antes de enviar: propone, no guarda nada y usa el mismo cuidado', async () => {
+  reiniciar();
+  const real = logos.revisar, vistos = [];
+  logos.revisar = async ({ texto }) => { vistos.push(texto); return { observaciones: [{ tipo: 'persona', fragmento: 'no entiendes nada' }], propuesta: vistos.length === 2 ? 'Escríbeme a ana@correo.cl' : 'Creo que falta considerar los costos.' }; };
+  try {
+    for (const grupo of ['adulto', 'adolescente']) {
+      vistos.length = 0;
+      const a = await persona('ana@ld.cl' + (grupo === 'adulto' ? '' : '.x'), grupo, ABIERTO), b = await persona('beto@ld.cl' + (grupo === 'adulto' ? '' : '.x'), grupo, CONSERVADOR);
+      const ids = [String(a._id), String(b._id)];
+      const conv = await Conversacion.create({ usuarios: ids, participantes: ids.map((userId, i) => ({ userId, alias: 'P' + i, acepto: true })), grupo, tema: 'Tema', estado: 'activa', creada: new Date(), inicio: new Date(), termina: new Date(Date.now() + 600000), seq: 0 });
+      const id = String(conv._id), pedir = (user, texto) => llamar(C.revisar, { user, params: { id }, body: { texto } });
+      const r = ok(await pedir(a, 'Tú no entiendes nada de los costos.'));
+      assert.equal(r.observaciones[0].tipo, 'persona');
+      assert.match(r.propuesta, /costos/);
+      assert.equal(ok(await pedir(a, 'Tú no entiendes nada de los costos.')).propuesta, '', 'una propuesta que no pasa el cuidado no se muestra');
+      assert.equal((await Mensaje.find({ conversacionId: id }).lean()).length, 0, 'el borrador no se guarda');
+      const n = vistos.length;
+      no(await pedir(a, 'Escríbeme a ana@correo.cl y seguimos'), 422);
+      assert.equal((await Alerta.find({ conversacionId: id }).lean()).length, grupo === 'adolescente' ? 1 : 0);
+      assert.equal(no(await pedir(b, 'A veces quiero matarme y no sé qué hacer'), 422).codigo, 'apoyo');
+      assert.equal((await Alerta.find({ conversacionId: id, categoria: 'autolesion' }).lean()).length, 1);
+      assert.equal(vistos.length, n, 'lo que no pasa el cuidado no llega a la IA');
+      const ajena = await persona('caro@ld.cl' + (grupo === 'adulto' ? '' : '.x'), grupo, ABIERTO);
+      no(await pedir(ajena, 'Quiero mirar esta conversación'), 403);
+      await Conversacion.updateOne({ _id: conv._id }, { $set: { estado: 'terminada' } });
+      no(await pedir(a, 'Tú no entiendes nada de los costos.'), 409);
+    }
+  } finally { logos.revisar = real; }
+});
+
+test('revisar antes de enviar: se descarta lo que la IA inventa', () => {
+  const T = 'Ustedes solo quieren plata. El 40% paga de más.';
+  const f = d => logos.comprobarRevision(T, d);
+  const r = f({ observaciones: [{ tipo: 'grupo', fragmento: '«ustedes  solo quieren plata»' }, { tipo: 'grupo', fragmento: 'Ustedes solo quieren plata' }, { tipo: 'tono', fragmento: 'paga de más' }, { tipo: 'persona', fragmento: 'eres tonto' }, null], propuesta: 'Me preocupa que pese más la plata. El 40% paga de más.' });
+  assert.deepEqual(r.observaciones, [{ tipo: 'grupo', fragmento: 'ustedes solo quieren plata' }]);
+  assert.match(r.propuesta, /40%/);
+  const uno = [{ tipo: 'dato', fragmento: 'El 40% paga de más' }];
+  assert.equal(f({ observaciones: uno, propuesta: 'El 55% paga de más.' }).propuesta, '', 'cifra nueva');
+  assert.equal(f({ observaciones: uno, propuesta: T }).propuesta, '', 'igual al original');
+  assert.deepEqual(f({ observaciones: [], propuesta: 'Otra cosa' }), { observaciones: [], propuesta: '' });
+  assert.deepEqual(f(null), { observaciones: [], propuesta: '' });
+});

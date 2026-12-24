@@ -44,6 +44,8 @@ r.post('/conversaciones/:id/acuerdos', C.aceptar);
 r.post('/conversaciones/:id/mensajes', limitar('mensaje'), C.enviar);
 r.post('/conversaciones/:id/confirmar', limitar('mensaje'), C.confirmar);
 r.post('/conversaciones/:id/ayuda', limitar('ia'), C.ayuda);
+// Función nueva con su propio interruptor (agora-revisar): por eso el id va al final de la ruta.
+r.post('/revisar/:id', limitar('ia'), C.revisar);
 r.post('/conversaciones/:id/terminar', C.terminar);
 r.post('/conversaciones/:id/reportar', limitar('reporte'), C.reportar);
 r.post('/conversaciones/:id/cierre', C.cerrar);

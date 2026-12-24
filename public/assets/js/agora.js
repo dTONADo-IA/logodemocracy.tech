@@ -455,7 +455,7 @@
     var html = '<div class="chat-top"><div class="sp"><div class="quien">' + esc(v.otro.alias) + ' · <span class="muted">' + esc(pais(v.otro.pais)) + '</span></div>' + relTag(v.relacion) + '</div><span class="reloj" id="reloj">--:--</span><button class="btn sm bad" data-act="reportar">Reportar</button></div>' +
       '<div id="reporte"></div><p class="muted small" style="margin:8px 0 0">Tema: <b>' + esc(v.tema) + '</b></p>' +
       (v.otro.postura ? '<details class="postura-otro"><summary>Lo que piensa ' + esc(v.otro.alias) + '</summary>' + esc(v.otro.postura) + '</details>' : '') +
-      '<div class="burbujas" id="burbujas" aria-live="polite" data-n="0"></div>' +
+      '<div class="burbujas" id="burbujas" aria-live="polite" data-n="0"></div><div id="revision"></div>' +
       '<div class="compositor"><div id="compEstado"></div><textarea id="txt" maxlength="1500" placeholder="Escribe aquí. Puedes dictar con el micrófono del teclado."></textarea>' +
       '<div id="compBotones"></div><p class="msg" id="chatMsg"></p>' +
       '<div class="row"><button class="btn sm link" data-act="terminar">Terminar y pasar al cierre</button></div></div>';
@@ -469,6 +469,32 @@
     if (m.tipo === 'reformulacion') et = (m.de === 'yo' ? 'Lo que entendiste' : 'Lo que entendió ' + v.otro.alias) + (m.estado === 'confirmada' ? ' · confirmado ✓' : m.estado === 'precisada' ? ' · precisado' : '');
     if (m.tipo === 'precision') et = m.de === 'yo' ? 'Precisaste' : v.otro.alias + ' precisó';
     return '<div class="' + c + '">' + (et ? '<span class="et">' + esc(et) + '</span>' : '') + esc(m.texto) + '</div>';
+  }
+  /* Revisar antes de enviar: función nueva, se enciende en el panel de control. */
+  var REVISION = {
+    persona: 'Habla de la persona, no de su idea.',
+    grupo: 'Atribuye lo mismo a todo un grupo.',
+    intencion: 'Da por hecha una intención. Puedes preguntarla.',
+    dato: 'Es un dato que se puede comprobar. Si tienes la fuente, nómbrala.'
+  };
+  function conRevision() { return !!(window.LDModulos && LDModulos.activo && LDModulos.activo('agora-revisar')); }
+  if (window.LDModulos && LDModulos.listo) LDModulos.listo.then(function () { if (S.chat) S.chat.firma = ''; });
+  function quitarRevision() { var e = $('revision'); if (e) e.innerHTML = ''; if (S.chat) S.chat.rev = null; }
+  function pintarRevision(texto, r) {
+    var e = $('revision'); if (!e) return;
+    S.chat.rev = { original: texto, propuesta: r.propuesta };
+    var obs = r.observaciones || [], h = '<div class="panel revision"><h3 tabindex="-1" id="revTit">' + (obs.length ? 'Antes de enviar' : 'No encontramos nada que revisar') + '</h3>';
+    if (!obs.length) h += '<p>Puedes enviarlo tal como está.</p><button class="btn sm link" data-act="revCerrar">Cerrar</button>';
+    else {
+      h += '<p class="small muted">La otra persona no ve esta revisión. Tú decides qué enviar.</p>' +
+        '<h4>Tu mensaje</h4><blockquote data-no-i18n>' + esc(texto) + '</blockquote>' +
+        '<ul>' + obs.map(function (o) { return '<li><q data-no-i18n>' + esc(o.fragmento) + '</q><span>' + esc(REVISION[o.tipo] || '') + '</span></li>'; }).join('') + '</ul>' +
+        (r.propuesta ? '<h4>Propuesta de LOGOS</h4><blockquote class="prop" data-no-i18n>' + esc(r.propuesta) + '</blockquote>' : '') +
+        '<div class="row">' + (r.propuesta ? '<button class="btn sm pri" data-act="revUsar">Usar la propuesta</button>' : '') + '<button class="btn sm" data-act="revCerrar">Dejar mi mensaje</button></div>';
+    }
+    e.innerHTML = h + '</div>';
+    e.firstChild.scrollIntoView({ block: 'start' });
+    $('revTit').focus({ preventScroll: true });
   }
   function actualizarChat(v) {
     var C = S.chat, b = $('burbujas'); if (!b) return;
@@ -506,11 +532,12 @@
         est += '<div class="gate">Esperando que ' + esc(v.otro.alias) + ' confirme si lo entendiste bien…</div>';
         bot = '<div class="row"><button class="btn pri" disabled>Enviar</button></div>';
       } else {
-        bot = '<div class="row"><button class="btn pri" data-act="enviar" data-tipo="mensaje">Enviar</button><button class="btn sm" data-act="ayudaValores">Decirlo desde lo que le importa</button></div>';
+        bot = '<div class="row"><button class="btn pri" data-act="enviar" data-tipo="mensaje">Enviar</button><button class="btn sm" data-act="ayudaValores">Decirlo desde lo que le importa</button>' + (conRevision() ? '<button class="btn sm" data-act="revisar">Revisar antes de enviar</button>' : '') + '</div>';
       }
       if (!v.otro.presente) est += '<div class="escribiendo">' + esc(v.otro.alias) + ' no está conectado/a en este momento.</div>';
     }
     var ce = $('compEstado'), cb = $('compBotones');
+    if (v.estado === 'pausada' || t.debeReformular || t.esperandoConfirmacion) quitarRevision();
     if (ce) ce.innerHTML = est; if (cb) cb.innerHTML = bot;
     var tx = $('txt'); if (tx) tx.disabled = v.estado === 'pausada';
   }
@@ -733,7 +760,7 @@
         var tx = val('txt');
         if (tx.length < 2) { mensaje('chatMsg', 'Escribe algo antes de enviar.', 'err'); break; }
         accion(b, 'chatMsg', function () {
-          return api('POST', '/conversaciones/' + C.id + '/mensajes', { tipo: b.dataset.tipo, texto: tx }).then(function () { $('txt').value = ''; C.firma = ''; return refrescarEstados(); });
+          return api('POST', '/conversaciones/' + C.id + '/mensajes', { tipo: b.dataset.tipo, texto: tx }).then(function () { $('txt').value = ''; quitarRevision(); C.firma = ''; return refrescarEstados(); });
         }, 'Enviando…');
         break;
       }
@@ -751,6 +778,22 @@
         accion(b, 'chatMsg', function () { return api('POST', '/conversaciones/' + C.id + '/ayuda', { tipo: 'valores', texto: bo }).then(function (r) { if (r.propuesta) { $('txt').value = r.propuesta; mensaje('chatMsg', 'Esta es una propuesta de LOGOS. Revísala: tiene que seguir diciendo lo que tú piensas.', 'ok'); } }); }, 'LOGOS…');
         break;
       }
+      case 'revisar': {
+        var mio = val('txt');
+        if (mio.length < 5) { mensaje('chatMsg', 'Escribe primero lo que quieres decir.', 'err'); break; }
+        quitarRevision();
+        accion(b, 'chatMsg', function () { return api('POST', '/revisar/' + C.id, { texto: mio }).then(function (r) { if (S.chat === C) pintarRevision(mio, r); }); }, 'Revisando…');
+        break;
+      }
+      case 'revUsar': {
+        if (!C.rev) break;
+        var antes = $('txt').value; $('txt').value = C.rev.propuesta; quitarRevision(); C.rev = { original: antes };
+        $('revision').innerHTML = '<div class="panel revision"><p>La propuesta está en tu mensaje. Ajústala con tus palabras antes de enviarla.</p><button class="btn sm" data-act="revVolver">Volver a mi mensaje</button></div>';
+        $('txt').focus();
+        break;
+      }
+      case 'revVolver': if (C.rev) $('txt').value = C.rev.original; quitarRevision(); $('txt').focus(); break;
+      case 'revCerrar': quitarRevision(); $('txt').focus(); break;
       case 'terminar': if (confirm('¿Terminar la conversación y pasar al cierre?')) api('POST', '/conversaciones/' + C.id + '/terminar').catch(function () {}); break;
       case 'reportar': {
         var rp = $('reporte'); if (!rp) break;
