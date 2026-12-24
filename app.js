@@ -311,6 +311,10 @@ function soloAdmin(req, res, next) {
 
 app.get("/api/admin/modulos", authenticate, soloAdmin, modulosSitio.panel);
 app.put("/api/admin/modulos", authenticate, soloAdmin, modulosSitio.cambiar);
+const panelIA = require("./modules/panelIA");
+app.get("/api/admin/ia", authenticate, soloAdmin, panelIA.ver);
+app.put("/api/admin/ia", authenticate, soloAdmin, panelIA.cambiarLimite);
+app.post("/api/admin/ia/probar", authenticate, soloAdmin, panelIA.probar);
 
 // Analiza UN documento por llamada. Se repite hasta que "pendientes" llegue a 0.
 // Cuerpo opcional: { omitir: ["a.md"], rehacer: "b.md" }

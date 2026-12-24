@@ -14,7 +14,23 @@
 })(typeof self !== 'undefined' ? self : this, function () {
   'use strict';
 
-  var VERSION = '4.1';
+  var VERSION = '4.2';
+
+  /* Busca una palabra o frase completa: «genera» no está en «general», ni «es» en «nuestro».
+     Admite el plural y la tercera persona plural («datos», «generan») si la última palabra tiene 4 letras o más. */
+  var LETRA = /[0-9a-záéíóúüñàèìòùâêîôûãõç]/i;
+  function donde(texto, frase, desde) {
+    var i = (desde || 0) - 1, abre = LETRA.test(frase.charAt(0)), cierra = LETRA.test(frase.charAt(frase.length - 1));
+    var flexiona = cierra && frase.split(' ').pop().length >= 4;
+    while ((i = texto.indexOf(frase, i + 1)) !== -1) {
+      if (abre && i > 0 && LETRA.test(texto.charAt(i - 1))) continue;
+      if (!cierra) return i;
+      var sigue = texto.slice(i + frase.length, i + frase.length + 3);
+      if (!LETRA.test(sigue.charAt(0))) return i;
+      if (flexiona && (/^[sn]/.test(sigue) && !LETRA.test(sigue.charAt(1)) || /^es/.test(sigue) && !LETRA.test(sigue.charAt(2)))) return i;
+    }
+    return -1;
+  }
 
   /* ═══════════════════════════════════════════════════════════
      CAPA 1 — CLASIFICACIÓN DOCUMENTAL
@@ -76,7 +92,7 @@
       var count = 0;
       CLASSIFICATION_MARKERS[key].patrones.forEach(function (p) {
         var idx = 0;
-        while ((idx = lower.indexOf(p, idx)) !== -1) {
+        while ((idx = donde(lower, p, idx)) !== -1) {
           count++;
           idx += p.length;
         }
@@ -371,7 +387,7 @@
   function detectFunction(segmentLower) {
     var detected = [];
     Object.keys(FUNCTION_MARKERS).forEach(function (fn) {
-      var hit = FUNCTION_MARKERS[fn].some(function (m) { return segmentLower.indexOf(m) !== -1; });
+      var hit = FUNCTION_MARKERS[fn].some(function (m) { return donde(segmentLower, m) !== -1; });
       if (hit) detected.push(fn);
     });
     return detected.length > 0 ? detected : ['interpretacion'];
@@ -461,7 +477,7 @@
       'citando a', 'como señala', 'como indica', 'como afirma'
     ];
     for (var i = 0; i < reportedPatterns.length; i++) {
-      if (lower.indexOf(reportedPatterns[i]) !== -1) return true;
+      if (donde(lower, reportedPatterns[i]) !== -1) return true;
     }
     return false;
   }
@@ -474,7 +490,7 @@
   function isHypothetical(text) {
     var lower = text.trim().toLowerCase();
     // Estructuras condicionales
-    if (lower.indexOf('si ') === 0 || lower.indexOf('si,') !== -1 || lower.indexOf('si no') !== -1) return true;
+    if (lower.indexOf('si ') === 0 || donde(lower, 'si,') !== -1 || donde(lower, 'si no') !== -1) return true;
     // Marcadores hipotéticos
     var hypotheticalMarkers = [
       'en caso de', 'supongamos', 'suponga', 'hipotéticamente',
@@ -482,7 +498,7 @@
       'en un escenario', 'si acaso', 'tal vez', 'quizás', 'quizá'
     ];
     for (var i = 0; i < hypotheticalMarkers.length; i++) {
-      if (lower.indexOf(hypotheticalMarkers[i]) !== -1) return true;
+      if (donde(lower, hypotheticalMarkers[i]) !== -1) return true;
     }
     return false;
   }
@@ -524,10 +540,10 @@
     var uncertainty = ['probablemente', 'posiblemente', 'es posible que', 'tal vez', 'quizás', 'quizá', 'podría', 'pudiera', 'no es seguro'];
     
     for (var i = 0; i < highCertainty.length; i++) {
-      if (lower.indexOf(highCertainty[i]) !== -1) markers.push('alta_certeza');
+      if (donde(lower, highCertainty[i]) !== -1) markers.push('alta_certeza');
     }
     for (var j = 0; j < uncertainty.length; j++) {
-      if (lower.indexOf(uncertainty[j]) !== -1) markers.push('incertidumbre');
+      if (donde(lower, uncertainty[j]) !== -1) markers.push('incertidumbre');
     }
     
     return {
@@ -551,7 +567,7 @@
     ];
     var found = [];
     for (var i = 0; i < connectors.length; i++) {
-      if (lower.indexOf(connectors[i]) !== -1) found.push(connectors[i]);
+      if (donde(lower, connectors[i]) !== -1) found.push(connectors[i]);
     }
     return found;
   }
@@ -570,7 +586,7 @@
     ];
     var found = [];
     for (var i = 0; i < markers.length; i++) {
-      if (lower.indexOf(markers[i]) !== -1) found.push(markers[i]);
+      if (donde(lower, markers[i]) !== -1) found.push(markers[i]);
     }
     return found;
   }
@@ -589,7 +605,7 @@
     ];
     var found = [];
     for (var i = 0; i < markers.length; i++) {
-      if (lower.indexOf(markers[i]) !== -1) found.push(markers[i]);
+      if (donde(lower, markers[i]) !== -1) found.push(markers[i]);
     }
     return found;
   }
@@ -669,7 +685,7 @@
     var lower = segment.texto.toLowerCase();
     
     // Verificar presencia del indicador
-    if (lower.indexOf(indicador) === -1) return null;
+    if (donde(lower, indicador) === -1) return null;
     
     // Regla 1: si el segmento es una pregunta, no activar átomos de afirmación
     if (context.interrogative) {
@@ -683,14 +699,14 @@
     // del alcance de la negación
     if (context.negated) {
       // Buscar la posición del indicador y ver si hay una negación cercana
-      var idx = lower.indexOf(indicador);
+      var idx = donde(lower, indicador);
       // Obtener las palabras de negación encontradas
       var negationWords = context.negationWords || [];
       var isNegatedLocally = false;
       
       for (var n = 0; n < negationWords.length; n++) {
         var negWord = negationWords[n];
-        var negIdx = lower.indexOf(negWord);
+        var negIdx = donde(lower, negWord);
         if (negIdx !== -1 && Math.abs(negIdx - idx) <= 30) {
           // Negación cercana al indicador
           isNegatedLocally = true;
@@ -787,7 +803,7 @@
 
         // Ubicación exacta de la palabra o frase en el texto original.
         function ubicar(palabra) {
-          var inicio = seg.inicio + seg.texto.toLowerCase().indexOf(palabra);
+          var inicio = seg.inicio + donde(seg.texto.toLowerCase(), palabra);
           return { inicio: inicio, fin: inicio + palabra.length };
         }
 
@@ -814,7 +830,7 @@
           for (var c = 0; c < perfilData.contraindicadores.length; c++) {
             var ci = perfilData.contraindicadores[c];
             // Para contraindicadores, también aplicamos filtro contextual
-            if (seg.texto.toLowerCase().indexOf(ci) !== -1 && !context.negated && !context.quoted) {
+            if (donde(seg.texto.toLowerCase(), ci) !== -1 && !context.negated && !context.quoted) {
               contraindicadorActivo = true;
               contraindicador = ci;
               break;
@@ -906,7 +922,7 @@
     var negada = function (s) {
       var l = s.texto.toLowerCase();
       return !FUNCTION_MARKERS.propuesta.some(function (m) {
-        var i = l.indexOf(m);
+        var i = donde(l, m);
         return i !== -1 && !/\bno\s+$/.test(l.slice(Math.max(0, i - 4), i));
       });
     };

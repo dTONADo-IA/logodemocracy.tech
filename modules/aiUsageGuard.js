@@ -36,6 +36,34 @@ const COST_PER_MILLION_OUTPUT_USD = Number(
 );
 
 /* ============================================================
+   LÍMITE VIGENTE
+   Se puede cambiar desde el panel de control (colección ai_ajustes).
+   Sin ajuste, o si la base nunca respondió, rige AI_DAILY_LIMIT_USD.
+============================================================ */
+
+const TOPE_LIMITE_USD = Number(process.env.AI_DAILY_LIMIT_MAX_USD || "50");
+let limite = { usd: null, hasta: 0 };
+
+async function limiteDiario() {
+  if (Date.now() >= limite.hasta) {
+    try {
+      const d = await (await db.connect()).collection("ai_ajustes").findOne({ _id: "limite" });
+      const usd = d && typeof d.usd === "number" && d.usd >= 0 ? Math.min(d.usd, TOPE_LIMITE_USD) : null;
+      limite = { usd, hasta: Date.now() + 30000 };
+    } catch (e) {
+      limite.hasta = Date.now() + 5000;
+    }
+  }
+  return limite.usd === null ? DAILY_LIMIT_USD : limite.usd;
+}
+
+async function fijarLimite(usd, por) {
+  await (await db.connect()).collection("ai_ajustes").updateOne(
+    { _id: "limite" }, { $set: { usd, por, fecha: new Date() } }, { upsert: true });
+  limite = { usd, hasta: Date.now() + 30000 };
+}
+
+/* ============================================================
    COSTO
 ============================================================ */
 
@@ -92,23 +120,25 @@ async function canUseAI() {
   const usage =
     await db.getDailyAIUsage();
 
+  const tope = await limiteDiario();
+
   const currentCost =
     Number(usage.totalCostUsd || 0);
 
   const remaining =
     Math.max(
       0,
-      DAILY_LIMIT_USD - currentCost
+      tope - currentCost
     );
 
   const allowed =
-    currentCost < DAILY_LIMIT_USD;
+    currentCost < tope;
 
   return {
     allowed,
 
     limitUsd:
-      DAILY_LIMIT_USD,
+      tope,
 
     usedUsd:
       currentCost,
@@ -223,16 +253,16 @@ function estimateCallCostUsd({ promptChars = 0, maxOutputTokens = null } = {}) {
   return calculateEstimatedCost({ promptTokens, outputTokens });
 }
 
-function limitError(stage, usedUsd, reservedUsd) {
+function limitError(stage, usedUsd, reservedUsd, tope) {
   const error = new Error(
     "El límite diario de procesamiento de IA ha sido alcanzado."
   );
   error.code = "AI_DAILY_LIMIT_REACHED";
   error.stage = stage;
-  error.limitUsd = DAILY_LIMIT_USD;
+  error.limitUsd = tope;
   error.usedUsd = usedUsd;
   error.reservedUsd = reservedUsd;
-  error.remainingUsd = Math.max(0, DAILY_LIMIT_USD - usedUsd - reservedUsd);
+  error.remainingUsd = Math.max(0, tope - usedUsd - reservedUsd);
   error.resetAt = getNextResetAt();
   return error;
 }
@@ -250,6 +280,7 @@ async function reserveAIBudget({ stage = "unknown", estimateUsd }) {
   const estimate = Math.max(0, Number(estimateUsd) || 0);
   const key = todayKey();
   const col = await budgetCollection();
+  const tope = await limiteDiario();
 
   // Crear el documento del día si no existe (carrera segura).
   try {
@@ -272,13 +303,13 @@ async function reserveAIBudget({ stage = "unknown", estimateUsd }) {
     const usage = await db.getDailyAIUsage();
     const usedUsd = Number(usage.totalCostUsd || 0);
 
-    if (usedUsd + reservedUsd + estimate > DAILY_LIMIT_USD) {
+    if (usedUsd + reservedUsd + estimate > tope) {
       console.warn(
         `[AI-GUARD] BLOQUEADO stage=${stage} used_usd=${usedUsd.toFixed(4)}` +
         ` reserved_usd=${reservedUsd.toFixed(4)} estimate_usd=${estimate.toFixed(4)}` +
-        ` limit_usd=${DAILY_LIMIT_USD}`
+        ` limit_usd=${tope}`
       );
-      throw limitError(stage, usedUsd, reservedUsd);
+      throw limitError(stage, usedUsd, reservedUsd, tope);
     }
 
     // Condición: nadie reservó ni liberó entre la lectura y ahora.
@@ -295,7 +326,7 @@ async function reserveAIBudget({ stage = "unknown", estimateUsd }) {
   }
 
   // Mucha contención: por prudencia, no se autoriza.
-  throw limitError(stage, NaN, NaN);
+  throw limitError(stage, NaN, NaN, tope);
 }
 
 /**
@@ -402,23 +433,25 @@ async function getAIUsageStatus() {
   const usedUsd =
     Number(usage.totalCostUsd || 0);
 
+  const tope = await limiteDiario();
+
   return {
     date:
       usage.date,
 
     limitUsd:
-      DAILY_LIMIT_USD,
+      tope,
 
     usedUsd,
 
     remainingUsd:
       Math.max(
         0,
-        DAILY_LIMIT_USD - usedUsd
+        tope - usedUsd
       ),
 
     blocked:
-      usedUsd >= DAILY_LIMIT_USD,
+      usedUsd >= tope,
 
     calls:
       Number(usage.calls || 0),
@@ -437,6 +470,9 @@ async function getAIUsageStatus() {
 
 module.exports = {
   DAILY_LIMIT_USD,
+  TOPE_LIMITE_USD,
+  limiteDiario,
+  fijarLimite,
 
   calculateEstimatedCost,
 
