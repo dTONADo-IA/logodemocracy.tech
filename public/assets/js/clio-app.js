@@ -137,9 +137,28 @@
         return '<li><a class="ca-item" href="#exp/' + encodeURIComponent(r.boletin) + '"><span class="ca-item-t">' + esc(r.titulo) + '</span><span class="ca-item-m">Boletín ' + esc(r.boletin) +
           (r.ley ? ' · Ley ' + esc(r.ley) : '') + (r.estado ? ' · ' + esc(r.estado) : '') + (r.iniciativa ? ' · ' + esc(r.iniciativa) : '') + (r.fecha_ingreso ? ' · ingresó ' + fecha(r.fecha_ingreso) : '') + '</span>' + (r.coincidencias && r.coincidencias.length ? (r.cobertura === 'parte' ? '<span class="ca-item-m"><strong>Coincide con una parte</strong>' + (r.faltan && r.faltan.length ? ': no menciona «' + r.faltan.map(esc).join('», «') + '»' : '') + '</span>' : '') + '<span class="ca-item-m">Apareció por: ' + r.coincidencias.map(function (c) { return c.variante === c.palabra ? '«' + esc(c.palabra) + '»' : '«' + esc(c.variante) + '» (por ' + esc(c.palabra) + ')'; }).join(', ') + '</span>' : '') + '</a></li>';
       }).join('') + '</ul>';
+      if (d.tipo === 'tema') h += '<section id="caDisc"><h2>En lo que se discutió en el Congreso</h2><p class="ca-help">La búsqueda anterior solo revisa títulos. Esta busca dentro de las sesiones e informes de cada proyecto y puede tardar hasta un minuto.</p><button class="clio-btn" type="button">Buscar en las discusiones</button><div aria-live="polite"></div></section>';
       if (d.tipo === 'tema') h += '<div class="ca-note"><span>¿Ninguno responde a tu inquietud? Puedes investigar el tema sin partir de una ley.</span><div class="ca-actions"><a class="clio-btn" href="#tema/' + encodeURIComponent(q) + '">Investigar el tema</a></div></div>';
       box.innerHTML = h;
+      var disc = document.querySelector('#caDisc button'); if (disc) disc.addEventListener('click', function () { buscarDiscusiones(palabrasTema(q, d.terminos), disc); });
     }).catch(function (e) { var box = document.getElementById('caRes'); if (box) box.innerHTML = LDEspera.error(e, function () { vBuscar(q); }); });
+  }
+  // Las palabras del tema tal como se escribieron: esta búsqueda distingue tildes y no necesita «me preocupa».
+  function palabrasTema(q, terminos) {
+    var plano = function (t) { return t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); };
+    return q.split(/[^0-9A-Za-zÀ-ÿ]+/).filter(function (w) { return w && (terminos || []).some(function (t) { return plano(w).indexOf(plano(t.palabra)) === 0; }); }).join(' ') || q;
+  }
+  function buscarDiscusiones(q, boton) {
+    var sal = boton.nextElementSibling; boton.disabled = true;
+    LDEspera.en(sal, 'buscar', 'Buscando en las discusiones del Congreso (puede tardar hasta un minuto)…');
+    api('/discusiones?q=' + encodeURIComponent(q)).then(function (r) {
+      boton.remove();
+      sal.innerHTML = '<p class="ca-help">Busqué: <b data-no-i18n>' + esc(r.buscado) + '</b></p>' + (!r.resultados.length ? '<p>No encontré menciones. Escribe las palabras con sus tildes o prueba con otras.</p>' :
+        '<p class="ca-help">Que se haya mencionado al tratar un proyecto no significa que el proyecto trate de eso. Abre el documento para leer el contexto.</p><ul class="ca-list">' + r.resultados.map(function (x) {
+          return '<li><div class="ca-item"><a class="ca-item-t" href="' + esc(/^https?:/.test(x.url) ? x.url : '#') + '" target="_blank" rel="noopener" data-no-i18n lang="es">' + esc(x.titulo) + ' ↗</a><span class="ca-item-m">' + (x.fecha ? fecha(x.fecha) : 'sin fecha') + '</span>' +
+            (x.boletin ? '<span class="ca-item-m"><a href="#exp/' + encodeURIComponent(x.boletin) + '">Abrir su expediente en Clío</a></span>' : '') + '</div></li>';
+        }).join('') + '</ul>');
+    }).catch(function (e) { boton.disabled = false; sal.innerHTML = '<div class="ca-note ca-note--warn">' + esc(LDEspera.texto(e)) + '</div>'; });
   }
 
   /* ---------- mesa de trabajo ---------- */
