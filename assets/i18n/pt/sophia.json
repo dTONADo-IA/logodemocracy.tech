@@ -665,5 +665,20 @@
 "Logos audita la matriz estructural del código; SOPHIA audita la honestidad de la arquitectura retórica.": "O Logos audita a matriz estrutural do código; a SOPHIA audita a honestidade da arquitetura retórica.",
 "Aletheia": "Aletheia",
 "SOPHIA fiscaliza el rigor formal; Aletheia mapea la veracidad empírica de las fuentes.": "A SOPHIA fiscaliza o rigor formal; a Aletheia mapeia a veracidade empírica das fontes.",
-"Instrumento de Pensamiento Crítico · v4.1": "Instrumento de Pensamento Crítico · v4.1"
+"Instrumento de Pensamiento Crítico · v4.1": "Instrumento de Pensamento Crítico · v4.1",
+"Una segunda lectura": "Uma segunda leitura",
+"Un modelo de IA distinto revisa las mismas señales, sin conocer la primera lectura. No cambia el conteo del motor. Usa un análisis de tu cupo diario.": "Um modelo de IA diferente revisa os mesmos sinais, sem conhecer a primeira leitura. Não muda a contagem do motor. Usa uma análise da sua cota diária.",
+"Pedir una segunda lectura": "Pedir uma segunda leitura",
+"Otro modelo está revisando las señales…": "Outro modelo está revisando os sinais…",
+"Modelo que hizo la segunda lectura:": "Modelo que fez a segunda leitura:",
+"<b>Las dos lecturas coinciden en {0} de {1} señales.</b>": "<b>As duas leituras coincidem em {0} de {1} sinais.</b>",
+"No hay una primera lectura con la que comparar.": "Não há uma primeira leitura para comparar.",
+"Que dos IA coincidan no prueba que tengan razón. Las diferencias muestran qué conviene revisar.": "Duas IAs coincidirem não prova que tenham razão. As diferenças mostram o que convém revisar.",
+"Se revisaron las primeras {0} señales de {1}.": "Foram revisados os primeiros {0} de {1} sinais.",
+"<b>Las lecturas no coinciden</b>": "<b>As leituras não coincidem</b>",
+"Primera lectura": "Primeira leitura",
+"Segunda lectura": "Segunda leitura",
+"Ahora no hay otro modelo de IA disponible para una segunda lectura.": "Agora não há outro modelo de IA disponível para uma segunda leitura.",
+"La segunda lectura no llegó completa. Intenta de nuevo.": "A segunda leitura não chegou completa. Tente de novo.",
+"No se pudo hacer la segunda lectura. Intenta de nuevo.": "Não foi possível fazer a segunda leitura. Tente de novo."
 }

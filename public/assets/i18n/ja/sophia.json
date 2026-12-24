@@ -171,5 +171,20 @@
 "Revisión de cada señal del motor ({0})": "エンジンの各シグナルの見直し（{0}）",
 "Pregúntame cómo leer el análisis de Sophia o cómo mejorar tu razonamiento.": "Sophiaの分析の読み方や、推論をよりよくする方法を聞いてみてください。",
 "El motor de SOPHIA reconoce palabras en español. Como tu texto parece estar en otro idioma, puede no haber detectado señales que sí existen: no tomes un cero como un buen resultado.": "SOPHIA のエンジンはスペイン語の単語を認識します。あなたの文章は別の言語のようなので、実際にあるシグナルを見落としている可能性があります。ゼロを良い結果と受け取らないでください。",
-"Instrumento de Pensamiento Crítico · v4.1": "批判的思考の道具 · v4.1"
+"Instrumento de Pensamiento Crítico · v4.1": "批判的思考の道具 · v4.1",
+"Una segunda lectura": "もう一つの読み方",
+"Un modelo de IA distinto revisa las mismas señales, sin conocer la primera lectura. No cambia el conteo del motor. Usa un análisis de tu cupo diario.": "別のAIモデルが、最初の読み方を知らずに同じシグナルを確認します。エンジンの集計は変わりません。1日の利用枠から分析1回分を使います。",
+"Pedir una segunda lectura": "もう一つの読み方を頼む",
+"Otro modelo está revisando las señales…": "別のモデルがシグナルを確認しています…",
+"Modelo que hizo la segunda lectura:": "2回目の読みを行ったモデル：",
+"<b>Las dos lecturas coinciden en {0} de {1} señales.</b>": "<b>2つの読み方は{1}件中{0}件のシグナルで一致しています。</b>",
+"No hay una primera lectura con la que comparar.": "比較できる最初の読み方がありません。",
+"Que dos IA coincidan no prueba que tengan razón. Las diferencias muestran qué conviene revisar.": "2つのAIが一致しても、正しいとは限りません。違いは、確認すべき点を示します。",
+"Se revisaron las primeras {0} señales de {1}.": "{1}件のうち最初の{0}件のシグナルを確認しました。",
+"<b>Las lecturas no coinciden</b>": "<b>読み方が一致していません</b>",
+"Primera lectura": "最初の読み方",
+"Segunda lectura": "2回目の読み方",
+"Ahora no hay otro modelo de IA disponible para una segunda lectura.": "現在、2回目の読みに使える別のAIモデルがありません。",
+"La segunda lectura no llegó completa. Intenta de nuevo.": "2回目の読みが完全に届きませんでした。もう一度お試しください。",
+"No se pudo hacer la segunda lectura. Intenta de nuevo.": "2回目の読みができませんでした。もう一度お試しください。"
 }

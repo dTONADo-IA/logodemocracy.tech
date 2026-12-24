@@ -665,5 +665,20 @@
 "Logos audita la matriz estructural del código; SOPHIA audita la honestidad de la arquitectura retórica.": "Logos audits the structural matrix of the code; SOPHIA audits the honesty of the rhetorical architecture.",
 "Aletheia": "Aletheia",
 "SOPHIA fiscaliza el rigor formal; Aletheia mapea la veracidad empírica de las fuentes.": "SOPHIA oversees formal rigor; Aletheia maps the empirical accuracy of the sources.",
-"Instrumento de Pensamiento Crítico · v4.1": "Critical Thinking Instrument · v4.1"
+"Instrumento de Pensamiento Crítico · v4.1": "Critical Thinking Instrument · v4.1",
+"Una segunda lectura": "A second reading",
+"Un modelo de IA distinto revisa las mismas señales, sin conocer la primera lectura. No cambia el conteo del motor. Usa un análisis de tu cupo diario.": "A different AI model reviews the same signals without knowing the first reading. It does not change the engine's count. It uses one analysis from your daily allowance.",
+"Pedir una segunda lectura": "Ask for a second reading",
+"Otro modelo está revisando las señales…": "Another model is reviewing the signals…",
+"Modelo que hizo la segunda lectura:": "Model that did the second reading:",
+"<b>Las dos lecturas coinciden en {0} de {1} señales.</b>": "<b>The two readings agree on {0} of {1} signals.</b>",
+"No hay una primera lectura con la que comparar.": "There is no first reading to compare with.",
+"Que dos IA coincidan no prueba que tengan razón. Las diferencias muestran qué conviene revisar.": "Two AIs agreeing does not prove they are right. The differences show what is worth checking.",
+"Se revisaron las primeras {0} señales de {1}.": "The first {0} of {1} signals were reviewed.",
+"<b>Las lecturas no coinciden</b>": "<b>The readings do not agree</b>",
+"Primera lectura": "First reading",
+"Segunda lectura": "Second reading",
+"Ahora no hay otro modelo de IA disponible para una segunda lectura.": "No other AI model is available right now for a second reading.",
+"La segunda lectura no llegó completa. Intenta de nuevo.": "The second reading did not arrive complete. Try again.",
+"No se pudo hacer la segunda lectura. Intenta de nuevo.": "The second reading could not be done. Try again."
 }

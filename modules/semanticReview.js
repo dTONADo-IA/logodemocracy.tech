@@ -253,4 +253,4 @@ async function procesarPenalizaciones(evidencias, documentoCompleto, hasta = Inf
   return resultados;
 }
 
-module.exports = { procesarPenalizaciones, analizarPenalizacion };
+module.exports = { procesarPenalizaciones, analizarPenalizacion, CATEGORIAS };

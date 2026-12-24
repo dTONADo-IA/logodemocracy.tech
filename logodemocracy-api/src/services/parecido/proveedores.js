@@ -108,6 +108,17 @@ function chatear(p, cuerpo, { modulo = 'parecido', etapa = 'parecido', prioritar
   });
 }
 
+// Dos empresas pueden ofrecer el mismo modelo: para una segunda lectura importa la familia, no quién lo sirve.
+const FAMILIAS = ['gpt-oss', 'gemini', 'mistral', 'llama', 'qwen', 'kimi'];
+const familia = modelo => FAMILIAS.find(f => String(modelo || '').toLowerCase().includes(f)) || null;
+// Un modelo del proveedor que no sea de las familias por evitar, o null si no tiene.
+async function modeloPara(p, evitar) {
+  const modelo = await modeloDe(p);
+  if (!evitar || !evitar.length || !evitar.includes(familia(modelo))) return modelo;
+  const ids = (estado[p.id] && estado[p.id].ids) || [];
+  return ids.find(i => familia(i) && !evitar.includes(familia(i)) && !/guard|whisper|tts|prompt|embed|image|audio|live/i.test(i)) || null;
+}
+
 async function modeloDe(p) {
   if (p.fijo()) return p.fijo();
   const e = estado[p.id] || (estado[p.id] = {});
@@ -115,7 +126,7 @@ async function modeloDe(p) {
   const r = await pedir(p.base + '/models', p.clave(), null, 'GET');
   const ids = r.status === 200 && r.j && Array.isArray(r.j.data) ? r.j.data.map(m => String(m.id)) : [];
   const elegido = p.preferidos.find(m => ids.includes(m)) || (ids.length ? p.elegir(ids) : null) || p.preferidos[0] || p.respaldo;
-  if (ids.length) { e.modelo = elegido; e.modeloAt = Date.now(); }
+  if (ids.length) { e.ids = ids; e.modelo = elegido; e.modeloAt = Date.now(); }
   return elegido;
 }
 
@@ -128,7 +139,7 @@ function extraerJSON(txt) {
   return null;
 }
 
-async function llamar(msgs, { json, max_tokens, temperature, idioma, modulo, etapa, prioritario, solo, esperaMs }) {
+async function llamar(msgs, { json, max_tokens, temperature, idioma, modulo, etapa, prioritario, solo, esperaMs, evitar }) {
   if (idioma !== false) msgs = require('../../../../modules/idiomaIA').aplicarAMensajes(msgs);
   const personal = require('../../../../modules/clavePropia').actual();
   const lista = personal ? [propia(personal)] : activos().filter(p => !solo || solo.includes(p.id));
@@ -142,7 +153,8 @@ async function llamar(msgs, { json, max_tokens, temperature, idioma, modulo, eta
   let sinPresupuesto = null;
   for (const p of orden) {
     if (fin) { gasto.esperaMs = fin - Date.now(); if (fallos.length && gasto.esperaMs < 3000) break; }
-    const modelo = await modeloDe(p);
+    const modelo = await modeloPara(p, evitar);
+    if (!modelo) continue;
     let r;
     try {
       r = await chatear(p, Object.assign({ model: modelo, messages: msgs, temperature, max_tokens }, p.extra(modelo, json)), gasto);
@@ -174,6 +186,7 @@ async function llamar(msgs, { json, max_tokens, temperature, idioma, modulo, eta
     fallos.push(p.nombre + ': ' + (r.status === 429 ? 'muchas peticiones' : (r.error || ('código ' + r.status))));
   }
   if (sinPresupuesto) throw sinPresupuesto;
+  if (evitar && evitar.length && !fallos.length) throw Object.assign(new Error('Ahora no hay otro modelo de IA disponible para una segunda lectura.'), { status: 503 });
   if (personal) throw Object.assign(new Error('Tu clave de Groq no respondió. Revísala en «Mi cuenta» o vuelve mañana.'), { status: 503 });
   throw Object.assign(new Error('La IA está muy ocupada en este momento (' + fallos.join('; ') + '). Intenta de nuevo en un minuto.'), { status: 503 });
 }
@@ -200,6 +213,7 @@ module.exports = {
   pedirTexto: (msgs, o) => llamar(msgs, Object.assign({ json: false }, o)),
   configurados: () => PROVEEDORES.reduce((a, p) => (a[p.id] = !!p.clave(), a), {}),
   probar,
+  familia,
   _extraerJSON: extraerJSON,
   // Proveedores de respaldo de Gemini que tienen clave, en orden.
   respaldos: () => activos().map(p => p.id).filter(id => id !== 'gemini'),

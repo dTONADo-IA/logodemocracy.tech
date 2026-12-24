@@ -19,7 +19,7 @@ Plataforma en español (Chile), con interfaz en otros 12 idiomas, para examinar 
 
 ## Estado al 24 de diciembre de 2026
 
-Está publicado en `www.logodemocracy.tech` todo lo unido a `main` hasta el pull request 28:
+Está publicado en `www.logodemocracy.tech` todo lo unido a `main` hasta el pull request 29:
 
 | Pull request | Qué trajo |
 |---|---|
@@ -49,6 +49,7 @@ Está publicado en `www.logodemocracy.tech` todo lo unido a `main` hasta el pull
 | 26 | Sophia 4.2 con palabras completas; gasto y proveedores de IA en el panel de control |
 | 27 | Clío: buscar en las discusiones del Congreso desde el buscador de leyes |
 | 28 | Cloudflare como proveedor de IA de respaldo, sin efecto hasta cargar su clave |
+| 29 | Sophia: segunda lectura con otro modelo de IA (apagado) |
 
 **Comprobado en producción:** la consulta única a la BCN, el cruce con lobby, las fechas de prensa, la lectura de la página real del Senado, ¿En qué se parece? con IA real (Groq, 4 s) y Clío con una cuenta: guardar una pista, cerrar, reabrir y crear contenido. También Clío desde una pregunta: la IA propuso seis preguntas en 5 s, prensa, leyes y lobby respondieron en menos de 3 s, y la investigación quedó guardada.
 **Falla encontrada con IA real:** Logos respondió error 500 las dos veces. Sophia no respondió en 65 s la primera vez, y la segunda entregó un informe parcial en 48 s. Con la corrección publicada (pull request 10), Sophia entregó el informe completo en 19 s. Logos siguió fallando: primero por Gemini saturado y después por cuota agotada. Con el respaldo de Groq publicado (pull request 11), Logos entregó la comparación completa en 11 s, atendida por `openai/gpt-oss-120b`.
@@ -73,7 +74,7 @@ Está publicado en `www.logodemocracy.tech` todo lo unido a `main` hasta el pull
 - Ágora, edad: `logodemocracy-api/src/services/agora/edad.js`. El mes y año de nacimiento se piden, pero no se guardan. `verif.adultoDesde` y `verif.mayorDesde` no se deben borrar. Todo texto que una persona pueda mostrar a otra pasa por `cuidado.revisar` o `filtrar`.
 - **Ágora, revisar antes de enviar** (`agora-revisar`, apagada; `revisar` en `services/agora/logosIA.js`, ruta `/api/agora/revisar/:id`): LOGOS marca partes del propio mensaje (`persona`, `grupo`, `intencion`, `dato`) y propone otra forma de decirlo. Es voluntaria, muestra el original junto a la propuesta y no se guarda. `comprobarRevision` descarta citas que la persona no escribió y propuestas con cifras nuevas. Criticar con dureza una idea no se marca. Antes de la IA pasa por `cuidado.revisar`: entre adolescentes, y siempre ante autolesión, rige lo mismo que al enviar (alerta incluida); entre adultos solo se explica el motivo. Gasta IA (límite `ia` de Ágora). Solo se ha probado con IA simulada.
 - **Módulos y panel de control:** `modules/modulosSitio.js` es la única lista de módulos (páginas y rutas de cada uno). Las cuentas con rol `admin` los pausan en `pages/control.html`; el estado se guarda en `SitioAjuste` y tarda hasta un minuto en verse. `compuerta` cierra las rutas con 503 `modulo_en_pausa` y deja pasar a administración; `assets/js/platform/modulos.js` esconde sus entradas y muestra el aviso. Si la base no responde, vale lo último que se supo. «Mi cuenta» nunca se cierra. Al sumar un módulo: una línea en la lista, `data-modulo` en la portada y el script en sus páginas. El rol `admin` se asigna solo en la base de datos.
-- **Funciones nuevas:** se publican apagadas. Van en la misma lista con `nueva: true` y su ruta en `api`: solo las ven las cuentas `admin` hasta activarlas en el panel (`SitioAjuste.activados`), y si la base no responde siguen apagadas. En la página se consulta con `LDModulos.listo` y `LDModulos.activo('id')`; en el servidor, con `activa(id)`. Hoy son `clio-sanciones` (apagada, Clío enlaza el sitio oficial), `clio-parecidas`, `agora-revisar`, `correo-confirmado` (no activar sin comprobar antes que Brevo envía) y `rf-crecimiento` (Rey Filósofo).
+- **Funciones nuevas:** se publican apagadas. Van en la misma lista con `nueva: true` y su ruta en `api`: solo las ven las cuentas `admin` hasta activarlas en el panel (`SitioAjuste.activados`), y si la base no responde siguen apagadas. En la página se consulta con `LDModulos.listo` y `LDModulos.activo('id')`; en el servidor, con `activa(id)`. Hoy son `clio-sanciones` (apagada, Clío enlaza el sitio oficial), `clio-parecidas`, `agora-revisar`, `sophia-auditor`, `correo-confirmado` (no activar sin comprobar antes que Brevo envía) y `rf-crecimiento` (Rey Filósofo).
 - `modules/idiomaIA.js`: hace que la IA responda en el idioma elegido. Lo que se guarda para todas las personas se genera en español (`enEspanol`).
 - Datos en MongoDB; IA de Gemini y Groq.
 
@@ -90,6 +91,8 @@ Está publicado en `www.logodemocracy.tech` todo lo unido a `main` hasta el pull
 6. `assets/js/sophia-recorrido.js`: pantalla de resultados.
 
 **Regla de diseño:** la IA nunca cambia el conteo del motor. Las dos lecturas se muestran por separado.
+
+**Segunda lectura** (`sophia-auditor`, apagada; `modules/auditorSophia.js`, ruta `/api/sophia/auditor`): a pedido, un modelo de otra familia juzga las mismas señales (hasta 12) sin conocer la primera lectura, y la pantalla muestra dónde coinciden. El servidor recalcula las señales con el motor; del navegador solo toma el texto y los modelos ya usados. `evitar` en `proveedores.js` compara familias de modelo, no empresas: Groq, Cerebras y Cloudflare pueden servir el mismo `gpt-oss`. Usa el cupo de Sophia. Solo se ha probado con IA simulada.
 
 ### Trazabilidad y correcciones
 
@@ -160,7 +163,7 @@ Está publicado en `www.logodemocracy.tech` todo lo unido a `main` hasta el pull
 - `npm test`: Sophia, Logos, límites, presupuesto, cupos, cierre de Clío, Clío desde una pregunta, idiomas, esperas y menú.
 - `npm run test:rf`, `npm run test:clio`, `npm run test:agora`.
 - `tests/sitio/menu-pc.test.js` compara cada página con la lista de `scripts/sincronizar_menu_pc.py`: si cambia un texto del menú, cambia también esa lista.
-- Al 24 de diciembre de 2026 pasan todas: 168 generales, 36 de Clío, 31 de Ágora y la del tutor.
+- Al 24 de diciembre de 2026 pasan todas: 173 generales, 36 de Clío, 31 de Ágora y la del tutor.
 - Las pruebas no deben llamar a la IA real, a la base de datos ni a producción.
 
 ## Cuidados al trabajar

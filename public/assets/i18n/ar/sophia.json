@@ -171,5 +171,20 @@
 "Átomos Cognitivos": "الذرّات المعرفية",
 "— o escribe tu idea directamente —": "— أو اكتب فكرتك مباشرة —",
 "⚠️ Límite diario de IA alcanzado.": "⚠️ بلغتَ حد الذكاء الاصطناعي اليومي.",
-"⚠️ No se pudo enviar el feedback:": "⚠️ تعذّر إرسال الملاحظات:"
+"⚠️ No se pudo enviar el feedback:": "⚠️ تعذّر إرسال الملاحظات:",
+"Una segunda lectura": "قراءة ثانية",
+"Un modelo de IA distinto revisa las mismas señales, sin conocer la primera lectura. No cambia el conteo del motor. Usa un análisis de tu cupo diario.": "يراجع نموذج ذكاء اصطناعي مختلف الإشارات نفسها دون معرفة القراءة الأولى. لا يغيّر عدّ المحرك. يستهلك تحليلًا واحدًا من حصتك اليومية.",
+"Pedir una segunda lectura": "اطلب قراءة ثانية",
+"Otro modelo está revisando las señales…": "نموذج آخر يراجع الإشارات…",
+"Modelo que hizo la segunda lectura:": "النموذج الذي أجرى القراءة الثانية:",
+"<b>Las dos lecturas coinciden en {0} de {1} señales.</b>": "<b>تتفق القراءتان في {0} من أصل {1} إشارات.</b>",
+"No hay una primera lectura con la que comparar.": "لا توجد قراءة أولى للمقارنة بها.",
+"Que dos IA coincidan no prueba que tengan razón. Las diferencias muestran qué conviene revisar.": "اتفاق نموذجين لا يثبت أنهما على صواب. الاختلافات تُظهر ما يستحق المراجعة.",
+"Se revisaron las primeras {0} señales de {1}.": "رُوجعت أول {0} إشارات من أصل {1}.",
+"<b>Las lecturas no coinciden</b>": "<b>القراءتان لا تتفقان</b>",
+"Primera lectura": "القراءة الأولى",
+"Segunda lectura": "القراءة الثانية",
+"Ahora no hay otro modelo de IA disponible para una segunda lectura.": "لا يتوفر الآن نموذج ذكاء اصطناعي آخر لقراءة ثانية.",
+"La segunda lectura no llegó completa. Intenta de nuevo.": "لم تصل القراءة الثانية كاملة. حاول مرة أخرى.",
+"No se pudo hacer la segunda lectura. Intenta de nuevo.": "تعذّر إجراء القراءة الثانية. حاول مرة أخرى."
 }

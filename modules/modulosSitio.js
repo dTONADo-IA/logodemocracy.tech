@@ -19,6 +19,7 @@ const MODULOS = [
   { id: 'clio-sanciones', nueva: true, nombre: 'Clío: sanciones ambientales', detalle: 'Busca sola en el registro de sanciones firmes. Apagada, Clío solo enlaza el sitio oficial.', paginas: [], api: ['/api/clio/sanciones'] },
   { id: 'clio-parecidas', nueva: true, nombre: 'Clío: investigaciones parecidas', detalle: 'Muestra investigaciones ya publicadas sobre la misma ley o el mismo tema. No permite contactar a sus autores.', paginas: [], api: ['/api/clio/parecidas'] },
   { id: 'agora-revisar', nueva: true, nombre: 'Ágora: revisar antes de enviar', detalle: 'LOGOS señala partes del propio mensaje y propone otra forma de decirlo. La persona decide. Gasta IA.', paginas: [], api: ['/api/agora/revisar'] },
+  { id: 'sophia-auditor', nueva: true, nombre: 'Sophia: segunda lectura', detalle: 'Un modelo de IA distinto revisa las mismas señales y se comparan ambas lecturas. No cambia el conteo. Gasta IA.', paginas: [], api: ['/api/sophia/auditor'] },
   { id: 'correo-confirmado', nueva: true, nombre: 'Confirmación de correo', detalle: 'Envía un enlace al registrarse y exige el correo confirmado para los permisos del equipo. Antes de activarla, comprueba que el correo llegue.', paginas: [], api: ['/auth/resend-verification'] },
   { id: 'rf-crecimiento', nueva: true, nombre: 'Rey Filósofo: logros y segunda vuelta', detalle: 'Logros por conversar, «Antes y ahora» y microtests nuevos según lo que cada persona hace.', paginas: [], api: ['/api/reyfilosofo/aprendizaje/crecimiento'] }
 ];

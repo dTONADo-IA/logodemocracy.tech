@@ -171,5 +171,20 @@
 "Revisión de cada señal del motor ({0})": "Prüfung jedes Signals der Engine ({0})",
 "Pregúntame cómo leer el análisis de Sophia o cómo mejorar tu razonamiento.": "Frag mich, wie du die Analyse von Sophia liest oder wie du dein Denken verbessern kannst.",
 "El motor de SOPHIA reconoce palabras en español. Como tu texto parece estar en otro idioma, puede no haber detectado señales que sí existen: no tomes un cero como un buen resultado.": "Die Engine von SOPHIA erkennt spanische Wörter. Dein Text scheint in einer anderen Sprache zu sein, daher kann sie vorhandene Signale übersehen haben: Werte eine Null nicht als gutes Ergebnis.",
-"Instrumento de Pensamiento Crítico · v4.1": "Instrument für kritisches Denken · v4.1"
+"Instrumento de Pensamiento Crítico · v4.1": "Instrument für kritisches Denken · v4.1",
+"Una segunda lectura": "Eine zweite Lesart",
+"Un modelo de IA distinto revisa las mismas señales, sin conocer la primera lectura. No cambia el conteo del motor. Usa un análisis de tu cupo diario.": "Ein anderes KI-Modell prüft dieselben Signale, ohne die erste Lesart zu kennen. Die Zählung der Engine ändert sich nicht. Es verbraucht eine Analyse deines Tageskontingents.",
+"Pedir una segunda lectura": "Zweite Lesart anfordern",
+"Otro modelo está revisando las señales…": "Ein anderes Modell prüft die Signale…",
+"Modelo que hizo la segunda lectura:": "Modell der zweiten Lesart:",
+"<b>Las dos lecturas coinciden en {0} de {1} señales.</b>": "<b>Die beiden Lesarten stimmen bei {0} von {1} Signalen überein.</b>",
+"No hay una primera lectura con la que comparar.": "Es gibt keine erste Lesart zum Vergleichen.",
+"Que dos IA coincidan no prueba que tengan razón. Las diferencias muestran qué conviene revisar.": "Dass zwei KIs übereinstimmen, beweist nicht, dass sie recht haben. Die Unterschiede zeigen, was du prüfen solltest.",
+"Se revisaron las primeras {0} señales de {1}.": "Die ersten {0} von {1} Signalen wurden geprüft.",
+"<b>Las lecturas no coinciden</b>": "<b>Die Lesarten stimmen nicht überein</b>",
+"Primera lectura": "Erste Lesart",
+"Segunda lectura": "Zweite Lesart",
+"Ahora no hay otro modelo de IA disponible para una segunda lectura.": "Zurzeit ist kein anderes KI-Modell für eine zweite Lesart verfügbar.",
+"La segunda lectura no llegó completa. Intenta de nuevo.": "Die zweite Lesart kam nicht vollständig an. Versuche es erneut.",
+"No se pudo hacer la segunda lectura. Intenta de nuevo.": "Die zweite Lesart war nicht möglich. Versuche es erneut."
 }

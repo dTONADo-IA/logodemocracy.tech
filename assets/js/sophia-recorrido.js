@@ -123,6 +123,45 @@
     return (v ? '<p><b>' + esc(v) + '</b></p>' : '') + (raz ? '<p class="sr-muted">' + esc(raz) + '</p>' : '') +
       (r.requiere_revision_humana ? '<p class="sr-muted">La IA tiene poca seguridad en esta lectura: conviene que la revises.</p>' : '');
   }
+  /* Segunda lectura: otro modelo juzga las mismas señales. Función nueva «sophia-auditor». */
+  function opinion(r) { return !r || !r.categoria || r.error_tecnico ? null : r.categoria === 'ambiguo' ? 'duda' : r.falso_positivo ? 'falso' : 'senal'; }
+  function auditorHtml(data, d) {
+    var primera = {}; arr(data.semantic_review).forEach(function (it) { if (it && it.id_senal && !revisionFallo(it)) primera[it.id_senal] = it; });
+    var filas = arr(d.senales).filter(function (s) { return s.categoria; });
+    var comp = filas.filter(function (s) { return primera[s.id_senal]; });
+    var igual = comp.filter(function (s) { return opinion(primera[s.id_senal].revision_semantica) === opinion(s); }).length;
+    filas = filas.slice().sort(function (a, b) { return dif(b) - dif(a); });
+    function dif(s) { return primera[s.id_senal] && opinion(primera[s.id_senal].revision_semantica) !== opinion(s) ? 1 : 0; }
+    return '<p class="sr-muted"><span>Modelo que hizo la segunda lectura:</span> <b data-no-i18n>' + esc(d.modelo) + '</b></p>' +
+      (comp.length ? '<p><b>Las dos lecturas coinciden en ' + igual + ' de ' + comp.length + ' señales.</b></p>' : '<p>No hay una primera lectura con la que comparar.</p>') +
+      '<p class="sr-muted">Que dos IA coincidan no prueba que tengan razón. Las diferencias muestran qué conviene revisar.</p>' +
+      (d.senales.length < d.total ? '<p class="sr-muted">Se revisaron las primeras ' + d.senales.length + ' señales de ' + d.total + '.</p>' : '') +
+      filas.map(function (s) {
+        var p = primera[s.id_senal];
+        return '<div class="sr-act"><span class="sr-muted">' + esc(s.atomo || '') + (s.indicador ? ' · «' + esc(s.indicador) + '»' : '') + '</span>' +
+          (dif(s) ? '<p><b>Las lecturas no coinciden</b></p>' : '') +
+          (p ? '<p class="sr-muted">Primera lectura</p>' + veredictoHtml(p) : '') + '<p class="sr-muted">Segunda lectura</p>' + veredictoHtml({ revision_semantica: s, razon: s.razon }) + '</div>';
+      }).join('');
+  }
+  function conectarAuditor(root, data, texto) {
+    var caja = root.querySelector('[data-auditor]');
+    if (!caja || !texto || !window.LDModulos) return;
+    LDModulos.listo.then(function () {
+      if (!LDModulos.activo('sophia-auditor')) return;
+      caja.hidden = false;
+      caja.innerHTML = '<h3>Una segunda lectura</h3><p class="sr-muted">Un modelo de IA distinto revisa las mismas señales, sin conocer la primera lectura. No cambia el conteo del motor. Usa un análisis de tu cupo diario.</p>' +
+        '<button type="button" class="sr-btn">Pedir una segunda lectura</button><div aria-live="polite"></div>';
+      var b = caja.querySelector('button'), sal = b.nextElementSibling;
+      b.addEventListener('click', function () {
+        b.disabled = true; LDEspera.en(sal, 'examinar', 'Otro modelo está revisando las señales…');
+        fetch('/api/sophia/auditor', { method: 'POST', headers: Object.assign({ 'Content-Type': 'application/json' }, typeof sophiaSesion === 'function' ? sophiaSesion() : {}),
+          body: JSON.stringify({ text: texto, modelos: arr((data.metadata || {}).modelos_ia) }) })
+          .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) throw Object.assign(new Error(j.error || ''), { status: r.status, propio: j.error }); return j; }); })
+          .then(function (d) { b.remove(); sal.innerHTML = auditorHtml(data, d); })
+          .catch(function (e) { b.disabled = false; sal.innerHTML = '<p>' + esc(e.propio || LDEspera.texto(e)) + '</p>'; });
+      });
+    });
+  }
   /* Fragmento con la palabra que activó la señal destacada. */
   function fragmentoConIndicador(ev) {
     var frag = String(ev.fragmento || ''), p = ev.posicion_indicador, s = ev.posicion_segmento;
@@ -329,6 +368,7 @@
         var a = pick(it, ['atomo', 'atom']), c = pick(it, ['criterio', 'criterion']);
         return '<div class="sr-act"><span class="sr-muted">' + esc(a || 'Ruta inferencial') + (a && c ? ' · ' + esc(c) : '') + (it.indicador_activado && a ? ' · «' + esc(it.indicador_activado) + '»' : '') + '</span>' + veredictoHtml(it) + '</div>';
       }).join('') + '</div></details>';
+      if (sem.some(function (it) { return it && it.id_senal && it.atomo; })) parts += '<div data-auditor hidden></div>';
     }
     var preg = g && arr(g.preguntas_reflexivas).length ? '<div class="sr-ask"><small>Para pensar</small><ul style="margin:6px 0 0;padding-left:18px">' + g.preguntas_reflexivas.map(function (p) { return '<li style="font-size:16px">' + esc(p) + '</li>'; }).join('') + '</ul></div>' : '';
     return '<article class="sr-card" data-key="ia" data-label="Lectura IA">' +
@@ -396,6 +436,7 @@
         '<div class="sr-nav"><button type="button" class="sr-btn" data-nav="-1">← Atrás</button><button type="button" class="sr-btn pri" data-nav="1">Siguiente →</button></div>' +
         '<div class="sr-hint">Puedes usar las flechas del teclado o deslizar.</div></div>';
       wire(out.querySelector('.sr'), key, texto);
+      conectarAuditor(out.querySelector('.sr'), data, texto);
     } catch (e) {
       console.error('SOPHIA recorrido: se usa el render anterior.', e);
       legacy.call(this, data, out);
