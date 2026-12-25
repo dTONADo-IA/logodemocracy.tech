@@ -31,7 +31,7 @@ L'**assistant avec IA** aide à reconfigurer cet établi : quels outils tu vois,
 Chaque enquête est enregistrée dans ton compte. Tu y écris des notes, chacune dans sa couche, et tu y gardes les pistes que tu trouves. Pour l'envoyer en relecture, le serveur vérifie une liste de rigueur :
 
 - Un titre et la question qui guide l'enquête.
-- Au moins trois pistes du dossier enregistrées.
+- Au moins trois pistes du dossier enregistrées ou, si tu es parti d'une question, trois faits avec leur lien.
 - Chaque fait avec son lien.
 - Chaque hypothèse avec la façon de la vérifier.
 - Aucun fait ni conclusion qui affirme des culpabilités. Des mots comme « a influencé », « a fait pression » ou « a acheté » n'ont leur place que dans une hypothèse.
@@ -47,7 +47,7 @@ Le pilote est la réforme du Code des eaux : la loi 21.435, publiée le 6 avril 
 
 - **Aide-t-elle à mieux enquêter ?** Que Clío fonctionne ne prouve pas qu'elle améliore le journalisme ou la compréhension citoyenne. Il reste à le mesurer.
 - **Qui relit, et selon quel critère ?** La relecture préalable protège la qualité, mais concentre une décision entre les mains de peu de personnes. Il reste à définir comment la rendre plus ouverte.
-- **Comment part-on d'une inquiétude ?** Aujourd'hui, Clío cherche par thème dans les titres et les matières des projets. Il reste à mesurer si elle trouve ce qu'une personne cherche réellement quand ses mots ne coïncident pas avec ceux du Congrès.
+- **Comment part-on d'une inquiétude ?** Aujourd'hui, Clío cherche dans les titres et les matières des projets et, si tu le demandes, dans ce qui a été débattu au Congrès. Il reste à mesurer si elle trouve ce qu'une personne cherche réellement quand ses mots ne coïncident pas avec ceux du Congrès.
 - **Que faire avec le Sénat ?** Le collage manuel est une solution partielle. Il manque un moyen qui ne dépende pas du fait que chaque personne copie les données.
 - **D'autres pays ?** Le schéma est pensé pour des adaptateurs d'autres parlements, mais aujourd'hui seul le Chili existe.
 

@@ -30,17 +30,20 @@ Ihr Vertrag sagt es in einem Satz: Clío fällt keine Urteile, sie liefert über
 
 ---
 
-## 1. Was heute existiert und was Vorschlag ist
+## 1. Was Clío heute kann und wo ihre Grenzen liegen
 
 **Heute in Betrieb (Beta).**
 
 - **Veröffentlichte Recherchen:** Recherchen, bei denen sich der Kreis geschlossen hat, zum Lesen und Auseinandernehmen.
-- **Recherchieren:** einen Gesetzentwurf suchen, seine Akte mit amtlichen Daten zusammenstellen und deine eigene Recherche in einem Notizbuch führen.
+- **Recherchieren:** von einer eigenen Frage oder einem Gesetzentwurf ausgehen, zusammentragen, was öffentliche Quellen zeigen, und deine eigene Recherche in einem Notizbuch führen.
+- **Abgleich mit Lobbyarbeit:** Anhörungen aus dem öffentlichen Register, die zum Thema passen. Eine Übereinstimmung ist kein Beweis.
+- **Presse der Zeit:** Nachrichten chilenischer Medien, mit Link und, wenn bekannt, mit Datum.
+- **Anfangs- und Endtext:** vergleicht Absatz für Absatz und ohne KI den eingebrachten Entwurf mit dem letzten Text, den der Kongress verabschiedet hat. Er zeigt, was sich geändert hat, nicht warum.
 - **Wiederholbare Berechnungen** zu den Fakten: Dauer, Pausen, Dringlichkeiten, Veränderungen der Zustimmung.
 - **Prüfung durch Menschen** vor der Veröffentlichung, solange das Modul in der Betaphase ist.
 - **Ein KI-Assistent**, der dir hilft, deinen Arbeitsplatz einzurichten (nur mit Anmeldung).
 
-**Vorschlag, noch nicht in Betrieb.** Die Werkzeuge „Abgleich mit Lobbyarbeit“, „Presse der Zeit“ und „Anfangs- und Endtext“ stehen mit dem Vermerk *demnächst* im Regal. Dasselbe gilt für den automatischen Vergleich zwischen dem, was vorgeschlagen, und dem, was verabschiedet wurde. Heute deckt Clío nur Chile ab.
+**Heutige Grenzen.** Clío deckt nur Chile ab. Der Textvergleich hängt davon ab, dass die Biblioteca del Congreso Nacional (Bibliothek des chilenischen Kongresses) beide Dokumente veröffentlicht hat. Und die Suchen zeigen, was erfasst wurde, nicht alles, was geschehen ist.
 
 ## 2. Die vier Schichten
 
@@ -57,7 +60,7 @@ Diese Trennung stammt von SOPHIA: Die Qualität einer Argumentation und die Wahr
 
 ## 3. Wie man recherchiert
 
-**Der Einstieg.** Unter „Recherchieren“ beginnst du mit einem Anliegen in deinen eigenen Worten (zum Beispiel „die Stromrechnung“). Clío sucht es in einem Verzeichnis der Gesetzentwürfe, die die Abgeordnetenkammer seit 2006 erfasst, ergänzt Synonyme und sagt dir, warum jedes Ergebnis erscheint. Wenn du die Boletín-Nummer schon kennst, kannst du auch sie eingeben.
+**Der Einstieg.** Unter „Recherchieren“ beginnst du mit einem Anliegen in deinen eigenen Worten (zum Beispiel „die Stromrechnung“). Clío schlägt dir Fragen für die Recherche vor und sucht das Thema in der Presse, in den Gesetzen und im Lobbyregister. Du kannst auch von einem Gesetzentwurf ausgehen: Clío sucht deine Wörter in einem Verzeichnis der Entwürfe, die die Abgeordnetenkammer seit 2006 erfasst, ergänzt Synonyme und sagt dir, warum jedes Ergebnis erscheint. Wenn du die Boletín-Nummer schon kennst, kannst du sie eingeben.
 
 **Die Akte.** Mit der Boletín-Nummer stellt Clío live eine Akte aus festen Werkzeugen zusammen: Datenblatt des Entwurfs, Daten des Senado, was Clío berechnet hat, Dunkelzonen, Abstimmungen, wer sein Votum geändert hat, Zeitleiste und offene Fragen.
 

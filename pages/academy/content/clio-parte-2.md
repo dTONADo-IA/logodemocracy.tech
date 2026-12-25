@@ -30,7 +30,7 @@ El **asistente con IA** ayuda a reconfigurar ese banco de trabajo: qué herramie
 Cada investigación se guarda en tu cuenta. Allí escribes notas, cada una en su capa, y guardas las pistas que encuentras. Para enviarla a revisión, el servidor comprueba una lista de rigor:
 
 - Un titular y la pregunta que guía la investigación.
-- Al menos tres pistas guardadas del expediente.
+- Al menos tres pistas guardadas del expediente o, si partiste de una pregunta, tres hechos con su enlace.
 - Cada hecho con su enlace.
 - Cada hipótesis con la forma de comprobarla.
 - Ningún hecho ni conclusión que afirme culpas. Palabras como «influyó», «presionó» o «compró» solo caben en una hipótesis.
@@ -46,7 +46,7 @@ El piloto es la reforma al Código de Aguas: la Ley 21.435, publicada el 6 de ab
 
 - **¿Ayuda a investigar mejor?** Que Clío funcione no prueba que mejore el periodismo o la comprensión ciudadana. Falta medirlo.
 - **¿Quién revisa, y con qué criterio?** La revisión previa protege la calidad, pero concentra una decisión en pocas personas. Falta definir cómo se vuelve más abierta.
-- **¿Cómo se parte de una inquietud?** Hoy Clío busca por tema en los títulos y materias de los proyectos. Falta medir si encuentra lo que una persona realmente busca cuando sus palabras no coinciden con las del Congreso.
+- **¿Cómo se parte de una inquietud?** Hoy Clío busca en los títulos y materias de los proyectos y, si lo pides, en lo que se discutió en el Congreso. Falta medir si encuentra lo que una persona realmente busca cuando sus palabras no coinciden con las del Congreso.
 - **¿Qué hacer con el Senado?** El pegado manual es una solución parcial. Falta una forma que no dependa de que cada persona copie los datos.
 - **¿Más países?** El esquema está pensado para adaptadores de otros congresos, pero hoy solo existe Chile.
 

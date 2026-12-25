@@ -30,17 +30,20 @@ Il suo contratto lo dice in una frase: Clío non emette verdetti, consegna tracc
 
 ---
 
-## 1. Che cos'è oggi e che cosa è proposta
+## 1. Che cosa fa oggi e quali limiti ha
 
 **In funzione oggi (beta).**
 
 - **Indagini pubblicate:** indagini con il cerchio chiuso, da leggere e decostruire.
-- **Indagare:** cercare un progetto di legge, comporre il suo fascicolo con dati ufficiali e portare avanti la tua indagine in un quaderno.
+- **Indagare:** partire da una tua domanda o da un progetto di legge, raccogliere ciò che mostrano le fonti pubbliche e portare avanti la tua indagine in un quaderno.
+- **Incrocio con il lobbying:** udienze del registro pubblico che coincidono con il tema. Una coincidenza non è una prova.
+- **Stampa dell'epoca:** notizie di media cileni, con il loro link e, quando è nota, la data.
+- **Testo iniziale e finale:** confronta, paragrafo per paragrafo e senza IA, il progetto presentato con l'ultimo testo approvato dal Congresso. Mostra che cosa è cambiato, non perché.
 - **Calcoli ripetibili** sui fatti: durata, pause, urgenze, variazioni del sostegno.
 - **Revisione umana** prima di pubblicare, finché il modulo è in beta.
 - **Un assistente con IA** che aiuta a comporre il tuo banco di lavoro (solo dopo aver effettuato l'accesso).
 
-**Proposta, non ancora in funzione.** Gli strumenti «incrocio con il lobbying», «stampa dell'epoca» e «testo iniziale e finale» appaiono sullo scaffale contrassegnati come *prossimamente*. Lo è anche il diff automatico tra ciò che è stato proposto e ciò che è stato approvato. Oggi Clío copre solo il Cile.
+**Limiti di oggi.** Clío copre solo il Cile. Il confronto dei testi dipende dal fatto che la Biblioteca del Congreso Nacional (Biblioteca del Congresso del Cile) abbia pubblicato entrambi i documenti. E le ricerche mostrano ciò che è stato registrato, non tutto ciò che è accaduto.
 
 ## 2. I quattro strati
 
@@ -57,7 +60,7 @@ Questa separazione viene da SOPHIA: la qualità di un ragionamento e la veridici
 
 ## 3. Come si indaga
 
-**L'ingresso.** In «Indagare» cominci da una preoccupazione, scritta con parole tue (per esempio, «la bolletta della luce»). Clío la cerca in un indice dei progetti di legge che la Cámara de Diputados registra dal 2006, aggiunge sinonimi e ti dice perché è apparso ogni risultato. Se conosci già il numero di boletín, puoi anche scriverlo.
+**L'ingresso.** In «Indagare» cominci da una preoccupazione, scritta con parole tue (per esempio, «la bolletta della luce»). Clío ti propone domande per indagarla e cerca il tema nella stampa, nelle leggi e nel lobbying. Puoi anche partire da un progetto di legge: Clío cerca le tue parole in un indice dei progetti che la Cámara de Diputados registra dal 2006, aggiunge sinonimi e ti dice perché è apparso ogni risultato. Se conosci già il numero di boletín, puoi scriverlo.
 
 **Il fascicolo.** Con il boletín, Clío compone un fascicolo in tempo reale con strumenti fissi: scheda del progetto, dati del Senato, ciò che Clío ha calcolato, zone d'ombra, votazioni, chi ha cambiato il proprio voto, linea del tempo e domande aperte.
 

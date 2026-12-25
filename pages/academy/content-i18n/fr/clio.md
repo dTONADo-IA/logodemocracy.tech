@@ -30,17 +30,20 @@ Son contrat le dit en une phrase : Clío ne rend pas de verdicts, elle fournit d
 
 ---
 
-## 1. Ce qui existe aujourd'hui et ce qui est une proposition
+## 1. Ce que Clío fait et quelles sont ses limites
 
 **En fonctionnement aujourd'hui (bêta).**
 
 - **Enquêtes publiées :** des enquêtes dont le cercle est fermé, à lire et à déconstruire.
-- **Enquêter :** chercher un projet de loi, constituer son dossier avec des données officielles et mener ta propre enquête dans un carnet.
+- **Enquêter :** partir d'une question à toi ou d'un projet de loi, réunir ce que montrent les sources publiques et mener ta propre enquête dans un carnet.
+- **Croisement avec le lobbying :** des audiences du registre public qui coïncident avec le thème. Une coïncidence n'est pas une preuve.
+- **Presse de l'époque :** des articles de médias chiliens, avec leur lien et, quand elle est connue, leur date.
+- **Texte initial et final :** compare, paragraphe par paragraphe et sans IA, le projet déposé avec le dernier texte approuvé par le Congrès. Il montre ce qui a changé, pas pourquoi.
 - **Calculs reproductibles** sur les faits : durée, pauses, urgences, changements de soutien.
 - **Relecture humaine** avant publication, tant que le module est en bêta.
 - **Un assistant avec IA** qui aide à monter ton établi (uniquement avec une session ouverte).
 
-**Proposition, pas encore en fonctionnement.** Les outils « croisement avec le lobbying », « presse de l'époque » et « texte initial et final » apparaissent sur l'étagère avec la mention *bientôt*. Il en va de même du diff automatique entre ce qui a été proposé et ce qui a été approuvé. Aujourd'hui, Clío ne couvre que le Chili.
+**Limites actuelles.** Clío ne couvre que le Chili. La comparaison des textes dépend de la publication des deux documents par la Biblioteca del Congreso Nacional (Bibliothèque du Congrès du Chili). Et les recherches montrent ce qui a été enregistré, pas tout ce qui s'est passé.
 
 ## 2. Les quatre couches
 
@@ -57,7 +60,7 @@ Cette séparation vient de SOPHIA : la qualité d'un raisonnement et la véracit
 
 ## 3. Comment on enquête
 
-**L'entrée.** Dans « Enquêter », tu pars d'une inquiétude, écrite avec tes mots (par exemple, « la facture d'électricité »). Clío la cherche dans un index des projets de loi enregistrés par la Chambre des députés depuis 2006, ajoute des synonymes et te dit pourquoi chaque résultat est apparu. Si tu connais déjà le numéro de bulletin, tu peux aussi l'écrire.
+**L'entrée.** Dans « Enquêter », tu pars d'une inquiétude, écrite avec tes mots (par exemple, « la facture d'électricité »). Clío te propose des questions pour enquêter et cherche le thème dans la presse, les lois et le lobbying. Tu peux aussi partir d'un projet de loi : Clío cherche tes mots dans un index des projets enregistrés par la Chambre des députés depuis 2006, ajoute des synonymes et te dit pourquoi chaque résultat est apparu. Si tu connais déjà le numéro de bulletin, tu peux l'écrire.
 
 **Le dossier.** À partir du bulletin, Clío constitue un dossier en direct avec des outils fixes : fiche du projet, données du Sénat, ce que Clío a calculé, zones d'ombre, votes, qui a changé son vote, chronologie et questions ouvertes.
 

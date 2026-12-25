@@ -31,7 +31,7 @@ O **assistente com IA** ajuda a reconfigurar essa bancada de trabalho: quais fer
 Cada investigação é salva na sua conta. Ali você escreve notas, cada uma em sua camada, e guarda as pistas que encontra. Para enviá-la para revisão, o servidor verifica uma lista de rigor:
 
 - Uma manchete e a pergunta que guia a investigação.
-- Pelo menos três pistas do dossiê guardadas.
+- Pelo menos três pistas do dossiê guardadas ou, se você partiu de uma pergunta, três fatos com seu link.
 - Cada fato com seu link.
 - Cada hipótese com a forma de comprová-la.
 - Nenhum fato nem conclusão que afirme culpas. Palavras como «influenciou», «pressionou» ou «comprou» só cabem em uma hipótese.
@@ -47,7 +47,7 @@ O piloto é a reforma do Código de Águas: a Lei 21.435, publicada em 6 de abri
 
 - **Ajuda a investigar melhor?** O fato de Clío funcionar não prova que melhore o jornalismo ou a compreensão cidadã. Falta medir isso.
 - **Quem revisa, e com que critério?** A revisão prévia protege a qualidade, mas concentra uma decisão em poucas pessoas. Falta definir como ela se torna mais aberta.
-- **Como se parte de uma inquietação?** Hoje Clío busca por tema nos títulos e matérias dos projetos. Falta medir se encontra o que uma pessoa realmente busca quando suas palavras não coincidem com as do Congresso.
+- **Como se parte de uma inquietação?** Hoje Clío busca nos títulos e matérias dos projetos e, se você pedir, no que foi discutido no Congresso. Falta medir se encontra o que uma pessoa realmente busca quando suas palavras não coincidem com as do Congresso.
 - **O que fazer com o Senado?** A colagem manual é uma solução parcial. Falta uma forma que não dependa de que cada pessoa copie os dados.
 - **Mais países?** O esquema foi pensado para adaptadores de outros congressos, mas hoje só existe o Chile.
 

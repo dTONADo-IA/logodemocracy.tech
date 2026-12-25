@@ -20,9 +20,9 @@ Plataforma en español (Chile), con interfaz en otros 12 idiomas, para examinar 
 | **Municipal** (apagado) | Vecinos que cuentan problemas y un municipio que responde |
 | **Talento** (apagado) | Una persona resuelve un caso de trabajo con el algoritmo del cartero |
 
-## Estado al 24 de diciembre de 2026
+## Estado al 25 de diciembre de 2026
 
-Está publicado en `www.logodemocracy.tech` todo lo unido a `main` hasta el pull request 33:
+Está publicado en `www.logodemocracy.tech` todo lo unido a `main` hasta el pull request 35:
 
 | Pull request | Qué trajo |
 |---|---|
@@ -57,6 +57,8 @@ Está publicado en `www.logodemocracy.tech` todo lo unido a `main` hasta el pull
 | 31 | Encuentros entre una comunidad y una autoridad: demostración con un caso ficticio (apagado) |
 | 32 | Municipal: vecinos y panel del municipio, con una comuna ficticia (apagado) |
 | 33 | Talento: pensar mejor con IA, demostración con un caso ficticio (apagado) |
+| 34 | Academia: los 77 documentos en francés, alemán e italiano |
+| 35 | Academia: documento de Clío al día, erratas y ruta sobre el título |
 
 **Comprobado en producción:** la consulta única a la BCN, el cruce con lobby, las fechas de prensa, la lectura de la página real del Senado, ¿En qué se parece? con IA real (Groq, 4 s) y Clío con una cuenta: guardar una pista, cerrar, reabrir y crear contenido. También Clío desde una pregunta: la IA propuso seis preguntas en 5 s, prensa, leyes y lobby respondieron en menos de 3 s, y la investigación quedó guardada.
 **Falla encontrada con IA real:** Logos respondió error 500 las dos veces. Sophia no respondió en 65 s la primera vez, y la segunda entregó un informe parcial en 48 s. Con la corrección publicada (pull request 10), Sophia entregó el informe completo en 19 s. Logos siguió fallando: primero por Gemini saturado y después por cuota agotada. Con el respaldo de Groq publicado (pull request 11), Logos entregó la comparación completa en 11 s, atendida por `openai/gpt-oss-120b`.
@@ -71,7 +73,7 @@ Está publicado en `www.logodemocracy.tech` todo lo unido a `main` hasta el pull
 - `index.html`: portada. Sus textos están en `assets/i18n/<idioma>/index.json`. No debe prometer lo que un módulo todavía no hace (por ejemplo, grupos en Ágora).
 - `public/`: **copia que se publica**. Todo cambio en `assets/` o `pages/` debe copiarse a `public/`.
 - `assets/i18n/<idioma>/`: interfaz en 12 idiomas además del español. El texto en español es la clave, incluidas sus etiquetas HTML internas: si cambias un texto, cambia su clave en los 12. `ready.json` dice cuáles muestra el selector.
-- Documentos de la Academia: los 77 están en inglés, portugués, francés, alemán e italiano (`pages/academy/content-i18n/<idioma>/`), a partir de `tools/i18n/state/docs-<idioma>.json`. En los otros 7 idiomas se ven en español, con un aviso. Si cambias un documento, su traducción no se actualiza sola.
+- Documentos de la Academia: los 77 están en inglés, portugués, francés, alemán e italiano (`pages/academy/content-i18n/<idioma>/`), a partir de `tools/i18n/state/docs-<idioma>.json`. En los otros 7 idiomas se ven en español, con un aviso. Si cambias un documento, su traducción no se actualiza sola. En `pages/archive-template.html`, el enlace y el título de la ruta van separados (`tests/sitio/academia-ruta.test.js`): juntos, el traductor los reemplaza y la ruta queda fija.
 - Contenido largo (ejemplos completos de Sophia y Logos, Aletheia y las lecciones de Principia): está en inglés y portugués; en los otros 10 idiomas se ve en español. Sus claves están en `tools/i18n/contenido-largo.json`, y la prueba de idiomas no las exige en los idiomas que aún no lo tienen. Principia traduce desde su propio código con `T()`/`tx()`, y sus claves están en `tools/i18n/fuentes/principia.json`.
 - `documentos/` (reuniones, auditorías y reportes) está excluida de Git. Los respaldos y los instaladores de un solo uso se movieron fuera del repositorio el 21 de diciembre de 2026.
 - `assets/js/platform/ui/Espera.js` y `assets/css/espera.css`: espera y errores comunes (`LDEspera`). Toda espera nueva usa este componente. No muestra un avance inventado: solo qué se hace, el tiempo transcurrido y lo que tardó antes en ese equipo. Sus textos están en `common.json`.
@@ -176,7 +178,7 @@ Está publicado en `www.logodemocracy.tech` todo lo unido a `main` hasta el pull
 - `npm run test:rf`, `npm run test:clio`, `npm run test:agora` (incluye Municipal).
 - Al revisar en pantalla con un servidor simulado, una ruta que no existe debe responder 404, no 200: si no, un permiso roto parece funcionar.
 - `tests/sitio/menu-pc.test.js` compara cada página con la lista de `scripts/sincronizar_menu_pc.py`: si cambia un texto del menú, cambia también esa lista.
-- Al 25 de diciembre de 2026 pasan todas: 187 generales, 36 de Clío, 48 de Ágora y Municipal, y la del tutor.
+- Al 25 de diciembre de 2026 pasan todas: 189 generales, 36 de Clío, 48 de Ágora y Municipal, y la del tutor.
 - Las pruebas no deben llamar a la IA real, a la base de datos ni a producción.
 
 ## Cuidados al trabajar

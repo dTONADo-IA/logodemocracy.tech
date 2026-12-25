@@ -29,17 +29,20 @@ Su contrato lo dice en una frase: Clío no emite veredictos, entrega pistas veri
 
 ---
 
-## 1. Qué es hoy y qué es propuesta
+## 1. Qué hace hoy y qué límites tiene
 
 **Funcionando hoy (beta).**
 
 - **Investigaciones publicadas:** investigaciones con el círculo cerrado, para leerlas y deconstruirlas.
-- **Investigar:** buscar un proyecto de ley, armar su expediente con datos oficiales y llevar tu propia investigación en un cuaderno.
+- **Investigar:** partir de una pregunta tuya o de un proyecto de ley, reunir lo que muestran las fuentes públicas y llevar tu propia investigación en un cuaderno.
+- **Cruce con lobby:** audiencias del registro público que coinciden con el tema. Una coincidencia no es una prueba.
+- **Prensa de la época:** noticias de medios chilenos, con su enlace y, cuando se conoce, su fecha.
+- **Texto inicial y final:** compara, párrafo por párrafo y sin IA, el proyecto que ingresó con el último texto que aprobó el Congreso. Muestra qué cambió, no por qué.
 - **Cálculos repetibles** sobre los hechos: duración, pausas, urgencias, cambios de apoyo.
 - **Revisión humana** antes de publicar, mientras el módulo esté en beta.
 - **Un asistente con IA** que ayuda a armar tu banco de trabajo (solo con sesión iniciada).
 
-**Propuesta, aún no funcionando.** Las herramientas «cruce con lobby», «prensa de la época» y «texto inicial y final» aparecen en el estante marcadas como *próximamente*. También lo es el diff automático entre lo que se propuso y lo que se aprobó. Hoy Clío cubre solo Chile.
+**Límites de hoy.** Clío cubre solo Chile. La comparación de textos depende de que la Biblioteca del Congreso Nacional tenga publicados ambos documentos. Y las búsquedas muestran lo que quedó registrado, no todo lo que ocurrió.
 
 ## 2. Las cuatro capas
 
@@ -56,7 +59,7 @@ Esta separación viene de SOPHIA: la calidad de un razonamiento y la veracidad d
 
 ## 3. Cómo se investiga
 
-**La entrada.** En «Investigar» empiezas por una inquietud, escrita con tus palabras (por ejemplo, «la cuenta de la luz»). Clío la busca en un índice de los proyectos de ley que registra la Cámara de Diputados desde 2006, suma sinónimos y te dice por qué apareció cada resultado. Si ya conoces el número de boletín, también puedes escribirlo.
+**La entrada.** En «Investigar» empiezas por una inquietud, escrita con tus palabras (por ejemplo, «la cuenta de la luz»). Clío te propone preguntas para investigarla y busca el tema en la prensa, las leyes y el lobby. También puedes partir de un proyecto de ley: Clío busca tus palabras en un índice de los proyectos que registra la Cámara de Diputados desde 2006, suma sinónimos y te dice por qué apareció cada resultado. Si ya conoces el número de boletín, puedes escribirlo.
 
 **El expediente.** Con el boletín, Clío arma un expediente en vivo con herramientas fijas: ficha del proyecto, datos del Senado, lo que Clío calculó, zonas oscuras, votaciones, quién cambió su voto, línea de tiempo y preguntas abiertas.
 

@@ -31,7 +31,7 @@ The **AI assistant** helps reconfigure that workbench: which tools you see, in w
 Each investigation is saved in your account. There you write notes, each in its layer, and save the leads you find. To send it for review, the server checks a rigor list:
 
 - A headline and the question that guides the investigation.
-- At least three leads saved from the file.
+- At least three leads saved from the file or, if you started from a question, three facts with their link.
 - Each fact with its link.
 - Each hypothesis with the way to test it.
 - No fact or conclusion that asserts guilt. Words such as “influenced”, “pressured” or “bought” only have a place in a hypothesis.
@@ -47,7 +47,7 @@ The pilot is the reform of the Water Code: Law 21.435, published on April 6, 202
 
 - **Does it help people investigate better?** The fact that Clío works does not prove that it improves journalism or citizens' understanding. That remains to be measured.
 - **Who reviews, and by what criteria?** Prior review protects quality, but concentrates a decision in few people. How to make it more open remains to be defined.
-- **How do you start from a concern?** Today Clío searches by topic in the titles and subject matter of bills. It remains to be measured whether it finds what a person is really looking for when their words do not match those of Congress.
+- **How do you start from a concern?** Today Clío searches the titles and subject matter of bills and, if you ask, what was discussed in Congress. It remains to be measured whether it finds what a person is really looking for when their words do not match those of Congress.
 - **What to do about the Senate?** Manual pasting is a partial solution. What is missing is a way that does not depend on each person copying the data.
 - **More countries?** The scheme is designed for adapters for other congresses, but today only Chile exists.
 
