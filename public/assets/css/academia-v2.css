@@ -113,6 +113,8 @@ body.ac .ac-article .content p { margin: 0 0 1.3em !important; font-size: 1em !i
 body.ac .ac-article .content li, body.ac .ac-article .content blockquote { text-align: left !important; }
 body.ac .ac-article .content h1, body.ac .ac-article .content h2, body.ac .ac-article .content h3, body.ac .ac-article .content h4 {
   font-family: Fraunces, Georgia, serif !important; font-weight: 600 !important; line-height: 1.25 !important; }
+/* Palabras largas (alemán) en teléfono: se cortan con guion, no ensanchan la página */
+@media (max-width: 640px) { body.ac main h1, body.ac main h2, body.ac main h3 { -webkit-hyphens: auto; hyphens: auto; overflow-wrap: anywhere; } }
 body.ac .ac-article .content h1 { font-size: 1.9em !important; border: 0 !important; margin: 0 0 .6em !important; padding: 0 !important; }
 body.ac .ac-article .content h2 { font-size: 1.45em !important; margin: 1.8em 0 .6em !important; }
 body.ac .ac-article .content h3 { font-size: 1.2em !important; margin: 1.6em 0 .5em !important; }

@@ -1,6 +1,6 @@
 # LogoDemocracy: contexto del proyecto
 
-Última actualización: 24 de diciembre de 2026.
+Última actualización: 25 de diciembre de 2026.
 El repositorio es público: aquí no van claves, datos personales ni detalles explotables de seguridad.
 
 ## Qué es
@@ -71,7 +71,7 @@ Está publicado en `www.logodemocracy.tech` todo lo unido a `main` hasta el pull
 - `index.html`: portada. Sus textos están en `assets/i18n/<idioma>/index.json`. No debe prometer lo que un módulo todavía no hace (por ejemplo, grupos en Ágora).
 - `public/`: **copia que se publica**. Todo cambio en `assets/` o `pages/` debe copiarse a `public/`.
 - `assets/i18n/<idioma>/`: interfaz en 12 idiomas además del español. El texto en español es la clave, incluidas sus etiquetas HTML internas: si cambias un texto, cambia su clave en los 12. `ready.json` dice cuáles muestra el selector.
-- Documentos de la Academia: los 77 están en inglés y portugués (`pages/academy/content-i18n/<idioma>/`), a partir de `tools/i18n/state/docs-<idioma>.json`. En los otros 10 idiomas se ven en español, con un aviso. Si cambias un documento, su traducción no se actualiza sola.
+- Documentos de la Academia: los 77 están en inglés, portugués, francés, alemán e italiano (`pages/academy/content-i18n/<idioma>/`), a partir de `tools/i18n/state/docs-<idioma>.json`. En los otros 7 idiomas se ven en español, con un aviso. Si cambias un documento, su traducción no se actualiza sola.
 - Contenido largo (ejemplos completos de Sophia y Logos, Aletheia y las lecciones de Principia): está en inglés y portugués; en los otros 10 idiomas se ve en español. Sus claves están en `tools/i18n/contenido-largo.json`, y la prueba de idiomas no las exige en los idiomas que aún no lo tienen. Principia traduce desde su propio código con `T()`/`tx()`, y sus claves están en `tools/i18n/fuentes/principia.json`.
 - `documentos/` (reuniones, auditorías y reportes) está excluida de Git. Los respaldos y los instaladores de un solo uso se movieron fuera del repositorio el 21 de diciembre de 2026.
 - `assets/js/platform/ui/Espera.js` y `assets/css/espera.css`: espera y errores comunes (`LDEspera`). Toda espera nueva usa este componente. No muestra un avance inventado: solo qué se hace, el tiempo transcurrido y lo que tardó antes en ese equipo. Sus textos están en `common.json`.
@@ -164,7 +164,7 @@ Está publicado en `www.logodemocracy.tech` todo lo unido a `main` hasta el pull
 - **Academia:** los análisis de Sophia no se ven hasta volver a correr su auditoría con el motor 4.2, que gasta IA. Se corre con `POST /api/admin/audit-all` (solo administradores), que analiza un documento por llamada y dice cuántos quedan (`modules/auditoriaAcademia.js`). Son 78. Un informe incompleto no se guarda y sigue pendiente.
 - **Encuentros y Municipal:** decidir el primer cliente, cómo se comprueba que alguien representa a su comunidad y cómo se vota una sola vez sin revelar la identidad. Revisión legal: si un encuentro con una autoridad cuenta como audiencia de lobby, datos de opinión política y edad mínima. Regla de independencia: quien paga no puede retirar, ocultar, retrasar ni modificar lo que plantea la ciudadanía.
 - **Dominio:** `logodemocracy.tech`, sin `www`, no respondió en las pruebas del 22 de diciembre de 2026; con `www` funciona. Falta probarlo desde otra red.
-- **Idiomas:** el resultado de Logos (`assets/js/logos-recorrido.js`) está en los 12 idiomas. Sus textos están en `tools/i18n/fuentes/logos-recorrido.json`, y lo que escribe la IA va dentro de `ia()`, que lo deja fuera del traductor. Faltan los documentos de la Academia y el contenido largo en 10 idiomas, y la revisión de personas nativas en todos.
+- **Idiomas:** el resultado de Logos (`assets/js/logos-recorrido.js`) está en los 12 idiomas. Sus textos están en `tools/i18n/fuentes/logos-recorrido.json`, y lo que escribe la IA va dentro de `ia()`, que lo deja fuera del traductor. Faltan los documentos de la Academia en 7 idiomas, el contenido largo en 10, y la revisión de personas nativas en todos.
 - **Orden:** la raíz ya está limpia. `.github/workflows/pruebas.yml` corre las pruebas en cada pull request, sin claves ni instalación.
 - **Logos:** la página mantiene cerrado el mapa hasta confirmar ambas posiciones, y `docs/LOGOS_ESPECIFICACION_FUNCIONAL.md` (principio 6) pide permitir un análisis provisional. Está preparado y apagado: se prueba con `?provisional=1` y se deja fijo con `PROVISIONAL` en `logos-recorrido.js`. Falta decidir.
 - **Funcionar sin Gemini:** `IA_SIN_GEMINI=1` lo apaga sin borrar su clave (`modules/geminiActivo.js`). La verificación de hechos pasa a Tavily solo si `SOPHIA_TAVILY_DIA` es mayor que 0 (`modules/busquedaRespaldo.js`); si no, queda sin verificar y el informe es parcial.
@@ -176,7 +176,7 @@ Está publicado en `www.logodemocracy.tech` todo lo unido a `main` hasta el pull
 - `npm run test:rf`, `npm run test:clio`, `npm run test:agora` (incluye Municipal).
 - Al revisar en pantalla con un servidor simulado, una ruta que no existe debe responder 404, no 200: si no, un permiso roto parece funcionar.
 - `tests/sitio/menu-pc.test.js` compara cada página con la lista de `scripts/sincronizar_menu_pc.py`: si cambia un texto del menú, cambia también esa lista.
-- Al 24 de diciembre de 2026 pasan todas: 187 generales, 36 de Clío, 48 de Ágora y Municipal, y la del tutor.
+- Al 25 de diciembre de 2026 pasan todas: 187 generales, 36 de Clío, 48 de Ágora y Municipal, y la del tutor.
 - Las pruebas no deben llamar a la IA real, a la base de datos ni a producción.
 
 ## Cuidados al trabajar
