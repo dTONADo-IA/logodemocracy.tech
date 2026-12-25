@@ -330,5 +330,7 @@
 "Demostración con un caso ficticio: una comunidad prepara sus puntos, conversa por turnos con una autoridad y recibe un acta. No guarda datos ni usa IA.": "架空の事例によるデモです。コミュニティが論点を準備し、行政と順番に話し、記録を受け取ります。データは保存せず、AIも使いません。",
 "Abrir": "開く",
 "Municipal: vecinos y municipio": "自治体：住民と役所",
-"Los vecinos cuentan problemas y hacen preguntas. El municipio responde, pero no puede borrarlas. Usa una comuna ficticia. No usa IA.": "住民が困りごとを伝え、質問します。役所は回答できますが、削除はできません。架空の町を使い、AIは使いません。"
+"Los vecinos cuentan problemas y hacen preguntas. El municipio responde, pero no puede borrarlas. Usa una comuna ficticia. No usa IA.": "住民が困りごとを伝え、質問します。役所は回答できますが、削除はできません。架空の町を使い、AIは使いません。",
+"Talento: pensar mejor con IA": "人材：AIでよりよく考える",
+"Demostración con un caso ficticio: la persona lleva mensajes entre dos IA, comprueba el resultado y resuelve otro caso sin ayuda. No guarda datos ni usa IA.": "架空の事例によるデモです。2つのAIの間でメッセージを運び、結果を確かめ、別の事例を助けなしで解きます。データは保存せず、AIも使いません。"
 }

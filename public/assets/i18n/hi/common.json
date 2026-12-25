@@ -330,5 +330,7 @@
 "Demostración con un caso ficticio: una comunidad prepara sus puntos, conversa por turnos con una autoridad y recibe un acta. No guarda datos ni usa IA.": "काल्पनिक मामले वाला प्रदर्शन: एक समुदाय अपने मुद्दे तैयार करता है, बारी-बारी से एक अधिकारी से बात करता है और कार्यवृत्त पाता है। कोई डेटा सहेजा नहीं जाता और AI का उपयोग नहीं होता।",
 "Abrir": "खोलें",
 "Municipal: vecinos y municipio": "नगरपालिका: निवासी और नगरपालिका",
-"Los vecinos cuentan problemas y hacen preguntas. El municipio responde, pero no puede borrarlas. Usa una comuna ficticia. No usa IA.": "निवासी समस्याएँ बताते हैं और सवाल पूछते हैं। नगरपालिका जवाब देती है, पर उन्हें हटा नहीं सकती। काल्पनिक नगर का उपयोग करता है। AI का उपयोग नहीं।"
+"Los vecinos cuentan problemas y hacen preguntas. El municipio responde, pero no puede borrarlas. Usa una comuna ficticia. No usa IA.": "निवासी समस्याएँ बताते हैं और सवाल पूछते हैं। नगरपालिका जवाब देती है, पर उन्हें हटा नहीं सकती। काल्पनिक नगर का उपयोग करता है। AI का उपयोग नहीं।",
+"Talento: pensar mejor con IA": "प्रतिभा: AI के साथ बेहतर सोचना",
+"Demostración con un caso ficticio: la persona lleva mensajes entre dos IA, comprueba el resultado y resuelve otro caso sin ayuda. No guarda datos ni usa IA.": "काल्पनिक मामले वाला डेमो: व्यक्ति दो AI के बीच संदेश ले जाता है, नतीजा जाँचता है और दूसरा मामला बिना मदद के हल करता है। न डेटा सहेजता है, न AI का उपयोग करता है।"
 }

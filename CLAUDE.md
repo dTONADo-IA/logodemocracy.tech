@@ -16,10 +16,13 @@ Plataforma en español (Chile), con interfaz en otros 12 idiomas, para examinar 
 | **Ágora** | Conversación uno a uno entre personas con valores distintos o parecidos |
 | **Academia** | Documentos analizados con Sophia |
 | **Aletheia, En qué se parece, Lector** | Páginas complementarias |
+| **Encuentros** (apagado) | Una comunidad conversa con una autoridad a través de quien la representa |
+| **Municipal** (apagado) | Vecinos que cuentan problemas y un municipio que responde |
+| **Talento** (apagado) | Una persona resuelve un caso de trabajo con el algoritmo del cartero |
 
 ## Estado al 24 de diciembre de 2026
 
-Está publicado en `www.logodemocracy.tech` todo lo unido a `main` hasta el pull request 32:
+Está publicado en `www.logodemocracy.tech` todo lo unido a `main` hasta el pull request 33:
 
 | Pull request | Qué trajo |
 |---|---|
@@ -53,16 +56,17 @@ Está publicado en `www.logodemocracy.tech` todo lo unido a `main` hasta el pull
 | 30 | Ágora en grupos de 3 a 5 personas adultas (apagado) |
 | 31 | Encuentros entre una comunidad y una autoridad: demostración con un caso ficticio (apagado) |
 | 32 | Municipal: vecinos y panel del municipio, con una comuna ficticia (apagado) |
+| 33 | Talento: pensar mejor con IA, demostración con un caso ficticio (apagado) |
 
 **Comprobado en producción:** la consulta única a la BCN, el cruce con lobby, las fechas de prensa, la lectura de la página real del Senado, ¿En qué se parece? con IA real (Groq, 4 s) y Clío con una cuenta: guardar una pista, cerrar, reabrir y crear contenido. También Clío desde una pregunta: la IA propuso seis preguntas en 5 s, prensa, leyes y lobby respondieron en menos de 3 s, y la investigación quedó guardada.
 **Falla encontrada con IA real:** Logos respondió error 500 las dos veces. Sophia no respondió en 65 s la primera vez, y la segunda entregó un informe parcial en 48 s. Con la corrección publicada (pull request 10), Sophia entregó el informe completo en 19 s. Logos siguió fallando: primero por Gemini saturado y después por cuota agotada. Con el respaldo de Groq publicado (pull request 11), Logos entregó la comparación completa en 11 s, atendida por `openai/gpt-oss-120b`.
-**Sin comprobar con servicios reales:** el tutor, los correos de alerta y una conversación completa en Ágora. El asistente de Clío ya se probó: respondió en menos de 10 s con una propuesta de herramientas.
+**Sin comprobar con servicios reales:** el tutor, los correos de alerta y una conversación completa en Ágora. Tampoco las funciones apagadas: se han probado con IA y base simuladas, y falta recorrerlas con una cuenta `admin` real. El asistente de Clío ya se probó: respondió en menos de 10 s con una propuesta de herramientas.
 
 ## Cómo está organizado
 
 - `app.js`: servidor Express, desplegado en Vercel (límite de 60 s por solicitud).
 - `modules/`: Sophia, Logos, Academia y verificación de hechos.
-- `logodemocracy-api/`: API de Rey Filósofo, Clío, Ágora y Parecido.
+- `logodemocracy-api/`: API de Rey Filósofo, Clío, Ágora, Municipal y Parecido.
 - `assets/` y `pages/`: código fuente de la interfaz, sin framework.
 - `index.html`: portada. Sus textos están en `assets/i18n/<idioma>/index.json`. No debe prometer lo que un módulo todavía no hace (por ejemplo, grupos en Ágora).
 - `public/`: **copia que se publica**. Todo cambio en `assets/` o `pages/` debe copiarse a `public/`.
@@ -78,9 +82,10 @@ Está publicado en `www.logodemocracy.tech` todo lo unido a `main` hasta el pull
 - **Ágora, revisar antes de enviar** (`agora-revisar`, apagada; `revisar` en `services/agora/logosIA.js`, ruta `/api/agora/revisar/:id`): LOGOS marca partes del propio mensaje (`persona`, `grupo`, `intencion`, `dato`) y propone otra forma de decirlo. Es voluntaria, muestra el original junto a la propuesta y no se guarda. `comprobarRevision` descarta citas que la persona no escribió y propuestas con cifras nuevas. Criticar con dureza una idea no se marca. Antes de la IA pasa por `cuidado.revisar`: entre adolescentes, y siempre ante autolesión, rige lo mismo que al enviar (alerta incluida); entre adultos solo se explica el motivo. Gasta IA (límite `ia` de Ágora). Solo se ha probado con IA simulada.
 - **Ágora en grupos** (`agora-grupos`, apagada; `controllers/agora/gruposController.js`, reglas de turno en `services/agora/turnosGrupo.js`, pantalla en `assets/js/agora-grupos.js`, rutas `/api/agora/grupos`): de 3 a 5 personas adultas, 40 minutos, sobre el tema de la semana. Nunca para adolescentes. Primero cada persona da su mirada; después, para hablar hay que elegir un mensaje ajeno y contar qué se entendió, sin hablar dos veces seguidas (a los 90 segundos de silencio se puede seguir). Usa los mismos filtros, alertas y panel de cuidado que las conversaciones de a dos: a la segunda falta grave sale quien la comete, y un reporte grave o dos reportes sacan a la persona señalada. Quienes ya coincidieron no vuelven a hacerlo. LOGOS ordena lo dicho hasta dos veces por grupo, sin decir quién tiene razón. No usa procesos de fondo: los cambios por tiempo se aplican al consultar. La portada no debe prometer grupos mientras esté apagada. Solo se ha probado con IA y base simuladas.
 - **Encuentros** (`encuentros`, apagada; `pages/encuentros.html`, reglas en `assets/js/encuentros-reglas.js`, pantalla y caso ficticio en `assets/js/encuentros.js`): una comunidad de 50 personas o más prepara sus puntos, quien la representa conversa por turnos con una autoridad y las dos partes reciben la misma acta. Es una demostración en una sola pantalla: no usa servidor, IA ni cuentas, y no guarda nada. Quien paga no puede tocar lo que plantea la comunidad (`PERMISOS`), y hay acuerdo solo si ambas partes marcan lo mismo. El mínimo, el quórum y los 40 minutos son propuestas. Está solo en español. Antes de usarla con personas reales faltan cuentas, comprobar el mandato, los filtros de cuidado de Ágora y la revisión legal.
+- **Talento** (`talento`, apagada; `pages/talento.html`, reglas en `assets/js/talento-reglas.js`, pantalla en `assets/js/talento.js`): separa lo que mejora la herramienta de lo que mejora la persona. Primero responde sin IA; después lleva un mensaje entre dos IA, dice qué espera que objeten, comprueba la cuenta, la explica con sus palabras (`copia` rechaza siete palabras seguidas de la IA) y resuelve otro caso sin ayuda. Al final compara sus dos respuestas, sin puntaje. Es una demostración: las respuestas de las IA están escritas a mano y dependen de los datos que la persona lleva; no usa servidor, IA ni cuentas, y no guarda nada. Está solo en español. Regla para empresas (`paraEmpresa`): solo conteos de grupos de 10 o más, nunca textos, nombres ni notas. No debe usarse para evaluar, contratar ni despedir.
 - **Municipal** (`municipal`, apagada; `controllers/municipalController.js`, reglas en `services/municipal/reglas.js`, rutas `/api/municipal`, pantalla en `assets/js/municipal.js`): los vecinos cuentan problemas y preguntan, en versión rápida o paso a paso; el municipio lee, avisa que revisa y responde. La autoridad no tiene ninguna ruta para ocultar, editar ni borrar, y el servidor nunca le entrega la cuenta, el canal de cada caso ni un nombre no autorizado. Solo quien contó el problema dice si quedó resuelto. El equipo de LogoDemocracy (rol `admin`) puede retirar contenido ilegal: el número y el motivo quedan a la vista. Hay una sola comuna, ficticia y fija en `COMUNA`; quienes responden por ella van en `MuniComuna.autoridades`, y las cuentas `admin` también entran al panel para mostrarlo. Los aportes sí se guardan. No usa IA y está solo en español. Faltan la votación (un voto por persona sin revelar identidad), las opiniones sobre propuestas, la edad mínima, varias comunas y la revisión legal.
 - **Módulos y panel de control:** `modules/modulosSitio.js` es la única lista de módulos (páginas y rutas de cada uno). Las cuentas con rol `admin` los pausan en `pages/control.html`; el estado se guarda en `SitioAjuste` y tarda hasta un minuto en verse. `compuerta` cierra las rutas con 503 `modulo_en_pausa` y deja pasar a administración; `assets/js/platform/modulos.js` esconde sus entradas y muestra el aviso. Si la base no responde, vale lo último que se supo. «Mi cuenta» nunca se cierra. Al sumar un módulo: una línea en la lista, `data-modulo` en la portada y el script en sus páginas. El rol `admin` se asigna solo en la base de datos.
-- **Funciones nuevas:** se publican apagadas. Van en la misma lista con `nueva: true` y su ruta en `api`: solo las ven las cuentas `admin` hasta activarlas en el panel (`SitioAjuste.activados`), y si la base no responde siguen apagadas. En la página se consulta con `LDModulos.listo` y `LDModulos.activo('id')`; en el servidor, con `activa(id)`. Hoy son `clio-sanciones` (apagada, Clío enlaza el sitio oficial), `clio-parecidas`, `agora-revisar`, `agora-grupos`, `encuentros`, `municipal`, `sophia-auditor`, `correo-confirmado` (no activar sin comprobar antes que Brevo envía) y `rf-crecimiento` (Rey Filósofo).
+- **Funciones nuevas:** se publican apagadas. Si la función tiene página propia (`paginas`), el panel de control muestra «Abrir» a su lado. Van en la misma lista con `nueva: true` y su ruta en `api`: solo las ven las cuentas `admin` hasta activarlas en el panel (`SitioAjuste.activados`), y si la base no responde siguen apagadas. En la página se consulta con `LDModulos.listo` y `LDModulos.activo('id')`; en el servidor, con `activa(id)`. Hoy son `clio-sanciones` (apagada, Clío enlaza el sitio oficial), `clio-parecidas`, `agora-revisar`, `agora-grupos`, `encuentros`, `talento`, `municipal`, `sophia-auditor`, `correo-confirmado` (no activar sin comprobar antes que Brevo envía) y `rf-crecimiento` (Rey Filósofo).
 - `modules/idiomaIA.js`: hace que la IA responda en el idioma elegido. Lo que se guarda para todas las personas se genera en español (`enEspanol`).
 - Datos en MongoDB; IA de Gemini y Groq.
 
@@ -157,6 +162,7 @@ Está publicado en `www.logodemocracy.tech` todo lo unido a `main` hasta el pull
 - **Rey Filósofo:** el tutor recibe el texto de los documentos públicos de la Academia (`services/rf/documentText.js`). El de la biblioteca personal no se envía a la IA. El lector de libros le entrega la parte que se está leyendo (`window.LDLector` en `lector-libros.js`), con un tope de 14.000 caracteres.
 - **Clío:** revisión legal de qué se puede publicar como hecho; decidir si las personas que investigan algo parecido podrán contactarse (hoy solo ven lo publicado); traer sin pasos manuales los datos abiertos del Estado (`datos.gob.cl` pide en su `robots.txt` no usar su API con programas automáticos); probar el paso del Senado en un teléfono real.
 - **Academia:** los análisis de Sophia no se ven hasta volver a correr su auditoría con el motor 4.2, que gasta IA. Se corre con `POST /api/admin/audit-all` (solo administradores), que analiza un documento por llamada y dice cuántos quedan (`modules/auditoriaAcademia.js`). Son 78. Un informe incompleto no se guarda y sigue pendiente.
+- **Encuentros y Municipal:** decidir el primer cliente, cómo se comprueba que alguien representa a su comunidad y cómo se vota una sola vez sin revelar la identidad. Revisión legal: si un encuentro con una autoridad cuenta como audiencia de lobby, datos de opinión política y edad mínima. Regla de independencia: quien paga no puede retirar, ocultar, retrasar ni modificar lo que plantea la ciudadanía.
 - **Dominio:** `logodemocracy.tech`, sin `www`, no respondió en las pruebas del 22 de diciembre de 2026; con `www` funciona. Falta probarlo desde otra red.
 - **Idiomas:** el resultado de Logos (`assets/js/logos-recorrido.js`) está en los 12 idiomas. Sus textos están en `tools/i18n/fuentes/logos-recorrido.json`, y lo que escribe la IA va dentro de `ia()`, que lo deja fuera del traductor. Faltan los documentos de la Academia y el contenido largo en 10 idiomas, y la revisión de personas nativas en todos.
 - **Orden:** la raíz ya está limpia. `.github/workflows/pruebas.yml` corre las pruebas en cada pull request, sin claves ni instalación.
@@ -167,15 +173,16 @@ Está publicado en `www.logodemocracy.tech` todo lo unido a `main` hasta el pull
 ## Pruebas
 
 - `npm test`: Sophia, Logos, límites, presupuesto, cupos, cierre de Clío, Clío desde una pregunta, idiomas, esperas y menú.
-- `npm run test:rf`, `npm run test:clio`, `npm run test:agora`.
+- `npm run test:rf`, `npm run test:clio`, `npm run test:agora` (incluye Municipal).
+- Al revisar en pantalla con un servidor simulado, una ruta que no existe debe responder 404, no 200: si no, un permiso roto parece funcionar.
 - `tests/sitio/menu-pc.test.js` compara cada página con la lista de `scripts/sincronizar_menu_pc.py`: si cambia un texto del menú, cambia también esa lista.
-- Al 24 de diciembre de 2026 pasan todas: 180 generales, 36 de Clío, 48 de Ágora y Municipal, y la del tutor.
+- Al 24 de diciembre de 2026 pasan todas: 187 generales, 36 de Clío, 48 de Ágora y Municipal, y la del tutor.
 - Las pruebas no deben llamar a la IA real, a la base de datos ni a producción.
 
 ## Cuidados al trabajar
 
 - Responder en español de Chile, de forma concisa y directa.
-- No hacer commit, push ni despliegue sin que Rig lo pida.
+- No hacer commit, push ni despliegue sin que Rig lo pida. Excepción acordada: las funciones nuevas que nacen apagadas se publican sin preguntar cada vez. Lo que cambie algo visible para las personas usuarias sí se pregunta.
 - No usar `git add .`: en macOS, `ReyFilosofoChat.js`, `assets/css/Modules.css` y `public/assets/css/Modules.css` aparecen modificados por un choque de mayúsculas. No son cambios reales.
 - Al cambiar un script o estilo, subir su `?v=` en la página.
 - `scripts/sincronizar_menu_pc.py` reescribe páginas incluso con `--help`.

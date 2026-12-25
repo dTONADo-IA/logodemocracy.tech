@@ -330,5 +330,7 @@
 "Demostración con un caso ficticio: una comunidad prepara sus puntos, conversa por turnos con una autoridad y recibe un acta. No guarda datos ni usa IA.": "Onyesho lenye kisa cha kubuni: jamii huandaa hoja zake, huzungumza kwa zamu na mamlaka na kupokea kumbukumbu. Halihifadhi data wala kutumia AI.",
 "Abrir": "Fungua",
 "Municipal: vecinos y municipio": "Manispaa: wakazi na manispaa",
-"Los vecinos cuentan problemas y hacen preguntas. El municipio responde, pero no puede borrarlas. Usa una comuna ficticia. No usa IA.": "Wakazi hueleza matatizo na kuuliza maswali. Manispaa hujibu, lakini haiwezi kuyafuta. Hutumia mji wa kubuni. Haitumii AI."
+"Los vecinos cuentan problemas y hacen preguntas. El municipio responde, pero no puede borrarlas. Usa una comuna ficticia. No usa IA.": "Wakazi hueleza matatizo na kuuliza maswali. Manispaa hujibu, lakini haiwezi kuyafuta. Hutumia mji wa kubuni. Haitumii AI.",
+"Talento: pensar mejor con IA": "Vipaji: kufikiri vizuri zaidi kwa AI",
+"Demostración con un caso ficticio: la persona lleva mensajes entre dos IA, comprueba el resultado y resuelve otro caso sin ayuda. No guarda datos ni usa IA.": "Onyesho lenye kisa cha kubuni: mtu hupeleka ujumbe kati ya AI mbili, huhakiki matokeo na hutatua kisa kingine bila msaada. Halihifadhi data wala kutumia AI."
 }

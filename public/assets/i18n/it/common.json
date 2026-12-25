@@ -330,5 +330,7 @@
 "Demostración con un caso ficticio: una comunidad prepara sus puntos, conversa por turnos con una autoridad y recibe un acta. No guarda datos ni usa IA.": "Dimostrazione con un caso fittizio: una comunità prepara i suoi punti, dialoga a turni con un'autorità e riceve un verbale. Non salva dati e non usa IA.",
 "Abrir": "Apri",
 "Municipal: vecinos y municipio": "Municipale: abitanti e comune",
-"Los vecinos cuentan problemas y hacen preguntas. El municipio responde, pero no puede borrarlas. Usa una comuna ficticia. No usa IA.": "Gli abitanti segnalano problemi e fanno domande. Il comune risponde, ma non può cancellarle. Usa un comune fittizio. Non usa IA."
+"Los vecinos cuentan problemas y hacen preguntas. El municipio responde, pero no puede borrarlas. Usa una comuna ficticia. No usa IA.": "Gli abitanti segnalano problemi e fanno domande. Il comune risponde, ma non può cancellarle. Usa un comune fittizio. Non usa IA.",
+"Talento: pensar mejor con IA": "Talento: pensare meglio con l’IA",
+"Demostración con un caso ficticio: la persona lleva mensajes entre dos IA, comprueba el resultado y resuelve otro caso sin ayuda. No guarda datos ni usa IA.": "Dimostrazione con un caso fittizio: la persona porta messaggi tra due IA, verifica il risultato e risolve un altro caso senza aiuto. Non salva dati e non usa IA."
 }

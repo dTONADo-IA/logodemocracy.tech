@@ -330,5 +330,7 @@
 "Demostración con un caso ficticio: una comunidad prepara sus puntos, conversa por turnos con una autoridad y recibe un acta. No guarda datos ni usa IA.": "Demo mit einem erfundenen Fall: Eine Gemeinschaft bereitet ihre Punkte vor, spricht abwechselnd mit einer Behörde und erhält ein Protokoll. Speichert keine Daten und nutzt keine KI.",
 "Abrir": "Öffnen",
 "Municipal: vecinos y municipio": "Kommunal: Nachbarschaft und Rathaus",
-"Los vecinos cuentan problemas y hacen preguntas. El municipio responde, pero no puede borrarlas. Usa una comuna ficticia. No usa IA.": "Nachbarn melden Probleme und stellen Fragen. Das Rathaus antwortet, kann sie aber nicht löschen. Mit einer erfundenen Gemeinde und ohne KI."
+"Los vecinos cuentan problemas y hacen preguntas. El municipio responde, pero no puede borrarlas. Usa una comuna ficticia. No usa IA.": "Nachbarn melden Probleme und stellen Fragen. Das Rathaus antwortet, kann sie aber nicht löschen. Mit einer erfundenen Gemeinde und ohne KI.",
+"Talento: pensar mejor con IA": "Talent: besser denken mit KI",
+"Demostración con un caso ficticio: la persona lleva mensajes entre dos IA, comprueba el resultado y resuelve otro caso sin ayuda. No guarda datos ni usa IA.": "Demo mit einem erfundenen Fall: Die Person überbringt Nachrichten zwischen zwei KIs, prüft das Ergebnis und löst einen weiteren Fall ohne Hilfe. Speichert keine Daten und nutzt keine KI."
 }

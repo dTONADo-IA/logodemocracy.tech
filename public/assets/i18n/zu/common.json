@@ -330,5 +330,7 @@
 "Demostración con un caso ficticio: una comunidad prepara sus puntos, conversa por turnos con una autoridad y recibe un acta. No guarda datos ni usa IA.": "Umboniso onendaba eqanjiwe: umphakathi ulungisa amaphuzu awo, ukhulume ngokushintshana nesiphathimandla bese uthola umbhalo womhlangano. Awugcini datha futhi awusebenzisi i-AI.",
 "Abrir": "Vula",
 "Municipal: vecinos y municipio": "Umasipala: izakhamuzi nomasipala",
-"Los vecinos cuentan problemas y hacen preguntas. El municipio responde, pero no puede borrarlas. Usa una comuna ficticia. No usa IA.": "Izakhamuzi zibika izinkinga futhi zibuze imibuzo. Umasipala uyaphendula, kodwa akakwazi ukuyisusa. Isebenzisa idolobha eliqanjiwe. Ayisebenzisi i-AI."
+"Los vecinos cuentan problemas y hacen preguntas. El municipio responde, pero no puede borrarlas. Usa una comuna ficticia. No usa IA.": "Izakhamuzi zibika izinkinga futhi zibuze imibuzo. Umasipala uyaphendula, kodwa akakwazi ukuyisusa. Isebenzisa idolobha eliqanjiwe. Ayisebenzisi i-AI.",
+"Talento: pensar mejor con IA": "Ithalente: ukucabanga kangcono nge-AI",
+"Demostración con un caso ficticio: la persona lleva mensajes entre dos IA, comprueba el resultado y resuelve otro caso sin ayuda. No guarda datos ni usa IA.": "Umboniso onendaba eqanjiwe: umuntu uhambisa imilayezo phakathi kwama-AI amabili, ahlole umphumela, bese exazulula enye indaba ngaphandle kosizo. Awugcini datha futhi awusebenzisi i-AI."
 }
