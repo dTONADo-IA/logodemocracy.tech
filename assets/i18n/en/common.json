@@ -330,5 +330,7 @@
 "Demostración con un caso ficticio: una comunidad prepara sus puntos, conversa por turnos con una autoridad y recibe un acta. No guarda datos ni usa IA.": "Demo with a fictional case: a community prepares its points, talks in turns with an authority and receives a record. It stores no data and uses no AI.",
 "Abrir": "Open",
 "Municipal: vecinos y municipio": "Municipal: neighbours and city hall",
-"Los vecinos cuentan problemas y hacen preguntas. El municipio responde, pero no puede borrarlas. Usa una comuna ficticia. No usa IA.": "Neighbours report problems and ask questions. City hall replies but cannot delete them. It uses a fictional town and no AI."
+"Los vecinos cuentan problemas y hacen preguntas. El municipio responde, pero no puede borrarlas. Usa una comuna ficticia. No usa IA.": "Neighbours report problems and ask questions. City hall replies but cannot delete them. It uses a fictional town and no AI.",
+"Talento: pensar mejor con IA": "Talent: thinking better with AI",
+"Demostración con un caso ficticio: la persona lleva mensajes entre dos IA, comprueba el resultado y resuelve otro caso sin ayuda. No guarda datos ni usa IA.": "Demo with a fictional case: the person carries messages between two AIs, checks the result and solves another case unaided. It stores no data and uses no AI."
 }

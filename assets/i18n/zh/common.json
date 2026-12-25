@@ -330,5 +330,7 @@
 "Demostración con un caso ficticio: una comunidad prepara sus puntos, conversa por turnos con una autoridad y recibe un acta. No guarda datos ni usa IA.": "使用虚构案例的演示：社区准备议题，与主管部门轮流对话，并收到会议记录。不保存数据，也不使用人工智能。",
 "Abrir": "打开",
 "Municipal: vecinos y municipio": "市政：居民与市政府",
-"Los vecinos cuentan problemas y hacen preguntas. El municipio responde, pero no puede borrarlas. Usa una comuna ficticia. No usa IA.": "居民反映问题并提问。市政府可以回复，但不能删除。使用虚构城镇，不使用人工智能。"
+"Los vecinos cuentan problemas y hacen preguntas. El municipio responde, pero no puede borrarlas. Usa una comuna ficticia. No usa IA.": "居民反映问题并提问。市政府可以回复，但不能删除。使用虚构城镇，不使用人工智能。",
+"Talento: pensar mejor con IA": "人才：借助人工智能更好地思考",
+"Demostración con un caso ficticio: la persona lleva mensajes entre dos IA, comprueba el resultado y resuelve otro caso sin ayuda. No guarda datos ni usa IA.": "虚构案例演示：使用者在两个人工智能之间传递信息，核对结果，再独立解决另一个案例。不保存数据，也不使用人工智能。"
 }

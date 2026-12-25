@@ -330,5 +330,7 @@
 "Demostración con un caso ficticio: una comunidad prepara sus puntos, conversa por turnos con una autoridad y recibe un acta. No guarda datos ni usa IA.": "Демонстрация на вымышленном примере: сообщество готовит свои вопросы, по очереди беседует с представителем власти и получает протокол. Не сохраняет данные и не использует ИИ.",
 "Abrir": "Открыть",
 "Municipal: vecinos y municipio": "Муниципалитет: жители и администрация",
-"Los vecinos cuentan problemas y hacen preguntas. El municipio responde, pero no puede borrarlas. Usa una comuna ficticia. No usa IA.": "Жители сообщают о проблемах и задают вопросы. Администрация отвечает, но не может их удалить. Используется вымышленный город, без ИИ."
+"Los vecinos cuentan problemas y hacen preguntas. El municipio responde, pero no puede borrarlas. Usa una comuna ficticia. No usa IA.": "Жители сообщают о проблемах и задают вопросы. Администрация отвечает, но не может их удалить. Используется вымышленный город, без ИИ.",
+"Talento: pensar mejor con IA": "Талант: лучше думать с ИИ",
+"Demostración con un caso ficticio: la persona lleva mensajes entre dos IA, comprueba el resultado y resuelve otro caso sin ayuda. No guarda datos ni usa IA.": "Демонстрация на вымышленном примере: человек передаёт сообщения между двумя ИИ, проверяет результат и решает другую задачу без помощи. Данные не сохраняются, ИИ не используется."
 }
