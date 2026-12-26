@@ -31,7 +31,7 @@ Der **KI-Assistent** hilft, diesen Arbeitsplatz umzugestalten: welche Werkzeuge 
 Jede Recherche wird in deinem Konto gespeichert. Dort schreibst du Notizen, jede in ihrer Schicht, und speicherst die Spuren, die du findest. Bevor du sie zur Prüfung einreichen kannst, kontrolliert der Server eine Liste von Sorgfaltskriterien:
 
 - Eine Überschrift und die Frage, die die Recherche leitet.
-- Mindestens drei gespeicherte Spuren aus der Akte.
+- Mindestens drei gespeicherte Spuren aus der Akte oder, wenn du von einer Frage ausgegangen bist, drei Fakten mit ihrem Link.
 - Jeder Fakt mit seinem Link.
 - Jede Hypothese mit der Angabe, wie sie sich überprüfen lässt.
 - Kein Fakt und keine Schlussfolgerung, die Schuld behauptet. Wörter wie „beeinflusste“, „übte Druck aus“ oder „kaufte“ haben nur in einer Hypothese Platz.
@@ -47,7 +47,7 @@ Der Pilotfall ist die Reform des Wassergesetzbuchs: das Gesetz 21.435, veröffen
 
 - **Hilft es, besser zu recherchieren?** Dass Clío funktioniert, beweist nicht, dass sie den Journalismus oder das Verständnis der Bürgerinnen und Bürger verbessert. Das muss noch gemessen werden.
 - **Wer prüft, und nach welchem Maßstab?** Die Vorabprüfung schützt die Qualität, legt eine Entscheidung aber in die Hände weniger. Es ist noch zu klären, wie sie offener wird.
-- **Wie geht man von einem Anliegen aus?** Heute sucht Clío nach Themen in den Titeln und Sachgebieten der Entwürfe. Es ist noch zu messen, ob sie findet, was jemand wirklich sucht, wenn die eigenen Worte nicht mit denen des Kongresses übereinstimmen.
+- **Wie geht man von einem Anliegen aus?** Heute sucht Clío in den Titeln und Sachgebieten der Entwürfe und auf Wunsch auch in dem, was im Kongress diskutiert wurde. Es ist noch zu messen, ob sie findet, was jemand wirklich sucht, wenn die eigenen Worte nicht mit denen des Kongresses übereinstimmen.
 - **Was tun mit dem Senado?** Das manuelle Einfügen ist eine Teillösung. Es fehlt ein Weg, der nicht davon abhängt, dass jede Person die Daten selbst kopiert.
 - **Weitere Länder?** Das Schema ist auf Adapter für andere Parlamente ausgelegt, aber heute gibt es nur Chile.
 

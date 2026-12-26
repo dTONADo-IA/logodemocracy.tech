@@ -59,7 +59,7 @@ Cada capítulo parte con la **historia de para qué se inventó esa idea**, sigu
 
 ## 3. Cómo se aprende en cada capítulo
 
-- **Laboratorios para predecir, explorar y comparar.** Primero predices qué pasará, luego lo explores moviendo valores y después comparas tu predicción con lo observado. Equivocarse en la predicción es parte del aprendizaje.
+- **Laboratorios para predecir, explorar y comparar.** Primero predices qué pasará, luego lo exploras moviendo valores y después comparas tu predicción con lo observado. Equivocarse en la predicción es parte del aprendizaje.
 - **Ejercicios generados al momento.** Se crean en tu navegador con generadores de problemas, así que no se agotan y no usan inteligencia artificial.
 - **Pistas y solución paso a paso.** Tienes hasta tres intentos por ejercicio. Si te equivocas, el mensaje te invita a revisar el paso a paso o a pedir una pista. No hay castigo.
 - **Repaso mezclado.** Mezcla ejercicios de distintos capítulos. Es la forma de llegar al nivel más alto.

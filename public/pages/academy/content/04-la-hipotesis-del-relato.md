@@ -212,7 +212,7 @@ Nuestra experiencia está condicionada por las formas y categorías mediante las
 
 La hipótesis del relato puede entenderse como una extensión de esta intuición.
 
-Incluso después de que una inteligencia organiza la experiencia mediante structures cognitivas, necesita integrar aquello que experimenta en modelos de continuidad, causalidad, identidad y expectativa.
+Incluso después de que una inteligencia organiza la experiencia mediante estructuras cognitivas, necesita integrar aquello que experimenta en modelos de continuidad, causalidad, identidad y expectativa.
 
 Kant permite pensar el problema de la mediación cognitiva.
 

@@ -61,7 +61,7 @@ En entornos prácticos, el equilibrio de Nash teórico enfrenta tres limitacione
    $$\text{Costo Grupo} = k \cdot \left(\frac{V}{k}\right)^2 = \frac{V^2}{k}$$
    La colusión reduce el coste por un factor de $1/k$, distorsionando el peso de los bloques organizados.
 2. **Ataques Sybil (Identidades Falsas Múltiples):**
-   Es la consecuencia directa del problema de colusión: un único individuo que cree $k$ identidades falsas puede fragmentar su voto $V$ entre sus $k$ cuentas, pagando solo $V^2/k$. La prevención matemática de este ataque requiere mecanismos strictly estrictos de Identidad Digital Única o Proof of Personhood.
+   Es la consecuencia directa del problema de colusión: un único individuo que cree $k$ identidades falsas puede fragmentar su voto $V$ entre sus $k$ cuentas, pagando solo $V^2/k$. La prevención matemática de este ataque requiere mecanismos estrictos de Identidad Digital Única o Proof of Personhood.
 3. **Voto Estratégico e Información Asimétrica:**
    Si existe información perfecta sobre las intenciones del resto (ej. mediante encuestas precisas), votantes con intensidades bajas pueden hacer *free-riding* confiando en los votos ajenos, o inflar desproporcionadamente su gasto en escenarios con alta incertidumbre.
 

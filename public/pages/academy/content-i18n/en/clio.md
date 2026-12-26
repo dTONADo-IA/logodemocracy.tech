@@ -30,17 +30,20 @@ Its contract says it in one sentence: Clío does not issue verdicts; it provides
 
 ---
 
-## 1. What it is today and what is proposed
+## 1. What it does today and what its limits are
 
 **Working today (beta).**
 
 - **Published investigations:** investigations with the circle closed, to read and deconstruct.
-- **Investigate:** search for a bill, put together its file with official data and carry out your own investigation in a notebook.
+- **Investigate:** start from a question of your own or from a bill, gather what public sources show and carry out your own investigation in a notebook.
+- **Lobby cross-check:** hearings from the public register that match the topic. A match is not proof.
+- **Press of the time:** news from Chilean media, with its link and, when known, its date.
+- **Initial and final text:** compares, paragraph by paragraph and without AI, the bill as introduced with the last text approved by Congress. It shows what changed, not why.
 - **Repeatable calculations** on the facts: duration, pauses, urgencies, changes in support.
 - **Human review** before publishing, while the module is in beta.
 - **An AI assistant** that helps set up your workbench (only when signed in).
 
-**Proposed, not yet working.** The tools “cross-check with lobbying”, “press of the time” and “initial and final text” appear on the shelf marked as *coming soon*. So does the automatic diff between what was proposed and what was approved. Today Clío covers only Chile.
+**Limits today.** Clío covers only Chile. The text comparison depends on the Biblioteca del Congreso Nacional (Library of Congress of Chile) having published both documents. And searches show what was recorded, not everything that happened.
 
 ## 2. The four layers
 
@@ -57,7 +60,7 @@ This separation comes from SOPHIA: the quality of an argument and the truth of i
 
 ## 3. How to investigate
 
-**The starting point.** In “Investigate” you begin with a concern, written in your own words (for example, “the electricity bill”). Clío searches for it in an index of the bills recorded by the Chamber of Deputies since 2006, adds synonyms and tells you why each result appeared. If you already know the bulletin number, you can also type it.
+**The starting point.** In “Investigate” you begin with a concern, written in your own words (for example, “the electricity bill”). Clío suggests questions for investigating it and searches for the topic in the press, the laws and the lobby register. You can also start from a bill: Clío searches for your words in an index of the bills recorded by the Chamber of Deputies since 2006, adds synonyms and tells you why each result appeared. If you already know the bulletin number, you can type it.
 
 **The file.** With the bulletin number, Clío puts together a live file with fixed tools: bill summary, Senate data, what Clío calculated, dark zones, votes, who changed their vote, timeline and open questions.
 

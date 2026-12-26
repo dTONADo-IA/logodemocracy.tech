@@ -31,7 +31,7 @@ L'**assistente con IA** aiuta a riconfigurare questo banco di lavoro: quali stru
 Ogni indagine si salva nel tuo account. Lì scrivi note, ognuna nel suo strato, e salvi le tracce che trovi. Per inviarla in revisione, il server verifica una lista di rigore:
 
 - Un titolo e la domanda che guida l'indagine.
-- Almeno tre tracce salvate dal fascicolo.
+- Almeno tre tracce salvate dal fascicolo o, se sei partito da una domanda, tre fatti con il loro link.
 - Ogni fatto con il suo link.
 - Ogni ipotesi con il modo di verificarla.
 - Nessun fatto né conclusione che affermi colpe. Parole come «ha influito», «ha fatto pressione» o «ha comprato» sono ammesse solo in un'ipotesi.
@@ -47,7 +47,7 @@ Il caso pilota è la riforma del Código de Aguas: la Ley 21.435, pubblicata il 
 
 - **Aiuta a indagare meglio?** Che Clío funzioni non prova che migliori il giornalismo o la comprensione dei cittadini. Resta da misurarlo.
 - **Chi revisiona, e con quale criterio?** La revisione preventiva protegge la qualità, ma concentra una decisione in poche persone. Resta da definire come renderla più aperta.
-- **Come si parte da una preoccupazione?** Oggi Clío cerca per tema nei titoli e nelle materie dei progetti. Resta da misurare se trova ciò che una persona cerca davvero quando le sue parole non coincidono con quelle del Congresso.
+- **Come si parte da una preoccupazione?** Oggi Clío cerca nei titoli e nelle materie dei progetti e, se lo chiedi, in ciò che si è discusso al Congresso. Resta da misurare se trova ciò che una persona cerca davvero quando le sue parole non coincidono con quelle del Congresso.
 - **Che cosa fare con il Senato?** Incollare a mano è una soluzione parziale. Manca un modo che non dipenda dal fatto che ogni persona copi i dati.
 - **Più paesi?** Lo schema è pensato per adattatori di altri congressi, ma oggi esiste solo il Cile.
 
