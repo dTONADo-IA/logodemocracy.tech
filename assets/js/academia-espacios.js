@@ -108,8 +108,9 @@
     wrap.className = 'md-main ac-space';
     wrap.hidden = true;
     wrap.innerHTML = '<div class="document-content"><div class="rf2" id="acSpaceBody"></div></div>';
-    main.insertBefore(nav, main.firstChild);
-    main.insertBefore(wrap, nav.nextSibling);
+    var cab = q('#acCab') || main; // las pestañas van en la franja del título
+    cab.insertBefore(nav, cab.firstChild);
+    main.insertBefore(wrap, cab === main ? nav.nextSibling : main.firstChild);
     caja = wrap.querySelector('#acSpaceBody');
 
     nav.addEventListener('click', function (e) {

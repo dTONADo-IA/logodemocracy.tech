@@ -28,9 +28,9 @@
     });
     if (propio && !admin && !propio.cuenta) css += 'main,.sidebar,#mdToggleNav{display:none!important}';
     if (propio && !admin && propio.cuenta) css += '.pnav-item:not([data-view="usuario"]),[data-rf-nav]:not([data-rf-nav="usuario"]){display:none!important}';
-    css += '#ldPausa{font:400 17px/1.6 Inter,"IBM Plex Sans",system-ui,sans-serif;color:var(--ld-text,#e6edf3)}#ldPausa.ld-pausa{flex:1;max-width:36rem;margin:12vh auto;padding:0 24px}' +
-      '#ldPausa h1{font-family:Fraunces,Georgia,serif;font-size:2rem;line-height:1.2;margin:0 0 .6em}#ldPausa a{color:var(--ld-accent,#3fb950)}' +
-      '#ldPausa.ld-pausa-admin{position:fixed;left:16px;bottom:16px;z-index:60;max-width:20rem;padding:12px 16px;border-radius:10px;border:1px solid var(--ld-border,#30363d);background:var(--ld-card,#1c2128);font-size:14px}';
+    css += '#ldPausa{font:400 17px/1.6 var(--ld-ui,system-ui,sans-serif);color:var(--ld-text,#e6edf3)}#ldPausa.ld-pausa{flex:1;max-width:36rem;margin:12vh auto;padding:0 24px}' +
+      '#ldPausa h1{font:800 2.5rem/1.08 var(--ld-ti,system-ui,sans-serif);letter-spacing:-.025em;margin:0 0 .6em}#ldPausa a{color:inherit;font-weight:600}' +
+      '#ldPausa.ld-pausa-admin{position:fixed;left:16px;bottom:16px;z-index:60;max-width:20rem;padding:12px 16px;border:1px solid var(--ld-border,#30363d);background:var(--ld-card,#1c2128);font-size:14px}';
     hoja.textContent = css;
     // Si Rey Filósofo todavía no arranca, el # le dice que abra «Mi cuenta».
     if (propio && !admin && propio.cuenta && !window.ReyFilosofo) { try { history.replaceState(null, '', location.pathname + location.search + '#usuario'); } catch (e) {} }

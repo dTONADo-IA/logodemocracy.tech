@@ -70,9 +70,9 @@ function getSophiaGlosario() {
 // final del instrumento".
 function renderBetaBanner() {
   return `
-    <div style="display:flex; align-items:center; gap:8px; background:rgba(217,119,6,.08); border:1px solid rgba(217,119,6,.3); padding:8px 12px; border-radius:4px; margin-bottom:16px; font-size:.72rem; color:#d97706;">
+    <div class="sv-beta">
       <strong>BETA</strong>
-      <span style="color:rgba(229,231,235,.6);">SOPHIA está en período de prueba. El motor determinista y las capas semánticas se siguen calibrando — los criterios, severidades y ejemplos de esta página pueden cambiar.</span>
+      <span>SOPHIA está en período de prueba. El motor determinista y las capas semánticas se siguen calibrando — los criterios, severidades y ejemplos de esta página pueden cambiar.</span>
     </div>`;
 }
 
@@ -731,7 +731,7 @@ ejemplo: {
 
           <div class="view-eyebrow">Instrumento de Pensamiento Crítico · v${getSophiaVersion()}</div>
 
-          <h1 class="view-title">Mira cómo estás pensando</h1>
+          <h1 class="view-title" id="svTitulo">Mira cómo estás pensando</h1>
 
           <div class="view-body">
             <p>
@@ -739,32 +739,31 @@ ejemplo: {
               Puedes traer un argumento, una opinión, un texto que estés escribiendo o una
               idea que quieras defender, y recorrer con ella cómo estás razonando.
             </p>
-
-            <p>
-              SOPHIA busca hacer visible lo que normalmente permanece oculto:
-              <strong>qué estás suponiendo, qué evidencia tienes, qué estás infiriendo
-              y dónde podría haber un salto o una debilidad en tu razonamiento.</strong>
-            </p>
-
-            <p>
-              El resultado no es un veredicto sobre si tienes razón o estás equivocado.
-              Es un <strong>mapa de tu razonamiento</strong> que puedes revisar, cuestionar
-              y utilizar para mejorar tus propias ideas.
-            </p>
-
-            <p style="font-size:.75rem; color:rgba(229,231,235,.45);">
-              SOPHIA tampoco es infalible. Parte de pensar críticamente consiste en
-              poder examinar y cuestionar las propias evaluaciones del instrumento.
-            </p>
           </div>
 
           <div class="eval-tool">
 
-            <div class="upload-area"
-                 id="uploadArea"
-                 style="border:2px dashed rgba(59,130,246,.3); padding:20px; text-align:center; cursor:pointer; border-radius:4px; transition:border-color .2s;">
+            <textarea
+              class="sophia-input"
+              id="evalInput"
+              placeholder="Escribe aquí la idea, argumento o texto que quieres examinar..." aria-labelledby="svTitulo"></textarea>
 
-              <p style="color:rgba(229,231,235,.4);">
+            <div class="eval-actions">
+
+              <button class="btn-primary" id="evalBtn">
+                Piensa con Sophia →
+              </button>
+
+              <span class="eval-note">
+                SOPHIA no decide por ti. Te ayuda a examinar cómo estás pensando.
+              </span>
+
+            </div>
+
+            <div class="upload-area"
+                 id="uploadArea">
+
+              <p>
                 Sube un documento para examinarlo con SOPHIA
               </p>
 
@@ -794,32 +793,29 @@ ejemplo: {
 
             </div>
 
-            <p style="text-align:center; color:rgba(229,231,235,.3); font-size:.75rem; margin:14px 0;">
-              — o escribe tu idea directamente —
-            </p>
-
-            <textarea
-              class="sophia-input"
-              id="evalInput"
-              placeholder="Escribe aquí la idea, argumento o texto que quieres examinar..."
-              style="height:150px;">
-            </textarea>
-
-            <div class="eval-actions">
-
-              <button class="btn-primary" id="evalBtn">
-                Piensa con Sophia →
-              </button>
-
-              <span class="eval-note">
-                SOPHIA no decide por ti. Te ayuda a examinar cómo estás pensando.
-              </span>
-
-            </div>
-
           </div>
 
           <div id="evalResult"></div>
+
+          <div class="view-body sv-mas">
+            <p>
+              SOPHIA busca hacer visible lo que normalmente permanece oculto:
+              <strong>qué estás suponiendo, qué evidencia tienes, qué estás infiriendo
+              y dónde podría haber un salto o una debilidad en tu razonamiento.</strong>
+            </p>
+
+            <p>
+              El resultado no es un veredicto sobre si tienes razón o estás equivocado.
+              Es un <strong>mapa de tu razonamiento</strong> que puedes revisar, cuestionar
+              y utilizar para mejorar tus propias ideas.
+            </p>
+
+            <p>
+              SOPHIA tampoco es infalible. Parte de pensar críticamente consiste en
+              poder examinar y cuestionar las propias evaluaciones del instrumento.
+            </p>
+          </div>
+
 
         </div>
       `;
@@ -1738,7 +1734,7 @@ if (text.length > 5000) {
       wrapper.style.cssText = 'margin-top:20px; padding:16px; background:var(--s-panel); border:1px dashed rgba(255,255,255,.15); border-radius:4px;';
       wrapper.innerHTML = `
         <div style="font-size:.75rem; color:rgba(229,231,235,.5); text-transform:uppercase; margin-bottom:8px;">¿Qué te pareció este análisis?</div>
-        <p style="font-size:.72rem; color:rgba(229,231,235,.4); margin:0 0 10px 0;">SOPHIA está en beta — contanos si algo te pareció injusto, incorrecto o poco claro. Nos ayuda a calibrar el instrumento.</p>
+        <p style="font-size:.72rem; color:rgba(229,231,235,.4); margin:0 0 10px 0;">SOPHIA está en beta — cuéntanos si algo te pareció injusto, incorrecto o poco claro. Nos ayuda a calibrar el instrumento.</p>
         <textarea id="sophiaFeedbackInput" placeholder="Ej: la penalización en Transparencia Retórica no me pareció justificada..." style="width:100%; min-height:60px; background:#0a0a0a; border:1px solid rgba(255,255,255,.1); border-radius:4px; color:#e5e7eb; font-size:.78rem; padding:8px; box-sizing:border-box; resize:vertical;"></textarea>
         <div style="display:flex; justify-content:flex-end; align-items:center; gap:10px; margin-top:8px;">
           <span id="sophiaFeedbackStatus" style="font-size:.72rem; color:rgba(229,231,235,.4);"></span>
@@ -1784,7 +1780,7 @@ if (text.length > 5000) {
           }
         } catch (err) {
           console.warn('⚠️ No se pudo enviar el feedback:', err.message);
-          feedbackStatus.textContent = 'No se pudo enviar. Probá de nuevo más tarde.';
+          feedbackStatus.textContent = 'No se pudo enviar. Prueba de nuevo más tarde.';
           feedbackStatus.style.color = '#ef4444';
         } finally {
           feedbackBtn.disabled = false;
