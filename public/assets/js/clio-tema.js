@@ -90,7 +90,7 @@ window.ClioTema = function (c) {
     root.innerHTML = '<div class="ca"><a class="ca-back" href="#mis">← Mis investigaciones</a>' +
       '<p class="ca-kicker"><span>Investigación desde una pregunta</span> · <span class="ca-estado ca-estado--' + i.estado + '">' + c.ESTADOS[i.estado] + '</span></p>' +
       '<h1 data-no-i18n>' + esc(i.titulo || i.pregunta || i.guia.inquietud) + '</h1>' +
-      '<div class="ca-fin"><a class="clio-btn" href="#contenido/inv/' + esc(i.id) + '">Crear contenido</a>' + (editable() ? '<button class="clio-btn clio-btn--ghost" data-act="cerrar">Cerrar investigación</button>' : i.estado === 'cerrada' ? '<button class="clio-btn" data-act="reabrir">Reabrir para editar</button>' : '') + '</div>' +
+      '<div class="ca-fin"><a class="clio-btn" href="#contenido/inv/' + esc(i.id) + '">Crear contenido para redes</a>' + (editable() ? '<button class="clio-btn clio-btn--ghost" data-act="cerrar">Cerrar investigación</button>' : i.estado === 'cerrada' ? '<button class="clio-btn" data-act="reabrir">Reabrir para editar</button>' : '') + '</div>' +
       '<div class="ca-tabs" role="tablist">' + b('exp', 'Preguntas') + b('vista', 'Panorama') + b('nb', 'Cuaderno' + (n ? '<small>' + n + '</small>' : '')) + '</div>' +
       '<div id="caPanel">' + (tab === 'nb' ? c.htmlCuaderno() : tab === 'vista' ? htmlPanorama(i) : htmlPreguntas(i)) + '</div>' + (tab === 'nb' ? '' : '<p class="ca-save" id="caSave" aria-live="polite"></p>') + c.htmlParecidas() + '</div>';
     ajustar();
@@ -153,6 +153,12 @@ window.ClioTema = function (c) {
     return (r.resultados || []).slice(0, 15).map(function (x) {
       return { titulo: x.titulo, sub: x.estado, parte: x.cobertura === 'parte', falta: x.no_menciona, fecha: x.fecha_ingreso, boletin: x.boletin, url: 'https://www.camara.cl/legislacion/ProyectosDeLey/tramitacion.aspx?prmBOLETIN=' + encodeURIComponent(x.boletin),
         nota: { texto: 'Proyecto de ley «' + x.titulo + '» (boletín ' + x.boletin + ')', fuente: 'Cámara de Diputadas y Diputados' } };
+    });
+  }
+  function discItems(r) {
+    return (r.resultados || []).map(function (x) {
+      return { disc: true, titulo: x.titulo, fecha: x.fecha, url: x.url, boletin: x.boletin,
+        nota: { texto: 'Se mencionó «' + r.buscado + '» al tratar el proyecto «' + x.titulo + '» (boletín ' + x.boletin + ')', fuente: 'Biblioteca del Congreso Nacional' } };
     });
   }
   var LIMITE = {
@@ -310,10 +316,7 @@ window.ClioTema = function (c) {
       LDEspera.en(document.getElementById('ctDisc'), 'buscar', 'Buscando en las discusiones del Congreso (puede tardar hasta un minuto)…');
       api('/discusiones?q=' + encodeURIComponent(pd.palabras)).then(function (r) {
         pd.disc = r;
-        pd.items = pd.items.concat(r.resultados.map(function (x) {
-          return { disc: true, titulo: x.titulo, fecha: x.fecha, url: x.url, boletin: x.boletin,
-            nota: { texto: 'Se mencionó «' + r.buscado + '» al tratar el proyecto «' + x.titulo + '» (boletín ' + x.boletin + ')', fuente: 'Biblioteca del Congreso Nacional' } };
-        }));
+        pd.items = pd.items.concat(discItems(r));
       }).catch(function (e) { pd.discError = LDEspera.texto(e); })
         .then(function () { if (panel === pd && S.inv && S.tab === 'exp' && document.getElementById('ctPanel')) repintar(); });
       return;
@@ -332,5 +335,5 @@ window.ClioTema = function (c) {
     }
   });
 
-  return { vTema: vTema, idioma: idioma, mesa: mesa, camposNota: camposNota, lectura: lectura, preparar: function () { panel = null; return cargarFuentes(); } };
+  return { claves: claves, hoy: hoy, aItems: aItems, discItems: discItems, LIMITE: LIMITE, vTema: vTema, idioma: idioma, mesa: mesa, camposNota: camposNota, lectura: lectura, preparar: function () { panel = null; return cargarFuentes(); } };
 };

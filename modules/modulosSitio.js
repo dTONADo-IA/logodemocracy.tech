@@ -17,6 +17,7 @@ const MODULOS = [
   // «Mi cuenta» vive en esta página: en pausa se cierra todo lo demás.
   { id: 'rey-filosofo', nombre: 'Rey Filósofo', detalle: 'Perfil, progreso y microtests. «Mi cuenta» sigue abierta.', paginas: ['rey-filosofo'], cuenta: true, api: ['/api/reyfilosofo/microtests'] },
   { id: 'clio-sanciones', nueva: true, nombre: 'Clío: sanciones ambientales', detalle: 'Busca sola en el registro de sanciones firmes. Apagada, Clío solo enlaza el sitio oficial.', paginas: [], api: ['/api/clio/sanciones'] },
+  { id: 'clio-rapida', nueva: true, nombre: 'Clío: investigación rápida', detalle: 'Un botón consulta prensa, leyes, lobby y discusiones del Congreso. La persona marca qué guardar y puede opinar. No usa IA; la prensa gasta créditos de búsqueda.', paginas: [], api: ['/api/clio/opiniones'] },
   { id: 'clio-parecidas', nueva: true, nombre: 'Clío: investigaciones parecidas', detalle: 'Muestra investigaciones ya publicadas sobre la misma ley o el mismo tema. No permite contactar a sus autores.', paginas: [], api: ['/api/clio/parecidas'] },
   { id: 'agora-revisar', nueva: true, nombre: 'Ágora: revisar antes de enviar', detalle: 'LOGOS señala partes del propio mensaje y propone otra forma de decirlo. La persona decide. Gasta IA.', paginas: [], api: ['/api/agora/revisar'] },
   { id: 'agora-grupos', nueva: true, nombre: 'Ágora: grupos', detalle: 'De 3 a 5 personas adultas conversan 40 minutos sobre el tema de la semana. LOGOS puede ordenar lo dicho. Gasta IA.', paginas: [], api: ['/api/agora/grupos'] },
