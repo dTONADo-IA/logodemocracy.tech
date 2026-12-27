@@ -172,7 +172,7 @@
       S.inv = inv;
       if (inv && !inv.boletin) return Promise.all([Tema.preparar(), yo()]).then(function () { S.exp = null; if (S.tab === 'ia') S.tab = 'exp'; pintarMesa(); return Promise.reject(LISTO); });
       var bol = inv ? inv.boletin : boletin;
-      return Promise.all([cargarExpediente(bol), yo(), S.estante ? null : api('/estante').then(function (x) { S.estante = x; }).catch(function () {})]);
+      return Promise.all([cargarExpediente(bol), yo(), S.estante ? null : api('/estante').then(function (x) { S.estante = x; }).catch(function () {}), window.LDModulos && LDModulos.listo]);
     }).then(function (r) {
       S.exp = r[0];
       if (!S.inv && token()) {
@@ -273,7 +273,7 @@
       e.votaciones.forEach(function (v) { var k = v.camara + ' · ' + (v.etapa || 'Sin etapa'); var g = gv.filter(function (x) { return x.k === k; })[0]; if (!g) gv.push(g = { k: k, items: [] }); g.items.push(v); });
       gv.forEach(function (g) {
         var key = 'v:' + g.k, ab = S.abiertas[key], vis = ab ? g.items : g.items.slice(0, 4);
-        h += '<div class="ca-etapa"><span>' + esc(g.k) + '</span><span>' + g.items.length + '</span></div>';
+        h += '<div class="ca-etapa"><span>' + g.k.split(' · ').map(function (x) { return '<b>' + esc(x) + '</b>'; }).join(' · ') + '</span><span>' + g.items.length + '</span></div>';
         vis.forEach(function (v) {
           var t = (v.si || 0) + (v.no || 0) + (v.abst || 0) || 1, nom = v.nominal && v.nominal.length ? v.nominal : S.nominal[v.idCamara];
           h += '<div class="ca-row" id="h-' + esc(v.id) + '"><div class="ca-row-main"><div class="ca-row-head">' + capa('HECHO') + '<span class="ca-date">' + esc(v.id) + ' · ' + fecha(v.fecha) + ' · ' + esc(v.camara) + (v.resultado ? ' · ' + esc(v.resultado) : '') + '</span></div>' +
@@ -288,7 +288,27 @@
         if (g.items.length > 4) h += '<button class="ca-more" data-ab="' + esc(key) + '">' + (ab ? 'Mostrar menos' : 'Ver las ' + (g.items.length - 4) + ' votaciones restantes') + '</button>';
       });
     }
-    return h;
+    return h + htmlVotSenado();
+  }
+  /* Votaciones del Senado según la BCN (función nueva: solo si está activa en el panel de control). Se piden con un botón y nunca reemplazan las que copió una persona. */
+  function sumarVotSenado() {
+    var e = S.exp, r = S.votSen && S.votSen[e.meta.boletin]; if (!r || !r.votaciones || e.votaciones.some(function (v) { return /^V[SB]/.test(v.id); })) return;
+    var fu = { nombre: 'BCN · datos abiertos', url: r.url, humano: r.url, consultado: r.consultado, oficial: true };
+    r.votaciones.forEach(function (v) { v.fuente = fu; });
+    e.votaciones = e.votaciones.concat(r.votaciones).sort(function (a, b) { return a.fecha.localeCompare(b.fecha); });
+  }
+  function htmlVotSenado() {
+    var e = S.exp, r = S.votSen && S.votSen[e.meta.boletin];
+    if (!window.LDModulos || !LDModulos.activo('clio-votaciones') || (e.meta.senado && e.meta.senado.votaciones)) return '';
+    if (!r) return '<section class="ca-vs"><h3>Votaciones del Senado</h3><p class="ca-help">La Biblioteca del Congreso (BCN) publica parte de ellas, con el voto de cada senador. Puede tardar hasta un minuto.</p><div class="ca-actions"><button class="clio-btn" data-act="votsen">Buscar en la BCN</button></div><p class="ca-save" id="caVsMsg" aria-live="polite" style="text-align:left"></p></section>';
+    var n = r.votaciones.length, c = r.cobertura, ult = e.hitos.length ? e.hitos[e.hitos.length - 1].fecha : '', sin = r.votaciones.filter(function (v) { return v.sin_atribuir; }).length;
+    return '<section class="ca-vs"><h3>Votaciones del Senado</h3><p>' + (n ? 'Encontradas en la BCN: ' + n + '. Están en la lista, con el voto de cada senador.' : 'La BCN no tiene votaciones del Senado para este proyecto. Eso no significa que no se haya votado.') + '</p>' +
+      (r.cortada ? '<p>Son tantas que la lista puede estar incompleta.</p>' : '') +
+      (sin ? '<p>Votaciones en que la BCN no dice el nombre o el voto de alguien: ' + sin + '. Clío no atribuye esos votos.</p>' : '') +
+      '<div class="ca-note' + (ult > c.hasta ? ' ca-note--warn' : '') + '"><strong>Lo que puede faltar.</strong> <span>La BCN tiene votaciones del Senado desde ' + c.desde + ' hasta el ' + fecha(c.hasta) + ', y no todas.</span>' +
+      (ult > c.hasta ? ' <span>Este proyecto tuvo trámites después de esa fecha.</span>' : '') + ' <span>Para completarlas, usa el paso del Senado.</span></div>' +
+      (n ? '<p class="ca-help">Los cálculos del expediente no incluyen estas votaciones.</p>' : '') +
+      '<p class="ca-date"><a href="' + esc(r.url) + '" target="_blank" rel="noopener">Ver el proyecto en la BCN ↗</a></p></section>';
   }
   function secLinea() {
     var e = S.exp, f = e.ficha, h = '';
@@ -345,13 +365,16 @@
     if (cv.res) {
       var r = cv.res, ref = 'CV:' + cv.a + ':' + cv.b, cls = function (v) { return v === 'Sí' ? 'Si' : v === 'No' ? 'No' : ''; };
       h += '<div class="ca-row ca-row--PATRON"><div class="ca-row-main"><div class="ca-row-head">' + capa('PATRON') + '<span class="ca-row-t">' + r.cambiaron.length + ' cambiaron su voto · ' + r.iguales + ' votaron igual</span></div>';
+      // Con las votaciones de la BCN es fácil comparar artículos distintos: el aviso va antes de los nombres.
+      var ojo = '<div class="ca-note ca-note--warn">Ojo: estas dos votaciones parecen de distinto alcance (por ejemplo, en general y un artículo). Una diferencia puede deberse a que votaron cosas distintas.</div>', antes = /^VB/.test(cv.a);
+      if (cv.alcanceDistinto && antes) h += ojo;
       CATEG.forEach(function (c) {
         var xs = r.por[c[0]]; if (!xs.length) return;
         h += '<details' + (c[0] === 'si_no' || c[0] === 'no_si' ? ' open' : '') + '><summary class="ca-more">' + esc(c[1]) + ' (' + xs.length + ')</summary><ul class="ca-nominal">' +
           xs.map(function (x) { return '<li>' + esc(x.nombre) + (x.de ? ': <span class="ca-v-' + cls(x.de) + '">' + esc(x.de) + '</span> → <span class="ca-v-' + cls(x.a) + '">' + esc(x.a) + '</span>' : '') + '</li>'; }).join('') + '</ul></details>';
       });
       if (r.repetidos && r.repetidos.length) h += '<div class="ca-note ca-note--warn">No comparé a ' + r.repetidos.map(esc).join(', ') + ': aparece' + (r.repetidos.length > 1 ? 'n' : '') + ' más de una vez con el mismo nombre y no puedo saber cuál voto es de quién.</div>';
-      if (cv.alcanceDistinto) h += '<div class="ca-note ca-note--warn">Ojo: estas dos votaciones parecen de distinto alcance (por ejemplo, en general y un artículo). Una diferencia puede deberse a que votaron cosas distintas.</div>';
+      if (cv.alcanceDistinto && !antes) h += ojo;
       h += '<p class="ca-help">Aparecer en una sola votación no significa que la persona se incorporó o dejó el Congreso: puede no haber votado o no estar registrada.</p>';
       h += '<p class="ca-q">Un cambio de voto no prueba nada por sí solo. ¿Qué cambió en el texto o en el contexto entre ambas votaciones?</p><p class="ca-date">Cálculo: misma persona en ambas votaciones (' + (r.porId ? 'por identificador de la Cámara' : 'por nombre') + '), voto distinto. Hechos usados: ' + esc(cv.a) + ', ' + esc(cv.b) + '</p></div>' + pinBtn(ref) + '</div>';
     }
@@ -565,9 +588,10 @@
     var puede = !S.inv || editable();
     if (m) return '<div class="ca-note ca-note--ok"><strong>Incluye datos del Senado:</strong> ' + m.tramites + ' trámites y ' + m.votaciones + ' votaciones, copiados por una persona desde senado.cl el ' + fecha(m.pegadoAt) + '.' +
       (puede ? ' <button class="ca-more" data-act="senado-abrir">Volver a copiarlos</button>' : '') + '</div>' + (S.senadoForm ? htmlSenadoForm(fs) : '');
-    var conBCN = !!e.meta.bcn;
-    return '<div class="ca-row ca-row--OPACIDAD" style="display:block"><div class="ca-row-head">' + capa('OPACIDAD') + '<span class="ca-row-t">' + (conBCN ? 'El voto de cada senador necesita una persona' : 'Falta el Senado: necesita una persona') + '</span></div>' +
-      (conBCN ? '<p>La tramitación de ambas cámaras ya viene de la Biblioteca del Congreso (BCN). Lo que todavía exige pasar por el sitio del Senado, que pide demostrar que eres humano, son sus votaciones con el voto de cada senador.</p>'
+    var conBCN = !!e.meta.bcn, conVot = conBCN && !!window.LDModulos && LDModulos.activo('clio-votaciones');
+    return '<div class="ca-row ca-row--OPACIDAD" style="display:block"><div class="ca-row-head">' + capa('OPACIDAD') + '<span class="ca-row-t">' + (conVot ? 'El registro completo del Senado necesita una persona' : conBCN ? 'El voto de cada senador necesita una persona' : 'Falta el Senado: necesita una persona') + '</span></div>' +
+      (conVot ? '<p>La BCN trae la tramitación de ambas cámaras y parte de las votaciones del Senado, que puedes buscar en «Votaciones». Para tenerlas todas hay que pasar por el sitio del Senado, que pide demostrar que eres humano.</p>'
+        : conBCN ? '<p>La tramitación de ambas cámaras ya viene de la Biblioteca del Congreso (BCN). Lo que todavía exige pasar por el sitio del Senado, que pide demostrar que eres humano, son sus votaciones con el voto de cada senador.</p>'
               : '<p>El Senado pide demostrar que eres humano antes de mostrar sus datos, así que Clío no puede traerlos sola. Con tu ayuda se suman la tramitación completa y las votaciones del Senado, con el voto de cada senador.</p>') +
       (puede ? (S.senadoForm ? htmlSenadoForm(fs) : '<div class="ca-actions"><button class="clio-btn clio-btn--primary ca-bigbtn" data-act="senado-abrir">' + (conBCN ? 'Traer las votaciones del Senado' : 'Traer los datos del Senado') + ': toca aquí y te guío paso a paso</button></div>') : '') + '</div>';
   }
@@ -703,6 +727,7 @@
 
   function pintarMesa() {
     if (S.inv && !S.inv.boletin) { Tema.mesa(); pintarLateral(); verParecidas(); return; }
+    sumarVotSenado();
     var e = S.exp, i = S.inv;
     var n = i ? i.pistas.length + i.notas.length : 0;
     root.innerHTML = '<div class="ca"><a class="ca-back" href="' + (i ? '#mis' : '#buscar/' + encodeURIComponent(inquietud() || '')) + '">← ' + (i ? 'Mis investigaciones' : 'Volver a los resultados') + '</a>' +
@@ -831,6 +856,12 @@
       t.disabled = true; LDEspera.en(document.getElementById('caLoMsg'), 'buscar', 'Consultando el registro de lobby…');
       api('/lobby?fecha=' + encodeURIComponent(lb.fecha) + '&dias=' + lb.dias + '&personas=' + encodeURIComponent(lb.personas) + '&temas=' + encodeURIComponent(lb.temas)).then(function (r) { lb.res = r; }).catch(function (e) { lb.error = LDEspera.texto(e); })
         .then(function () { if (!S.exp || S.lobby !== lb) return; var y8 = window.scrollY; pintarMesa(); window.scrollTo(0, y8); });
+      return;
+    }
+    if (act === 'votsen') {
+      var bv = S.exp.meta.boletin; t.disabled = true; LDEspera.en(document.getElementById('caVsMsg'), 'buscar', 'Consultando a la Biblioteca del Congreso…');
+      api('/votaciones-senado/' + encodeURIComponent(bv)).then(function (r) { (S.votSen = S.votSen || {})[bv] = r; if (!S.exp || S.exp.meta.boletin !== bv) return; var yv = window.scrollY; pintarMesa(); window.scrollTo(0, yv); })
+        .catch(function (e) { t.disabled = false; var vm = document.getElementById('caVsMsg'); if (vm) vm.textContent = LDEspera.texto(e); });
       return;
     }
     if (act === 'bcn-reintentar') {

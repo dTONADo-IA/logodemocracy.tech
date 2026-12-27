@@ -168,6 +168,17 @@ router.get('/discusiones', dbOpcional, cupoDiscusion, async (req, res) => {
     res.json(r);
   } catch (e) { res.set('Cache-Control', 'no-store'); err(res, e); }
 });
+// Votaciones del Senado según la BCN, a pedido: el expediente ya le hizo una consulta y ella pide 10 segundos entre cada una.
+const cupoVotaciones = limitar([{ nombre: 'clio_votaciones_ip', ventanaSeg: 3600, max: num(process.env.CLIO_VOTACIONES_IP_HORA, 30), clave: req => clientIp(req) }], 'Demasiadas búsquedas seguidas. Espera unos minutos.');
+router.get('/votaciones-senado/:boletin', dbOpcional, cupoVotaciones, async (req, res) => {
+  try {
+    const b = fuentes.normalizarBoletin(req.params.boletin);
+    if (!b || !b.sufijo) return res.status(400).json({ error: 'Número de boletín no válido' });
+    const r = await require('../services/clio/votaciones').votacionesSenado(`${b.numero}-${b.sufijo}`);
+    res.set('Cache-Control', 'private, max-age=3600');   // apagada, la respuesta no debe quedar en la CDN
+    res.json(r);
+  } catch (e) { res.set('Cache-Control', 'no-store'); err(res, e); }
+});
 // Texto inicial y final. Comparar exige hasta tres consultas a la BCN con pausa entre ellas: el resultado se guarda.
 const cupoTextos = limitar([{ nombre: 'clio_textos_ip', ventanaSeg: 3600, max: num(process.env.CLIO_TEXTOS_IP_HORA, 30), clave: req => clientIp(req) }], 'Demasiadas comparaciones seguidas. Espera unos minutos.');
 router.get('/textos/:boletin', dbOpcional, cupoTextos, async (req, res) => {

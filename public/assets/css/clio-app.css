@@ -232,3 +232,6 @@ button.ca-item[disabled] { opacity: .6; cursor: default; }
 .cr-op input { width: 20px; height: 20px; accent-color: var(--ld-accent); }
 .cr-tabla { border-collapse: collapse; margin: 12px 0; }
 .cr-tabla :is(th, td) { padding: 8px 14px 8px 0; border-bottom: 1px solid var(--ld-border); text-align: start; }
+.ca-vs{margin:1.5rem 0;padding-top:1.25rem;border-top:1px solid var(--ld-border)}
+.ca-vs h3{margin:0 0 .4rem}
+.ca-etapa b { font: inherit; }
