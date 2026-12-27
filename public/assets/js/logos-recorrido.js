@@ -121,7 +121,7 @@
     return row('a') + row('b') + (both
       ? '<p>Las dos reconstrucciones fueron confirmadas. Ahora sí podemos mirar cómo se relacionan.</p><div class="lr-act"><button type="button" class="lr-btn pri" data-act="open">Abrir el mapa del desacuerdo →</button></div>'
       : PROVISIONAL ? '<p class="lr-muted">Puedes ver el mapa ahora como provisional. Si una posición está mal entendida, el resto también puede estarlo.</p><div class="lr-act"><button type="button" class="lr-btn pri" data-act="open">Ver el mapa provisional</button></div>'
-      : '<p class="lr-muted">🔒 El mapa sigue cerrado. Confirma (o corrige) las dos posiciones para abrirlo.</p>');
+      : '<p class="lr-muted">El mapa sigue cerrado. Confirma (o corrige) las dos posiciones para abrirlo.</p>');
   }
   function cardPuerta(ctx) {
     return '<article class="lr-card" data-key="puerta" data-label="Antes de seguir">' +

@@ -25,10 +25,10 @@
 
 /* pantalla de espera */
 .ld-esp-fondo { position: fixed; inset: 0; z-index: 999999; overflow: auto; display: flex; padding: 24px; background: var(--ld-bg, #f6f3ec); }
-.ld-espera--panel { display: block; width: 100%; max-width: 620px; margin: auto; padding: 0; outline: none; font-family: Inter, system-ui, sans-serif; }
+.ld-espera--panel { display: block; width: 100%; max-width: 620px; margin: auto; padding: 0; outline: none; font-family: var(--ld-ui); }
 .ld-esp-cab { display: flex; align-items: center; gap: 28px; }
 .ld-espera--panel .ld-esp-ic { width: 128px; height: 128px; stroke-width: 3; }
-.ld-espera--panel h2.ld-esp-t { margin: 0 0 8px; font: 600 clamp(24px, 4vw, 32px)/1.15 Fraunces, Georgia, serif; text-wrap: balance; }
+.ld-espera--panel h2.ld-esp-t { margin: 0 0 8px; font: 700 clamp(24px, 4vw, 32px)/1.15 var(--ld-ti); text-wrap: balance; }
 .ld-esp-tiempo { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; font-size: 16px; line-height: 1.5; color: var(--esp-mut); }
 .ld-espera--panel .ld-esp-s { font-size: 20px; font-weight: 600; color: var(--esp-ink); }
 .ld-espera .ld-esp-sub { margin-top: 28px !important; font-weight: 600; font-size: 16px; }
@@ -38,12 +38,12 @@
 .ld-espera.ld-espera--panel .ld-esp-n { margin-top: 20px !important; font-size: 16px; color: var(--esp-ink); }
 .ld-espera .ld-esp-dato { margin-top: 24px !important; padding-top: 20px; border-top: 1px solid var(--ld-border, #d3ccbb); min-height: 7.2em; font-size: 15px; line-height: 1.6; color: var(--esp-mut); }
 
-.ld-esp-btn { min-height: 44px; margin-top: 16px; padding: 10px 20px; border: 1px solid var(--ld-border, #d3ccbb); border-radius: 8px; background: var(--ld-card, #fcfaf5); color: var(--ld-text, #1f2328); font: 600 16px/1.2 Inter, system-ui, sans-serif; cursor: pointer; }
+.ld-esp-btn { min-height: 44px; margin-top: 16px; padding: 10px 20px; border: 1px solid var(--ld-border, #d3ccbb); border-radius: var(--ld-r); background: var(--ld-card, #fcfaf5); color: var(--ld-text, #1f2328); font: 600 16px/1.2 var(--ld-ui); cursor: pointer; }
 .ld-esp-btn:hover { border-color: var(--ld-accent, #1a7f37); }
 .ld-esp-btn:focus-visible { outline: 3px solid var(--ld-accent, #1a7f37); outline-offset: 2px; }
 .ld-esp-btn:disabled { opacity: .6; cursor: default; }
 
-.ld-esp-error { padding: 20px; margin: 16px 0; border: 1px solid var(--ld-border, #d3ccbb); border-radius: 8px; background: var(--ld-card, #fcfaf5); color: var(--esp-ink); font-size: 16px; line-height: 1.55; text-align: start; }
+.ld-esp-error { padding: 20px; margin: 16px 0; border: 1px solid var(--ld-border, #d3ccbb); border-radius: var(--ld-r); background: var(--ld-card, #fcfaf5); color: var(--esp-ink); font-size: 16px; line-height: 1.55; text-align: start; }
 .ld-esp-error p { max-width: 60ch; color: var(--esp-ink); }
 .ld-esp-error p.ld-esp-t { margin-bottom: 4px !important; font-weight: 600; }
 

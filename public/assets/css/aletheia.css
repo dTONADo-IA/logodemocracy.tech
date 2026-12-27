@@ -1,192 +1,32 @@
-/* ═══════════════════════════════════════════════════════
-   ALETHEIA.CSS — Módulo de Deconstrucción del Cinismo Político
-   Acento: #f43f5e (Aletheia Crimson / Warning)
-   ═══════════════════════════════════════════════════════ */
-
-:root {
-  --accent:        #f43f5e;
-  --header-color:  #f43f5e;
-  --header-border: rgba(244, 63, 94, 0.22);
-  
-  --p-surface: #0a0507;
-  --p-panel:   #1a0d11;
-  --p-border:  rgba(244, 63, 94, 0.15);
-}
-
-body { font-family: 'IBM Plex Mono', monospace; }
-
-.aletheia-module-label {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 8px 4px;
-  border-bottom: 1px solid var(--p-border);
-  margin-bottom: 4px;
-}
-
-.aletheia-nav.tree {
-  display: flex;
-  flex-direction: column;
-  gap: 1px;
-  padding: 6px 0;
-}
-
+/* Aletheia: preguntas para revisar una declaración pública. Usa vistas.css; aquí va solo lo propio.
+   Colores, letras y radio salen de themes.css. */
+body[data-banda="aletheia"] .md-nav .module-badge { display: none; }
+.aletheia-module-label { display: flex; align-items: baseline; gap: 8px; padding: 8px 4px; }
+.aletheia-nav { display: flex; flex-direction: column; padding: 6px 0; }
 .aletheia-nav-section { display: contents; }
+.aletheia-nav-item { width: 100%; min-height: 44px; padding: 10px 12px; border: 0; background: none; color: var(--ld-text); font: 400 15px/1.4 var(--ld-ui); text-align: start; cursor: pointer; }
+.aletheia-nav-item:hover { background: var(--ld-surface); }
+.aletheia-nav-item.active { background: var(--ld-accent-soft); color: var(--ld-accent-soft-text); font-weight: 600; }
+.aletheia-nav-item:focus-visible { outline: 3px solid var(--ld-focus); outline-offset: -3px; }
 
-.aletheia-nav-item {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  width: 100%;
-  background: none;
-  border: none;
-  color: rgba(229,231,235,.55);
-  font-family: 'IBM Plex Mono', monospace;
-  font-size: 0.72rem;
-  text-align: left;
-  padding: 8px 12px;
-  cursor: pointer;
-  transition: all 150ms;
-  border-left: 2px solid transparent;
-}
-
-.aletheia-nav-item:hover {
-  color: #e5e7eb;
-  background: rgba(244, 63, 94, 0.06);
-}
-
-.aletheia-nav-item.active {
-  color: var(--accent);
-  border-left-color: var(--accent);
-  background: rgba(244, 63, 94, 0.08);
-}
-
-.aletheia-nav-icon {
-  font-size: 0.75rem;
-  color: var(--accent);
-}
-
-/* SPA Core Views */
-.view { animation: aletheiaViewIn 200ms ease; }
-@keyframes aletheiaViewIn {
-  from { opacity: 0; transform: translateY(3px); }
-  to   { opacity: 1; transform: translateY(0); }
-}
-
-.view-title {
-  font-size: 1.15rem;
-  font-weight: 500;
-  color: var(--accent);
-  margin-bottom: 4px;
-}
-
-.view-eyebrow {
-  font-size: 0.62rem;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: rgba(244, 63, 94, 0.5);
-  margin-bottom: 12px;
-}
-
-.view-body {
-  font-family: 'IBM Plex Sans', sans-serif;
-  font-size: 0.88rem;
-  color: rgba(229,231,235,.7);
-  line-height: 1.7;
-}
-
-/* Codeblocks para Open Source Cognitivo */
-.cognitive-codeblock-aletheia {
-  background: #0d0407;
-  border: 1px solid var(--p-border);
-  border-left: 3px solid var(--accent);
-  padding: 14px;
-  font-family: 'IBM Plex Mono', monospace;
-  font-size: 0.74rem;
-  color: #fca5a5;
-  line-height: 1.5;
-  overflow-x: auto;
-  margin: 16px 0;
-  white-space: pre-wrap;
-}
-
-/* Inputs */
-.aletheia-input-group {
-  margin-bottom: 16px;
-}
-.aletheia-input-group label {
-  display: block;
-  font-size: 0.68rem;
-  color: var(--accent);
-  margin-bottom: 6px;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-}
-.aletheia-input-group textarea {
-  width: 100%;
-  background: #0d0407;
-  border: 1px solid var(--p-border);
-  padding: 10px;
-  color: #e5e7eb;
-  font-family: 'IBM Plex Mono', monospace;
-  font-size: 0.78rem;
-  box-sizing: border-box;
-}
-.aletheia-input-group textarea:focus {
-  outline: none;
-  border-color: var(--accent);
-}
-
-.aletheia-btn {
-  background: var(--accent);
-  color: #fff;
-  border: none;
-  padding: 8px 16px;
-  font-family: 'IBM Plex Mono', monospace;
-  font-size: 0.75rem;
-  cursor: pointer;
-  transition: background 150ms;
-}
-.aletheia-btn:hover { background: #e11d48; }
-
-.aletheia-output-box {
-  margin-top: 20px;
-  background: var(--p-panel);
-  border: 1px solid var(--p-border);
-  padding: 16px;
-  display: none;
-}
-.aletheia-output-box.visible { display: block; }
-
-/* Tarjeta métrica de subestimación */
-.metric-display-card {
-  border: 1px dashed var(--accent);
-  background: rgba(244, 63, 94, 0.02);
-  padding: 14px;
-  margin-top: 14px;
-}
-
-/* ── Teléfono y tablet: el menú lateral pasa arriba del contenido ── */
-.topbar .topbar-right { width: auto; flex-direction: row; align-items: center; margin-inline-start: auto; padding-top: 0; border-top: 0; flex-shrink: 1; min-width: 0; }
-.topbar .mobile-menu-btn { margin-inline-start: 8px; width: 44px; height: 44px; }
-.topbar .lang { white-space: nowrap; }
-.footer { padding-left: 20px; padding-right: 20px; }
-@media (max-width: 760px) {
-  .layout { flex-direction: column; }
-  .layout > .sidebar, .layout > .sidebar.collapsed { position: static; width: 100%; min-width: 0; max-width: none; height: auto; max-height: none; border-right: 0; border-bottom: 1px solid var(--p-border); }
-  .layout > .sidebar .sidebar-content, .layout > .sidebar.collapsed .sidebar-content { display: flex; }
-  .layout > .sidebar .sidebar-rail, .layout > .sidebar .sidebar-status { display: none; }
-  .aletheia-nav-item { min-height: 44px; font-size: 0.85rem; }
-  .document { width: 100%; min-width: 0; }
-  .topbar .user-menu, .topbar .lang { display: none; }
-  .aletheia-btn { min-height: 44px; }
-}
-
-/* Guía de revisión: preguntas, avisos y notas */
-.aletheia-sub { margin: 0 0 10px; font-size: 1rem; color: #e5e7eb; }
-.aletheia-sub:focus { outline: none; }
-.aletheia-preguntas { margin: 12px 0 18px; padding-inline-start: 20px; line-height: 1.6; }
-.aletheia-preguntas li + li { margin-top: 8px; }
-.aletheia-nota { margin: 10px 0 0; font-size: 0.8rem; line-height: 1.5; color: rgba(229,231,235,0.75); }
-.aletheia-aviso { margin: 10px 0 0; font-size: 0.85rem; color: #fca5a5; }
-.aletheia-btn:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+#viewContent .view { max-width: 780px; animation: none; }
+#viewContent .aletheia-input-group { margin: 28px 0 20px; }
+#viewContent .aletheia-input-group label { display: block; margin-bottom: 8px; font: 600 17px/1.4 var(--ld-ui); color: var(--ld-text); }
+#viewContent .aletheia-input-group textarea { width: 100%; box-sizing: border-box; min-height: 150px; padding: 12px 14px; border: 2px solid var(--ld-muted); border-radius: var(--ld-r); background: var(--ld-card); color: var(--ld-text); font: 17px/1.5 var(--ld-ui); resize: vertical; }
+#viewContent .aletheia-input-group textarea::placeholder { color: var(--ld-muted); opacity: 1; }
+#viewContent .aletheia-btn { min-height: 48px; padding: 10px 20px; border: 2px solid var(--ld-accent) !important; border-radius: var(--ld-r) !important; background: var(--ld-accent) !important; color: var(--ld-on-accent) !important; font: 600 16px/1.25 var(--ld-ui) !important; cursor: pointer; }
+#viewContent .aletheia-btn:hover { background: var(--ld-accent-hover) !important; border-color: var(--ld-accent-hover) !important; }
+#viewContent :is(.aletheia-btn, textarea):focus-visible { outline: 3px solid var(--ld-focus) !important; outline-offset: 2px; }
+#viewContent .aletheia-aviso:not([hidden]) { margin: 14px 0 0; padding: 12px 16px; background: var(--ld-naranja); color: var(--ld-tinta) !important; }
+#viewContent .aletheia-output-box { display: none; margin-top: 44px; padding-top: 16px; border-top: 3px solid var(--ld-text); }
+#viewContent .aletheia-output-box.visible { display: block; }
+#viewContent :is(.aletheia-sub, .view-body h2) { margin: 0 0 12px !important; font: 800 26px/1.15 var(--ld-ti) !important; letter-spacing: -.02em; color: var(--ld-text) !important; }
+#viewContent .view-body h2:not(.aletheia-sub) { margin-top: 40px !important; }
+#viewContent .aletheia-sub:focus { outline: none; }
+#viewContent .aletheia-preguntas { margin: 20px 0 28px; padding: 0; list-style: none; border-bottom: 1px solid var(--ld-border); }
+#viewContent .aletheia-preguntas li { padding: 14px 0; border-top: 1px solid var(--ld-border); font-size: 18px; line-height: 1.5; }
+.aletheia-nota, #viewContent .aletheia-nota { margin: 14px 0 0; font-size: 16px; line-height: 1.5; color: var(--ld-muted); }
+.sidebar .aletheia-nota { font-size: 15px; }
+#viewContent .metric-display-card { margin-top: 28px; padding: 22px 24px; background: var(--ld-celeste); }
+#viewContent .metric-display-card :is(h4, p) { margin: 0 !important; color: var(--ld-tinta) !important; font: 600 17px/1.5 var(--ld-ui) !important; overflow-wrap: anywhere; }
+#viewContent .cognitive-codeblock-aletheia { margin: 24px 0; padding: 20px 22px; background: var(--ld-surface); color: var(--ld-text); font: 15px/1.6 ui-monospace, Menlo, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }

@@ -1,0 +1,21 @@
+/* Restablecer contraseña y confirmar correo. Colores, letras y radio salen de themes.css. */
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:grid;grid-template-rows:auto 1fr;color:var(--ld-text);font:400 17px/1.6 var(--ld-ui)}
+.cu-top{padding:20px 24px;background:var(--ld-celeste);color:var(--ld-tinta);--ld-focus:var(--ld-tinta)}
+.cu-top a{display:inline-block;padding:6px 0;color:inherit;font-weight:700;font-size:16px;letter-spacing:.03em;text-decoration:none}
+.box{width:100%;max-width:508px;margin:0 auto;padding:56px 24px 80px}
+h1{margin:0 0 32px;font:800 clamp(34px,7vw,48px)/1.04 var(--ld-ti);letter-spacing:-.028em;text-wrap:balance}
+p{margin:0 0 24px}
+a{color:inherit;font-weight:600;text-underline-offset:3px}
+label{display:block;margin:0 0 8px;font-weight:600}
+input{display:block;width:100%;min-height:52px;margin:0 0 20px;padding:0 14px;background:var(--ld-card);color:var(--ld-text);border:2px solid var(--ld-muted);border-radius:var(--ld-r);font:inherit}
+button{display:block;width:100%;min-height:52px;padding:10px 20px;background:var(--ld-accent);color:var(--ld-on-accent);border:2px solid var(--ld-accent);border-radius:var(--ld-r);font:600 17px/1.25 var(--ld-ui);cursor:pointer}
+button:not(:disabled):hover{background:var(--ld-accent-hover);border-color:var(--ld-accent-hover)}
+button:disabled{background:var(--ld-track);border-color:var(--ld-track);color:var(--ld-muted);cursor:default}
+.toggle-password,.toggle-password:not(:disabled):hover{width:auto;min-height:44px;margin:-14px 0 20px;padding:0;background:none;color:var(--ld-text);border:0;font-weight:500;font-size:16px;text-decoration:underline;text-underline-offset:4px}
+:focus-visible{outline:3px solid var(--ld-focus);outline-offset:3px}
+#message{margin-top:24px;font-weight:500}
+#message:is(.error,.success):not(:empty){padding:14px 18px}
+#message.error{background:var(--ld-naranja);color:var(--ld-tinta)}
+#message.success{background:var(--ld-verde);color:var(--ld-blanco)}
+#seguir{margin-top:24px}

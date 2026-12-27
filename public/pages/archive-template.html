@@ -7,24 +7,23 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,300;0,400;0,500;1,300&family=IBM+Plex+Sans:wght@300;400;500&family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,450;0,9..144,600;1,9..144,400&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700..800&family=Instrument+Sans:ital,wght@0,400..700;1,400..700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/assets/css/base-layout.css?v=13">
   <link rel="stylesheet" href="/assets/css/archive.css?v=14">
-  <link rel="stylesheet" href="/assets/css/themes.css?v=20261222">
-  <link rel="stylesheet" href="/assets/css/auth-v2.css?v=20261215_131510">
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Fraunces:opsz,wght@9..144,500;9..144,600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/assets/css/modulos-v2.css?v=20261215_131510">
-  <link rel="stylesheet" href="/assets/css/rey-filosofo-libreria.css?v=hip1">
-  <link rel="stylesheet" href="/assets/css/rey-filosofo-biblioteca.css?v=1">
-  <link rel="stylesheet" href="/assets/css/rey-filosofo-v2.css?v=20261220">
-  <link rel="stylesheet" href="/assets/css/academia-v2.css?v=20261225">
-  <link rel="stylesheet" href="/assets/css/academia-espacios.css?v=20261221d">
+  <link rel="stylesheet" href="/assets/css/themes.css?v=20261225b">
+  <link rel="stylesheet" href="/assets/css/auth-v2.css?v=20261225b">
+  <link rel="stylesheet" href="/assets/css/modulos-v2.css?v=20261225b">
+  <link rel="stylesheet" href="/assets/css/rey-filosofo-libreria.css?v=20261225b">
+  <link rel="stylesheet" href="/assets/css/rey-filosofo-biblioteca.css?v=20261225b">
+  <link rel="stylesheet" href="/assets/css/rey-filosofo-v2.css?v=20261225b">
+  <link rel="stylesheet" href="/assets/css/academia-v2.css?v=20261225b">
+  <link rel="stylesheet" href="/assets/css/academia-espacios.css?v=20261225b">
   <script src="/assets/js/theme.js?v=20261216_231207"></script>
   <script src="/assets/js/menu-pc.js?v=20261216_231207" defer></script>
   <meta name="ld-i18n" content="common,academia">
   <script src="/assets/js/i18n.js?v=20261223" defer></script>
-<script src="/assets/js/platform/modulos.js?v=2"></script>
-<link rel="stylesheet" href="/assets/css/espera.css?v=1">
+<script src="/assets/js/platform/modulos.js?v=20261226"></script>
+<link rel="stylesheet" href="/assets/css/espera.css?v=20261225b">
 <script src="/assets/js/platform/ui/Espera.js?v=1"></script>
 </head>
 <body>
@@ -48,6 +47,27 @@
 <div class="ac-progress" aria-hidden="true"><div id="acProgressFill"></div></div>
 </div>
 
+<header class="ac-cab" id="acCab">
+    <div class="document-header ac-welcome" id="acWelcome">
+      Plat&oacute;n so&ntilde;&oacute; con reyes fil&oacute;sofos. Nosotros exploramos otra posibilidad. Que cualquier ciudadano pueda aprender a pensar como uno. Bienvenido a la Academia.
+      <p class="ac-welcome-hint">Elige un documento en la biblioteca para empezar a leer. Son textos de unos cinco minutos. Si algo no se entiende, toca el botón redondo de abajo a la derecha y pregúntale al Rey Filósofo.</p>
+    </div>
+    <div class="ac-crumb" id="acCrumb" hidden><a href="/pages/archive-template.html">Academia</a><span data-no-i18n> / </span><span id="acCrumbDoc"></span></div>
+    <h1 class="ac-title" id="acTitle" hidden></h1>
+    <div class="ac-meta" id="acMeta" hidden></div>
+    <nav class="ac-steps" id="acSteps" aria-label="Pasos" hidden>
+      <button type="button" data-step="leer" class="is-on" aria-current="step">1 &middot; Leer</button>
+      <button type="button" data-step="comprender">2 &middot; Comprender</button>
+    </nav>
+    <div class="ac-reading-bar" id="acBar" role="toolbar" aria-label="Controles de lectura" hidden>
+      <span class="ac-muted ac-grow">Lectura</span>
+      <button type="button" class="ac-ctl ac-tools-btn" id="acToggleTools" aria-expanded="true" aria-controls="acTools"><span class="ac-long">Herramientas</span><span class="ac-short">Herramientas</span></button>
+      <button type="button" class="ac-ctl" data-a="menos" aria-label="Reducir tama&ntilde;o del texto">A&minus;</button>
+      <button type="button" class="ac-ctl ac-ctl-big" data-a="mas" aria-label="Aumentar tama&ntilde;o del texto">A+</button>
+      <button type="button" class="ac-ctl ac-ctl-wide" data-a="ancho" id="acWidthBtn">Ancho: c&oacute;modo</button>
+    </div>
+</header>
+
 <div class="layout ac-layout">
 
   <aside class="sidebar ac-lib" id="acLib" aria-label="Biblioteca">
@@ -59,28 +79,10 @@
   </aside>
 
   <main class="document ac-main">
-    <div class="document-header ac-welcome" id="acWelcome">
-      Plat&oacute;n so&ntilde;&oacute; con reyes fil&oacute;sofos. Nosotros exploramos otra posibilidad. Que cualquier ciudadano pueda aprender a pensar como uno. Bienvenido a la Academia.
-      <p class="ac-welcome-hint">Elige un documento en la biblioteca para empezar a leer. Son textos de unos cinco minutos. Si algo no se entiende, toca el botón redondo de abajo a la derecha y pregúntale al Rey Filósofo.</p>
-    </div>
 
     <div class="document-content">
-      <div class="ac-reading-bar" id="acBar" role="toolbar" aria-label="Controles de lectura" hidden>
-        <span class="ac-muted ac-grow">Lectura</span>
-        <button type="button" class="ac-ctl ac-tools-btn" id="acToggleTools" aria-expanded="true" aria-controls="acTools"><span class="ac-long">Herramientas</span><span class="ac-short">Herramientas</span></button>
-        <button type="button" class="ac-ctl" data-a="menos" aria-label="Reducir tama&ntilde;o del texto">A&minus;</button>
-        <button type="button" class="ac-ctl ac-ctl-big" data-a="mas" aria-label="Aumentar tama&ntilde;o del texto">A+</button>
-        <button type="button" class="ac-ctl ac-ctl-wide" data-a="ancho" id="acWidthBtn">Ancho: c&oacute;modo</button>
-      </div>
 
       <article class="ac-article">
-        <div class="ac-crumb" id="acCrumb" hidden><a href="/pages/archive-template.html">Academia</a><span data-no-i18n> / </span><span id="acCrumbDoc"></span></div>
-        <h1 class="ac-title" id="acTitle" hidden></h1>
-        <div class="ac-meta" id="acMeta" hidden></div>
-        <nav class="ac-steps" id="acSteps" aria-label="Pasos" hidden>
-          <button type="button" data-step="leer" class="is-on" aria-current="step">1 &middot; Leer</button>
-          <button type="button" data-step="comprender">2 &middot; Comprender</button>
-        </nav>
 
         <div class="content" id="content"></div>
 
@@ -204,7 +206,7 @@
   <script src="/assets/js/rey-filosofo-libreria.js?v=20261222b"></script>
   <script src="/assets/js/rey-filosofo-biblioteca.js?v=20261222"></script>
   <script src="/assets/js/rey-filosofo-lecturas.js?v=20261220f"></script>
-  <script src="/assets/js/academia-espacios.js?v=20261220b"></script>
+  <script src="/assets/js/academia-espacios.js?v=20261225"></script>
 <script src="/assets/js/platform/ui/RFTutorDock.js?v=20261223" defer></script>
 </body>
 </html>

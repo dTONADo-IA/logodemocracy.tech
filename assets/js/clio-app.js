@@ -90,21 +90,17 @@
 
   /* ---------- portada ---------- */
   function vPortada() {
-    root.innerHTML = '<div class="ca">' +
-      '<p class="ca-kicker">Clío · investigación pública</p>' +
-      '<h1>¿Qué hay detrás de lo que te inquieta?</h1>' +
-      '<p class="ca-lead">Parte por una inquietud: el río de tu comuna, la cuenta de la luz, tu pensión. Clío te propone preguntas simples, te dice en qué fuentes públicas buscar y te ayuda a separar lo que consta de lo que se sospecha.</p>' +
-      '<div class="ca-doors">' +
-        '<section class="ca-door ca-door--main"><span class="ca-badge">Beta</span><h2 style="margin:0">Investigar</h2>' +
-          '<p>Cuéntale a Clío qué quieres entender, con tus palabras. Tú decides qué preguntas seguir.</p>' +
-          '<form class="ca-search" id="caBuscarF" role="search">' + campoLibre('caQ', '', '¿Qué te inquieta?', '¿Qué te inquieta?', 400, 'search') + '<button class="clio-btn clio-btn--primary" type="submit">Investigar</button></form>' +
-          '<div class="ca-ex">' + ['la contaminación de un río', 'la cuenta de la luz', 'las pensiones', 'las listas de espera en salud'].map(function (q) { return '<button class="ca-chip" data-q="' + q + '">' + q + '</button>'; }).join('') + '</div><p class="ca-help">¿Buscas una ley? <a href="#buscar">Buscar solo proyectos de ley</a></p>' +
-        '</section>' +
-        '<section class="ca-door"><h2 style="margin:0">Investigaciones publicadas</h2>' +
+    root.innerHTML = '<header class="cl-cab"><div class="cl-w">' +
+        '<h1>¿Qué hay detrás de lo que te inquieta?</h1>' +
+        '<p class="ca-lead">Parte por una inquietud: el río de tu comuna, la cuenta de la luz, tu pensión. Clío te propone preguntas simples, te dice en qué fuentes públicas buscar y te ayuda a separar lo que consta de lo que se sospecha.</p>' +
+        '<form class="ca-search" id="caBuscarF" role="search">' + campoLibre('caQ', '', '¿Qué te inquieta?', '¿Qué te inquieta?', 400, 'search') + '<button class="clio-btn clio-btn--primary" type="submit">Investigar</button></form>' +
+        '<div class="ca-ex">' + ['la contaminación de un río', 'la cuenta de la luz', 'las pensiones', 'las listas de espera en salud'].map(function (q) { return '<button class="ca-chip" data-q="' + q + '">' + q + '</button>'; }).join('') + '</div>' +
+        '<p class="ca-help">Cuéntale a Clío qué quieres entender, con tus palabras. Tú decides qué preguntas seguir.</p><p class="ca-help">¿Buscas una ley? <a href="#buscar">Buscar solo proyectos de ley</a></p>' +
+      '</div></header><div class="ca ca--portada">' +
+        '<section class="ca-pub"><h2>Investigaciones publicadas</h2>' +
           '<p>Casos cerrados y revisados. Se leen en unos cinco minutos, pista por pista.</p>' +
           '<ul class="ca-list" id="caPub"><li><a class="ca-item" href="' + CASO_AGUA.url + '"><span class="ca-item-t">' + esc(CASO_AGUA.titulo) + '</span><span class="ca-item-m">Boletín ' + CASO_AGUA.boletin + ' · ' + esc(CASO_AGUA.autor) + '</span></a></li></ul>' +
         '</section>' +
-      '</div>' +
       '<p class="ca-muted">Cada investigación pasa por revisión antes de publicarse. Así se cuida que cada afirmación tenga su fuente.</p>' +
     '</div>';
     document.getElementById('caBuscarF').addEventListener('submit', function (e) { e.preventDefault(); var q = document.getElementById('caQ').value.trim(); if (q) go((/^[\d.]+(-\d+)?$/.test(q) ? '#buscar/' : '#tema/') + encodeURIComponent(q)); });

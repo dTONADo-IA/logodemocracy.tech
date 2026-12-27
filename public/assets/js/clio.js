@@ -89,53 +89,38 @@
     if (v.unanimidad && v.a_favor == null) {
       return '<p class="clio-people">Aprobado por unanimidad. El total de votos no consta en las fuentes revisadas.</p>';
     }
-    var tot = v.a_favor + v.en_contra + (v.abstencion || 0);
-    function w(n) { return (100 * n / tot).toFixed(2) + '%'; }
-    return '<div class="clio-votebar" role="img" aria-label="' + v.a_favor + ' a favor, ' + v.en_contra + ' en contra, ' + (v.abstencion || 0) + ' abstenciones">' +
-      '<span class="vf" style="width:' + w(v.a_favor) + '"></span>' +
-      '<span class="vc" style="width:' + w(v.en_contra) + '"></span>' +
-      '<span class="va" style="width:' + w(v.abstencion || 0) + '"></span></div>' +
+    function cuadros(n, clase) { return new Array((n || 0) + 1).join('<i class="' + clase + '"></i>'); }
+    return '<div class="clio-cuadros" role="img" aria-label="' + v.a_favor + ' a favor, ' + v.en_contra + ' en contra, ' + (v.abstencion || 0) + ' abstenciones">' +
+      cuadros(v.a_favor, 'vf') + cuadros(v.en_contra, 'vc') + cuadros(v.abstencion, 'va') + '</div>' +
       '<div class="clio-votelegend"><span><i style="background:var(--c-favor)"></i>' + v.a_favor + ' a favor</span>' +
       '<span><i style="background:var(--c-contra)"></i>' + v.en_contra + ' en contra</span>' +
       '<span><i style="background:var(--c-abst)"></i>' + (v.abstencion || 0) + ' abstenciones</span></div>';
   }
 
-  // Escala híbrida: mitad orden de las pistas, mitad tiempo real.
-  // Separa los hitos cercanos sin perder los vacíos largos (p. ej., 4 años en el Senado).
-  var posCache = null;
-  function hitoPos() {
-    if (posCache) return posCache;
-    var n = E.hitos.length, a = t(E.hitos[0].fecha), b = t(E.hitos[n - 1].fecha);
-    posCache = E.hitos.map(function (h, i) {
-      var ord = i / (n - 1), tiempo = (t(h.fecha) - a) / (b - a);
-      if (i === 0) tiempo = 0;
-      if (i > 0) tiempo = 0.08 + 0.92 * (t(h.fecha) - t(E.hitos[1].fecha)) / (b - t(E.hitos[1].fecha));
-      return 3 + 94 * (0.55 * ord + 0.45 * tiempo);
-    });
-    return posCache;
-  }
-  function pos(iso) {
-    var P = hitoPos(), H = E.hitos, x = t(iso);
-    if (x <= t(H[0].fecha)) return P[0];
-    for (var i = 1; i < H.length; i++) {
-      var a = t(H[i - 1].fecha), b = t(H[i].fecha);
-      if (x <= b) return P[i - 1] + (P[i] - P[i - 1]) * (x - a) / (b - a);
-    }
-    return P[P.length - 1];
-  }
+  // Una casilla por pista. Las que caen en una zona oscura van achuradas.
   function timeline(actual) {
-    var zonas = (E.opacidad || []).map(function (o) {
-      var a = pos(o.desde), b = pos(o.hasta);
-      return '<span class="clio-zone clio-zone--' + o.tipo + '" style="left:' + a + '%;width:' + Math.max(1.5, b - a) + '%" title="' + esc(o.titulo) + '"></span>';
+    var casillas = E.hitos.map(function (h, i) {
+      var zonas = (E.opacidad || []).filter(function (o) { return t(h.fecha) >= t(o.desde) && t(h.fecha) < t(o.hasta); });
+      var cls = 'clio-dot' + (h.capa === 'OPACIDAD' || zonas.length ? ' is-zona' : '') + (i === actual ? ' is-current' : (i < actual ? ' is-seen' : '')) + (nb.pistas[h.id] ? ' is-saved' : '');
+      return '<button type="button" class="' + cls + '" data-go="' + i + '" aria-label="Pista ' + (i + 1) + ': ' + esc(h.titulo) + '"' + (zonas.length ? ' title="' + esc(zonas[0].titulo) + '"' : '') + (i === actual ? ' aria-current="step"' : '') + '></button>';
     }).join('');
-    var dots = E.hitos.map(function (h, i) {
-      var cls = 'clio-dot clio-dot--' + h.capa + (i === actual ? ' is-current' : (i < actual ? ' is-seen' : '')) + (nb.pistas[h.id] ? ' is-saved' : '');
-      return '<button type="button" class="' + cls + '" style="left:' + hitoPos()[i] + '%" data-go="' + i + '" aria-label="Pista ' + (i + 1) + ': ' + esc(h.titulo) + '"' + (i === actual ? ' aria-current="step"' : '') + '></button>';
-    }).join('');
-    var ejes = [['2011', '2011-03-17'], ['2016', '2016-01-01'], ['2021', '2021-01-01'], ['2026', '2026-06-01']].map(function (y) {
-      return '<span style="left:' + pos(y[1]) + '%">' + y[0] + '</span>';
-    }).join('');
-    return '<div class="clio-timeline"><div class="clio-track">' + zonas + '' + dots + '</div><div class="clio-axis" aria-hidden="true">' + ejes + '</div></div>';
+    return '<div class="clio-timeline" style="--n:' + E.hitos.length + '">' + casillas + '</div>';
+  }
+  function anio(h) { return '<span class="clio-anio" data-no-i18n>' + h.fecha.slice(0, 4) + '</span>'; }
+  function cabecera(dentro, clase) { return '<header class="cl-cab' + (clase ? ' ' + clase : '') + '"><div class="cl-w">' + dentro + '</div></header>'; }
+  function leyenda() {
+    return '<ul class="cl-leyenda"><li>' + capa('HECHO') + ' Consta en una fuente que puedes abrir.</li><li>' + capa('PATRON') + ' Un cálculo con esos hechos. Siempre da lo mismo.</li>' +
+      '<li>' + capa('HIPOTESIS') + ' Una explicación posible. No está probada.</li><li>' + capa('OPACIDAD') + ' Información que no existe o no es pública.</li></ul>';
+  }
+  function tablaVotaciones(actual) {
+    function n(x) { return x == null ? '<td class="n">s/d</td>' : '<td class="n" data-no-i18n>' + x + '</td>'; }
+    return '<section class="cl-vot"><h2>Las cinco votaciones</h2><table><thead><tr><th scope="col" class="cl-pc">Fecha</th><th scope="col">Dónde</th><th scope="col" class="cl-pc">Qué se votó</th>' +
+      '<th scope="col" class="n">A favor</th><th scope="col" class="n">En contra</th><th scope="col" class="n">Abst.</th><th scope="col" class="n">Apoyo</th></tr></thead><tbody>' +
+      E.votaciones.map(function (v) {
+        var f = '<span data-no-i18n>' + v.fecha.split('-').reverse().join('-') + '</span>';
+        return '<tr' + (v.id === actual ? ' class="is-on" aria-current="true"' : '') + '><td class="cl-pc">' + f + '</td><td><span>' + esc(v.instancia) + '</span><small class="cl-tel">' + f + '</small></td><td class="cl-pc">' + esc(v.objeto) + '</td>' +
+          n(v.a_favor) + n(v.en_contra) + n(v.abstencion) + (v.a_favor == null ? '<td class="n es-total">Unanimidad</td>' : '<td class="n es-total" data-no-i18n>' + pct(v) + '%</td>') + '</tr>';
+      }).join('') + '</tbody></table></section>';
   }
 
   function fuentesHtml(ids) {
@@ -145,7 +130,7 @@
       if (!s) return '';
       return '<li><a href="' + esc(s.url) + '" target="_blank" rel="noopener">' + esc(s.titulo) + '</a> · ' + esc(s.medio) + (s.oficial ? '<span class="clio-official">OFICIAL</span>' : '') + '</li>';
     }).join('');
-    return '<details class="clio-sources"><summary>Fuentes (' + ids.length + ')</summary><ul>' + items + '</ul></details>';
+    return '<details class="clio-sources" open><summary>Fuentes (' + ids.length + ')</summary><ul>' + items + '</ul></details>';
   }
 
   function zonasDe(h) {
@@ -207,19 +192,18 @@
   function vPortada() {
     var p = patronConsenso();
     var a = byId.v02, b = byId.v04;
-    return '<section class="clio-cover">' +
-      '<p class="clio-kicker">Caso abierto · Boletín ' + esc(E.meta.boletin) + ' · Ley ' + esc(E.meta.ley) + '</p>' +
-      '<h1>' + esc(E.caso.titulo) + '</h1>' +
-      '<p class="clio-hook">' + esc(E.caso.gancho) + '</p>' +
-      '<div class="clio-compare">' +
-        '<div class="clio-compare-item"><div class="clio-compare-year">2016 · Cámara</div><div class="clio-compare-num">' + a.a_favor + '–' + a.en_contra + '</div>' + voteBar(a) + '<div class="clio-compare-sub">' + p.a + '% a favor</div></div>' +
-        '<div class="clio-compare-item"><div class="clio-compare-year">2022 · Cámara</div><div class="clio-compare-num">' + b.a_favor + '–' + b.en_contra + '</div>' + voteBar(b) + '<div class="clio-compare-sub">' + p.b + '% a favor</div></div>' +
-      '</div>' +
-      '<p class="clio-summary">' + conGlosario(E.caso.resumen) + '</p>' +
+    return '<section class="clio-cover">' + cabecera(
+      '<h1>' + esc(E.caso.titulo) + '</h1><p class="clio-hook">' + esc(E.caso.gancho) + '</p>' +
       '<div class="clio-actions">' +
         '<button type="button" class="clio-btn clio-btn--primary" data-nav="pista-1">Empezar a investigar →</button>' +
         '<button type="button" class="clio-btn" data-nav="como-leer">Cómo leer Clío</button>' +
-      '</div></section>';
+      '</div>') + '<div class="cl-w">' +
+      '<div class="clio-compare">' +
+        '<div class="clio-compare-item"><div class="clio-compare-year">2016 · Cámara</div><div class="clio-compare-num" data-no-i18n>' + a.a_favor + '–' + a.en_contra + '</div>' + voteBar(a) + '<div class="clio-compare-sub">' + p.a + '% a favor</div></div>' +
+        '<div class="clio-compare-item"><div class="clio-compare-year">2022 · Cámara</div><div class="clio-compare-num" data-no-i18n>' + b.a_favor + '–' + b.en_contra + '</div>' + voteBar(b) + '<div class="clio-compare-sub">' + p.b + '% a favor</div></div>' +
+      '</div>' +
+      '<p class="clio-summary">' + conGlosario(E.caso.resumen) + '</p>' +
+      '<p class="clio-kicker">Caso abierto · Boletín ' + esc(E.meta.boletin) + ' · Ley ' + esc(E.meta.ley) + '</p>' + leyenda() + '</div></section>';
   }
 
   function vPista(i) {
@@ -234,31 +218,30 @@
       return '<li><a href="' + esc(c.url) + '" target="_blank" rel="noopener">' + esc(c.texto) + '</a></li>';
     }).join('');
     var ultimo = i === E.hitos.length - 1;
-    return timeline(i) +
-      '<div class="clio-progress"><span>Pista ' + (i + 1) + ' de ' + E.hitos.length + '</span><span>' + esc(h.tramite) + (h.camara ? ' · ' + esc(h.camara) : '') + '</span></div>' +
-      '<article class="clio-card" aria-labelledby="pistaTitulo">' +
-        '<div class="clio-card-meta">' + capa(h.capa) + '<span class="clio-date">' + fecha(h.fecha, h.fecha_precision) + '</span></div>' +
+    var lado = (v ? '<div class="cl-voto"><p class="clio-kicker">' + esc(v.instancia) + ' · ' + esc(v.objeto) + '</p>' + voteBar(v) + '</div>' : '') + patronInset(h) + zonas;
+    return cabecera('<h1>' + esc(E.caso.titulo) + '</h1><p class="clio-hook">' + esc(E.caso.gancho) + '</p>' + timeline(i) +
+        '<div class="cl-eje">' + anio(E.hitos[0]) + '<div class="clio-progress"><span>Pista ' + (i + 1) + ' de ' + E.hitos.length + '</span><span>' + esc(h.tramite) + (h.camara ? ' · ' + esc(h.camara) : '') + '</span></div>' + anio(E.hitos[E.hitos.length - 1]) + '</div>', 'cl-cab--pista') +
+      '<div class="cl-w"><div class="cl-pista' + (lado ? ' cl-pista--2' : '') + '"><article class="clio-card" aria-labelledby="pistaTitulo">' +
+        '<p class="clio-date">' + fecha(h.fecha, h.fecha_precision) + '</p>' +
         '<h2 id="pistaTitulo" tabindex="-1">' + esc(h.titulo) + '</h2>' +
         '<p class="clio-relato">' + conGlosario(h.relato) + '</p>' + personas +
-        (v ? '<div class="clio-inset">' + '<p class="clio-kicker" style="margin:0">' + esc(v.instancia) + ' · ' + esc(v.objeto) + '</p>' + voteBar(v) + '</div>' : '') +
-        patronInset(h) + zonas + fuentesHtml(h.fuentes) +
-      '</article>' +
-      '<section class="clio-challenge" aria-label="Tu desafío">' +
+        '<div class="cl-fuente">' + capa(h.capa) + fuentesHtml(h.fuentes) + '</div>' +
+        '<div class="clio-nav">' +
+          '<button type="button" class="clio-btn clio-btn--primary' + (guardada ? ' is-saved' : '') + '" data-save="' + h.id + '" aria-pressed="' + guardada + '">' + (guardada ? '✓ En tu cuaderno' : 'Guardar esta pista') + '</button>' +
+          '<button type="button" class="clio-btn" data-nav="' + (i === 0 ? 'portada' : 'pista-' + i) + '">← ' + (i === 0 ? 'Inicio' : 'Anterior') + '</button>' +
+          '<button type="button" class="clio-btn" data-nav="' + (ultimo ? 'profundizar' : 'pista-' + (i + 2)) + '">' + (ultimo ? 'Ahora tú: ¿qué cambió? →' : 'Siguiente →') + '</button>' +
+        '</div>' +
+      '</article>' + (lado ? '<div class="cl-lado">' + lado + '</div>' : '') + '</div>' +
+      '<section class="clio-challenge" aria-label="Tu desafío"><div>' +
         '<p class="clio-kicker">Tu desafío</p>' +
-        '<p class="clio-challenge-q">' + esc(h.pregunta) + '</p>' +
+        '<p class="clio-challenge-q">' + esc(h.pregunta) + '</p></div>' +
         (caminos ? '<ul class="clio-paths">' + caminos + '</ul>' : '') +
-        '<button type="button" class="clio-btn' + (guardada ? ' is-saved' : '') + '" data-save="' + h.id + '" aria-pressed="' + guardada + '">' + (guardada ? '✓ En tu cuaderno' : 'Guardar esta pista') + '</button>' +
-      '</section>' +
-      '<div class="clio-nav">' +
-        '<button type="button" class="clio-btn" data-nav="' + (i === 0 ? 'portada' : 'pista-' + i) + '">← ' + (i === 0 ? 'Inicio' : 'Anterior') + '</button>' +
-        '<button type="button" class="clio-btn clio-btn--primary" data-nav="' + (ultimo ? 'profundizar' : 'pista-' + (i + 2)) + '">' + (ultimo ? 'Ahora tú: ¿qué cambió? →' : 'Siguiente →') + '</button>' +
-      '</div>';
+      '</section>' + (v ? tablaVotaciones(v.id) : '') + leyenda() + '</div>';
   }
 
   function vProfundizar() {
     var tabs = [['hipotesis', '¿Qué cambió?'], ['discrepancias', 'Fuentes en tensión'], ['falta', 'Lo que falta']];
-    var head = '<p class="clio-kicker">Recorriste las ' + E.hitos.length + ' pistas</p><h1 style="font-size:clamp(24px,5.5vw,32px);margin:0 0 8px">Ahora te toca a ti</h1>' +
-      '<p class="clio-summary" style="margin-bottom:16px">' + esc(E.caso.gancho) + '</p>' +
+    var head = cabecera('<h1>Ahora te toca a ti</h1><p class="clio-hook">' + esc(E.caso.gancho) + '</p><p class="clio-kicker">Recorriste las ' + E.hitos.length + ' pistas</p>') + '<div class="cl-w">' +
       '<div class="clio-tabs" role="tablist">' + tabs.map(function (tb) {
         return '<button type="button" role="tab" id="tab-' + tb[0] + '" aria-controls="panel-' + tb[0] + '" aria-selected="' + (state.tab === tb[0]) + '" data-tab="' + tb[0] + '">' + tb[1] + '</button>';
       }).join('') + '</div>';
@@ -292,7 +275,7 @@
     }
     return '<section class="clio-deep">' + head + '<div role="tabpanel" id="panel-' + state.tab + '" aria-labelledby="tab-' + state.tab + '">' + body + '</div>' +
       '<div class="clio-nav"><button type="button" class="clio-btn" data-nav="pista-' + E.hitos.length + '">← Volver a las pistas</button>' +
-      '<button type="button" class="clio-btn clio-btn--primary" data-nav="cuaderno">Ver mi cuaderno</button></div></section>';
+      '<button type="button" class="clio-btn clio-btn--primary" data-nav="cuaderno">Ver mi cuaderno</button></div></div></section>';
   }
 
   function vCuaderno() {
@@ -304,14 +287,13 @@
         '<button type="button" class="clio-linkbtn" data-unsave="' + h.id + '">Quitar del cuaderno</button></div>';
     }).join('');
     var hipo = nb.hipotesis ? E.hipotesis.filter(function (y) { return y.id === nb.hipotesis; })[0] : null;
-    return '<section class="clio-deep"><p class="clio-kicker">Tu investigación · se guarda solo en este navegador</p>' +
-      '<h1 style="font-size:clamp(24px,5.5vw,32px);margin:0 0 16px">Mi cuaderno</h1>' +
+    return '<section class="clio-deep">' + cabecera('<h1>Mi cuaderno</h1><p class="clio-kicker">Tu investigación · se guarda solo en este navegador</p>') + '<div class="cl-w">' +
       (hipo ? '<div class="clio-nb-item">' + capa('HIPOTESIS') + '<h3>Mi hipótesis: ' + esc(hipo.titulo) + '</h3><p class="clio-people" style="margin:0">' + esc(nb.notaHipotesis || 'Sin razonamiento anotado todavía.') + '</p></div>' : '') +
       (items || (!hipo ? '<p class="clio-empty">Todavía no guardas pistas. Toca «Guardar esta pista» en las que quieras seguir investigando.</p>' : '')) +
       '<div class="clio-actions">' +
         '<button type="button" class="clio-btn clio-btn--primary" data-export="1"' + (nbCount() ? '' : ' disabled') + '>Descargar con fuentes (.md)</button>' +
         '<button type="button" class="clio-btn" data-nav="' + (state.prev || 'portada') + '">← Volver</button>' +
-      '</div></section>';
+      '</div></div></section>';
   }
 
   /* ---------- exportación con citas y hash ---------- */
@@ -355,7 +337,7 @@
       document.body.appendChild(fab);
     }
     var n = nbCount();
-    fab.innerHTML = '📓 Cuaderno' + (n ? ' <b>' + n + '</b>' : '');
+    fab.innerHTML = '<span>Cuaderno</span>' + (n ? ' <b data-no-i18n>' + n + '</b>' : '');
     fab.setAttribute('aria-label', 'Mi cuaderno, ' + n + ' elementos');
     fab.hidden = state.view === 'cuaderno' || state.view === 'portada';
   }
@@ -390,7 +372,7 @@
     root.innerHTML = html;
     updateFab();
     closeSheet();
-    var foco = root.querySelector('h1, h2');
+    var foco = document.getElementById('pistaTitulo') || root.querySelector('h1');
     if (foco && r.view !== 'portada') { foco.setAttribute('tabindex', '-1'); foco.focus({ preventScroll: true }); }
     window.scrollTo(0, 0);
   }

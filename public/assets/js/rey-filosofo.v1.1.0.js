@@ -773,8 +773,8 @@ const MT_ENGINE = {
         const done = this.isCompleted(t.id);
 
         return `
-          <div class="mt-card ${done ? 'mt-card--done' : ''}" data-test-id="${t.id}">
-            <div class="mt-card-num">${String(index + 1).padStart(2, '0')}</div>
+          <div class="mt-card ${done ? 'mt-card--done' : ''}" data-test-id="${t.id}" role="button" tabindex="0">
+            <div class="mt-card-num">${index + 1}</div>
             <div class="mt-card-body">
               <div class="mt-card-title">${t.title}</div>
               <div class="mt-card-desc">${MT_DESCRIPTIONS[t.id.replace(/_\d+$/, '')] || ''}</div>
@@ -874,6 +874,9 @@ const MT_ENGINE = {
   bind(root) {
     root.querySelectorAll('.mt-card').forEach(card => {
       card.addEventListener('click', () => this.openTest(card.dataset.testId));
+      card.addEventListener('keydown', ev => {
+        if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); this.openTest(card.dataset.testId); }
+      });
     });
     root.querySelectorAll('.mt-option').forEach(btn => {
       btn.addEventListener('click', () => this.toggleOption(btn.dataset.qid, btn.dataset.opt));

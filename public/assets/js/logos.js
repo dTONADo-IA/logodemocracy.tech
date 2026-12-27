@@ -80,6 +80,41 @@
       </p>
 
       <p>
+          Pega dos textos que representen posiciones diferentes sobre un mismo tema.
+          Pueden ser argumentos, publicaciones, artículos, declaraciones o cualquier
+          material que quieras comparar.
+        </p>
+    </div>
+
+    <div class="lv-tool">
+      <div class="lv-dos">
+        <div class="lv-pos">
+          <h2 id="lvPosA">
+            Posición A
+          </h2>
+
+          <textarea id="logos-posicion-a" aria-labelledby="lvPosA" placeholder="Pega acá el primer texto o posición..."></textarea>
+        </div>
+
+        <div class="lv-pos">
+          <h2 id="lvPosB">
+            Posición B
+          </h2>
+
+          <textarea id="logos-posicion-b" aria-labelledby="lvPosB" placeholder="Pega acá el segundo texto o posición..."></textarea>
+        </div>
+
+      </div>
+
+      <button class="btn-primary" id="logosCompareBtn">
+          Haz que las ideas se encuentren →
+      </button>
+    </div>
+
+    <div id="logos-output"></div>
+
+    <div class="view-body sv-mas">
+      <p>
         En lugar de decirte quién tiene razón, reconstruye los argumentos de cada lado,
         identifica en qué coinciden, en qué se diferencian y qué tipo de desacuerdo existe.
       </p>
@@ -89,59 +124,11 @@
         que no aparecen cuando cada posición se defiende por separado.
       </p>
 
-      <p style="font-size:.75rem; color:rgba(229,231,235,.45);">
+      <p>
         Logos no decide quién gana ni reemplaza tu juicio.
         <strong>Te entrega un mapa para que puedas pensar mejor el desacuerdo.</strong>
       </p>
     </div>
-
-    <div class="view-section">
-      <div class="view-section-title">Pruebalo con dos posiciones</div>
-
-      <div class="view-body" style="margin-bottom:16px;">
-        <p style="font-size:.82rem;">
-          Pega dos textos que representen posiciones diferentes sobre un mismo tema.
-          Pueden ser argumentos, publicaciones, artículos, declaraciones o cualquier
-          material que quieras comparar.
-        </p>
-      </div>
-
-      <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px;">
-
-        <div>
-          <div class="view-section-title" style="color:var(--accent);">
-            Posición A
-          </div>
-
-          <textarea
-            id="logos-posicion-a"
-            placeholder="Pega acá el primer texto o posición..."
-            style="width:100%; min-height:180px; background:var(--s-panel); border:1px solid var(--s-border); border-radius:4px; color:#e5e7eb; font-size:.82rem; padding:10px; box-sizing:border-box; resize:vertical;"
-          ></textarea>
-        </div>
-
-        <div>
-          <div class="view-section-title" style="color:var(--accent);">
-            Posición B
-          </div>
-
-          <textarea
-            id="logos-posicion-b"
-            placeholder="Pega acá el segundo texto o posición..."
-            style="width:100%; min-height:180px; background:var(--s-panel); border:1px solid var(--s-border); border-radius:4px; color:#e5e7eb; font-size:.82rem; padding:10px; box-sizing:border-box; resize:vertical;"
-          ></textarea>
-        </div>
-
-      </div>
-
-      <div style="margin-top:14px;">
-        <button class="btn-primary" id="logosCompareBtn">
-          Haz que las ideas se encuentren →
-        </button>
-      </div>
-    </div>
-
-    <div id="logos-output" style="margin-top:20px;"></div>
   `
 },
   ejemplo: {
@@ -351,7 +338,7 @@
 
           <div style="margin-top:18px;">
             <div style="font-size:.75rem; color:#22c55e; margin-bottom:8px;">
-              🟢 Explícito en el material
+              Explícito en el material
             </div>
 
             <ul>
@@ -363,7 +350,7 @@
 
           <div style="margin-top:18px;">
             <div style="font-size:.75rem; color:#d97706; margin-bottom:8px;">
-              🟡 Inferencias de LOGOS
+              Inferencias de LOGOS
             </div>
 
             <ul>
@@ -389,7 +376,7 @@
 
           <div style="margin-top:18px;">
             <div style="font-size:.75rem; color:#22c55e; margin-bottom:8px;">
-              🟢 Explícito en el material
+              Explícito en el material
             </div>
 
             <ul>
@@ -405,7 +392,7 @@
 
           <div style="margin-top:18px;">
             <div style="font-size:.75rem; color:#d97706; margin-bottom:8px;">
-              🟡 Inferencias de LOGOS
+              Inferencias de LOGOS
             </div>
 
             <ul>
@@ -1792,7 +1779,7 @@ function desenvolverRespuesta(cuerpo) {
     wrapper.style.cssText = 'margin-top:20px; padding:16px; background:var(--s-panel); border:1px dashed rgba(255,255,255,.15); border-radius:4px;';
     wrapper.innerHTML = `
       <div style="font-size:.75rem; color:rgba(229,231,235,.5); text-transform:uppercase; margin-bottom:8px;">¿Qué te pareció esta comparación?</div>
-      <p style="font-size:.72rem; color:rgba(229,231,235,.4); margin:0 0 10px 0;">Logos está en desarrollo activo — contanos qué te gustó, qué no, o qué mejorarías.</p>
+      <p style="font-size:.72rem; color:rgba(229,231,235,.4); margin:0 0 10px 0;">Logos está en desarrollo activo — cuéntanos qué te gustó, qué no, o qué mejorarías.</p>
       <textarea id="logosFeedbackInput" placeholder="Ej: la reconstrucción de la Posición B no reflejaba bien el argumento principal..." style="width:100%; min-height:60px; background:#0a0a0a; border:1px solid rgba(255,255,255,.1); border-radius:4px; color:#e5e7eb; font-size:.78rem; padding:8px; box-sizing:border-box; resize:vertical;"></textarea>
       <div style="display:flex; justify-content:flex-end; align-items:center; gap:10px; margin-top:8px;">
         <span id="logosFeedbackStatus" style="font-size:.72rem; color:rgba(229,231,235,.4);"></span>
@@ -1912,7 +1899,7 @@ function desenvolverRespuesta(cuerpo) {
         const a = inputA.value.trim();
         const b = inputB.value.trim();
         if (!a || !b) {
-          out.innerHTML = `<p style="color:#ef4444; font-size:.82rem;">Necesitás cargar materiales en ambas posiciones antes de comparar.</p>`;
+          out.innerHTML = `<p style="color:#ef4444; font-size:.82rem;">Necesitas cargar materiales en ambas posiciones antes de comparar.</p>`;
           return;
         }
 // Validación de longitud máxima por posición

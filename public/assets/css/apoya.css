@@ -1,0 +1,35 @@
+/* Apoya LogoDemocracy. Colores, letras y radio salen de themes.css. */
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--ld-bg);color:var(--ld-text);font:400 18px/1.6 var(--ld-ui)}
+h1,h2,h3,p,ul{margin:0}
+h1,h2,h3{font-family:var(--ld-ti);font-weight:800;letter-spacing:-.025em;text-wrap:balance}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--ld-focus);outline-offset:3px}
+.ap-w{max-width:960px;margin:0 auto;padding:0 24px}
+.ap-top{padding:18px 24px}
+.ap-top a{display:inline-block;padding:6px 0;font-weight:700;font-size:16px;letter-spacing:.03em;text-decoration:none}
+.ap-hero{--ld-focus:var(--ld-tinta);background:var(--ld-amarillo);color:var(--ld-tinta);padding:64px 0}
+.ap-hero h1{font-size:clamp(42px,7vw,80px);line-height:1}
+.ap-hero p{max-width:32em;margin:20px 0 28px;font-size:20px;line-height:1.5}
+.ap-hero nav{display:flex;flex-wrap:wrap;gap:12px}
+.ap-btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:8px 24px;border:2px solid currentColor;border-radius:var(--ld-r);font-weight:600;line-height:1.2;text-decoration:none}
+.ap-hero .ap-btn{background:var(--ld-tinta);border-color:var(--ld-tinta);color:var(--ld-blanco)}
+.ap-hero .ap-btn:hover{background:var(--ld-cobalto);border-color:var(--ld-cobalto)}
+.ap-btn.pri{background:var(--ld-accent);border-color:var(--ld-accent);color:var(--ld-on-accent)}
+.ap-btn.pri:hover{background:var(--ld-accent-hover);border-color:var(--ld-accent-hover)}
+section{scroll-margin-top:16px;outline:none}
+section.ap-w{padding-top:64px;padding-bottom:64px}
+section.ap-w+section.ap-w{padding-top:0}
+section h2{font-size:clamp(30px,4vw,44px);line-height:1.05;margin-bottom:16px}
+section p{max-width:40em}
+section p+p{margin-top:16px}
+.ap-aviso{border-top:3px solid var(--ld-text);padding-top:16px}
+.ap-dos{display:grid;grid-template-columns:1fr 1fr;gap:28px 48px;margin:32px 0}
+.ap-dos>div{border-top:3px solid var(--ld-text);padding-top:14px}
+h3{font-size:22px;line-height:1.2;margin-bottom:10px}
+ul{padding-inline-start:1.1em}
+li+li{margin-top:6px}
+.ap-regla{background:var(--ld-cobalto);color:var(--ld-blanco);padding:48px 0;--ld-focus:var(--ld-blanco)}
+@media(max-width:640px){.ap-dos{grid-template-columns:1fr}.ap-hero,section.ap-w{padding-top:44px;padding-bottom:44px}.ap-hero .ap-btn{flex:1 1 140px;padding:8px 12px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}

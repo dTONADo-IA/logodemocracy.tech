@@ -6,48 +6,44 @@
   <title>Aletheia — LogoDemocracy</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;500&family=IBM+Plex+Sans:wght@300;400;500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/assets/css/base-layout.css">
-  <link rel="stylesheet" href="/assets/css/aletheia.css?v=20261222b">
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700..800&amp;family=Instrument+Sans:ital,wght@0,400..700;1,400..700&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/css/base-layout.css?v=13">
+  <link rel="stylesheet" href="/assets/css/themes.css?v=20261226">
+  <link rel="stylesheet" href="/assets/css/modulos-v2.css?v=20261226">
+  <link rel="stylesheet" href="/assets/css/auth-v2.css?v=20261226">
+  <link rel="stylesheet" href="/assets/css/vistas.css?v=20261226">
+  <link rel="stylesheet" href="/assets/css/aletheia.css?v=20261226">
+  <script src="/assets/js/theme.js?v=20261216_231207"></script>
+  <script src="/assets/js/menu-pc.js?v=20261216_231207" defer></script>
   <meta name="ld-i18n" content="common,aletheia">
   <script src="/assets/js/i18n.js?v=20261223" defer></script>
-<script src="/assets/js/platform/modulos.js?v=2"></script>
+<script src="/assets/js/platform/modulos.js?v=20261226"></script>
 </head>
-<body>
+<body data-banda="aletheia" data-module="aletheia">
 <div class="page">
 
-  <!-- TOPBAR -->
-  <header class="topbar">
-  <a href="/" class="brand">LOGODEMOCRACY</a>
-
-  <div class="topbar-right">
-    <div id="ld-header-auth"></div>
-      <div class="lang">ES | EN</div>
-  </div>
-
-  <nav class="module-nav">
-      <a href="/pages/archive-template.html" class="module-link">Academia</a>
-      <a href="/pages/logos.html" class="module-link">Logos</a>
-      <a href="/pages/sophia.html" class="module-link">Sophia</a>
-      <a href="/pages/aletheia.html" class="module-link active">Aletheia</a>
-      <a href="/pages/rey-filosofo.html" class="module-link">Rey Filósofo</a>
-  </nav>
-
-  <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Abrir menú">
-    <svg width="22" height="22" viewBox="0 0 24 24" fill="none"
-         stroke="currentColor" stroke-width="2" stroke-linecap="round">
-      <path d="M4 6H20"/>
-      <path d="M4 12H20"/>
-      <path d="M4 18H20"/>
-    </svg>
+  <!--MD2-START-->
+<div class="md-sticky" id="mdSticky">
+<header class="topbar md-header">
+  <button type="button" class="md-iconbtn" id="mdToggleNav" aria-expanded="true" aria-controls="mdNav" aria-label="Mostrar u ocultar la navegaci&oacute;n">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4V20"/></svg>
   </button>
+  <a href="/" class="brand">LOGODEMOCRACY</a>
+  <!--PC-START--><div class="pc-menu" data-pc><button type="button" class="pc-btn" aria-haspopup="true" aria-expanded="false" aria-controls="pcList"><span>Pr&oacute;tesis cognitiva</span><span class="pc-cur">&middot; Aletheia</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="pc-list" id="pcList" role="menu" hidden><a role="menuitem" href="/">Inicio</a><div class="pc-sep" aria-hidden="true"></div><a role="menuitem" href="/pages/archive-template.html">Academia<small>Biblioteca para leer y comprender</small></a><a role="menuitem" href="/pages/logos.html">Logos<small>Entender un desacuerdo</small></a><a role="menuitem" href="/pages/sophia.html">Sophia<small>Examinar tu razonamiento</small></a><a role="menuitem" href="/pages/rey-filosofo.html">Rey Fil&oacute;sofo<small>Tu perfil y tu progreso</small></a><a role="menuitem" href="/pages/clio.html">Cl&iacute;o<small>Investigar el origen de una ley</small></a><a role="menuitem" href="/pages/principia.html">Principia Matem&aacute;tica<small>La matem&aacute;tica como lenguaje</small></a><a role="menuitem" href="/pages/en-que-se-parece.html">&iquest;En qu&eacute; se parece?<small>Comparar con la mirada de Bateson</small></a><div class="pc-sep" aria-hidden="true"></div><a role="menuitem" href="/pages/agora.html">&Aacute;gora<small>Conversar con quien piensa distinto</small></a></div></div><!--PC-END-->
+  <div class="md-right">
+    <div class="lg-menu" data-lang-switch></div><div class="theme-switch"><button type="button" class="theme-cycle" data-theme-cycle aria-label="Cambiar color de la p&aacute;gina"><span class="ts-dot" aria-hidden="true"></span><span>Color</span><span class="ts-live" data-no-i18n role="status" aria-live="polite"></span></button></div>
+    <div id="ld-header-auth" data-no-i18n></div>
+  </div>
+  <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Abrir men&uacute;" hidden></button>
 </header>
+</div>
+<!--MD2-END-->
 
   <!-- LAYOUT -->
-  <div class="layout">
+  <div class="layout md-layout">
 
     <!-- SIDEBAR -->
-    <aside class="sidebar">
+    <aside class="sidebar md-nav" id="mdNav">
       <div class="sidebar-content">
 
         <!-- Módulo Label -->
@@ -94,7 +90,7 @@
     </aside>
 
     <!-- CONTENT AREA -->
-    <main class="document">
+    <main class="document md-main">
       <div class="document-header" id="viewTitle">
         Aletheia — Descomposición de la Posverdad Estructural
       </div>
@@ -113,7 +109,8 @@
 <script src="/assets/js/mobile-menu.js"></script>
 <script src="/assets/js/aletheia.js?v=20261222b"></script>
 
-<script src="/assets/js/platform/identity/HeaderAuth.js"></script>
+<script src="/assets/js/platform/identity/HeaderAuth.js?v=14"></script>
+<script src="/assets/js/modulos-v2.js?v=20261215_131510"></script>
 <script src="/assets/js/platform/identity/SidebarAvatar.js?v=3"></script>
 </body>
 </html>

@@ -147,7 +147,7 @@
       rv('<div class="lr-layers pq-layers3"><div class="lr-layer lr-l1"><b>Dato verificable</b><span>Conocimiento establecido. Se puede comprobar.</span></div>' +
         '<div class="lr-layer lr-l2"><b>Interpretación</b><span>Una lectura razonable, pero discutible.</span></div>' +
         '<div class="lr-layer pq-l3"><b>Metáfora</b><span>Un parecido que sirve para pensar, no para concluir.</span></div></div>', 4) +
-      (d.registrado ? rv('<p class="pq-perfil">🏛 Esta comparación se suma a tu <a href="' + RF_URL + '">perfil de aprendizaje</a> en Rey Filósofo. Ahí puedes verla y cuestionarla.</p>', 5) : ''));
+      (d.registrado ? rv('<p class="pq-perfil">Esta comparación se suma a tu <a href="' + RF_URL + '">perfil de aprendizaje</a> en Rey Filósofo. Ahí puedes verla y cuestionarla.</p>', 5) : ''));
   }
 
   function cIntuicion(d) {
@@ -303,7 +303,7 @@
       '<div class="pq-escalera">' + esc3 + '</div>' +
       (f.lo_valioso ? '<p><b>Lo valioso:</b> ' + esc(f.lo_valioso) + '</p>' : '') +
       (f.para_afinar ? '<p><b>Para afinar:</b> ' + esc(f.para_afinar) + '</p>' : '') +
-      (f.registrado ? '<p class="pq-perfil">🏛 Quedó en tu <a href="' + RF_URL + '">perfil de aprendizaje</a> («Razonamiento por comparación»).</p>'
+      (f.registrado ? '<p class="pq-perfil">Quedó en tu <a href="' + RF_URL + '">perfil de aprendizaje</a> («Razonamiento por comparación»).</p>'
         : (ctx.ejemplo ? '<p class="lr-note">Es un ejemplo: esta revisión no se guarda en tu perfil.</p>' : '')) +
       '</div>';
   }
