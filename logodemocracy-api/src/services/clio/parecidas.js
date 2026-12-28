@@ -38,7 +38,7 @@ function enComun(grupos, otra, escrita) {
 }
 function parecidas(inv, publicadas) {
   const grupos = temaDe(inv), escrita = escritas(propio(inv) + ' ' + (inv.tituloProyecto || ''));
-  return publicadas.concat(CASO).map(o => {
+  return publicadas.concat(!inv.pais || inv.pais === 'CL' ? CASO : []).map(o => {
     const ley = !!inv.boletin && o.boletin === inv.boletin, c = grupos.length ? enComun(grupos, o, escrita) : null;
     if (!ley && !c) return null;
     return { orden: (ley ? 10 : 0) + (c ? c.puntaje : 0), r: { id: o.caso ? null : String(o._id), url: o.caso ? o.url : null, titulo: o.titulo, boletin: o.boletin || null, autorNombre: o.autorNombre || '', publicadaAt: o.publicadaAt || null, misma_ley: ley, comun: c ? c.comun : [] } };

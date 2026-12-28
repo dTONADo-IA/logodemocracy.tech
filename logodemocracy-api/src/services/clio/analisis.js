@@ -4,7 +4,9 @@
 'use strict';
 const crypto = require('crypto');
 const idiomaIA = require('../../../../modules/idiomaIA');
-const { FUENTES, limpio, nombraANuevos } = require('./guia');
+const { FUENTES, FUENTES_MUNDO, PAISES, fuentesPara, limpio, nombraANuevos } = require('./guia');
+const afuera = inv => (PAISES.de(inv.pais) === PAISES.BASE ? '' : PAISES.nombre(inv.pais));   // nombre del país, si no es Chile
+const persona = inv => (afuera(inv) ? `una persona que investiga un tema de este país: ${afuera(inv)}. La ayudas` : 'una persona en Chile');
 const { PROHIBIDAS, esUrl } = require('./rigor');
 const { pedirJSON } = require('./iaClio');
 const { _tokens } = require('./buscador');
@@ -34,7 +36,7 @@ function reparo(texto, base) {
 }
 const sinInventos = (texto, base) => !reparo(texto, base);
 // Al decir dónde buscar sí se puede nombrar a los organismos públicos, aunque no estén en los hechos.
-const organismos = () => FUENTES.map(f => f.nombre + ' ' + f.para).join(' ') + ' Ministerio Subsecretaría Superintendencia Dirección Servicio Secretaría Regional Seremi SEREMI Municipalidad Municipalidades Gobierno Regional Agencia Consejo Registro Público Medio Ambiente Salud Obras Públicas Agricultura Vivienda Urbanismo Educación Hacienda Transporte Transportes Economía Energía Minería Interior Justicia SMA DGA SEA SEIA MMA MOP MINSAL INE SII CGR SNIFA BCN Ley Transparencia Cámara Senado Diputados Diputadas';
+const organismos = () => FUENTES.concat(FUENTES_MUNDO).map(f => f.nombre + ' ' + f.para).join(' ') + ' Ministerio Subsecretaría Superintendencia Dirección Servicio Secretaría Regional Seremi SEREMI Municipalidad Municipalidades Gobierno Regional Agencia Consejo Registro Público Medio Ambiente Salud Obras Públicas Agricultura Vivienda Urbanismo Educación Hacienda Transporte Transportes Economía Energía Minería Interior Justicia SMA DGA SEA SEIA MMA MOP MINSAL INE SII CGR SNIFA BCN Ley Transparencia Cámara Senado Diputados Diputadas';
 const palabras = s => new Set(String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').match(/[\p{L}]{4,}/gu) || []);
 function repite(texto, otro) { const a = [...palabras(texto)], b = palabras(otro); return a.length > 0 && a.filter(w => b.has(w)).length / a.length >= 0.75; }
 const lineas = hs => hs.map(h => `${h.id} [${h.fecha || 'sin fecha'}; ${h.fuente || 'fuente sin nombre'}${h.postura ? '; la persona lo marcó ' + (h.postura === 'favor' ? 'a favor' : 'en contra') : ''}]: ${h.texto}`).join('\n');
@@ -47,20 +49,20 @@ const COMUN = `Reglas que no puedes romper:
 - Escribe claro y breve, con palabras simples.`;
 
 /* ---------- cómo comprobar o descartar ---------- */
-function leerContraste(j, base) {
+function leerContraste(j, base, pais) {
   const comprobar = limpio(j.comprobar, 400), descartar = limpio(j.descartar, 400);
   const r = reparo(comprobar, base + ' ' + organismos()) || reparo(descartar, base + ' ' + organismos());
   if (r) throw new Error('descartado: ' + r);
-  const fuentes = [...new Set((Array.isArray(j.fuentes) ? j.fuentes : []).map(String))].map(id => FUENTES.find(f => f.id === id)).filter(Boolean).slice(0, 3).map(f => f.nombre);
+  const fuentes = [...new Set((Array.isArray(j.fuentes) ? j.fuentes : []).map(String))].map(id => fuentesPara(pais).find(f => f.id === id)).filter(Boolean).slice(0, 3).map(f => f.nombre);
   return { comprobar, descartar, fuentes };
 }
 function contraste(inv, texto) {
-  const hip = limpio(texto, 600), base = hip + ' ' + temaDe(inv);
-  const sistema = `Ayudas a una persona en Chile a poner a prueba una hipótesis con fuentes públicas. No dices si es cierta.
+  const hip = limpio(texto, 600), base = hip + ' ' + temaDe(inv) + ' ' + afuera(inv);
+  const sistema = `Ayudas a ${persona(inv)} a poner a prueba una hipótesis con fuentes públicas. No dices si es cierta.
 ${COMUN}
-Fuentes disponibles, por su id: ${FUENTES.map(f => `${f.id} (${f.nombre}: ${f.para})`).join('; ')}.
+Fuentes disponibles, por su id: ${fuentesPara(inv.pais).map(f => `${f.id} (${f.nombre}: ${f.para})`).join('; ')}.
 Responde SOLO con JSON: {"comprobar":"qué dato concreto habría que encontrar para respaldarla, en una o dos frases","descartar":"qué dato concreto mostraría que está equivocada, en una o dos frases","fuentes":["hasta 3 ids"]}`;
-  return pedirJSON({ etapa: 'clio_contraste', maxTokens: 900, leer: j => leerContraste(j, base), mensajes: [{ role: 'system', content: idiomaIA.agregarAlSistema(sistema) }, { role: 'user', content: `Tema: ${temaDe(inv)}\nHipótesis: ${hip}` }] });
+  return pedirJSON({ etapa: 'clio_contraste', maxTokens: 900, leer: j => leerContraste(j, base, inv.pais), mensajes: [{ role: 'system', content: idiomaIA.agregarAlSistema(sistema) }, { role: 'user', content: `Tema: ${temaDe(inv)}\nHipótesis: ${hip}` }] });
 }
 
 /* ---------- análisis de lo reunido ---------- */
@@ -103,7 +105,7 @@ async function analizar(inv, conDocs) {
   const hasta = Date.now() + 50000;
   const hechos = hechosDe(inv, conDocs), hip = hipotesisDe(inv), tema = temaDe(inv);
   if (hechos.length < MIN_HECHOS) throw Object.assign(new Error('Guarda al menos 3 hechos con su enlace para poder analizarlos.'), { status: 400 });
-  const sistema = `Ayudas a una persona en Chile a entender lo que reunió en su investigación. Buscas relaciones entre sus hechos, no conclusiones finales.
+  const sistema = `Ayudas a ${persona(inv)} a entender lo que reunió en su investigación. Buscas relaciones entre sus hechos, no conclusiones finales.
 ${COMUN}
 - Cada coincidencia y cada contradicción cita al menos dos hechos por su id, y todo lo que dice está en esos hechos.
 - Solo relaciona hechos que hablen del mismo lugar o asunto concreto. Si no hay coincidencias o contradicciones reales, deja la lista vacía: es una respuesta útil.

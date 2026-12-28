@@ -337,5 +337,9 @@
 "Se parte con una hipótesis; la IA propone cómo comprobarla, relaciona los hechos guardados y sugiere titulares. Todo cita sus hechos. Gasta IA.": "仮説から始め、AI が検証方法を提案し、保存した事実を関連付け、見出しを提案します。すべて事実を引用します。AI を使用します。",
 "Cinco análisis cruzan fuentes públicas y entregan un texto y una imagen para compartir. No usa IA; la prensa gasta créditos de búsqueda.": "5つの分析が公開情報を照合し、共有用の文章と画像を作ります。AIは使いません。報道検索はクレジットを消費します。",
 "Clío: enlaces, documentos y mapa": "Clío：リンク、文書、マップ",
-"Lee una página pública por su enlace, abre documentos sin subirlos, muestra un mapa de ideas y le cuenta al tutor lo que hay en pantalla. Solo el tutor gasta IA.": "リンクから公開ページを読み、文書をアップロードせずに開き、考えのマップを表示し、画面の内容をチューターに伝えます。AIを使うのはチューターだけです。"
+"Lee una página pública por su enlace, abre documentos sin subirlos, muestra un mapa de ideas y le cuenta al tutor lo que hay en pantalla. Solo el tutor gasta IA.": "リンクから公開ページを読み、文書をアップロードせずに開き、考えのマップを表示し、画面の内容をチューターに伝えます。AIを使うのはチューターだけです。",
+"Clío: historia animada": "Clío：アニメーションストーリー",
+"Un video vertical de 10 a 20 segundos con los mismos datos de la imagen. Se crea en el equipo de la persona, no se sube y no usa IA. Aparece junto a la imagen, así que necesita activa la investigación rápida.": "画像と同じデータの、10〜20秒の縦型動画です。利用者の端末で作成し、アップロードもAIの使用もしません。画像の隣に表示されるため、クイック調査を有効にする必要があります。",
+"Clío: países": "Clío：国",
+"La persona elige el país que investiga, con Chile por defecto, y filtra por país las investigaciones publicadas. Fuera de Chile no hay fuentes conectadas: Clío lo dice y enlaza sitios internacionales.": "利用者が調べる国を選び（初期設定はチリ）、公開済みの調査を国で絞り込みます。チリ以外には接続された情報源がないため、Clío がその旨を伝え、国際的なサイトを案内します。"
 }

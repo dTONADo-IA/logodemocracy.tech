@@ -86,26 +86,55 @@
     n.innerHTML = a('#', 'Inicio de Clío') + a('#buscar', 'Buscar proyectos de ley') + (token() ? a('#mis', 'Mis investigaciones') : '') + (S.yo && S.yo.revisor ? a('#revision', 'Revisión') : '');
   }
 
-  function origen(x) { return x.boletin ? '<span>Boletín ' + esc(x.boletin) + '</span>' : '<span>Investigación desde una pregunta</span>'; }
+  function origen(x) { return (x.boletin ? '<span>Boletín ' + esc(x.boletin) + '</span>' : '<span>Investigación desde una pregunta</span>') + (x.pais && x.pais !== LDPaises.BASE ? ' · <span data-no-i18n>' + esc(Pais.nombre(x.pais)) + '</span>' : ''); }
+
+  /* ---------- país que se investiga ----------
+     Parte en Chile y se recuerda solo en esta pestaña. Es aparte del filtro de las publicadas. */
+  var Pais = {
+    activa: function () { return !!(window.LDModulos && LDModulos.activo('clio-paises')); },
+    nombre: function (p) { return LDPaises.nombre(LDPaises.de(p), idioma()); },
+    actual: function () { if (!Pais.activa()) return LDPaises.BASE; try { return LDPaises.de(sessionStorage.getItem('clio-pais')); } catch (e) { return LDPaises.de(S.pais); } },
+    elegir: function (p) { S.pais = LDPaises.de(p); try { sessionStorage.setItem('clio-pais', S.pais); } catch (e) {} },
+    opciones: function (l, sel) { return l.map(function (p) { return '<option data-no-i18n value="' + p.id + '"' + (p.id === sel ? ' selected' : '') + '>' + esc(p.nombre) + '</option>'; }).join(''); }
+  };
+  function idioma() { return window.LDI18N ? LDI18N.current() : 'es'; }
+  function pintarPais() {
+    var d = document.getElementById('caPais'); if (!d || !Pais.activa()) return;
+    var p = Pais.actual(), chile = p === LDPaises.BASE, r = document.getElementById('caRapida'), foco = document.activeElement && document.activeElement.id === 'caPaisS';
+    d.innerHTML = '<label for="caPaisS">País que quieres investigar</label><select id="caPaisS">' + Pais.opciones(LDPaises.lista(idioma()), p) + '</select>' +
+      '<p class="ca-help" role="status">' + (chile ? '' : 'Clío todavía no busca sola en este país. Te lleva a sitios internacionales y tú guardas lo que encuentres. No verás datos de Chile.') + '</p>';
+    if (r) r.hidden = !chile;
+    var s = document.getElementById('caPaisS'); s.addEventListener('change', function () { Pais.elegir(s.value); pintarPais(); }); if (foco) s.focus();
+  }
+  // Filtro de las publicadas: solo ofrece países que tienen alguna.
+  function filtrarPub() {
+    var d = document.getElementById('caPubF'), ul = document.getElementById('caPub'); if (!d || !ul || !Pais.activa()) return;
+    var hay = {}, sel = S.pubPais || ''; ul.querySelectorAll('li').forEach(function (li) { hay[li.getAttribute('data-pais') || LDPaises.BASE] = 1; });
+    if (sel && !hay[sel]) sel = S.pubPais = '';
+    d.innerHTML = '<label for="caPubS">Filtrar por país</label><select id="caPubS"><option value="">Todos los países</option>' + Pais.opciones(LDPaises.lista(idioma()).filter(function (p) { return hay[p.id]; }), sel) + '</select>';
+    ul.querySelectorAll('li').forEach(function (li) { li.hidden = !!sel && (li.getAttribute('data-pais') || LDPaises.BASE) !== sel; });
+    var s = document.getElementById('caPubS'); s.addEventListener('change', function () { S.pubPais = s.value; filtrarPub(); document.getElementById('caPubS').focus(); });
+  }
 
   // Con el camino rápido activo, primero se elige entre rápido y completo.
-  function camino(q) { return window.LDModulos && LDModulos.activo('clio-rapida') && q.length >= 5 ? '#caminos/' : '#tema/'; }
+  function camino(q) { return Pais.actual() === LDPaises.BASE && window.LDModulos && LDModulos.activo('clio-rapida') && q.length >= 5 ? '#caminos/' : '#tema/'; }
   /* ---------- portada ---------- */
   function vPortada() {
     root.innerHTML = '<header class="cl-cab"><div class="cl-w">' +
         '<h1>¿Qué hay detrás de lo que te inquieta?</h1>' +
         '<p class="ca-lead">Parte por una inquietud: el río de tu comuna, la cuenta de la luz, tu pensión. Clío te propone preguntas simples, te dice en qué fuentes públicas buscar y te ayuda a separar lo que consta de lo que se sospecha.</p>' +
-        '<form class="ca-search" id="caBuscarF" role="search">' + campoLibre('caQ', '', '¿Qué te inquieta?', '¿Qué te inquieta?', 400, 'search') + '<button class="clio-btn clio-btn--primary" type="submit">Investigar</button></form><div id="caRapida"></div>' +
+        '<form class="ca-search" id="caBuscarF" role="search">' + campoLibre('caQ', '', '¿Qué te inquieta?', '¿Qué te inquieta?', 400, 'search') + '<button class="clio-btn clio-btn--primary" type="submit">Investigar</button></form><div id="caPais" class="cp-pais"></div><div id="caRapida"></div>' +
         '<div class="ca-ex">' + ['la contaminación de un río', 'la cuenta de la luz', 'las pensiones', 'las listas de espera en salud'].map(function (q) { return '<button class="ca-chip" data-q="' + q + '">' + q + '</button>'; }).join('') + '</div>' +
         '<p class="ca-help">Cuéntale a Clío qué quieres entender, con tus palabras. Tú decides qué preguntas seguir.</p><p class="ca-help">¿Buscas una ley? <a href="#buscar">Buscar solo proyectos de ley</a></p>' +
       '</div></header><div class="ca ca--portada">' +
         '<section class="ca-pub"><h2>Investigaciones publicadas</h2>' +
           '<p>Casos cerrados y revisados. Se leen en unos cinco minutos, pista por pista.</p>' +
-          '<ul class="ca-list" id="caPub"><li><a class="ca-item" href="' + CASO_AGUA.url + '"><span class="ca-item-t">' + esc(CASO_AGUA.titulo) + '</span><span class="ca-item-m">Boletín ' + CASO_AGUA.boletin + ' · ' + esc(CASO_AGUA.autor) + '</span></a></li></ul>' +
+          '<div id="caPubF" class="cp-pais cp-pais--pub"></div><ul class="ca-list" id="caPub"><li><a class="ca-item" href="' + CASO_AGUA.url + '"><span class="ca-item-t">' + esc(CASO_AGUA.titulo) + '</span><span class="ca-item-m">Boletín ' + CASO_AGUA.boletin + ' · ' + esc(CASO_AGUA.autor) + '</span></a></li></ul>' +
         '</section>' +
       '<p class="ca-muted">Cada investigación pasa por revisión antes de publicarse. Así se cuida que cada afirmación tenga su fuente.</p>' +
     '</div>';
-    document.getElementById('caBuscarF').addEventListener('submit', function (e) { e.preventDefault(); var q = document.getElementById('caQ').value.trim(); if (q) go((/^[\d.]+(-\d+)?$/.test(q) ? '#buscar/' : camino(q)) + encodeURIComponent(q)); });
+    document.getElementById('caBuscarF').addEventListener('submit', function (e) { e.preventDefault(); var q = document.getElementById('caQ').value.trim(); if (q) go((Pais.actual() === LDPaises.BASE && /^[\d.]+(-\d+)?$/.test(q) ? '#buscar/' : camino(q)) + encodeURIComponent(q)); });
+    LDModulos.listo.then(function () { pintarPais(); filtrarPub(); });
     LDModulos.listo.then(function () {
       var d = document.getElementById('caRapida'); if (!d || !LDModulos.activo('clio-rapida')) return;
       d.innerHTML = '<p class="ca-help"><span>¿Tienes poco tiempo?</span> <button type="button" class="ca-more" id="caRapidaB">Ver los temas preparados</button></p>';
@@ -115,8 +144,8 @@
     api('/publicadas').then(function (l) {
       var ul = document.getElementById('caPub'); if (!ul || !l || !l.length) return;
       ul.insertAdjacentHTML('beforeend', l.map(function (x) {
-        return '<li><a class="ca-item" href="#leer/' + esc(x.id) + '"><span class="ca-item-t">' + esc(x.titulo) + '</span><span class="ca-item-m">' + origen(x) + ' · ' + esc(x.autorNombre || '') + ' · ' + fecha(x.publicadaAt) + '</span></a></li>';
-      }).join(''));
+        return '<li data-pais="' + LDPaises.de(x.pais) + '"><a class="ca-item" href="#leer/' + esc(x.id) + '"><span class="ca-item-t">' + esc(x.titulo) + '</span><span class="ca-item-m">' + origen(x) + ' · ' + esc(x.autorNombre || '') + ' · ' + fecha(x.publicadaAt) + '</span></a></li>';
+      }).join('')); filtrarPub();
     }).catch(function () {});
   }
 
@@ -1043,8 +1072,8 @@
     var calc = de('PATRON'), zonas = de('OPACIDAD'), hip = notas('HIPOTESIS'), preg = notas('PREGUNTA').map(function (n) { return n.texto; });
     var titulo = i.titulo || i.tituloProyecto || (i.boletin ? 'Boletín ' + i.boletin : i.pregunta), publicada = i.estado === 'publicada';
     var enlace = location.origin + '/pages/clio.html' + (publicada ? '#leer/' + i.id : '#exp/' + encodeURIComponent(i.boletin));
-    var firma = publicada ? 'Investigación de ' + (i.autorNombre || 'Clío') + ', revisada y publicada en Clío, LogoDemocracy: ' + enlace
-      : 'Investigación personal hecha con Clío, LogoDemocracy. No ha pasado por revisión.' + (i.boletin ? ' Expediente del boletín ' + i.boletin + ': ' + enlace : '');
+    var firma = (i.pais && i.pais !== LDPaises.BASE ? 'País investigado: ' + LDPaises.nombre(i.pais) + '. ' : '') + (publicada ? 'Investigación de ' + (i.autorNombre || 'Clío') + ', revisada y publicada en Clío, LogoDemocracy: ' + enlace
+      : 'Investigación personal hecha con Clío, LogoDemocracy. No ha pasado por revisión.' + (i.boletin ? ' Expediente del boletín ' + i.boletin + ': ' + enlace : ''));
     var fuente = function (h) { return h.u ? ' ' + h.u : ''; }, L = [];
     if (formato === 'breve') {
       L.push(titulo, '');
@@ -1101,9 +1130,9 @@
     h += '<div class="ca-ex" role="group" aria-label="Formato">' + FORMATOS.map(function (f) { return '<button class="ca-chip" data-formato="' + f[0] + '" aria-pressed="' + (S.formato === f[0]) + '">' + f[1] + '</button>'; }).join('') + '</div>' +
       (/^es/.test(document.documentElement.lang || 'es') ? '' : '<p class="ca-help">El borrador se escribe en español, como los datos oficiales.</p>') +
       '<label class="ca-lab" for="caContTxt">Tu borrador</label><textarea id="caContTxt" class="ca-cont-txt">' + esc(redactar(i, S.formato)) + '</textarea>' +
-      '<div class="ca-actions"><button class="clio-btn clio-btn--primary" data-act="copiar-cont">Copiar el texto</button><button class="clio-btn" data-act="bajar-cont">Descargar como archivo</button></div><p class="ca-save" id="caContMsg" aria-live="polite" style="text-align:left"></p>' + (window.LDModulos && LDModulos.activo('clio-rapida') ? LDLamina.html('caLam') : '') + '</div>';
+      '<div class="ca-actions"><button class="clio-btn clio-btn--primary" data-act="copiar-cont">Copiar el texto</button><button class="clio-btn" data-act="bajar-cont">Descargar como archivo</button></div><p class="ca-save" id="caContMsg" aria-live="polite" style="text-align:left"></p>' + (window.LDModulos && LDModulos.activo('clio-rapida') ? LDLamina.html('caLam') + LDHistoria.html('caHis') : '') + '</div>';
     root.innerHTML = h;
-    LDLamina.montar(root, 'caLam', lamina(i));
+    LDLamina.montar(root, 'caLam', lamina(i)); LDHistoria.montar(root, 'caHis', lamina(i));
   }
 
   function vRevision() {
@@ -1129,9 +1158,9 @@
   }
 
   var IA = window.ClioIA({ S: S, api: api, esc: esc, fecha: fecha, root: root, guardar: guardar, guardarYa: guardarYa, enfocarNota: enfocarNota, pintarMesa: pintarMesa, pintarContenido: pintarContenido });
-  var Tema = window.ClioTema({ S: S, api: api, esc: esc, fecha: fecha, root: root, go: go, token: token, cargando: cargando, fallo: fallo, guardar: guardar, crecer: crecer, material: function () { return Material; }, banda: function () { return IA.banda(); }, conIA: function () { return IA.activa(); }, htmlCuaderno: htmlCuaderno, htmlParecidas: htmlParecidas, verParecidas: verParecidas, textoAudiencia: textoAudiencia, ESTADOS: ESTADOS });
+  var Tema = window.ClioTema({ pais: Pais, S: S, api: api, esc: esc, fecha: fecha, root: root, go: go, token: token, cargando: cargando, fallo: fallo, guardar: guardar, crecer: crecer, material: function () { return Material; }, banda: function () { return IA.banda(); }, conIA: function () { return IA.activa(); }, htmlCuaderno: htmlCuaderno, htmlParecidas: htmlParecidas, verParecidas: verParecidas, textoAudiencia: textoAudiencia, ESTADOS: ESTADOS });
   var Material = window.ClioMaterial({ S: S, api: api, esc: esc, fecha: fecha, root: root, guardar: guardar, pintarMesa: pintarMesa, fuente: function (id) { return Tema.fuente(id); }, conIA: function () { return IA.activa(); } });
-  var Rapida = window.ClioRapida({ redactar: redactar, fechaEs: fechaEs, api: api, esc: esc, fecha: fecha, root: root, go: go, token: token, cargando: cargando, fallo: fallo, claves: Tema.claves, hoy: Tema.hoy, aItems: Tema.aItems, discItems: Tema.discItems, LIMITE: Tema.LIMITE });
+  var Rapida = window.ClioRapida({ pais: Pais, redactar: redactar, fechaEs: fechaEs, api: api, esc: esc, fecha: fecha, root: root, go: go, token: token, cargando: cargando, fallo: fallo, claves: Tema.claves, hoy: Tema.hoy, aItems: Tema.aItems, discItems: Tema.discItems, LIMITE: Tema.LIMITE });
 
   /* ---------- enrutador ---------- */
   function render() {
@@ -1157,6 +1186,7 @@
     if (S.inv && !S.inv.boletin || S.exp) { if (document.getElementById('caPanel') && !root.contains(document.activeElement)) { var y = window.scrollY; pintarMesa(); window.scrollTo(0, y); } }
     else if (/^#tema/.test(location.hash)) Tema.idioma();
     else if (/^#(mis|leer)/.test(location.hash)) render();
+    else if (document.getElementById('caPais')) { pintarPais(); filtrarPub(); }
   });
   window.addEventListener('hashchange', function () { window.scrollTo(0, 0); render(); });
   window.addEventListener('storage', function () { S.yo = null; render(); });
