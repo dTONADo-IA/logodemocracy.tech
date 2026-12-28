@@ -240,3 +240,35 @@ button.ca-item[disabled] { opacity: .6; cursor: default; }
 .cr-temas .clio-btn { min-height: 64px; justify-content: flex-start; text-align: start; }
 .cr-ajustes { margin: 12px 0 20px; }
 .cr-ajustes > summary { cursor: pointer; font-weight: 600; min-height: 44px; display: flex; align-items: center; text-decoration: underline; text-underline-offset: 3px; }
+
+/* ---------- cuaderno y preguntas más cortos (historias 10, 11, 17, 19, 20 y 22) ---------- */
+.ca-nota > summary { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; min-height: 44px; padding-inline-end: 32px; position: relative; cursor: pointer; list-style: none; }
+.ca-nota > summary::-webkit-details-marker { display: none; }
+.ca-nota > summary::after { content: ""; position: absolute; inset-inline-end: 8px; top: 15px; width: 9px; height: 9px; border: solid var(--ld-muted); border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.ca-nota[open] > summary::after { transform: rotate(225deg); }
+.ca-nota[open] > summary { margin-bottom: 8px; }
+.ca-nota-t { flex: 1 1 260px; min-width: 0; font-size: 16px; overflow-wrap: anywhere; }
+.ca-nota-m { flex-basis: 100%; font-size: 15px; color: var(--ld-muted); }
+.ca-ir { display: flex; flex-wrap: wrap; gap: 0 20px; }
+.ca-ir .ca-more, .ca-par summary.ca-more, .ct-guardados > summary, .ct-ya .ca-more { min-height: 44px; display: inline-flex; align-items: center; gap: 4px; }
+#caNotas, #caConcT, #caReq { scroll-margin-top: 130px; }
+#caNotas:focus, #caConcT:focus, #caReq:focus { outline: none; }
+.ca-barra { position: sticky; bottom: 0; z-index: 4; display: flex; flex-direction: row-reverse; align-items: center; justify-content: flex-end; gap: 16px; margin-top: 24px; padding: 10px 80px 10px 0; /* a la derecha va el botón del tutor, también en árabe */ background: var(--ld-bg); border-top: 1px solid var(--ld-border); }
+.ca-barra .ca-save { margin: 0; text-align: start; }
+.ca .ca-par { margin-top: 8px; border-top: 0; }
+.ct-ya { display: flex; flex-wrap: wrap; align-items: center; gap: 0 12px; margin: 8px 0; font-weight: 600; }
+.ct-falta { margin: 16px 0; }
+.ct-falta > summary { min-height: 44px; display: inline-flex; align-items: center; cursor: pointer; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.ca h3.ct-anio { margin: 24px 0 8px; font-size: 22px; }
+.md-main .document-content ul.ct-tiempo, ul.ct-tiempo { list-style: none; margin: 0 0 8px 6px; padding: 0; border-inline-start: 2px solid var(--ld-border); }
+.ct-tiempo .ct-pt { position: relative; margin: 0; padding: 0 0 20px; padding-inline-start: 24px; }
+.ct-pt::before { content: ""; position: absolute; inset-inline-start: -8px; top: 5px; width: 14px; height: 14px; box-sizing: border-box; background: var(--ld-bg); border: 3px solid var(--ld-muted); }
+.ct-pt--prensa::before { background: var(--ld-celeste); border-color: var(--ld-celeste); }
+.ct-pt--congreso::before { background: var(--c-favor); border-color: var(--c-favor); }
+.ct-pt--lobby::before { background: var(--ld-amarillo); border-color: var(--ld-amarillo); }
+.ct-pt--sancion::before { background: var(--c-contra); border-color: var(--c-contra); }
+.ct-pt p { margin: 0 0 4px; font-size: 16px; overflow-wrap: anywhere; }
+.ct-pt .ct-pt-m { display: flex; flex-wrap: wrap; gap: 0 12px; font-size: 15px; color: var(--ld-muted); }
+.ct-tipo { font-weight: 600; color: var(--ld-text); }
+.ct-pt summary { cursor: pointer; font-size: 16px; min-height: 44px; overflow-wrap: anywhere; }
+.ct-pt a { font-size: 15px; }
