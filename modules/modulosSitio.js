@@ -33,7 +33,9 @@ const MODULOS = [
 ];
 const IDS = new Set(MODULOS.map(m => m.id));
 const RUTAS = MODULOS.flatMap(m => m.api.map(r => ({ r, id: m.id }))).sort((a, b) => b.r.length - a.r.length);
-const VIGENCIA_MS = 15000, ESPERA_MS = 2500;
+// Al arrancar todavía no se sabe qué está activo y conectar con la base puede tardar varios segundos: se espera más,
+// se reintenta pronto y esa respuesta no se guarda. Después basta una espera corta, porque ya hay un estado conocido.
+const VIGENCIA_MS = 15000, ESPERA_MS = 2500, ESPERA_INICIAL_MS = 8000, REINTENTO_MS = 2000;
 
 // Express no distingue mayúsculas en las rutas: aquí tampoco.
 function moduloDeRuta(ruta) {
@@ -56,10 +58,11 @@ async function leer() {
 async function pausados() {
   if (Date.now() < memoria.hasta) return memoria.pausados;
   if (!leyendo) {
-    let reloj;
-    leyendo = Promise.race([leer(), new Promise((_, no) => { reloj = setTimeout(() => no(new Error('tiempo agotado')), ESPERA_MS); })])
-      .then(p => { memoria = { pausados: p, hasta: Date.now() + VIGENCIA_MS, conocido: true }; })
-      .catch(() => { memoria.hasta = Date.now() + VIGENCIA_MS; })
+    let reloj; const espera = memoria.conocido ? ESPERA_MS : ESPERA_INICIAL_MS;
+    // La lectura anota su resultado aunque llegue después de la espera.
+    const lectura = leer().then(p => { memoria = { pausados: p, hasta: Date.now() + VIGENCIA_MS, conocido: true }; });
+    leyendo = Promise.race([lectura, new Promise((_, no) => { reloj = setTimeout(() => no(new Error('tiempo agotado')), espera); })])
+      .catch(() => { memoria.hasta = Date.now() + (memoria.conocido ? VIGENCIA_MS : REINTENTO_MS); })
       .finally(() => { clearTimeout(reloj); leyendo = null; });
   }
   await leyendo;
@@ -88,6 +91,8 @@ async function compuerta(req, res, next) {
 
 async function estadoPublico(req, res) {
   const p = await pausados();
+  // Sin haber leído el panel no se afirma nada: la página sigue con lo último que supo.
+  if (!memoria.conocido) { res.set('Cache-Control', 'no-store'); return res.status(503).json({ error: 'Todavía no se pudo leer el estado de los módulos.' }); }
   res.set('Cache-Control', 'public, max-age=0, s-maxage=15');
   res.json({ modulos: MODULOS.map(m => ({ id: m.id, paginas: m.paginas, cuenta: !!m.cuenta, activo: !p.has(m.id) })) });
 }

@@ -6,8 +6,8 @@ const fs = require('fs');
 const path = require('path');
 const { RAIZ, inyectar, cargar } = require('./_dobles');
 
-let doc = null, caida = false, usuario = null;
-inyectar('logodemocracy-api/src/config/mongooseServerless.js', { connectMongoServerless: async () => { if (caida) throw new Error('sin base'); } });
+let doc = null, caida = false, usuario = null, demora = null;
+inyectar('logodemocracy-api/src/config/mongooseServerless.js', { connectMongoServerless: async () => { if (demora) await demora; if (caida) throw new Error('sin base'); } });
 inyectar('logodemocracy-api/src/middlewares/auth.js', { personaDelToken: async () => usuario });
 inyectar('logodemocracy-api/src/models/User.js', { find: f => ({ select: () => ({ lean: async () => (f.role === 'admin' ? [{ name: 'Ana', email: 'a@x.cl' }] : []) }) }) });
 inyectar('logodemocracy-api/src/models/SitioAjuste.js', {
@@ -71,6 +71,20 @@ test('una función nueva nace apagada, la ve administración y se abre desde el 
 test('si la base no responde, el sitio sigue abierto', async () => {
   caida = true; M._olvidar();
   assert.equal(await pedir('/api/clio/guia'), 'sigue'); caida = false; M._olvidar();
+});
+
+test('al arrancar no se informa un estado sin haberlo leído, y una lectura lenta queda anotada', async () => {
+  const antes = doc; doc = { pausados: [], activados: ['clio-votaciones'], historial: [] };
+  caida = true; M._olvidar();
+  assert.equal((await pasar(M.estadoPublico, {})).codigo, 503, 'no se guarda ni se muestra algo que no se sabe');
+  caida = false; M._olvidar();
+  let soltar; demora = new Promise(ok => { soltar = ok; });
+  const r = pasar(M.estadoPublico, {}); soltar(); demora = null;
+  const x = await r; assert.equal(x.codigo, 200);
+  assert.equal(x.cuerpo.modulos.find(m => m.id === 'clio-votaciones').activo, true);
+  // Con un estado conocido, una caída posterior no lo cambia.
+  caida = true; assert.equal((await pasar(M.estadoPublico, {})).cuerpo.modulos.find(m => m.id === 'clio-votaciones').activo, true);
+  caida = false; doc = antes; M._olvidar();
 });
 
 test('cada módulo está marcado en la portada y todas sus páginas cargan el interruptor', () => {
