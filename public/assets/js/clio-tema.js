@@ -90,9 +90,9 @@ window.ClioTema = function (c) {
     root.innerHTML = '<div class="ca"><a class="ca-back" href="#mis">← Mis investigaciones</a>' +
       '<p class="ca-kicker"><span>Investigación desde una pregunta</span> · <span class="ca-estado ca-estado--' + i.estado + '">' + c.ESTADOS[i.estado] + '</span></p>' +
       '<h1 data-no-i18n>' + esc(i.titulo || i.pregunta || i.guia.inquietud) + '</h1>' +
-      '<div class="ca-fin"><a class="clio-btn" href="#contenido/inv/' + esc(i.id) + '">Crear contenido para redes</a>' + (editable() ? '<button class="clio-btn clio-btn--ghost" data-act="cerrar">Cerrar investigación</button>' : i.estado === 'cerrada' ? '<button class="clio-btn" data-act="reabrir">Reabrir para editar</button>' : '') + '</div>' +
+      '<div class="ca-fin"><a class="clio-btn" href="#contenido/inv/' + esc(i.id) + '">Crear contenido para redes</a>' + (editable() ? '<button class="clio-btn clio-btn--ghost" data-act="cerrar">Cerrar investigación</button>' : i.estado === 'cerrada' ? '<button class="clio-btn" data-act="reabrir">Reabrir para editar</button>' : '') + '</div>' + c.htmlParecidas() +
       '<div class="ca-tabs" role="tablist">' + b('exp', 'Preguntas') + b('vista', 'Panorama') + b('nb', 'Cuaderno' + (n ? '<small>' + n + '</small>' : '')) + '</div>' +
-      '<div id="caPanel">' + (tab === 'nb' ? c.htmlCuaderno() : tab === 'vista' ? htmlPanorama(i) : htmlPreguntas(i)) + '</div>' + (tab === 'nb' ? '' : '<p class="ca-save" id="caSave" aria-live="polite"></p>') + c.htmlParecidas() + '</div>';
+      '<div id="caPanel">' + (tab === 'nb' ? c.htmlCuaderno() : tab === 'vista' ? htmlPanorama(i) : htmlPreguntas(i)) + '</div>' + (tab === 'nb' ? '' : '<p class="ca-save" id="caSave" aria-live="polite"></p>') + '</div>';
     ajustar();
   }
   function hechoHtml(n, quitar) {
@@ -100,6 +100,7 @@ window.ClioTema = function (c) {
       (n.url ? ' <a href="' + esc(/^https?:\/\//i.test(n.url) ? n.url : '#') + '" target="_blank" rel="noopener" data-no-i18n>' + esc(n.fuente || 'Fuente') + ' ↗</a>' : ' <strong>Falta el enlace</strong>') +
       (quitar && editable() ? ' <button class="ca-more" data-ct-quitar="' + esc(n.id) + '" aria-label="Quitar este hecho">Quitar</button>' : '') + '</li>';
   }
+  var abiertos = {};   // preguntas cuyos hechos guardados están a la vista
   function htmlPreguntas(i) {
     var con = i.guia.preguntas.filter(function (p) { return hechosDe(i, p.id).length; }).length, ed = editable();
     var h = '<p class="ca-lead">Elige una pregunta y abre una fuente. Guarda solo lo que ayude a responderla: cada hecho queda con su enlace y su fecha.</p>' +
@@ -110,7 +111,7 @@ window.ClioTema = function (c) {
       h += '<section class="ct-p" id="ct-' + esc(p.id) + '">' + (panel && panel.editar === p.id
         ? '<textarea class="ct-libre" rows="1" maxlength="240" data-ct-gq="' + k + '" aria-label="Pregunta">' + esc(p.texto) + '</textarea><div class="ca-actions"><button class="clio-btn" data-ct="listo">Listo</button>' + (i.guia.preguntas.length > 1 ? '<button class="clio-btn clio-btn--ghost" data-ct-borrar="' + esc(p.id) + '">Quitar la pregunta</button>' : '') + '</div>'
         : '<div class="ct-p-t"><h2 data-no-i18n>' + esc(p.texto) + '</h2>' + (ed ? '<button class="ca-more" data-ct-editar="' + esc(p.id) + '">Corregir</button>' : '') + '</div>') +
-        (hs.length ? '<ul class="ct-hechos">' + hs.map(function (n) { return hechoHtml(n, true); }).join('') + '</ul>' : '<p class="ca-muted">Todavía sin hechos guardados.</p>');
+        (hs.length ? '<details class="ct-guardados" data-ct-g="' + esc(p.id) + '"' + (abiertos[p.id] ? ' open' : '') + '><summary class="ca-more">Guardados en tu cuaderno: ' + hs.length + '</summary><ul class="ct-hechos">' + hs.map(function (n) { return hechoHtml(n, true); }).join('') + '</ul></details>' : '<p class="ca-muted">Todavía sin hechos guardados.</p>');
       if (ed) h += '<div class="ca-ex" role="group" aria-label="Dónde buscar">' + p.fuentes.map(function (id) { return chip(fuente(id)); }).join('') + '</div>' +
         '<details class="ct-mas"' + (ab && p.fuentes.indexOf(ab) < 0 ? ' open' : '') + '><summary class="ca-more">Buscar en otra fuente</summary><div class="ca-ex">' + otras.map(chip).join('') + '</div></details>' +
         (ab ? htmlPanel(p) : '');
@@ -191,14 +192,20 @@ window.ClioTema = function (c) {
     if (panel.f === 'snifa') h += '<p class="ca-help"><span>Copia del registro oficial hecha el</span> <span data-no-i18n>' + c.fecha(r.copiado) + '</span>. <span>No incluye procedimientos en curso ni cargos absueltos.</span> <a href="https://snifa.sma.gob.cl/Sancionatorio" target="_blank" rel="noopener">Ver procedimientos en el sitio oficial ↗</a></p><p class="ca-help">UTA es la unidad tributaria anual, la medida con que se fijan estas multas.</p>' +
       (r.hay_mas ? '<div class="ca-note ca-note--warn">Hay más sanciones de las que muestro. Usa palabras más precisas.</div>' : '');
     if (!panel.items.length) h += '<p>No encontré nada con esas palabras. Eso no prueba que no exista: prueba con otras palabras o con otro período.</p>';
+    // Lo guardado sale de la lista: queda solo lo que todavía se puede agregar.
+    var urls = {}; hechosDe(S.inv, p.id).forEach(function (n) { if (n.url) urls[n.url] = 1; });
+    var ya = panel.items.filter(function (x) { return urls[x.url]; }).length;
+    if (panel.items.length) h += '<p class="ca-help">Toca + para guardar en tu cuaderno lo que ayude a responder. Lo guardado sale de esta lista.</p>';
+    if (ya) h += '<p class="ct-ya" role="status"><span>Guardaste de esta búsqueda: ' + ya + '</span> <button class="ca-more" type="button" data-tab="nb">Ver el cuaderno</button></p>';
+    if (ya && ya === panel.items.length) h += '<p>Ya guardaste todo lo que encontré con esas palabras.</p>';
     panel.items.forEach(function (x, k) {
       if (x.disc && !(panel.items[k - 1] || {}).disc) h += htmlDisc();
-      var ya = hechosDe(S.inv, p.id).some(function (n) { return n.url === x.url; });
+      if (urls[x.url]) return;
       h += '<div class="ca-row"><div class="ca-row-main"><div class="ca-date">' + (x.fecha ? c.fecha(x.fecha) : 'sin fecha') + '</div><a href="' + esc(x.url) + '" target="_blank" rel="noopener" data-no-i18n lang="es">' + esc(x.titulo) + ' ↗</a>' +
         (x.parte ? '<p>' + (x.falta && x.falta.length ? 'El título no menciona: <b data-no-i18n>' + esc(x.falta.join(', ')) + '</b>' : 'Coincide solo con una parte de tus palabras.') + '</p>' : '') +
         (x.menciona && x.menciona.length ? '<p>Menciona: <b data-no-i18n>' + esc(x.menciona.join(', ')) + '</b></p>' : '') + (x.sub ? '<p data-no-i18n lang="es">' + esc(x.sub) + '</p>' : '') + (x.resumen ? '<p data-no-i18n lang="es">' + esc(x.resumen) + '</p>' : '') + (x.sancion ? htmlSancion(x.sancion) : '') +
         (x.boletin ? '<p><a href="#exp/' + encodeURIComponent(x.boletin) + '">Abrir su expediente en Clío</a></p>' : '') + '</div>' +
-        '<button class="ca-pin" data-ct-guardar="' + k + '" aria-pressed="' + ya + '" aria-label="Guardar como hecho"' + (ya ? ' disabled' : '') + '>' + (ya ? '✓' : '+') + '</button></div>';
+        '<button class="ca-pin" data-ct-guardar="' + k + '" aria-label="Guardar como hecho">+</button></div>';
     });
     if (panel.f === 'leyes' && !panel.items.some(function (x) { return x.disc; })) h += htmlDisc();
     if (r.sin_fecha && r.sin_fecha.length) h += '<details><summary class="ca-more">Noticias sin fecha verificable</summary><ul class="ct-hechos">' + r.sin_fecha.map(function (a) { return '<li><a href="' + esc(a.url) + '" target="_blank" rel="noopener" data-no-i18n>' + esc(a.titulo) + ' ↗</a></li>'; }).join('') + '</ul></details>';
@@ -206,23 +213,34 @@ window.ClioTema = function (c) {
     return h;
   }
 
-  /* ---------- Panorama: lo reunido, ordenado por fecha, y lo que falta ---------- */
+  /* ---------- Panorama: lo que falta primero y después lo reunido, en una línea de tiempo ---------- */
+  var TIPOS = { prensa: 'Prensa', congreso: 'Congreso', lobby: 'Lobby', sancion: 'Sanción', otra: 'Otra fuente' };
+  function tipoDe(n) {
+    var u = String(n.url || '');
+    return /infolobby|leylobby/i.test(u) || n.fuente === 'InfoLobby' ? 'lobby' : /snifa\.sma/i.test(u) ? 'sancion' : /bcn\.cl|camara\.cl|senado\.cl/i.test(u) ? 'congreso' : n.tipo_fecha ? 'prensa' : 'otra';
+  }
+  function puntoHtml(n) {
+    var t = tipoDe(n), tx = String(n.texto || '—'), largo = tx.length > 150;
+    return '<li class="ct-pt ct-pt--' + t + '"><p class="ct-pt-m"><span>' + (n.fecha_fuente ? c.fecha(n.fecha_fuente) : 'sin fecha') + '</span> <span class="ct-tipo">' + TIPOS[t] + '</span></p>' +
+      (largo ? '<details><summary data-no-i18n>' + esc(tx.slice(0, 140).replace(/\s+\S*$/, '')) + '…</summary><p data-no-i18n>' + esc(tx) + '</p></details>' : '<p data-no-i18n>' + esc(tx) + '</p>') +
+      (n.url ? '<a href="' + esc(/^https?:\/\//i.test(n.url) ? n.url : '#') + '" target="_blank" rel="noopener" data-no-i18n>' + esc(n.fuente || 'Fuente') + ' ↗</a>' : '<strong>Falta el enlace</strong>') + '</li>';
+  }
   function htmlPanorama(i) {
     var hs = i.notas.filter(function (n) { return n.capa === 'HECHO'; }), con = hs.filter(function (n) { return n.fecha_fuente; }).sort(function (a, b) { return a.fecha_fuente.localeCompare(b.fecha_fuente); });
     var sin = hs.filter(function (n) { return !n.fecha_fuente; }), hip = i.notas.filter(function (n) { return n.capa === 'HIPOTESIS'; });
     var faltan = i.guia.preguntas.filter(function (p) { return !hechosDe(i, p.id).length; }), h = '', anio = null;
     if (!hs.length) h += '<p class="ca-lead">Aquí verás en orden lo que vayas guardando, y qué falta por responder.</p>';
-    else h += '<h2>Lo que consta, en orden</h2><p class="ca-muted">Que algo haya pasado antes no prueba que causó lo que vino después.</p>';
+    if (hip.length) h += '<h2>Hipótesis (no probadas)</h2>' + hip.map(function (n) { return '<div class="ca-nota ca-nota--HIPOTESIS" data-no-i18n>' + esc(n.texto) + '</div>'; }).join('');
+    if (faltan.length) h += '<details class="ct-falta"' + (hs.length ? '' : ' open') + '><summary>Preguntas sin responder: ' + faltan.length + '</summary><ul class="ct-faltan">' + faltan.map(function (p) { return '<li><a href="#" data-ct-ir="' + esc(p.id) + '" data-no-i18n>' + esc(p.texto) + '</a></li>'; }).join('') + '</ul></details>';
+    if (hs.length) h += '<h2>Lo que consta, en orden</h2><p class="ca-muted">Que algo haya pasado antes no prueba que causó lo que vino después.</p>';
     con.forEach(function (n) {
       var a = n.fecha_fuente.slice(0, 4);
-      if (a !== anio) { h += (anio ? '</ul>' : '') + '<div class="ca-etapa"><span>' + a + '</span></div><ul class="ct-hechos ct-linea">'; anio = a; }
-      h += hechoHtml(n);
+      if (a !== anio) { h += (anio ? '</ul>' : '') + '<h3 class="ct-anio" data-no-i18n>' + a + '</h3><ul class="ct-tiempo">'; anio = a; }
+      h += puntoHtml(n);
     });
     if (anio) h += '</ul>';
-    if (sin.length) h += '<h2>Hechos sin fecha</h2><ul class="ct-hechos">' + sin.map(function (n) { return hechoHtml(n); }).join('') + '</ul>';
-    if (faltan.length) h += '<h2>Lo que falta por responder</h2><ul class="ct-faltan">' + faltan.map(function (p) { return '<li><a href="#" data-ct-ir="' + esc(p.id) + '" data-no-i18n>' + esc(p.texto) + '</a></li>'; }).join('') + '</ul>';
-    if (hip.length) h += '<h2>Hipótesis (no probadas)</h2>' + hip.map(function (n) { return '<div class="ca-nota ca-nota--HIPOTESIS" data-no-i18n>' + esc(n.texto) + '</div>'; }).join('');
-    else if (hs.length) h += '<p class="ca-help">Si tienes una explicación posible, anótala como hipótesis en el cuaderno. Así no se mezcla con los hechos.</p>';
+    if (sin.length) h += '<h2>Hechos sin fecha</h2><ul class="ct-tiempo">' + sin.map(puntoHtml).join('') + '</ul>';
+    if (hs.length && !hip.length) h += '<p class="ca-help">Si tienes una explicación posible, anótala como hipótesis en el cuaderno. Así no se mezcla con los hechos.</p>';
     return h;
   }
   // Campos que solo tiene un hecho de esta clase de investigación, dentro del cuaderno.
@@ -264,6 +282,7 @@ window.ClioTema = function (c) {
     else if (t.hasAttribute('data-ct-gq')) S.inv.guia.preguntas[+t.getAttribute('data-ct-gq')].texto = t.value;
     else if (t.id === 'ctPer') { panel.periodo = t.value; document.getElementById('ctFechaC').hidden = t.value !== 'fecha'; }
   });
+  root.addEventListener('toggle', function (ev) { var d = ev.target; if (d.matches && d.matches('details[data-ct-g]')) abiertos[d.getAttribute('data-ct-g')] = d.open; }, true);
   root.addEventListener('change', function (ev) {
     var t = ev.target; if (!t.hasAttribute('data-ct-si')) return;
     borrador.preguntas[+t.getAttribute('data-ct-si')].si = t.checked; borrador.tocado = true; guardarBorrador();
