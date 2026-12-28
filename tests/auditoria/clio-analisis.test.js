@@ -48,7 +48,6 @@ test('los titulares no se repiten y también citan sus hechos', () => {
   const i = inv(), h = A._hechosDe(i), t = (texto, hechos = ['H1']) => ({ texto, hechos });
   const r = A._leerTitulares({ titulares: [t('Vecinos denuncian residuos en el Mapocho'), t('vecinos denuncian residuos en el mapocho'), t('¿Quién controla las descargas al río?', ['H3']), t('Un informe registró 12 descargas', ['H2']), t('Hay 99 descargas', ['H2']), t('Ya visto')] }, h, i.guia.inquietud, ['ya visto']);
   assert.deepEqual(r.map(x => x.texto), ['Vecinos denuncian residuos en el Mapocho', '¿Quién controla las descargas al río?', 'Un informe registró 12 descargas']);
-  assert.equal(A._leerTitulares({ titulares: [t('Solo uno en el río')] }, h, i.guia.inquietud, []), null);
 });
 async function llamar(ruta, body = {}) {
   const res = { codigo: 200, status(c) { this.codigo = c; return this; }, json(o) { this.cuerpo = o; return this; }, set() {} };
@@ -56,7 +55,8 @@ async function llamar(ruta, body = {}) {
 }
 const conIA = async (respuesta, fn) => {
   const f = global.fetch, k = process.env.GROQ_API_KEY; process.env.GROQ_API_KEY = 'x'; const pedidos = [];
-  global.fetch = async (u, o) => { pedidos.push(JSON.parse(o.body)); return respuesta ? { ok: true, json: async () => ({ choices: [{ message: { content: JSON.stringify(respuesta) } }] }) } : { ok: false, status: 500 }; };
+  // La segunda lectura se reconoce por sus instrucciones; aprueba todo salvo que la prueba diga otra cosa.
+  global.fetch = async (u, o) => { const c = JSON.parse(o.body); pedidos.push(c); if (respuesta && /Revisas afirmaciones/.test(c.messages[0].content)) return { ok: true, json: async () => ({ choices: [{ message: { content: JSON.stringify(respuesta.revision || { revision: [1, 2, 3, 4].map(n => ({ n, respaldado: true, mismo_asunto: true })) }) } }] }) }; return respuesta ? { ok: true, json: async () => ({ choices: [{ message: { content: JSON.stringify(respuesta) } }] }) } : { ok: false, status: 500 }; };
   try { return await fn(pedidos); } finally { global.fetch = f; if (k === undefined) delete process.env.GROQ_API_KEY; else process.env.GROQ_API_KEY = k; }
 };
 test('el análisis se guarda aparte, solo lo ve su autor, y una falla no gasta cupo', async () => {
@@ -68,6 +68,25 @@ test('el análisis se guarda aparte, solo lo ve su autor, y una falla no gasta c
   actual = doc(inv({ estado: 'en_revision' })); await conIA(BUENO, async () => assert.equal((await llamar('post /ia/analisis/:id')).codigo, 409));
   actual = doc(inv({ estado: 'publicada', analisis: { huella: 'x' } })); assert.equal((await llamar('get /publicadas/:id')).cuerpo.analisis, undefined);
   usos.n = 1000; actual = doc(inv()); await conIA(BUENO, async () => { assert.equal((await llamar('post /ia/analisis/:id')).codigo, 429); assert.equal(usos.n, 1000); }); usos.n = 0;
+});
+test('una relación con hechos reales pero de asuntos distintos no se muestra', async () => {
+  actual = doc(inv()); usos.n = 0;
+  await conIA({ ...BUENO, revision: { revision: [{ n: 1, respaldado: true, mismo_asunto: false }, { n: 2, respaldado: true, mismo_asunto: true }] } }, async () => { const a = (await llamar('post /ia/analisis/:id')).cuerpo.analisis; assert.deepEqual([a.coincidencias.length, a.hipotesis.lectura, a.pasos.length], [0, 'no_alcanza', 1]); });
+  await conIA({ ...BUENO, revision: { revision: [{ n: 1, respaldado: true, mismo_asunto: true }] } }, async () => assert.equal((await llamar('post /ia/analisis/:id')).codigo, 502, 'una revisión incompleta no vale'));
+});
+test('la lectura de la hipótesis no puede ser la misma hipótesis', () => {
+  assert.equal(analizar({ hipotesis: { lectura: 'no_alcanza', texto: 'Faltan controles en verano', hechos: ['H3'] } }).hipotesis, null);
+});
+test('al decir dónde buscar se puede nombrar a un organismo público, no a una empresa', () => {
+  const l = d => A._leerContraste({ comprobar: 'Buscar fiscalizaciones de la Dirección General de Aguas o la DGA.', descartar: d, fuentes: [] }, 'Faltan controles');
+  assert.equal(l('Registros de la Superintendencia del Medio Ambiente con controles frecuentes.').fuentes.length, 0);
+  assert.throws(() => l('Un informe de Aguas Ficticias que lo niegue.'), /nombre nuevo/);
+});
+test('junta titulares de dos respuestas hasta tener cinco', async () => {
+  actual = doc(inv()); let v = 0; const f = global.fetch, k = process.env.GROQ_API_KEY; process.env.GROQ_API_KEY = 'x';
+  const tandas = [['Vecinos denuncian residuos', 'Denuncian residuos en el Mapocho', '¿Qué residuos hay en el río?'], ['Vecinos denuncian residuos', 'Residuos en el Mapocho preocupan a vecinos', '¿Quién responde por los residuos?', 'El río Mapocho, con denuncias de residuos']];
+  global.fetch = async () => ({ ok: true, json: async () => ({ choices: [{ message: { content: JSON.stringify({ titulares: tandas[v++ % 2].map(texto => ({ texto, hechos: ['H1'] })) }) } }] }) });
+  try { const l = (await llamar('post /ia/titulares/:id')).cuerpo.titulares.map(t => t.texto); assert.deepEqual([l.length, new Set(l).size, v], [5, 5, 2]); } finally { global.fetch = f; if (k === undefined) delete process.env.GROQ_API_KEY; else process.env.GROQ_API_KEY = k; }
 });
 test('los titulares no conocen la hipótesis', async () => {
   actual = doc(inv());

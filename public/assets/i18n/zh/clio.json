@@ -1079,5 +1079,6 @@
 "Solo se puede analizar una investigación que estés editando.": "只能分析你正在编辑的调查。",
 "La IA no pudo responder ahora. Tu investigación está guardada: intenta de nuevo en un momento.": "AI 暂时无法回答。你的调查已保存，请稍后再试。",
 "Llegaste al límite diario de ayuda con IA en Clío. Mañana se renueva. Tu investigación sigue guardada y puedes continuar a mano.": "你已达到 Clío 的每日 AI 限额，明天会重置。你的调查仍已保存，可以手动继续。",
-"Clío arma un borrador con lo que hay en la investigación: cada hecho con su fuente y cada hipótesis señalada como tal. La IA solo propone titulares. Edítalo a tu gusto antes de compartirlo.": "Clío 用调查中的内容生成草稿：每条事实附来源，每个假设都会标明。AI 只负责提出标题。分享前可随意修改。"
+"Clío arma un borrador con lo que hay en la investigación: cada hecho con su fuente y cada hipótesis señalada como tal. La IA solo propone titulares. Edítalo a tu gusto antes de compartirlo.": "Clío 用调查中的内容生成草稿：每条事实附来源，每个假设都会标明。AI 只负责提出标题。分享前可随意修改。",
+"Por ahora no hay una relación clara entre tus hechos.": "目前你的事实之间还没有明确的联系。"
 }
