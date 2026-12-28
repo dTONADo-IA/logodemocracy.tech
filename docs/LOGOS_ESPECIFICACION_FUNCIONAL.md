@@ -41,7 +41,7 @@ Estos principios rigen todo el comportamiento de Logos y son verificables en la 
 3. El desacuerdo bien descrito es éxito. Logos nunca fuerza resolución artificial ni oculta desacuerdos persistentes.
 4. Neutralidad ≠ equivalencia. Logos puede señalar diferencias de evidencia o coherencia sin declarar ganador.
 5. Transparencia de proceso. El usuario sabe en todo momento qué está haciendo Logos, qué significa lo que ve y qué puede hacer a continuación.
-6. Progresividad cognitiva, no bloqueo funcional. Logos presenta el análisis en un orden cognitivamente recomendado, pero el usuario puede acceder a cualquier etapa. Si accede a una etapa que requiere validaciones previas no realizadas, Logos lo señala y marca el resultado como provisional.
+6. Confirmación antes del análisis. Logos primero reconstruye las dos posiciones y pregunta si son fieles. El análisis (acuerdos, desacuerdos, convergencias y síntesis) exige que ambas estén confirmadas y usa exactamente esos textos. Corregir una posición la deja sin confirmar, no toca la otra y borra el análisis anterior. Con el análisis listo, el usuario puede ir a cualquier etapa. (Acordado el 28 de diciembre de 2026; antes se permitía un resultado provisional.)
 7. Autonomía del usuario. El usuario conserva autoridad sobre su propia posición; toda reconstrucción es confirmable, corregible o rechazable.
 8. Actualización dinámica. Nueva información provoca reanálisis, nunca sobrescritura silenciosa.
 9. Separación de niveles cognitivos. Logos distingue explícitamente entre aquello que proviene directamente del material (representación), aquello que infiere de él (inferencia) y aquello que genera a partir de la relación entre materiales (generación).
@@ -967,7 +967,7 @@ Significado del output "Así se relacionan estas posiciones; estas son las propu
 Transiciones posibles → Comparar — Preparación (para añadir documentos), → Comparar — Steelman, → Comparar — Profundizar, → Final
 Condiciones de transición Acción del usuario
 Datos que deben conservarse Todo el estado: documentos, reconstrucciones, validaciones, síntesis, etc.
-Errores/casos límite Síntesis generativa ausente → mostrar mensaje explícito; agregar documento nuevo → reactualizar y señalar cambios y continuidades; usuario solicita síntesis generativa sin validar reconstrucciones → Logos advierte que el fundamento es provisional
+Errores/casos límite Síntesis generativa ausente → mostrar mensaje explícito; agregar documento nuevo → reactualizar y señalar cambios y continuidades; usuario solicita síntesis generativa sin validar reconstrucciones → Logos pide confirmarlas primero
 
 23.4 Estado: Deliberar — Sesión
 
@@ -1014,7 +1014,7 @@ Significado del output "Esto es lo que podría emerger de la relación entre est
 Transiciones posibles → Análisis (para continuar), → Preparación (para agregar info), → Final
 Condiciones de transición Acción del usuario
 Datos que deben conservarse Síntesis, evaluaciones, fundamento, nivel de procedencia
-Errores/casos límite Si no existe síntesis, mostrar mensaje de ausencia; no forzar; si el usuario no ha validado reconstrucciones, Logos advierte que el fundamento es provisional
+Errores/casos límite Si no existe síntesis, mostrar mensaje de ausencia; no forzar; sin confirmar ambas reconstrucciones no hay análisis
 
 ---
 
@@ -1084,7 +1084,7 @@ Transiciones clave:
 · En Modalidad B, desde cualquier punto → "Análisis intermedio" (bajo demanda).
 · En cualquier punto → "Finalización" (temporal o definitiva).
 
-Regla de progresividad: Logos presenta las etapas en orden cognitivo recomendado, pero el usuario puede acceder a cualquier etapa. Si accede a una etapa que requiere validaciones previas no realizadas, Logos lo advierte y marca el resultado como provisional.
+Regla de progresividad: Logos presenta las etapas en orden cognitivo recomendado, y el análisis exige confirmar antes las dos reconstrucciones.
 
 ---
 
@@ -1297,7 +1297,7 @@ Estas preguntas deben responderse antes de programar y no están determinadas po
 31.5 Salida de Logos
 
 · ¿El usuario ve el análisis completo en una sola pantalla o se navega progresivamente?
-· ¿Cómo se maneja la "progresividad" si el usuario puede saltar etapas? (¿avisos? ¿marcado de provisionalidad?)
+· ¿Cómo se maneja la "progresividad" si el usuario puede saltar etapas? (¿avisos? ¿marcado de provisionalidad?) Resuelto: ver el principio 6.
 
 31.6 Integración con SOPHIA
 

@@ -57,11 +57,8 @@ test('el lector entrega al tutor la parte que se está leyendo', () => {
 });
 
 test('Logos muestra la mejor versión de cada posición, con su título traducido', () => {
-  const js = leer('assets/js/logos.js'), k = 'La mejor versión de cada posición';
-  assert.match(js, /mutualUnderstanding,\s+steelman,/);
-  assert.ok(js.includes(k));
-  // Lo que ve la persona es el recorrido paso a paso.
-  assert.match(leer('assets/js/logos-recorrido.js'), /cardComprension\(ctx\), cardMejorVersion\(ctx\)/);
+  const k = 'La mejor versión de cada posición';
+  assert.ok(leer('assets/js/logos-recorrido.js').includes(`mas('${k}', (m.a`));
   for (const l of ['en', 'pt', 'fr', 'de', 'it', 'ru', 'zh', 'ja', 'ar', 'hi', 'sw', 'zu']) {
     assert.ok(JSON.parse(leer(`assets/i18n/${l}/logos.json`))[k], l);
   }

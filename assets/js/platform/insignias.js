@@ -201,7 +201,7 @@
 
   // ───────── Módulos sin evidencia en el servidor: se observan sus llamadas ─────────
   var REGLAS_API = [
-    { re: /\/api\/logos\/compare(\?|$)/, metodo: 'POST', cuenta: 'logos', metas: { 1: 'logos-primero', 3: 'logos-tres' } },
+    { re: /\/api\/logos\/analizar(\?|$)/, metodo: 'POST', cuenta: 'logos', metas: { 1: 'logos-primero', 3: 'logos-tres' } },
     { re: /\/api\/sophia\/evaluate(\?|$)/, metodo: 'POST', cuenta: 'sophia', metas: { 1: 'sophia-primero', 3: 'sophia-tres' } },
     { re: /\/api\/clio\/investigaciones\/?(\?|$)/, metodo: 'POST', cuenta: 'clio-inv', metas: { 1: 'clio-primera' } },
     { re: /\/api\/clio\/investigaciones\/[^/]+\/enviar(\?|$)/, metodo: 'POST', cuenta: 'clio-env', metas: { 1: 'clio-enviada' } },

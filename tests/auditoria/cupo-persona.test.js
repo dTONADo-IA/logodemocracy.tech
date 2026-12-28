@@ -70,7 +70,7 @@ test('sin base de datos deja pasar (el presupuesto total sigue bloqueando)', asy
 test('las rutas que gastan IA tienen el cupo, y evaluate-cached es solo de administración', () => {
   const app = fs.readFileSync(path.join(RAIZ, 'app.js'), 'utf8');
   assert.match(app, /"\/api\/sophia\/evaluate",\s*cupoIA\("sophia"/);
-  assert.match(app, /"\/api\/logos\/compare",\s*cupoIA\("logos"/);
+  assert.match(fs.readFileSync(path.join(RAIZ, 'modules/logosRutas.js'), 'utf8'), /'\/reconstruir', cupoIA\('logos'/);
   assert.match(app, /"\/api\/sophia\/evaluate-cached",\s*authenticate,\s*soloAdmin,/);
   const rf = fs.readFileSync(path.join(RAIZ, 'logodemocracy-api/src/routes/rfRoutes.js'), 'utf8');
   assert.match(rf, /'\/process', cupoTutor/); assert.match(rf, /'\/message', cupoTutor/);

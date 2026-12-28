@@ -59,4 +59,4 @@ function cupoIA(modulo, valida) {
 
 const texto = v => typeof v === 'string' && v.trim().length > 0;
 
-module.exports = { cupoIA, texto, CUPOS, MENSAJE_CUENTA, MENSAJE_CLAVE, MENSAJE_INVITADO };
+module.exports = { cupoIA, seguirConClavePropia, texto, CUPOS, MENSAJE_CUENTA, MENSAJE_CLAVE, MENSAJE_INVITADO };
