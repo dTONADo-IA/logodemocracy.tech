@@ -145,7 +145,7 @@ window.ClioTema = function (c) {
       return { titulo: a.titulo, sub: a.medio, resumen: a.resumen, fecha: a.fecha, url: a.url, nota: { texto: 'Noticia: «' + a.titulo + '»', fuente: a.medio, tipo_fecha: a.tipo_fecha || null } };
     });
     if (f === 'lobby') return ((r.temas && r.temas.audiencias) || []).map(function (a) {
-      return { menciona: a.menciona, titulo: a.autoridad, sub: a.asistentes, resumen: a.materia, fecha: a.fecha, url: a.url, nota: { texto: c.textoAudiencia(a), fuente: 'InfoLobby' } };
+      return { menciona: a.menciona, rep: a.representados || '', titulo: a.autoridad, sub: a.asistentes, resumen: a.materia, fecha: a.fecha, url: a.url, nota: { texto: c.textoAudiencia(a), fuente: 'InfoLobby' } };
     });
     if (f === 'snifa') return (r.sanciones || []).map(function (a) {
       var h = a.hecho.length > 300 ? a.hecho.slice(0, 299) + '…' : a.hecho.replace(/\.$/, '');

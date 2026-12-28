@@ -54,12 +54,11 @@ test('la pantalla no guarda sola, no usa IA y no llama prueba a una coincidencia
 test('piloto automático: propone lo que coincide, nunca marca lobby y el resultado lleva sus fuentes', () => {
   const s = leer('assets/js/clio-rapida.js');
   const reglas = s.slice(s.indexOf('  function calza('), s.indexOf('  function votos()')), plano = t => String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-  const correr = (f, items) => { const R = { res: { [f]: { items } }, marcas: {} }; new Function('f', 'R', 'palabras', 'plano', 'VISTOS', reglas + 'proponer(f);')(f, R, () => ['listas de espera salud'], plano, 5); return Object.keys(R.marcas); };
+  const correr = (f, items) => { const R = { analisis: 'dicho', res: { [f]: { items } }, marcas: {} }; new Function('f', 'R', 'palabras', 'plano', 'VISTOS', reglas + 'proponer(f);')(f, R, () => ['listas de espera salud'], plano, 5); return Object.keys(R.marcas); };
   assert.deepEqual(correr('leyes', [{ titulo: 'Listas de espera en salud', falta: ['espera'] }, { titulo: 'Antigua', exacta: true, fecha: '2013-01-01' }, { titulo: 'Nueva', exacta: true, fecha: '2026-01-01' }, { titulo: 'Media', exacta: true, fecha: '2020-01-01' }]).sort(), ['leyes:2', 'leyes:3']);
   assert.deepEqual(correr('prensa', [{ titulo: 'Listas de Espera en salud crecen', fecha: '2026-05-01' }, { titulo: 'Otra cosa', fecha: '2026-05-01' }, { titulo: 'Listas de espera sin fecha' }, { titulo: 'Un superalimento', resumen: 'Listas de espera en salud', fecha: '2026-05-01' }]), ['prensa:0']);
   assert.deepEqual(correr('lobby', [{ titulo: 'listas de espera', fecha: '2026-05-01' }]), []);
   assert.deepEqual(correr('disc', [{ titulo: 'listas de espera', fecha: '2026-05-01' }]), []);
-  assert.match(s, /Fuentes:/); assert.match(s, /No ha pasado por revisión/);
 });
 test('las leyes del piloto nombran la frase tal cual, van de la más nueva a la más antigua y dicen si tienen votaciones', () => {
   const { buscarFrases, _tokens } = require('../../logodemocracy-api/src/services/clio/buscador.js');

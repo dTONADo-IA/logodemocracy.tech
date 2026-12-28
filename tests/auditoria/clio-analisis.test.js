@@ -112,6 +112,13 @@ test('un titular no pone el tema ni un lugar en un hecho que no los nombra', () 
   assert.deepEqual([l('La audiencia trató sobre plásticos en ríos', ['H1']), l('¿Qué dijo la audiencia sobre el Mapocho?', ['H1']), l('Audiencia sobre plásticos en la costa', ['H1'])], [0, 0, 0]);
   assert.deepEqual([l('La audiencia trató sobre plásticos en el mar', ['H1']), l('Residuos farmacéuticos en el río Mapocho, informa una radio', ['H2'])], [1, 1]);
 });
+test('un titular no exagera lo que dice su hecho', () => {
+  const h = [{ id: 'H1', ref: 'a', texto: 'Proyecto de ley que establece normas de eficiencia hídrica', fuente: 'Cámara' }, { id: 'H2', ref: 'b', texto: 'La Cámara aprobó el proyecto y avanza al Senado', fuente: 'Radio' }];
+  const l = (texto, hechos) => A._leerTitulares({ titulares: [{ texto, hechos }] }, h, 'el agua', []).length;
+  assert.deepEqual([l('Proyecto de eficiencia hídrica avanza en la Cámara', ['H1']), l('Cámara impulsa normas de eficiencia hídrica', ['H1']), l('Cámara, involucrada en proyecto de eficiencia', ['H1'])], [0, 0, 0]);
+  assert.deepEqual([l('Un proyecto propone normas de eficiencia hídrica', ['H1']), l('Cámara aprueba proyecto, que avanza al Senado', ['H2'])], [1, 0]);
+  assert.equal(l('Proyecto avanza al Senado tras aprobarse en la Cámara', ['H2']), 1);
+});
 test('ninguna llamada de Clío usa el modelo que Groq retiró', () => {
   for (const f of ['asistente', 'iaClio']) assert.doesNotMatch(leer(`logodemocracy-api/src/services/clio/${f}.js`), /llama-3\.3/);
 });

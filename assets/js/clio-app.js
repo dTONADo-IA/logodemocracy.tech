@@ -88,6 +88,8 @@
 
   function origen(x) { return x.boletin ? '<span>Boletín ' + esc(x.boletin) + '</span>' : '<span>Investigación desde una pregunta</span>'; }
 
+  // Con el camino rápido activo, primero se elige entre rápido y completo.
+  function camino(q) { return window.LDModulos && LDModulos.activo('clio-rapida') && q.length >= 5 ? '#caminos/' : '#tema/'; }
   /* ---------- portada ---------- */
   function vPortada() {
     root.innerHTML = '<header class="cl-cab"><div class="cl-w">' +
@@ -103,13 +105,13 @@
         '</section>' +
       '<p class="ca-muted">Cada investigación pasa por revisión antes de publicarse. Así se cuida que cada afirmación tenga su fuente.</p>' +
     '</div>';
-    document.getElementById('caBuscarF').addEventListener('submit', function (e) { e.preventDefault(); var q = document.getElementById('caQ').value.trim(); if (q) go((/^[\d.]+(-\d+)?$/.test(q) ? '#buscar/' : '#tema/') + encodeURIComponent(q)); });
+    document.getElementById('caBuscarF').addEventListener('submit', function (e) { e.preventDefault(); var q = document.getElementById('caQ').value.trim(); if (q) go((/^[\d.]+(-\d+)?$/.test(q) ? '#buscar/' : camino(q)) + encodeURIComponent(q)); });
     LDModulos.listo.then(function () {
       var d = document.getElementById('caRapida'); if (!d || !LDModulos.activo('clio-rapida')) return;
-      d.innerHTML = '<p class="ca-help"><span>¿Tienes poco tiempo?</span> <button type="button" class="ca-more" id="caRapidaB">Usar el piloto automático</button></p>';
-      document.getElementById('caRapidaB').addEventListener('click', function () { var q = document.getElementById('caQ'); if (q.value.trim().length < 5) return go('#rapida'); Rapida.partir(q.value); });
+      d.innerHTML = '<p class="ca-help"><span>¿Tienes poco tiempo?</span> <button type="button" class="ca-more" id="caRapidaB">Ver los temas preparados</button></p>';
+      document.getElementById('caRapidaB').addEventListener('click', function () { go('#rapida'); });
     });
-    root.querySelectorAll('[data-q]').forEach(function (b) { b.addEventListener('click', function () { go('#tema/' + encodeURIComponent(b.getAttribute('data-q'))); }); });
+    root.querySelectorAll('[data-q]').forEach(function (b) { b.addEventListener('click', function () { var q = b.getAttribute('data-q'); go(camino(q) + encodeURIComponent(q)); }); });
     api('/publicadas').then(function (l) {
       var ul = document.getElementById('caPub'); if (!ul || !l || !l.length) return;
       ul.insertAdjacentHTML('beforeend', l.map(function (x) {
@@ -1025,6 +1027,13 @@
   var FORMATOS = [['breve', 'Publicación breve'], ['hilo', 'Hilo'], ['video', 'Guion de video'], ['articulo', 'Artículo']];
   function recorta(s, n) { s = String(s || '').replace(/\s+/g, ' ').trim(); return s.length > n ? s.slice(0, n - 1).replace(/\s+\S*$/, '') + '…' : s; }
   function punto(s) { s = String(s || '').trim(); return !s || /[.!?…]$/.test(s) ? s : s + '.'; }
+  function lamina(i) {
+    var X = LDCruces, p = i.pistas.filter(function (x) { return x.capa === 'HECHO'; }).map(function (x) { return { t: (x.fecha ? fechaEs(x.fecha) + ': ' : '') + x.titulo, f: 'expediente oficial', d: x.fecha }; })
+      .concat(i.notas.filter(function (n) { return n.capa === 'HECHO' && n.url; }).map(function (n) { return { t: n.texto, f: n.fuente, d: n.fecha_fuente }; })).sort(function (a, b) { return String(a.d || '9').localeCompare(String(b.d || '9')); });
+    var hip = i.notas.filter(function (n) { return n.capa === 'HIPOTESIS' && n.texto; })[0], publicada = i.estado === 'publicada';
+    return { titulo: X.corta(i.titulo || i.tituloProyecto || i.pregunta || 'Investigación', 160), sub: 'Investigación con datos públicos', puntos: p.map(function (x) { return { t: X.corta(x.t, 230), f: x.f }; }), cruce: i.conclusion ? X.corta(i.conclusion, 260) : '',
+      falta: !i.conclusion && hip ? 'Hipótesis, todavía no probada: ' + X.corta(hip.texto, 200) : '', pie: publicada ? 'Revisada y publicada en Clío, LogoDemocracy.' : X.FIRMA };
+  }
   function redactar(i, formato) {
     var hechos = i.pistas.filter(function (p) { return p.capa === 'HECHO'; }).sort(function (a, b) { return String(a.fecha || '9').localeCompare(String(b.fecha || '9')); })
       .map(function (p) { return { t: (p.fecha ? fechaEs(p.fecha) + ': ' : '') + p.titulo + (p.tipo === 'votacion' && p.detalle ? ' (' + p.detalle + ')' : ''), c: p.comentario, u: p.url }; })
@@ -1092,8 +1101,9 @@
     h += '<div class="ca-ex" role="group" aria-label="Formato">' + FORMATOS.map(function (f) { return '<button class="ca-chip" data-formato="' + f[0] + '" aria-pressed="' + (S.formato === f[0]) + '">' + f[1] + '</button>'; }).join('') + '</div>' +
       (/^es/.test(document.documentElement.lang || 'es') ? '' : '<p class="ca-help">El borrador se escribe en español, como los datos oficiales.</p>') +
       '<label class="ca-lab" for="caContTxt">Tu borrador</label><textarea id="caContTxt" class="ca-cont-txt">' + esc(redactar(i, S.formato)) + '</textarea>' +
-      '<div class="ca-actions"><button class="clio-btn clio-btn--primary" data-act="copiar-cont">Copiar el texto</button><button class="clio-btn" data-act="bajar-cont">Descargar como archivo</button></div><p class="ca-save" id="caContMsg" aria-live="polite" style="text-align:left"></p></div>';
+      '<div class="ca-actions"><button class="clio-btn clio-btn--primary" data-act="copiar-cont">Copiar el texto</button><button class="clio-btn" data-act="bajar-cont">Descargar como archivo</button></div><p class="ca-save" id="caContMsg" aria-live="polite" style="text-align:left"></p>' + (window.LDModulos && LDModulos.activo('clio-rapida') ? LDLamina.html('caLam') : '') + '</div>';
     root.innerHTML = h;
+    LDLamina.montar(root, 'caLam', lamina(i));
   }
 
   function vRevision() {
@@ -1129,7 +1139,7 @@
     if (r !== 'exp' && r !== 'inv') { S.inv = null; S.exp = null; S.tab = 'exp'; S.abiertas = {}; S.senadoForm = false; S.senadoPrev = null; S.senadoManual = false; S.senadoPaso = 1; S.cv = null; S.prensa = null; S.lobby = null; S.textos = null; S.par = null; }
     if (r === 'buscar') vBuscar(arg);
     else if (r === 'tema') Tema.vTema(arg);
-    else if (r === 'rapida' || r === 'opiniones') { cargando(); LDModulos.listo.then(function () { if (location.hash === aqui) r === 'rapida' ? Rapida.ver(arg) : Rapida.opiniones(); }); }
+    else if (r === 'rapida' || r === 'caminos' || r === 'opiniones') { cargando(); LDModulos.listo.then(function () { if (location.hash === aqui) r === 'rapida' ? Rapida.ver(arg) : r === 'caminos' ? Rapida.caminos(arg) : Rapida.opiniones(); }); }
     else if (r === 'exp') vMesa(arg, null);
     else if (r === 'inv') vMesa(null, arg);
     else if (r === 'mis') vMis();

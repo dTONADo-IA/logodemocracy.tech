@@ -125,10 +125,17 @@ function ajeno(texto, citados, tema) {
   const hay = formas(citados), no = new Set([...formas(tema), ...formas(LUGARES)]);
   return [...formas(texto)].some(t => no.has(t) && !hay.has(t));
 }
+// Palabras que agregan una valoración, un papel o un resultado: solo pasan si el hecho citado también las dice.
+// La IA real escribió que un proyecto «avanza» y que una secretaría está «involucrada», cuando solo constaba que existían.
+const ABULTA = ['avanz', 'impuls', 'involucr', 'lider', 'encabez', 'promuev', 'promov', 'respald', 'apoy', 'logr', 'fren', 'bloque', 'aprob', 'aprueb', 'rechaz', 'retras', 'demor', 'estanc', 'urg', 'alarm', 'crisis', 'escandal', 'polemic', 'ocult', 'revel', 'histori', 'grave', 'masiv', 'desat', 'golpe', 'exig', 'acus'];
+function abulta(texto, citados) {
+  const de = s => (plano(s).match(/\S+/g) || []), raices = l => new Set(ABULTA.filter(r => l.some(w => w.startsWith(r))));
+  const hay = raices(de(citados)); return [...raices(de(texto))].some(r => !hay.has(r));
+}
 function leerTitulares(j, hechos, tema, evitar) {
   const por = Object.fromEntries(hechos.map(h => [h.id, h])), vistos = new Set((evitar || []).map(plano));
   const l = (Array.isArray(j.titulares) ? j.titulares : []).map(x => ({ texto: limpio(x && x.texto, 140).replace(/^["«“]|["»”.]$/g, ''), ids: [...new Set((Array.isArray(x && x.hechos) ? x.hechos : []).map(String))] }))
-    .filter(x => { const k = plano(x.texto); if (vistos.has(k) || x.texto.length > 110 || !x.ids.length || !x.ids.every(id => por[id])) return false; vistos.add(k); const citados = x.ids.map(id => `${por[id].texto} ${por[id].fecha || ''} ${por[id].fuente}`).join(' '); return !ajeno(x.texto, citados, tema) && sinInventos(x.texto, citados); })
+    .filter(x => { const k = plano(x.texto); if (vistos.has(k) || x.texto.length > 110 || !x.ids.length || !x.ids.every(id => por[id])) return false; vistos.add(k); const citados = x.ids.map(id => `${por[id].texto} ${por[id].fecha || ''} ${por[id].fuente}`).join(' '); return !ajeno(x.texto, citados, tema) && !abulta(x.texto, citados) && sinInventos(x.texto, citados); })
     .slice(0, 12).map(x => ({ texto: x.texto, hechos: x.ids.map(id => por[id].ref) }));
   return l;
 }
@@ -153,7 +160,7 @@ async function titulares(inv, evitar) {
 ${COMUN}
 - Propón 12 titulares distintos entre sí, de hasta 100 letras: algunos afirman lo que consta y otros son preguntas abiertas.
 - Cada uno cita por su id los hechos en que se basa y usa solo lo que dicen esos hechos. Si un hecho no nombra el tema, un río, el mar u otro lugar, su titular tampoco.
-- Sin exagerar, sin signos de exclamación y sin dar por probado lo que no lo está. Si un medio publicó algo, di que lo informó ese medio: no es el autor del estudio ni de los datos.
+- Sin exagerar: que algo exista no significa que avance, y recibir una reunión no es estar involucrado. Sin signos de exclamación y sin dar por probado lo que no lo está. Si un medio publicó algo, di que lo informó ese medio: no es el autor del estudio ni de los datos.
 - Una pregunta no puede dar por hecho algo que los hechos no dicen, ni unir hechos de asuntos distintos.
 Responde SOLO con JSON: {"titulares":[{"texto":"...","hechos":["H1"]}]}`;
   // Se piden, se revisan y, si no alcanzan cinco, se piden otra vez. Si quedan menos, se muestran esos: no se rellena.
