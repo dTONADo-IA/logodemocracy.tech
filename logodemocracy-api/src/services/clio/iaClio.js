@@ -1,0 +1,34 @@
+// Clío · Pide un JSON a la IA (Groq y, si falla, Gemini) dentro del presupuesto diario.
+// `leer` valida la respuesta: si devuelve null, se intenta con el modelo siguiente.
+'use strict';
+async function pedirJSON({ etapa, mensajes, leer, maxTokens = 1500, ms = 12000 }) {
+  const { conPresupuesto } = require('../../../../modules/presupuestoIA');
+  const groq = process.env.GROQ_API_KEY, gemini = require('../../../../modules/geminiActivo')() ? process.env.GEMINI_API_KEY : null, intentos = [];
+  if (groq) for (const m of [process.env.CLIO_GROQ_MODEL, 'openai/gpt-oss-120b', 'llama-3.3-70b-versatile'].filter(Boolean)) intentos.push({ prov: 'groq', url: 'https://api.groq.com/openai/v1/chat/completions', clave: groq, modelo: m, maxTokens, ms });
+  if (gemini) intentos.push({ prov: 'gemini', url: 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions', clave: gemini, modelo: process.env.CLIO_GEMINI_MODEL || 'gemini-flash-latest', maxTokens: maxTokens + 1500, ms: 15000 });
+  let ultimo = new Error('La IA no está configurada.');
+  const limite = Date.now() + 50000;   // Vercel corta a los 60 s
+  for (const x of intentos) {
+    const queda = limite - Date.now(); if (queda < 3000) break;
+    try {
+      const r = await conPresupuesto({ modulo: 'clio', etapa, proveedor: x.prov, modelo: x.modelo, mensajes, maxTokens: x.maxTokens }, async () => {
+        const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), Math.min(x.ms, queda));
+        try {
+          const resp = await fetch(x.url, { method: 'POST', signal: ctl.signal, headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + x.clave },
+            body: JSON.stringify({ model: x.modelo, messages: mensajes, temperature: 0.3, max_tokens: x.maxTokens, response_format: { type: 'json_object' } }) });
+          const j = resp.ok ? await resp.json() : null;
+          return { status: resp.ok ? 200 : resp.status, j, uso: j && j.usage };
+        } catch (e) { return { status: 0, vencida: e.name === 'AbortError', error: e }; }
+        finally { clearTimeout(t); }
+      });
+      const txt = r.j && r.j.choices && r.j.choices[0] && r.j.choices[0].message && r.j.choices[0].message.content;
+      let j = null; if (txt) try { j = JSON.parse(txt); } catch (e) { const m = String(txt).match(/\{[\s\S]*\}/); try { j = m && JSON.parse(m[0]); } catch (e2) { j = null; } }
+      const bueno = j && leer(j);
+      if (bueno) return bueno;
+      ultimo = r.error || new Error(r.status === 200 ? 'respuesta sin respaldo suficiente' : x.prov + ' ' + r.status);
+    } catch (e) { ultimo = e; }
+  }
+  if (ultimo.code === 'AI_DAILY_LIMIT_REACHED') throw ultimo;
+  throw Object.assign(new Error('La IA no pudo responder ahora. Tu investigación está guardada: intenta de nuevo en un momento.'), { status: 502, causa: ultimo.message });
+}
+module.exports = { pedirJSON };

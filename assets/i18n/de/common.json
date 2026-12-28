@@ -332,5 +332,7 @@
 "Municipal: vecinos y municipio": "Kommunal: Nachbarschaft und Rathaus",
 "Los vecinos cuentan problemas y hacen preguntas. El municipio responde, pero no puede borrarlas. Usa una comuna ficticia. No usa IA.": "Nachbarn melden Probleme und stellen Fragen. Das Rathaus antwortet, kann sie aber nicht löschen. Mit einer erfundenen Gemeinde und ohne KI.",
 "Talento: pensar mejor con IA": "Talent: besser denken mit KI",
-"Demostración con un caso ficticio: la persona lleva mensajes entre dos IA, comprueba el resultado y resuelve otro caso sin ayuda. No guarda datos ni usa IA.": "Demo mit einem erfundenen Fall: Die Person überbringt Nachrichten zwischen zwei KIs, prüft das Ergebnis und löst einen weiteren Fall ohne Hilfe. Speichert keine Daten und nutzt keine KI."
+"Demostración con un caso ficticio: la persona lleva mensajes entre dos IA, comprueba el resultado y resuelve otro caso sin ayuda. No guarda datos ni usa IA.": "Demo mit einem erfundenen Fall: Die Person überbringt Nachrichten zwischen zwei KIs, prüft das Ergebnis und löst einen weiteren Fall ohne Hilfe. Speichert keine Daten und nutzt keine KI.",
+"Clío: hipótesis, análisis y titulares": "Clío: Hypothese, Analyse und Schlagzeilen",
+"Se parte con una hipótesis; la IA propone cómo comprobarla, relaciona los hechos guardados y sugiere titulares. Todo cita sus hechos. Gasta IA.": "Man beginnt mit einer Hypothese; die KI schlägt Prüfwege vor, verknüpft gespeicherte Fakten und schlägt Schlagzeilen vor. Alles nennt seine Fakten. Verbraucht KI."
 }

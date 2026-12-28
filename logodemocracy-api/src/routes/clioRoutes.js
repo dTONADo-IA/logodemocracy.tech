@@ -12,6 +12,7 @@ const Inv = require('../models/ClioInvestigacion');
 const estante = require('../services/clio/estante');
 const asistente = require('../services/clio/asistente');
 const guia = require('../services/clio/guia');
+const analisis = require('../services/clio/analisis');
 const { ClioUsoIA, ClioPedido } = require('../models/ClioUsoIA');
 const { buscarLobby } = require('../services/clio/lobby');
 const { limitar, clientIp, num } = require('../middlewares/rateLimit');
@@ -42,11 +43,12 @@ function vista(inv, conSnapshot) {
   const out = { ...o, id: String(o._id), checklist: revisar(o), config: estante.validarConfig(o.config || estante.configPorDefecto()) };
   delete out._id; delete out.__v;
   if (!conSnapshot) delete out.snapshot;
+  if (out.analisis) out.analisis = { ...out.analisis, al_dia: out.analisis.huella === analisis.huella(o) };
   return out;
 }
 function publica(inv) {
   const o = vista(inv, true);
-  delete o.userId; delete o.revision; delete o.checklist; delete o.chat;
+  delete o.userId; delete o.revision; delete o.checklist; delete o.chat; delete o.analisis;
   return o;
 }
 
@@ -236,7 +238,8 @@ router.post('/investigaciones', db, async (req, res) => {
     const boletin = deTema ? null : corto(req.body.boletin, 20).trim();
     const n = await Inv.countDocuments({ userId: req.user._id, estado: { $nin: ['publicada', 'cerrada'] } });
     if (n >= 30) return res.status(400).json({ error: 'Tienes 30 investigaciones abiertas. Cierra o borra alguna antes de empezar otra.' });
-    const inv = await Inv.create({ userId: req.user._id, autorNombre: req.user.display_name || req.user.name, boletin, ...(deTema ? { guia: deTema, pregunta: deTema.inquietud } : { tituloProyecto: corto(req.body.tituloProyecto, 600) }) });
+    const hip = deTema ? guia.limpio(req.body.hipotesis, 600) : '';
+    const inv = await Inv.create({ userId: req.user._id, autorNombre: req.user.display_name || req.user.name, boletin, ...(deTema ? { guia: deTema, pregunta: deTema.inquietud, ...(hip ? { notas: [{ id: crypto.randomUUID(), capa: 'HIPOTESIS', texto: hip, contraste: '' }] } : {}) } : { tituloProyecto: corto(req.body.tituloProyecto, 600) }) });
     res.status(201).json(vista(inv));
   } catch (e) { err(res, e); }
 });
@@ -288,7 +291,7 @@ router.put('/investigaciones/:id', db, async (req, res) => {
       id: corto(n.id, 40) || crypto.randomUUID(), capa: ['HECHO', 'HIPOTESIS', 'PREGUNTA'].includes(n.capa) ? n.capa : 'PREGUNTA',
       texto: corto(n.texto, 2000), url: n.url ? corto(n.url, 600) : null, fuente: n.fuente ? corto(n.fuente, 200) : null,
       fecha_fuente: n.fecha_fuente && fuentes.fechaISO(String(n.fecha_fuente)) || null, tipo_fecha: ['publicacion', 'registro_gdelt'].includes(n.tipo_fecha) ? n.tipo_fecha : null,
-      contraste: n.contraste ? corto(n.contraste, 1000) : null, pregunta_id: n.pregunta_id ? corto(n.pregunta_id, 20) : null, creada: n.creada || new Date()
+      contraste: n.contraste ? corto(n.contraste, 1000) : null, pregunta_id: n.pregunta_id ? corto(n.pregunta_id, 20) : null, postura: ['favor', 'contra'].includes(n.postura) ? n.postura : null, creada: n.creada || new Date()
     }));
     if (inv.estado === 'devuelta') inv.estado = 'borrador';
     await inv.save();
@@ -367,6 +370,33 @@ router.post('/investigaciones/:id/asistente', db, async (req, res) => {
     res.json({ respuesta: r.respuesta, propuesta: r.propuesta, herramienta_faltante: r.herramienta_faltante, restantes: Math.max(0, LIMITE_DIARIO_IA - u.n) });
   } catch (e) { err(res, e); }
 });
+
+/* ---------- Ayuda de la IA sobre lo reunido (función nueva `clio-analisis`) ----------
+   Usa el mismo cupo diario que las preguntas y el asistente; si la IA falla, no descuenta. */
+const conIA = fn => async (req, res) => {
+  try {
+    res.set('Cache-Control', 'no-store');
+    const inv = await Inv.findOne({ _id: req.params.id, userId: req.user._id });
+    if (!inv) return res.status(404).json({ error: 'No encontrada' });
+    const u = await ClioUsoIA.findOneAndUpdate({ userId: req.user._id, dia: hoyChile() }, { $inc: { n: 1 } }, { upsert: true, new: true });
+    const devolver = () => ClioUsoIA.updateOne({ _id: u._id }, { $inc: { n: -1 } });
+    if (u.n > LIMITE_DIARIO_IA) { await devolver(); return res.status(429).json({ error: 'Llegaste al límite diario de ayuda con IA en Clío. Mañana se renueva. Tu investigación sigue guardada y puedes continuar a mano.' }); }
+    try { res.json(await fn(inv, req.body || {})); } catch (e) { await devolver(); throw e; }
+  } catch (e) { err(res, e); }
+};
+router.post('/ia/contraste/:id', db, conIA((inv, b) => {
+  const t = guia.limpio(b.hipotesis, 600);
+  if (t.length < 10) throw Object.assign(new Error('Escribe primero tu hipótesis, con al menos una frase.'), { status: 400 });
+  return analisis.contraste(inv, t);
+}));
+router.post('/ia/analisis/:id', db, conIA(async inv => {
+  if (!['borrador', 'devuelta'].includes(inv.estado)) throw Object.assign(new Error('Solo se puede analizar una investigación que estés editando.'), { status: 409 });
+  const r = await analisis.analizar(inv.toObject());
+  // Se guarda aparte: si la persona siguió escribiendo mientras tanto, sus cambios no se pisan.
+  await Inv.updateOne({ _id: inv._id, userId: inv.userId }, { $set: { analisis: r } });
+  return { analisis: { ...r, al_dia: true } };
+}));
+router.post('/ia/titulares/:id', db, conIA(async (inv, b) => ({ titulares: await analisis.titulares(inv.toObject(), b.evitar) })));
 
 /* ---------- Revisión editorial ---------- */
 // Opinión sobre la investigación rápida: tres respuestas, sin cuenta, conexión ni tema.

@@ -25,6 +25,7 @@ const notaSchema = new mongoose.Schema({
   tipo_fecha: { type: String, maxlength: 30, default: null },    // 'publicacion' o 'registro_gdelt'
   contraste: { type: String, maxlength: 1000, default: null }, // obligatoria en HIPOTESIS
   pregunta_id: { type: String, maxlength: 20, default: null },  // pregunta de la guía a la que responde
+  postura: { type: String, enum: ['favor', 'contra', null], default: null },   // respecto de la hipótesis, según la persona
   creada: { type: Date, default: Date.now }
 }, { _id: false });
 
@@ -49,6 +50,7 @@ const clioInvestigacionSchema = new mongoose.Schema({
   config: { type: mongoose.Schema.Types.Mixed, default: null },   // banco de trabajo: receta, herramientas y preguntas guía
   chat: { type: [{ rol: { type: String, enum: ['persona', 'ia'] }, texto: { type: String, maxlength: 1500 }, propuesta: mongoose.Schema.Types.Mixed, fecha: { type: Date, default: Date.now } }], default: [] },   // conversación con el asistente (últimos 30)
   snapshot: { type: mongoose.Schema.Types.Mixed, default: null }, // expediente al enviar (reproducibilidad)
+  analisis: { type: mongoose.Schema.Types.Mixed, default: null }, // último análisis de la IA sobre lo reunido (ver services/clio/analisis.js); solo lo ve su autor
   hash: { type: String, default: null },
   enviadaAt: { type: Date, default: null },
   cerradaAt: { type: Date, default: null },

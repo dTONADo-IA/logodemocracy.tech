@@ -332,5 +332,7 @@
 "Municipal: vecinos y municipio": "自治体：住民と役所",
 "Los vecinos cuentan problemas y hacen preguntas. El municipio responde, pero no puede borrarlas. Usa una comuna ficticia. No usa IA.": "住民が困りごとを伝え、質問します。役所は回答できますが、削除はできません。架空の町を使い、AIは使いません。",
 "Talento: pensar mejor con IA": "人材：AIでよりよく考える",
-"Demostración con un caso ficticio: la persona lleva mensajes entre dos IA, comprueba el resultado y resuelve otro caso sin ayuda. No guarda datos ni usa IA.": "架空の事例によるデモです。2つのAIの間でメッセージを運び、結果を確かめ、別の事例を助けなしで解きます。データは保存せず、AIも使いません。"
+"Demostración con un caso ficticio: la persona lleva mensajes entre dos IA, comprueba el resultado y resuelve otro caso sin ayuda. No guarda datos ni usa IA.": "架空の事例によるデモです。2つのAIの間でメッセージを運び、結果を確かめ、別の事例を助けなしで解きます。データは保存せず、AIも使いません。",
+"Clío: hipótesis, análisis y titulares": "Clío：仮説・分析・見出し",
+"Se parte con una hipótesis; la IA propone cómo comprobarla, relaciona los hechos guardados y sugiere titulares. Todo cita sus hechos. Gasta IA.": "仮説から始め、AI が検証方法を提案し、保存した事実を関連付け、見出しを提案します。すべて事実を引用します。AI を使用します。"
 }

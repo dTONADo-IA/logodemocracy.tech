@@ -272,3 +272,25 @@ button.ca-item[disabled] { opacity: .6; cursor: default; }
 .ct-tipo { font-weight: 600; color: var(--ld-text); }
 .ct-pt summary { cursor: pointer; font-size: 16px; min-height: 44px; overflow-wrap: anywhere; }
 .ct-pt a { font-size: 15px; }
+
+/* ---------- hipótesis, análisis y titulares (clio-ia.js) ---------- */
+.ci-banda { margin: 0 0 20px; padding: 14px 16px; border: 2px solid var(--ld-amarillo); }
+.ca .ci-k { display: block; margin: 0 0 4px; font: 600 15px/1.4 var(--ld-ui); color: var(--ld-text); }
+.ci-h { margin: 0 0 6px; font-size: 18px; line-height: 1.45; font-weight: 600; overflow-wrap: anywhere; }
+.ci-banda .ca-actions { align-items: center; margin: 10px 0 4px; }
+.ci-banda textarea { min-height: 64px; }
+.ci-parte { margin: 20px 0; }
+.ci-analisis { margin-top: 14px; border-top: 1px solid var(--ld-border); scroll-margin-top: 130px; }
+.ci-analisis > summary { display: flex; flex-wrap: wrap; align-items: center; gap: 0 10px; min-height: 48px; cursor: pointer; font-weight: 700; font-size: 18px; }
+.ci-analisis > summary::before { content: ""; flex: none; width: 8px; height: 8px; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); margin-inline-end: 4px; }
+.ci-analisis[open] > summary::before { transform: rotate(225deg); }
+.ca .ci-analisis h3 { margin: 18px 0 6px; font-size: 18px; }
+.ci-analisis p { margin: 0 0 4px; overflow-wrap: anywhere; }
+.md-main .document-content ul.ci-lista, ul.ci-lista, .md-main .document-content ul.ci-op, ul.ci-op { list-style: none; margin: 0; padding: 0; }
+.ci-lista li, .ci-op > li { margin: 0; padding: 8px 0; border-bottom: 1px solid var(--ld-border); }
+.ci-cita > summary { display: inline-flex; align-items: center; min-height: 44px; }
+.ci-tit { margin: 16px 0 24px; }
+.ci-ti { width: 100%; min-height: 48px; padding: 10px 14px; border: 2px solid var(--ld-border); background: transparent; color: var(--ld-text); font: 600 17px/1.35 var(--ld-ui); text-align: start; cursor: pointer; }
+.ci-ti:hover { border-color: var(--ld-text); }
+.ci-ti:focus-visible { outline: 3px solid var(--ld-focus); outline-offset: 2px; }
+.ci-ti[aria-pressed="true"] { border-color: var(--ld-accent); background: var(--ld-accent-soft); }
