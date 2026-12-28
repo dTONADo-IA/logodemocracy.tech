@@ -57,17 +57,17 @@ router.get('/estante', (req, res) => { res.set('Cache-Control', 'public, max-age
 
 /* ---------- Investigar desde una pregunta ----------
    GET: las fuentes y las preguntas de siempre, sin IA ni cuenta. POST: preguntas propuestas por la IA para esa inquietud. */
-router.get('/guia', (req, res) => { res.set('Cache-Control', 'public, max-age=300'); res.json({ fuentes: guia.FUENTES, preguntas: guia.preguntasBase() }); });
+router.get('/guia', (req, res) => { res.set('Cache-Control', 'public, max-age=300'); res.json({ fuentes: guia.FUENTES, preguntas: guia.preguntasBase(), mundo: guia.FUENTES_MUNDO, preguntas_mundo: guia.preguntasBase('AR') }); });
 router.post('/guia', db, async (req, res) => {
   try {
-    const inquietud = guia.limpio(req.body && req.body.inquietud, 400);
+    const inquietud = guia.limpio(req.body && req.body.inquietud, 400), pais = guia.PAISES.de(req.body && req.body.pais);
     if (inquietud.length < 10) return res.status(400).json({ error: 'Cuéntame un poco más: escribe al menos una frase.' });
     const u = await ClioUsoIA.findOneAndUpdate({ userId: req.user._id, dia: hoyChile() }, { $inc: { n: 1 } }, { upsert: true, new: true });
-    if (u.n > LIMITE_DIARIO_IA) return res.json({ origen: 'base', motivo: 'limite', preguntas: guia.preguntasBase(), terminos: [] });
-    try { res.json({ origen: 'ia', ...(await guia.proponer(inquietud)) }); }
+    if (u.n > LIMITE_DIARIO_IA) return res.json({ origen: 'base', motivo: 'limite', preguntas: guia.preguntasBase(pais), terminos: [] });
+    try { res.json({ origen: 'ia', ...(await guia.proponer(inquietud, pais)) }); }
     catch (e) {
       await ClioUsoIA.updateOne({ _id: u._id }, { $inc: { n: -1 } });
-      res.json({ origen: 'base', motivo: 'ia', preguntas: guia.preguntasBase(), terminos: [] });   // sin IA se puede investigar igual
+      res.json({ origen: 'base', motivo: 'ia', preguntas: guia.preguntasBase(pais), terminos: [] });   // sin IA se puede investigar igual
     }
   } catch (e) { err(res, e); }
 });
@@ -208,7 +208,7 @@ router.get('/votacion/:id', async (req, res) => {
 router.get('/publicadas', mongooseServerless, async (req, res) => {
   try {
     const l = await Inv.find({ estado: 'publicada' }).sort({ publicadaAt: -1 }).limit(60)
-      .select('titulo pregunta boletin guia.inquietud tituloProyecto autorNombre publicadaAt hash').lean();
+      .select('titulo pregunta boletin pais guia.inquietud tituloProyecto autorNombre publicadaAt hash').lean();
     res.json(l.map(x => ({ ...x, id: String(x._id), _id: undefined })));
   } catch (e) { err(res, e); }
 });
@@ -231,7 +231,8 @@ router.get('/investigaciones', db, async (req, res) => {
 });
 router.post('/investigaciones', db, async (req, res) => {
   try {
-    const deTema = !req.body.boletin && req.body.guia ? guia.validarGuia(req.body.guia) : null;
+    const pais = req.body.boletin ? 'CL' : guia.PAISES.de(req.body.pais);
+    const deTema = !req.body.boletin && req.body.guia ? guia.validarGuia(req.body.guia, pais) : null;
     if (!req.body.boletin && req.body.guia && !deTema) return res.status(400).json({ error: 'Elige o escribe al menos una pregunta.' });
     const b = deTema ? null : fuentes.normalizarBoletin(req.body.boletin);
     if (!deTema && (!b || !b.sufijo)) return res.status(400).json({ error: 'Boletín no válido (ej. 7543-12)' });
@@ -239,7 +240,7 @@ router.post('/investigaciones', db, async (req, res) => {
     const n = await Inv.countDocuments({ userId: req.user._id, estado: { $nin: ['publicada', 'cerrada'] } });
     if (n >= 30) return res.status(400).json({ error: 'Tienes 30 investigaciones abiertas. Cierra o borra alguna antes de empezar otra.' });
     const hip = deTema ? guia.limpio(req.body.hipotesis, 600) : '';
-    const inv = await Inv.create({ userId: req.user._id, autorNombre: req.user.display_name || req.user.name, boletin, ...(deTema ? { guia: deTema, pregunta: deTema.inquietud, ...(hip ? { notas: [{ id: crypto.randomUUID(), capa: 'HIPOTESIS', texto: hip, contraste: '' }] } : {}) } : { tituloProyecto: corto(req.body.tituloProyecto, 600) }) });
+    const inv = await Inv.create({ userId: req.user._id, autorNombre: req.user.display_name || req.user.name, boletin, pais, ...(deTema ? { guia: deTema, pregunta: deTema.inquietud, ...(hip ? { notas: [{ id: crypto.randomUUID(), capa: 'HIPOTESIS', texto: hip, contraste: '' }] } : {}) } : { tituloProyecto: corto(req.body.tituloProyecto, 600) }) });
     res.status(201).json(vista(inv));
   } catch (e) { err(res, e); }
 });
@@ -254,9 +255,9 @@ router.get('/investigaciones/:id', db, async (req, res) => {
 router.get('/parecidas/:id', db, async (req, res) => {
   try {
     res.set('Cache-Control', 'no-store');
-    const inv = await Inv.findOne({ _id: req.params.id, userId: req.user._id }).select('boletin guia tituloProyecto titulo pregunta').lean();
+    const inv = await Inv.findOne({ _id: req.params.id, userId: req.user._id }).select('boletin pais guia tituloProyecto titulo pregunta').lean();
     if (!inv) return res.status(404).json({ error: 'No encontrada' });
-    const l = await Inv.find({ estado: 'publicada', userId: { $ne: req.user._id } }).sort({ publicadaAt: -1 }).limit(500)
+    const l = await Inv.find({ estado: 'publicada', userId: { $ne: req.user._id }, pais: !inv.pais || inv.pais === 'CL' ? { $in: ['CL', null] } : inv.pais }).sort({ publicadaAt: -1 }).limit(500)
       .select('titulo pregunta boletin guia.inquietud guia.terminos tituloProyecto autorNombre publicadaAt').lean();
     res.json({ parecidas: require('../services/clio/parecidas').parecidas(inv, l) });
   } catch (e) { err(res, e); }
@@ -271,7 +272,7 @@ router.put('/investigaciones/:id', db, async (req, res) => {
     if ('pregunta' in b) inv.pregunta = corto(b.pregunta, 400);
     if ('conclusion' in b) inv.conclusion = corto(b.conclusion, 4000);
     if ('guia' in b && !inv.boletin) {
-      const g = guia.validarGuia(b.guia);
+      const g = guia.validarGuia(b.guia, inv.pais);
       if (!g) return res.status(400).json({ error: 'Elige o escribe al menos una pregunta.' });
       inv.guia = g; inv.markModified('guia');
     }
@@ -448,7 +449,7 @@ router.post('/revision/:id', db, soloRevisor, async (req, res) => {
     inv.revision = { revisorId: req.user._id, comentario, fecha: new Date() };
     if (decision === 'publicar') {
       inv.estado = 'publicada'; inv.publicadaAt = new Date();
-      const canon = JSON.stringify({ titulo: inv.titulo, pregunta: inv.pregunta, conclusion: inv.conclusion, pistas: inv.pistas, notas: inv.notas, boletin: inv.boletin, snapshot: inv.snapshot, ...(inv.boletin ? {} : { guia: inv.guia }) });
+      const canon = JSON.stringify({ titulo: inv.titulo, pregunta: inv.pregunta, conclusion: inv.conclusion, pistas: inv.pistas, notas: inv.notas, boletin: inv.boletin, snapshot: inv.snapshot, ...(inv.boletin ? {} : { guia: inv.guia }), ...(inv.pais && inv.pais !== 'CL' ? { pais: inv.pais } : {}) });
       inv.hash = crypto.createHash('sha256').update(canon).digest('hex');
     } else if (decision === 'devolver') {
       inv.estado = 'devuelta';

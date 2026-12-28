@@ -203,8 +203,9 @@ window.ClioMaterial = function (c) {
   function chips(p, fuentes, chip, ab) {
     var suyas = p.fuentes.map(c.fuente).filter(Boolean), auto = suyas.filter(function (f) { return f.auto; }), otrasAuto = fuentes.filter(function (f) { return f.auto && auto.indexOf(f) < 0; });
     var mano = suyas.filter(function (f) { return !f.auto; }).concat(fuentes.filter(function (f) { return !f.auto && suyas.indexOf(f) < 0; })), en = function (l) { return l.some(function (f) { return f.id === ab; }); };
-    return '<p class="ca-help cx-k">Clío busca por ti en:</p><div class="ca-ex" role="group" aria-label="Dónde buscar">' + auto.concat(otrasAuto).map(chip).join('') + '</div>' +
-      '<details class="ct-mas"' + (en(mano) ? ' open' : '') + '><summary class="ca-more">Fuentes que se abren a mano</summary><p class="ca-help">Las primeras son las sugeridas para esta pregunta.</p><div class="ca-ex">' + mano.map(chip).join('') + '</div></details>';
+    var solas = auto.concat(otrasAuto);
+    return (solas.length ? '<p class="ca-help cx-k">Clío busca por ti en:</p><div class="ca-ex" role="group" aria-label="Dónde buscar">' + solas.map(chip).join('') + '</div>' : '') +
+      '<details class="ct-mas"' + (en(mano) || !solas.length ? ' open' : '') + '><summary class="ca-more">Fuentes que se abren a mano</summary><p class="ca-help">Las primeras son las sugeridas para esta pregunta.</p><div class="ca-ex">' + mano.map(chip).join('') + '</div></details>';
   }
 
   /* ---------- lo que recibe el tutor: pantalla, hipótesis y hechos; nunca los documentos propios ---------- */
@@ -214,6 +215,7 @@ window.ClioMaterial = function (c) {
     var i = S.inv, r = location.hash.replace(/^#/, '').split('/')[0], l = ['Pantalla: ' + (i ? 'Mesa de trabajo, pestaña ' + (i.boletin && S.tab === 'exp' ? 'Expediente' : PESTANA[S.tab] || 'Preguntas y fuentes') : PANTALLA[r] || 'Clío')];
     if (!i) return l.join('\n');
     l.push('Tema: ' + ((i.guia && i.guia.inquietud) || i.tituloProyecto || i.pregunta || '')); if (i.boletin) l.push('Boletín: ' + i.boletin);
+    if (i.pais && i.pais !== 'CL') l.push('País que investiga: ' + LDPaises.nombre(i.pais));
     var de = function (k) { return i.notas.filter(function (n) { return n.capa === k && String(n.texto || '').trim(); }); }, hs = de('HECHO'), propios = hs.filter(function (n) { return n.origen === 'documento'; }).length;
     de('HIPOTESIS').forEach(function (n) { l.push('Hipótesis no probada: ' + n.texto); });
     if (i.guia) l.push('Preguntas:\n' + i.guia.preguntas.map(function (p) { return '- ' + p.texto; }).join('\n'));

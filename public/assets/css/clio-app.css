@@ -349,3 +349,11 @@ button.ca-item[disabled] { opacity: .6; cursor: default; }
 .cx-traer > summary::after, .cx-idea summary::after { content: ""; flex: none; width: 9px; height: 9px; margin: 0 4px; border: solid currentColor; border-width: 0 2px 2px 0; transform: translateY(-2px) rotate(45deg); }
 .cx-traer[open] > summary::after, .cx-idea details[open] > summary::after { transform: translateY(2px) rotate(225deg); }
 @media (max-width: 640px) { .cx-traer > summary { padding-inline-end: 0; } .ca-tabs:has(button:nth-child(4)) { gap: 0 16px; } .ca-tabs:has(button:nth-child(4)) button { font-size: 15px; } }
+/* País que se investiga y filtro de las publicadas */
+.cp-pais label { display: block; margin: 0 0 6px; font-weight: 600; }
+.cp-pais select { width: 100%; max-width: 420px; min-height: 48px; padding: 0 12px; border: 1px solid var(--ld-border); border-radius: 0; background: var(--ld-surface, #fff); color: var(--ld-text); font: 500 17px/1.3 var(--ld-ui); }
+.cl-cab .cp-pais select { border-color: #fff; background: #fff; color: var(--ld-tinta); }
+.cp-pais .ca-help { max-width: 60ch; margin: 10px 0 0; line-height: 1.45; }
+.cp-pais .ca-help:empty { display: none; }
+.cp-pais:not(:empty) { margin: 16px 0; }
+.cp-aviso p { margin: 6px 0 0; }

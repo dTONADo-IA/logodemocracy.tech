@@ -7,20 +7,21 @@
 window.LDLamina = (function () {
   'use strict';
   var W = 1080, M = 76, FORMATOS = [['vertical', 'Vertical', 1920], ['cuadrado', 'Cuadrada', 1080]];
+  // Parte un texto en renglones que caben en el ancho. También la usa la historia animada.
+  function lineas(g, t, tam, peso, fam, ancho) {
+    g.font = peso + ' ' + tam + 'px ' + fam; var ls = [], ln = '';
+    String(t).split(/\s+/).forEach(function (w) {
+      while (g.measureText(w).width > ancho && w.length > 1) { var k = w.length; while (k > 1 && g.measureText(w.slice(0, k)).width > ancho) k--; if (ln) { ls.push(ln); ln = ''; } ls.push(w.slice(0, k)); w = w.slice(k); }
+      if (ln && g.measureText(ln + ' ' + w).width > ancho) { ls.push(ln); ln = w; } else ln = ln ? ln + ' ' + w : w;
+    });
+    if (ln) ls.push(ln); return ls;
+  }
   function dibujar(d, formato) {
     var H = FORMATOS.filter(function (f) { return f[0] === formato; })[0][2], cv = document.createElement('canvas'), g = cv.getContext('2d'); cv.width = W; cv.height = H;
     var est = getComputedStyle(document.documentElement), ui = est.getPropertyValue('--ld-ui') || 'sans-serif', tit = est.getPropertyValue('--ld-ti') || ui;
-    function lineas(t, tam, peso, fam, ancho) {
-      g.font = peso + ' ' + tam + 'px ' + fam; var ls = [], ln = '';
-      String(t).split(/\s+/).forEach(function (w) {
-        while (g.measureText(w).width > ancho && w.length > 1) { var k = w.length; while (k > 1 && g.measureText(w.slice(0, k)).width > ancho) k--; if (ln) { ls.push(ln); ln = ''; } ls.push(w.slice(0, k)); w = w.slice(k); }
-        if (ln && g.measureText(ln + ' ' + w).width > ancho) { ls.push(ln); ln = w; } else ln = ln ? ln + ' ' + w : w;
-      });
-      if (ln) ls.push(ln); return ls;
-    }
     // Una sola rutina mide y pinta, para que lo medido sea lo pintado.
     function armar(e, n, pinta) {
-      var y, a = W - 2 * M, t = function (x, tam, peso, fam, alto, m, ancho) { lineas(x, tam, peso, fam, ancho || a).forEach(function (l) { y += tam * alto; if (pinta) g.fillText(l, m || M, y - tam * (alto - 1) - tam * 0.08); }); };
+      var y, a = W - 2 * M, t = function (x, tam, peso, fam, alto, m, ancho) { lineas(g, x, tam, peso, fam, ancho || a).forEach(function (l) { y += tam * alto; if (pinta) g.fillText(l, m || M, y - tam * (alto - 1) - tam * 0.08); }); };
       var cab = function () { y = 64; t(d.sub, 32 * e, 600, ui, 1.3); y += 10; t(d.titulo, 78 * e, 800, tit, 1.06); y += 44; };
       var p = pinta; pinta = false; cab(); var h = y; pinta = p;
       if (pinta) { g.fillStyle = '#ffffff'; g.fillRect(0, 0, W, H); g.fillStyle = '#bfe3f5'; g.fillRect(0, 0, W, h); g.fillStyle = '#15161b'; }
@@ -56,5 +57,5 @@ window.LDLamina = (function () {
     });
     (document.fonts && document.fonts.ready || Promise.resolve()).then(function () { if (document.body.contains(s)) pintar(); });
   }
-  return { html: html, montar: montar, dibujar: dibujar };
+  return { html: html, montar: montar, dibujar: dibujar, lineas: lineas };
 })();

@@ -55,7 +55,7 @@ test('la ruta exige sesión, solo mira lo publicado por otras personas y no entr
   const pedir = async u => { const r = { codigo: 200, status(c) { this.codigo = c; return this; }, json(o) { this.cuerpo = o; return this; }, set() {} }; await h[h.length - 1]({ params: { id: '1' }, user: { _id: u } }, r); return r; };
   assert.equal((await pedir('otra')).codigo, 404); assert.equal(filtros.length, 1, 'no consulta lo publicado si la investigación no es suya');
   const r = await pedir('u');
-  assert.deepEqual(filtros[2], { estado: 'publicada', userId: { $ne: 'u' } });
+  assert.deepEqual(filtros[2], { estado: 'publicada', userId: { $ne: 'u' }, pais: { $in: ['CL', null] } });   // las guardadas antes de elegir país son de Chile
   assert.ok(!/userId|chat|notas|revision/.test(campos), campos);
   assert.deepEqual(Object.keys(r.cuerpo.parecidas[0]).sort(), ['autorNombre', 'boletin', 'comun', 'id', 'misma_ley', 'publicadaAt', 'titulo', 'url']);
 });

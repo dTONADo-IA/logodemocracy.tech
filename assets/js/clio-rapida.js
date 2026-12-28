@@ -53,7 +53,7 @@ window.ClioRapida = function (c) {
   function caminos(tema) {
     tema = String(tema || '').replace(/\s+/g, ' ').trim().slice(0, 400);
     if (tema.length < 5) return c.go('#');
-    if (!LDModulos.activo('clio-rapida')) return location.replace('#tema/' + encodeURIComponent(tema));
+    if (!LDModulos.activo('clio-rapida') || c.pais.actual() !== LDPaises.BASE) return location.replace('#tema/' + encodeURIComponent(tema));
     TEMA = tema;
     root.innerHTML = '<div class="ca"><a class="ca-back" href="#">← Clío</a><h1>¿Cómo quieres investigarlo?</h1><div class="ca-read-q" data-no-i18n>' + esc(tema) + '</div>' +
       '<section class="cr-camino"><h2>Un resultado rápido</h2><p>En unos cinco minutos tienes un texto y una imagen para compartir. Elige qué quieres saber:</p>' + botones(disponibles()) + '</section>' +
@@ -123,10 +123,11 @@ window.ClioRapida = function (c) {
       '<div class="ca-ex" role="group" aria-label="Formato">' + [['breve', 'Publicación breve'], ['hilo', 'Hilo'], ['video', 'Guion de video']].map(function (f) { return '<button class="ca-chip" type="button" data-cr-formato="' + f[0] + '" aria-pressed="' + (R.formato === f[0]) + '">' + f[1] + '</button>'; }).join('') + '</div>' +
       '<label class="ca-lab" for="crTxt">Tu borrador</label><textarea id="crTxt" class="ca-cont-txt" lang="es" dir="ltr">' + esc(texto()) + '</textarea>' +
       '<div class="ca-actions"><button class="clio-btn clio-btn--primary" type="button" data-cr-a="copiar">Copiar el texto</button>' + (navigator.share ? '<button class="clio-btn" type="button" data-cr-a="compartir">Compartir</button>' : '') +
-      '</div><p class="ca-save" id="crTxtM" aria-live="polite" style="text-align:left"></p>' + LDLamina.html('crLam') +
+      '</div><p class="ca-save" id="crTxtM" aria-live="polite" style="text-align:left"></p>' + LDLamina.html('crLam') + LDHistoria.html('crHis') +
       '<section class="ct-p"><h2>¿Quieres llegar más lejos?</h2><p>Sigue con una investigación completa. Lo que marcaste queda guardado con su enlace y su fecha.</p><div class="ca-actions" id="crSigue">' + sigue() + '</div><p class="ca-save" id="crMsg" aria-live="polite" style="text-align:left"></p></section></div>';
     var d = datos();
-    LDLamina.montar(root, 'crLam', { titulo: d.tema, sub: d.nombre, puntos: d.consta.map(function (x) { return { t: X.corta(x.t, 420), f: x.fuente }; }), cruce: d.coincide[0] ? d.coincide[0].t : '', falta: d.falta[d.falta.length - 1], pie: X.FIRMA });
+    var dl = { titulo: d.tema, sub: d.nombre, puntos: d.consta.map(function (x) { return { t: X.corta(x.t, 420), f: x.fuente }; }), cruce: d.coincide[0] ? d.coincide[0].t : '', falta: d.falta[d.falta.length - 1], pie: X.FIRMA };
+    LDLamina.montar(root, 'crLam', dl); LDHistoria.montar(root, 'crHis', dl);
     window.scrollTo(0, 0);
   }
   function sigue() {

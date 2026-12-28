@@ -55,7 +55,7 @@ test('todo texto separa lo que consta, el cruce y lo que no se sabe, con sus fue
   assert.doesNotMatch(X.texto('breve', { ...d, coincide: [] }), /Al cruzar/);
 });
 test('con el camino rápido apagado se pasa directo a las preguntas, y las copias publicadas coinciden', () => {
-  assert.match(leer('assets/js/clio-rapida.js'), /if \(!LDModulos\.activo\('clio-rapida'\)\) return location\.replace\('#tema\//);
+  assert.match(leer('assets/js/clio-rapida.js'), /if \(!LDModulos\.activo\('clio-rapida'\) \|\| c\.pais\.actual\(\) !== LDPaises\.BASE\) return location\.replace\('#tema\//);
   assert.match(leer('assets/js/clio-app.js'), /activo\('clio-rapida'\) && q\.length >= 5 \? '#caminos\/' : '#tema\/'/);
   for (const a of ['clio-cruces', 'clio-lamina', 'clio-rapida', 'clio-app']) assert.equal(leer(`assets/js/${a}.js`), leer(`public/assets/js/${a}.js`), a);
 });

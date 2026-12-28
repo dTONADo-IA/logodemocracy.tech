@@ -35,6 +35,7 @@ const clioInvestigacionSchema = new mongoose.Schema({
   autorNombre: { type: String, maxlength: 120 },
   boletin: { type: String, default: null, index: true },       // null: la investigación parte de una pregunta, no de una ley
   guia: { type: mongoose.Schema.Types.Mixed, default: null },  // inquietud, palabras para buscar y preguntas con sus fuentes (ver services/clio/guia.js)
+  pais: { type: String, maxlength: 2, default: 'CL', index: true },   // país que se investiga (assets/js/clio-paises.js); una ley es siempre de Chile
   tituloProyecto: { type: String, maxlength: 600 },
   titulo: { type: String, maxlength: 160, default: '' },       // titular de la investigación
   pregunta: { type: String, maxlength: 400, default: '' },     // pregunta gancho
