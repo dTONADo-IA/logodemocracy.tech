@@ -31,16 +31,21 @@ test('los plazos se calculan con fechas registradas y no explican por qué', () 
   assert.equal(X.plazos(e({ fecha_ingreso: null }), '2026-12-28', f), null);
   assert.deepEqual([X.lapso('2026-01-31', '2026-02-10'), X.lapso('2025-01-15', '2026-02-15'), X.lapso('2026-01-01', '2026-01-02')], ['10 días', '1 año y 1 mes', '1 día']);
 });
+test('para medir plazos se prefieren los proyectos ya votados y el más antiguo', () => {
+  const l = [ley('5-01', '2026-11-01'), ley('4-01', '2026-10-01'), { ...ley('3-01', '2023-01-01'), votado: '2024-01-01' }, { ...ley('2-01', '2020-01-01'), votado: '2025-01-01' }, ley('1-01', '2012-01-01')];
+  assert.deepEqual(X.paraPlazos(l).map(x => x.boletin), ['2-01', '3-01', '1-01']); assert.deepEqual(X.paraPlazos(l.slice(0, 2)).map(x => x.boletin), ['4-01', '5-01']); assert.deepEqual(X.paraPlazos([]), []);
+});
 test('los votos se cuentan sin nombrar a nadie', () => {
   const g = (...v) => v.map((voto, i) => ({ id: 'p' + i, nombre: 'Persona ' + i, voto }));
   const l = [{ fecha: '2024-01-01', tema: 'En general', si: 5, no: 1, nominal: g('Si', 'Si', 'Si', 'Si', 'Si', 'No') }, { fecha: '2024-02-01', tema: 'En particular', si: 6, no: 5, nominal: g('Si', 'Si', 'Si', 'No', 'Pareo', 'No') }];
-  const t = X.votos(l, 'Ley de aguas', f); assert.match(t[0], /4 personas votaron siempre lo mismo y 1 votó distinto/); assert.match(t[1], /6 a favor y 5 en contra/);
+  const t = X.votos(l, 'Ley de aguas', f); assert.match(t[0], /de las 5 personas que votaron en más de una, 1 votó distinto/); assert.match(t[1], /6 a favor y 5 en contra/);
   assert.doesNotMatch(t.join(), /Persona \d/); assert.deepEqual(X.votos(l.slice(0, 1), 'x', f), []);
+  assert.match(X.votos([l[0], l[0]], 'x', f)[0], /las 6 personas que votaron en más de una votaron siempre lo mismo\.$/);
 });
 test('las reuniones se cuentan por organización, nunca por persona', () => {
   const a = (rep, fecha = '2026-05-01') => ({ titulo: 'Autoridad', rep, fecha, url: 'https://lobby.cl/' + rep, nota: { texto: 'x', fuente: 'InfoLobby' } });
-  const r = X.cruzar('reuniones', { lobby: { items: [a('Aguas Ejemplo S.A.'), a('AGUAS EJEMPLO S.A.'), a('Juana Pérez Soto'), a('Juana Pérez Soto'), a('Comité Rural Norte')] }, leyes: { items: [ley('1-01', '2026-06-01')] } }, [], N, f);
-  assert.match(r.coincide[0].t, /«Aguas Ejemplo S\.A\.» figura como representada en 2 de las 5/); assert.match(r.coincide[1].t, /5 de esas audiencias ocurrieron a menos de 90 días/);
+  const r = X.cruzar('reuniones', { lobby: { items: [a('Aguas Ejemplo S.A.'), a('AGUAS EJEMPLO S.A.'), a('Juana Pérez Soto'), a('Juana Pérez Soto'), a('Comité Rural Norte')] }, leyes: { items: [ley('1-01', '2026-05-20'), ley('2-01', '2026-04-20'), ley('3-01', '2026-07-20')] } }, [], N, f);
+  assert.equal(r.coincide.length, 2); assert.match(r.coincide[0].t, /«Aguas Ejemplo S\.A\.» figura como representada en 2 de las 5/); assert.match(r.coincide[1].t, /5 de las 5 audiencias .* a 30 días o menos/);
   assert.doesNotMatch(JSON.stringify(r.coincide.map(x => x.t)), /Juana/);
 });
 test('todo texto separa lo que consta, el cruce y lo que no se sabe, con sus fuentes', () => {
