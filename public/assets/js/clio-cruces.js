@@ -104,7 +104,7 @@
     var guion = formato === 'video';
     L.push(guion ? 'GUION: ' + d.tema : d.tema, guion ? 'Duración aproximada: 1 minuto' : d.nombre, '');
     if (guion) L.push('[0:00] Gancho', d.nombre + ': ' + d.tema + '.', '');
-    if (consta.length) { L.push((guion ? '[0:10] ' : '') + 'Lo que consta'); consta.forEach(function (x) { L.push('• ' + punto(corta(x.t, 260))); suma(x.u); }); L.push(''); }
+    if (consta.length) { L.push((guion ? '[0:10] ' : '') + 'Lo que consta'); consta.forEach(function (x) { L.push('• ' + punto(corta(x.t, 420))); suma(x.u); }); L.push(''); }
     if (co.length) { L.push((guion ? '[0:30] ' : '') + 'Al cruzar los datos'); co.forEach(function (x) { L.push('• ' + punto(x.t)); suma(x.u); }); L.push(''); }
     L.push((guion ? '[0:45] ' : '') + 'Lo que no se sabe'); d.falta.forEach(function (x) { L.push('• ' + x); });
     L.push('', FIRMA, '', 'Fuentes:'); return L.concat(fuentes).join('\n') + '\n';

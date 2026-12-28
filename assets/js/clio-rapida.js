@@ -126,7 +126,7 @@ window.ClioRapida = function (c) {
       '</div><p class="ca-save" id="crTxtM" aria-live="polite" style="text-align:left"></p>' + LDLamina.html('crLam') +
       '<section class="ct-p"><h2>¿Quieres llegar más lejos?</h2><p>Sigue con una investigación completa. Lo que marcaste queda guardado con su enlace y su fecha.</p><div class="ca-actions" id="crSigue">' + sigue() + '</div><p class="ca-save" id="crMsg" aria-live="polite" style="text-align:left"></p></section></div>';
     var d = datos();
-    LDLamina.montar(root, 'crLam', { titulo: d.tema, sub: d.nombre, puntos: d.consta.map(function (x) { return { t: X.corta(x.t, 230), f: x.fuente }; }), cruce: d.coincide[0] ? X.corta(d.coincide[0].t, 260) : '', falta: d.falta[d.falta.length - 1], pie: X.FIRMA });
+    LDLamina.montar(root, 'crLam', { titulo: d.tema, sub: d.nombre, puntos: d.consta.map(function (x) { return { t: X.corta(x.t, 420), f: x.fuente }; }), cruce: d.coincide[0] ? d.coincide[0].t : '', falta: d.falta[d.falta.length - 1], pie: X.FIRMA });
     window.scrollTo(0, 0);
   }
   function sigue() {

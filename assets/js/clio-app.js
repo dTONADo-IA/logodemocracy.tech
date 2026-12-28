@@ -1031,7 +1031,7 @@
     var X = LDCruces, p = i.pistas.filter(function (x) { return x.capa === 'HECHO'; }).map(function (x) { return { t: (x.fecha ? fechaEs(x.fecha) + ': ' : '') + x.titulo, f: 'expediente oficial', d: x.fecha }; })
       .concat(i.notas.filter(function (n) { return n.capa === 'HECHO' && n.url; }).map(function (n) { return { t: n.texto, f: n.fuente, d: n.fecha_fuente }; })).sort(function (a, b) { return String(a.d || '9').localeCompare(String(b.d || '9')); });
     var hip = i.notas.filter(function (n) { return n.capa === 'HIPOTESIS' && n.texto; })[0], publicada = i.estado === 'publicada';
-    return { titulo: X.corta(i.titulo || i.tituloProyecto || i.pregunta || 'Investigación', 160), sub: 'Investigación con datos públicos', puntos: p.map(function (x) { return { t: X.corta(x.t, 230), f: x.f }; }), cruce: i.conclusion ? X.corta(i.conclusion, 260) : '',
+    return { titulo: X.corta(i.titulo || i.tituloProyecto || i.pregunta || 'Investigación', 160), sub: 'Investigación con datos públicos', puntos: p.map(function (x) { return { t: X.corta(x.t, 420), f: x.f }; }), cruce: i.conclusion ? X.corta(i.conclusion, 420) : '',
       falta: !i.conclusion && hip ? 'Hipótesis, todavía no probada: ' + X.corta(hip.texto, 200) : '', pie: publicada ? 'Revisada y publicada en Clío, LogoDemocracy.' : X.FIRMA };
   }
   function redactar(i, formato) {
