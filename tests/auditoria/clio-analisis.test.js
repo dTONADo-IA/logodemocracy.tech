@@ -160,3 +160,9 @@ test('un titular no presenta al medio como autor del estudio', () => {
   assert.equal(pasa('Estudio advierte residuos farmacéuticos en el río Mapocho, informa adnradio.cl'), true);
   assert.equal(pasa('Estudio advierte residuos farmacéuticos en el río Mapocho'), true);
 });
+test('una pregunta tampoco da por hecho que un proyecto avanzó', () => {
+  const hs = [{ id: 'H1', ref: 'n1', texto: 'Proyecto de ley «Normas de eficiencia hídrica» (boletín 13179-09)', fecha: '2020-01-08', fuente: 'Cámara de Diputadas y Diputados' }];
+  const pasa = t => A._leerTitulares({ titulares: [{ texto: t, hechos: ['H1'] }] }, hs, 'agua', []).length === 1;
+  assert.equal(pasa('¿Qué avances tiene el proyecto de ley de eficiencia hídrica?'), false);
+  assert.equal(pasa('¿Qué propone el proyecto de ley de eficiencia hídrica?'), true);
+});
