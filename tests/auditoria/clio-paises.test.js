@@ -49,3 +49,4 @@ test('los textos están en los 12 idiomas', () => {
   assert.ok(t.length > 20);
   for (const l of ['en', 'pt', 'fr', 'de', 'it', 'ru', 'zh', 'ja', 'ar', 'hi', 'sw', 'zu']) { const d = JSON.parse(leer(`assets/i18n/${l}/clio.json`)); for (const x of t) assert.ok(d[x], l + ': ' + x); }
 });
+test('los botones ocultos de la historia no se ven aunque tengan estilo de botón', () => { assert.match(leer('assets/css/clio-app.css'), /\.clio-btn\[data-ch\]\[hidden\] \{ display: none; \}/); });
