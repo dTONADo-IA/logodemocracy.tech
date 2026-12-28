@@ -107,7 +107,7 @@ test('un enfoque deja fuera lo ajeno al tema y descarta conclusiones con cifras 
 });
 test('un enfoque completo: dos lecturas de la IA, y la balanza sale de lo que quedó en pie', async () => {
   const fetchReal = global.fetch, claves = [process.env.GROQ_API_KEY, process.env.GEMINI_API_KEY]; process.env.GROQ_API_KEY = 'x'; delete process.env.GEMINI_API_KEY;
-  const cola = [resp([{ texto: 'Las tarifas eléctricas suben y el alza regirá en enero', hechos: ['H1'], sentido: 'contra' }, { texto: 'La ministra Ana Rojas recibió a Eléctrica Ejemplo S.A. antes del alza', hechos: ['H1', 'H2'], sentido: 'favor' }]), { revision: [{ n: 1, respaldado: true, mismo_asunto: true }, { n: 2, respaldado: false, mismo_asunto: true }] }], pedidos = [];
+  const cola = [resp([{ texto: 'Las tarifas eléctricas suben y el alza regirá en enero', hechos: ['H1'], sentido: 'contra' }, { texto: 'La ministra Ana Rojas recibió a Eléctrica Ejemplo S.A. antes del alza', hechos: ['H1', 'H2'], sentido: 'favor' }]), { revision: [{ n: 1, respaldado: true, mismo_tema: true }, { n: 2, respaldado: false, mismo_tema: true }] }], pedidos = [];
   global.fetch = async (u, o) => { pedidos.push(JSON.parse(o.body)); return { ok: true, status: 200, json: async () => ({ choices: [{ message: { content: JSON.stringify(cola.shift()) } }], usage: {} }) }; };
   try {
     const r = await G.enfoque({ enfoque: 'dinero', pregunta: Q, hipotesis: HIP, hechos: H, hechos_enfoques: ['ley', 'x'] });
@@ -116,6 +116,18 @@ test('un enfoque completo: dos lecturas de la IA, y la balanza sale de lo que qu
     await assert.rejects(G.enfoque({ enfoque: 'x', pregunta: Q, hipotesis: HIP, hechos: H }), e => e.status === 400);
     await assert.rejects(G.enfoque({ enfoque: 'ley', pregunta: Q, hipotesis: HIP, hechos: [] }), e => e.status === 400);
   } finally { global.fetch = fetchReal; claves[0] === undefined ? delete process.env.GROQ_API_KEY : process.env.GROQ_API_KEY = claves[0]; if (claves[1] !== undefined) process.env.GEMINI_API_KEY = claves[1]; }
+});
+test('si ninguna conclusión queda en pie, lo pide una vez más; el tutor no da tareas', async () => {
+  assert.equal(G._leerEnfoque(resp([], { pregunta: '¿Qué documentos muestran el alza de las tarifas?' }), H, Q, HIP).pregunta, '');
+  const fetchReal = global.fetch, antes = [process.env.GROQ_API_KEY, process.env.GEMINI_API_KEY]; process.env.GROQ_API_KEY = 'x'; delete process.env.GEMINI_API_KEY;
+  const c = [{ texto: 'Las tarifas eléctricas suben y el alza regirá en enero', hechos: ['H1'], sentido: 'contexto' }], pedidos = [];
+  let cola = [resp([]), resp(c), { revision: [{ n: 1, respaldado: true, mismo_tema: true }] }];
+  global.fetch = async (u, o) => { pedidos.push(o.body); const j = cola.shift(); return j ? { ok: true, status: 200, json: async () => ({ choices: [{ message: { content: JSON.stringify(j) } }], usage: {} }) } : { ok: false, status: 500, json: async () => ({}) }; };
+  try {
+    const b = { enfoque: 'dinero', pregunta: Q, hipotesis: HIP, hechos: H };
+    let r = await G.enfoque(b); assert.equal(r.conclusiones.length, 1); assert.equal(r.lectura, 'no_alcanza'); assert.match(pedidos[1], /intento anterior/);
+    cola = [resp([])]; r = await G.enfoque(b); assert.deepEqual([r.conclusiones, r.pertinentes], [[], [0, 1]], 'si la segunda vuelta falla, sirve la primera');
+  } finally { global.fetch = fetchReal; antes[0] === undefined ? delete process.env.GROQ_API_KEY : process.env.GROQ_API_KEY = antes[0]; if (antes[1] !== undefined) process.env.GEMINI_API_KEY = antes[1]; }
 });
 test('sin cuenta hay un tope por conexión, y las rutas se cierran con el interruptor', () => {
   const h = rutas['post /rapida/enfoque']; assert.equal(h.length, 4); assert.ok(!h.includes(undefined));
