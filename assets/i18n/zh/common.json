@@ -334,5 +334,6 @@
 "Talento: pensar mejor con IA": "人才：借助人工智能更好地思考",
 "Demostración con un caso ficticio: la persona lleva mensajes entre dos IA, comprueba el resultado y resuelve otro caso sin ayuda. No guarda datos ni usa IA.": "虚构案例演示：使用者在两个人工智能之间传递信息，核对结果，再独立解决另一个案例。不保存数据，也不使用人工智能。",
 "Clío: hipótesis, análisis y titulares": "Clío：假设、分析与标题",
-"Se parte con una hipótesis; la IA propone cómo comprobarla, relaciona los hechos guardados y sugiere titulares. Todo cita sus hechos. Gasta IA.": "从一个假设开始；AI 建议如何验证，关联已保存的事实并提出标题。所有内容都引用事实。会消耗 AI。"
+"Se parte con una hipótesis; la IA propone cómo comprobarla, relaciona los hechos guardados y sugiere titulares. Todo cita sus hechos. Gasta IA.": "从一个假设开始；AI 建议如何验证，关联已保存的事实并提出标题。所有内容都引用事实。会消耗 AI。",
+"Cinco análisis cruzan fuentes públicas y entregan un texto y una imagen para compartir. No usa IA; la prensa gasta créditos de búsqueda.": "五种分析对照公开来源，生成可分享的文字和图片。不使用 AI；新闻搜索会消耗额度。"
 }
