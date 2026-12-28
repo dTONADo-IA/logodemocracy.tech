@@ -128,7 +128,7 @@ function ajeno(texto, citados, tema) {
 }
 // Palabras que agregan una valoración, un papel o un resultado: solo pasan si el hecho citado también las dice.
 // La IA real escribió que un proyecto «avanza» y que una secretaría está «involucrada», cuando solo constaba que existían.
-const ABULTA = ['avanz', 'impuls', 'involucr', 'lider', 'encabez', 'promuev', 'promov', 'respald', 'apoy', 'logr', 'fren', 'bloque', 'aprob', 'aprueb', 'rechaz', 'retras', 'demor', 'estanc', 'urg', 'alarm', 'crisis', 'escandal', 'polemic', 'ocult', 'revel', 'histori', 'grave', 'masiv', 'desat', 'golpe', 'exig', 'acus'];
+const ABULTA = ['avanz', 'avanc', 'impuls', 'involucr', 'lider', 'encabez', 'promuev', 'promov', 'respald', 'apoy', 'logr', 'fren', 'bloque', 'aprob', 'aprueb', 'rechaz', 'retras', 'demor', 'estanc', 'urg', 'alarm', 'crisis', 'escandal', 'polemic', 'ocult', 'revel', 'histori', 'grave', 'masiv', 'desat', 'golpe', 'exig', 'acus'];
 function abulta(texto, citados) {
   const de = s => (plano(s).match(/\S+/g) || []), raices = l => new Set(ABULTA.filter(r => l.some(w => w.startsWith(r))));
   const hay = raices(de(citados)); return [...raices(de(texto))].some(r => !hay.has(r));
