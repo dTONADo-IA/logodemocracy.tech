@@ -1,15 +1,15 @@
 // Clío · Pide un JSON a la IA (Groq y, si falla, Gemini) dentro del presupuesto diario.
-// `leer` valida la respuesta: si devuelve null, se intenta con el modelo siguiente.
+// `leer` valida la respuesta: si devuelve null o lanza un error, se intenta con el modelo siguiente.
+// El registro anota la etapa, el modelo y el tipo de rechazo, nunca los textos.
 'use strict';
-async function pedirJSON({ etapa, mensajes, leer, maxTokens = 1500, ms = 12000 }) {
+async function pedirJSON({ etapa, mensajes, leer, maxTokens = 1500, ms = 12000, hasta = Date.now() + 50000 }) {
   const { conPresupuesto } = require('../../../../modules/presupuestoIA');
   const groq = process.env.GROQ_API_KEY, gemini = require('../../../../modules/geminiActivo')() ? process.env.GEMINI_API_KEY : null, intentos = [];
   if (groq) for (const m of [process.env.CLIO_GROQ_MODEL, 'openai/gpt-oss-120b', 'llama-3.3-70b-versatile'].filter(Boolean)) intentos.push({ prov: 'groq', url: 'https://api.groq.com/openai/v1/chat/completions', clave: groq, modelo: m, maxTokens, ms });
   if (gemini) intentos.push({ prov: 'gemini', url: 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions', clave: gemini, modelo: process.env.CLIO_GEMINI_MODEL || 'gemini-flash-latest', maxTokens: maxTokens + 1500, ms: 15000 });
   let ultimo = new Error('La IA no está configurada.');
-  const limite = Date.now() + 50000;   // Vercel corta a los 60 s
   for (const x of intentos) {
-    const queda = limite - Date.now(); if (queda < 3000) break;
+    const queda = hasta - Date.now()   /* Vercel corta a los 60 s */; if (queda < 3000) break;
     try {
       const r = await conPresupuesto({ modulo: 'clio', etapa, proveedor: x.prov, modelo: x.modelo, mensajes, maxTokens: x.maxTokens }, async () => {
         const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), Math.min(x.ms, queda));
@@ -27,6 +27,7 @@ async function pedirJSON({ etapa, mensajes, leer, maxTokens = 1500, ms = 12000 }
       if (bueno) return bueno;
       ultimo = r.error || new Error(r.status === 200 ? 'respuesta sin respaldo suficiente' : x.prov + ' ' + r.status);
     } catch (e) { ultimo = e; }
+    console.warn('[CLIO-IA]', etapa, x.modelo, ultimo.message);
   }
   if (ultimo.code === 'AI_DAILY_LIMIT_REACHED') throw ultimo;
   throw Object.assign(new Error('La IA no pudo responder ahora. Tu investigación está guardada: intenta de nuevo en un momento.'), { status: 502, causa: ultimo.message });

@@ -1079,5 +1079,6 @@
 "Solo se puede analizar una investigación que estés editando.": "分析できるのは編集中の調査だけです。",
 "La IA no pudo responder ahora. Tu investigación está guardada: intenta de nuevo en un momento.": "AI は今応答できませんでした。調査は保存済みです。少し後にもう一度お試しください。",
 "Llegaste al límite diario de ayuda con IA en Clío. Mañana se renueva. Tu investigación sigue guardada y puedes continuar a mano.": "Clío の 1 日の AI 上限に達しました。明日更新されます。調査は保存されており、手作業で続けられます。",
-"Clío arma un borrador con lo que hay en la investigación: cada hecho con su fuente y cada hipótesis señalada como tal. La IA solo propone titulares. Edítalo a tu gusto antes de compartirlo.": "Clío は調査の内容から下書きを作ります。事実には情報源を付け、仮説は仮説と明記します。AI が提案するのは見出しだけです。共有前に自由に編集してください。"
+"Clío arma un borrador con lo que hay en la investigación: cada hecho con su fuente y cada hipótesis señalada como tal. La IA solo propone titulares. Edítalo a tu gusto antes de compartirlo.": "Clío は調査の内容から下書きを作ります。事実には情報源を付け、仮説は仮説と明記します。AI が提案するのは見出しだけです。共有前に自由に編集してください。",
+"Por ahora no hay una relación clara entre tus hechos.": "今のところ、事実の間に明確なつながりはありません。"
 }

@@ -43,7 +43,7 @@ window.ClioIA = function (c) {
     return '<details class="ci-analisis" id="ciAnalisis"' + (abierto ? ' open' : '') + '><summary><span>Análisis de lo reunido</span> <span class="ca-muted">' + c.fecha(a.fecha) + '</span></summary>' +
       (a.al_dia === false ? '<div class="ca-note">Tu cuaderno cambió después de este análisis. Puedes pedirlo de nuevo.</div>' : '') +
       (a.hipotesis ? '<h3>' + LECTURA[a.hipotesis.lectura] + '</h3><p data-no-i18n>' + esc(a.hipotesis.texto) + '</p>' + cita(i, a.hipotesis.hechos) : '') +
-      parte(i, 'Lo que coincide', a.coincidencias) + parte(i, 'Lo que se contradice', a.contradicciones) + parte(i, 'Lo que falta saber', a.vacios) + parte(i, 'Qué buscar ahora', a.pasos) +
+      (a.coincidencias.length + a.contradicciones.length ? '' : '<p>Por ahora no hay una relación clara entre tus hechos.</p>') + parte(i, 'Lo que coincide', a.coincidencias) + parte(i, 'Lo que se contradice', a.contradicciones) + parte(i, 'Lo que falta saber', a.vacios) + parte(i, 'Qué buscar ahora', a.pasos) +
       '<p class="ca-help">Lo escribió una IA a partir de tus hechos y puede equivocarse. Abre las fuentes antes de sacar conclusiones.</p></details>';
   }
 

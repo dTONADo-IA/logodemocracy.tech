@@ -1079,5 +1079,6 @@
 "Solo se puede analizar una investigación que estés editando.": "You can only analyse an investigation you are editing.",
 "La IA no pudo responder ahora. Tu investigación está guardada: intenta de nuevo en un momento.": "The AI could not answer right now. Your investigation is saved: try again in a moment.",
 "Llegaste al límite diario de ayuda con IA en Clío. Mañana se renueva. Tu investigación sigue guardada y puedes continuar a mano.": "You reached Clío’s daily AI limit. It renews tomorrow. Your investigation is still saved and you can continue by hand.",
-"Clío arma un borrador con lo que hay en la investigación: cada hecho con su fuente y cada hipótesis señalada como tal. La IA solo propone titulares. Edítalo a tu gusto antes de compartirlo.": "Clío builds a draft from what is in the investigation: each fact with its source and each hypothesis marked as such. The AI only suggests headlines. Edit it as you like before sharing."
+"Clío arma un borrador con lo que hay en la investigación: cada hecho con su fuente y cada hipótesis señalada como tal. La IA solo propone titulares. Edítalo a tu gusto antes de compartirlo.": "Clío builds a draft from what is in the investigation: each fact with its source and each hypothesis marked as such. The AI only suggests headlines. Edit it as you like before sharing.",
+"Por ahora no hay una relación clara entre tus hechos.": "For now there is no clear link between your facts."
 }
