@@ -61,6 +61,7 @@ window.ClioTema = function (c) {
     var b = borrador, n = b.preguntas.filter(function (p) { return p.si && p.texto.trim(); }).length;
     root.innerHTML = '<div class="ca"><a class="ca-back" href="#">← Clío</a><h1>¿Qué quieres averiguar?</h1>' +
       '<div class="ca-read-q" data-no-i18n>' + esc(b.inquietud) + '</div>' +
+      (c.conIA() ? '<div class="ci-parte"><label class="ci-k" for="ctHip">¿Qué crees que está pasando? (opcional)</label><p class="ca-help">Es tu hipótesis: una explicación posible, no probada. Clío te ayudará a ponerla a prueba, también a descartarla.</p><textarea class="ct-libre" id="ctHip" rows="2" maxlength="600">' + esc(b.hipotesis || '') + '</textarea></div>' : '') +
       '<p class="ca-lead">Estas preguntas son un punto de partida. Quita las que no te sirvan, corrígelas o agrega las tuyas. Clío todavía no ha buscado las respuestas.</p>' +
       (b.origen === 'base' ? '<div class="ca-note">' + MOTIVO[b.motivo || 'ia'] + '</div>' : '') +
       '<ul class="ct-elegir">' + b.preguntas.map(function (p, k) {
@@ -91,7 +92,7 @@ window.ClioTema = function (c) {
       '<p class="ca-kicker"><span>Investigación desde una pregunta</span> · <span class="ca-estado ca-estado--' + i.estado + '">' + c.ESTADOS[i.estado] + '</span></p>' +
       '<h1 data-no-i18n>' + esc(i.titulo || i.pregunta || i.guia.inquietud) + '</h1>' +
       '<div class="ca-fin"><a class="clio-btn" href="#contenido/inv/' + esc(i.id) + '">Crear contenido para redes</a>' + (editable() ? '<button class="clio-btn clio-btn--ghost" data-act="cerrar">Cerrar investigación</button>' : i.estado === 'cerrada' ? '<button class="clio-btn" data-act="reabrir">Reabrir para editar</button>' : '') + '</div>' + c.htmlParecidas() +
-      '<div class="ca-tabs" role="tablist">' + b('exp', 'Preguntas') + b('vista', 'Panorama') + b('nb', 'Cuaderno' + (n ? '<small>' + n + '</small>' : '')) + '</div>' +
+      '<div class="ca-tabs" role="tablist">' + b('exp', 'Preguntas') + b('vista', 'Panorama') + b('nb', 'Cuaderno' + (n ? '<small>' + n + '</small>' : '')) + '</div>' + c.banda() +
       '<div id="caPanel">' + (tab === 'nb' ? c.htmlCuaderno() : tab === 'vista' ? htmlPanorama(i) : htmlPreguntas(i)) + '</div>' + (tab === 'nb' ? '' : '<p class="ca-save" id="caSave" aria-live="polite"></p>') + '</div>';
     ajustar();
   }
@@ -230,7 +231,7 @@ window.ClioTema = function (c) {
     var sin = hs.filter(function (n) { return !n.fecha_fuente; }), hip = i.notas.filter(function (n) { return n.capa === 'HIPOTESIS'; });
     var faltan = i.guia.preguntas.filter(function (p) { return !hechosDe(i, p.id).length; }), h = '', anio = null;
     if (!hs.length) h += '<p class="ca-lead">Aquí verás en orden lo que vayas guardando, y qué falta por responder.</p>';
-    if (hip.length) h += '<h2>Hipótesis (no probadas)</h2>' + hip.map(function (n) { return '<div class="ca-nota ca-nota--HIPOTESIS" data-no-i18n>' + esc(n.texto) + '</div>'; }).join('');
+    if (hip.length > (c.conIA() ? 1 : 0)) h += '<h2>Hipótesis (no probadas)</h2>' + hip.map(function (n) { return '<div class="ca-nota ca-nota--HIPOTESIS" data-no-i18n>' + esc(n.texto) + '</div>'; }).join('');
     if (faltan.length) h += '<details class="ct-falta"' + (hs.length ? '' : ' open') + '><summary>Preguntas sin responder: ' + faltan.length + '</summary><ul class="ct-faltan">' + faltan.map(function (p) { return '<li><a href="#" data-ct-ir="' + esc(p.id) + '" data-no-i18n>' + esc(p.texto) + '</a></li>'; }).join('') + '</ul></details>';
     if (hs.length) h += '<h2>Lo que consta, en orden</h2><p class="ca-muted">Que algo haya pasado antes no prueba que causó lo que vino después.</p>';
     con.forEach(function (n) {
@@ -240,7 +241,7 @@ window.ClioTema = function (c) {
     });
     if (anio) h += '</ul>';
     if (sin.length) h += '<h2>Hechos sin fecha</h2><ul class="ct-tiempo">' + sin.map(puntoHtml).join('') + '</ul>';
-    if (hs.length && !hip.length) h += '<p class="ca-help">Si tienes una explicación posible, anótala como hipótesis en el cuaderno. Así no se mezcla con los hechos.</p>';
+    if (hs.length && !hip.length && !c.conIA()) h += '<p class="ca-help">Si tienes una explicación posible, anótala como hipótesis en el cuaderno. Así no se mezcla con los hechos.</p>';
     return h;
   }
   // Campos que solo tiene un hecho de esta clase de investigación, dentro del cuaderno.
@@ -279,6 +280,7 @@ window.ClioTema = function (c) {
   root.addEventListener('input', function (ev) {
     var t = ev.target;
     if (t.hasAttribute('data-ct-q')) { borrador.preguntas[+t.getAttribute('data-ct-q')].texto = t.value; borrador.tocado = true; guardarBorrador(); }
+    else if (t.id === 'ctHip') { borrador.hipotesis = t.value; borrador.tocado = true; guardarBorrador(); }
     else if (t.hasAttribute('data-ct-gq')) S.inv.guia.preguntas[+t.getAttribute('data-ct-gq')].texto = t.value;
     else if (t.id === 'ctPer') { panel.periodo = t.value; document.getElementById('ctFechaC').hidden = t.value !== 'fecha'; }
   });
@@ -317,7 +319,7 @@ window.ClioTema = function (c) {
     if (a === 'agregar') { borrador.preguntas.push({ id: idNuevo('q'), texto: '', fuentes: ['prensa', 'leyes', 'transparencia'], si: true }); borrador.tocado = true; pintarElegir(); var l = root.querySelectorAll('[data-ct-q]'); l[l.length - 1].focus(); return; }
     if (a === 'empezar') {
       t.disabled = true; var m = document.getElementById('ctMsg');
-      api('/investigaciones', { method: 'POST', body: { guia: { inquietud: borrador.inquietud, terminos: borrador.terminos, preguntas: borrador.preguntas.filter(function (p) { return p.si && p.texto.trim(); }) } } })
+      api('/investigaciones', { method: 'POST', body: { hipotesis: borrador.hipotesis || '', guia: { inquietud: borrador.inquietud, terminos: borrador.terminos, preguntas: borrador.preguntas.filter(function (p) { return p.si && p.texto.trim(); }) } } })
         .then(function (inv) { borrador = null; panel = null; try { sessionStorage.removeItem('clio-guia'); } catch (e) {} S.tab = 'exp'; location.replace('#inv/' + inv.id); })
         .catch(function (e) { t.disabled = false; m.textContent = LDEspera.texto(e); });
       return;

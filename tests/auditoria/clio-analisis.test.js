@@ -1,0 +1,102 @@
+// Clío, hipótesis, análisis y titulares: la IA solo relaciona hechos guardados. Sin red, base de datos ni IA real.
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('fs'), path = require('path');
+const { RAIZ, inyectar, inyectarPaquete, cargar } = require('./_dobles');
+const leer = p => fs.readFileSync(path.join(RAIZ, p), 'utf8');
+
+const rutas = {}, usos = { n: 0 }, creadas = [], guardados = [];
+const router = new Proxy({}, { get: (_, m) => (p, ...h) => { if (typeof p === 'string') rutas[m + ' ' + p] = h[h.length - 1]; } });
+const express = () => ({}); express.Router = () => router;
+inyectarPaquete('express', express); inyectarPaquete('mongoose', { connection: { readyState: 1 } });
+const doc = o => Object.assign(o, { save: async () => o, markModified() {}, toObject() { const { save, markModified, toObject, ...x } = o; return x; } });
+let actual = null;
+inyectar('logodemocracy-api/src/models/ClioInvestigacion.js', { countDocuments: async () => 0, create: async o => { creadas.push(o); return doc({ _id: '1', estado: 'borrador', pistas: [], notas: [], ...o }); }, findOne: async () => actual, updateOne: async (f, c) => { guardados.push(c.$set); } });
+inyectar('logodemocracy-api/src/models/ClioUsoIA.js', { ClioUsoIA: { findOneAndUpdate: async () => ({ _id: 'u', n: ++usos.n }), updateOne: async (f, c) => { usos.n += c.$inc.n; } }, ClioPedido: {} });
+inyectar('logodemocracy-api/src/models/ClioCache.js', {});
+inyectar('logodemocracy-api/src/config/mongooseServerless.js', { mongooseServerless: () => {} });
+inyectar('logodemocracy-api/src/middlewares/auth.js', { requireAuth: () => {} });
+inyectar('logodemocracy-api/src/middlewares/rateLimit.js', { limitar: () => () => {}, clientIp: () => 'x', num: (v, d) => d });
+inyectar('modules/presupuestoIA.js', { conPresupuesto: (o, fn) => fn() });
+cargar('logodemocracy-api/src/routes/clioRoutes.js');
+const A = cargar('logodemocracy-api/src/services/clio/analisis.js');
+
+const nota = (id, texto, x) => ({ id, capa: 'HECHO', texto, url: 'https://medio.cl/' + id, fuente: 'Medio', fecha_fuente: '2026-03-04', ...x });
+const inv = x => ({ _id: '1', userId: 'u', boletin: null, estado: 'borrador', titulo: '', pregunta: '', conclusion: '', pistas: [], guia: { inquietud: 'la contaminación del río Mapocho', terminos: [], preguntas: [{ id: 'q1', texto: '¿Qué pasa?', fuentes: ['prensa'] }] },
+  notas: [nota('a', 'Vecinos denuncian residuos en el río Mapocho'), nota('b', 'Un informe registró 12 descargas al río'), nota('c', 'La autoridad anunció más controles'), { id: 'h', capa: 'HIPOTESIS', texto: 'Faltan controles en verano', contraste: '' }], ...x });
+const BUENO = { coincidencias: [{ texto: 'Las denuncias y el informe hablan de residuos en el río.', hechos: ['H1', 'H2'] }], contradicciones: [], vacios: [{ texto: 'No se sabe quién hizo las descargas.' }], pasos: [{ texto: 'Buscar sanciones por descargas.' }], hipotesis: { lectura: 'no_alcanza', texto: 'Los hechos no dicen en qué meses hubo controles.', hechos: ['H3'] } };
+const analizar = x => { const i = inv(); return A._leerAnalisis({ ...BUENO, ...x }, A._hechosDe(i), 'Faltan controles en verano', i.guia.inquietud); };
+
+test('cada punto queda unido a los hechos reales del cuaderno', () => {
+  const r = analizar();
+  assert.deepEqual(r.coincidencias[0].hechos, ['a', 'b']);
+  assert.deepEqual([r.hipotesis.lectura, r.hipotesis.hechos], ['no_alcanza', ['c']]);
+});
+test('se descarta lo que cita hechos inexistentes, uno solo, cifras o nombres nuevos, o culpa a alguien', () => {
+  const malos = [['Hay residuos en el río.', ['H1', 'H9']], ['Hay residuos en el río.', ['H1']], ['Hubo 340 denuncias en el río.', ['H1', 'H2']], ['Las descargas son de Aguas Ficticias.', ['H1', 'H2']], ['Alguien sobornó a quien controla el río.', ['H1', 'H2']], ['Hubo 12 descargas al río.', ['H1', 'H3']]];
+  assert.deepEqual(analizar({ coincidencias: malos.map(([texto, hechos]) => ({ texto, hechos })) }).coincidencias, []);
+  assert.equal(analizar({ coincidencias: [{ texto: 'El informe registró 12 descargas y hay denuncias.', hechos: ['H1', 'H2'] }] }).coincidencias.length, 1, 'una cifra citada sí vale');
+  assert.equal(analizar({ hipotesis: { lectura: 'probada', texto: 'Está probada.', hechos: ['H1'] } }).hipotesis, null);
+});
+test('un hecho sin enlace no se analiza y el cuaderno que cambia deja atrás el análisis', () => {
+  assert.equal(A._hechosDe(inv({ notas: [nota('a', 'Con enlace'), nota('b', 'Sin enlace', { url: '' })] })).length, 1);
+  assert.equal(A.huella(inv()), A.huella(inv({ titulo: 'Otro' })));
+  assert.notEqual(A.huella(inv()), A.huella(inv({ notas: inv().notas.slice(1) })));
+});
+test('los titulares no se repiten y también citan sus hechos', () => {
+  const i = inv(), h = A._hechosDe(i), t = (texto, hechos = ['H1']) => ({ texto, hechos });
+  const r = A._leerTitulares({ titulares: [t('Vecinos denuncian residuos en el Mapocho'), t('vecinos denuncian residuos en el mapocho'), t('¿Quién controla las descargas al río?', ['H3']), t('Un informe registró 12 descargas', ['H2']), t('Hay 99 descargas', ['H2']), t('Ya visto')] }, h, i.guia.inquietud, ['ya visto']);
+  assert.deepEqual(r.map(x => x.texto), ['Vecinos denuncian residuos en el Mapocho', '¿Quién controla las descargas al río?', 'Un informe registró 12 descargas']);
+  assert.equal(A._leerTitulares({ titulares: [t('Solo uno en el río')] }, h, i.guia.inquietud, []), null);
+});
+async function llamar(ruta, body = {}) {
+  const res = { codigo: 200, status(c) { this.codigo = c; return this; }, json(o) { this.cuerpo = o; return this; }, set() {} };
+  await rutas[ruta]({ params: { id: '1' }, user: { _id: 'u', name: 'Ana' }, query: {}, body }, res); return res;
+}
+const conIA = async (respuesta, fn) => {
+  const f = global.fetch, k = process.env.GROQ_API_KEY; process.env.GROQ_API_KEY = 'x'; const pedidos = [];
+  global.fetch = async (u, o) => { pedidos.push(JSON.parse(o.body)); return respuesta ? { ok: true, json: async () => ({ choices: [{ message: { content: JSON.stringify(respuesta) } }] }) } : { ok: false, status: 500 }; };
+  try { return await fn(pedidos); } finally { global.fetch = f; if (k === undefined) delete process.env.GROQ_API_KEY; else process.env.GROQ_API_KEY = k; }
+};
+test('el análisis se guarda aparte, solo lo ve su autor, y una falla no gasta cupo', async () => {
+  actual = doc(inv()); usos.n = 0;
+  await conIA(BUENO, async () => { const r = await llamar('post /ia/analisis/:id'); assert.deepEqual([r.codigo, r.cuerpo.analisis.al_dia, Object.keys(guardados[0]).join(), usos.n], [200, true, 'analisis', 1]); });
+  await conIA(null, async () => { const r = await llamar('post /ia/analisis/:id'); assert.deepEqual([r.codigo, usos.n], [502, 1]); });
+  await conIA({ ...BUENO, coincidencias: [], vacios: [], pasos: [] }, async () => assert.equal((await llamar('post /ia/analisis/:id')).codigo, 502, 'sin respaldo no se muestra nada'));
+  actual = doc(inv({ notas: inv().notas.slice(0, 2) })); await conIA(BUENO, async p => { assert.equal((await llamar('post /ia/analisis/:id')).codigo, 400); assert.equal(p.length, 0); });
+  actual = doc(inv({ estado: 'en_revision' })); await conIA(BUENO, async () => assert.equal((await llamar('post /ia/analisis/:id')).codigo, 409));
+  actual = doc(inv({ estado: 'publicada', analisis: { huella: 'x' } })); assert.equal((await llamar('get /publicadas/:id')).cuerpo.analisis, undefined);
+  usos.n = 1000; actual = doc(inv()); await conIA(BUENO, async () => { assert.equal((await llamar('post /ia/analisis/:id')).codigo, 429); assert.equal(usos.n, 1000); }); usos.n = 0;
+});
+test('los titulares no conocen la hipótesis', async () => {
+  actual = doc(inv());
+  await conIA({ titulares: [{ texto: 'Vecinos denuncian residuos', hechos: ['H1'] }, { texto: '¿Quién controla el río?', hechos: ['H3'] }, { texto: 'Un informe registró 12 descargas', hechos: ['H2'] }] }, async p => { assert.equal((await llamar('post /ia/titulares/:id')).cuerpo.titulares.length, 3); assert.doesNotMatch(JSON.stringify(p[0].messages), /Faltan controles en verano/); });
+});
+test('comprobar una hipótesis incluye siempre cómo descartarla', async () => {
+  actual = doc(inv());
+  const b = { comprobar: 'Encontrar los meses en que hubo controles.', descartar: 'Un registro que muestre controles en verano.', fuentes: ['contraloria', 'inventada'] };
+  await conIA(b, async () => { const r = (await llamar('post /ia/contraste/:id', { hipotesis: 'Faltan controles en verano' })).cuerpo; assert.deepEqual([r.descartar, r.fuentes], [b.descartar, ['Contraloría']]); });
+  await conIA({ ...b, descartar: '' }, async () => assert.equal((await llamar('post /ia/contraste/:id', { hipotesis: 'Faltan controles en verano' })).codigo, 502));
+});
+test('la hipótesis inicial queda como hipótesis, y a favor o en contra se guarda en cada hecho', async () => {
+  await llamar('post /investigaciones', { guia: inv().guia, hipotesis: ' Faltan controles ' });
+  assert.deepEqual([creadas[0].notas[0].capa, creadas[0].notas[0].texto], ['HIPOTESIS', 'Faltan controles']);
+  await llamar('post /investigaciones', { guia: inv().guia }); assert.equal(creadas[1].notas, undefined);
+  actual = doc(inv()); const r = await llamar('put /investigaciones/:id', { notas: [nota('a', 'x', { postura: 'contra' }), nota('b', 'y', { postura: 'otra' })] });
+  assert.deepEqual(r.cuerpo.notas.map(n => n.postura), ['contra', null]);
+});
+test('apagada no dibuja nada, y sus textos están en los 12 idiomas', () => {
+  const s = leer('assets/js/clio-ia.js'), claves = new Set();
+  assert.match(s, /if \(!i \|\| !activa\(\)\) return ''/);
+  for (const m of s.matchAll(/>([A-ZÁÉÍÓÚ¿][^<>'{}]{3,}?)(?=[<'])/g)) claves.add(m[1].trim());
+  for (const m of s.matchAll(/(?:[:?,(] ?|\[)'([A-ZÁÉÍÓÚ¿][^'<>]{5,})'/g)) if (!/^HIPOTESIS|^HECHO/.test(m[1])) claves.add(m[1]);
+  for (const m of (leer('logodemocracy-api/src/services/clio/analisis.js') + leer('logodemocracy-api/src/services/clio/iaClio.js')).matchAll(/new Error\('([^']+\.)'\), \{ status/g)) claves.add(m[1]);
+  assert.ok(claves.size > 40, 'textos: ' + claves.size);
+  const faltan = [];
+  for (const l of ['en', 'pt', 'fr', 'de', 'it', 'ru', 'zh', 'ja', 'ar', 'hi', 'sw', 'zu']) {
+    const d = { ...JSON.parse(leer(`assets/i18n/${l}/common.json`)), ...JSON.parse(leer(`assets/i18n/${l}/clio.json`)) };
+    for (const k of claves) if (!d[k] && !d[k + ' {0}']) faltan.push(l + ': ' + k);
+  }
+  assert.deepEqual(faltan.filter(f => f.startsWith('en')), []); assert.deepEqual(faltan, []);
+});

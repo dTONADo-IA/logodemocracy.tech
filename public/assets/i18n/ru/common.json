@@ -332,5 +332,7 @@
 "Municipal: vecinos y municipio": "Муниципалитет: жители и администрация",
 "Los vecinos cuentan problemas y hacen preguntas. El municipio responde, pero no puede borrarlas. Usa una comuna ficticia. No usa IA.": "Жители сообщают о проблемах и задают вопросы. Администрация отвечает, но не может их удалить. Используется вымышленный город, без ИИ.",
 "Talento: pensar mejor con IA": "Талант: лучше думать с ИИ",
-"Demostración con un caso ficticio: la persona lleva mensajes entre dos IA, comprueba el resultado y resuelve otro caso sin ayuda. No guarda datos ni usa IA.": "Демонстрация на вымышленном примере: человек передаёт сообщения между двумя ИИ, проверяет результат и решает другую задачу без помощи. Данные не сохраняются, ИИ не используется."
+"Demostración con un caso ficticio: la persona lleva mensajes entre dos IA, comprueba el resultado y resuelve otro caso sin ayuda. No guarda datos ni usa IA.": "Демонстрация на вымышленном примере: человек передаёт сообщения между двумя ИИ, проверяет результат и решает другую задачу без помощи. Данные не сохраняются, ИИ не используется.",
+"Clío: hipótesis, análisis y titulares": "Clío: гипотеза, анализ и заголовки",
+"Se parte con una hipótesis; la IA propone cómo comprobarla, relaciona los hechos guardados y sugiere titulares. Todo cita sus hechos. Gasta IA.": "Начинается с гипотезы; ИИ предлагает, как её проверить, связывает сохранённые факты и предлагает заголовки. Всё ссылается на факты. Расходует ИИ."
 }

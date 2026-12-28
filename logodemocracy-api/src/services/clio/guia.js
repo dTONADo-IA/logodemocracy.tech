@@ -6,7 +6,7 @@
    datos y no nombra a nadie que la persona no haya nombrado.
    ========================================================= */
 'use strict';
-const { conPresupuesto } = require('../../../../modules/presupuestoIA');
+const { pedirJSON } = require('./iaClio');
 const idiomaIA = require('../../../../modules/idiomaIA');
 const { PROHIBIDAS } = require('./rigor');
 
@@ -100,31 +100,9 @@ function leerPropuesta(txt, inquietud) {
   return { preguntas: buenas.map((p, i) => ({ ...p, id: 'q' + (i + 1) })), terminos: g.terminos };
 }
 
-async function proponer(inquietud) {
-  const groq = process.env.GROQ_API_KEY, gemini = require('../../../../modules/geminiActivo')() ? process.env.GEMINI_API_KEY : null;
-  const mensajes = [{ role: 'system', content: idiomaIA.agregarAlSistema(sistema()) }, { role: 'user', content: inquietud }];
-  const intentos = [];
-  if (groq) for (const m of [process.env.CLIO_GROQ_MODEL, 'openai/gpt-oss-120b', 'llama-3.3-70b-versatile'].filter(Boolean)) intentos.push({ prov: 'groq', url: 'https://api.groq.com/openai/v1/chat/completions', clave: groq, modelo: m, maxTokens: 1500, ms: 12000 });
-  if (gemini) intentos.push({ prov: 'gemini', url: 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions', clave: gemini, modelo: process.env.CLIO_GEMINI_MODEL || 'gemini-flash-latest', maxTokens: 2500, ms: 15000 });
-  let ultimo = new Error('La IA no está configurada.');
-  for (const x of intentos) {
-    try {
-      const r = await conPresupuesto({ modulo: 'clio', etapa: 'clio_guia', proveedor: x.prov, modelo: x.modelo, mensajes, maxTokens: x.maxTokens }, async () => {
-        const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), x.ms);
-        try {
-          const resp = await fetch(x.url, { method: 'POST', signal: ctl.signal, headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + x.clave },
-            body: JSON.stringify({ model: x.modelo, messages: mensajes, temperature: 0.3, max_tokens: x.maxTokens, response_format: { type: 'json_object' } }) });
-          const j = resp.ok ? await resp.json() : null;
-          return { status: resp.ok ? 200 : resp.status, j, uso: j && j.usage };
-        } catch (e) { return { status: 0, vencida: e.name === 'AbortError', error: e }; }
-        finally { clearTimeout(t); }
-      });
-      const g = r.j && leerPropuesta(((r.j.choices || [])[0] || {}).message && r.j.choices[0].message.content, inquietud);
-      if (g) return g;
-      ultimo = r.error || new Error(x.prov + ' ' + r.status);
-    } catch (e) { ultimo = e; }
-  }
-  throw ultimo;
+function proponer(inquietud) {
+  return pedirJSON({ etapa: 'clio_guia', maxTokens: 1500, leer: j => leerPropuesta(JSON.stringify(j), inquietud),
+    mensajes: [{ role: 'system', content: idiomaIA.agregarAlSistema(sistema()) }, { role: 'user', content: inquietud }] });
 }
 
-module.exports = { FUENTES, preguntasBase, validarGuia, proponer, limpio, _leerPropuesta: leerPropuesta, _sistema: sistema };
+module.exports = { FUENTES, preguntasBase, validarGuia, proponer, limpio, nombraANuevos, _leerPropuesta: leerPropuesta, _sistema: sistema };

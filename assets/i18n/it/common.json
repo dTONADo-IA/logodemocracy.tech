@@ -332,5 +332,7 @@
 "Municipal: vecinos y municipio": "Municipale: abitanti e comune",
 "Los vecinos cuentan problemas y hacen preguntas. El municipio responde, pero no puede borrarlas. Usa una comuna ficticia. No usa IA.": "Gli abitanti segnalano problemi e fanno domande. Il comune risponde, ma non può cancellarle. Usa un comune fittizio. Non usa IA.",
 "Talento: pensar mejor con IA": "Talento: pensare meglio con l’IA",
-"Demostración con un caso ficticio: la persona lleva mensajes entre dos IA, comprueba el resultado y resuelve otro caso sin ayuda. No guarda datos ni usa IA.": "Dimostrazione con un caso fittizio: la persona porta messaggi tra due IA, verifica il risultato e risolve un altro caso senza aiuto. Non salva dati e non usa IA."
+"Demostración con un caso ficticio: la persona lleva mensajes entre dos IA, comprueba el resultado y resuelve otro caso sin ayuda. No guarda datos ni usa IA.": "Dimostrazione con un caso fittizio: la persona porta messaggi tra due IA, verifica il risultato e risolve un altro caso senza aiuto. Non salva dati e non usa IA.",
+"Clío: hipótesis, análisis y titulares": "Clío: ipotesi, analisi e titoli",
+"Se parte con una hipótesis; la IA propone cómo comprobarla, relaciona los hechos guardados y sugiere titulares. Todo cita sus hechos. Gasta IA.": "Si parte da un’ipotesi; l’IA propone come verificarla, collega i fatti salvati e suggerisce titoli. Tutto cita i suoi fatti. Usa IA."
 }

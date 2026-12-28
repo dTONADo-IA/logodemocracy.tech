@@ -332,5 +332,7 @@
 "Municipal: vecinos y municipio": "البلدية: السكان والبلدية",
 "Los vecinos cuentan problemas y hacen preguntas. El municipio responde, pero no puede borrarlas. Usa una comuna ficticia. No usa IA.": "يبلغ السكان عن المشكلات ويطرحون الأسئلة. تجيب البلدية لكنها لا تستطيع حذفها. يستخدم بلدة خيالية ولا يستخدم الذكاء الاصطناعي.",
 "Talento: pensar mejor con IA": "الموهبة: تفكير أفضل مع الذكاء الاصطناعي",
-"Demostración con un caso ficticio: la persona lleva mensajes entre dos IA, comprueba el resultado y resuelve otro caso sin ayuda. No guarda datos ni usa IA.": "عرض تجريبي بحالة خيالية: ينقل الشخص الرسائل بين نظامي ذكاء اصطناعي، ويتحقق من النتيجة، ثم يحل حالة أخرى دون مساعدة. لا يحفظ بيانات ولا يستخدم الذكاء الاصطناعي."
+"Demostración con un caso ficticio: la persona lleva mensajes entre dos IA, comprueba el resultado y resuelve otro caso sin ayuda. No guarda datos ni usa IA.": "عرض تجريبي بحالة خيالية: ينقل الشخص الرسائل بين نظامي ذكاء اصطناعي، ويتحقق من النتيجة، ثم يحل حالة أخرى دون مساعدة. لا يحفظ بيانات ولا يستخدم الذكاء الاصطناعي.",
+"Clío: hipótesis, análisis y titulares": "Clío: الفرضية والتحليل والعناوين",
+"Se parte con una hipótesis; la IA propone cómo comprobarla, relaciona los hechos guardados y sugiere titulares. Todo cita sus hechos. Gasta IA.": "يبدأ بفرضية؛ يقترح الذكاء الاصطناعي كيفية التحقق منها ويربط الوقائع المحفوظة ويقترح عناوين. كل شيء يستشهد بوقائعه. يستهلك الذكاء الاصطناعي."
 }
