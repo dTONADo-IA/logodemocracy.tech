@@ -56,7 +56,7 @@ async function llamar(ruta, body = {}) {
 const conIA = async (respuesta, fn) => {
   const f = global.fetch, k = process.env.GROQ_API_KEY; process.env.GROQ_API_KEY = 'x'; const pedidos = [];
   // La segunda lectura se reconoce por sus instrucciones; aprueba todo salvo que la prueba diga otra cosa.
-  global.fetch = async (u, o) => { const c = JSON.parse(o.body); pedidos.push(c); if (respuesta && /Revisas afirmaciones/.test(c.messages[0].content)) return { ok: true, json: async () => ({ choices: [{ message: { content: JSON.stringify(respuesta.revision || { revision: [1, 2, 3, 4].map(n => ({ n, respaldado: true, mismo_asunto: true })) }) } }] }) }; return respuesta ? { ok: true, json: async () => ({ choices: [{ message: { content: JSON.stringify(respuesta) } }] }) } : { ok: false, status: 500 }; };
+  global.fetch = async (u, o) => { const c = JSON.parse(o.body); pedidos.push(c); if (respuesta && /Revisas afirmaciones/.test(c.messages[0].content)) return { ok: true, json: async () => ({ choices: [{ message: { content: JSON.stringify(respuesta.revision || { revision: [1, 2, 3, 4].map(n => ({ n, respaldado: true, atribucion: true, mismo_asunto: true })) }) } }] }) }; return respuesta ? { ok: true, json: async () => ({ choices: [{ message: { content: JSON.stringify(respuesta) } }] }) } : { ok: false, status: 500 }; };
   try { return await fn(pedidos); } finally { global.fetch = f; if (k === undefined) delete process.env.GROQ_API_KEY; else process.env.GROQ_API_KEY = k; }
 };
 test('el análisis se guarda aparte, solo lo ve su autor, y una falla no gasta cupo', async () => {
@@ -82,11 +82,21 @@ test('al decir dónde buscar se puede nombrar a un organismo público, no a una 
   assert.equal(l('Registros de la Superintendencia del Medio Ambiente con controles frecuentes.').fuentes.length, 0);
   assert.throws(() => l('Un informe de Aguas Ficticias que lo niegue.'), /nombre nuevo/);
 });
-test('junta titulares de dos respuestas hasta tener cinco', async () => {
-  actual = doc(inv()); let v = 0; const f = global.fetch, k = process.env.GROQ_API_KEY; process.env.GROQ_API_KEY = 'x';
+test('los titulares se revisan, se piden otra vez si faltan y no se rellenan', async () => {
+  const f = global.fetch, k = process.env.GROQ_API_KEY; process.env.GROQ_API_KEY = 'x';
   const tandas = [['Vecinos denuncian residuos', 'Denuncian residuos en el Mapocho', '¿Qué residuos hay en el río?'], ['Vecinos denuncian residuos', 'Residuos en el Mapocho preocupan a vecinos', '¿Quién responde por los residuos?', 'El río Mapocho, con denuncias de residuos']];
-  global.fetch = async () => ({ ok: true, json: async () => ({ choices: [{ message: { content: JSON.stringify({ titulares: tandas[v++ % 2].map(texto => ({ texto, hechos: ['H1'] })) }) } }] }) });
-  try { const l = (await llamar('post /ia/titulares/:id')).cuerpo.titulares.map(t => t.texto); assert.deepEqual([l.length, new Set(l).size, v], [5, 5, 2]); } finally { global.fetch = f; if (k === undefined) delete process.env.GROQ_API_KEY; else process.env.GROQ_API_KEY = k; }
+  const pedir = async falla => {
+    actual = doc(inv()); let v = 0, rev = 0;
+    global.fetch = async (u, o) => { const c = JSON.parse(o.body), r = /Revisas afirmaciones/.test(c.messages[0].content);
+      const x = r ? { revision: [1, 2, 3, 4].map(n => ({ n, respaldado: true, mismo_asunto: true, atribucion: !falla(rev, n) })) } : { titulares: tandas[v++ % 2].map(texto => ({ texto, hechos: ['H1'] })) };
+      if (r) rev++; return { ok: true, json: async () => ({ choices: [{ message: { content: JSON.stringify(x) } }] }) }; };
+    const x = await llamar('post /ia/titulares/:id'); return { ...x, t: (x.cuerpo.titulares || []).map(y => y.texto), v };
+  };
+  try {
+    const a = await pedir(() => false); assert.deepEqual([a.t.length, new Set(a.t).size, a.v], [5, 5, 2]);
+    const b = await pedir((r, n) => n === 1); assert.deepEqual([b.t.length, b.t.includes('Vecinos denuncian residuos')], [4, false], 'lo rechazado no se muestra ni vuelve a entrar');
+    const c = await pedir(() => true); assert.equal(c.codigo, 502);
+  } finally { global.fetch = f; if (k === undefined) delete process.env.GROQ_API_KEY; else process.env.GROQ_API_KEY = k; }
 });
 test('si un modelo rechaza la respuesta sigue otro vigente, y el registro no guarda textos', async () => {
   actual = doc(inv()); const f = global.fetch, k = process.env.GROQ_API_KEY, w = console.warn, vistos = [], reg = []; process.env.GROQ_API_KEY = 'x'; console.warn = (...a) => reg.push(a.join(' '));
