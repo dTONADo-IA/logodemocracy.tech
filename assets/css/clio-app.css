@@ -359,3 +359,25 @@ button.ca-item[disabled] { opacity: .6; cursor: default; }
 .cp-aviso p { margin: 6px 0 0; }
 /* El atributo hidden manda sobre el estilo del botón. */
 .ca .clio-btn[data-ch][hidden] { display: none; }
+
+/* Investigación rápida: hipótesis, enfoques y tutor */
+.ca h1.cr-q { overflow-wrap: anywhere; }
+.ca-cont-corto { width: 100%; min-height: 72px; }
+.cr-saldo { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; margin: 8px 0 0; }
+.cr-s { display: inline-block; padding: 1px 9px; border: 2px solid var(--ld-text); font-weight: 700; font-size: 15px; line-height: 1.5; white-space: nowrap; }
+.cr-s--favor { background: var(--ld-text); color: var(--ld-bg); }
+.cr-s--contra { background: transparent; color: var(--ld-text); }
+.cr-enf { scroll-margin-top: 120px; }
+.cr-enf h2:focus { outline: none; }
+.cr-lec { font-weight: 700; font-size: 19px; line-height: 1.4; }
+.md-main .document-content ul.cr-fu, ul.cr-fu, .md-main .document-content ul.cr-av, ul.cr-av { list-style: none; margin: 12px 0; padding: 0; }
+ul.cr-fu { display: flex; flex-wrap: wrap; gap: 4px 18px; font-size: 15px; }
+.cr-fu li, .cr-av li { margin: 0; }
+.cr-av { font-size: 15px; color: var(--ld-muted, inherit); }
+.cr-fu--espera { opacity: .65; }
+.cr-fu--error { text-decoration: underline dotted; text-underline-offset: 3px; }
+.md-main .document-content blockquote.cr-tutor, blockquote.cr-tutor { margin: 18px 0; padding: 14px 16px; border: 0; border-inline-start: 6px solid var(--ld-amarillo); background: var(--ld-accent-soft); font-size: 20px; line-height: 1.4; font-weight: 600; font-style: normal; color: var(--ld-text); }
+.cr-tutor p { margin: 0; }
+.cr-sig { display: block; text-align: start; }
+.cr-rev { display: block; margin-top: 6px; font-weight: 600; font-size: 14px; text-decoration: underline; text-underline-offset: 3px; }
+.cr-an .clio-btn[aria-current="true"] { box-shadow: inset 0 0 0 2px var(--ld-text); }

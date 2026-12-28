@@ -15,10 +15,10 @@ inyectar('logodemocracy-api/src/models/ClioInvestigacion.js', {});
 inyectar('logodemocracy-api/src/models/ClioUsoIA.js', { ClioUsoIA: {}, ClioPedido: {} });
 inyectar('logodemocracy-api/src/models/ClioCache.js', {});
 inyectar('logodemocracy-api/src/config/mongooseServerless.js', { mongooseServerless: () => {} });
-inyectar('logodemocracy-api/src/middlewares/auth.js', { requireAuth: auth });
+inyectar('logodemocracy-api/src/middlewares/auth.js', { requireAuth: auth, optionalAuth: auth });
 inyectar('logodemocracy-api/src/middlewares/rateLimit.js', { limitar: () => () => {}, clientIp: () => 'x', num: (v, d) => d });
 inyectar('logodemocracy-api/src/services/clio/asistente.js', {});
-inyectar('logodemocracy-api/src/services/clio/guia.js', {});
+inyectar('modules/presupuestoIA.js', { conPresupuesto: (o, f) => f() });
 cargar('logodemocracy-api/src/routes/clioRoutes.js');
 const llamar = async (h, req) => { const r = { codigo: 200, status(c) { this.codigo = c; return this; }, json(o) { this.cuerpo = o; return this; }, set() {} }; await h(req, r); return r; };
 
@@ -45,21 +45,27 @@ test('solo el equipo de revisión lee las respuestas', async () => {
   const o = (await llamar(h.at(-1), {})).cuerpo;
   assert.deepEqual([o.total, o.encontro, o.confia, o.comentarios.length], [2, { si: 2, parte: 0, no: 0 }, { si: 1, parte: 0, no: 1 }, 1]);
 });
-test('la pantalla no guarda sola, no usa IA y no llama prueba a una coincidencia', () => {
-  const s = leer('assets/js/clio-rapida.js');
-  assert.ok(!/corroborad|comprobado|asistente|\/guia'/i.test(s));
-  assert.match(s, /if \(!LDModulos\.activo\('clio-rapida'\)\)/);
-  assert.equal(s, leer('public/assets/js/clio-rapida.js'));
+const js = leer('assets/js/clio-rapida.js');
+test('la pantalla no guarda sola, no llama prueba a una coincidencia y respeta su interruptor', () => {
+  assert.ok(!/corroborad|\bcomprobado\b/i.test(js));
+  assert.match(js, /if \(!LDModulos\.activo\('clio-rapida'\)\)/);
+  assert.equal(js, leer('public/assets/js/clio-rapida.js'));
 });
-test('piloto automático: propone lo que coincide, nunca marca lobby y el resultado lleva sus fuentes', () => {
-  const s = leer('assets/js/clio-rapida.js');
-  const reglas = s.slice(s.indexOf('  function calza('), s.indexOf('  function votos()')), plano = t => String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-  const correr = (f, items) => { const R = { analisis: 'dicho', res: { [f]: { items } }, marcas: {} }; new Function('f', 'R', 'palabras', 'plano', 'VISTOS', reglas + 'proponer(f);')(f, R, () => ['listas de espera salud'], plano, 5); return Object.keys(R.marcas); };
-  assert.deepEqual(correr('leyes', [{ titulo: 'Listas de espera en salud', falta: ['espera'] }, { titulo: 'Antigua', exacta: true, fecha: '2013-01-01' }, { titulo: 'Nueva', exacta: true, fecha: '2026-01-01' }, { titulo: 'Media', exacta: true, fecha: '2020-01-01' }]).sort(), ['leyes:2', 'leyes:3']);
-  assert.deepEqual(correr('prensa', [{ titulo: 'Listas de Espera en salud crecen', fecha: '2026-05-01' }, { titulo: 'Otra cosa', fecha: '2026-05-01' }, { titulo: 'Listas de espera sin fecha' }, { titulo: 'Un superalimento', resumen: 'Listas de espera en salud', fecha: '2026-05-01' }]), ['prensa:0']);
-  assert.deepEqual(correr('lobby', [{ titulo: 'listas de espera', fecha: '2026-05-01' }]), []);
-  assert.deepEqual(correr('disc', [{ titulo: 'listas de espera', fecha: '2026-05-01' }]), []);
+test('a la IA no van las personas que asistieron a una reunión', () => {
+  const X = require('../../assets/js/clio-cruces.js'), c = js.slice(js.indexOf('  function paraIA('), js.indexOf('  function reunir('));
+  const paraIA = new Function('X', 'plano', c + 'return paraIA;')(X, X.plano);
+  const x = { titulo: 'Subsecretario de Energía', sub: 'Juana Pérez Soto', rep: 'Juana Pérez Soto', resumen: 'Tarifas', fecha: '2026-05-01', nota: { texto: 'Asistió: Juana Pérez Soto', fuente: 'InfoLobby' } };
+  assert.doesNotMatch(JSON.stringify(paraIA('lobby', x)), /Juana/);
+  assert.match(paraIA('lobby', { ...x, rep: 'Eléctrica Ejemplo S.A.' }).texto, /En representación de: Eléctrica Ejemplo S\.A\./);
 });
+test('las palabras de búsqueda conservan las cortas y las siglas, y dejan fuera las que no dicen el tema', () => {
+  const t = leer('assets/js/clio-tema.js'), V = new Function('return ' + t.match(/var VACIAS = ('[^']*')/)[1])();
+  const claves = new Function('VACIAS', t.slice(t.indexOf('  function claves('), t.indexOf('  function editable(')) + 'return claves;')(V);
+  assert.deepEqual(claves('la cuenta de la luz'), ['cuenta', 'luz']);
+  assert.deepEqual(claves('las AFP me están robando mi jubilación'), ['afp', 'jubilación']);
+  assert.deepEqual(claves('¿Quién se lleva la plata del litio?'), ['plata', 'litio']);
+});
+
 test('las leyes del piloto nombran la frase tal cual, van de la más nueva a la más antigua y dicen si tienen votaciones', () => {
   const { buscarFrases, _tokens } = require('../../logodemocracy-api/src/services/clio/buscador.js');
   const TEMAS = new Function('return ' + leer('assets/js/clio-rapida.js').match(/var TEMAS = (\[\[[\s\S]*?\]\]);/)[1])();
@@ -79,4 +85,39 @@ test('la copia de proyectos votados lleva fecha y no promete más de lo que publ
   const v = JSON.parse(leer('logodemocracy-api/src/services/clio/data/votados.json')), { COBERTURA } = require('../../logodemocracy-api/src/services/clio/votaciones.js');
   assert.match(v.generado, /^\d{4}-\d\d-\d\d$/); assert.ok(Object.keys(v.votados).length > 500);
   for (const [b, f] of Object.entries(v.votados)) { assert.match(b, /^\d{1,6}-\d{2}$/); assert.ok(f <= COBERTURA.hasta, b); }
+});
+
+/* ---------- El tutor con IA ---------- */
+const G = cargar('logodemocracy-api/src/services/clio/rapida.js');
+const Q = '¿Por qué sube la cuenta de la luz?', HIP = 'Las distribuidoras ganan más con cada alza';
+const H = G._hechosDe([{ texto: 'Noticia: «Tarifas eléctricas suben 20 %». Resumen: el alza regirá en enero', fecha: '2026-06-01', fuente: 'medio.cl' }, { texto: 'Audiencia de lobby con Ana Rojas, Ministra de Energía. En representación de: Eléctrica Ejemplo S.A.', fecha: '2026-05-20', fuente: 'InfoLobby' }, { texto: 'Proyecto de ley sobre la cuenta pública presidencial', fecha: '2026-12-01', fuente: 'Cámara' }]);
+const resp = (c, mas) => ({ pertinentes: ['H1', 'H2'], conclusiones: c, falta: 'Falta saber cuánto ganó la empresa', pregunta: '¿Quién aprobó el alza?', siguiente: 'responsables', ...mas });
+test('las hipótesis no acusan, no nombran a nadie nuevo, no traen cifras y son al menos dos', () => {
+  const buenas = ['El precio lo fija una norma que no ha cambiado', 'Quien debía controlar las tarifas no actuó a tiempo'];
+  const r = G._leerPartida({ hipotesis: [...buenas, 'Las empresas roban a sus clientes cada mes', 'La empresa Enel sube el precio a su gusto', 'Las tarifas subieron 60 por ciento sin aviso', '¿Será culpa de la ley vigente en el país?'], frases: ['tarifas eléctricas', 'de la'] }, Q);
+  assert.deepEqual(r, { hipotesis: buenas, frases: ['tarifas eléctricas'] });
+  assert.equal(G._leerPartida({ hipotesis: buenas.slice(0, 1), frases: ['x luz'] }, Q), null);
+});
+test('un enfoque deja fuera lo ajeno al tema y descarta conclusiones con cifras o nombres que no citan', () => {
+  const r = G._leerEnfoque(resp([{ texto: 'La ministra Ana Rojas recibió a Eléctrica Ejemplo S.A. antes del alza de tarifas', hechos: ['H1', 'H2'], sentido: 'favor' }, { texto: 'Las tarifas subieron 45 % en un mes', hechos: ['H1'], sentido: 'favor' }, { texto: 'La empresa Enel pidió el alza de tarifas', hechos: ['H1'], sentido: 'favor' }, { texto: 'Hay corrupción detrás de las tarifas', hechos: ['H1'], sentido: 'favor' }, { texto: 'Algo sobre las tarifas del próximo enero', hechos: ['H9'], sentido: 'contra' }]), H, Q, HIP);
+  assert.equal(r.conclusiones.length, 1); assert.deepEqual(r.conclusiones[0].hechos, [0, 1]); assert.deepEqual(r.pertinentes, [0, 1]);
+  assert.equal(r.siguiente, 'responsables'); assert.equal(r.pregunta, '¿Quién aprobó el alza?');
+  assert.equal(G._leerEnfoque(resp([{ texto: 'Las tarifas subieron 45 % en un mes', hechos: ['H1'], sentido: 'favor' }]), H, Q, HIP), null, 'si nada tiene respaldo, se prueba con otro modelo');
+  assert.deepEqual(G._leerEnfoque(resp([], { pertinentes: [] }), H, Q, HIP).conclusiones, [], 'que nada trate del tema es una respuesta válida');
+});
+test('un enfoque completo: dos lecturas de la IA, y la balanza sale de lo que quedó en pie', async () => {
+  const fetchReal = global.fetch, claves = [process.env.GROQ_API_KEY, process.env.GEMINI_API_KEY]; process.env.GROQ_API_KEY = 'x'; delete process.env.GEMINI_API_KEY;
+  const cola = [resp([{ texto: 'Las tarifas eléctricas suben y el alza regirá en enero', hechos: ['H1'], sentido: 'contra' }, { texto: 'La ministra Ana Rojas recibió a Eléctrica Ejemplo S.A. antes del alza', hechos: ['H1', 'H2'], sentido: 'favor' }]), { revision: [{ n: 1, respaldado: true, mismo_asunto: true }, { n: 2, respaldado: false, mismo_asunto: true }] }], pedidos = [];
+  global.fetch = async (u, o) => { pedidos.push(JSON.parse(o.body)); return { ok: true, status: 200, json: async () => ({ choices: [{ message: { content: JSON.stringify(cola.shift()) } }], usage: {} }) }; };
+  try {
+    const r = await G.enfoque({ enfoque: 'dinero', pregunta: Q, hipotesis: HIP, hechos: H, hechos_enfoques: ['ley', 'x'] });
+    assert.equal(r.conclusiones.length, 1); assert.equal(r.lectura, 'debilita'); assert.equal(pedidos.length, 2);
+    const s = pedidos[0].messages[0].content; assert.match(s, /Sigue el dinero/); assert.match(s, /No nombres a particulares/); assert.doesNotMatch(s.split('"siguiente"')[1], /Qué dice la ley/);
+    await assert.rejects(G.enfoque({ enfoque: 'x', pregunta: Q, hipotesis: HIP, hechos: H }), e => e.status === 400);
+    await assert.rejects(G.enfoque({ enfoque: 'ley', pregunta: Q, hipotesis: HIP, hechos: [] }), e => e.status === 400);
+  } finally { global.fetch = fetchReal; claves[0] === undefined ? delete process.env.GROQ_API_KEY : process.env.GROQ_API_KEY = claves[0]; if (claves[1] !== undefined) process.env.GEMINI_API_KEY = claves[1]; }
+});
+test('sin cuenta hay un tope por conexión, y las rutas se cierran con el interruptor', () => {
+  const h = rutas['post /rapida/enfoque']; assert.equal(h.length, 4); assert.ok(!h.includes(undefined));
+  assert.equal(require('../../modules/modulosSitio').moduloDeRuta('/api/clio/rapida/partir'), 'clio-rapida');
 });

@@ -10,7 +10,7 @@ window.ClioTema = function (c) {
   var S = c.S, api = c.api, esc = c.esc, root = c.root;
   var T = function (s) { return window.LDI18N ? LDI18N.t(s) : s; };
   var fuentes = null, borrador = null, panel = null;   // panel: { p: id de la pregunta, f: id de la fuente, ... }
-  var VACIAS = ' que qué como cómo cual cuál cuales cuáles quien quién quienes quiénes cuando cuándo donde dónde por porque para con sin los las del una uno unos unas esta está este esto estan están son ser hay tiene tienen sobre entre desde hasta muy mas más pero sus mis nos les the and ';
+  var VACIAS = ' que qué como cómo cual cuál cuales cuáles quien quién quienes quiénes cuando cuándo donde dónde por porque para con sin los las del una uno unos unas esta está este esto estan están son ser hay tiene tienen sobre entre desde hasta muy mas más pero sus mis nos les the and chile gente persona personas quiero saber entender explicar porqué tan tanto tanta cuánto cuanto cuánta cuanta cuántos cuantos cuántas cuantas eso esos esas ese esa estoy están estamos era eran fue han has hace hacen haber sido sube suben subió baja bajan bajó lleva llevan gana ganan paga pagan pasa pasando pasan ocurre detrás verdad realmente siempre nunca todo todos toda todas nada algo alguien nadie otro otra otros otras cada sin ser está cómo robando roban robar estafan estafando ley leyes mucho mucha muchos poco ahora aún solo sólo también nuestro nuestra porque según ellos ellas nosotros ustedes usted hay ';
 
   // Chile tiene fuentes propias; los demás países, solo sitios internacionales que se abren a mano.
   var mundo = [], P = window.LDPaises;
@@ -34,7 +34,7 @@ window.ClioTema = function (c) {
   function claves(txt) {
     var v = {};
     return String(txt || '').toLowerCase().replace(/[^\p{L}\p{N}\s]/gu, ' ').split(/\s+/)
-      .filter(function (w) { return w.length > 3 && VACIAS.indexOf(' ' + w + ' ') < 0 && !v[w] && (v[w] = 1); }).slice(0, 3);
+      .filter(function (w) { return w.length > 2 && VACIAS.indexOf(' ' + w + ' ') < 0 && !v[w] && (v[w] = 1); }).slice(0, 3);
   }
   function editable() { return S.inv && (S.inv.estado === 'borrador' || S.inv.estado === 'devuelta'); }
   function hechosDe(i, id) { return i.notas.filter(function (n) { return n.capa === 'HECHO' && n.pregunta_id === id; }); }

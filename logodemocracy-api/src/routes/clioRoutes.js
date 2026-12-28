@@ -3,7 +3,7 @@
 const express = require('express');
 const crypto = require('crypto');
 const router = express.Router();
-const { requireAuth } = require('../middlewares/auth');
+const { requireAuth, optionalAuth } = require('../middlewares/auth');
 const { enLista } = require('../utils/correoConfirmado');
 const { mongooseServerless } = require('../config/mongooseServerless');
 const fuentes = require('../services/clio/fuentesVivas');
@@ -405,6 +405,25 @@ router.post('/ia/analisis/:id', db, conIA(async (inv, b) => {
   return { analisis: { ...r, al_dia: true } };
 }));
 router.post('/ia/titulares/:id', db, conIA(async (inv, b) => ({ titulares: await analisis.titulares(inv.toObject(), b.evitar) })));
+
+/* ---------- Investigación rápida (función `clio-rapida`) ----------
+   Con cuenta usa el cupo diario de siempre. Sin cuenta alcanza para una investigación completa por conexión y con holgura. */
+const LIM_RAPIDA_INVITADO = num(process.env.CLIO_RAPIDA_INVITADO, 24);
+const cupoInvitado = limitar([{ nombre: 'clio_rapida_ip', ventanaSeg: 86400, max: LIM_RAPIDA_INVITADO, clave: req => clientIp(req) }], 'Ya se usó la investigación sin cuenta desde esta conexión. Inicia sesión para seguir: es gratis.', () => ({ conCuenta: false }));
+const conCupo = fn => [dbOpcional, optionalAuth, (req, res, next) => (req.user ? next() : cupoInvitado(req, res, next)), async (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  try {
+    let devolver = async () => {};
+    if (req.user) {
+      const u = await ClioUsoIA.findOneAndUpdate({ userId: req.user._id, dia: hoyChile() }, { $inc: { n: 1 } }, { upsert: true, new: true });
+      devolver = () => ClioUsoIA.updateOne({ _id: u._id }, { $inc: { n: -1 } });
+      if (u.n > LIMITE_DIARIO_IA) { await devolver(); return res.status(429).json({ error: 'Llegaste al límite diario de ayuda con IA en Clío. Mañana se renueva.', limite: true }); }
+    }
+    try { res.json(await fn(req.body || {})); } catch (e) { await devolver(); throw e; }
+  } catch (e) { err(res, e); }
+}];
+router.post('/rapida/partir', ...conCupo(b => require('../services/clio/rapida').partir(b.pregunta)));
+router.post('/rapida/enfoque', ...conCupo(b => require('../services/clio/rapida').enfoque(b)));
 
 /* ---------- Revisión editorial ---------- */
 // Opinión sobre la investigación rápida: tres respuestas, sin cuenta, conexión ni tema.

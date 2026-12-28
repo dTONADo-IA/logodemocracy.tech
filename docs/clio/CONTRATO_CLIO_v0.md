@@ -129,7 +129,9 @@ De cada nota de prensa se guarda: URL, medio, fecha, titular y un resumen propio
 
 ## 13. Fuera de alcance v0
 
-Explorador de patrones entre leyes (se habilita con ≥ 30 expedientes), diff automático de deriva, otros países, generación de hipótesis por IA en vivo.
+Explorador de patrones entre leyes (se habilita con ≥ 30 expedientes), diff automático de deriva, otros países.
+
+**Desde el 28 de diciembre de 2026** la investigación rápida sí propone hipótesis y redacta conclusiones con IA. Rigen §2 y §7: la hipótesis va siempre rotulada, cada conclusión cita sus hechos, no trae cifras ni nombres que no estén en ellos, no imputa conductas y la persona decide.
 
 ## 14. Versionado
 
