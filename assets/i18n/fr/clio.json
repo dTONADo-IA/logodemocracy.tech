@@ -1080,5 +1080,6 @@
 "La IA no pudo responder ahora. Tu investigación está guardada: intenta de nuevo en un momento.": "L’IA n’a pas pu répondre. Votre enquête est enregistrée : réessayez dans un instant.",
 "Llegaste al límite diario de ayuda con IA en Clío. Mañana se renueva. Tu investigación sigue guardada y puedes continuar a mano.": "Vous avez atteint la limite quotidienne d’aide par IA dans Clío. Elle se renouvelle demain. Votre enquête reste enregistrée et vous pouvez continuer à la main.",
 "Clío arma un borrador con lo que hay en la investigación: cada hecho con su fuente y cada hipótesis señalada como tal. La IA solo propone titulares. Edítalo a tu gusto antes de compartirlo.": "Clío prépare un brouillon avec le contenu de l’enquête : chaque fait avec sa source et chaque hypothèse signalée comme telle. L’IA ne propose que des titres. Modifiez-le à votre goût avant de le partager.",
-"Por ahora no hay una relación clara entre tus hechos.": "Pour l’instant, il n’y a pas de lien clair entre vos faits."
+"Por ahora no hay una relación clara entre tus hechos.": "Pour l’instant, il n’y a pas de lien clair entre vos faits.",
+"Con estos hechos no salió ningún titular con respaldo. Guarda más hechos e intenta de nuevo.": "Aucun titre n’a pu être étayé par ces faits. Enregistrez d’autres faits et réessayez."
 }

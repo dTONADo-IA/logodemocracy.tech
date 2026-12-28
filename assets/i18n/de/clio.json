@@ -1080,5 +1080,6 @@
 "La IA no pudo responder ahora. Tu investigación está guardada: intenta de nuevo en un momento.": "Die KI konnte gerade nicht antworten. Deine Recherche ist gespeichert: Versuche es gleich noch einmal.",
 "Llegaste al límite diario de ayuda con IA en Clío. Mañana se renueva. Tu investigación sigue guardada y puedes continuar a mano.": "Du hast das tägliche KI-Limit in Clío erreicht. Morgen wird es erneuert. Deine Recherche bleibt gespeichert und du kannst von Hand weitermachen.",
 "Clío arma un borrador con lo que hay en la investigación: cada hecho con su fuente y cada hipótesis señalada como tal. La IA solo propone titulares. Edítalo a tu gusto antes de compartirlo.": "Clío erstellt einen Entwurf aus dem, was in der Recherche steht: jeder Fakt mit Quelle, jede Hypothese als solche gekennzeichnet. Die KI schlägt nur Schlagzeilen vor. Bearbeite ihn nach Belieben, bevor du ihn teilst.",
-"Por ahora no hay una relación clara entre tus hechos.": "Bisher gibt es keinen klaren Zusammenhang zwischen deinen Fakten."
+"Por ahora no hay una relación clara entre tus hechos.": "Bisher gibt es keinen klaren Zusammenhang zwischen deinen Fakten.",
+"Con estos hechos no salió ningún titular con respaldo. Guarda más hechos e intenta de nuevo.": "Mit diesen Fakten ließ sich keine Schlagzeile belegen. Speichere mehr Fakten und versuche es erneut."
 }

@@ -1080,5 +1080,6 @@
 "La IA no pudo responder ahora. Tu investigación está guardada: intenta de nuevo en un momento.": "ИИ сейчас не смог ответить. Расследование сохранено: попробуйте ещё раз чуть позже.",
 "Llegaste al límite diario de ayuda con IA en Clío. Mañana se renueva. Tu investigación sigue guardada y puedes continuar a mano.": "Вы достигли дневного лимита помощи ИИ в Clío. Завтра он обновится. Расследование сохранено, можно продолжать вручную.",
 "Clío arma un borrador con lo que hay en la investigación: cada hecho con su fuente y cada hipótesis señalada como tal. La IA solo propone titulares. Edítalo a tu gusto antes de compartirlo.": "Clío составляет черновик из материалов расследования: каждый факт с источником, каждая гипотеза помечена. ИИ предлагает только заголовки. Отредактируйте перед публикацией.",
-"Por ahora no hay una relación clara entre tus hechos.": "Пока нет ясной связи между вашими фактами."
+"Por ahora no hay una relación clara entre tus hechos.": "Пока нет ясной связи между вашими фактами.",
+"Con estos hechos no salió ningún titular con respaldo. Guarda más hechos e intenta de nuevo.": "По этим фактам не получилось ни одного обоснованного заголовка. Сохраните больше фактов и попробуйте снова."
 }
