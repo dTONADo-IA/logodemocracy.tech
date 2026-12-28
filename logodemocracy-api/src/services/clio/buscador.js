@@ -101,6 +101,23 @@ function buscarTema(texto, limite = 20) {
     resultados: res.slice(0, limite).map(r => { const p = I.proyectos[r.i]; return { boletin: p[0], titulo: p[1], fecha_ingreso: p[2], iniciativa: p[3], materias: p[4], fuente: 'Cámara', coincidencias: r.coinc, cobertura: r.todas ? 'todas' : 'parte', faltan: r.faltan, no_menciona: r.faltan.map(dice) }; })
   };
 }
+// Piloto automático: proyectos cuyo título nombra una de las frases tal cual (sin sinónimos), del más nuevo al más antiguo.
+// Entre las palabras de la frase se admite una intercalada: «derechos de aprovechamiento de aguas» nombra «derechos de agua».
+// «votado» es la fecha de su última votación del Senado en la BCN, según una copia con fecha (scripts/clio/copiar-votados.js).
+let VOTADOS = null;
+function votados() { if (!VOTADOS) { try { VOTADOS = require('./data/votados.json').votados; } catch (e) { VOTADOS = {}; } } return VOTADOS; }
+function nombra(titulo, frase) {
+  return titulo.some((_, i) => { const v = titulo.slice(i, i + frase.length + (frase.length > 1 ? 1 : 0)); return frase.every(t => v.includes(t)); });
+}
+function buscarFrases(frases, limite = 15) {
+  const F = (frases || []).slice(0, 5).map(f => [...new Set(tokens(String(f).slice(0, 80)))].slice(0, 6)).filter(f => f.length);
+  if (!F.length) return [];
+  const l = cargar().proyectos.filter(p => { const t = tokens(p[1]); return F.some(f => nombra(t, f)); }).sort((a, b) => String(b[2]).localeCompare(String(a[2])));
+  const V = votados(), r = l.slice(0, limite), conVotos = l.filter(p => V[p[0]]).sort((a, b) => V[b[0]].localeCompare(V[a[0]]))[0];
+  // La que tiene la votación más reciente queda entre las cinco que se ven primero, aunque sea más antigua.
+  if (conVotos && r.indexOf(conVotos) > 4 || conVotos && !r.includes(conVotos)) { if (r.includes(conVotos)) r.splice(r.indexOf(conVotos), 1); r.splice(4, 0, conVotos); }
+  return r.slice(0, limite).map(p => ({ boletin: p[0], titulo: p[1], fecha_ingreso: p[2], iniciativa: p[3], materias: p[4], fuente: 'Cámara', coincidencias: [], cobertura: 'todas', faltan: [], no_menciona: [], exacta: true, votado: V[p[0]] || null }));
+}
 // Datos básicos de varios proyectos por su boletín.
 function fichas(boletines) {
   const b = new Set(boletines), m = new Map();
@@ -109,4 +126,4 @@ function fichas(boletines) {
 }
 // En cuántos títulos aparece una palabra: mientras menos, más precisa es para buscar.
 function rareza(palabra) { cargar(); const t = tokens(palabra)[0]; return t ? DF.get(t) || 0 : Infinity; }
-module.exports = { fichas, rareza, buscarTema, interpretar, _tokens: tokens };
+module.exports = { fichas, rareza, buscarTema, buscarFrases, interpretar, _tokens: tokens };

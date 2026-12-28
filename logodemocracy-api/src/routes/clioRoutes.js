@@ -78,7 +78,15 @@ router.get('/salud', (req, res) => {
 
 /* ---------- Fuentes en vivo (sin base de datos) ---------- */
 router.get('/buscar', async (req, res) => {
-  try { res.json(await fuentes.buscar(req.query.q)); } catch (e) { err(res, e); }
+  try {
+    const r = await fuentes.buscar(req.query.q), frases = lista(req.query.frases, 5);
+    // El piloto automático manda sus frases: primero van los proyectos que las nombran tal cual, los más nuevos arriba.
+    if (r.tipo === 'tema' && frases.length) {
+      const e = require('../services/clio/buscador').buscarFrases(frases), ya = new Set(e.map(x => x.boletin));
+      r.resultados = e.concat(r.resultados.filter(x => !ya.has(x.boletin))).slice(0, 20); if (e.length) r.avisos = [];
+    }
+    res.json(r);
+  } catch (e) { err(res, e); }
 });
 // La base de datos es opcional aquí: si está, guarda la respuesta de la BCN para no repetir consultas.
 const dbOpcional = (req, res, next) => { require('../config/mongooseServerless').connectMongoServerless().then(() => next(), () => next()); };

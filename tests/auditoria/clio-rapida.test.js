@@ -55,9 +55,29 @@ test('piloto automático: propone lo que coincide, nunca marca lobby y el result
   const s = leer('assets/js/clio-rapida.js');
   const reglas = s.slice(s.indexOf('  function calza('), s.indexOf('  function votos()')), plano = t => String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
   const correr = (f, items) => { const R = { res: { [f]: { items } }, marcas: {} }; new Function('f', 'R', 'palabras', 'plano', 'VISTOS', reglas + 'proponer(f);')(f, R, () => ['listas de espera salud'], plano, 5); return Object.keys(R.marcas); };
-  assert.deepEqual(correr('leyes', [{ titulo: 'Listas de espera en salud', falta: ['espera'] }, { titulo: 'Listas de espera del registro pesquero', falta: [] }, { titulo: 'Lista de espera en salud', falta: [] }]), ['leyes:2']);
-  assert.deepEqual(correr('prensa', [{ titulo: 'Listas de Espera en salud crecen', fecha: '2026-05-01' }, { titulo: 'Otra cosa', fecha: '2026-05-01' }, { titulo: 'Listas de espera sin fecha' }]), ['prensa:0']);
+  assert.deepEqual(correr('leyes', [{ titulo: 'Listas de espera en salud', falta: ['espera'] }, { titulo: 'Antigua', exacta: true, fecha: '2013-01-01' }, { titulo: 'Nueva', exacta: true, fecha: '2026-01-01' }, { titulo: 'Media', exacta: true, fecha: '2020-01-01' }]).sort(), ['leyes:2', 'leyes:3']);
+  assert.deepEqual(correr('prensa', [{ titulo: 'Listas de Espera en salud crecen', fecha: '2026-05-01' }, { titulo: 'Otra cosa', fecha: '2026-05-01' }, { titulo: 'Listas de espera sin fecha' }, { titulo: 'Un superalimento', resumen: 'Listas de espera en salud', fecha: '2026-05-01' }]), ['prensa:0']);
   assert.deepEqual(correr('lobby', [{ titulo: 'listas de espera', fecha: '2026-05-01' }]), []);
   assert.deepEqual(correr('disc', [{ titulo: 'listas de espera', fecha: '2026-05-01' }]), []);
   assert.match(s, /Fuentes:/); assert.match(s, /No ha pasado por revisión/);
+});
+test('las leyes del piloto nombran la frase tal cual, van de la más nueva a la más antigua y dicen si tienen votaciones', () => {
+  const { buscarFrases, _tokens } = require('../../logodemocracy-api/src/services/clio/buscador.js');
+  const TEMAS = new Function('return ' + leer('assets/js/clio-rapida.js').match(/var TEMAS = (\[\[[\s\S]*?\]\]);/)[1])();
+  for (const [nombre, palabras] of TEMAS) {
+    const frases = palabras.split(','), l = buscarFrases(frases);
+    assert.ok(frases.length <= 5, nombre); assert.equal(new Set(l.map(x => x.boletin)).size, l.length, nombre);
+    for (const x of l) assert.ok(frases.some(f => _tokens(f).every(t => _tokens(x.titulo).includes(t))), nombre + ': ' + x.titulo);
+    // Las cuatro primeras son las más nuevas; la quinta puede ser la que tiene votaciones.
+    for (let i = 1; i < Math.min(4, l.length); i++) assert.ok(l[i - 1].fecha_ingreso >= l[i].fecha_ingreso, nombre);
+    if (l.some(x => x.votado)) assert.ok(l.slice(0, 5).some(x => x.votado), nombre);
+  }
+  assert.ok(buscarFrases(['crimen organizado']).length > 5);
+  assert.deepEqual(buscarFrases(['listas de espera salud']), [], 'la ley de pesca no nombra la salud');
+  assert.deepEqual(buscarFrases([]), []); assert.deepEqual(buscarFrases(['de la', '']), []);
+});
+test('la copia de proyectos votados lleva fecha y no promete más de lo que publica la BCN', () => {
+  const v = JSON.parse(leer('logodemocracy-api/src/services/clio/data/votados.json')), { COBERTURA } = require('../../logodemocracy-api/src/services/clio/votaciones.js');
+  assert.match(v.generado, /^\d{4}-\d\d-\d\d$/); assert.ok(Object.keys(v.votados).length > 500);
+  for (const [b, f] of Object.entries(v.votados)) { assert.match(b, /^\d{1,6}-\d{2}$/); assert.ok(f <= COBERTURA.hasta, b); }
 });

@@ -151,7 +151,7 @@ window.ClioTema = function (c) {
         nota: { texto: 'Sanción ambiental firme a «' + a.unidad + '» (expediente ' + a.expediente + '), por: «' + h + '»' + (a.multa_uta ? '. Multa total del expediente: ' + uta(a.multa_uta) : ''), fuente: 'Superintendencia del Medio Ambiente' } };
     });
     return (r.resultados || []).slice(0, 15).map(function (x) {
-      return { titulo: x.titulo, sub: x.estado, parte: x.cobertura === 'parte', falta: x.no_menciona, fecha: x.fecha_ingreso, boletin: x.boletin, url: 'https://www.camara.cl/legislacion/ProyectosDeLey/tramitacion.aspx?prmBOLETIN=' + encodeURIComponent(x.boletin),
+      return { titulo: x.titulo, sub: x.estado, parte: x.cobertura === 'parte', falta: x.no_menciona, exacta: x.exacta, votado: x.votado, fecha: x.fecha_ingreso, boletin: x.boletin, url: 'https://www.camara.cl/legislacion/ProyectosDeLey/tramitacion.aspx?prmBOLETIN=' + encodeURIComponent(x.boletin),
         nota: { texto: 'Proyecto de ley «' + x.titulo + '» (boletín ' + x.boletin + ')', fuente: 'Cámara de Diputadas y Diputados' } };
     });
   }

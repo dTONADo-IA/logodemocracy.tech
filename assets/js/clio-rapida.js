@@ -11,8 +11,8 @@ window.ClioRapida = function (c) {
   var esc = c.esc, api = c.api, root = c.root, R = null, VISTOS = 5;
   var FUENTES = [['prensa', 'Prensa chilena'], ['leyes', 'Proyectos de ley'], ['lobby', 'Reuniones de lobby'], ['disc', 'Discusiones del Congreso']];
   // Temas preparados: nombre a la vista y palabras que dan resultados precisos.
-  var TEMAS = [['Agua y sequía', 'derechos de agua, sequía'], ['Listas de espera en salud', 'listas de espera salud'], ['Basura y contaminación', 'reciclaje, residuos'],
-    ['Vivienda y campamentos', 'viviendas sociales, campamentos'], ['Crimen organizado', 'crimen organizado'], ['Pensiones', 'pensiones']];
+  var TEMAS = [['Agua y sequía', 'derechos de agua, derecho al agua, sequía, escasez hídrica'], ['Listas de espera en salud', 'listas de espera salud, listas de espera hospital, listas de espera pacientes'], ['Basura y contaminación', 'reciclaje, residuos, basura'],
+    ['Vivienda y campamentos', 'viviendas sociales, campamentos, déficit habitacional'], ['Crimen organizado', 'crimen organizado'], ['Pensiones', 'reforma de pensiones, sistema de pensiones, fondos de pensiones, pensión garantizada']];
   var plano = function (s) { return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); };
   if (window.LDModulos) LDModulos.listo.then(function () { if (LDModulos.activo('clio-votaciones')) FUENTES.push(['votos', 'Votaciones del Senado']); });
   var LIMITE = { votos: 'La BCN no publica todas las votaciones del Senado, y las más recientes pueden faltar.', disc: 'Que se haya mencionado al tratar un proyecto no significa que el proyecto trate de eso.' };
@@ -50,22 +50,25 @@ window.ClioRapida = function (c) {
     if (location.hash === h) pintar(); else c.go(h);
   }
   function buscarTodo() { delete R.res.votos; delete R.marcas['votos:0']; ['prensa', 'leyes', 'lobby', 'disc'].forEach(function (f) { consultar(f); }); }
-  // El texto nombra el tema si trae todas las palabras de una de las frases. El buscador de leyes también usa materias
-  // y sinónimos: sin esto, «listas de espera» proponía una ley de pesca.
+  // El texto nombra el tema si trae todas las palabras de una de las frases.
   function calza(t) { t = plano(t); return palabras().some(function (p) { var w = plano(p).split(/\s+/).filter(function (x) { return x.length > 3; }); return w.length && w.every(function (x) { return t.indexOf(x.replace(/(es|s)$/, '')) >= 0; }); }); }
-  var esLey = function (x) { return !(x.falta && x.falta.length) && calza(x.titulo); };
-  // Propuesta inicial, con reglas fijas: solo lo que nombra el tema, y de las leyes las más nuevas. La persona la corrige.
+  // En las leyes lo decide el servidor (buscarFrases): el título nombra la frase tal cual, sin sinónimos.
+  var esLey = function (x) { return !!x.exacta; };
+  // Propuesta inicial, con reglas fijas: leyes, las más nuevas que nombran el tema; noticias, solo si lo nombra el título
+  // (una mención de pasada en el resumen proponía notas de otra cosa). La persona la corrige.
   function proponer(f) {
     var tope = { prensa: 3, leyes: 2, votos: 1 }[f] || 0;
-    var l = (R.res[f].items || []).slice(0, VISTOS).map(function (x, k) { return { x: x, k: k }; }).filter(function (o) { return f === 'votos' || (f === 'leyes' ? esLey(o.x) : o.x.fecha && calza(o.x.titulo + ' ' + (o.x.resumen || ''))); });
+    var l = (R.res[f].items || []).slice(0, VISTOS).map(function (x, k) { return { x: x, k: k }; }).filter(function (o) { return f === 'votos' || (f === 'leyes' ? esLey(o.x) : o.x.fecha && calza(o.x.titulo)); });
     if (f === 'leyes') l.sort(function (a, b) { return String(b.x.fecha || '').localeCompare(String(a.x.fecha || '')); });
     l.slice(0, tope).forEach(function (o) { R.marcas[f + ':' + o.k] = true; });
   }
   function votos() {
     var L = R.res.leyes, mia = R;
     if (R.res.votos || !FUENTES[4] || !L || L.buscando) return;
-    // Hasta tres leyes, una por una (la BCN pide pausas): se queda con la primera que tenga votaciones.
-    var leyes = (L.items || []).filter(esLey).slice(0, 3); if (!leyes.length) return;
+    var leyes = (L.items || []).filter(esLey); if (!leyes.length) return;
+    // El servidor dice cuáles tienen votaciones. Se piden las de la votación más reciente; la segunda, solo si esa falla.
+    leyes = leyes.filter(function (x) { return x.votado; }).sort(function (a, b) { return b.votado.localeCompare(a.votado); }).slice(0, 2);
+    if (!leyes.length) { R.res.votos = { items: [] }; return pintarFuente('votos'); }
     R.res.votos = { buscando: true }; pintarFuente('votos');
     var probar = function (n) {
       var x = leyes[n];
@@ -166,10 +169,12 @@ window.ClioRapida = function (c) {
     var mia = R, p = palabras(), dias = +R.meses / 2, d = c.hoy(dias), q = encodeURIComponent(p.join(', '));
     R.res[f] = { buscando: true };
     Object.keys(R.marcas).forEach(function (k) { if (k.indexOf(f + ':') === 0) delete R.marcas[k]; });
-    var ruta = f === 'leyes' ? '/buscar?q=' + encodeURIComponent(p.join(' ')) : f === 'disc' ? '/discusiones?q=' + encodeURIComponent(temaDisc()) : (f === 'prensa' ? '/prensa?fecha=' + d + '&dias=' + dias + '&q=' : '/lobby?fecha=' + d + '&dias=' + dias + '&temas=') + q;
+    var ruta = f === 'leyes' ? '/buscar?q=' + encodeURIComponent(p.join(' ').slice(0, 200)) + '&frases=' + q : f === 'disc' ? '/discusiones?q=' + encodeURIComponent(temaDisc()) : (f === 'prensa' ? '/prensa?fecha=' + d + '&dias=' + dias + '&q=' : '/lobby?fecha=' + d + '&dias=' + dias + '&temas=') + q;
     api(ruta).then(function (r) {
       if (r.temas && r.temas.error) throw new Error('InfoLobby no respondió. Intenta de nuevo en un rato.');
       mia.res[f] = f === 'disc' ? { items: c.discItems(r), buscado: r.buscado } : { items: c.aItems(f, r).slice(0, 20) };
+      // Las noticias que nombran el tema en el título van primero; entre ellas se mantiene el orden.
+      if (f === 'prensa') mia.res[f].items = mia.res[f].items.filter(function (x) { return calza(x.titulo); }).concat(mia.res[f].items.filter(function (x) { return !calza(x.titulo); }));
     }).catch(function (e) { mia.res[f] = { error: LDEspera.texto(e) }; }).then(function () {
       if (R !== mia) return;
       if (R.res[f].items) proponer(f);
