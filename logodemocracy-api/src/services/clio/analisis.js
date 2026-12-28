@@ -136,7 +136,7 @@ Responde SOLO con JSON: {"titulares":[{"texto":"...","hechos":["H1"]}]}`;
   // Se juntan los que pasan el filtro hasta tener cinco; con menos de tres no se muestra nada.
   const buenos = [];
   const leer = j => { buenos.push(...leerTitulares(j, hechos, tema, ya.concat(buenos.map(t => t.texto)))); if (buenos.length < 5) throw new Error('titulares con respaldo: ' + buenos.length); return true; };
-  try { await pedirJSON({ etapa: 'clio_titulares', maxTokens: 1800, leer,
+  try { await pedirJSON({ etapa: 'clio_titulares', maxTokens: 3500, leer,
     mensajes: [{ role: 'system', content: sistema }, { role: 'user', content: `Tema: ${tema}\nHechos:\n${lineas(hechos)}${ya.length ? '\nNo repitas estos titulares:\n- ' + ya.join('\n- ') : ''}` }] }); } catch (e) { if (buenos.length < 3) throw e; }
   return buenos.slice(0, 5);
 }

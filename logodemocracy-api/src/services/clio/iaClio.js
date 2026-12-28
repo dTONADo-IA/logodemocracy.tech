@@ -5,7 +5,7 @@
 async function pedirJSON({ etapa, mensajes, leer, maxTokens = 1500, ms = 12000, hasta = Date.now() + 50000 }) {
   const { conPresupuesto } = require('../../../../modules/presupuestoIA');
   const groq = process.env.GROQ_API_KEY, gemini = require('../../../../modules/geminiActivo')() ? process.env.GEMINI_API_KEY : null, intentos = [];
-  if (groq) for (const m of [process.env.CLIO_GROQ_MODEL, 'openai/gpt-oss-120b', 'llama-3.3-70b-versatile'].filter(Boolean)) intentos.push({ prov: 'groq', url: 'https://api.groq.com/openai/v1/chat/completions', clave: groq, modelo: m, maxTokens, ms });
+  if (groq) for (const m of [process.env.CLIO_GROQ_MODEL, 'openai/gpt-oss-120b', 'openai/gpt-oss-20b'].filter(Boolean)) intentos.push({ prov: 'groq', url: 'https://api.groq.com/openai/v1/chat/completions', clave: groq, modelo: m, maxTokens, ms });
   if (gemini) intentos.push({ prov: 'gemini', url: 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions', clave: gemini, modelo: process.env.CLIO_GEMINI_MODEL || 'gemini-flash-latest', maxTokens: maxTokens + 1500, ms: 15000 });
   let ultimo = new Error('La IA no está configurada.');
   for (const x of intentos) {
@@ -15,9 +15,11 @@ async function pedirJSON({ etapa, mensajes, leer, maxTokens = 1500, ms = 12000, 
         const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), Math.min(x.ms, queda));
         try {
           const resp = await fetch(x.url, { method: 'POST', signal: ctl.signal, headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + x.clave },
-            body: JSON.stringify({ model: x.modelo, messages: mensajes, temperature: 0.3, max_tokens: x.maxTokens, response_format: { type: 'json_object' } }) });
+            body: JSON.stringify({ model: x.modelo, messages: mensajes, temperature: 0.3, max_tokens: x.maxTokens, response_format: { type: 'json_object' }, ...(/gpt-oss|gemini/.test(x.modelo) ? { reasoning_effort: 'low' } : {}) }) });
           const j = resp.ok ? await resp.json() : null;
-          return { status: resp.ok ? 200 : resp.status, j, uso: j && j.usage };
+          // Solo el código del error: el mensaje del proveedor puede traer parte de lo escrito.
+          const e = resp.ok ? null : await Promise.resolve().then(() => resp.json()).catch(() => null), cod = e && e.error && e.error.code;
+          return { status: resp.ok ? 200 : resp.status, j, uso: j && j.usage, codigo: /^[\w-]{1,40}$/.test(String(cod || '')) ? String(cod) : '' };
         } catch (e) { return { status: 0, vencida: e.name === 'AbortError', error: e }; }
         finally { clearTimeout(t); }
       });
@@ -25,7 +27,7 @@ async function pedirJSON({ etapa, mensajes, leer, maxTokens = 1500, ms = 12000, 
       let j = null; if (txt) try { j = JSON.parse(txt); } catch (e) { const m = String(txt).match(/\{[\s\S]*\}/); try { j = m && JSON.parse(m[0]); } catch (e2) { j = null; } }
       const bueno = j && leer(j);
       if (bueno) return bueno;
-      ultimo = r.error || new Error(r.status === 200 ? 'respuesta sin respaldo suficiente' : x.prov + ' ' + r.status);
+      ultimo = r.error || new Error(r.status === 200 ? 'respuesta sin respaldo suficiente' : x.prov + ' ' + r.status + (r.codigo ? ' ' + r.codigo : ''));
     } catch (e) { ultimo = e; }
     console.warn('[CLIO-IA]', etapa, x.modelo, ultimo.message);
   }

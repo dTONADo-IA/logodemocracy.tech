@@ -88,6 +88,14 @@ test('junta titulares de dos respuestas hasta tener cinco', async () => {
   global.fetch = async () => ({ ok: true, json: async () => ({ choices: [{ message: { content: JSON.stringify({ titulares: tandas[v++ % 2].map(texto => ({ texto, hechos: ['H1'] })) }) } }] }) });
   try { const l = (await llamar('post /ia/titulares/:id')).cuerpo.titulares.map(t => t.texto); assert.deepEqual([l.length, new Set(l).size, v], [5, 5, 2]); } finally { global.fetch = f; if (k === undefined) delete process.env.GROQ_API_KEY; else process.env.GROQ_API_KEY = k; }
 });
+test('si un modelo rechaza la respuesta sigue otro vigente, y el registro no guarda textos', async () => {
+  actual = doc(inv()); const f = global.fetch, k = process.env.GROQ_API_KEY, w = console.warn, vistos = [], reg = []; process.env.GROQ_API_KEY = 'x'; console.warn = (...a) => reg.push(a.join(' '));
+  global.fetch = async (u, o) => { const c = JSON.parse(o.body); vistos.push(c); return vistos.length === 1 ? { ok: false, status: 400, json: async () => ({ error: { code: 'json_validate_failed', failed_generation: 'texto privado' } }) }
+    : { ok: true, json: async () => ({ choices: [{ message: { content: JSON.stringify({ comprobar: 'Buscar registros de los controles.', descartar: 'Un registro con controles frecuentes.' }) } }] }) }; };
+  try { await A.contraste({ pregunta: 'El río Mapocho' }, 'Faltan controles en el río'); } finally { global.fetch = f; console.warn = w; if (k === undefined) delete process.env.GROQ_API_KEY; else process.env.GROQ_API_KEY = k; }
+  assert.deepEqual(vistos.map(c => [c.model, c.reasoning_effort]), [['openai/gpt-oss-120b', 'low'], ['openai/gpt-oss-20b', 'low']]);
+  assert.match(reg[0], /400 json_validate_failed/); assert.doesNotMatch(reg.join(), /texto privado/);
+});
 test('los titulares no conocen la hipótesis', async () => {
   actual = doc(inv());
   await conIA({ titulares: [{ texto: 'Vecinos denuncian residuos', hechos: ['H1'] }, { texto: '¿Quién controla el río?', hechos: ['H3'] }, { texto: 'Un informe registró 12 descargas', hechos: ['H2'] }] }, async p => { assert.equal((await llamar('post /ia/titulares/:id')).cuerpo.titulares.length, 3); assert.doesNotMatch(JSON.stringify(p[0].messages), /Faltan controles en verano/); });
