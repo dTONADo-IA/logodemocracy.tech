@@ -1,0 +1,53 @@
+// Clío, investigación rápida: nace apagada, su opinión no guarda quién es la persona y solo el equipo lee las respuestas. Sin red ni base de datos.
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('fs'), path = require('path');
+const { inyectar, inyectarPaquete, cargar } = require('./_dobles');
+const leer = p => fs.readFileSync(path.join(__dirname, '..', '..', p), 'utf8');
+
+const rutas = {}, router = new Proxy({}, { get: (_, m) => (p, ...h) => { if (typeof p === 'string') rutas[m + ' ' + p] = h; } });
+const express = () => ({}); express.Router = () => router; inyectarPaquete('express', express); inyectarPaquete('mongoose', { connection: { readyState: 1 } });
+const auth = () => {}, creadas = [];
+let guardadas = [];
+inyectar('logodemocracy-api/src/models/ClioOpinion.js', { create: async o => { creadas.push(o); }, find: () => ({ sort() { return this; }, limit() { return this; }, lean: async () => guardadas }) });
+inyectar('logodemocracy-api/src/models/ClioInvestigacion.js', {});
+inyectar('logodemocracy-api/src/models/ClioUsoIA.js', { ClioUsoIA: {}, ClioPedido: {} });
+inyectar('logodemocracy-api/src/models/ClioCache.js', {});
+inyectar('logodemocracy-api/src/config/mongooseServerless.js', { mongooseServerless: () => {} });
+inyectar('logodemocracy-api/src/middlewares/auth.js', { requireAuth: auth });
+inyectar('logodemocracy-api/src/middlewares/rateLimit.js', { limitar: () => () => {}, clientIp: () => 'x', num: (v, d) => d });
+inyectar('logodemocracy-api/src/services/clio/asistente.js', {});
+inyectar('logodemocracy-api/src/services/clio/guia.js', {});
+cargar('logodemocracy-api/src/routes/clioRoutes.js');
+const llamar = async (h, req) => { const r = { codigo: 200, status(c) { this.codigo = c; return this; }, json(o) { this.cuerpo = o; return this; }, set() {} }; await h(req, r); return r; };
+
+test('la opinión guarda solo tres respuestas y el día', async () => {
+  const h = rutas['post /opiniones'].at(-1);
+  const r = await llamar(h, { body: { encontro: 'si', confia: 'parte', costo: '  Elegir palabras ', tema: 'el río', userId: 'u' }, user: { _id: 'u' }, headers: { 'x-forwarded-for': '1.1.1.1' } });
+  assert.equal(r.codigo, 201);
+  assert.deepEqual(Object.keys(creadas[0]).sort(), ['confia', 'costo', 'dia', 'encontro']);
+  assert.equal(creadas[0].costo, 'Elegir palabras'); assert.match(creadas[0].dia, /^\d{4}-\d\d-\d\d$/);
+});
+test('rechaza respuestas fuera de la lista y recorta el comentario', async () => {
+  const h = rutas['post /opiniones'].at(-1), antes = creadas.length;
+  for (const body of [{}, { encontro: 'si' }, { encontro: { $ne: 1 }, confia: 'si' }]) assert.equal((await llamar(h, { body })).codigo, 400);
+  assert.equal(creadas.length, antes);
+  await llamar(h, { body: { encontro: 'no', confia: 'no', costo: 'a'.repeat(900) } }); assert.equal(creadas.at(-1).costo.length, 500);
+  await llamar(h, { body: { encontro: 'no', confia: 'no', costo: { a: 1 } } }); assert.equal(creadas.at(-1).costo, '');
+});
+test('solo el equipo de revisión lee las respuestas', async () => {
+  const h = rutas['get /opiniones'].flat(); assert.ok(h.includes(auth));
+  let paso = false; const r = { status(c) { this.codigo = c; return this; }, json() { return this; } };
+  h.at(-2)({ user: { role: 'user', email: 'a@ejemplo.cl' } }, r, () => { paso = true; });
+  assert.equal(r.codigo, 403); assert.equal(paso, false);
+  guardadas = [{ encontro: 'si', confia: 'no', costo: 'Nada', dia: '2026-12-26' }, { encontro: 'si', confia: 'si', costo: '', dia: '2026-12-26' }];
+  const o = (await llamar(h.at(-1), {})).cuerpo;
+  assert.deepEqual([o.total, o.encontro, o.confia, o.comentarios.length], [2, { si: 2, parte: 0, no: 0 }, { si: 1, parte: 0, no: 1 }, 1]);
+});
+test('la pantalla no guarda sola, no usa IA y no llama prueba a una coincidencia', () => {
+  const s = leer('assets/js/clio-rapida.js');
+  assert.ok(!/corroborad|comprobado|asistente|\/guia'/i.test(s));
+  assert.match(s, /if \(!LDModulos\.activo\('clio-rapida'\)\)/);
+  assert.equal(s, leer('public/assets/js/clio-rapida.js'));
+});

@@ -27,13 +27,13 @@ test('cada traducción de Clío conserva sus espacios variables', () => {
   assert.deepEqual(malas, []);
 });
 test('los textos del cruce con lobby, el cierre y la creación de contenido están traducidos', () => {
-  const claves = ['Crear contenido', 'Cerrar investigación', 'Reabrir para editar', 'Buscar audiencias', '{0} días antes', '{0} días después', 'Volver a pedirlos', 'La Biblioteca del Congreso no respondió. Los trámites vienen de una copia del {0}: puede faltar lo ocurrido después.', 'Copiar el texto', 'Ver la ficha oficial ↗'];
+  const claves = ['Crear contenido para redes', 'Cerrar investigación', 'Reabrir para editar', 'Buscar audiencias', '{0} días antes', '{0} días después', 'Volver a pedirlos', 'La Biblioteca del Congreso no respondió. Los trámites vienen de una copia del {0}: puede faltar lo ocurrido después.', 'Copiar el texto', 'Ver la ficha oficial ↗'];
   const faltan = [];
   for (const l of IDIOMAS) { const d = dic(l); for (const k of claves) if (!d[k]) faltan.push(l + ': ' + k); }
   assert.deepEqual(faltan, []);
 });
 test('investigar desde una pregunta: preguntas, fuentes y avisos están traducidos', () => {
-  const guia = leer('logodemocracy-api/src/services/clio/guia.js'), tema = leer('assets/js/clio-tema.js'), claves = new Set();
+  const guia = leer('logodemocracy-api/src/services/clio/guia.js'), tema = leer('assets/js/clio-tema.js') + leer('assets/js/clio-rapida.js'), claves = new Set();
   for (const m of guia.matchAll(/(?:para|texto): '([^']+)'/g)) claves.add(m[1]);
   // Las instituciones conservan su nombre oficial; las demás fuentes se traducen.
   for (const k of ['Prensa chilena', 'Proyectos de ley', 'Reuniones de lobby', 'Datos abiertos del Estado', 'Sanciones ambientales', 'Evaluación ambiental', 'Preguntas con algún hecho guardado: {0} de {1}']) claves.add(k);

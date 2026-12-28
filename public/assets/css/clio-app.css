@@ -219,3 +219,19 @@ button.ca-item[disabled] { opacity: .6; cursor: default; }
 .ca input[type=date] { width: 100%; max-width: 240px; box-sizing: border-box; min-height: 44px; padding: 10px 12px; border-radius: var(--ld-r); border: 1px solid var(--ld-border); background: var(--ld-surface, var(--ld-card)); color: var(--ld-text); font: 400 16px var(--ld-ui); }
 .ca-par { margin-top: 32px; border-top: 1px solid var(--ld-border); }
 @media (max-width: 640px) { .ca { padding-inline: 16px; padding-top: 22px; } }
+
+/* Investigación rápida */
+.cr-row input[type=checkbox] { flex: none; width: 24px; height: 24px; margin: 2px 0 0; accent-color: var(--ld-accent); }
+.cr-row label { font-weight: 600; cursor: pointer; overflow-wrap: anywhere; }
+.cr-fin { position: sticky; bottom: 0; z-index: 2; display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; padding: 12px 0; background: var(--ld-bg); border-top: 2px solid var(--ld-text); }
+.cr-fin > p { margin: 0; }
+.cr-fin .ca-note { flex: 1; }
+.cr-op { border: 0; margin: 0 0 14px; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 20px; }
+.cr-op legend { font-weight: 600; padding: 0; margin-bottom: 4px; }
+.cr-op label { display: inline-flex; gap: 8px; align-items: center; min-height: 44px; }
+.cr-op input { width: 20px; height: 20px; accent-color: var(--ld-accent); }
+.cr-tabla { border-collapse: collapse; margin: 12px 0; }
+.cr-tabla :is(th, td) { padding: 8px 14px 8px 0; border-bottom: 1px solid var(--ld-border); text-align: start; }
+.ca-vs{margin:1.5rem 0;padding-top:1.25rem;border-top:1px solid var(--ld-border)}
+.ca-vs h3{margin:0 0 .4rem}
+.ca-etapa b { font: inherit; }

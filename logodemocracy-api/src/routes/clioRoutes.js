@@ -168,6 +168,17 @@ router.get('/discusiones', dbOpcional, cupoDiscusion, async (req, res) => {
     res.json(r);
   } catch (e) { res.set('Cache-Control', 'no-store'); err(res, e); }
 });
+// Votaciones del Senado según la BCN, a pedido: el expediente ya le hizo una consulta y ella pide 10 segundos entre cada una.
+const cupoVotaciones = limitar([{ nombre: 'clio_votaciones_ip', ventanaSeg: 3600, max: num(process.env.CLIO_VOTACIONES_IP_HORA, 30), clave: req => clientIp(req) }], 'Demasiadas búsquedas seguidas. Espera unos minutos.');
+router.get('/votaciones-senado/:boletin', dbOpcional, cupoVotaciones, async (req, res) => {
+  try {
+    const b = fuentes.normalizarBoletin(req.params.boletin);
+    if (!b || !b.sufijo) return res.status(400).json({ error: 'Número de boletín no válido' });
+    const r = await require('../services/clio/votaciones').votacionesSenado(`${b.numero}-${b.sufijo}`);
+    res.set('Cache-Control', 'private, max-age=3600');   // apagada, la respuesta no debe quedar en la CDN
+    res.json(r);
+  } catch (e) { res.set('Cache-Control', 'no-store'); err(res, e); }
+});
 // Texto inicial y final. Comparar exige hasta tres consultas a la BCN con pausa entre ellas: el resultado se guarda.
 const cupoTextos = limitar([{ nombre: 'clio_textos_ip', ventanaSeg: 3600, max: num(process.env.CLIO_TEXTOS_IP_HORA, 30), clave: req => clientIp(req) }], 'Demasiadas comparaciones seguidas. Espera unos minutos.');
 router.get('/textos/:boletin', dbOpcional, cupoTextos, async (req, res) => {
@@ -350,6 +361,24 @@ router.post('/investigaciones/:id/asistente', db, async (req, res) => {
 });
 
 /* ---------- Revisión editorial ---------- */
+// Opinión sobre la investigación rápida: tres respuestas, sin cuenta, conexión ni tema.
+const cupoOpinion = limitar([{ nombre: 'clio_opinion_ip', ventanaSeg: 3600, max: 10, clave: req => clientIp(req) }], 'Ya recibimos varias respuestas desde tu conexión. Intenta más tarde.');
+router.post('/opiniones', mongooseServerless, cupoOpinion, async (req, res) => {
+  try {
+    const b = req.body || {}, vale = v => ['si', 'parte', 'no'].includes(v);
+    if (!vale(b.encontro) || !vale(b.confia)) return res.status(400).json({ error: 'Responde las dos primeras preguntas.' });
+    await require('../models/ClioOpinion').create({ encontro: b.encontro, confia: b.confia, costo: typeof b.costo === 'string' ? corto(b.costo.trim(), 500) : '', dia: hoyChile() });
+    res.status(201).json({ ok: true });
+  } catch (e) { err(res, e); }
+});
+router.get('/opiniones', db, soloRevisor, async (req, res) => {
+  try {
+    res.set('Cache-Control', 'no-store');
+    const l = await require('../models/ClioOpinion').find({}).sort({ _id: -1 }).limit(1000).lean();
+    const cuenta = k => l.reduce((o, x) => { o[x[k]]++; return o; }, { si: 0, parte: 0, no: 0 });
+    res.json({ total: l.length, encontro: cuenta('encontro'), confia: cuenta('confia'), comentarios: l.filter(x => x.costo).slice(0, 50).map(x => ({ dia: x.dia, texto: x.costo })) });
+  } catch (e) { err(res, e); }
+});
 function soloRevisor(req, res, next) { if (!esRevisor(req.user)) return res.status(403).json({ error: 'Solo para revisores de Clío.' }); next(); }
 router.get('/revision', db, soloRevisor, async (req, res) => {
   try {
