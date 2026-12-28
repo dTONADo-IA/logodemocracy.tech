@@ -51,3 +51,13 @@ test('la pantalla no guarda sola, no usa IA y no llama prueba a una coincidencia
   assert.match(s, /if \(!LDModulos\.activo\('clio-rapida'\)\)/);
   assert.equal(s, leer('public/assets/js/clio-rapida.js'));
 });
+test('piloto automático: propone lo que coincide, nunca marca lobby y el resultado lleva sus fuentes', () => {
+  const s = leer('assets/js/clio-rapida.js');
+  const reglas = s.slice(s.indexOf('  function calza('), s.indexOf('  function votos()')), plano = t => String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  const correr = (f, items) => { const R = { res: { [f]: { items } }, marcas: {} }; new Function('f', 'R', 'palabras', 'plano', 'VISTOS', reglas + 'proponer(f);')(f, R, () => ['listas de espera salud'], plano, 5); return Object.keys(R.marcas); };
+  assert.deepEqual(correr('leyes', [{ titulo: 'Listas de espera en salud', falta: ['espera'] }, { titulo: 'Listas de espera del registro pesquero', falta: [] }, { titulo: 'Lista de espera en salud', falta: [] }]), ['leyes:2']);
+  assert.deepEqual(correr('prensa', [{ titulo: 'Listas de Espera en salud crecen', fecha: '2026-05-01' }, { titulo: 'Otra cosa', fecha: '2026-05-01' }, { titulo: 'Listas de espera sin fecha' }]), ['prensa:0']);
+  assert.deepEqual(correr('lobby', [{ titulo: 'listas de espera', fecha: '2026-05-01' }]), []);
+  assert.deepEqual(correr('disc', [{ titulo: 'listas de espera', fecha: '2026-05-01' }]), []);
+  assert.match(s, /Fuentes:/); assert.match(s, /No ha pasado por revisión/);
+});
