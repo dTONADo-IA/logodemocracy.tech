@@ -64,14 +64,20 @@ window.ClioRapida = function (c) {
   function votos() {
     var L = R.res.leyes, mia = R;
     if (R.res.votos || !FUENTES[4] || !L || L.buscando) return;
-    var x = (L.items || []).filter(esLey)[0]; if (!x || !x.boletin) return;
+    // Hasta tres leyes, una por una (la BCN pide pausas): se queda con la primera que tenga votaciones.
+    var leyes = (L.items || []).filter(esLey).slice(0, 3); if (!leyes.length) return;
     R.res.votos = { buscando: true }; pintarFuente('votos');
-    api('/votaciones-senado/' + encodeURIComponent(x.boletin)).then(function (r) {
-      mia.res.votos = { buscado: x.titulo, items: r.votaciones.slice().reverse().map(function (v) {
-        var cuenta = v.si + ' a favor, ' + v.no + ' en contra y ' + v.abst + ' abstenciones', tema = v.tema || x.titulo;
-        return { titulo: tema, sub: cuenta, fecha: v.fecha, url: r.url, boletin: x.boletin, nota: { texto: 'El Senado votó «' + tema + '» (boletín ' + x.boletin + '): ' + cuenta, fuente: 'Biblioteca del Congreso Nacional' } };
-      }) };
-    }).catch(function (e) { mia.res.votos = { error: LDEspera.texto(e) }; }).then(function () { if (R !== mia) return; if (R.res.votos.items && R.vista !== 'resultado') proponer('votos'); guardarR(); if (!document.getElementById('crRes')) return; pintarFuente('votos'); pintarFin(); });
+    var probar = function (n) {
+      var x = leyes[n];
+      return api('/votaciones-senado/' + encodeURIComponent(x.boletin)).then(function (r) {
+        if (!r.votaciones.length && leyes[n + 1] && R === mia) return probar(n + 1);
+        mia.res.votos = { buscado: x.titulo, items: r.votaciones.slice().reverse().map(function (v) {
+          var cuenta = v.si + ' a favor, ' + v.no + ' en contra y ' + v.abst + ' abstenciones', tema = v.tema || x.titulo;
+          return { titulo: tema, sub: cuenta, fecha: v.fecha, url: r.url, boletin: x.boletin, nota: { texto: 'El Senado votó «' + tema + '» (boletín ' + x.boletin + '): ' + cuenta, fuente: 'Biblioteca del Congreso Nacional' } };
+        }) };
+      });
+    };
+    probar(0).catch(function (e) { mia.res.votos = { error: LDEspera.texto(e) }; }).then(function () { if (R !== mia) return; if (R.res.votos.items && R.vista !== 'resultado') proponer('votos'); guardarR(); if (!document.getElementById('crRes')) return; pintarFuente('votos'); pintarFin(); });
   }
   /* ---------- Resultado para compartir: se arma sin IA y no se publica solo. ---------- */
   function texto() {
@@ -129,7 +135,7 @@ window.ClioRapida = function (c) {
     var h = '<h2>' + FUENTES.filter(function (x) { return x[0] === f; })[0][1] + '</h2>';
     if (r.buscando) { s.innerHTML = h + '<div></div>'; LDEspera.en(s.lastChild, 'buscar', f === 'prensa' ? 'Buscando en el archivo de noticias (puede tardar hasta un minuto)…' : f === 'lobby' ? 'Consultando el registro de lobby…' : f === 'disc' ? 'Buscando en las discusiones del Congreso (puede tardar hasta un minuto)…' : 'Consultando al Congreso…'); return; }
     if (r.error) h += '<div class="ca-note ca-note--warn">' + esc(r.error) + '</div><button class="clio-btn" type="button" data-cr-otra="' + f + '">Volver a intentar</button>';
-    else if (!r.items.length && f === 'votos') h += '<p>La BCN no tiene votaciones del Senado para el proyecto que más coincide. Eso no significa que no se haya votado.</p>';
+    else if (!r.items.length && f === 'votos') h += '<p>La BCN no tiene votaciones del Senado para los proyectos que más coinciden. Eso no significa que no se hayan votado.</p>';
     else if (!r.items.length) h += '<p>No encontré nada con esas palabras. Eso no prueba que no exista: prueba con otras palabras o con otro período.</p>';
     else {
       h += '<p class="ca-help">' + (LIMITE[f] || c.LIMITE[f]) + '</p>';
@@ -149,7 +155,7 @@ window.ClioRapida = function (c) {
   }
   function pintarFin() {
     var d = document.getElementById('crFin'); if (!d) return;
-    var n = marcados().length, buscando = Object.keys(R.res).some(function (f) { return f !== 'votos' && R.res[f].buscando; });
+    var n = marcados().length, buscando = Object.keys(R.res).some(function (f) { return f !== 'votos' && f !== 'disc' && R.res[f].buscando; });
     if (R.guardada) { d.innerHTML = '<div class="ca-note"><p><strong>Lo que marcaste quedó guardado en tu cuenta.</strong></p><p>Abre cada fuente antes de usar un dato: Clío lo encontró, pero no lo comprobó.</p><a class="clio-btn clio-btn--primary" href="#inv/' + esc(R.guardada) + '">Abrir la investigación</a></div>'; return; }
     d.innerHTML = '<p role="status">Marcados: <b data-no-i18n>' + n + '</b></p><button class="clio-btn clio-btn--primary" type="button" data-cr-a="armar"' + (n && !buscando ? '' : ' disabled') + '>Armar el resultado</button>' + (c.token()
       ? '<button class="clio-btn" type="button" data-cr-a="guardar"' + (n && !buscando ? '' : ' disabled') + '>Guardar lo marcado</button>'
