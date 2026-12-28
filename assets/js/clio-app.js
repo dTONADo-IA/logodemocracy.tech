@@ -711,7 +711,7 @@
     // Primero las hipótesis: son el hilo de la investigación. Cada nota va plegada y conserva su lugar en la lista guardada.
     var orden = { HIPOTESIS: 0, PREGUNTA: 1, HECHO: 2 };
     i.notas.map(function (n, k) { return { n: n, k: k }; }).sort(function (a, b) { return orden[a.n.capa] - orden[b.n.capa] || a.k - b.k; }).forEach(function (x) {
-      var n = x.n, k = x.k, meta = n.capa === 'HECHO' ? [n.fecha_fuente ? '<span>' + fecha(n.fecha_fuente) + '</span>' : '', n.fuente ? '<span data-no-i18n>' + esc(n.fuente) + '</span>' : '', n.url ? '' : '<strong>Falta el enlace</strong>'].filter(Boolean).join(' · ')
+      var n = x.n, k = x.k, meta = n.capa === 'HECHO' ? [n.fecha_fuente ? '<span>' + fecha(n.fecha_fuente) + '</span>' : '', n.fuente ? '<span data-no-i18n>' + esc(n.fuente) + '</span>' : '', n.url ? '' : n.origen === 'documento' ? '<strong>De un documento tuyo</strong>' : '<strong>Falta el enlace</strong>'].filter(Boolean).join(' · ')
         : n.capa === 'HIPOTESIS' && !String(n.contraste || '').trim() ? '<strong>Falta decir cómo comprobarla</strong>' : '';
       h += '<details class="ca-nota ca-nota--' + n.capa + '" data-nota="' + esc(n.id) + '"' + (!n.texto || S.notaAb[n.id] ? ' open' : '') + '><summary>' + capa(n.capa) + '<span class="ca-nota-t"' + (n.texto ? ' data-no-i18n>' + esc(recorta(n.texto, 130)) : '>Sin texto todavía') + '</span>' + (meta ? '<span class="ca-nota-m">' + meta + '</span>' : '') + '</summary>' +
         '<textarea data-nf="texto" data-n="' + k + '" aria-label="Texto de la nota" placeholder="' + (n.capa === 'HECHO' ? 'Qué dice la fuente, con tus palabras' : n.capa === 'HIPOTESIS' ? 'Una explicación posible, no probada' : 'Una pregunta que queda abierta') + '"' + dis + '>' + esc(n.texto) + '</textarea>' +
@@ -744,7 +744,7 @@
       '<p class="ca-kicker">Boletín ' + esc(e.meta.boletin) + (i ? ' · <span class="ca-estado ca-estado--' + i.estado + '">' + ESTADOS[i.estado] + '</span>' : '') + '</p>' +
       '<h1>' + esc(e.ficha.titulo) + '</h1>' +
       (i ? '<div class="ca-fin"><a class="clio-btn" href="#contenido/inv/' + esc(i.id) + '">Crear contenido para redes</a>' + (editable() ? '<button class="clio-btn clio-btn--ghost" data-act="cerrar">Cerrar investigación</button>' : i.estado === 'cerrada' ? '<button class="clio-btn" data-act="reabrir">Reabrir para editar</button>' : '') + '</div>' + htmlParecidas() : '') +
-      '<div class="ca-tabs" role="tablist"><button role="tab" data-tab="exp" aria-selected="' + (S.tab === 'exp') + '">Expediente</button><button role="tab" data-tab="nb" aria-selected="' + (S.tab === 'nb') + '">Cuaderno' + (n ? '<small>' + n + '</small>' : '') + '</button><button role="tab" data-tab="ia" aria-selected="' + (S.tab === 'ia') + '">Asistente</button></div>' + (i ? IA.banda() : '') +
+      '<div class="ca-tabs" role="tablist"><button role="tab" data-tab="exp" aria-selected="' + (S.tab === 'exp') + '">Expediente</button><button role="tab" data-tab="nb" aria-selected="' + (S.tab === 'nb') + '">Cuaderno' + (n ? '<small>' + n + '</small>' : '') + '</button><button role="tab" data-tab="ia" aria-selected="' + (S.tab === 'ia') + '">Asistente</button></div>' + (i ? IA.banda() + (S.tab === 'ia' ? '' : Material.traer()) : '') +
       '<div id="caPanel">' + (S.tab === 'exp' ? htmlExpediente() : S.tab === 'nb' ? htmlCuaderno() : htmlAsistente()) + '</div></div>';
     pintarLateral(); verParecidas();
   }
@@ -1129,14 +1129,15 @@
   }
 
   var IA = window.ClioIA({ S: S, api: api, esc: esc, fecha: fecha, root: root, guardar: guardar, guardarYa: guardarYa, enfocarNota: enfocarNota, pintarMesa: pintarMesa, pintarContenido: pintarContenido });
-  var Tema = window.ClioTema({ S: S, api: api, esc: esc, fecha: fecha, root: root, go: go, token: token, cargando: cargando, fallo: fallo, guardar: guardar, crecer: crecer, banda: function () { return IA.banda(); }, conIA: function () { return IA.activa(); }, htmlCuaderno: htmlCuaderno, htmlParecidas: htmlParecidas, verParecidas: verParecidas, textoAudiencia: textoAudiencia, ESTADOS: ESTADOS });
+  var Tema = window.ClioTema({ S: S, api: api, esc: esc, fecha: fecha, root: root, go: go, token: token, cargando: cargando, fallo: fallo, guardar: guardar, crecer: crecer, material: function () { return Material; }, banda: function () { return IA.banda(); }, conIA: function () { return IA.activa(); }, htmlCuaderno: htmlCuaderno, htmlParecidas: htmlParecidas, verParecidas: verParecidas, textoAudiencia: textoAudiencia, ESTADOS: ESTADOS });
+  var Material = window.ClioMaterial({ S: S, api: api, esc: esc, fecha: fecha, root: root, guardar: guardar, pintarMesa: pintarMesa, fuente: function (id) { return Tema.fuente(id); }, conIA: function () { return IA.activa(); } });
   var Rapida = window.ClioRapida({ redactar: redactar, fechaEs: fechaEs, api: api, esc: esc, fecha: fecha, root: root, go: go, token: token, cargando: cargando, fallo: fallo, claves: Tema.claves, hoy: Tema.hoy, aItems: Tema.aItems, discItems: Tema.discItems, LIMITE: Tema.LIMITE });
 
   /* ---------- enrutador ---------- */
   function render() {
     var h = decodeURIComponent(location.hash.replace(/^#/, ''));
     var aqui = location.hash, parts = h.split('/'), r = parts[0], arg = parts.slice(1).join('/');
-    if (r !== 'exp' && r !== 'inv') { S.inv = null; S.exp = null; S.tab = 'exp'; S.abiertas = {}; S.senadoForm = false; S.senadoPrev = null; S.senadoManual = false; S.senadoPaso = 1; S.cv = null; S.prensa = null; S.lobby = null; S.textos = null; S.par = null; }
+    if (r !== 'exp' && r !== 'inv') { Material.limpiar(); S.inv = null; S.exp = null; S.tab = 'exp'; S.abiertas = {}; S.senadoForm = false; S.senadoPrev = null; S.senadoManual = false; S.senadoPaso = 1; S.cv = null; S.prensa = null; S.lobby = null; S.textos = null; S.par = null; }
     if (r === 'buscar') vBuscar(arg);
     else if (r === 'tema') Tema.vTema(arg);
     else if (r === 'rapida' || r === 'caminos' || r === 'opiniones') { cargando(); LDModulos.listo.then(function () { if (location.hash === aqui) r === 'rapida' ? Rapida.ver(arg) : r === 'caminos' ? Rapida.caminos(arg) : Rapida.opiniones(); }); }

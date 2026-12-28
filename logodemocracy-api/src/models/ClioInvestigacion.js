@@ -26,6 +26,7 @@ const notaSchema = new mongoose.Schema({
   contraste: { type: String, maxlength: 1000, default: null }, // obligatoria en HIPOTESIS
   pregunta_id: { type: String, maxlength: 20, default: null },  // pregunta de la guía a la que responde
   postura: { type: String, enum: ['favor', 'contra', null], default: null },   // respecto de la hipótesis, según la persona
+  origen: { type: String, enum: ['documento', null], default: null },   // cita de un documento propio: no va a la IA sin permiso ni cuenta como fuente pública
   creada: { type: Date, default: Date.now }
 }, { _id: false });
 

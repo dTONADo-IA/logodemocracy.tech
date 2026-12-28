@@ -335,5 +335,7 @@
 "Demostración con un caso ficticio: la persona lleva mensajes entre dos IA, comprueba el resultado y resuelve otro caso sin ayuda. No guarda datos ni usa IA.": "Dimostrazione con un caso fittizio: la persona porta messaggi tra due IA, verifica il risultato e risolve un altro caso senza aiuto. Non salva dati e non usa IA.",
 "Clío: hipótesis, análisis y titulares": "Clío: ipotesi, analisi e titoli",
 "Se parte con una hipótesis; la IA propone cómo comprobarla, relaciona los hechos guardados y sugiere titulares. Todo cita sus hechos. Gasta IA.": "Si parte da un’ipotesi; l’IA propone come verificarla, collega i fatti salvati e suggerisce titoli. Tutto cita i suoi fatti. Usa IA.",
-"Cinco análisis cruzan fuentes públicas y entregan un texto y una imagen para compartir. No usa IA; la prensa gasta créditos de búsqueda.": "Cinque analisi incrociano fonti pubbliche e producono un testo e un’immagine da condividere. Non usa IA; la stampa consuma crediti di ricerca."
+"Cinco análisis cruzan fuentes públicas y entregan un texto y una imagen para compartir. No usa IA; la prensa gasta créditos de búsqueda.": "Cinque analisi incrociano fonti pubbliche e producono un testo e un’immagine da condividere. Non usa IA; la stampa consuma crediti di ricerca.",
+"Clío: enlaces, documentos y mapa": "Clío: link, documenti e mappa",
+"Lee una página pública por su enlace, abre documentos sin subirlos, muestra un mapa de ideas y le cuenta al tutor lo que hay en pantalla. Solo el tutor gasta IA.": "Legge una pagina pubblica dal suo link, apre documenti senza caricarli, mostra una mappa delle idee e dice al tutor che cosa c’è sullo schermo. Solo il tutor usa l’IA."
 }

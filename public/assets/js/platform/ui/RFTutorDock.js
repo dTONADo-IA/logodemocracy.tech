@@ -101,11 +101,12 @@
     chat().then(function (rf) {
       if (!rf) return;
       if (rf.show && rf.show()) return;
+      var clio = window.LDClio && window.LDClio.activo();
       rf.open({
         source: 'plataforma',
         objective: 'acompañar a la persona en ' + modulo.nombre,
-        asset: (window.LDLector && window.LDLector.activo()) || { title: document.title, module: modulo.id, page: location.pathname },
-        metadata: { originModule: 'plataforma', modulo: modulo.id, emptyText: modulo.vacio }
+        asset: (window.LDLector && window.LDLector.activo()) || clio || { title: document.title, module: modulo.id, page: location.pathname },
+        metadata: { originModule: 'plataforma', modulo: modulo.id, emptyText: clio ? 'Pregúntame por lo que tienes en pantalla. Recibo tu hipótesis y los hechos que guardaste, pero no tus documentos.' : modulo.vacio }
       });
     }).catch(function () { alert('El Rey Filósofo no está disponible en este momento. Intenta de nuevo.'); });
   }

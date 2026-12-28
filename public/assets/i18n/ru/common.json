@@ -335,5 +335,7 @@
 "Demostración con un caso ficticio: la persona lleva mensajes entre dos IA, comprueba el resultado y resuelve otro caso sin ayuda. No guarda datos ni usa IA.": "Демонстрация на вымышленном примере: человек передаёт сообщения между двумя ИИ, проверяет результат и решает другую задачу без помощи. Данные не сохраняются, ИИ не используется.",
 "Clío: hipótesis, análisis y titulares": "Clío: гипотеза, анализ и заголовки",
 "Se parte con una hipótesis; la IA propone cómo comprobarla, relaciona los hechos guardados y sugiere titulares. Todo cita sus hechos. Gasta IA.": "Начинается с гипотезы; ИИ предлагает, как её проверить, связывает сохранённые факты и предлагает заголовки. Всё ссылается на факты. Расходует ИИ.",
-"Cinco análisis cruzan fuentes públicas y entregan un texto y una imagen para compartir. No usa IA; la prensa gasta créditos de búsqueda.": "Пять видов анализа сопоставляют открытые источники и дают текст и изображение для публикации. Без ИИ; поиск по прессе расходует кредиты."
+"Cinco análisis cruzan fuentes públicas y entregan un texto y una imagen para compartir. No usa IA; la prensa gasta créditos de búsqueda.": "Пять видов анализа сопоставляют открытые источники и дают текст и изображение для публикации. Без ИИ; поиск по прессе расходует кредиты.",
+"Clío: enlaces, documentos y mapa": "Clío: ссылки, документы и карта",
+"Lee una página pública por su enlace, abre documentos sin subirlos, muestra un mapa de ideas y le cuenta al tutor lo que hay en pantalla. Solo el tutor gasta IA.": "Читает общедоступную страницу по ссылке, открывает документы без загрузки, показывает карту идей и сообщает наставнику, что на экране. ИИ использует только наставник."
 }

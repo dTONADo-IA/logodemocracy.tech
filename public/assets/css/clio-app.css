@@ -309,3 +309,43 @@ button.ca-item[disabled] { opacity: .6; cursor: default; }
 .cm { margin: 32px 0; }
 .cm-img { display: block; width: 100%; max-width: 420px; height: auto; margin: 16px 0; border: 1px solid var(--ld-border); }
 .cm-img--v { max-width: 300px; }
+
+/* ---------- enlaces, documentos y mapa de ideas (clio-material) ---------- */
+.cx-traer { margin: 0 0 20px; border-top: 1px solid var(--ld-border); border-bottom: 1px solid var(--ld-border); }
+.cx-traer > summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; list-style: none; min-height: 48px; cursor: pointer; font-weight: 700; font-size: 17px; }
+.cx-in { padding: 0 0 18px; }
+.cx-in input[type=url], .cx-in input[type=search], .cx-in select { width: 100%; }
+.cx-doc { margin-top: 18px; }
+.cx-doc input[type=file] { display: block; width: 100%; min-height: 48px; padding: 8px 0; font: 500 16px var(--ld-ui); color: var(--ld-text); }
+.cx-doc input[type=file]::file-selector-button { min-height: 44px; margin-inline-end: 12px; padding: 0 16px; border: 2px solid var(--ld-text); background: transparent; color: var(--ld-text); font: 600 16px var(--ld-ui); cursor: pointer; }
+.cx-citas { margin: 14px 0 8px; padding: 0; border: 0; min-width: 0; }
+.cx-citas legend { padding: 0; font: 600 16px var(--ld-ui); }
+.cx-cita, .cx-si { display: flex; gap: 12px; align-items: flex-start; padding: 12px 0; min-height: 44px; cursor: pointer; overflow-wrap: anywhere; }
+.cx-cita { border-bottom: 1px solid var(--ld-border); }
+.cx-cita > span, .cx-si > span { min-width: 0; }
+.cx-cita input, .cx-si input { flex: none; width: 22px; height: 22px; margin: 2px 0 0; accent-color: var(--ld-accent); }
+.cx-k { margin-bottom: 0; }
+.cx-raiz { margin: 0; padding: 14px 16px; background: var(--ld-amarillo); color: #16171d; font: 700 20px/1.35 var(--ld-ui); overflow-wrap: anywhere; }
+.md-main .document-content ul.cx-ramas, ul.cx-ramas { list-style: none; margin: 0 0 0 16px; padding: 0; }
+[dir=rtl] ul.cx-ramas { margin: 0 16px 0 0; }
+.cx-idea { position: relative; margin: 0; padding: 12px 0 0; padding-inline-start: 28px; }
+.cx-idea::before { content: ""; position: absolute; inset-block: 0; inset-inline-start: 0; border-inline-start: 2px solid var(--ld-text); }
+.cx-idea:last-child::before { bottom: auto; height: 38px; }
+.cx-idea::after { content: ""; position: absolute; top: 37px; inset-inline-start: 0; width: 20px; border-top: 2px solid var(--ld-text); }
+.cx-idea > details { border: 2px solid var(--ld-text); }
+.cx-nada > details { border-style: dashed; }
+.cx-idea summary { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 16px; min-height: 50px; padding: 8px 14px; cursor: pointer; list-style: none; }
+.cx-idea summary::-webkit-details-marker { display: none; }
+.cx-t { flex: 1 1 260px; min-width: 0; font: 600 17px/1.4 var(--ld-ui); overflow-wrap: anywhere; }
+.cx-c { font-weight: 500; }
+.cx-c::after { content: ":"; }
+.cx-e { font: 500 15px var(--ld-ui); }
+.cx-e::before { content: ""; display: inline-block; width: 11px; height: 11px; margin-inline-end: 8px; border: 2px solid var(--ld-text); border-radius: 50%; }
+.cx-poco .cx-e::before { background: linear-gradient(90deg, var(--ld-text) 50%, transparent 50%); }
+.cx-bien .cx-e::before { background: var(--ld-text); }
+.cx-det { padding: 0 14px 12px; }
+.cx-traer summary:focus-visible, .cx-idea summary:focus-visible, .cx-cita input:focus-visible, .cx-si input:focus-visible { outline: 3px solid var(--ld-focus); outline-offset: 2px; }
+.cx-traer > summary::-webkit-details-marker { display: none; }
+.cx-traer > summary::after, .cx-idea summary::after { content: ""; flex: none; width: 9px; height: 9px; margin: 0 4px; border: solid currentColor; border-width: 0 2px 2px 0; transform: translateY(-2px) rotate(45deg); }
+.cx-traer[open] > summary::after, .cx-idea details[open] > summary::after { transform: translateY(2px) rotate(225deg); }
+@media (max-width: 640px) { .cx-traer > summary { padding-inline-end: 0; } .ca-tabs:has(button:nth-child(4)) { gap: 0 16px; } .ca-tabs:has(button:nth-child(4)) button { font-size: 15px; } }

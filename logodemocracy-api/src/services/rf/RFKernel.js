@@ -127,10 +127,12 @@ const RFKernel = {
     if (externalContext) {
       ctx.sophiaAudit = externalContext.metadata?.sophiaAudit || externalContext.metadata || externalContext;
       const lector = externalContext.metadata && externalContext.metadata.modulo === 'lectura';
-      if ((isAcademia(externalContext) || lector) && externalContext.asset) {
+      const clio = externalContext.metadata && externalContext.metadata.modulo === 'clio';
+      if ((isAcademia(externalContext) || lector || clio) && externalContext.asset) {
         const separado = documentText.separar(externalContext);
         ctx.cognitiveAsset = separado.asset;
         ctx.documentText = separado.texto;
+        ctx.enClio = !!clio;
       } else {
         ctx.cognitiveAsset = externalContext.asset || externalContext;
       }

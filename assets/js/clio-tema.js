@@ -86,19 +86,19 @@ window.ClioTema = function (c) {
 
   /* ---------- 2. Mesa de trabajo ---------- */
   function mesa() {
-    var i = S.inv, tab = S.tab === 'nb' || S.tab === 'vista' ? S.tab : 'exp', n = i.notas.length;
+    var i = S.inv, M = c.material(), tab = S.tab === 'nb' || S.tab === 'vista' || (S.tab === 'mapa' && M.activa()) ? S.tab : 'exp', n = i.notas.length;
     function b(id, txt) { return '<button role="tab" data-tab="' + id + '" aria-selected="' + (tab === id) + '">' + txt + '</button>'; }
     root.innerHTML = '<div class="ca"><a class="ca-back" href="#mis">← Mis investigaciones</a>' +
       '<p class="ca-kicker"><span>Investigación desde una pregunta</span> · <span class="ca-estado ca-estado--' + i.estado + '">' + c.ESTADOS[i.estado] + '</span></p>' +
       '<h1 data-no-i18n>' + esc(i.titulo || i.pregunta || i.guia.inquietud) + '</h1>' +
       '<div class="ca-fin"><a class="clio-btn" href="#contenido/inv/' + esc(i.id) + '">Crear contenido para redes</a>' + (editable() ? '<button class="clio-btn clio-btn--ghost" data-act="cerrar">Cerrar investigación</button>' : i.estado === 'cerrada' ? '<button class="clio-btn" data-act="reabrir">Reabrir para editar</button>' : '') + '</div>' + c.htmlParecidas() +
-      '<div class="ca-tabs" role="tablist">' + b('exp', 'Preguntas') + b('vista', 'Panorama') + b('nb', 'Cuaderno' + (n ? '<small>' + n + '</small>' : '')) + '</div>' + c.banda() +
-      '<div id="caPanel">' + (tab === 'nb' ? c.htmlCuaderno() : tab === 'vista' ? htmlPanorama(i) : htmlPreguntas(i)) + '</div>' + (tab === 'nb' ? '' : '<p class="ca-save" id="caSave" aria-live="polite"></p>') + '</div>';
+      '<div class="ca-tabs" role="tablist">' + b('exp', 'Preguntas') + b('vista', 'Panorama') + (M.activa() ? b('mapa', 'Mapa') : '') + b('nb', 'Cuaderno' + (n ? '<small>' + n + '</small>' : '')) + '</div>' + c.banda() + (tab === 'exp' || tab === 'nb' ? M.traer() : '') +
+      '<div id="caPanel">' + (tab === 'nb' ? c.htmlCuaderno() : tab === 'vista' ? htmlPanorama(i) : tab === 'mapa' ? M.mapa(i) : htmlPreguntas(i)) + '</div>' + (tab === 'nb' ? '' : '<p class="ca-save" id="caSave" aria-live="polite"></p>') + '</div>';
     ajustar();
   }
   function hechoHtml(n, quitar) {
     return '<li><span class="ca-date">' + (n.fecha_fuente ? c.fecha(n.fecha_fuente) : 'sin fecha') + '</span><span data-no-i18n>' + esc(n.texto || '—') + '</span>' +
-      (n.url ? ' <a href="' + esc(/^https?:\/\//i.test(n.url) ? n.url : '#') + '" target="_blank" rel="noopener" data-no-i18n>' + esc(n.fuente || 'Fuente') + ' ↗</a>' : ' <strong>Falta el enlace</strong>') +
+      (n.url ? ' <a href="' + esc(/^https?:\/\//i.test(n.url) ? n.url : '#') + '" target="_blank" rel="noopener" data-no-i18n>' + esc(n.fuente || 'Fuente') + ' ↗</a>' : n.origen === 'documento' ? ' <strong>De un documento tuyo</strong>' : ' <strong>Falta el enlace</strong>') +
       (quitar && editable() ? ' <button class="ca-more" data-ct-quitar="' + esc(n.id) + '" aria-label="Quitar este hecho">Quitar</button>' : '') + '</li>';
   }
   var abiertos = {};   // preguntas cuyos hechos guardados están a la vista
@@ -113,7 +113,7 @@ window.ClioTema = function (c) {
         ? '<textarea class="ct-libre" rows="1" maxlength="240" data-ct-gq="' + k + '" aria-label="Pregunta">' + esc(p.texto) + '</textarea><div class="ca-actions"><button class="clio-btn" data-ct="listo">Listo</button>' + (i.guia.preguntas.length > 1 ? '<button class="clio-btn clio-btn--ghost" data-ct-borrar="' + esc(p.id) + '">Quitar la pregunta</button>' : '') + '</div>'
         : '<div class="ct-p-t"><h2 data-no-i18n>' + esc(p.texto) + '</h2>' + (ed ? '<button class="ca-more" data-ct-editar="' + esc(p.id) + '">Corregir</button>' : '') + '</div>') +
         (hs.length ? '<details class="ct-guardados" data-ct-g="' + esc(p.id) + '"' + (abiertos[p.id] ? ' open' : '') + '><summary class="ca-more">Guardados en tu cuaderno: ' + hs.length + '</summary><ul class="ct-hechos">' + hs.map(function (n) { return hechoHtml(n, true); }).join('') + '</ul></details>' : '<p class="ca-muted">Todavía sin hechos guardados.</p>');
-      if (ed) h += '<div class="ca-ex" role="group" aria-label="Dónde buscar">' + p.fuentes.map(function (id) { return chip(fuente(id)); }).join('') + '</div>' +
+      if (ed) h += c.material().activa() ? c.material().chips(p, fuentes, chip, ab) + (ab ? htmlPanel(p) : '') : '<div class="ca-ex" role="group" aria-label="Dónde buscar">' + p.fuentes.map(function (id) { return chip(fuente(id)); }).join('') + '</div>' +
         '<details class="ct-mas"' + (ab && p.fuentes.indexOf(ab) < 0 ? ' open' : '') + '><summary class="ca-more">Buscar en otra fuente</summary><div class="ca-ex">' + otras.map(chip).join('') + '</div></details>' +
         (ab ? htmlPanel(p) : '');
       h += '</section>';
@@ -125,7 +125,7 @@ window.ClioTema = function (c) {
   function htmlPanel(p) {
     var f = fuente(panel.f), h = '<div class="ca-nb-block" id="ctPanel"><h3>' + esc(f.nombre) + '</h3><p class="ca-muted">' + esc(f.para) + '</p>';
     if (!f.auto) {
-      return h + '<ol class="ct-pasos"><li><a class="clio-btn" href="' + esc(f.url) + '" target="_blank" rel="noopener">Abrir el sitio oficial ↗</a></li><li>Busca ahí y vuelve a anotar lo que encontraste.</li></ol>' +
+      return h + '<ol class="ct-pasos"><li><a class="clio-btn" href="' + esc(f.url) + '" target="_blank" rel="noopener">Abrir el sitio oficial ↗</a></li><li>Busca ahí y vuelve a anotar lo que encontraste.</li></ol>' + (c.material().activa() ? '<p class="ca-help">Si es una página pública, también puedes pegar su enlace arriba, en «Agregar un enlace o un documento».</p>' : '') +
         '<form id="ctAnotar"><label class="ca-lab" for="ctTx">Qué dice la fuente, con tus palabras</label><textarea id="ctTx" maxlength="2000" required></textarea>' +
         '<label class="ca-lab" for="ctUrl">Enlace al documento o a la página</label><input type="url" id="ctUrl" maxlength="600" placeholder="https://…" required>' +
         '<label class="ca-lab" for="ctFe">Fecha del documento (si la tiene)</label><input type="date" id="ctFe">' +
@@ -215,16 +215,16 @@ window.ClioTema = function (c) {
   }
 
   /* ---------- Panorama: lo que falta primero y después lo reunido, en una línea de tiempo ---------- */
-  var TIPOS = { prensa: 'Prensa', congreso: 'Congreso', lobby: 'Lobby', sancion: 'Sanción', otra: 'Otra fuente' };
+  var TIPOS = { prensa: 'Prensa', congreso: 'Congreso', lobby: 'Lobby', sancion: 'Sanción', documento: 'Tu documento', otra: 'Otra fuente' };
   function tipoDe(n) {
     var u = String(n.url || '');
-    return /infolobby|leylobby/i.test(u) || n.fuente === 'InfoLobby' ? 'lobby' : /snifa\.sma/i.test(u) ? 'sancion' : /bcn\.cl|camara\.cl|senado\.cl/i.test(u) ? 'congreso' : n.tipo_fecha ? 'prensa' : 'otra';
+    return n.origen === 'documento' ? 'documento' : /infolobby|leylobby/i.test(u) || n.fuente === 'InfoLobby' ? 'lobby' : /snifa\.sma/i.test(u) ? 'sancion' : /bcn\.cl|camara\.cl|senado\.cl/i.test(u) ? 'congreso' : n.tipo_fecha ? 'prensa' : 'otra';
   }
   function puntoHtml(n) {
     var t = tipoDe(n), tx = String(n.texto || '—'), largo = tx.length > 150;
     return '<li class="ct-pt ct-pt--' + t + '"><p class="ct-pt-m"><span>' + (n.fecha_fuente ? c.fecha(n.fecha_fuente) : 'sin fecha') + '</span> <span class="ct-tipo">' + TIPOS[t] + '</span></p>' +
       (largo ? '<details><summary data-no-i18n>' + esc(tx.slice(0, 140).replace(/\s+\S*$/, '')) + '…</summary><p data-no-i18n>' + esc(tx) + '</p></details>' : '<p data-no-i18n>' + esc(tx) + '</p>') +
-      (n.url ? '<a href="' + esc(/^https?:\/\//i.test(n.url) ? n.url : '#') + '" target="_blank" rel="noopener" data-no-i18n>' + esc(n.fuente || 'Fuente') + ' ↗</a>' : '<strong>Falta el enlace</strong>') + '</li>';
+      (n.url ? '<a href="' + esc(/^https?:\/\//i.test(n.url) ? n.url : '#') + '" target="_blank" rel="noopener" data-no-i18n>' + esc(n.fuente || 'Fuente') + ' ↗</a>' : n.origen === 'documento' ? '<strong>De un documento tuyo</strong>' : '<strong>Falta el enlace</strong>') + '</li>';
   }
   function htmlPanorama(i) {
     var hs = i.notas.filter(function (n) { return n.capa === 'HECHO'; }), con = hs.filter(function (n) { return n.fecha_fuente; }).sort(function (a, b) { return a.fecha_fuente.localeCompare(b.fecha_fuente); });
@@ -356,5 +356,5 @@ window.ClioTema = function (c) {
     }
   });
 
-  return { claves: claves, hoy: hoy, aItems: aItems, discItems: discItems, LIMITE: LIMITE, vTema: vTema, idioma: idioma, mesa: mesa, camposNota: camposNota, lectura: lectura, preparar: function () { panel = null; return cargarFuentes(); } };
+  return { fuente: fuente, claves: claves, hoy: hoy, aItems: aItems, discItems: discItems, LIMITE: LIMITE, vTema: vTema, idioma: idioma, mesa: mesa, camposNota: camposNota, lectura: lectura, preparar: function () { panel = null; return cargarFuentes(); } };
 };

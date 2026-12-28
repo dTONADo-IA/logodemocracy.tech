@@ -43,7 +43,7 @@ function vista(inv, conSnapshot) {
   const out = { ...o, id: String(o._id), checklist: revisar(o), config: estante.validarConfig(o.config || estante.configPorDefecto()) };
   delete out._id; delete out.__v;
   if (!conSnapshot) delete out.snapshot;
-  if (out.analisis) out.analisis = { ...out.analisis, al_dia: out.analisis.huella === analisis.huella(o) };
+  if (out.analisis) out.analisis = { ...out.analisis, al_dia: out.analisis.huella === analisis.huella(o, !!out.analisis.con_documentos) };
   return out;
 }
 function publica(inv) {
@@ -291,7 +291,7 @@ router.put('/investigaciones/:id', db, async (req, res) => {
       id: corto(n.id, 40) || crypto.randomUUID(), capa: ['HECHO', 'HIPOTESIS', 'PREGUNTA'].includes(n.capa) ? n.capa : 'PREGUNTA',
       texto: corto(n.texto, 2000), url: n.url ? corto(n.url, 600) : null, fuente: n.fuente ? corto(n.fuente, 200) : null,
       fecha_fuente: n.fecha_fuente && fuentes.fechaISO(String(n.fecha_fuente)) || null, tipo_fecha: ['publicacion', 'registro_gdelt'].includes(n.tipo_fecha) ? n.tipo_fecha : null,
-      contraste: n.contraste ? corto(n.contraste, 1000) : null, pregunta_id: n.pregunta_id ? corto(n.pregunta_id, 20) : null, postura: ['favor', 'contra'].includes(n.postura) ? n.postura : null, creada: n.creada || new Date()
+      contraste: n.contraste ? corto(n.contraste, 1000) : null, pregunta_id: n.pregunta_id ? corto(n.pregunta_id, 20) : null, postura: ['favor', 'contra'].includes(n.postura) ? n.postura : null, origen: n.origen === 'documento' ? 'documento' : null, creada: n.creada || new Date()
     }));
     if (inv.estado === 'devuelta') inv.estado = 'borrador';
     await inv.save();
@@ -371,6 +371,13 @@ router.post('/investigaciones/:id/asistente', db, async (req, res) => {
   } catch (e) { err(res, e); }
 });
 
+/* ---------- Leer una página pública por su enlace (función nueva `clio-material`) ---------- 
+   Pide sesión y tiene tope: el servidor no debe servir para recorrer sitios. Los documentos propios nunca llegan aquí. */
+const cupoEnlace = limitar([{ nombre: 'clio_enlace_ip', ventanaSeg: 3600, max: num(process.env.CLIO_ENLACE_IP_HORA, 40), clave: req => clientIp(req) }], 'Leíste muchas páginas seguidas. Espera unos minutos.');
+router.post('/material/enlace', db, cupoEnlace, async (req, res) => {
+  try { res.set('Cache-Control', 'no-store'); res.json(await require('../services/clio/enlace').leer(req.body && req.body.url)); } catch (e) { err(res, e); }
+});
+
 /* ---------- Ayuda de la IA sobre lo reunido (función nueva `clio-analisis`) ----------
    Usa el mismo cupo diario que las preguntas y el asistente; si la IA falla, no descuenta. */
 const conIA = fn => async (req, res) => {
@@ -389,9 +396,9 @@ router.post('/ia/contraste/:id', db, conIA((inv, b) => {
   if (t.length < 10) throw Object.assign(new Error('Escribe primero tu hipótesis, con al menos una frase.'), { status: 400 });
   return analisis.contraste(inv, t);
 }));
-router.post('/ia/analisis/:id', db, conIA(async inv => {
+router.post('/ia/analisis/:id', db, conIA(async (inv, b) => {
   if (!['borrador', 'devuelta'].includes(inv.estado)) throw Object.assign(new Error('Solo se puede analizar una investigación que estés editando.'), { status: 409 });
-  const r = await analisis.analizar(inv.toObject());
+  const r = await analisis.analizar(inv.toObject(), b.documentos === true);
   // Se guarda aparte: si la persona siguió escribiendo mientras tanto, sus cambios no se pisan.
   await Inv.updateOne({ _id: inv._id, userId: inv.userId }, { $set: { analisis: r } });
   return { analisis: { ...r, al_dia: true } };

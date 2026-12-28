@@ -335,5 +335,7 @@
 "Demostración con un caso ficticio: la persona lleva mensajes entre dos IA, comprueba el resultado y resuelve otro caso sin ayuda. No guarda datos ni usa IA.": "Demo with a fictional case: the person carries messages between two AIs, checks the result and solves another case unaided. It stores no data and uses no AI.",
 "Clío: hipótesis, análisis y titulares": "Clío: hypothesis, analysis and headlines",
 "Se parte con una hipótesis; la IA propone cómo comprobarla, relaciona los hechos guardados y sugiere titulares. Todo cita sus hechos. Gasta IA.": "It starts with a hypothesis; the AI suggests how to check it, relates the saved facts and proposes headlines. Everything cites its facts. It uses AI.",
-"Cinco análisis cruzan fuentes públicas y entregan un texto y una imagen para compartir. No usa IA; la prensa gasta créditos de búsqueda.": "Five analyses compare public sources and produce a text and an image to share. It does not use AI; press searches use credits."
+"Cinco análisis cruzan fuentes públicas y entregan un texto y una imagen para compartir. No usa IA; la prensa gasta créditos de búsqueda.": "Five analyses compare public sources and produce a text and an image to share. It does not use AI; press searches use credits.",
+"Clío: enlaces, documentos y mapa": "Clío: links, documents and map",
+"Lee una página pública por su enlace, abre documentos sin subirlos, muestra un mapa de ideas y le cuenta al tutor lo que hay en pantalla. Solo el tutor gasta IA.": "Reads a public page from its link, opens documents without uploading them, shows a map of ideas and tells the tutor what is on screen. Only the tutor uses AI."
 }
