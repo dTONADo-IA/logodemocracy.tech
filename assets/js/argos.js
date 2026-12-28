@@ -11,12 +11,13 @@
     return fetch('/api/argos' + u, { headers: t ? { Authorization: 'Bearer ' + t } : {} }).then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) { if (!r.ok) throw new Error(d.error || 'No se pudo consultar.'); return d; }); });
   }
   function lista() {
-    var q = plano(consulta).trim(), l = q ? todas.filter(function (p) { return plano([p.nombre, p.partido, 'distrito ' + p.distrito, p.comunas.join(' ')].join(' ')).indexOf(q) >= 0; }) : [];
+    var q = plano(consulta).trim(), num = (q.match(/^(?:distrito\s*)?(\d+)$/) || [])[1],
+      l = q ? todas.filter(function (p) { return num ? p.distrito === +num : plano([p.nombre, p.partido, 'distrito ' + p.distrito].join(' ')).indexOf(q) >= 0; }) : [];
     document.getElementById('arL').innerHTML = !q ? '' : l.length ? l.slice(0, 40).map(function (p) { return '<li><a href="#' + p.id + '">' + esc(p.nombre) + '</a><span>' + esc([p.partido, p.distrito ? 'Distrito ' + p.distrito : ''].filter(Boolean).join(', ')) + '</span></li>'; }).join('') : '';
-    document.getElementById('arN').textContent = !q ? '' : l.length ? n(l.length, 'persona encontrada', 'personas encontradas') + (l.length > 40 ? '. Se muestran 40: escribe algo más preciso.' : '') : 'Nadie coincide. Prueba con un apellido o una comuna.';
+    document.getElementById('arN').textContent = !q ? '' : l.length ? n(l.length, 'persona encontrada', 'personas encontradas') + (l.length > 40 ? '. Se muestran 40: escribe algo más preciso.' : '') : 'Nadie coincide. Prueba con un apellido o con el número del distrito.';
   }
   function inicio() {
-    raiz.innerHTML = '<h1>Argos</h1><p>Mira la asistencia y los votos de cada integrante de la Cámara, según su propio registro.</p><label for="arQ"><b>Nombre, comuna o distrito</b></label><input id="arQ" type="search" autocomplete="off" value="' + esc(consulta) + '"><p id="arN" class="ar-nota" role="status"></p><ul id="arL" class="ar-lista"></ul>' + limites();
+    raiz.innerHTML = '<h1>Argos</h1><p>Mira la asistencia y los votos de cada integrante de la Cámara, según su propio registro.</p><label for="arQ"><b>Nombre, partido o número de distrito</b></label><input id="arQ" type="search" autocomplete="off" value="' + esc(consulta) + '"><p id="arN" class="ar-nota" role="status"></p><ul id="arL" class="ar-lista"></ul>' + limites();
     document.getElementById('arQ').addEventListener('input', function () { consulta = this.value; lista(); });
     lista();
   }

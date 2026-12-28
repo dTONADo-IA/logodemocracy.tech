@@ -11,7 +11,7 @@ const asis = (id, t, j = '') => `<Asistencia><TipoAsistencia Valor="0">${t}</Tip
 const PERSONAS = `<X><DiputadoPeriodo><Diputado><Id>1</Id><Nombre>ANA MARÍA</Nombre><ApellidoPaterno>PÉREZ</ApellidoPaterno><ApellidoMaterno>SOTO</ApellidoMaterno><Militancias><Militancia><FechaInicio>2022-03-11T00:00:00</FechaInicio><FechaTermino>2026-03-10T23:59:59</FechaTermino><Partido><Nombre>Antes</Nombre></Partido></Militancia><Militancia><FechaInicio>2026-03-11T00:00:00</FechaInicio><FechaTermino>2030-03-10T23:59:59</FechaTermino><Partido><Nombre>Ahora</Nombre></Partido></Militancia></Militancias></Diputado><Distrito><Numero>7</Numero><Comunas><Comuna><Numero>1</Numero><Nombre>QUILPUÉ</Nombre></Comuna></Comunas></Distrito></DiputadoPeriodo></X>`;
 
 test('lee a cada persona con su partido vigente y su distrito', () => {
-  assert.deepEqual(A._leerPersonas(PERSONAS, '2026-12-27'), [{ id: '1', nombre: 'Ana María Pérez Soto', partido: 'Ahora', distrito: 7, comunas: ['QUILPUÉ'] }]);
+  assert.deepEqual(A._leerPersonas(PERSONAS, '2026-12-27'), [{ id: '1', nombre: 'Ana María Pérez Soto', partido: 'Ahora', distrito: 7 }]);
 });
 test('cuenta la justificación, pero nunca guarda el motivo', () => {
   const a = A._leerAsistencia('<L>' + asis(1, 'Asiste') + asis(2, 'No Asiste', JUST) + asis(3, 'No Asiste') + asis(4, 'Asiste', JUST) + '</L>');
@@ -43,6 +43,7 @@ test('la página avisa que es un piloto, no la indexan los buscadores y no prome
   const h = leer('pages/argos.html'), js = leer('assets/js/argos.js');
   for (const p of ['pages/argos.html', 'assets/js/argos.js', 'assets/css/argos.css']) assert.equal(leer(p), leer('public/' + p));
   assert.match(h, /noindex/); assert.match(h, /revisión legal/);
+  assert.ok(!/comuna/i.test(js), 'las comunas del registro son de los distritos antiguos');
   assert.match(js, /No evalúa si alguien trabaja bien o mal/); assert.match(js, /no muestra los motivos/);
   assert.ok(!/ranking|%'/i.test(js));
   assert.match(leer('modules/modulosSitio.js'), /id: 'argos', nueva: true.*api: \['\/api\/argos'\]/);

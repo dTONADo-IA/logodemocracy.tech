@@ -75,5 +75,7 @@
   function cargarIA() { pedir(null, '/api/admin/ia').then(function (j) { datosIA = j; pintarIA(j); }).catch(function (e) { cajaIA.innerHTML = '<h2>Gasto de IA</h2><p>' + esc(e.message) + '</p>'; }); }
   function sinAcceso() { caja.innerHTML = '<p>Este panel es solo para cuentas administradoras.</p><p><a href="/pages/rey-filosofo.html#usuario">Entrar con mi cuenta</a></p>'; }
   if (!token) return sinAcceso();
-  pedir().then(function (j) { datos = j; pintar(); cargarIA(); }).catch(function (e) { if (e.codigo === 401 || e.codigo === 403) sinAcceso(); else caja.innerHTML = '<p>' + esc(e.message) + '</p>'; });
+  // Si el rol se dio con la sesión abierta, el navegador conserva el anterior y las funciones apagadas se ven en pausa.
+  function anotarRol() { try { var u = JSON.parse(localStorage.getItem('platform_user')); if (u && u.role !== 'admin') { u.role = 'admin'; localStorage.setItem('platform_user', JSON.stringify(u)); } } catch (e) {} }
+  pedir().then(function (j) { datos = j; anotarRol(); pintar(); cargarIA(); }).catch(function (e) { if (e.codigo === 401 || e.codigo === 403) sinAcceso(); else caja.innerHTML = '<p>' + esc(e.message) + '</p>'; });
 })();

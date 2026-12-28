@@ -42,13 +42,14 @@ async function varias(lista, fn) {
 }
 
 const nombre = x => [campo(x, 'Nombre'), campo(x, 'ApellidoPaterno'), campo(x, 'ApellidoMaterno')].filter(Boolean).join(' ').toLowerCase().replace(/(^|[\s'’-])(\p{L})/gu, (_, a, b) => a + b.toUpperCase());
+// Las comunas del registro son las de los distritos anteriores a 2018 (el 13 aparece como Valparaíso): no se usan.
 function leerPersonas(xml, hoy = dia()) {
   const por = new Map();
   for (const b of bloques(xml, 'DiputadoPeriodo')) {
     const d = bloques(b, 'Diputado')[0] || '', id = campo(d, 'Id'); if (!/^\d+$/.test(id)) continue;
     const m = bloques(d, 'Militancia').find(z => (fechaISO(campo(z, 'FechaInicio')) || '9') <= hoy && (fechaISO(campo(z, 'FechaTermino')) || '9999') >= hoy);
     const dis = bloques(b, 'Distrito')[0] || '';
-    por.set(id, { id, nombre: nombre(d), partido: m ? campo(bloques(m, 'Partido')[0] || '', 'Nombre') : '', distrito: entero(campo(dis, 'Numero')), comunas: bloques(dis, 'Comuna').map(c => campo(c, 'Nombre')).filter(Boolean) });
+    por.set(id, { id, nombre: nombre(d), partido: m ? campo(bloques(m, 'Partido')[0] || '', 'Nombre') : '', distrito: entero(campo(dis, 'Numero')) });
   }
   return [...por.values()].filter(p => p.nombre).sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
 }
@@ -68,8 +69,8 @@ function leerVotos(xml) {
 }
 
 async function personas() {
-  const g = await leer('argos-personas1'); if (fresco(g)) return g;
-  try { const l = leerPersonas(await traer('WSDiputado.asmx/retornarDiputadosPeriodoActual', Date.now() + 12000)); if (!l.length) throw new Error('vacío'); return await guardar('argos-personas1', { t: Date.now(), l }); }
+  const g = await leer('argos-personas2'); if (fresco(g)) return g;
+  try { const l = leerPersonas(await traer('WSDiputado.asmx/retornarDiputadosPeriodoActual', Date.now() + 12000)); if (!l.length) throw new Error('vacío'); return await guardar('argos-personas2', { t: Date.now(), l }); }
   catch (e) { if (g) return g; throw Object.assign(new Error('La Cámara no respondió. Intenta de nuevo en un rato.'), { status: 502 }); }
 }
 const annos = () => { const a = []; for (let y = +DESDE.slice(0, 4); y <= +dia().slice(0, 4); y++) a.push(y); return a; };
