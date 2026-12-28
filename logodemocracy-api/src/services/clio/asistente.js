@@ -9,7 +9,7 @@ const { conPresupuesto } = require('../../../../modules/presupuestoIA');
 const { HERRAMIENTAS, RECETAS, validarConfig } = require('./estante');
 
 const GROQ_URL = 'https://api.groq.com/openai/v1/chat/completions';
-const MODELOS = [process.env.CLIO_GROQ_MODEL, 'openai/gpt-oss-120b', 'llama-3.3-70b-versatile'].filter(Boolean);
+const MODELOS = [process.env.CLIO_GROQ_MODEL, 'openai/gpt-oss-120b', 'openai/gpt-oss-20b'].filter(Boolean);
 // Reserva: si Groq no responde o se queda sin cupo, contesta Gemini (Google AI Studio, misma clave GEMINI_API_KEY del sitio).
 const GEMINI_URL = 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions';
 const GEMINI_MODELO = process.env.CLIO_GEMINI_MODEL || 'gemini-flash-latest';
