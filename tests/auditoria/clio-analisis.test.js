@@ -46,7 +46,7 @@ test('un hecho sin enlace no se analiza y el cuaderno que cambia deja atrás el 
 });
 test('los titulares no se repiten y también citan sus hechos', () => {
   const i = inv(), h = A._hechosDe(i), t = (texto, hechos = ['H1']) => ({ texto, hechos });
-  const r = A._leerTitulares({ titulares: [t('Vecinos denuncian residuos en el Mapocho'), t('vecinos denuncian residuos en el mapocho'), t('¿Quién controla las descargas al río?', ['H3']), t('Un informe registró 12 descargas', ['H2']), t('Hay 99 descargas', ['H2']), t('Ya visto')] }, h, i.guia.inquietud, ['ya visto']);
+  const r = A._leerTitulares({ titulares: [t('Vecinos denuncian residuos en el Mapocho'), t('vecinos denuncian residuos en el mapocho'), t('¿Quién controla las descargas al río?', ['H2', 'H3']), t('Un informe registró 12 descargas', ['H2']), t('Hay 99 descargas', ['H2']), t('Ya visto')] }, h, i.guia.inquietud, ['ya visto']);
   assert.deepEqual(r.map(x => x.texto), ['Vecinos denuncian residuos en el Mapocho', '¿Quién controla las descargas al río?', 'Un informe registró 12 descargas']);
 });
 async function llamar(ruta, body = {}) {
@@ -106,9 +106,18 @@ test('si un modelo rechaza la respuesta sigue otro vigente, y el registro no gua
   assert.deepEqual(vistos.map(c => [c.model, c.reasoning_effort]), [['openai/gpt-oss-120b', 'low'], ['openai/gpt-oss-20b', 'low']]);
   assert.match(reg[0], /400 json_validate_failed/); assert.doesNotMatch(reg.join(), /texto privado/);
 });
+test('un titular no pone el tema ni un lugar en un hecho que no los nombra', () => {
+  const h = [{ id: 'H1', ref: 'a', texto: 'Audiencia sobre plásticos en el mar y contaminación marina', fuente: 'InfoLobby' }, { id: 'H2', ref: 'b', texto: 'Residuos farmacéuticos en el río Mapocho', fuente: 'Radio' }];
+  const l = (texto, hechos) => A._leerTitulares({ titulares: [{ texto, hechos }] }, h, 'la contaminación del río Mapocho', []).length;
+  assert.deepEqual([l('La audiencia trató sobre plásticos en ríos', ['H1']), l('¿Qué dijo la audiencia sobre el Mapocho?', ['H1']), l('Audiencia sobre plásticos en la costa', ['H1'])], [0, 0, 0]);
+  assert.deepEqual([l('La audiencia trató sobre plásticos en el mar', ['H1']), l('Residuos farmacéuticos en el río Mapocho, informa una radio', ['H2'])], [1, 1]);
+});
+test('ninguna llamada de Clío usa el modelo que Groq retiró', () => {
+  for (const f of ['asistente', 'iaClio']) assert.doesNotMatch(leer(`logodemocracy-api/src/services/clio/${f}.js`), /llama-3\.3/);
+});
 test('los titulares no conocen la hipótesis', async () => {
   actual = doc(inv());
-  await conIA({ titulares: [{ texto: 'Vecinos denuncian residuos', hechos: ['H1'] }, { texto: '¿Quién controla el río?', hechos: ['H3'] }, { texto: 'Un informe registró 12 descargas', hechos: ['H2'] }] }, async p => { assert.equal((await llamar('post /ia/titulares/:id')).cuerpo.titulares.length, 3); assert.doesNotMatch(JSON.stringify(p[0].messages), /Faltan controles en verano/); });
+  await conIA({ titulares: [{ texto: 'Vecinos denuncian residuos', hechos: ['H1'] }, { texto: '¿Qué controles anunció la autoridad?', hechos: ['H3'] }, { texto: 'Un informe registró 12 descargas', hechos: ['H2'] }] }, async p => { assert.equal((await llamar('post /ia/titulares/:id')).cuerpo.titulares.length, 3); assert.doesNotMatch(JSON.stringify(p[0].messages), /Faltan controles en verano/); });
 });
 test('comprobar una hipótesis incluye siempre cómo descartarla', async () => {
   actual = doc(inv());
