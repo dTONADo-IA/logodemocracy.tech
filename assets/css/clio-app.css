@@ -235,3 +235,8 @@ button.ca-item[disabled] { opacity: .6; cursor: default; }
 .ca-vs{margin:1.5rem 0;padding-top:1.25rem;border-top:1px solid var(--ld-border)}
 .ca-vs h3{margin:0 0 .4rem}
 .ca-etapa b { font: inherit; }
+
+.cr-temas { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 10px; margin: 20px 0 28px; }
+.cr-temas .clio-btn { min-height: 64px; justify-content: flex-start; text-align: start; }
+.cr-ajustes { margin: 12px 0 20px; }
+.cr-ajustes > summary { cursor: pointer; font-weight: 600; min-height: 44px; display: flex; align-items: center; text-decoration: underline; text-underline-offset: 3px; }

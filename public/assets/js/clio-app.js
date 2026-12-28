@@ -106,8 +106,8 @@
     document.getElementById('caBuscarF').addEventListener('submit', function (e) { e.preventDefault(); var q = document.getElementById('caQ').value.trim(); if (q) go((/^[\d.]+(-\d+)?$/.test(q) ? '#buscar/' : '#tema/') + encodeURIComponent(q)); });
     LDModulos.listo.then(function () {
       var d = document.getElementById('caRapida'); if (!d || !LDModulos.activo('clio-rapida')) return;
-      d.innerHTML = '<p class="ca-help"><span>¿Tienes poco tiempo?</span> <button type="button" class="ca-more" id="caRapidaB">Hacer una investigación rápida</button></p>';
-      document.getElementById('caRapidaB').addEventListener('click', function () { var q = document.getElementById('caQ'); if (q.value.trim().length < 5) return q.focus(); go('#rapida/' + encodeURIComponent(q.value.trim())); });
+      d.innerHTML = '<p class="ca-help"><span>¿Tienes poco tiempo?</span> <button type="button" class="ca-more" id="caRapidaB">Usar el piloto automático</button></p>';
+      document.getElementById('caRapidaB').addEventListener('click', function () { var q = document.getElementById('caQ'); if (q.value.trim().length < 5) return go('#rapida'); Rapida.partir(q.value); });
     });
     root.querySelectorAll('[data-q]').forEach(function (b) { b.addEventListener('click', function () { go('#tema/' + encodeURIComponent(b.getAttribute('data-q'))); }); });
     api('/publicadas').then(function (l) {
@@ -1108,7 +1108,7 @@
   }
 
   var Tema = window.ClioTema({ S: S, api: api, esc: esc, fecha: fecha, root: root, go: go, token: token, cargando: cargando, fallo: fallo, guardar: guardar, crecer: crecer, htmlCuaderno: htmlCuaderno, htmlParecidas: htmlParecidas, verParecidas: verParecidas, textoAudiencia: textoAudiencia, ESTADOS: ESTADOS });
-  var Rapida = window.ClioRapida({ api: api, esc: esc, fecha: fecha, root: root, go: go, token: token, cargando: cargando, fallo: fallo, claves: Tema.claves, hoy: Tema.hoy, aItems: Tema.aItems, discItems: Tema.discItems, LIMITE: Tema.LIMITE });
+  var Rapida = window.ClioRapida({ redactar: redactar, fechaEs: fechaEs, api: api, esc: esc, fecha: fecha, root: root, go: go, token: token, cargando: cargando, fallo: fallo, claves: Tema.claves, hoy: Tema.hoy, aItems: Tema.aItems, discItems: Tema.discItems, LIMITE: Tema.LIMITE });
 
   /* ---------- enrutador ---------- */
   function render() {
