@@ -83,3 +83,11 @@ test('cada módulo está marcado en la portada y todas sus páginas cargan el in
   assert.match(app, /app\.put\("\/api\/admin\/modulos", authenticate, soloAdmin/);
   assert.ok(app.indexOf('app.use(modulosSitio.compuerta)') < app.indexOf('app.use("/api/reyfilosofo/microtests"'));
 });
+test('el panel pone al día el rol guardado y la investigación rápida junta las palabras sueltas', () => {
+  const fs = require('fs'), path = require('path'), leer = p => fs.readFileSync(path.join(__dirname, '..', '..', p), 'utf8');
+  assert.match(leer('assets/js/control.js'), /datos = j; anotarRol\(\)/);
+  const js = leer('assets/js/clio-rapida.js'), cuerpo = js.match(/function temaDisc\(\) \{(.*)\}\n/)[1];
+  const tema = palabras => new Function('R', 'palabras', cuerpo)({ palabras }, () => palabras.split(/\s*,\s*/));
+  assert.equal(tema('listas, espera, hospitales'), 'listas espera hospitales');
+  assert.equal(tema('listas de espera, hospital'), 'listas de espera, hospital');
+});

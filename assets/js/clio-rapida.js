@@ -13,6 +13,8 @@ window.ClioRapida = function (c) {
 
   function guardarR() { try { sessionStorage.setItem('clio-rapida', JSON.stringify(R)); } catch (e) {} }
   function palabras() { return (R.palabras + ',' + R.foco).split(/[,;]/).map(function (x) { return x.trim(); }).filter(Boolean).slice(0, 5); }
+  // En las discusiones, una palabra suelta y común («espera») agota el tiempo de la BCN: las palabras sueltas se buscan juntas.
+  function temaDisc() { var l = R.palabras.split(/[,;]/).map(function (x) { return x.trim(); }).filter(Boolean); return l.some(function (x) { return /\s/.test(x); }) ? palabras().join(', ') : l.slice(0, 3).join(' '); }
   function marcados() { return Object.keys(R.marcas).filter(function (k) { return R.marcas[k]; }).map(function (k) { var p = k.split(':'); return R.res[p[0]].items[+p[1]]; }); }
 
   function ver(tema) {
@@ -79,7 +81,7 @@ window.ClioRapida = function (c) {
     var mia = R, p = palabras(), dias = +R.meses / 2, d = c.hoy(dias), q = encodeURIComponent(p.join(', '));
     R.res[f] = { buscando: true };
     Object.keys(R.marcas).forEach(function (k) { if (k.indexOf(f + ':') === 0) delete R.marcas[k]; });
-    var ruta = f === 'leyes' ? '/buscar?q=' + encodeURIComponent(p.join(' ')) : f === 'disc' ? '/discusiones?q=' + q : (f === 'prensa' ? '/prensa?fecha=' + d + '&dias=' + dias + '&q=' : '/lobby?fecha=' + d + '&dias=' + dias + '&temas=') + q;
+    var ruta = f === 'leyes' ? '/buscar?q=' + encodeURIComponent(p.join(' ')) : f === 'disc' ? '/discusiones?q=' + encodeURIComponent(temaDisc()) : (f === 'prensa' ? '/prensa?fecha=' + d + '&dias=' + dias + '&q=' : '/lobby?fecha=' + d + '&dias=' + dias + '&temas=') + q;
     api(ruta).then(function (r) {
       if (r.temas && r.temas.error) throw new Error('InfoLobby no respondió. Intenta de nuevo en un rato.');
       mia.res[f] = f === 'disc' ? { items: c.discItems(r), buscado: r.buscado } : { items: c.aItems(f, r).slice(0, 20) };
