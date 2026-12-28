@@ -12,7 +12,7 @@
     { id: 'reuniones', nombre: 'Quién pidió reuniones', frase: 'Cruza las audiencias de lobby con los proyectos de ley.', fuentes: ['lobby', 'leyes'] },
     { id: 'sanciones', nombre: 'Qué se ha sancionado', frase: 'Cruza las sanciones ambientales firmes con las noticias.', fuentes: ['snifa', 'prensa'], modulo: 'clio-sanciones' }
   ];
-  var DIA = 86400000, CERCA = 90;
+  var DIA = 86400000, CERCA = 90, MES = 30;
   var ms = function (f) { return Date.parse(String(f).slice(0, 10) + 'T12:00:00Z'); };
   var dias = function (a, b) { return Math.round(Math.abs(ms(a) - ms(b)) / DIA); };
   var plano = function (s) { return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); };
@@ -23,6 +23,11 @@
     if (m < 1) return cuantos(dias(a, b), 'día', 'días');
     var t = []; if (m >= 12) t.push(cuantos(Math.floor(m / 12), 'año', 'años')); if (m % 12) t.push(cuantos(m % 12, 'mes', 'meses'));
     return t.join(' y ');
+  }
+  // Para medir plazos no sirven los proyectos recién ingresados: hasta dos que ya se votaron y el más antiguo.
+  function paraPlazos(leyes) {
+    var viejas = leyes.filter(function (x) { return x.fecha; }).sort(function (a, b) { return a.fecha.localeCompare(b.fecha); }), l = leyes.filter(function (x) { return x.votado; }).sort(function (a, b) { return b.votado.localeCompare(a.votado); }).slice(0, 2);
+    viejas.forEach(function (x) { if (l.length < 3 && l.indexOf(x) < 0) l.push(x); }); return l;
   }
   // Plazos de un proyecto, desde su expediente. Con pocos trámites registrados no se habla de pausas.
   function plazos(e, hoy, fechaEs) {
@@ -41,7 +46,7 @@
     var out = [], por = {}; if (!l || l.length < 2) return out;
     l.forEach(function (v) { (v.nominal || []).forEach(function (n) { if (/^(Si|Sí|No|Abstención)$/.test(n.voto)) (por[n.id] = por[n.id] || []).push(n.voto); }); });
     var g = Object.keys(por).map(function (k) { return por[k]; }).filter(function (x) { return x.length > 1; }), igual = g.filter(function (x) { return x.every(function (y) { return y === x[0]; }); }).length;
-    if (g.length >= 5) out.push('En las ' + l.length + ' votaciones del Senado que publica la BCN sobre «' + corta(titulo, 120) + '», ' + cuantos(igual, 'persona votó', 'personas votaron') + ' siempre lo mismo y ' + cuantos(g.length - igual, 'votó', 'votaron') + ' distinto al menos una vez. Cada votación trató un asunto distinto.');
+    if (g.length >= 5) out.push('En las ' + l.length + ' votaciones del Senado que publica la BCN sobre «' + corta(titulo, 120) + '», ' + (igual === g.length ? 'las ' + g.length + ' personas que votaron en más de una votaron siempre lo mismo.' : igual ? 'de las ' + g.length + ' personas que votaron en más de una, ' + (g.length - igual) + (g.length - igual === 1 ? ' votó' : ' votaron') + ' distinto al menos una vez. Cada votación trató un asunto distinto.' : 'las ' + g.length + ' personas que votaron en más de una votaron distinto al menos una vez. Cada votación trató un asunto distinto.'));
     var x = l.filter(function (v) { return v.si + v.no > 9; }).sort(function (a, b) { return Math.abs(a.si - a.no) / (a.si + a.no) - Math.abs(b.si - b.no) / (b.si + b.no); })[0];
     if (x && x.no) out.push('La votación más dividida fue la del ' + fechaEs(x.fecha) + (x.tema ? ', sobre «' + corta(x.tema, 140) + '»' : '') + ': ' + x.si + ' a favor y ' + x.no + ' en contra.');
     return out;
@@ -76,7 +81,9 @@
     else if (an.id === 'votos') ((res.votos && res.votos.cruces) || []).forEach(function (t) { co.push({ t: t, u: [de('votos')[0].url] }); });
     else if (an.id === 'reuniones') {
       co = reuniones(de('lobby'));
-      leyes.forEach(function (x) { var l = de('lobby').filter(function (y) { return y.fecha && x.fecha && dias(y.fecha, x.fecha) <= CERCA; }); if (l.length && co.length < 4) co.push({ t: cuantos(l.length, 'de esas audiencias ocurrió', 'de esas audiencias ocurrieron') + ' a menos de ' + CERCA + ' días del ingreso del proyecto «' + corta(x.titulo, 120) + '».', u: [x.url, l[0].url] }); });
+      // Solo el proyecto con más audiencias cerca: con plazos largos calzaría casi cualquiera.
+      var n = de('lobby').length, j = leyes.map(function (x) { return { x: x, l: de('lobby').filter(function (y) { return y.fecha && x.fecha && dias(y.fecha, x.fecha) <= MES; }) }; }).filter(function (o) { return o.l.length > 1; }).sort(function (a, b) { return b.l.length - a.l.length; })[0];
+      if (j) co.push({ t: j.l.length + ' de las ' + n + ' audiencias de lobby que más coinciden con el tema ocurrieron a ' + MES + ' días o menos del ingreso del proyecto «' + corta(j.x.titulo, 120) + '».', u: [j.x.url, j.l[0].url] });
     } else de('snifa').forEach(function (x) { var u = plano(x.titulo); if (u.length < 6) return; de('prensa').forEach(function (n) { if (co.length < 3 && plano(n.titulo + ' ' + (n.resumen || '')).indexOf(u) >= 0) co.push({ t: 'La noticia «' + corta(n.titulo, 110) + '» nombra a «' + corta(x.titulo, 90) + '», que tiene una sanción ambiental firme.', u: [n.url, x.url] }); }); });
     var faltan = an.fuentes.filter(function (f) { return !res[f] || res[f].error || res[f].buscando; }).filter(function (f) { return res[f] || f === 'prensa' || f === 'leyes' || f === 'lobby' || f === 'disc' || f === 'snifa'; });
     return { consta: consta, coincide: co, falta: (faltan.length ? ['No respondió a tiempo: ' + faltan.map(function (f) { return nombres[f]; }).join(', ') + '.'] : []).concat(FALTA[an.id]) };
@@ -102,6 +109,6 @@
     L.push((guion ? '[0:45] ' : '') + 'Lo que no se sabe'); d.falta.forEach(function (x) { L.push('• ' + x); });
     L.push('', FIRMA, '', 'Fuentes:'); return L.concat(fuentes).join('\n') + '\n';
   }
-  var api = { ANALISIS: ANALISIS, cruzar: cruzar, plazos: plazos, votos: votos, texto: texto, lapso: lapso, corta: corta, FIRMA: FIRMA };
+  var api = { ANALISIS: ANALISIS, cruzar: cruzar, paraPlazos: paraPlazos, plazos: plazos, votos: votos, texto: texto, lapso: lapso, corta: corta, FIRMA: FIRMA };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else g.LDCruces = api;
 })(typeof window !== 'undefined' ? window : this);

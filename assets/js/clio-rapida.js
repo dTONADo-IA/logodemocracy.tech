@@ -107,7 +107,7 @@ window.ClioRapida = function (c) {
   function plazos() {
     var L = R.res.leyes, mia = R;
     if (R.res.plazos || analisis(R.analisis).fuentes.indexOf('plazos') < 0 || !L || L.buscando) return;
-    var leyes = (L.items || []).filter(esLey).slice(0, 3), items = [], fallas = 0; if (!leyes.length) { R.res.plazos = { items: [] }; return pintarFuente('plazos'); }
+    var leyes = X.paraPlazos((L.items || []).filter(esLey)), items = [], fallas = 0; if (!leyes.length) { R.res.plazos = { items: [] }; return pintarFuente('plazos'); }
     R.res.plazos = { buscando: true }; pintarFuente('plazos');
     leyes.reduce(function (p, x) { return p.then(function () { return R !== mia ? null : api('/expediente/' + encodeURIComponent(x.boletin)).then(function (e) { var y = X.plazos(e, c.hoy(), c.fechaEs); if (y && !(y.ley && items.some(function (z) { return z.ley === y.ley; }))) items.push(y); }, function () { fallas++; }); }); }, Promise.resolve()).then(function () {
       mia.res.plazos = !items.length && fallas ? { error: 'El Congreso no respondió. Intenta de nuevo en un rato.' } : { items: items };
