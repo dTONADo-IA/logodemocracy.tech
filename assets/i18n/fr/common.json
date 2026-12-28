@@ -335,5 +335,7 @@
 "Demostración con un caso ficticio: la persona lleva mensajes entre dos IA, comprueba el resultado y resuelve otro caso sin ayuda. No guarda datos ni usa IA.": "Démonstration avec un cas fictif : la personne porte des messages entre deux IA, vérifie le résultat et résout un autre cas sans aide. Ni données conservées, ni IA.",
 "Clío: hipótesis, análisis y titulares": "Clío : hypothèse, analyse et titres",
 "Se parte con una hipótesis; la IA propone cómo comprobarla, relaciona los hechos guardados y sugiere titulares. Todo cita sus hechos. Gasta IA.": "On part d’une hypothèse ; l’IA propose comment la vérifier, relie les faits enregistrés et suggère des titres. Tout cite ses faits. Consomme de l’IA.",
-"Cinco análisis cruzan fuentes públicas y entregan un texto y una imagen para compartir. No usa IA; la prensa gasta créditos de búsqueda.": "Cinq analyses croisent des sources publiques et produisent un texte et une image à partager. N’utilise pas d’IA ; la presse consomme des crédits de recherche."
+"Cinco análisis cruzan fuentes públicas y entregan un texto y una imagen para compartir. No usa IA; la prensa gasta créditos de búsqueda.": "Cinq analyses croisent des sources publiques et produisent un texte et une image à partager. N’utilise pas d’IA ; la presse consomme des crédits de recherche.",
+"Clío: enlaces, documentos y mapa": "Clío : liens, documents et carte",
+"Lee una página pública por su enlace, abre documentos sin subirlos, muestra un mapa de ideas y le cuenta al tutor lo que hay en pantalla. Solo el tutor gasta IA.": "Lit une page publique à partir de son lien, ouvre des documents sans les envoyer, montre une carte des idées et indique au tuteur ce qui est à l’écran. Seul le tuteur utilise l’IA."
 }

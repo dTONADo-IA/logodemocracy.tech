@@ -153,3 +153,10 @@ test('apagada no dibuja nada, y sus textos están en los 12 idiomas', () => {
   }
   assert.deepEqual(faltan.filter(f => f.startsWith('en')), []); assert.deepEqual(faltan, []);
 });
+test('un titular no presenta al medio como autor del estudio', () => {
+  const hs = [{ id: 'H1', ref: 'n1', texto: 'Noticia: «Estudio advierte residuos farmacéuticos en el río Mapocho»', fecha: '2026-11-25', fuente: 'adnradio.cl' }];
+  const pasa = t => A._leerTitulares({ titulares: [{ texto: t, hechos: ['H1'] }] }, hs, 'río Mapocho', []).length === 1;
+  assert.equal(pasa('Estudio de adnradio.cl detecta residuos farmacéuticos en el río Mapocho'), false);
+  assert.equal(pasa('Estudio advierte residuos farmacéuticos en el río Mapocho, informa adnradio.cl'), true);
+  assert.equal(pasa('Estudio advierte residuos farmacéuticos en el río Mapocho'), true);
+});

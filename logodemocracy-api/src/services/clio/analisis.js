@@ -13,8 +13,9 @@ const MIN_HECHOS = 3, MAX_HECHOS = 40;
 const LECTURAS = ['apoya', 'debilita', 'mixto', 'no_alcanza'];
 
 // Los hechos con un número corto para la IA (H1, H2…) y su referencia real para la pantalla.
-function hechosDe(inv) {
-  const notas = (inv.notas || []).filter(n => n.capa === 'HECHO' && String(n.texto || '').trim() && esUrl(n.url))
+// Lo que viene de un documento de la persona solo se incluye si lo pidió (conDocs).
+function hechosDe(inv, conDocs) {
+  const notas = (inv.notas || []).filter(n => n.capa === 'HECHO' && String(n.texto || '').trim() && (n.origen === 'documento' ? conDocs === true : esUrl(n.url)))
     .map(n => ({ ref: n.id, texto: limpio(n.texto, 400), fecha: n.fecha_fuente || null, fuente: limpio(n.fuente, 120), postura: n.postura || null }));
   const pistas = (inv.pistas || []).filter(p => p.capa === 'HECHO' || p.capa === 'PATRON')
     .map(p => ({ ref: p.ref, texto: limpio(p.titulo + (p.detalle ? '. ' + p.detalle : ''), 400), fecha: p.fecha || null, fuente: 'Expediente oficial', postura: null }));
@@ -23,7 +24,7 @@ function hechosDe(inv) {
 const hipotesisDe = inv => { const n = (inv.notas || []).find(x => x.capa === 'HIPOTESIS' && String(x.texto || '').trim()); return n ? limpio(n.texto, 600) : ''; };
 const temaDe = inv => limpio((inv.guia && inv.guia.inquietud) || inv.pregunta || inv.tituloProyecto, 400);
 // Cambia si cambian los hechos o la hipótesis: así la pantalla sabe si el análisis quedó atrás.
-const huella = inv => crypto.createHash('sha1').update(JSON.stringify([hipotesisDe(inv), hechosDe(inv).map(h => [h.ref, h.texto, h.postura])])).digest('hex').slice(0, 16);
+const huella = (inv, conDocs) => crypto.createHash('sha1').update(JSON.stringify([hipotesisDe(inv), hechosDe(inv, conDocs).map(h => [h.ref, h.texto, h.postura])])).digest('hex').slice(0, 16);
 
 const cifras = s => (String(s).match(/\d+/g) || []).map(Number);
 // Por qué no se puede mostrar un texto, o null si se puede.
@@ -98,9 +99,9 @@ Responde SOLO con JSON y revisa todas: {"revision":[{"n":1,"respaldado":true,"mi
   const pasa = x => ok.has(items.indexOf(x) + 1);
   return { ...r, coincidencias: r.coincidencias.filter(pasa), contradicciones: r.contradicciones.filter(pasa), hipotesis: r.hipotesis && (!r.hipotesis.hechos.length || pasa(r.hipotesis)) ? r.hipotesis : null };
 }
-async function analizar(inv) {
+async function analizar(inv, conDocs) {
   const hasta = Date.now() + 50000;
-  const hechos = hechosDe(inv), hip = hipotesisDe(inv), tema = temaDe(inv);
+  const hechos = hechosDe(inv, conDocs), hip = hipotesisDe(inv), tema = temaDe(inv);
   if (hechos.length < MIN_HECHOS) throw Object.assign(new Error('Guarda al menos 3 hechos con su enlace para poder analizarlos.'), { status: 400 });
   const sistema = `Ayudas a una persona en Chile a entender lo que reunió en su investigación. Buscas relaciones entre sus hechos, no conclusiones finales.
 ${COMUN}
@@ -112,7 +113,7 @@ Responde SOLO con JSON: {"coincidencias":[{"texto":"...","hechos":["H1","H2"]}],
   const p = await pedirJSON({ etapa: 'clio_analisis', maxTokens: 2500, ms: 18000, hasta: hasta - 14000, leer: j => leerAnalisis(j, hechos, hip, tema),
     mensajes: [{ role: 'system', content: idiomaIA.agregarAlSistema(sistema) }, { role: 'user', content: `Tema: ${tema}\nHipótesis: ${hip || 'la persona no escribió ninguna'}\nHechos:\n${lineas(hechos)}` }] });
   const r = await revisarRelaciones(p, hechos, hasta);
-  return { ...r, fecha: new Date().toISOString(), huella: huella(inv), usados: hechos.length };
+  return { ...r, fecha: new Date().toISOString(), huella: huella(inv, conDocs), ...(conDocs ? { con_documentos: true } : {}), usados: hechos.length };
 }
 
 /* ---------- titulares: siempre en español, como el borrador, y sin conocer la hipótesis ---------- */
@@ -132,10 +133,17 @@ function abulta(texto, citados) {
   const de = s => (plano(s).match(/\S+/g) || []), raices = l => new Set(ABULTA.filter(r => l.some(w => w.startsWith(r))));
   const hay = raices(de(citados)); return [...raices(de(texto))].some(r => !hay.has(r));
 }
+// Si el titular nombra al medio, tiene que decir que informó: el medio no es el autor del estudio ni de los datos.
+// La IA real escribió «Estudio de adnradio.cl», y la segunda revisión no lo vio.
+const INFORMA = /\b(segun|inform\w*|public\w*|report\w*|cuent\w*|cont[oa]|noticia\w*|nota)\b/;
+function malAtribuido(texto, fuentes) {
+  const t = plano(texto), junto = t.replace(/ /g, '');
+  return fuentes.some(f => { const m = String(f || '').toLowerCase().match(/^(?:www\.)?([a-z0-9-]{3,})(?:\.[a-z]{2,})+$/); return m && junto.includes(m[1].replace(/-/g, '')) && !INFORMA.test(t); });
+}
 function leerTitulares(j, hechos, tema, evitar) {
   const por = Object.fromEntries(hechos.map(h => [h.id, h])), vistos = new Set((evitar || []).map(plano));
   const l = (Array.isArray(j.titulares) ? j.titulares : []).map(x => ({ texto: limpio(x && x.texto, 140).replace(/^["«“]|["»”.]$/g, ''), ids: [...new Set((Array.isArray(x && x.hechos) ? x.hechos : []).map(String))] }))
-    .filter(x => { const k = plano(x.texto); if (vistos.has(k) || x.texto.length > 110 || !x.ids.length || !x.ids.every(id => por[id])) return false; vistos.add(k); const citados = x.ids.map(id => `${por[id].texto} ${por[id].fecha || ''} ${por[id].fuente}`).join(' '); return !ajeno(x.texto, citados, tema) && !abulta(x.texto, citados) && sinInventos(x.texto, citados); })
+    .filter(x => { const k = plano(x.texto); if (vistos.has(k) || x.texto.length > 110 || !x.ids.length || !x.ids.every(id => por[id])) return false; vistos.add(k); const citados = x.ids.map(id => `${por[id].texto} ${por[id].fecha || ''} ${por[id].fuente}`).join(' '); return !ajeno(x.texto, citados, tema) && !abulta(x.texto, citados) && !malAtribuido(x.texto, x.ids.map(id => por[id].fuente)) && sinInventos(x.texto, citados); })
     .slice(0, 12).map(x => ({ texto: x.texto, hechos: x.ids.map(id => por[id].ref) }));
   return l;
 }

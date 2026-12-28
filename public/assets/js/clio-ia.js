@@ -5,17 +5,18 @@
    ========================================================= */
 window.ClioIA = function (c) {
   'use strict';
-  var S = c.S, api = c.api, esc = c.esc, root = c.root, abierto = true, tit = null;   // tit: { id, lista, vistos, error }
+  var S = c.S, api = c.api, esc = c.esc, root = c.root, abierto = true, conDocs = false, tit = null;   // tit: { id, lista, vistos, error }
   var T = function (s) { return window.LDI18N ? LDI18N.t(s) : s; };
   function activa() { return !!(window.LDModulos && LDModulos.activo('clio-analisis')); }
   function editable() { return S.inv && (S.inv.estado === 'borrador' || S.inv.estado === 'devuelta'); }
-  function conFuente(i) { return i.notas.filter(function (n) { return n.capa === 'HECHO' && n.texto && /^https?:\/\//i.test(n.url || ''); }).length + i.pistas.filter(function (p) { return p.capa === 'HECHO' || p.capa === 'PATRON'; }).length; }
+  function conFuente(i) { return i.notas.filter(function (n) { return n.capa === 'HECHO' && n.origen !== 'documento' && n.texto && /^https?:\/\//i.test(n.url || ''); }).length + i.pistas.filter(function (p) { return p.capa === 'HECHO' || p.capa === 'PATRON'; }).length; }
+  function propios(i) { return i.notas.filter(function (n) { return n.origen === 'documento' && n.texto; }).length; }
   function principal(i) { return i.notas.filter(function (n) { return n.capa === 'HIPOTESIS' && String(n.texto || '').trim(); })[0] || null; }
 
   /* ---------- la hipótesis, a la vista en todas las pestañas ---------- */
   function banda() {
     var i = S.inv; if (!i || !activa()) return '';
-    var h = principal(i), ed = editable(), n = conFuente(i), de = function (p) { return i.notas.filter(function (x) { return x.capa === 'HECHO' && x.postura === p; }).length; };
+    var h = principal(i), ed = editable(), pr = propios(i), n = conFuente(i) + (conDocs ? pr : 0), de = function (p) { return i.notas.filter(function (x) { return x.capa === 'HECHO' && x.postura === p; }).length; };
     if (!h && !ed && !i.analisis) return '';
     return '<section class="ci-banda" aria-label="Tu hipótesis">' +
       (h ? '<p class="ci-k">Tu hipótesis, todavía no probada</p><p class="ci-h" data-no-i18n>' + esc(h.texto) + '</p>' + (de('favor') + de('contra') ? '<p class="ca-muted"><span>Hechos a favor: ' + de('favor') + '</span> · <span>Hechos en contra: ' + de('contra') + '</span></p>' : '')
@@ -23,6 +24,7 @@ window.ClioIA = function (c) {
       (ed ? '<div class="ca-actions">' + (h ? '' : '<button class="clio-btn" type="button" data-ci="hipotesis">Guardar como hipótesis</button>') +
         '<button class="clio-btn clio-btn--primary" type="button" data-ci="analizar"' + (n >= 3 ? '' : ' disabled') + '>' + (i.analisis ? 'Analizar de nuevo' : 'Analizar lo reunido') + '</button>' +
         (h ? '<button class="ca-more" type="button" data-ci="ver-hipotesis">Cambiar la hipótesis</button>' : '') + '</div>' +
+        (pr ? '<label class="cx-si"><input type="checkbox" data-ci-docs' + (conDocs ? ' checked' : '') + '><span>Incluir también las citas de mis documentos: se enviarán a la IA</span></label>' : '') +
         (n >= 3 ? '<p class="ca-help">La IA recibe tus hechos y tu hipótesis, y busca relaciones entre ellos.</p>' : '<p class="ca-help">Guarda al menos 3 hechos con su enlace para poder analizarlos.</p>') : '') +
       '<div id="ciEspera" aria-live="polite"></div>' + htmlAnalisis(i) + '</section>';
   }
@@ -66,6 +68,7 @@ window.ClioIA = function (c) {
 
   /* ---------- acciones ---------- */
   function pintar() { var y = window.scrollY; c.pintarMesa(); window.scrollTo(0, y); }
+  root.addEventListener('change', function (ev) { if (ev.target.hasAttribute('data-ci-docs')) { conDocs = ev.target.checked; pintar(); var x = root.querySelector('[data-ci-docs]'); if (x) x.focus(); } });
   // Al cambiar de pestaña el análisis queda plegado: no empuja lo que se vino a hacer.
   root.addEventListener('click', function (ev) { if (ev.target.closest('[data-tab]')) abierto = false; }, true);
   root.addEventListener('toggle', function (ev) { if (ev.target.id === 'ciAnalisis') abierto = ev.target.open; }, true);
@@ -81,7 +84,7 @@ window.ClioIA = function (c) {
       root.querySelectorAll('[data-ci=analizar]').forEach(function (b) { b.disabled = true; });
       document.getElementById('ciEspera').innerHTML = LDEspera.html('comparar', 'Buscando relaciones entre tus hechos…', 'Clío comprueba que cada punto cite hechos de tu cuaderno.');
       // Primero se guarda lo que estuviera a medio escribir: el análisis lee lo guardado.
-      c.guardarYa().then(function () { return api('/ia/analisis/' + encodeURIComponent(i.id), { method: 'POST' }); }).then(function (r) {
+      c.guardarYa().then(function () { return api('/ia/analisis/' + encodeURIComponent(i.id), { method: 'POST', body: { documentos: conDocs && propios(i) > 0 } }); }).then(function (r) {
         i.analisis = r.analisis; abierto = true; if (S.inv !== i || !document.getElementById('ciEspera')) return;
         c.pintarMesa(); var d = document.getElementById('ciAnalisis'); if (d) { d.scrollIntoView({ block: 'start' }); d.querySelector('summary').focus({ preventScroll: true }); }
       }).catch(function (e) {

@@ -335,5 +335,7 @@
 "Demostración con un caso ficticio: la persona lleva mensajes entre dos IA, comprueba el resultado y resuelve otro caso sin ayuda. No guarda datos ni usa IA.": "架空の事例によるデモです。2つのAIの間でメッセージを運び、結果を確かめ、別の事例を助けなしで解きます。データは保存せず、AIも使いません。",
 "Clío: hipótesis, análisis y titulares": "Clío：仮説・分析・見出し",
 "Se parte con una hipótesis; la IA propone cómo comprobarla, relaciona los hechos guardados y sugiere titulares. Todo cita sus hechos. Gasta IA.": "仮説から始め、AI が検証方法を提案し、保存した事実を関連付け、見出しを提案します。すべて事実を引用します。AI を使用します。",
-"Cinco análisis cruzan fuentes públicas y entregan un texto y una imagen para compartir. No usa IA; la prensa gasta créditos de búsqueda.": "5つの分析が公開情報を照合し、共有用の文章と画像を作ります。AIは使いません。報道検索はクレジットを消費します。"
+"Cinco análisis cruzan fuentes públicas y entregan un texto y una imagen para compartir. No usa IA; la prensa gasta créditos de búsqueda.": "5つの分析が公開情報を照合し、共有用の文章と画像を作ります。AIは使いません。報道検索はクレジットを消費します。",
+"Clío: enlaces, documentos y mapa": "Clío：リンク、文書、マップ",
+"Lee una página pública por su enlace, abre documentos sin subirlos, muestra un mapa de ideas y le cuenta al tutor lo que hay en pantalla. Solo el tutor gasta IA.": "リンクから公開ページを読み、文書をアップロードせずに開き、考えのマップを表示し、画面の内容をチューターに伝えます。AIを使うのはチューターだけです。"
 }
