@@ -1,6 +1,6 @@
 # LogoDemocracy: contexto del proyecto
 
-Última actualización: 26 de diciembre de 2026.
+Última actualización: 27 de diciembre de 2026.
 El repositorio es público: aquí no van claves, datos personales ni detalles explotables de seguridad.
 
 ## Qué es
@@ -21,9 +21,9 @@ Plataforma en español (Chile), con interfaz en otros 12 idiomas, para examinar 
 | **Argos** (apagado) | Muestra la asistencia y los votos de cada integrante de la Cámara, sin nota |
 | **Talento** (apagado) | Una persona resuelve un caso de trabajo con el algoritmo del cartero |
 
-## Estado al 26 de diciembre de 2026
+## Estado al 27 de diciembre de 2026
 
-Está publicado en `www.logodemocracy.tech` todo lo unido a `main` hasta el pull request 36:
+Está publicado en `www.logodemocracy.tech` todo lo unido a `main` hasta el pull request 37:
 
 | Pull request | Qué trajo |
 |---|---|
@@ -61,6 +61,7 @@ Está publicado en `www.logodemocracy.tech` todo lo unido a `main` hasta el pull
 | 34 | Academia: los 77 documentos en francés, alemán e italiano |
 | 35 | Academia: documento de Clío al día, erratas y ruta sobre el título |
 | 36 | Rediseño «Nueve puertas» en todo el sitio, resultado de Sophia en los 12 idiomas y página «Apoya» (apagada) |
+| 37 | Clío: investigación rápida y votaciones del Senado (apagadas); Argos, asistencia y votos de la Cámara (apagado) |
 
 **Comprobado en producción:** la consulta única a la BCN, el cruce con lobby, las fechas de prensa, la lectura de la página real del Senado, ¿En qué se parece? con IA real (Groq, 4 s) y Clío con una cuenta: guardar una pista, cerrar, reabrir y crear contenido. También Clío desde una pregunta: la IA propuso seis preguntas en 5 s, prensa, leyes y lobby respondieron en menos de 3 s, y la investigación quedó guardada.
 **Falla encontrada con IA real:** Logos respondió error 500 las dos veces. Sophia no respondió en 65 s la primera vez, y la segunda entregó un informe parcial en 48 s. Con la corrección publicada (pull request 10), Sophia entregó el informe completo en 19 s. Logos siguió fallando: primero por Gemini saturado y después por cuota agotada. Con el respaldo de Groq publicado (pull request 11), Logos entregó la comparación completa en 11 s, atendida por `openai/gpt-oss-120b`.
