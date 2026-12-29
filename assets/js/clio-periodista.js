@@ -16,6 +16,29 @@
   'use strict';
   var nodo = typeof module !== 'undefined' && module.exports, Mesa = nodo ? require('./clio-mesa.js') : g.ClioMesa, Puzzles = nodo ? require('./clio-puzzles.js') : g.ClioPuzzles, Temas = nodo ? require('./clio-temas.js') : g.ClioTemas, Ent = nodo ? require('./clio-entrevista.js') : g.ClioEntrevista;
   var AMPLIACIONES = 12, TANDA = 5;
+  function miles(n) { var p = String(n).split('.'); return p[0].replace(/\B(?=(\d{3})+$)/g, '.') + (p[1] ? ',' + p[1] : ''); }
+  function bonito(t) { t = String(t || '').trim().replace(/(^|\s)S\.? A\.?$/i, '$1S.A.').replace(/ SOCIEDAD ANONIMA$/i, ' S.A.'); return /[a-záéíóúñ]{2}/.test(t) ? t : t.toLowerCase().replace(/[^\s\-()]+/g, function (w, i) { return i && /^(de|del|la|las|los|el|y|e|en|para)$/.test(w) ? w : /\./.test(w) || /^(spa|sa|ltda|cchc|sma|dga)$/.test(w) ? w.toUpperCase() : w[0].toUpperCase() + w.slice(1); }); }
+  function plata(n) { return '$' + (n >= 1e7 ? miles(Math.round(n / 1e6)) + ' millones' : n >= 1e6 ? miles(Math.round(n / 1e5) / 10) + ' millones' : miles(Math.round(n))); }
+  function finDe(y, m) { return new Date(Date.UTC(y, m, 0)).toISOString().slice(0, 10); }
+  var POR_PLATA = 'La Dirección de Presupuestos publica cada pago que registra el gobierno central: quién paga, a quién y por qué. Recibir plata del Estado es legal.';
+  // Lo que dice Presupuesto Abierto, en piezas con su fecha. Lo usan la investigación rápida y la investigación a fondo.
+  function piezasPagos(x) {
+    var l = []; function pago(p) { l.push(p); }
+    (x.empresas || []).forEach(function (h) {
+      var nom = bonito(h.nombre), mes = h.hasta ? x.meses[h.hasta - 1] : '', f = h.hasta ? finDe(h.anio, h.hasta) : x.copiado, hasta = mes && h.hasta < 12 ? ', hasta ' + mes : '', b = h.antes[0], a = h.antes[1];
+      pago({ g: 'recibe', f: f, que: 'El Estado registra ' + plata(h.total) + ' a favor de ' + nom + ' en ' + h.anio + hasta, cita: 'RUT ' + h.rut + (h.organismos.length ? '. Paga sobre todo: ' + h.organismos.slice(0, 3).map(function (y) { return bonito(y.nombre) + ' (' + plata(y.total) + ')'; }).join(', ') : ''), dice: h.relacionada ? 'Relacioné «' + h.buscada + '» con este nombre del registro. Comprueba el RUT antes de usarla.' : 'Comprueba el RUT: puede haber empresas con nombres parecidos.', pagos: h.organismos.map(function (y) { return [bonito(y.nombre), plata(y.total)]; }) });
+      // Un año a medias solo se compara si ya superó al anterior completo.
+      if (b && a && a.total > 0 && b.total > 0) {
+        var de = h.total > b.total ? [a, { anio: h.anio, total: h.total, m: hasta }] : [a, b], cambio = de[1].total / de[0].total;
+        if (cambio > 1.15 || cambio < .87) pago({ g: 'paso', f: de[1].anio === h.anio ? f : de[1].anio + '-12-31', que: 'Lo que el Estado registra para ' + nom + ' pasó de ' + plata(de[0].total) + ' en ' + de[0].anio + ' a ' + plata(de[1].total) + ' en ' + de[1].anio + (de[1].m || ''), cita: [a, b].map(function (y) { return y.anio + ': ' + plata(y.total); }).concat(h.anio + hasta + ': ' + plata(h.total)).join('. '), dice: 'Son montos de cada año, sin descontar el alza de los precios.' });
+      }
+      var m = h.mayores[0]; if (!m) return; var oc = m.compra || {};
+      pago({ g: 'recibe', f: m.fecha, que: 'El pago más grande del año a ' + nom + ': ' + plata(m.monto) + ', de ' + bonito(m.organismo), cita: 'Por: ' + bonito(m.por) + (oc.codigo ? '. Orden de compra ' + oc.codigo + (oc.modo ? ' (' + oc.modo + ')' : '') : ''), url: oc.orden || oc.url, pagos: h.mayores.map(function (y) { return [y.fecha.split('-').reverse().join('-') + ' · ' + bonito(y.organismo) + ' · ' + bonito(y.por), plata(y.monto)]; }) });
+      if (oc.licitacion) pago({ g: 'decide', f: m.fecha, medio: 'Mercado Público', url: oc.url, porque: 'Publica qué compra el Estado, a quién y a qué precio.', que: 'Ese contrato salió de una licitación' + (oc.ofertas === 1 ? ' a la que se presentó una sola empresa' : oc.ofertas ? ' a la que se presentaron ' + oc.ofertas + ' empresas' : ''), cita: (oc.nombre || oc.objeto || 'Licitación') + ' (' + oc.licitacion + ')', dice: oc.ofertas === 1 ? 'Que se presente una sola empresa es legal. Vale la pena preguntarse por qué.' : '' });
+    });
+    var g = x.organismo; if (g) pago({ g: 'recibe', f: g.hasta ? finDe(g.anio, g.hasta) : x.copiado, url: g.url, que: 'Quienes más recibieron de ' + bonito(g.nombre) + ' en ' + g.anio + (g.hasta && g.hasta < 12 ? ', hasta ' + x.meses[g.hasta - 1] : '') + ': ' + g.proveedores.slice(0, 3).map(function (y) { return bonito(y.nombre) + ' (' + plata(y.total) + ')'; }).join(', '), cita: 'Todo lo que gastó: ' + plata(g.total), pagos: g.proveedores.map(function (y) { return [bonito(y.nombre), plata(y.total)]; }) });
+    return l;
+  }
   var dia = function (f) { return Date.parse(f + 'T12:00:00Z'); }, dias = function (a, b) { return Math.round((dia(b) - dia(a)) / 864e5); }, masDias = function (f, n) { return new Date(dia(f) + n * 864e5).toISOString().slice(0, 10); };
   // «casi 14 meses», «más de 3 años»: sin prometer más precisión que la que dan las fechas.
   function lapso(a, b, aprox) {
@@ -97,11 +120,13 @@
     function casaDe(e) {
       if (e.tema) return e.tema === 'reunion' ? hay('raro') || hay('reuniones') : e.tema === 'afecta' ? hay('afecta') : ''; if (e.grupo && hay(e.grupo)) return e.grupo;
       var d = doc(e), i = inicio(), c = i ? i.ini : o.hoy(45), antes = dias(e.fin || e.ini, c) >= 30, t = e.que + ' ' + e.cita, emp = E.empresas.some(function (n) { return plano(e.que).indexOf(plano(n)) >= 0; });
-      if (d.de === 'afecta' && e.tipo === 'estudio') return hay('afecta'); if (e.tipo === 'estudio') return hay('estudio'); if (hay('raro') && emp && JUNTA.test(e.que) && AUTORIDAD.test(e.que)) return 'raro'; if (e.tipo === 'version') return hay('responde') || hay('lados');
+      if (e.tipo === 'estudio') return hay('estudio'); if (hay('raro') && emp && JUNTA.test(e.que) && AUTORIDAD.test(e.que)) return 'raro'; if (e.tipo === 'version') return hay('responde') || hay('lados');
       if (hay('aviso') && antes && (e.tipo === 'aviso' || d.de === 'antes' && !CASTIGO.test(e.que) && MUESTRA.test(e.que))) return 'aviso';
       if (T.id === 'control' && (e.tipo === 'accion' || d.clase === 'oficial')) return 'control';
       if (T.id === 'dinero' && /decret|resoluci[oó]n|licitaci[oó]n|trato directo|convenio|adjudic|aprob[oó]|decidi|contralor|auditor/i.test(t) && !/recib/i.test(e.que)) return 'decide';
       if (T.id === 'dinero' && /recib|proveedor|contrat|transfer|pag[oóa]|ganan|utilidad/i.test(t) && /\$|millon|mil |UF|%/i.test(t)) return 'recibe';
+      // Los pasos, los votos y las reuniones de una ley salen de los registros, no de lo que la IA crea que calza.
+      if (T.id === 'ley' && /camino|votos|reuniones/.test(e.propone || '') && d.clase !== 'registro') return hay('lados');
       if (e.propone && hay(e.propone) && !(e.propone === 'aviso' && !antes) && !(e.propone === 'responde' && dias(e.ini, o.hoy(0)) > 1100)) return e.propone;
       return d.clase === 'ong' ? '' : hay(T.va[d.de]) || hay('paso') || hay('lados');
     }
@@ -113,7 +138,6 @@
     function reservar(l, tope) { l.filter(Boolean).forEach(function (e, i) { if (i < (tope === undefined ? 9 : tope)) e.reservada = true; }); di(); }
 
     /* ---------- registros que no gastan IA (o casi) ---------- */
-    function miles(n) { var p = String(n).split('.'); return p[0].replace(/\B(?=(\d{3})+$)/g, '.') + (p[1] ? ',' + p[1] : ''); }
     function sanciones() {
       if (!E.empresas.length || o.sanciones === false) return Promise.resolve();
       return o.api('/periodista/registros', { method: 'POST', body: { empresas: E.empresas, faena: E.claves.faena || '' } }).then(function (r) {
@@ -126,7 +150,6 @@
     // Las reuniones no se filtran por «si tratan del tema»: una reunión cercana cuya acta no lo menciona es justo la que hay que mirar.
     function menciona(t) { var x = String(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); return palabras([E.caso, E.claves.lugar, E.claves.faena, (E.claves.materias || []).join(' ')].join(' ')).filter(function (w) { return !/^(contaminacion|crisis|chile|minera|empresa|emergencia|ambiental)$/.test(w); }).some(function (w) { return x.indexOf(w) >= 0; }); }
     // El registro escribe todo en mayúsculas, y a veces una dirección web donde va el nombre de la organización.
-    function bonito(t) { t = String(t || '').trim().replace(/(^|\s)S\.? A\.?$/i, '$1S.A.').replace(/ SOCIEDAD ANONIMA$/i, ' S.A.'); return /[a-záéíóúñ]{2}/.test(t) ? t : t.toLowerCase().replace(/[^\s\-()]+/g, function (w, i) { return i && /^(de|del|la|las|los|el|y|e|en|para)$/.test(w) ? w : /\./.test(w) || /^(spa|sa|ltda|cchc|sma|dga)$/.test(w) ? w.toUpperCase() : w[0].toUpperCase() + w.slice(1); }); }
     function autoridad(t) { var x = String(t || '').split(':').map(function (y) { return y.trim(); }); if (x.length < 3) return persona(t); return x[0] + ' (' + (/^ministr/i.test(x[1]) ? 'ministra o ministro, ' : '') + bonito(x.slice(2).join(':')) + ')'; }
     function partes(t) { return String(t || '').split(/\s[-|]\s|;/).map(function (x) { return x.trim(); }).filter(function (x) { return x && !/https?:|www\.|\.cl\//i.test(x); }); }
     function quienes(z) { var l = partes(z.representados), org = l.length; if (!org) l = partes(z.asistentes); if (!l.length) return ['Una organización', false]; l = l.map(bonito).filter(function (x, i, y) { return y.indexOf(x) === i; }); return [l.slice(0, 2).join(' y ').slice(0, 120), l.length > 1]; }
@@ -154,28 +177,13 @@
       })).then(function (l) { var a = [].concat.apply([], l).filter(Boolean), r = l.map(function (x) { return x.resto; }).filter(Boolean); reservar(a, 3); r.forEach(function (e) { e.sobra = true; }); if (E.lobbyAtrasado) return buscar('cerca').then(function (d) { piezas(d); di(); }); });
     }
     /* ---------- la plata del Estado, sin buscador ---------- */
-    function plata(n) { return '$' + (n >= 1e7 ? miles(Math.round(n / 1e6)) + ' millones' : n >= 1e6 ? miles(Math.round(n / 1e5) / 10) + ' millones' : miles(Math.round(n))); }
-    function finDe(y, m) { return new Date(Date.UTC(y, m, 0)).toISOString().slice(0, 10); }
-    var POR_PLATA = 'La Dirección de Presupuestos publica cada pago que registra el gobierno central: quién paga, a quién y por qué. Recibir plata del Estado es legal.';
     function pagos() {
       if (T.directas.indexOf('pagos') < 0) return Promise.resolve(); E.sitios['Presupuesto Abierto'] = E.sitios['Presupuesto Abierto'] || 0;
       var org = E.claves.organismo && !/contralor|superint|fiscal|sernac|tribunal/i.test(E.claves.organismo) ? E.claves.organismo : ''; if (!E.empresas.length && !org) return Promise.resolve();
       return corto(o.api('/periodista/dinero', { method: 'POST', body: { empresas: E.empresas.slice(0, 2), organismo: org, otros: E.claves.otros || [] } }), 58000).then(function (x) {
         if (!x) throw new Error('tarde'); var out = [];
         function pago(p) { var n = E.docs.push({ titulo: p.que, url: p.url || x.url, medio: p.medio || 'Presupuesto Abierto', clase: 'registro', porque: p.porque || POR_PLATA, fecha: p.f, confirmada: true, abierta: true, orden: 0 }) - 1; E.docs[n].n = n; var e = sumar({ n: n, grupo: p.g, visto: true, que: p.que, cita: p.cita, dice: p.dice || '', pagos: p.pagos, quien: '', tipo: p.tipo || 'hecho', ini: p.f, fin: p.f }); if (e) out.push(e); }
-        (x.empresas || []).forEach(function (h) {
-          var nom = bonito(h.nombre), mes = h.hasta ? x.meses[h.hasta - 1] : '', f = h.hasta ? finDe(h.anio, h.hasta) : x.copiado, hasta = mes && h.hasta < 12 ? ', hasta ' + mes : '', b = h.antes[0], a = h.antes[1];
-          pago({ g: 'recibe', f: f, que: 'El Estado registra ' + plata(h.total) + ' a favor de ' + nom + ' en ' + h.anio + hasta, cita: 'RUT ' + h.rut + (h.organismos.length ? '. Paga sobre todo: ' + h.organismos.slice(0, 3).map(function (y) { return bonito(y.nombre) + ' (' + plata(y.total) + ')'; }).join(', ') : ''), dice: h.relacionada ? 'Relacioné «' + h.buscada + '» con este nombre del registro. Comprueba el RUT antes de usarla.' : 'Comprueba el RUT: puede haber empresas con nombres parecidos.', pagos: h.organismos.map(function (y) { return [bonito(y.nombre), plata(y.total)]; }) });
-          // Un año a medias solo se compara si ya superó al anterior completo.
-          if (b && a && a.total > 0 && b.total > 0) {
-            var de = h.total > b.total ? [a, { anio: h.anio, total: h.total, m: hasta }] : [a, b], cambio = de[1].total / de[0].total;
-            if (cambio > 1.15 || cambio < .87) pago({ g: 'paso', f: de[1].anio === h.anio ? f : de[1].anio + '-12-31', que: 'Lo que el Estado registra para ' + nom + ' pasó de ' + plata(de[0].total) + ' en ' + de[0].anio + ' a ' + plata(de[1].total) + ' en ' + de[1].anio + (de[1].m || ''), cita: [a, b].map(function (y) { return y.anio + ': ' + plata(y.total); }).concat(h.anio + hasta + ': ' + plata(h.total)).join('. '), dice: 'Son montos de cada año, sin descontar el alza de los precios.' });
-          }
-          var m = h.mayores[0]; if (!m) return; var oc = m.compra || {};
-          pago({ g: 'recibe', f: m.fecha, que: 'El pago más grande del año a ' + nom + ': ' + plata(m.monto) + ', de ' + bonito(m.organismo), cita: 'Por: ' + bonito(m.por) + (oc.codigo ? '. Orden de compra ' + oc.codigo + (oc.modo ? ' (' + oc.modo + ')' : '') : ''), url: oc.orden || oc.url, pagos: h.mayores.map(function (y) { return [y.fecha.split('-').reverse().join('-') + ' · ' + bonito(y.organismo) + ' · ' + bonito(y.por), plata(y.monto)]; }) });
-          if (oc.licitacion) pago({ g: 'decide', f: m.fecha, medio: 'Mercado Público', url: oc.url, porque: 'Publica qué compra el Estado, a quién y a qué precio.', que: 'Ese contrato salió de una licitación' + (oc.ofertas === 1 ? ' a la que se presentó una sola empresa' : oc.ofertas ? ' a la que se presentaron ' + oc.ofertas + ' empresas' : ''), cita: (oc.nombre || oc.objeto || 'Licitación') + ' (' + oc.licitacion + ')', dice: oc.ofertas === 1 ? 'Que se presente una sola empresa es legal. Vale la pena preguntarse por qué.' : '' });
-        });
-        var g = x.organismo; if (g) pago({ g: 'recibe', f: g.hasta ? finDe(g.anio, g.hasta) : x.copiado, url: g.url, que: 'Quienes más recibieron de ' + bonito(g.nombre) + ' en ' + g.anio + (g.hasta && g.hasta < 12 ? ', hasta ' + x.meses[g.hasta - 1] : '') + ': ' + g.proveedores.slice(0, 3).map(function (y) { return bonito(y.nombre) + ' (' + plata(y.total) + ')'; }).join(', '), cita: 'Todo lo que gastó: ' + plata(g.total), pagos: g.proveedores.map(function (y) { return [bonito(y.nombre), plata(y.total)]; }) });
+        piezasPagos(x).forEach(pago);
         if ((x.sin || []).length && !(x.empresas || []).length) E.sinPagos = x.sin.join(', ');
         reservar(out, 4);
       }).catch(function (e) { E.noPude.push('pagos'); });
@@ -243,7 +251,9 @@
         return Promise.all(centros.map(function (f) { return corto(o.api('/lobby?temas=' + encodeURIComponent([E.ley.boletin].concat(P2).join(',')) + '&fecha=' + f + '&dias=180'), 25000).catch(function () { return null; }); })).then(function (ys) {
           if (ys.every(function (y) { return !y; })) E.noPude.push('lobby');
           var veces = {}, a = [].concat.apply([], ys.map(function (y) { return y && y.temas && y.temas.audiencias || []; })).filter(function (z, i, y) { return cerca(z) && y.map(function (w) { return w.id; }).indexOf(z.id) === i; });
-          function cerca(z) { var m = z.materia || ''; z.directa = plano(m).indexOf(E.ley.boletin) >= 0 || delProyecto(m) && /(^|[^a-z])(ley|boletin|proyecto de ley|mocion)/.test(plano(m)); return z.directa || nucleo().length > 2 && tocaTema(m) >= 2 && /congreso|diputad|senad|ministeri|subsecretar|energia|comision|superintend/.test(plano(z.autoridad)); }
+          function cerca(z) { var m = z.materia || ''; z.directa = plano(m).indexOf(E.ley.boletin) >= 0 || delProyecto(m) && /(^|[^a-z])(ley|boletin|proyecto de ley|mocion)/.test(plano(m)); if (z.directa) return true; if (nucleo().length < 3 || tocaTema(m) < 2) return false;
+            // Que diga «energía» y «clientes» no basta: un vendedor de estufas también lo dice. Tiene que hablar de reglas o precios, con el Congreso o con el organismo del tema.
+            var q = plano(z.autoridad), congreso = /diputad|senad|congreso/.test(q); return /(^|[^a-z])(ley|leyes|tarifa|precio|cobro|regulacion|normativa|reglamento|decreto|licitacion|mercado|costos? de)/.test(plano(m)) && (congreso || /ministeri|subsecretar|superintend|comision/.test(q) && nucleo().some(function (w) { return q.indexOf(w) >= 0; })); }
           function cercania(z) { return Math.min.apply(null, h.map(function (t) { return Math.abs(dias(z.fecha, t.fecha)); })); }
           a = a.sort(function (p, q) { return (q.directa ? 1 : 0) - (p.directa ? 1 : 0) || cercania(p) - cercania(q); }).filter(function (z) { var k = z.representados || z.id; veces[k] = (veces[k] || 0) + 1; return veces[k] <= 2; });
           return reservar(a.slice(0, 5).map(function (z) {
@@ -373,6 +383,6 @@
     return out.filter(function (x) { n[x.tipo] = (n[x.tipo] || 0) + 1; return n[x.tipo] <= 2; }).sort(function (a, b) { return orden.indexOf(a.tipo) - orden.indexOf(b.tipo); }).slice(0, 7);
   }
   function firme(e, doc) { return !e.publicada || doc(e).confirmada; }
-  var api = { gruposDe: gruposDe, investigar: investigar, revisar: revisar, sello: sello, lapso: lapso, dias: dias, AMPLIACIONES: AMPLIACIONES, TANDA: TANDA };
+  var api = { gruposDe: gruposDe, investigar: investigar, revisar: revisar, sello: sello, lapso: lapso, dias: dias, AMPLIACIONES: AMPLIACIONES, TANDA: TANDA, piezasPagos: piezasPagos, POR_PLATA: POR_PLATA };
   if (nodo) module.exports = api; else g.ClioPeriodista = api;
 })(typeof window !== 'undefined' ? window : this);

@@ -253,6 +253,13 @@ router.get('/investigaciones', db, async (req, res) => {
     res.json(l.map(i => vista(i)));
   } catch (e) { err(res, e); }
 });
+// Lo que se acepta en un cuaderno, venga de guardar o de una investigación rápida que se profundiza.
+const notasDe = l => l.slice(0, 120).filter(n => n && String(n.texto || '').trim()).map(n => ({
+  id: corto(n.id, 40) || crypto.randomUUID(), capa: ['HECHO', 'HIPOTESIS', 'PREGUNTA'].includes(n.capa) ? n.capa : 'PREGUNTA',
+  texto: corto(n.texto, 2000), url: n.url ? corto(n.url, 600) : null, fuente: n.fuente ? corto(n.fuente, 200) : null,
+  fecha_fuente: n.fecha_fuente && fuentes.fechaISO(String(n.fecha_fuente)) || null, tipo_fecha: ['publicacion', 'registro_gdelt'].includes(n.tipo_fecha) ? n.tipo_fecha : null,
+  contraste: n.contraste ? corto(n.contraste, 1000) : null, pregunta_id: n.pregunta_id ? corto(n.pregunta_id, 20) : null, postura: ['favor', 'contra'].includes(n.postura) ? n.postura : null, origen: n.origen === 'documento' ? 'documento' : null, creada: n.creada || new Date()
+}));
 router.post('/investigaciones', db, async (req, res) => {
   try {
     const pais = req.body.boletin ? 'CL' : guia.PAISES.de(req.body.pais);
@@ -264,7 +271,8 @@ router.post('/investigaciones', db, async (req, res) => {
     const n = await Inv.countDocuments({ userId: req.user._id, estado: { $nin: ['publicada', 'cerrada'] } });
     if (n >= 30) return res.status(400).json({ error: 'Tienes 30 investigaciones abiertas. Cierra o borra alguna antes de empezar otra.' });
     const hip = deTema ? guia.limpio(req.body.hipotesis, 600) : '';
-    const inv = await Inv.create({ userId: req.user._id, autorNombre: req.user.display_name || req.user.name, boletin, pais, ...(deTema ? { guia: deTema, pregunta: deTema.inquietud, ...(hip ? { notas: [{ id: crypto.randomUUID(), capa: 'HIPOTESIS', texto: hip, contraste: '' }] } : {}) } : { tituloProyecto: corto(req.body.tituloProyecto, 600) }) });
+    const notas = (hip ? [{ id: crypto.randomUUID(), capa: 'HIPOTESIS', texto: hip, contraste: '' }] : []).concat(deTema && Array.isArray(req.body.notas) ? notasDe(req.body.notas) : []);
+    const inv = await Inv.create({ userId: req.user._id, autorNombre: req.user.display_name || req.user.name, boletin, pais, ...(deTema ? { guia: deTema, pregunta: deTema.inquietud, ...(notas.length ? { notas } : {}), ...(req.body.conclusion ? { conclusion: corto(req.body.conclusion, 4000) } : {}) } : { tituloProyecto: corto(req.body.tituloProyecto, 600) }) });
     res.status(201).json(vista(inv));
   } catch (e) { err(res, e); }
 });
@@ -312,12 +320,7 @@ router.put('/investigaciones/:id', db, async (req, res) => {
       titulo: corto(p.titulo, 400), detalle: corto(p.detalle, 800), fecha: p.fecha ? corto(p.fecha, 10) : null,
       url: esUrl(p.url) ? corto(p.url, 600) : null, comentario: corto(p.comentario, 1500)
     }));
-    if (Array.isArray(b.notas)) inv.notas = b.notas.slice(0, 120).filter(n => n && String(n.texto || '').trim()).map(n => ({
-      id: corto(n.id, 40) || crypto.randomUUID(), capa: ['HECHO', 'HIPOTESIS', 'PREGUNTA'].includes(n.capa) ? n.capa : 'PREGUNTA',
-      texto: corto(n.texto, 2000), url: n.url ? corto(n.url, 600) : null, fuente: n.fuente ? corto(n.fuente, 200) : null,
-      fecha_fuente: n.fecha_fuente && fuentes.fechaISO(String(n.fecha_fuente)) || null, tipo_fecha: ['publicacion', 'registro_gdelt'].includes(n.tipo_fecha) ? n.tipo_fecha : null,
-      contraste: n.contraste ? corto(n.contraste, 1000) : null, pregunta_id: n.pregunta_id ? corto(n.pregunta_id, 20) : null, postura: ['favor', 'contra'].includes(n.postura) ? n.postura : null, origen: n.origen === 'documento' ? 'documento' : null, creada: n.creada || new Date()
-    }));
+    if (Array.isArray(b.notas)) inv.notas = notasDe(b.notas);
     if (inv.estado === 'devuelta') inv.estado = 'borrador';
     await inv.save();
     res.json(vista(inv));
@@ -462,6 +465,8 @@ router.get('/periodista/temas', (req, res) => { const P = require('../services/c
 router.post('/periodista/noticias', dbOpcional, optionalAuth, cupoPeriodista, async (req, res) => { try { res.set('Cache-Control', 'no-store'); res.json(await require('../services/clio/periodista').noticias(req.body || {}, { permitir: permitirTavily, hoy: hoyChile() })); } catch (e) { err(res, e); } });
 // Otros proyectos sobre lo mismo: por qué uno no avanzó suele estar en otro boletín. Sale del índice de la Cámara, sin red ni IA.
 router.get('/periodista/ley/:boletin', (req, res) => { try { if (!/^\d{1,6}-\d{2}$/.test(req.params.boletin)) return res.status(400).json({ error: 'Número de boletín no válido' }); res.set('Cache-Control', 'public, max-age=3600'); res.json(require('../services/clio/leyes').hermanas(req.params.boletin)); } catch (e) { err(res, e); } });
+// La página de la Cámara necesita el número interno del proyecto: se averigua al momento y se lleva a la persona a la página oficial.
+router.get('/ley/:boletin', cupoLobby, async (req, res) => { const b = fuentes.normalizarBoletin(req.params.boletin); if (!b || !b.sufijo) return res.redirect(302, 'https://www.camara.cl/legislacion/ProyectosDeLey/proyectos_ley.aspx'); const n = b.numero + '-' + b.sufijo, p = await fuentes.camaraProyecto(n).catch(() => null); res.set('Cache-Control', p ? 'public, max-age=86400' : 'no-store'); res.redirect(302, fuentes.urlCamaraHumano(n, p && p.id)); });
 // Cifras propias de un tema (campamentos, desempleo): sin IA ni buscador.
 router.post('/periodista/datos', dbOpcional, cupoLobby, async (req, res) => { try { res.json(await require('../services/clio/datosTema').datos(req.body || {}, { hoy: hoyChile() })); } catch (e) { err(res, e); } });
 router.post('/periodista/registros', dbOpcional, cupoSanciones, (req, res) => { try { res.json(require('../services/clio/periodista').registros(req.body || {})); } catch (e) { err(res, e); } });

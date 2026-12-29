@@ -203,9 +203,9 @@ window.ClioMaterial = function (c) {
   function chips(p, fuentes, chip, ab) {
     var suyas = p.fuentes.map(c.fuente).filter(Boolean), auto = suyas.filter(function (f) { return f.auto; }), otrasAuto = fuentes.filter(function (f) { return f.auto && auto.indexOf(f) < 0; });
     var mano = suyas.filter(function (f) { return !f.auto; }).concat(fuentes.filter(function (f) { return !f.auto && suyas.indexOf(f) < 0; })), en = function (l) { return l.some(function (f) { return f.id === ab; }); };
-    var solas = auto.concat(otrasAuto);
-    return (solas.length ? '<p class="ca-help cx-k">Clío busca por ti en:</p><div class="ca-ex" role="group" aria-label="Dónde buscar">' + solas.map(chip).join('') + '</div>' : '') +
-      '<details class="ct-mas"' + (en(mano) || !solas.length ? ' open' : '') + '><summary class="ca-more">Fuentes que se abren a mano</summary><p class="ca-help">Las primeras son las sugeridas para esta pregunta.</p><div class="ca-ex">' + mano.map(chip).join('') + '</div></details>';
+    return (auto.length ? '<p class="ca-help cx-k">Clío busca por ti en:</p><div class="ca-ex" role="group" aria-label="Dónde buscar">' + auto.map(chip).join('') + '</div>' : '') +
+      (otrasAuto.length ? '<details class="ct-mas"' + (en(otrasAuto) || !auto.length ? ' open' : '') + '><summary class="ca-more"><span>Más fuentes que Clío consulta sola</span>&nbsp;<span data-no-i18n>(' + otrasAuto.length + ')</span></summary><div class="ca-ex">' + otrasAuto.map(chip).join('') + '</div></details>' : '') +
+      '<details class="ct-mas"' + (en(mano) || !auto.length && !otrasAuto.length ? ' open' : '') + '><summary class="ca-more">Fuentes que se abren a mano</summary><p class="ca-help">Las primeras son las sugeridas para esta pregunta.</p><div class="ca-ex">' + mano.map(chip).join('') + '</div></details>';
   }
 
   /* ---------- lo que recibe el tutor: pantalla, hipótesis y hechos; nunca los documentos propios ---------- */

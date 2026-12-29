@@ -115,6 +115,7 @@
   function afectados(E) {
     var l = []; toca.E = E;
     leidos(E, /prensa|oficial|ong|estudio/).forEach(function (d) {
+      if (d.clase === 'estudio' && dias(d.fecha, new Date().toISOString().slice(0, 10)) > 5500) return;   // un estudio de 2001 no dice a quién le afecta hoy
       if (d.clase !== 'estudio' && E.comienzo && dias(d.fecha, E.comienzo) > 30) return;
       oraciones(d.texto).forEach(function (t) {
         var x = plano(t), h = busca(DANO, x); if (!h.length || LEGAL.test(x)) return;

@@ -407,4 +407,4 @@ async function armarExpediente(boletinTexto, senadoPegado) {
   };
 }
 
-module.exports = { normalizarBoletin, mismoBoletin, fechaValida, fechaISO, senadoProyecto, leerSenadoPegado, camaraProyecto, camaraVotaciones, camaraVotacionDetalle, buscar, armarExpediente, calcularPatrones, calcularOpacidades, urlSenadoXML, _xml: { bloques, campo, fechaISO }, _alcance: alcance };
+module.exports = { urlCamaraHumano, normalizarBoletin, mismoBoletin, fechaValida, fechaISO, senadoProyecto, leerSenadoPegado, camaraProyecto, camaraVotaciones, camaraVotacionDetalle, buscar, armarExpediente, calcularPatrones, calcularOpacidades, urlSenadoXML, _xml: { bloques, campo, fechaISO }, _alcance: alcance };

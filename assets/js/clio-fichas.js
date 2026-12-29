@@ -90,11 +90,35 @@ window.ClioFichas = function (c) {
     root.innerHTML = '<div class="ca"><a class="ca-back" href="#">← Clío</a><h1>Esta investigación está guardada</h1><div class="ca-read-q" data-no-i18n>' + esc(q) + '</div><p class="ca-lead">La hiciste con tu cuenta. Inicia sesión para seguir donde quedaste.</p><div class="ca-actions"><button class="clio-btn clio-btn--primary" type="button" data-act="login">Iniciar sesión</button></div></div>';
   }
   /* ---------- sigue donde quedaste (portada) ---------- */
+  /* ---------- de la rápida a la investigación a fondo: se llevan las piezas, las sospechas y la conclusión ---------- */
+  var DONDE = { recibe: ['pagos', 'compras', 'prensa'], decide: ['compras', 'oficiales', 'contraloria'], reuniones: ['lobby'], camino: ['leyes', 'prensa'], votos: ['leyes', 'prensa'], lados: ['lobby', 'prensa', 'estudios'], afecta: ['prensa', 'estudios', 'cifras'], estudio: ['estudios', 'estadisticas'], control: ['oficiales', 'contraloria', 'snifa'], responde: ['prensa', 'lobby'], aviso: ['prensa', 'estudios', 'oficiales'], paso: ['prensa', 'oficiales'] };
+  function aFondo() {
+    return '<section class="ct-p pe-fondo"><h2>¿Este tema te apasiona? Profundiza</h2><p>Sigue con la investigación a fondo. Te llevas tus piezas, tus sospechas y tu conclusión, y avanzas a tu ritmo.</p><div class="ca-actions"><button class="clio-btn clio-btn--primary" type="button" data-pe-a="fondo">Profundizar en este tema</button></div></section>';
+  }
+  function traspaso() {
+    var nom = R.caso && R.caso.nombre || '', junta = nom && !c.claves(R.q).every(function (w) { return nom.toLowerCase().indexOf(w.slice(0, 6)) >= 0; }), q = String(junta ? R.q + ' (' + nom + ')' : nom || R.q).replace(/\s+/g, ' ').trim().slice(0, 400), ks = preguntas().slice(0, 11), D = R.de || {}, notas = [];
+    function de(id) { return ks.filter(function (k) { return D[id] ? D[id] === k : (R.E.grupos[k] && R.E.grupos[k].fichas || []).indexOf(id) >= 0; })[0]; }
+    R.hilo.forEach(function (x) {
+      var e = ev(x.id); if (!e) return; var d = doc(e), k = de(x.id), p = k ? 'q' + (ks.indexOf(k) + 1) : null;
+      notas.push({ id: 'n' + e.id, capa: 'HECHO', texto: (d.clase === 'estudio' ? 'Estudio: ' : '') + X.corta(dicho(e), 1800) + (d.anio ? ' (' + String(d.fecha).slice(0, 4) + ')' : ''), url: d.url, fuente: e.medio, fecha_fuente: d.anio ? null : d.fecha || null, tipo_fecha: d.clase === 'prensa' ? 'publicacion' : null, pregunta_id: p });
+    });
+    // Una sospecha puede ser sobre una pieza que no quedó en el puzzle: se lleva igual, con lo que la despertó.
+    Object.keys(R.sosp).forEach(function (id) { var e = R.sosp[id] && ev(id); if (e) notas.push({ id: 's' + e.id, capa: 'PREGUNTA', texto: 'Me huele raro, y no lo he comprobado: ' + R.sosp[id] + (enHilo(id) ? '' : ' (por: «' + X.corta(dicho(e), 300) + '», ' + e.medio + ')'), url: doc(e).url, fuente: e.medio }); });
+    propias().forEach(function (x, i) { notas.push({ id: 'p' + (i + 1), capa: 'PREGUNTA', texto: x.p + ' ' + x.t + ' (lo escribí yo, falta la fuente)' }); });
+    return { q: q, notas: notas, conclusion: R.veo, terminos: c.claves(R.caso && R.caso.nombre || R.q), preguntas: ks.map(function (k, i) { var t = k === 'paso' && /historia/.test(Pre(k)[1]) ? '¿Cómo empezó y qué ha pasado desde entonces?' : Pre(k)[1]; return { id: 'q' + (i + 1), texto: window.LDI18N ? LDI18N.t(t) : t, fuentes: DONDE[k] || ['prensa', 'oficiales'] }; }) };
+  }
+  function profundizar() {
+    c.recibir(traspaso());
+  }
+  /* ---------- lo empezado: rápidas y a fondo en una sola lista ---------- */
+  var largas = null;
+  function traerLargas() { if (!c.token() || largas) return; largas = []; api('/investigaciones').then(function (l) { largas = (l || []).filter(function (i) { return i.estado === 'borrador' || i.estado === 'devuelta'; }).slice(0, 5); if (largas.length) sigue(); }, function () { largas = null; }); }
+  function deLarga(i) { return '<li class="pe-larga"><a href="#inv/' + esc(i.id) + '"><b data-no-i18n>' + esc(i.titulo || i.tituloProyecto || i.pregunta) + '</b><span><span>Investigación a fondo</span> · <span>Notas en tu cuaderno:</span> <span data-no-i18n>' + i.notas.length + '</span> · ' + c.fecha(String(i.updatedAt).slice(0, 10)) + '</span></a></li>'; }
   function sigue() {
-    var d = document.getElementById('caSigue'); if (!d) return; var l = G0.lista();
-    d.innerHTML = l.length ? '<section class="pe-sigue"><h2>Sigue donde quedaste</h2><ul>' + l.map(function (x) {
+    var d = document.getElementById('caSigue'); if (!d) return; var l = G0.lista(), g = c.token() && largas || []; traerLargas();
+    d.innerHTML = l.length || g.length ? '<section class="pe-sigue"><h2>Sigue donde quedaste</h2><ul>' + g.map(deLarga).join('') + l.map(function (x) {
       return '<li><a href="#investigar/' + encodeURIComponent(x.q) + (x.p ? '/~' + x.p : '') + '"><b data-no-i18n>' + esc(x.titulo || x.q) + '</b><span>' + (x.tipo ? '<span>' + Z.tipo(x.tipo).nombre + '</span> · ' : '') + (x.de ? '<span>Preguntas respondidas:</span> <span data-no-i18n>' + x.ya + '/' + x.de + '</span> · ' : '') + c.fecha(new Date(x.ts - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10)) + '</span></a><button type="button" class="ca-more" data-pe-olvida="' + esc(x.k) + '">Borrar</button></li>';
-    }).join('') + '</ul>' + (c.token() ? '<p class="ca-muted">Se guardan solas en tu cuenta, hasta 30. Puedes seguirlas en otro equipo.</p>' : '<p class="ca-muted">Están guardadas solo en este equipo. Si inicias sesión, quedan también en tu cuenta.</p><button class="clio-btn" type="button" data-act="login">Iniciar sesión</button>') + '</section>' :
+    }).join('') + '</ul>' + (c.token() ? '<p class="ca-muted">Se guardan solas en tu cuenta, hasta 30. Puedes seguirlas en otro equipo.</p>' + (g.length ? '<p><a class="clio-btn" href="#mis">Ver todas las investigaciones a fondo</a></p>' : '') : '<p class="ca-muted">Están guardadas solo en este equipo. Si inicias sesión, quedan también en tu cuenta.</p><button class="clio-btn" type="button" data-act="login">Iniciar sesión</button>') + '</section>' :
       G0.hayAjenas() ? '<section class="pe-sigue"><h2>Sigue donde quedaste</h2><p>Hay investigaciones guardadas con una cuenta en este equipo. Si es tuya, inicia sesión para verlas.</p><button class="clio-btn" type="button" data-act="login">Iniciar sesión</button></section>' : '';
   }
   G0.alCambiar(sigue); G0.sincronizar();
@@ -482,7 +506,7 @@ window.ClioFichas = function (c) {
       '<label class="ca-lab" for="peTxt">Tu borrador</label><textarea id="peTxt" class="ca-cont-txt" data-no-i18n>' + esc(R.formato === 'texto' ? largo() : X.texto(R.formato, d)) + '</textarea><div class="ca-actions"><button class="clio-btn clio-btn--primary" type="button" data-pe-a="copiar">Copiar el texto</button>' + (navigator.share ? '<button class="clio-btn" type="button" data-pe-a="enviar">Compartir</button>' : '') + '</div><p class="ca-save" id="peTxtM" aria-live="polite" style="text-align:start"></p>' +
       LDLamina.html('crLam') + LDHistoria.html('crHis') +
       '<section class="ct-p"><h2>¿Te falta un dato que no está publicado?</h2><p>Puedes preguntarlo por Ley de Transparencia: tienen 20 días hábiles para responder.</p><div class="ca-actions"><button class="clio-btn" type="button" data-pe-a="solicitud">Copiar una solicitud lista</button><a class="clio-btn" href="https://www.portaltransparencia.cl" target="_blank" rel="noopener">Portal de Transparencia ↗</a></div><p class="ca-save" id="peSolM" aria-live="polite" style="text-align:start"></p></section>' +
-      '<section class="ct-p"><h2>¿Tienes una hora o más?</h2><p>Puedes seguir con una investigación completa, con tu cuaderno y todas las fuentes.</p><div class="ca-actions"><a class="clio-btn" href="#tema/' + encodeURIComponent(R.caso.nombre || R.q) + '">Investigar paso a paso</a></div></section><section class="ct-p" id="crOp"></section></div>';
+      '' + aFondo() + '<section class="ct-p" id="crOp"></section></div>';
     var dl = { titulo: X.corta(d.tema, 160), sub: X.corta(d.hip, 160), puntos: d.hallazgos.slice(0, 8).map(function (x) { return { t: X.corta(x.t, 420), f: x.f }; }), cruce: '', falta: 'Lo que no se sabe: ' + d.falta[1], pie: 'Armado por una persona, piezas reunidas con IA · Clío, LogoDemocracy · Sin revisión',
       ganchos: ganchos().map(function (g) { var e = ev(g.ficha); return { t: g.gancho, f: e.medio + ', ' + (e.anio ? e.ini.slice(0, 4) : c.fechaEs(e.ini)) }; }), elegido: R.gancho || 0, veo: X.corta(R.veo, 170) };
     LDLamina.montar(root, 'crLam', dl); LDHistoria.montar(root, 'crHis', dl); c.opinion(); if (R.verImagen) { R.verImagen = 0; irA('crLam'); }
@@ -553,6 +577,7 @@ window.ClioFichas = function (c) {
     if (a === 'redactar') return redactar();
     if (a === 'otra') { R.falla = ''; return pintar(); }
     if (a === 'revisar') return pedirRevision();
+    if (a === 'fondo') return void profundizar();
     if (a === 'solicitud') { var so = document.getElementById('peSolM'); return void navigator.clipboard.writeText(solicitud()).then(function () { so.textContent = 'Solicitud copiada. Léela antes de enviarla.'; }, function () { so.textContent = solicitud(); }); }
     if (a === 'copiar') return void navigator.clipboard.writeText(tx.value).then(function () { m.textContent = 'Texto copiado.'; }, function () { tx.select(); m.textContent = 'No se pudo copiar. El texto quedó seleccionado: cópialo con el teclado.'; });
     if (a === 'enviar') return void navigator.share({ title: R.caso.nombre || R.q, text: tx.value }).catch(function () {});
