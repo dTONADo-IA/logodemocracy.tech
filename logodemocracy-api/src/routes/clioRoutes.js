@@ -441,6 +441,9 @@ router.post('/rapida/partir', ...conCupo(b => require('../services/clio/rapida')
 router.post('/rapida/plan', ...conCupo(b => require('../services/clio/rapida').plan(b)));
 router.post('/rapida/pistas', ...conCupo(b => require('../services/clio/rapida').pistas(b)));
 router.post('/rapida/enfoque', ...conCupo(b => require('../services/clio/rapida').enfoque(b)));
+// El hallazgo: leer las noticias y cruzarlas con el lobby. Son dos pasos de una misma consulta.
+router.post('/rapida/leer', ...conCupo(b => require('../services/clio/hallazgo').leer(b)));
+router.post('/rapida/hallar', ...conCupo(b => require('../services/clio/hallazgo').hallar(b)));
 
 /* ---------- Revisión editorial ---------- */
 // Opinión sobre la investigación rápida: tres respuestas, sin cuenta, conexión ni tema.

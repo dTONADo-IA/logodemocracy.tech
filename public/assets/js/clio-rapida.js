@@ -2,7 +2,8 @@
    Clío · Investigación rápida (función «clio-rapida»)
      #rapida            elegir una pregunta preparada o escribir otra
      #caminos/<pregunta> elegir o escribir la hipótesis; desde aquí también se va a la investigación completa
-     #rapida/<pregunta>  tres comprobaciones, lo que tendría que pasar para que la hipótesis sea cierta, y seis enfoques para
+     #rapida/<pregunta>  primero el hallazgo: lee las noticias, sigue los nombres en el lobby y muestra lo que aparece al juntarlos.
+                        Más abajo, para quien quiera seguir: tres comprobaciones, lo que tendría que pasar para que la hipótesis sea cierta, y seis enfoques para
                         quien quiera mirar más. Cada clic sigue el hilo: saca de las noticias empresas, leyes y una fecha, las busca
                         en los registros públicos y dice qué encontró. Todo se acumula.
      #opiniones         respuestas de quienes la usaron, solo para el equipo de revisión
@@ -35,13 +36,13 @@ window.ClioRapida = function (c) {
   function guardarR() { try { sessionStorage.setItem(CLAVE, JSON.stringify(R)); } catch (e) {} }
   function limpia(q) { return String(q || '').replace(/\s+/g, ' ').trim().slice(0, 400); }
   function sinHilo() { return { empresas: [], leyes: [], fecha: '', hecho: '', leidas: [] }; }
-  function nueva(q) { return { q: q, hip: '', hips: null, origen: '', palabras: '', meses: '240', res: {}, comp: null, hilo: sinHilo(), enf: {}, orden: [], abierto: '', marcas: {}, decision: '', vista: '', formato: 'breve', guardada: null, opino: false }; }
+  function nueva(q) { return { q: q, hip: '', hips: null, origen: '', palabras: '', meses: '240', res: {}, comp: null, hz: null, hilo: sinHilo(), enf: {}, orden: [], abierto: '', marcas: {}, decision: '', vista: '', formato: 'breve', guardada: null, opino: false }; }
   function traer(q) {
     if (R && R.q === q) return true;
     try { R = JSON.parse(sessionStorage.getItem(CLAVE)); } catch (e) { R = null; }
     if (!R || R.q !== q || !R.enf || !R.hilo) { R = null; return false; }
     // Lo que quedó a medias al recargar no se retoma solo.
-    Object.keys(R.enf).forEach(function (k) { if (R.enf[k].estado !== 'listo') delete R.enf[k]; }); vivos = {}; return true;
+    Object.keys(R.enf).forEach(function (k) { if (R.enf[k].estado !== 'listo') delete R.enf[k]; }); if (R.hz && R.hz.estado !== 'listo') R.hz = null; vivos = {}; return true;
   }
   function palabras() { return R.palabras.split(/[,;]/).map(function (x) { return x.trim(); }).filter(Boolean).slice(0, 5); }
   // En las discusiones, una palabra suelta y común («espera») agota el tiempo de la BCN: las palabras sueltas se buscan juntas.
@@ -90,6 +91,7 @@ window.ClioRapida = function (c) {
     var pal = p && p.value.trim() || R.palabras;
     // Otra hipótesis u otras palabras cambian el sentido de lo concluido: se vuelve a mirar. Lo ya consultado con las mismas palabras se conserva.
     if (pal !== R.palabras) { R.res = {}; vivos = {}; R.palabras = pal; R.enf = {}; R.orden = []; R.hilo = sinHilo(); }
+    if (h !== R.hip || !Object.keys(R.res).length) R.hz = null;
     if (h !== R.hip) { R.enf = {}; R.orden = []; R.comp = null; R.hilo.leidas = R.hilo.leidas.filter(function (f) { return !/^pc/.test(f); }); Object.keys(R.res).forEach(function (f) { if (/^pc/.test(f)) delete R.res[f]; }); }
     if (!R.orden.length) { R.marcas = {}; R.abierto = ''; R.decision = ''; R.guardada = R.creada = null; R.vista = ''; }
     R.hip = h; guardarR(); c.go('#rapida/' + encodeURIComponent(R.q));
@@ -248,23 +250,104 @@ window.ClioRapida = function (c) {
   function usados() { var v = {}, l = []; R.orden.forEach(function (id) { R.enf[id].usa.forEach(function (k) { if (R.marcas[k] && !v[k]) { v[k] = 1; l.push(k); } }); }); return l; }
   function cruces(id) { return X.cruzar(fuentesDe(id).filter(function (f) { return !/^pc/.test(f); }), R.res, R.enf[id].usa.filter(function (k) { return R.marcas[k]; }).map(dato), c.fechaEs); }
 
+  /* ---------- El hallazgo: lo que aparece al juntar las fuentes ----------
+     Los hechos y los cruces vienen del servidor (services/clio/hallazgo.js). Aquí se reúne, se muestra el camino y quedan las fuentes a la vista. */
+  var SIGUE = { demora: 'control', reunion: 'responsables', lobby: 'dinero', choque: 'tiempo' };
+  function hallar() {
+    var mia = R, Z = R.hz = { estado: 'noticias' }, vale = function () { return R === mia && R.hz === Z; }, plazo = function (p, ms) { return Promise.race([p, new Promise(function (ok) { setTimeout(ok, ms); })]); }; usarLibre(); pintarHz();
+    plazo(pedir('prensa'), 45000).then(function () {
+      if (!vale()) return null;
+      var r = R.res.prensa || {}, l = (r.items || []).filter(function (x) { return x.fecha; }), t = {}; if (r.error) throw new Error(r.error);
+      l = l.filter(function (x) { var k = plano(x.titulo).slice(0, 60); return !t[k] && (t[k] = 1); });
+      // Las que nombran el tema: las más nuevas, y dos de las más antiguas para no perder los avisos previos.
+      var si = l.filter(function (x) { return calza(x.titulo + ' ' + (x.extracto || x.resumen || '')); }); if (si.length > 4) l = si;
+      l.sort(function (a, b) { return b.fecha.localeCompare(a.fecha); }); if (l.length > 12) l = l.slice(0, 10).concat(l.slice(-2));
+      if (!l.length) return { nada: true };
+      Z.noticias = l.map(function (x) { return { titulo: x.titulo, medio: x.sub, fecha: x.fecha, url: x.url }; }); Z.estado = 'leyendo'; pintarHz();
+      return api('/rapida/leer', { method: 'POST', body: { pregunta: R.q, hipotesis: R.hip, noticias: l.map(function (x) { return { titulo: x.titulo, texto: x.extracto || x.resumen, medio: x.sub, fecha: x.fecha }; }) } });
+    }).then(function (r) {
+      if (!r || !vale()) return null; if (r.nada) return r;
+      Z.caso = r.caso; Z.eventos = r.eventos; Z.empresas = r.empresas.map(nucleo); Z.lobby = [];
+      sumarHilo(r.empresas, 'empresas', 4); if (R.hilo.leidas.indexOf('prensa') < 0) R.hilo.leidas.push('prensa');
+      var ac = r.eventos.filter(function (e) { return e.tipo === 'accion' && !e.anio; }).pop(); if (ac && !R.hilo.fecha) R.hilo.fecha = ac.ini;
+      Z.estado = 'lobby'; pintarHz();
+      return plazo(Promise.all(Z.empresas.map(function (n) { return api('/lobby/empresa?nombre=' + encodeURIComponent(n) + '&fecha=' + c.hoy(180) + '&dias=180').then(function (x) { Z.lobby.push({ empresa: n, desde: x.desde, hasta: x.hasta < c.hoy(0) ? x.hasta : c.hoy(0), hay_mas: !!x.hay_mas && (x.total || 0) >= 200, reuniones: x.reuniones || [] }); }, function () { Z.sinLobby = true; }); })), 32000).then(function () {
+        if (!vale()) return null; Z.estado = 'cruzando'; pintarHz();
+        return api('/rapida/hallar', { method: 'POST', body: { pregunta: R.q, hipotesis: R.hip, caso: Z.caso, eventos: Z.eventos, lobby: Z.lobby } });
+      });
+    }).then(function (r) {
+      if (!r || !vale()) return;
+      if (r.nada) Z.vacio = true; else { Z.h = r.hallazgo; Z.otros = r.otros || []; Z.pista = r.pista || null; }
+      // Solo se conservan las reuniones que se muestran y la cuenta de las demás.
+      var ids = {}; [Z.h].concat(Z.otros || []).forEach(function (x) { if (x) x.reuniones.forEach(function (i) { ids[i] = 1; }); });
+      Z.cuenta = (Z.lobby || []).map(function (x) { return { e: x.empresa, n: x.reuniones.length, mas: x.hay_mas, desde: x.desde, hasta: x.hasta }; });
+      Z.reu = [].concat.apply([], (Z.lobby || []).map(function (x) { return x.reuniones.filter(function (y) { return ids[y.id]; }).map(function (y) { return { id: y.id, fecha: y.fecha, con: y.con, materia: y.materia, e: x.empresa }; }); }));
+      delete Z.lobby; Z.estado = 'listo'; guardarR(); if (enTablero()) pintar();
+    }).catch(function (e) { if (!vale()) return; Z.estado = 'listo'; Z.fallo = LDEspera.texto(e); guardarR(); if (enTablero()) pintar(); });
+  }
+  function pintarHz() { var s = document.getElementById('crHz'); if (s && R.hz) s.innerHTML = htmlHz(); }
+  function ev(id) { return (R.hz.eventos || []).filter(function (e) { return e.id === id; })[0]; }
+  function cuandoFue(e) { return e.anio ? '<span data-no-i18n>' + e.ini.slice(0, 4) + '</span>' : (e.publicada ? '<span>Publicado el</span> ' : '') + (e.mes ? '<span data-no-i18n>' + e.ini.slice(5, 7) + '/' + e.ini.slice(0, 4) + '</span>' : c.fecha(e.ini)); }
+  function punto(e) { var n = R.hz.noticias[e.n]; return { f: e.ini, h: '<li class="ct-pt ct-pt--prensa"><div class="ct-pt-m"><span class="ct-tipo">' + cuandoFue(e) + '</span></div><p data-no-i18n lang="es">«' + esc(e.cita) + '»</p><a href="' + esc(n.url) + '" target="_blank" rel="noopener" data-no-i18n>' + esc(n.medio) + ' ↗</a></li>' }; }
+  function reunion(x) { return { f: x.fecha, h: '<li class="ct-pt ct-pt--lobby"><div class="ct-pt-m"><span class="ct-tipo">' + c.fecha(x.fecha) + '</span> <span>Reunión de lobby</span></div><p data-no-i18n lang="es">' + esc(x.e) + ' · ' + esc(X.corta(x.con, 160)) + (x.materia ? '. «' + esc(X.corta(x.materia, 180)) + '»' : '') + '</p><a href="https://www.infolobby.cl/Ficha/Audiencia/' + esc(x.id) + '" target="_blank" rel="noopener">InfoLobby ↗</a></li>' }; }
+  // Las reuniones que hubo entre el aviso y la acción van en su lugar de la línea.
+  function linea(ids, reus, entre) {
+    var l = (entre ? [{ f: entre.hasta + '-', h: '<li class="ct-pt ct-pt--lobby"><div class="ct-pt-m"><span class="ct-tipo">Entre medio</span></div><p><span data-no-i18n>' + esc(entre.empresa) + '</span>. <span>Reuniones de lobby con autoridades:</span> <b data-no-i18n>' + (entre.mas ? '+' : '') + entre.n + '</b></p><a href="https://www.infolobby.cl/" target="_blank" rel="noopener">InfoLobby ↗</a></li>' }] : []).concat(ids.map(ev).filter(Boolean).map(punto)).concat((R.hz.reu || []).filter(function (x) { return reus.indexOf(x.id) >= 0; }).map(reunion)); l.sort(function (a, b) { return a.f.slice(0, 10).localeCompare(b.f.slice(0, 10)) || b.f.length - a.f.length; });
+    return l.length ? '<ul class="ct-tiempo">' + l.map(function (x) { return x.h; }).join('') + '</ul>' : '';
+  }
+  function num(n) { return '<b data-no-i18n>' + n + '</b>'; }
+  // El camino, paso a paso: lo que hizo Clío, con sus cuentas.
+  function camino() {
+    var Z = R.hz, l = [], t = (Z.cuenta || []).filter(function (x) { return x.n; });
+    if (Z.noticias) l.push('<span>Leí las noticias de tu tema:</span> ' + num(Z.noticias.length));
+    if (Z.caso) l.push('<span>Varias hablaban de un mismo caso:</span> <b data-no-i18n>' + esc(Z.caso) + '</b>');
+    if (Z.empresas && Z.empresas.length) l.push('<span>Ahí aparecía este nombre:</span> <b data-no-i18n>' + Z.empresas.map(esc).join(', ') + '</b>');
+    t.forEach(function (x) { l.push('<span>Lo busqué en el registro de lobby. Reuniones de</span> <span data-no-i18n>' + esc(x.e) + ': <b>' + (x.mas ? '+' : '') + x.n + '</b> (' + c.fecha(x.desde) + ' – ' + c.fecha(x.hasta) + ')</span>'); });
+    if (Z.estado === 'listo' && Z.empresas && Z.empresas.length && !t.length) l.push(Z.sinLobby ? 'El registro de lobby no respondió.' : 'Lo busqué en el registro de lobby y no aparece.');
+    if (Z.estado === 'listo' && (Z.eventos || []).length) l.push('<span>Comparé las fechas y los nombres. Hechos con fecha:</span> ' + num(Z.eventos.length));
+    return l.length ? '<ol class="cr-camino-l">' + l.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ol>' : '';
+  }
+  var PASO = { noticias: ['buscar', 'Buscando qué está pasando…', 'Leo las noticias de los medios de Chile sobre tu tema.'], leyendo: ['examinar', 'Leyendo las noticias…', 'Busco avisos, decisiones y nombres que seguir.'], lobby: ['buscar', 'Siguiendo el hilo…', 'Busco esos nombres en el registro público de reuniones.'], cruzando: ['comparar', 'Juntando las piezas…', 'Comparo fechas, nombres y reuniones.'] };
+  function htmlHz() {
+    var Z = R.hz, k = '<p class="ci-k">Lo que aparece al juntar las fuentes</p>', h = Z && Z.h; if (!Z) return '';
+    if (Z.estado !== 'listo') return LDEspera.html.apply(null, PASO[Z.estado]) + camino();
+    if (Z.fallo) return k + '<div class="ca-note ca-note--warn"><p>' + esc(Z.fallo) + '</p></div><div class="ca-actions"><button class="clio-btn" type="button" data-cr-a="hallar">Volver a intentar</button></div>' + camino();
+    if (Z.vacio) return k + '<h2>No encontré noticias con fecha sobre esto</h2><p>Eso no prueba que no pase. Puede ser algo de tu barrio o de tu comuna que la prensa no ha contado. Cambia las palabras o ponla a prueba más abajo.</p>';
+    var s;
+    if (h) {
+      s = k + '<h2 class="cr-hz" data-no-i18n tabindex="-1">' + esc(h.titular) + '</h2>' + (h.importa ? '<p data-no-i18n>' + esc(h.importa) + '</p>' : '') + linea(h.eventos, h.reuniones, h.entre) +
+        '<details class="cr-ajustes"><summary>Cómo lo calculé</summary><p data-no-i18n lang="es">' + esc(h.texto) + '</p></details>' +
+        '<p class="ca-help">' + (/reunion|lobby|demora/.test(h.tipo) ? '<span>Reunirse con una autoridad es legal.</span> ' : '') + '<span>Que dos cosas pasen cerca no prueba que una causó la otra.</span></p>' +
+        '<blockquote class="cr-tutor"><p data-no-i18n>' + esc(h.pregunta) + '</p></blockquote>';
+    } else {
+      s = k + '<h2>No encontré un cruce que valga la pena</h2><p><span>Prefiero decírtelo antes que forzar uno.</span>' + (Z.pista ? ' <span>Esta es la mejor pista que vi:</span>' : '') + '</p>' + (Z.pista ? linea([Z.pista], []) : '');
+    }
+    var sg = enfoque(SIGUE[h ? h.tipo : 'demora']); if (!R.enf[sg.id]) s += '<div class="ca-actions"><button class="clio-btn clio-btn--primary" type="button" data-cr-enf="' + sg.id + '"><span class="cr-sig"><span>Seguir el hilo:</span> <span>' + sg.nombre + '</span></span></button></div>';
+    s += '<h3>El hilo que seguí</h3>' + camino();
+    if ((Z.otros || []).length) s += '<h3>También apareció esto</h3><ul class="cr-co">' + Z.otros.map(function (o) { return '<li><p data-no-i18n lang="es">' + esc(o.corto) + '</p><p class="cr-det" data-no-i18n lang="es">' + esc(o.texto) + '</p><p class="cr-enl">' + enlacesHz(o).map(function (x) { return '<a href="' + esc(x.u) + '" target="_blank" rel="noopener" data-no-i18n>' + esc(x.f) + ' ↗</a>'; }).join(' ') + '</p></li>'; }).join('') + '</ul>';
+    if ((Z.eventos || []).length > 1) s += '<details class="cr-ajustes"><summary>Ver la línea de tiempo completa</summary>' + linea(Z.eventos.map(function (e) { return e.id; }), (Z.reu || []).map(function (x) { return x.id; })) + '</details>';
+    return s + '<details class="cr-ajustes" data-cr-det="leidas"' + (R.leidas ? ' open' : '') + '><summary>Las noticias que leí</summary><ul class="ct-hechos">' + Z.noticias.map(function (n) { return '<li><span class="ca-date">' + c.fecha(n.fecha) + '</span> <a href="' + esc(n.url) + '" target="_blank" rel="noopener" data-no-i18n lang="es">' + esc(n.titulo) + ' · ' + esc(n.medio) + ' ↗</a></li>'; }).join('') + '</ul></details>';
+  }
+  function enlacesHz(o) { var v = {}; return o.eventos.map(ev).filter(Boolean).map(function (e) { var n = R.hz.noticias[e.n]; return { u: n.url, f: n.medio }; }).concat(o.reuniones.map(function (i) { return { u: 'https://www.infolobby.cl/Ficha/Audiencia/' + i, f: 'InfoLobby' }; })).filter(function (x) { return !v[x.u] && (v[x.u] = 1); }); }
+
   /* ---------- 5. El tablero ---------- */
   function ver(q) {
     q = limpia(q);
     if (!LDModulos.activo('clio-rapida')) return c.go(q ? '#tema/' + encodeURIComponent(q) : '#');
     if (q.length < 5) return elegir();
     if (!traer(q) || !R.hip) return location.replace('#caminos/' + encodeURIComponent(q));
-    pintar(); planear();
+    pintar(); if (!R.hz) hallar();
   }
   function pintar() {
-    if (R.vista === 'resultado' && R.orden.length) return resultado();
+    if (R.vista === 'resultado' && hallazgos().length) return resultado();
     var l = todas(), de = function (s) { return l.filter(function (x) { return x.s === s; }).length; }, n = R.orden.length;
+    var tablon = R.abierto && R.enf[R.abierto] ? '<section class="ct-p cr-enf" id="crEnf" aria-live="polite">' + htmlEnfoque(R.abierto) + '</section>' : '';
     root.innerHTML = '<div class="ca"><a class="ca-back" href="#caminos/' + encodeURIComponent(R.q) + '">← Cambiar la hipótesis</a><h1 class="cr-q" data-no-i18n>' + esc(R.q) + '</h1>' +
       '<section class="ci-banda" aria-label="Tu hipótesis"><p class="ci-k">Tu hipótesis, todavía no probada</p><p class="ci-h" data-no-i18n>' + esc(R.hip) + '</p>' +
       (n ? '<p class="cr-saldo"><span class="cr-s cr-s--favor">A favor: ' + de('favor') + '</span> <span class="cr-s cr-s--contra">En contra: ' + de('contra') + '</span>' + ((R.comp || []).length ? ' <span class="ca-muted">Comprobaciones hechas: ' + R.comp.filter(function (x) { return R.orden.indexOf(x.id) >= 0; }).length + ' de ' + R.comp.length + '</span>' : '') + '</p>' : '') + '</section>' +
-      (R.abierto && R.enf[R.abierto] ? '<section class="ct-p cr-enf" id="crEnf" aria-live="polite">' + htmlEnfoque(R.abierto) + '</section>' : '') +
-      '<section id="crPlan">' + htmlPlan() + '</section>' +
-      (n ? '<section class="ct-p" id="crFin"><h2>¿Cómo ves ahora tu hipótesis?</h2><div class="ca-ex" role="group" aria-label="Tu decisión">' + [['sostiene', 'Se sostiene'], ['cae', 'No se sostiene'], ['falta', 'Todavía no lo sé']].map(function (o) { return '<button class="ca-chip" type="button" data-cr-dec="' + o[0] + '" aria-pressed="' + (R.decision === o[0]) + '">' + o[1] + '</button>'; }).join('') + '</div>' +
+      '<section class="ct-p cr-enf" id="crHz" aria-live="polite">' + htmlHz() + '</section>' + tablon +
+      '<details class="cr-ajustes cr-mas" data-cr-det="plan"' + (R.plan ? ' open' : '') + '><summary>Seguir investigando tu hipótesis</summary><section id="crPlan">' + htmlPlan() + '</section></details>' +
+      (n || R.hz && R.hz.h ? '<section class="ct-p" id="crFin"><h2>¿Cómo ves ahora tu hipótesis?</h2><div class="ca-ex" role="group" aria-label="Tu decisión">' + [['sostiene', 'Se sostiene'], ['cae', 'No se sostiene'], ['falta', 'Todavía no lo sé']].map(function (o) { return '<button class="ca-chip" type="button" data-cr-dec="' + o[0] + '" aria-pressed="' + (R.decision === o[0]) + '">' + o[1] + '</button>'; }).join('') + '</div>' +
         '<div class="ca-actions"><button class="clio-btn clio-btn--primary" type="button" data-cr-a="armar"' + (hallazgos().length ? '' : ' disabled') + '>Armar mi resultado para compartir</button></div></section>' : '') + '</div>';
   }
   /* Lo que tendría que pasar para que la hipótesis sea cierta. Los seis enfoques quedan para quien quiera mirar más. */
@@ -356,13 +439,14 @@ window.ClioRapida = function (c) {
   function urls(ks) { return ks.map(dato).filter(Boolean).map(function (x) { return x.url; }).filter(function (u, k, l) { return l.indexOf(u) === k; }); }
   // Con conclusiones van las conclusiones; si la IA no respondió, los datos que nombran el tema.
   function hallazgos() {
-    var l = todas(), orden = { favor: 0, contra: 0, contexto: 1 };
-    if (l.length) return l.map(function (x) { return { t: (x.r ? 'Coincidencia: ' : '') + x.t, s: x.s, u: urls(x.k), f: x.k.map(function (k) { return clase(k.split(':')[0]) === 'prensa' ? dato(k).sub : dato(k).nota.fuente; }).filter(function (f, k, a) { return a.indexOf(f) === k; }).join(', ') }; }).sort(function (a, b) { return orden[a.s] - orden[b.s]; });
+    var l = todas(), orden = { favor: 0, contra: 0, contexto: 1 }, z = R.hz && R.hz.h, e = z ? enlacesHz(z) : [], ha = z ? [{ t: z.titular.replace(/[.\s]*$/, '. ') + X.corta(z.texto, 520), s: 'contexto', u: e.map(function (x) { return x.u; }), f: e.map(function (x) { return x.f; }).filter(function (f, k, a) { return a.indexOf(f) === k; }).join(', ') }] : [];
+    if (l.length) return ha.concat(l.map(function (x) { return { t: (x.r ? 'Coincidencia: ' : '') + x.t, s: x.s, u: urls(x.k), f: x.k.map(function (k) { return clase(k.split(':')[0]) === 'prensa' ? dato(k).sub : dato(k).nota.fuente; }).filter(function (f, k, a) { return a.indexOf(f) === k; }).join(', ') }; }).sort(function (a, b) { return orden[a.s] - orden[b.s]; }));
+    if (ha.length) return ha;
     return usados().slice(0, 8).map(function (k) { var x = dato(k), h = paraIA(k.split(':')[0], x), t = clase(k.split(':')[0]) === 'prensa' ? x.nota.texto : h.texto; return { t: (x.fecha && t.indexOf(c.fechaEs(x.fecha)) < 0 ? c.fechaEs(x.fecha) + ': ' : '') + X.corta(t, 420), s: 'contexto', u: [x.url], f: h.fuente }; });
   }
   function datos() {
     var f = R.orden.map(function (id) { return R.enf[id].falta; }).filter(Boolean).filter(function (x, k, l) { return l.indexOf(x) === k; }).slice(-2);
-    return { tema: R.q, hip: R.hip, decision: R.decision, ia: !!todas().length, comp: (R.comp || []).filter(function (x) { var E = R.enf[x.id]; return E && E.estado === 'listo' && !E.fallo; }).map(function (x) { return { t: x.texto, v: VEREDICTO[veredicto(R.enf[x.id])] }; }), hallazgos: hallazgos(), falta: f.concat(X.FALTA) };
+    return { tema: R.q, hip: R.hip, decision: R.decision, ia: !!todas().length || !!(R.hz && R.hz.h && R.hz.h.ia), comp: (R.comp || []).filter(function (x) { var E = R.enf[x.id]; return E && E.estado === 'listo' && !E.fallo; }).map(function (x) { return { t: x.texto, v: VEREDICTO[veredicto(R.enf[x.id])] }; }), hallazgos: hallazgos(), falta: f.concat(X.FALTA) };
   }
   function resultado() {
     var d = datos();
@@ -378,7 +462,7 @@ window.ClioRapida = function (c) {
   }
   function sigue() {
     return R.guardada ? '<a class="clio-btn clio-btn--primary" href="#inv/' + esc(R.guardada) + '">Abrir la investigación</a>'
-      : c.token() ? '<button class="clio-btn" type="button" data-cr-a="guardar"' + (usados().length ? '' : ' disabled') + '>Seguir investigando con estos datos</button>'
+      : c.token() ? '<button class="clio-btn" type="button" data-cr-a="guardar"' + (usados().length ? '' : ' disabled') + '>Seguir investigando con estos datos</button>' + (usados().length ? '' : '<p class="ca-help">Para guardarla, vuelve y pon a prueba tu hipótesis al menos una vez.</p>')
       : '<button class="clio-btn" type="button" data-act="login">Iniciar sesión para guardar</button>';
   }
   // Pasa todo a la investigación completa: una pregunta por enfoque, la hipótesis, y cada hecho a favor o en contra.
@@ -432,7 +516,7 @@ window.ClioRapida = function (c) {
     var k = ev.target.getAttribute('data-cr'); if (!k) return;
     R.marcas[k] = ev.target.checked; R.det = true; guardarR(); sinMover(pintar, '[data-cr="' + k + '"]');
   });
-  root.addEventListener('toggle', function (ev) { var d = R && ev.target.getAttribute && ev.target.getAttribute('data-cr-det'); if (d) R[d === 'mas' ? 'mas' : 'det'] = ev.target.open; }, true);
+  root.addEventListener('toggle', function (ev) { var d = R && ev.target.getAttribute && ev.target.getAttribute('data-cr-det'); if (d) R[{ mas: 'mas', plan: 'plan', leidas: 'leidas' }[d] || 'det'] = ev.target.open; if (d === 'plan' && ev.target.open) planear(); }, true);
   root.addEventListener('click', function (ev) {
     var t = ev.target.closest('button'); if (!t) return;
     if (t.hasAttribute('data-cr-tema')) return c.go('#caminos/' + encodeURIComponent(T(TEMAS[+t.getAttribute('data-cr-tema')][0])));
@@ -442,6 +526,7 @@ window.ClioRapida = function (c) {
     if (t.hasAttribute('data-cr-otra')) return mirar(t.getAttribute('data-cr-otra'));
     if (t.hasAttribute('data-cr-dec')) { R.decision = t.getAttribute('data-cr-dec'); guardarR(); return sinMover(pintar, '[data-cr-dec="' + R.decision + '"]'); }
     var a = t.getAttribute('data-cr-a'), m = document.getElementById('crTxtM'), tx = document.getElementById('crTxt');
+    if (a === 'hallar') { delete R.res.prensa; return hallar(); }
     if (a === 'armar' || a === 'volver') { R.vista = a === 'armar' ? 'resultado' : ''; guardarR(); pintar(); return window.scrollTo(0, 0); }
     if (t.hasAttribute('data-cr-formato')) { R.formato = t.getAttribute('data-cr-formato'); guardarR(); return sinMover(resultado, '[data-cr-formato="' + R.formato + '"]'); }
     if (a === 'copiar') { return void navigator.clipboard.writeText(tx.value).then(function () { m.textContent = 'Texto copiado.'; }, function () { tx.select(); m.textContent = 'No se pudo copiar. El texto quedó seleccionado: cópialo con el teclado.'; }); }

@@ -107,7 +107,7 @@ async function buscarTavily(terminos, desde, hasta) {
     const j = JSON.parse(txt);
     return (j.results || []).map(a => {
       let medio = ''; try { medio = new URL(a.url).hostname.replace(/^www\./, ''); } catch (e) {}
-      const f = (a.published_date || '').slice(0, 10); return { titulo: String(a.title || '').trim(), url: a.url, medio, fecha: /^\d{4}-\d{2}-\d{2}$/.test(f) ? f : null, tipo_fecha: f ? 'publicacion' : null, resumen: String(a.content || '').slice(0, 420) };
+      const f = (a.published_date || '').slice(0, 10); return { titulo: String(a.title || '').trim(), url: a.url, medio, fecha: /^\d{4}-\d{2}-\d{2}$/.test(f) ? f : null, tipo_fecha: f ? 'publicacion' : null, resumen: String(a.content || '').slice(0, 420), extracto: String(a.content || '').replace(/\s+/g, ' ').slice(0, 1200) };
     });
   } finally { clearTimeout(tm); }
 }

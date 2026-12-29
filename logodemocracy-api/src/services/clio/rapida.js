@@ -268,4 +268,4 @@ Responde SOLO con JSON y revisa todas: {"revision":[{"n":1,"respaldado":true,"mi
   // La revisión no sabe qué dijo la primera lectura: solo cuenta a favor o en contra si las dos coinciden.
   return cs.map((c, i) => ({ c: { ...c, sentido: c.sentido === inclina[i + 1] ? c.sentido : 'contexto' }, si: ok.has(i + 1) })).filter(x => x.si).map(x => x.c);
 }
-module.exports = { partir, plan, pistas, enfoque, _leerPlan: leerPlan, _leerPistas: leerPistas, _cifraAjena: cifraAjena, _sinDeduccion: sinDeduccion, _estado: estado, _coincidencias: coincidencias, _EJEMPLO_PLAN: EJEMPLO_PLAN, MAX_HECHOS, _leerPartida: leerPartida, _leerEnfoque: leerEnfoque, _hechosDe: hechosDe, _acusa: acusa };
+module.exports = { partir, plan, pistas, enfoque, _leerPlan: leerPlan, _leerPistas: leerPistas, _cifraAjena: cifraAjena, _sinDeduccion: sinDeduccion, _estado: estado, _coincidencias: coincidencias, _EJEMPLO_PLAN: EJEMPLO_PLAN, MAX_HECHOS, _leerPartida: leerPartida, _leerEnfoque: leerEnfoque, _hechosDe: hechosDe, _acusa: acusa, _deduce: t => DEDUCE.test(t), _generico: GENERICO };
