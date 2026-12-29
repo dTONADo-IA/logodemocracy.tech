@@ -1,21 +1,17 @@
 /* =========================================================
-   Clío · El periodista «Quién debía controlarlo»: en qué orden investiga
-   Trabaja en dos rondas. La primera lee la prensa y saca los nombres: la empresa, el lugar, quién fiscaliza. Con esos nombres, la segunda
-   sale a buscar a quien falta: quién avisó, qué hizo la autoridad, qué responde la empresa, quién vigila y qué midió un estudio.
-   Va entregando grupos de fichas: la persona lee uno mientras por detrás se arma el siguiente.
-     ahora      qué está pasando, según la prensa
-     aviso      si alguien lo advirtió antes
-     control    qué hizo quien debía controlar: documentos oficiales, sanciones y reuniones de lobby
-     version    qué responde la parte señalada, y qué dicen los estudios
-     turno      dos datos juntos, para que la persona diga qué ve
-     explica    la pregunta más fuerte que dejan los datos (la arma el código, no la IA) y las explicaciones que compiten
+   Clío · La mesa de ingredientes y la revisión del hilo
+   investigar(o)   la IA busca, lee y resume. Trabaja en dos rondas: la prensa da los nombres (empresa, lugar, quién fiscaliza) y con ellos
+                   sale a buscar a quien falta. Deja las fichas en la mesa, agrupadas por preguntas:
+                     paso · aviso · control · responde · estudio
+   revisar(E, H)   cuando la persona ya armó su hilo, el código revisa lo que se puede comprobar sin IA: fechas, lados, palabras y cifras.
+   La persona elige, ordena y concluye. Aquí no se arma ningún hilo ni se entrega una conclusión.
    No usa la página: lo ocupan la pantalla (clio-fichas.js), las pruebas y el examen del instalador.
    La IA y las búsquedas están en el servidor (services/clio/periodista.js). Si algo falla se sigue con lo demás y se dice.
    ========================================================= */
 (function (g) {
   'use strict';
   var Mesa = typeof module !== 'undefined' && module.exports ? require('./clio-mesa.js') : g.ClioMesa;
-  var GRUPOS = ['ahora', 'aviso', 'control', 'version', 'turno', 'explica'], MAX_EVENTOS = 36;
+  var GRUPOS = ['paso', 'aviso', 'control', 'responde', 'estudio'], POR_GRUPO = 7, MAX_EVENTOS = 36;
   var dia = function (f) { return Date.parse(f + 'T12:00:00Z'); }, dias = function (a, b) { return Math.round((dia(b) - dia(a)) / 864e5); };
   // «casi 14 meses», «más de 3 años»: sin prometer más precisión que la que dan las fechas.
   function lapso(a, b, aprox) {
@@ -27,14 +23,12 @@
 
   // o: { api, pregunta, caso: { nombre, empresas }, hoy(n), aviso(E), sigue(), sanciones }
   function investigar(o) {
-    var E = { caso: o.caso && o.caso.nombre || '', empresas: o.caso && o.caso.empresas || [], docs: [], eventos: [], grupos: {}, claves: {}, botones: {}, pedidos: [], cierre: null, turno: null, expl: null, busquedas: 0, consultas: 0, noPude: [], fin: false };
+    var E = { caso: o.caso && o.caso.nombre || '', empresas: o.caso && o.caso.empresas || [], docs: [], eventos: [], grupos: {}, claves: {}, pedidos: [], busquedas: 0, consultas: 0, noPude: [], fin: false };
     GRUPOS.forEach(function (k) { E.grupos[k] = { estado: 'espera', fichas: [] }; });
     if (o.previo) E = o.previo;   // al recargar se retoma lo encontrado, sin gastar de nuevo
     var tope = Math.max(MAX_EVENTOS, E.eventos.length), corte = null, enCurso = 0, cola = [], ids = E.eventos.reduce(function (n, e) { return Math.max(n, +e.id.slice(1)); }, 0);
     function sigue() { return !corte && (!o.sigue || o.sigue()); }
     function di() { if (o.aviso) o.aviso(E); }
-    // «No encontré» solo se dice si de verdad se buscó y se leyó.
-    function grupo(k, fichas, estado) { E.grupos[k] = { estado: estado || (fichas.length ? 'listo' : E.sinLeer ? 'falla' : 'nada'), fichas: fichas.map(function (e) { return e.id; }) }; di(); }
     function ev(id) { return E.eventos.filter(function (e) { return e.id === id; })[0]; }
     function doc(e) { return E.docs[e.n] || {}; }
 
@@ -78,50 +72,47 @@
         return nuevos.filter(function (e) { return e.tipo !== 'ajeno'; });
       });
     }
-    // La frase simple se muestra solo si una segunda lectura confirma que dice lo mismo que la cita.
-    function revisar(l) {
-      var v = l.filter(function (e) { return e && e.que && !e.visto; }); if (!v.length) return Promise.resolve(l);
-      return paso('revisar', { eventos: v }).then(function (r) { v.forEach(function (e) { e.visto = true; if (!r || r.bien.indexOf(e.id) < 0) e.que = ''; }); return l; });
-    }
 
-    /* ---------- elegir qué se muestra ---------- */
-    var FUERTE = /formul|cargos|mult|sancion|orden|parali|inspec|fiscaliz|investig|clausur|revoc|suspend|derivar/i, FLOJA = /se re[uú]ne|reuni[oó]n|anunci|particip|visit|encuentro|mesa de trabajo/i, MUESTRA = /informe|detect|midi|medici|muestr|denunci|advirt|alert|inspecci/i;
-    function firme(e) { var d = doc(e); return !e.publicada || d.confirmada; }   // con una fecha dudosa no se dice «esto fue antes»
+    /* ---------- poner en la mesa ---------- */
+    var FUERTE = /formul|cargos|mult|sancion|orden|dicta|parali|inspec|fiscaliz|investig|indaga|clausur|revoc|suspend|decret/i, FLOJA = /se re[uú]ne|reuni[oó]n|particip|visit|encuentro|mesa de trabajo|homenaje/i;
+    var MUESTRA = /informe|detect|midi|medici|muestr|denunci|advirt|alert|inspecci|fiscaliz/i, CASTIGO = /cargos|mult[aó]|sancion|clausur/i;
+    function firme(e) { var d = doc(e); return !e.publicada || d.confirmada; }
     function pesa(e) {
       var d = doc(e), t = e.cita;
-      return (d.clase === 'oficial' ? 1.5 : d.clase === 'registro' ? 1.5 : 0) + (firme(e) ? 1 : 0) + (e.publicada ? 0 : .6) + (e.quien ? .5 : 0) + (FUERTE.test(t) ? 1 : 0) - (FLOJA.test(t) && !FUERTE.test(t) ? 2 : 0) - (d.orden || 0) / 20;
+      return (d.clase === 'oficial' || d.clase === 'registro' ? 1.5 : 0) + (firme(e) ? 1 : 0) + (e.publicada ? 0 : .6) + (e.quien ? .5 : 0) + (FUERTE.test(t) ? 1 : 0) - (FLOJA.test(t) && !FUERTE.test(t) ? 4 : 0) - (d.orden || 0) / 20;
     }
     function porPeso(a, b) { return pesa(b) - pesa(a); }
-    function usadas() { var u = {}; GRUPOS.forEach(function (k) { E.grupos[k].fichas.forEach(function (i) { u[i] = 1; }); }); return u; }
-    function libres(tipo) { var u = usadas(); return E.eventos.filter(function (e) { return !u[e.id] && (!tipo || e.tipo === tipo); }); }
     // Cuándo empezó lo de ahora: un hecho con su fecha escrita, de los últimos cinco meses.
     function inicio() { return E.eventos.filter(function (e) { return e.tipo === 'inicio' && !e.publicada && !e.anio && dias(e.ini, o.hoy(0)) < 150; }).sort(function (a, b) { return (a.mes ? 1 : 0) - (b.mes ? 1 : 0) || a.ini.localeCompare(b.ini); })[0]; }
-    function elegirAhora() {
-      var l = E.eventos.filter(function (e) { return e.tipo === 'accion' || e.tipo === 'hecho' || e.tipo === 'inicio'; }), nuevo = l.map(function (e) { return e.ini; }).sort().pop(); if (!nuevo) return [];
-      // Lo de hace meses no es «lo que está pasando»: puede ser justamente el aviso.
-      l = l.filter(function (e) { return dias(e.ini, nuevo) <= 60; }).sort(function (a, b) { return b.ini.localeCompare(a.ini) || porPeso(a, b); });
-      var i = inicio(), acc = l.filter(function (e) { return e.tipo === 'accion' && e !== i && !FLOJA.test(e.cita); }), u = acc[0] || l.filter(function (e) { return e !== i; })[0];
-      if (!i) i = l.filter(function (e) { return e !== u && e.tipo === 'hecho' && !e.publicada && !e.anio && u && dias(e.ini, u.ini) >= 3; }).pop();
-      return [i, u].filter(Boolean);
+    // En qué pregunta va cada ficha. Si queda en una que no es, la persona lo ve y la usa igual: nada depende de este orden.
+    function grupoDe(e) {
+      var i = inicio(), c = i ? i.ini : o.hoy(45), antes = dias(e.fin || e.ini, c) >= 30;
+      if (e.lobby || doc(e).clase === 'registro') return 'control'; if (e.tipo === 'version') return 'responde'; if (e.tipo === 'estudio') return 'estudio';
+      if (antes && (e.tipo === 'aviso' || MUESTRA.test(e.cita) && !CASTIGO.test(e.cita))) return 'aviso';
+      return e.tipo === 'accion' ? 'control' : 'paso';
     }
-    function comienzo() { var i = inicio(), g1 = E.grupos.ahora.fichas.map(ev).filter(Boolean); return i ? i.ini : g1.length ? g1[0].ini : o.hoy(0); }
-    // Un aviso es lo que alguien mostró al menos un mes antes, aunque lo haya mostrado una autoridad. Vale más el medido y con su fecha escrita.
-    function elegirAvisos() {
-      var c = comienzo(), l = libres().filter(function (e) { return (e.tipo === 'aviso' || (e.tipo === 'accion' || e.tipo === 'hecho') && MUESTRA.test(e.cita) && doc(e).clase !== 'registro' && doc(e).clase !== 'estudio') && firme(e) && dias(e.fin || e.ini, c) >= 30; });
-      l.sort(function (a, b) { var x = function (e) { return (/informe|detect|midi|medici|muestr/i.test(e.cita) ? 1 : 0) + (e.tipo === 'aviso' ? .5 : 0) + (e.publicada ? 0 : e.anio || e.mes ? .4 : 1) + (e.quien ? .4 : 0) - (doc(e).orden || 0) / 20; }; return x(b) - x(a); });
-      E.avisoFuerte = l[0] ? l[0].id : ''; var r = l.slice(0, 1), otro = l.slice(1).filter(function (e) { return e.n !== r[0].n && Math.abs(dias(e.ini, r[0].ini)) > 20; })[0]; if (otro) r.push(otro);
-      return r.sort(function (a, b) { return a.ini.localeCompare(b.ini); });
+    function enMesa(e) { return GRUPOS.some(function (k) { return E.grupos[k].fichas.indexOf(e.id) >= 0; }) || E.pedidos.some(function (p) { return p.fichas.indexOf(e.id) >= 0; }); }
+    // La misma noticia en cinco medios es un solo ingrediente: se queda la de más peso.
+    function repetida(e) { return E.eventos.some(function (y) { return y !== e && enMesa(y) && (Mesa.igual(y.cita, e.cita) || y.que && e.que && Mesa.igual(y.que, e.que) && Math.abs(dias(y.ini, e.ini)) < 4); }); }
+    function ideas(l) {
+      l = l.filter(function (e) { return !e.visto; }); if (!l.length) return Promise.resolve();
+      return paso('ideas', { eventos: l }).then(function (r) { l.forEach(function (e) { e.visto = true; e.que = r && r.ideas[e.id] || ''; }); });
     }
-    function elegirControl() {
-      var r = [], quien = {}; function k(e) { return String(e.quien || e.medio).toLowerCase(); }
-      function mete(e) { if (e && r.length < 3 && r.indexOf(e) < 0 && !r.some(function (x) { return x.n === e.n; })) { r.push(e); quien[k(e)] = 1; } }
-      var l = libres('accion').filter(function (e) { return pesa(e) > .8; }).sort(porPeso);
-      mete(l.filter(function (e) { return doc(e).clase !== 'registro'; })[0]);          // qué hizo quien fiscaliza
-      mete(l.filter(function (e) { return doc(e).clase === 'registro'; })[0]);          // si ya hubo sanciones
-      mete(l.filter(function (e) { return !quien[k(e)] && r.indexOf(e) < 0; })[0]);      // otro organismo: quién vigila al que vigila
-      l.concat(libres().filter(function (e) { return e.lobby; })).forEach(mete);
-      return r.sort(function (x, y) { return x.ini.localeCompare(y.ini); });
+    function poner(l) {
+      l = l.filter(function (e) { return !enMesa(e) && !repetida(e) && pesa(e) > -.5; }).sort(porPeso);
+      var n = {}; l = l.filter(function (e) { var k = grupoDe(e); n[k] = (n[k] || 0) + 1; return E.grupos[k].fichas.length + n[k] <= POR_GRUPO; }).slice(0, 10);
+      return ideas(l).then(function () {
+        l.slice().sort(function (a, b) { return a.ini.localeCompare(b.ini); }).forEach(function (e) { if (repetida(e)) return; var g = E.grupos[grupoDe(e)]; g.fichas.push(e.id); g.estado = g.estado === 'espera' ? 'va' : g.estado; }); di();
+      });
     }
+    // Lo que se abrió y no dio ninguna frase no se pierde: si el titular habla del caso, el titular es la ficha.
+    function titulares(l) {
+      return l.filter(function (d) { return d.nombra && d.titulo.length > 25 && !/https?:|\.pdf/i.test(d.titulo) && !E.eventos.some(function (e) { return e.n === d.n; }); }).map(function (d) {
+        var t = d.titulo, emp = E.empresas[0] || '', tipo = FUERTE.test(t) ? 'accion' : MUESTRA.test(t) ? 'aviso' : 'hecho';
+        return sumar({ n: d.n, cita: t, que: '', visto: true, titular: true, quien: '', tipo: tipo, ini: d.fecha, fin: d.anio ? d.fecha.slice(0, 4) + '-12-31' : d.fecha, publicada: !d.anio, anio: !!d.anio });
+      }).filter(Boolean);
+    }
+    function cierra(ks) { ks.forEach(function (k) { var g = E.grupos[k]; g.estado = g.fichas.length ? 'listo' : E.sinLeer ? 'falla' : 'nada'; }); di(); }
 
     /* ---------- registros que no gastan IA (o casi) ---------- */
     function miles(n) { var p = String(n).split('.'); return p[0].replace(/\B(?=(\d{3})+$)/g, '.') + (p[1] ? ',' + p[1] : ''); }
@@ -151,83 +142,31 @@
       }, function () {});
     }
 
-    /* ---------- los botones: se preparan mientras la persona lee ---------- */
-    function contraste(id) {
-      var b = E.botones[id]; if (b) return b.p || Promise.resolve(b);
-      b = E.botones[id] = { estado: 'espera' };
-      b.p = paso('contraste', { id: id, eventos: paraIA(id) }).then(function (r) { delete b.p; if (!r) { b.estado = 'falla'; } else { b.estado = 'listo'; b.comprueba = r.comprueba; b.contrario = r.contrario; } di(); return b; });
-      return b.p;
-    }
-    // Lo que se muestra va primero; después, lo de más peso.
-    function paraIA(id) { var u = usadas(); return E.eventos.slice().sort(function (a, b) { return (a.id === id ? -9 : 0) - (b.id === id ? -9 : 0) || (u[b.id] ? 1 : 0) - (u[a.id] ? 1 : 0) || pesa(b) - pesa(a); }).slice(0, 14); }
-    function preparar(l) { l.filter(function (e) { return e && e.tipo === 'version'; }).forEach(function (e) { contraste(e.id); }); }
-
-    /* ---------- el turno de la persona ---------- */
-    function armarTurno() {
-      var av = E.grupos.aviso.fichas.map(ev).filter(Boolean), a = av.filter(function (e) { return e.id === E.avisoFuerte; })[0] || av[0], b = inicio();
-      if (a) {
-        if (!b) { b = E.eventos.filter(function (e) { return e.tipo === 'accion' && firme(e) && !e.anio && doc(e).clase !== 'registro' && FUERTE.test(e.cita) && dias(a.fin || a.ini, e.ini) >= 30; }).sort(function (x, y) { return x.ini.localeCompare(y.ini); })[0]; var h = E.grupos.ahora.fichas.map(ev).filter(Boolean)[0]; if (h && h !== a && (!b || dias(h.ini, b.ini) > 0)) b = h; }
-        if (b && b !== a && dias(a.fin || a.ini, b.ini) >= 30) return { tipo: 'tiempo', a: a.id, b: b.id, lapso: lapso(a.ini, b.ini, a.anio || a.mes || b.mes) };
-      }
-      var v = E.eventos.filter(function (e) { var x = E.botones[e.id]; return x && x.estado === 'listo' && x.contrario && ev(x.contrario); })[0];
-      return v ? { tipo: 'versiones', a: v.id, b: E.botones[v.id].contrario } : null;
-    }
-    // La pregunta más fuerte que dejan los datos. No la escribe la IA: sale de las fechas, así que siempre se puede comprobar.
-    function armarCierre() {
-      var T = E.turno; if (!T || T.tipo !== 'tiempo') return null; var a = ev(T.a), b = ev(T.b);
-      // Qué se encontró de la autoridad entre el aviso y el comienzo del problema.
-      var medio = E.eventos.filter(function (e) { return e.tipo === 'accion' && e !== a && e !== b && firme(e) && !e.anio && doc(e).clase !== 'registro' && FUERTE.test(e.cita) && e.ini > (a.fin || a.ini) && e.ini < b.ini; }).sort(porPeso).slice(0, 3).sort(function (x, y) { return x.ini.localeCompare(y.ini); });
-      return { org: E.claves.organismo || '', lapso: T.lapso, a: a.id, b: b.id, medio: medio.map(function (e) { return e.id; }) };
-    }
-
     /* ---------- el recorrido ---------- */
-    if (o.previo) return { E: E, listo: Promise.resolve(E), contraste: contraste, pedido: pedido };
+    if (o.previo) return { E: E, listo: Promise.resolve(E), pedido: pedido };
     var t0 = Date.now(), tema = o.pregunta + ' ' + E.caso, pSanc, pLobby;
     function registros() { if (!E.empresas.length || pSanc) return; pSanc = sanciones(); pLobby = lobby(); }
     function claves(l) {
       return paso('claves', { docs: l.map(function (d) { return { titulo: d.titulo, texto: d.texto, medio: d.medio, fecha: d.fecha }; }), eventos: E.eventos.slice(0, 14) }).then(function (r) { E.claves = r && r.claves || {}; if (E.claves.empresa && !E.empresas.length) E.empresas = [E.claves.empresa]; });
     }
-    // Una búsqueda de la segunda ronda: se leen los textos que más calzan.
-    function ronda(tipo, n, extra) { return corto(buscar(tipo, extra), 40000).then(function (l) { if (!l) { E.sinLeer = true; return []; } return leer(l.slice(0, n)); }); }
+    // Una búsqueda de la segunda ronda: se leen los textos que más calzan y de los demás queda el titular.
+    function ronda(tipo, n, extra) { return corto(buscar(tipo, extra), 40000).then(function (l) { if (!l) { E.sinLeer = true; return null; } return leer(l.slice(0, n)).then(function (e) { return poner(e.concat(titulares(l))); }); }); }
     var listo = buscar('prensa').then(function (l) {
       var primeras = Mesa.elegir(l, tema, 6), viejas = l.filter(function (d) { return d.confirmada; }).map(function (d) { return d.fecha; }).sort();
-      return leer(primeras).then(function () {
-        // Mientras se revisan las primeras fichas, se sacan los nombres para la segunda ronda.
-        return Promise.all([claves(primeras).then(registros), revisar(elegirAhora()).then(function (f) { grupo('ahora', f); })]);
+      return leer(primeras).then(function (e) {
+        // Mientras se escriben las primeras ideas, se sacan los nombres para la segunda ronda.
+        return Promise.all([claves(primeras).then(registros), poner(e.concat(titulares(l)))]);
       }).then(function () {
-        if (!sigue()) return null;
-        var hasta = inicio() ? inicio().ini : viejas[0] || o.hoy(45), pInicio = E.eventos.length;
+        cierra(['paso']); if (!sigue()) return null;
         // Las búsquedas salen juntas; las lecturas hacen fila en ese orden.
-        var pAntes = ronda('antes', 3, { hasta: hasta }), pControl = ronda('control', 3), pVigila = ronda('vigila', 2);
-        var pResponde = libres('version').length ? Promise.resolve() : ronda('responde', 3), pEstudio = ronda('estudio', 2);
-        var pReu = pLobby ? corto(pLobby.then(reuniones), 40000) : Promise.resolve();
-        return pAntes.then(function () { return revisar(elegirAvisos()); }).then(function (a) { grupo('aviso', a); return Promise.all([pControl, pVigila, pSanc, pReu]); })
-          .then(function () { return revisar(elegirControl()); }).then(function (c) { grupo('control', c); return Promise.all([pResponde, pEstudio]); })
-          .then(function () {
-            // Al leer más puede aparecer un aviso más claro o el comienzo que faltaba.
-            if (E.eventos.length === pInicio) return null; var i = inicio();
-            if (i && E.grupos.ahora.fichas.indexOf(i.id) < 0 && !usadas()[i.id]) return revisar([i]).then(function () { var g1 = E.grupos.ahora.fichas.map(ev).filter(Boolean).filter(function (e) { return e.tipo === 'accion'; }).slice(0, 1); grupo('ahora', [i].concat(g1)); }).then(otraVezAvisos);
-            return otraVezAvisos();
-          });
+        var pAntes = ronda('antes', 3, { hasta: inicio() ? inicio().ini : viejas[0] || o.hoy(45) }), pControl = ronda('control', 4), pResponde = ronda('responde', 3), pVigila = ronda('vigila', 2), pEstudio = ronda('estudio', 2);
+        var pReg = Promise.all([pSanc, pLobby ? corto(pLobby.then(reuniones), 40000) : null]).then(function () { return poner(E.eventos.filter(function (e) { return doc(e).clase === 'registro'; })); });
+        return Promise.all([pAntes, Promise.all([pControl, pVigila, pReg]).then(function () { cierra(['control']); }), pResponde, pEstudio]);
       });
     }).then(function () {
-      if (!sigue()) return null;
-      var v = libres('version').sort(porPeso)[0], es = libres('estudio').sort(porPeso)[0], l = [v, es].filter(Boolean);
-      E.sinVersion = !v; E.sinEstudio = !es;
-      return revisar(l).then(function () { grupo('version', l); preparar(l); return v ? contraste(v.id) : null; });
-    }).then(function () {
-      if (!E.eventos.length) { if (corte || E.ultimo) throw corte || E.ultimo; GRUPOS.forEach(function (k) { grupo(k, [], 'nada'); }); return null; }
-      E.turno = armarTurno(); E.grupos.turno = { estado: E.turno ? 'listo' : 'nada', fichas: [] }; di();
-      if (!sigue()) { E.cierre = armarCierre(); return null; }
-      var T = E.turno, tiempo = T && T.tipo === 'tiempo', fallas = E.noPude.length;
-      return (tiempo ? ronda('entre', 3, { desde: ev(T.a).fin || ev(T.a).ini, hasta: ev(T.b).ini }) : Promise.resolve()).then(function () { E.cierre = armarCierre(); if (E.cierre) E.cierre.busco = E.noPude.length === fallas; return revisar((E.cierre ? E.cierre.medio : []).concat(E.turno ? [E.turno.a, E.turno.b] : []).map(ev)).then(function () { return paso('explicar', { eventos: paraIA() }); }); });
-    }).then(function (r) {
-      if (r && r.explicaciones.length) { E.expl = r; E.grupos.explica = { estado: 'listo', fichas: [] }; } else if (E.eventos.length) { E.falta = r && r.falta || ''; E.grupos.explica = { estado: r ? 'nada' : 'falla', fichas: [] }; }
-      GRUPOS.forEach(function (k) { if (E.grupos[k].estado === 'espera') E.grupos[k].estado = 'nada'; });
-      E.segundos = Math.round((Date.now() - t0) / 1000); E.fin = true; if (corte) E.limite = true; di(); return E;
+      if (!E.eventos.length && (corte || E.ultimo)) throw corte || E.ultimo;
+      cierra(GRUPOS); E.segundos = Math.round((Date.now() - t0) / 1000); E.fin = true; if (corte) E.limite = true; di(); return E;
     });
-    // Si el grupo de avisos quedó vacío, lo leído después puede llenarlo. No se cambia lo que la persona ya leyó.
-    function otraVezAvisos() { if (E.grupos.aviso.fichas.length) return null; return revisar(elegirAvisos()).then(function (a) { if (a.length) grupo('aviso', a); }); }
 
     // Lo que pide la persona con sus palabras, o al tirar el hilo de una ficha.
     function pedido(texto) {
@@ -236,24 +175,57 @@
         // Lo ya encontrado que nadie había leído también sirve. Y lo ya leído, si habla de lo que la persona pide y todavía no se muestra.
         var leidos = {}, viejos = l.ya || []; E.eventos.forEach(function (e) { leidos[e.n] = 1; });
         tope += 12; return leer(l.concat(viejos.filter(function (d) { return !leidos[d.n]; })).slice(0, 3)).then(function (n) {
-          var u = usadas(), pal = palabras(texto); E.pedidos.forEach(function (y) { y.fichas.forEach(function (f) { u[f] = 1; }); });
+          var u = {}, pal = palabras(texto); GRUPOS.forEach(function (k) { E.grupos[k].fichas.forEach(function (f) { u[f] = 1; }); }); E.pedidos.forEach(function (y) { y.fichas.forEach(function (f) { u[f] = 1; }); });
           return n.concat(E.eventos.filter(function (e) { return n.indexOf(e) < 0 && !u[e.id] && viejos.some(function (d) { return d.n === e.n; }) && palabras(e.cita).some(function (w) { return pal.indexOf(w) >= 0; }); }));
         });
-      }).then(function (n) { return revisar(n.sort(porPeso).slice(0, 2)); }).then(function (n) {
-        p.fichas = n.map(function (e) { return e.id; }); p.estado = n.length ? 'listo' : corte || E.noPude.indexOf('pedido') >= 0 ? 'falla' : 'nada'; E.noPude = E.noPude.filter(function (x) { return x !== 'pedido'; }); preparar(n); di(); return p;
+      }).then(function (n) { n = n.sort(porPeso).slice(0, 3); return ideas(n).then(function () { return n; }); }).then(function (n) {
+        p.fichas = n.map(function (e) { return e.id; }); p.estado = n.length ? 'listo' : corte || E.noPude.indexOf('pedido') >= 0 ? 'falla' : 'nada'; E.noPude = E.noPude.filter(function (x) { return x !== 'pedido'; }); di(); return p;
       });
     }
-    return { E: E, listo: listo, contraste: contraste, pedido: pedido };
+    return { E: E, listo: listo, pedido: pedido };
   }
 
-  /* ---------- El mapa: qué apoya, qué contradice y qué vino antes. Solo usa relaciones ya comprobadas ---------- */
-  function mapa(E) {
-    var l = [], v = {}, ev = function (id) { return E.eventos.filter(function (e) { return e.id === id; })[0]; };
-    function une(a, tipo, b) { var k = a + tipo + b; if (a !== b && ev(a) && ev(b) && !v[k]) { v[k] = 1; l.push({ a: a, tipo: tipo, b: b }); } }
-    Object.keys(E.botones).forEach(function (id) { var x = E.botones[id]; if (x.estado !== 'listo') return; if (x.contrario) une(x.contrario, 'contradice', id); (x.comprueba.base || []).forEach(function (b) { une(b, x.comprueba.respuesta === 'si' ? 'apoya' : 'prueba', id); }); });
-    if (E.turno && E.turno.tipo === 'tiempo') une(E.turno.a, 'antes', E.turno.b);
-    return l;
+  /* ---------- La revisión que no necesita IA ----------
+     H: { hilo: [{ id, une }], veo, publico }. Cada observación: { tipo, ficha, t: frase fija, v: dato que cambia }. Se puede ignorar. */
+  var CERTEZA = /(^|[^\wáéíóúñ])(culpabl\w*|culpa|delit\w*|corrup\w*|ocult\w*|encubr\w*|minti\w*|mentir\w*|cómplice\w*|crimin\w*|envenen\w*|a propósito|sabían? y no|coludid\w*)/i, ABSOLUTO = /(^|[^\wáéíóúñ])(siempre|nunca|jamás|nadie|todos|todas|nada|ningun[oa]?|obviamente|claramente|está claro|sin duda)(?![\wáéíóúñ])/i;
+  var CAUSA = /(^|[^\wáéíóúñ])(por eso|por culpa|causó|causaron|provocó|provocaron|debido a|gracias a|a causa de)(?![\wáéíóúñ])/i, DUDA = /presunt|supuest|habr[ií]a|podr[ií]a|preliminar|cargos/i;
+  function revisar(E, H) {
+    var out = [], h = H.hilo.map(function (x) { var e = E.eventos.filter(function (y) { return y.id === x.id; })[0]; return e && { e: e, une: x.une || '' }; }).filter(Boolean), veo = String(H.veo || ''), doc = function (e) { return E.docs[e.n] || {}; };
+    function di(tipo, e, t, v) { out.push({ tipo: tipo, ficha: e ? e.id : '', t: t, v: v || '' }); }
+    var enHilo = {}; h.forEach(function (x) { enHilo[x.e.id] = 1; });
+    var mesa = GRUPOS.reduce(function (l, k) { return l.concat(E.grupos[k].fichas); }, []).filter(function (i) { return !enHilo[i]; }).map(function (i) { return E.eventos.filter(function (y) { return y.id === i; })[0]; }).filter(Boolean);
+    // Fechas
+    for (var i = 1; i < h.length; i++) {
+      var a = h[i - 1].e, b = h[i].e, u = h[i].une;
+      if ((u === 'despues' || u === 'poreso') && dia(b.fin || b.ini) < dia(a.ini)) di('fecha', b, u === 'poreso' ? 'Pusiste esto como consecuencia de la ficha anterior, pero pasó antes.' : 'Pusiste esto después de la ficha anterior, pero pasó antes. Revisa el orden.');
+      else if (u === 'poreso') di('logica', b, 'Uniste estas dos fichas con «por eso». Que una venga después de la otra no prueba que la haya causado. ¿Qué ficha lo demuestra?');
+    }
+    h.forEach(function (x) { if (x.e.publicada && !doc(x.e).confirmada) di('fecha', x.e, 'No pude confirmar la fecha de esta ficha. Abre el original antes de usarla como «antes» o «después».'); });
+    // Lados
+    var ver = h.some(function (x) { return x.e.tipo === 'version'; }), otra = mesa.filter(function (e) { return e.tipo === 'version'; })[0];
+    if (!ver) { if (otra) di('lados', otra, 'En tu hilo falta la respuesta de la parte señalada, y está en la mesa.'); else if (E.fin && E.grupos.responde.estado === 'nada') di('lados', null, 'No encontramos qué responde la parte señalada. Dilo cuando lo cuentes: falta escuchar un lado.'); }
+    if (h.length > 1 && h.every(function (x) { return x.e.tipo === 'version'; })) di('lados', null, 'Todas tus fichas son la versión de una de las partes. Agrega una que la ponga a prueba.');
+    var medios = {}; h.forEach(function (x) { medios[x.e.medio] = 1; }); if (h.length > 1 && Object.keys(medios).length === 1) di('lados', h[0].e, 'Todo tu hilo viene de una sola fuente. Busca otra que lo confirme.');
+    else if (h.length > 1 && h.every(function (x) { return x.e.clase === 'prensa'; })) { var of = mesa.filter(function (e) { return e.clase === 'oficial' || e.clase === 'registro'; })[0]; if (of) di('lados', of, 'Tu hilo se apoya solo en la prensa. En la mesa hay un documento que podría confirmarlo.'); }
+    // Palabras
+    var m = veo.match(CERTEZA), citas = h.map(function (x) { return x.e.cita; }).join(' '); if (m && !new RegExp(m[2].slice(0, 6), 'i').test(citas)) di('palabra', (h.filter(function (x) { return DUDA.test(x.e.cita); })[0] || {}).e, 'Escribiste una palabra que tus fichas no dicen. Unos cargos o una denuncia no significan que alguien sea culpable.', m[2]);
+    m = veo.match(CAUSA); if (m && !out.some(function (x) { return x.tipo === 'logica'; })) di('logica', null, 'Dices que una cosa causó la otra. ¿Cuál de tus fichas lo demuestra?', m[2]);
+    m = veo.match(ABSOLUTO); if (m) di('palabra', null, 'Esta palabra no deja espacio a excepciones. ¿Tus fichas alcanzan para decirla?', m[2]);
+    h.forEach(function (x) { if (DUDA.test(x.e.cita) && /presunt|habr[ií]a|podr[ií]a|supuest/i.test(x.e.cita) && !DUDA.test(veo) && !out.some(function (y) { return y.tipo === 'palabra'; })) di('palabra', x.e, 'Esta fuente no lo da por seguro: usa palabras como «presunto» o «habría». Cuida que se note cuando lo cuentes.'); });
+    // Cifras que la persona escribió y no están en sus fichas. Los números chicos y los lapsos («13 meses») son cuentas suyas.
+    var fuente = h.map(function (x) { return x.e.cita + ' ' + x.e.que + ' ' + x.e.ini.replace(/-/g, ' '); }).join(' ').replace(/(\d)\.(?=\d{3})/g, '$1');
+    (veo.replace(/(\d)\.(?=\d{3})/g, '$1').match(/\d+(,\d+)?(?!\d)(?!\s*(día|mes|año|semana|ficha))/g) || []).filter(function (n) { return n.length > 1 && fuente.indexOf(n) < 0; }).slice(0, 1).forEach(function (n) { di('cifra', null, 'Este número no aparece en ninguna de tus fichas. ¿De dónde salió?', n); });
+    // Para quién
+    var gente = H.publico === 'familia' || H.publico === 'vecinos' || H.publico === 'redes', sig = (veo.match(/\b(SMA|DGA|CNE|SEC|SEA|CGR|UTA|UTM|RCA|INDH|SISS|MMA|MOP|FNE|CMF|PIB|IPC)\b/) || [])[0];
+    if (gente && sig) di('publico', null, 'Quien te escuche puede no saber qué significa esta sigla. Dilo con palabras.', sig);
+    if (h.length > 6 && gente) di('publico', null, 'Son muchas fichas para contarlo en una conversación. ¿Cuáles tres no pueden faltar?');
+    if (h.length === 2) di('publico', null, 'Con dos fichas tienes una coincidencia. Una tercera puede convertirla en una historia: ¿qué pasó entre medio?');
+    var f = h.map(function (x) { return x.e; }).filter(function (e) { return firme(e, doc); }).sort(function (a, b) { return a.ini.localeCompare(b.ini); }), p = f[0], q = f[f.length - 1];
+    if (p && q && dias(p.fin || p.ini, q.ini) > 60 && !/\d+ (mes|año)|un año|(19|20)\d\d/.test(veo)) di('tiempo', null, 'No lo mencionaste y puede ser lo más importante. Entre tu primera y tu última ficha pasaron:', lapso(p.ini, q.ini, p.anio || p.mes || q.mes || q.anio));
+    var orden = ['fecha', 'lados', 'logica', 'palabra', 'cifra', 'tiempo', 'publico'], n = {};
+    return out.filter(function (x) { n[x.tipo] = (n[x.tipo] || 0) + 1; return n[x.tipo] <= 2; }).sort(function (a, b) { return orden.indexOf(a.tipo) - orden.indexOf(b.tipo); }).slice(0, 6);
   }
-  var api = { investigar: investigar, mapa: mapa, lapso: lapso, GRUPOS: GRUPOS };
+  function firme(e, doc) { return !e.publicada || doc(e).confirmada; }
+  var api = { investigar: investigar, revisar: revisar, lapso: lapso, GRUPOS: GRUPOS };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else g.ClioPeriodista = api;
 })(typeof window !== 'undefined' ? window : this);
