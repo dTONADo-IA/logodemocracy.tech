@@ -23,7 +23,7 @@ Plataforma en español (Chile), con interfaz en otros 12 idiomas, para examinar 
 
 ## Estado al 28 de diciembre de 2026
 
-Está publicado en `www.logodemocracy.tech` todo lo unido a `main` hasta el pull request 58:
+Está publicado en `www.logodemocracy.tech` todo lo unido a `main` hasta el pull request 60:
 
 | Pull request | Qué trajo |
 |---|---|
@@ -74,6 +74,7 @@ Está publicado en `www.logodemocracy.tech` todo lo unido a `main` hasta el pull
 | 53 y 54 | Clío: enlaces, documentos propios, mapa de ideas y tutor que conoce la investigación (apagado); titulares sin autorías equivocadas (apagado) |
 | 55 a 57 | Clío: elegir entre 197 países y filtrar las publicadas; historia animada |
 | 58 | Sophia 4.3: avisa cuando algo falla, separa fortalezas y muestra 4 pantallas |
+| 59 y 60 | Sophia: respuestas en formato estricto y hechos que solo se refutan con fuentes del mismo lugar |
 
 **Gemini no responde desde el 29 de diciembre de 2026** (visto ese día): Google contesta 403, «free tier is not available for this project». Por eso en Vercel están `IA_SIN_GEMINI=1` y `SOPHIA_TAVILY_DIA=10` (solo producción): atiende Groq y los hechos se buscan con Tavily, del mismo crédito que Clío. Cada análisis usa hasta 8 búsquedas. Al activar el pago de Gemini, borrar los dos y volver a publicar.
 
@@ -129,6 +130,7 @@ Está publicado en `www.logodemocracy.tech` todo lo unido a `main` hasta el pull
 - **Fortalezas** (`FORTALEZA` en el motor): diez criterios reconocen buenas prácticas y no suman puntos. Una frase que las contradice sí es un punto por revisar (`contraria`). `1.1` y `3.3` están en rediseño y no se cuentan. «Porque» es una razón, no una causa sin dato, y un mismo hallazgo no se cuenta dos veces.
 - La IA revisa hasta 12 señales en una sola consulta (`semanticReview.js`). Probada con IA real el 29 de diciembre: las 5 señales de un texto, con Groq.
 - Las etapas que esperan JSON lo piden en modo JSON (`responseMimeType`): sin él, una cita entre comillas rompe la respuesta. Para comprobar hechos no se aceptan redes sociales (`SIN_RESPALDO` en `busquedaRespaldo.js`) y solo se muestran las fuentes en que se apoyó la IA.
+- **Reglas fijas para comprobar hechos**, porque la IA real refutó un dato de Chile con cifras de México: cada afirmación lleva su `lugar`, y si las fuentes hablan de otro, queda «evidencia insuficiente» (`motivoLugar`). «Refutado» exige una segunda lectura con una frase que esté tal cual en la fuente (`contradice`). En las señales, si la explicación y la categoría se contradicen, esa lectura no se usa (`incumple`).
 - Todavía no existe: corregir el tipo de texto ni guardar los análisis de cada persona.
 
 **Segunda lectura** (`sophia-auditor`, apagada; `modules/auditorSophia.js`, ruta `/api/sophia/auditor`): a pedido, un modelo de otra familia juzga las mismas señales (hasta 12) sin conocer la primera lectura, y la pantalla muestra dónde coinciden. El servidor recalcula las señales con el motor; del navegador solo toma el texto y los modelos ya usados. `evitar` en `proveedores.js` compara familias de modelo, no empresas: Groq, Cerebras y Cloudflare pueden servir el mismo `gpt-oss`. Usa el cupo de Sophia. Solo se ha probado con IA simulada.

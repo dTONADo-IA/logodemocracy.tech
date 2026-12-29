@@ -43,6 +43,7 @@ function groupEquivalentClaims(claims) {
         canonical_text: canonical,
         original_texts: [claim.claim_text],
         tipo: claim.tipo,
+        ...(typeof claim.lugar === 'string' && claim.lugar.trim() ? { lugar: claim.lugar.trim().slice(0, 80) } : {}),
         verificable: claim.verificable,
         normalization_version: NORMALIZATION_VERSION
       });

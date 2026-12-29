@@ -37,6 +37,7 @@ REGLAS ABSOLUTAS:
   * Proposiciones normativas ("debemos...", "se debería...", "es necesario...").
   * Predicciones a futuro o reflexiones abstractas.
 - Extrae el texto LITERAL de la afirmación, sin parafrasear.
+- En "lugar" escribe el país o lugar al que se refiere la afirmación, según el texto COMPLETO. Si depende de un lugar y el texto no lo dice, escribe "no dicho": nunca lo supongas. Si no depende de un lugar (una ley física, una fecha mundial), escribe "no aplica".
 - Si el texto NO contiene ninguna afirmación empírica o estadística verificable, devuelve EXCLUSIVAMENTE un array vacío [].
 
 Texto del documento:
@@ -49,6 +50,7 @@ Devuelve EXCLUSIVAMENTE un array JSON con este formato, sin texto adicional ni e
   {
     "claim_text": "texto literal de la afirmación",
     "tipo": "estadístico|factual|histórico|científico",
+    "lugar": "Chile",
     "verificable": true
   }
 ]`;

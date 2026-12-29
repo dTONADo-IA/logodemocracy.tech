@@ -2,15 +2,15 @@
 'use strict';
 const test = require('node:test'), assert = require('node:assert/strict');
 const { inyectar, cargar, silenciar } = require('./_dobles');
-let buscar, revisar, pedidos;
+let buscar, revisar, pedidos, lugar, consulta;
 inyectar('modules/vertexClient.js', {
   async askVertex(prompt, _m, _t, config, etapa) {
     pedidos.push({ etapa, prompt, config });
-    if (etapa === 'claim_extraction') return '[{"claim_text":"El 10% de los hogares lee","tipo":"estadístico","verificable":true}]';
+    if (etapa === 'claim_extraction') return JSON.stringify([{ claim_text: 'El 10% de los hogares lee', tipo: 'estadístico', verificable: true, ...(lugar ? { lugar } : {}) }]);
     if (etapa === 'semantic_review') return revisar(prompt);
     return 'Aquí va: {"interpretacion":"i","contexto":"c","observaciones":"o","preguntas_reflexivas":[]} Listo.';
   },
-  async askVertexWithSearch() { return buscar(); }
+  async askVertexWithSearch(_p, _m, _t, _e, c) { consulta = c; return buscar(); }
 });
 const S = cargar('assets/js/sophiaEngineV4.js'), { evaluate } = cargar('modules/sophiaEvaluationPipeline.js');
 const F = [{ uri: 'https://ejemplo.cl/a', title: 'A' }];
@@ -28,7 +28,8 @@ test('si la búsqueda falla, el hecho queda «no comprobado» y no como evidenci
   }
 });
 test('la respuesta con texto alrededor se entiende y conserva fuentes y justificación', async () => {
-  const c = (await correr(T, () => ({ text: 'Claro:\n{"estado":"refutado","justificacion":"Dice otra cosa."}\nFin', sources: F }))).confiabilidad_factual;
+  lugar = 'no aplica';
+  const c = (await correr(T, () => ({ text: 'Claro:\n{"estado":"refutado","justificacion":"Dice otra cosa."}\nFin', sources: F }))).confiabilidad_factual; lugar = undefined;
   assert.equal(c.claims_refutados[0].justificacion, 'Dice otra cosa.'); assert.deepEqual(c.claims_refutados[0].fuentes, F);
 });
 test('todas las señales van en una consulta a temperatura cero, y solo se repite por las que faltan', async () => {
@@ -74,4 +75,21 @@ test('una señal mal escrita no arrastra a las demás, y el reintento no repite 
 test('el mensaje interno del proveedor no sale en la respuesta', async () => {
   const r = await correr(T, () => { throw new Error('detalle interno'); });
   assert.doesNotMatch(JSON.stringify(r), /detalle interno/);
+});
+test('lo que pasa en otro país no confirma ni desmiente: caso real de Chile y México', async () => {
+  const con = async (l, estado, fuentes) => { lugar = l; const r = await correr(T, () => ({ text: JSON.stringify({ estado, lugar_fuentes: fuentes }), sources: F })); lugar = undefined; return r.confiabilidad_factual; };
+  let c = await con('Chile', 'refutado', 'México');
+  assert.equal(c.claims_refutados.length, 0); assert.equal(c.claims_evidencia_insuficiente.length, 1); assert.deepEqual(c.claims_evidencia_insuficiente[0].fuentes, []);
+  assert.match(consulta, /Chile$/, 'la búsqueda lleva el lugar');
+  c = await con('Chile', 'refutado', 'Región Metropolitana, Chile'); assert.equal(c.claims_refutados.length, 1);
+  for (const e of ['refutado', 'verificado']) { c = await con('no dicho', e, 'Chile'); assert.equal(c.claims_evidencia_insuficiente.length, 1); }
+  assert.equal(consulta, 'El 10% de los hogares lee');
+  c = await con('no aplica', 'verificado', ''); assert.equal(c.claims_verificados.length, 1);
+});
+test('una lectura que se contradice no se muestra: se pide otra vez', async () => {
+  let n = 0; const s = x => JSON.stringify({ senales: Array.from({ length: 12 }, (_, i) => ({ n: i + 1, categoria: 'uso_legitimo', incumple: x, confianza: 0.9, explicacion: 'e' })) });
+  const r = await correr(T, () => ({ text: '{"estado":"verificado"}', sources: F }), () => s(++n === 1));
+  assert.equal(n, 2); assert.equal(r.completitud.status, 'complete');
+  const mal = await correr(T, () => ({ text: '{"estado":"verificado"}', sources: F }), () => s(true));
+  assert.ok(mal.semantic_review.every(x => x.revision_semantica.error_tecnico && x.revision_semantica.falso_positivo === false));
 });
