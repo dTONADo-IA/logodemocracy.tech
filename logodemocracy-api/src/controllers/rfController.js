@@ -82,6 +82,9 @@ const rfController = {
         });
       }
 
+      if (error?.code === 'AI_PERSON_LIMIT_REACHED') return res.status(429).json({ ok: false, code: error.code, error: error.message });
+      if (error?.motivo === 'cuota') return res.status(503).json({ ok: false, motivo: 'cuota', error: 'La IA está muy ocupada en este momento. Intenta de nuevo en un minuto.' });
+
       return res.status(500).json({
         error: 'Error interno en el procesamiento del Rey Filósofo.',
         requestId,

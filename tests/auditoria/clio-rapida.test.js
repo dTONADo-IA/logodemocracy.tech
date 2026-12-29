@@ -144,7 +144,7 @@ test('si ninguna conclusión queda en pie, lo pide una vez más; el tutor no da 
   } finally { global.fetch = fetchReal; antes[0] === undefined ? delete process.env.GROQ_API_KEY : process.env.GROQ_API_KEY = antes[0]; if (antes[1] !== undefined) process.env.GEMINI_API_KEY = antes[1]; }
 });
 test('sin cuenta hay un tope por conexión, y las rutas se cierran con el interruptor', () => {
-  const h = rutas['post /rapida/enfoque']; assert.equal(h.length, 4); assert.ok(!h.includes(undefined));
+  const h = rutas['post /rapida/enfoque']; assert.equal(h.length, 5, 'base, sesión, clave propia, tope sin cuenta y respuesta'); assert.ok(!h.includes(undefined));
   assert.equal(require('../../modules/modulosSitio').moduloDeRuta('/api/clio/rapida/partir'), 'clio-rapida');
 });
 

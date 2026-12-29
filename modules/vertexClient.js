@@ -420,7 +420,9 @@ async function askVertex(
   // Sin Gemini (sin clave o apagado) atiende solo el respaldo.
   const personal = clavePropia.actual();
   const hayRespaldo = !!personal || respaldos().length > 0;
-  const client = !personal && (geminiActivo() || !hayRespaldo) ? getVertex() : null;
+  // Con clave personal atiende primero esa cuenta; Gemini queda detrás, por si ella no puede.
+  let client = !personal && (geminiActivo() || !hayRespaldo) ? getVertex() : null;
+  const detras = !!personal && geminiActivo();
 
   const requestConfig = { ...configRapida(), ...(generationConfig || {}) };
 
@@ -434,7 +436,8 @@ async function askVertex(
   // Si Gemini falla, atiende el respaldo; si tampoco puede, los otros modelos de Gemini.
   // Tras una falla, Gemini descansa un minuto y las etapas siguientes parten por el respaldo.
   const [principal, ...otros] = [model].concat(FALLBACK_MODELS.filter(m => m !== model));
-  const cadena = !client ? [RESPALDO]
+  const cadena = detras ? [RESPALDO, principal, ...otros]
+    : !client ? [RESPALDO]
     : !hayRespaldo ? [principal, ...otros]
     : geminiDescansaHasta > Date.now() ? [RESPALDO, principal, ...otros]
     : [principal, RESPALDO, ...otros];
@@ -448,7 +451,8 @@ async function askVertex(
       const restante = limite - Date.now();
       if (attempt > 0 && restante < MIN_ATTEMPT_MS) break;
       if (claveRechazada && actual !== RESPALDO) continue;
-      const tiempo = client ? Math.min(PER_ATTEMPT_TIMEOUT, restante) : restante;
+      const tiempo = detras && actual === RESPALDO ? Math.max(12000, Math.round(restante * 0.65)) : client || detras ? Math.min(PER_ATTEMPT_TIMEOUT, restante) : restante;
+      if (actual !== RESPALDO && !client) client = getVertex();
 
       try {
         console.log(
@@ -459,11 +463,12 @@ async function askVertex(
           ? await pedirAlRespaldo({ prompt, stage, timeoutMs: tiempo, temperature: requestConfig.temperature })
           : await guardedGenerate({ client, model: actual, prompt, config: requestConfig, timeoutMs: tiempo, stage });
         anotarModelo(response?.modelVersion || actual);
+        if (actual !== RESPALDO) clavePropia.anotar('comun');   // el respaldo anota el suyo
         return response;
       } catch (err) {
         const motivo = motivoFalla(err);
         // El límite diario de la plataforma vale para todos los proveedores.
-        if (motivo === 'limite') throw err;
+        if (motivo === 'limite' || err.code === 'AI_PERSON_LIMIT_REACHED') throw err;
         // Se informa la falla de Gemini, que es el principal.
         if (actual !== RESPALDO || !lastError) lastError = err;
         if (actual !== RESPALDO) geminiDescansaHasta = Date.now() + 60000;
@@ -586,8 +591,19 @@ async function askVertexWithSearch(
     `[SOPHIA-GENAI] CALL stage=${stage} model=${model} search=true`
   );
 
-  // La clave personal no paga búsquedas de la plataforma.
-  if (clavePropia.actual()) throw Object.assign(new Error("Verificación no disponible con la clave personal"), { motivo: "busqueda" });
+  // Con clave personal: la plataforma pone la búsqueda (Tavily) y la cuenta de la persona, la lectura. Si Tavily no puede,
+  // se verifica igual que para cualquiera: usar la propia clave no baja la calidad.
+  if (clavePropia.actual()) {
+    try {
+      return await require("./busquedaRespaldo").verificar({
+        prompt, consulta, timeoutMs: Math.round(timeoutMs * 0.6), conClave: true,
+        pedir: async (p, ms) => { const r = await pedirAlRespaldo({ prompt: p, stage, timeoutMs: ms, temperature: 0.1 }); anotarModelo(r.modelVersion); return r.text; }
+      });
+    } catch (e) {
+      if (!geminiActivo() || !await clavePropia.permitirComun()) throw e;
+      console.warn("[SOPHIA-GENAI] Verificación con Tavily no disponible, sigue Google:", e.message); timeoutMs = Math.round(timeoutMs * 0.4);
+    }
+  }
 
   if (!geminiActivo() && respaldos().length) {
     return require("./busquedaRespaldo").verificar({

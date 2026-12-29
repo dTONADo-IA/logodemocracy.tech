@@ -2,12 +2,12 @@
 
 const crypto = require('crypto');
 
+const { secretos } = require('../../../modules/clavePropia');
+
 function getSecret() {
-  const secret = process.env.USER_KEYS_SECRET;
-  if (!secret || !/^[a-fA-F0-9]{64}$/.test(secret)) {
-    throw new Error('USER_KEYS_SECRET debe contener exactamente 64 caracteres hexadecimales.');
-  }
-  return Buffer.from(secret, 'hex');
+  const [secreto] = secretos();
+  if (!secreto) throw new Error('Falta USER_KEYS_SECRET o JWT_SECRET para cifrar las claves personales.');
+  return secreto;
 }
 
 function encrypt(plainText) {
@@ -31,16 +31,16 @@ function decrypt(payload) {
   if (!payload || !payload.ciphertext || !payload.iv || !payload.authTag) {
     throw new TypeError('Formato de clave cifrada inválido.');
   }
-  const decipher = crypto.createDecipheriv(
-    'aes-256-gcm',
-    getSecret(),
-    Buffer.from(payload.iv, 'base64')
-  );
-  decipher.setAuthTag(Buffer.from(payload.authTag, 'base64'));
-  return Buffer.concat([
-    decipher.update(Buffer.from(payload.ciphertext, 'base64')),
-    decipher.final()
-  ]).toString('utf8');
+  // Prueba con cada llave vigente: así agregar USER_KEYS_SECRET después no invalida las claves ya guardadas.
+  let error = new Error('Falta la llave para leer la clave personal.');
+  for (const secreto of secretos()) {
+    try {
+      const decipher = crypto.createDecipheriv('aes-256-gcm', secreto, Buffer.from(payload.iv, 'base64'));
+      decipher.setAuthTag(Buffer.from(payload.authTag, 'base64'));
+      return Buffer.concat([decipher.update(Buffer.from(payload.ciphertext, 'base64')), decipher.final()]).toString('utf8');
+    } catch (e) { error = e; }
+  }
+  throw error;
 }
 
 module.exports = { encrypt, decrypt };

@@ -9,12 +9,13 @@ const motor = require('../services/parecido/bateson');
 const ia = require('../services/parecido/proveedores');
 const recorder = require('../services/rf/evidenceRecorder');
 const comparacion = require('../services/rf/comparisonHypothesis');
-const { limitar, clientIp, num } = require('../middlewares/rateLimit');
+const { limitar, consumir, clientIp, num } = require('../middlewares/rateLimit');
+const { conClaveO } = require('../middlewares/cupoIA');
 
 // Preguntas al chat por comparación: sin sesión, pocas; con sesión, más.
 const MAX_INVITADO = parseInt(process.env.PARECIDO_CHAT_INVITADO || '6', 10);
 const MAX_CUENTA = parseInt(process.env.PARECIDO_CHAT_CUENTA || '30', 10);
-const err = (res, e) => res.status(e.status || 500).json({ error: e.message || 'Error interno' });
+const err = (res, e) => res.status(e.status || 500).json({ error: e.message || 'Error interno', ...(e.code ? { code: e.code } : {}), ...(e.motivo ? { motivo: e.motivo } : {}) });
 
 // Cupo DIARIO de uso de IA, contado en el servidor (MongoDB).
 // El tope por comparación (MAX_INVITADO / MAX_CUENTA) se sigue calculando
@@ -39,9 +40,10 @@ const cupoDiarioIA = limitar([
 ], req => (req.user
   ? 'Llegaste al uso diario de IA de «¿En qué se parece?». Vuelve mañana.'
   : 'Se alcanzó el uso diario sin cuenta desde esta conexión. Inicia sesión para seguir.'),
-req => ({ conCuenta: !!req.user }));
+req => ({ conCuenta: !!req.user, ia: true }));
+const contarPersona = async req => (await consumir({ nombre: 'parecido_ia_cuenta', ventanaSeg: UN_DIA, max: num(process.env.PARECIDO_IA_DIA_CUENTA, 300), clave: String(req.user._id || req.user.id) })).permitido;
 
-const conIdentidad = [mongooseServerless, optionalAuth, cupoDiarioIA];
+const conIdentidad = [mongooseServerless, optionalAuth, conClaveO(cupoDiarioIA, contarPersona)];
 
 // Registrar evidencia nunca rompe la experiencia: si falla, la respuesta sigue.
 async function registrar(req, data) {

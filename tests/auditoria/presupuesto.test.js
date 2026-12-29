@@ -41,6 +41,8 @@ inyectarPaquete('@google/genai', {
   }
 });
 
+// Sin claves reales del equipo donde se corre: con una, el respaldo contestaba de verdad y no había timeout que probar.
+for (const k of ['GROQ_API_KEY', 'CEREBRAS_API_KEY', 'MISTRAL_API_KEY', 'CLOUDFLARE_API_TOKEN', 'IA_SIN_GEMINI']) delete process.env[k];
 process.env.GEMINI_API_KEY = 'prueba';
 process.env.AI_DAILY_LIMIT_USD = '0.10';
 const { askVertex } = cargar('modules/vertexClient.js');

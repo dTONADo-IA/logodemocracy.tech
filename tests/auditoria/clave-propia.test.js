@@ -1,4 +1,4 @@
-// Clave personal de Groq: cifrada, solo al agotar el cupo, y sin usar las claves de la plataforma.
+// Clave personal de Groq: cifrada, se usa siempre, y si no puede sigue el crédito común sin dejar a nadie peor.
 'use strict';
 const test = require('node:test'), assert = require('node:assert/strict');
 const { inyectar, inyectarPaquete, cargar, silenciar } = require('./_dobles');
@@ -14,24 +14,30 @@ inyectar('logodemocracy-api/src/models/User.js', {
   findByIdAndUpdate: async (id, u) => { if (u.$set) Object.assign(usuarios[id], u.$set); else delete usuarios[id].personalGroqKey; return usuarios[id]; }
 });
 inyectar('logodemocracy-api/src/config/mongooseServerless.js', { connectMongoServerless: async () => {} });
-Object.assign(process.env, { SOPHIA_IA_DIA_CUENTA: '1', GEMINI_API_KEY: 'plataforma', GROQ_API_KEY: 'plataforma', USER_KEYS_SECRET: 'ab'.repeat(32) });
+delete process.env.USER_KEYS_SECRET; delete process.env.TAVILY_API_KEY;
+Object.assign(process.env, { JWT_SECRET: 'sesion', IA_SIN_GEMINI: '1', SOPHIA_IA_DIA_CUENTA: '1', GEMINI_API_KEY: 'plataforma', GROQ_API_KEY: 'plataforma' });
 const servicio = cargar('logodemocracy-api/src/services/userGroqKey.js');
 const { cupoIA, MENSAJE_CLAVE, MENSAJE_CUENTA } = cargar('logodemocracy-api/src/middlewares/cupoIA.js');
 const { askVertex, askVertexWithSearch } = cargar('modules/vertexClient.js');
-async function conRed(fn, estadoModelos = 200) {
-  const original = global.fetch, claves = new Set(); const restaurar = silenciar();
+const propia = cargar('modules/clavePropia.js');
+const ok = { choices: [{ message: { content: 'ok' } }], usage: { prompt_tokens: 1, completion_tokens: 1, total_tokens: 2 } };
+// estadoPropia: con qué responde Groq a la clave de la persona.
+async function conRed(fn, estadoModelos = 200, estadoPropia = 200) {
+  const original = global.fetch, claves = []; const restaurar = silenciar();
   global.fetch = async (url, o) => {
-    assert.match(String(url), /^https:\/\/api\.groq\.com\//); claves.add(o.headers.Authorization);
+    if (/tavily/.test(url)) { claves.push('tavily'); return { ok: true, status: 200, json: async () => ({ results: [{ url: 'https://a.cl', title: 'A', content: 'x' }] }) }; }
+    assert.match(String(url), /^https:\/\/api\.groq\.com\//);
     if (/models$/.test(url)) return { ok: estadoModelos === 200, status: estadoModelos, json: async () => ({ data: [{ id: 'openai/gpt-oss-120b' }] }) };
-    return { status: 200, json: async () => ({ choices: [{ message: { content: 'ok' } }], usage: { prompt_tokens: 1, completion_tokens: 1, total_tokens: 2 } }) };
+    const suya = o.headers.Authorization === 'Bearer ' + CLAVE; claves.push(suya ? 'suya' : 'plataforma'); const status = suya ? estadoPropia : 200;
+    return { status, ok: status === 200, json: async () => (status === 200 ? ok : {}) };
   };
-  try { return { r: await fn().catch(e => e), claves: [...claves] }; } finally { global.fetch = original; restaurar(); }
+  try { return { r: await fn().catch(e => e), claves }; } finally { global.fetch = original; restaurar(); }
 }
 const mw = cupoIA('sophia', () => true);
-const pedir = (token, ruta) => new Promise(ok => {
-  const req = { headers: { authorization: 'Bearer ' + token }, body: {} };
-  const res = { setHeader() {}, status(c) { this.codigo = c; return this; }, json(b) { ok({ codigo: this.codigo, cuerpo: b }); } };
-  mw(req, res, async () => ok({ codigo: 200, dato: await ruta() }));
+const pedir = (token, ruta) => new Promise(listo => {
+  const cab = {}, req = { path: '/api/sophia/evaluate', headers: token ? { authorization: 'Bearer ' + token } : {}, body: {}, socket: {} };
+  const res = { statusCode: 200, setHeader(k, v) { cab[k] = v; }, status(c) { this.statusCode = c; return this; }, json(b) { listo({ codigo: this.statusCode, cuerpo: b, ia: cab['X-LD-IA'] }); } };
+  propia.middleware(req, res, () => mw(req, res, async () => { try { res.json({ dato: await ruta() }); } catch (e) { res.status(e.status || 500).json({ error: e.message, code: e.code }); } }));
 });
 
 test('se guarda cifrada y nunca se devuelve completa', async () => {
@@ -44,26 +50,66 @@ test('se guarda cifrada y nunca se devuelve completa', async () => {
 test('una clave mal escrita no sale del servidor, y una rechazada no se guarda', async () => {
   const mala = await conRed(() => servicio.saveForUser('beto', 'hola'));
   assert.equal(mala.r.code, 'GROQ_KEY_INVALID'); assert.equal(mala.claves.length, 0);
+  assert.match((await conRed(() => servicio.saveForUser('beto', 'xai-' + 'a'.repeat(30)))).r.message, /Grok, con k/);
   assert.equal((await conRed(() => servicio.saveForUser('beto', CLAVE), 401)).r.code, 'GROQ_KEY_INVALID');
   assert.equal(await servicio.getForUser('beto'), null);
 });
-test('con el cupo agotado sigue solo con su clave, sin costo para la plataforma', async () => {
-  await pedir('ana', async () => 'plataforma'); guardados.length = 0;
-  const { r, claves } = await conRed(() => pedir('ana', () => askVertex('hola', undefined, 20000)));
-  assert.deepEqual(r, { codigo: 200, dato: 'ok' });
-  assert.deepEqual(claves, ['Bearer ' + CLAVE]);
-  assert.deepEqual(guardados.map(g => [g.provider, g.estimatedCostUsd]), [['groq_personal', 0]]);
-  const b = await conRed(() => pedir('ana', () => askVertexWithSearch('p').catch(e => e.motivo)));
-  assert.equal(b.r.dato, 'busqueda'); assert.equal(b.claves.length, 0);
+test('con clave guardada se usa siempre, desde la primera vez, sin descontar del cupo ni costar a la plataforma', async () => {
+  guardados.length = 0;
+  for (let i = 0; i < 3; i++) {
+    const { r, claves } = await conRed(() => pedir('ana', () => askVertex('hola', undefined, 20000)));
+    assert.deepEqual([r.codigo, r.cuerpo, r.ia], [200, { dato: 'ok' }, 'propia']); assert.deepEqual(claves, ['suya']);
+  }
+  assert.deepEqual([...new Set(guardados.map(g => g.provider + g.estimatedCostUsd))], ['groq_personal0']);
+  assert.equal(Object.keys(cuentas).filter(k => /sophia_ia_cuenta/.test(k)).length, 0, 'el tope de Sophia aquí es 1 y no se tocó');
 });
-test('sin clave guardada, o con la función apagada, se responde el aviso de siempre', async () => {
+test('si su cuenta de Groq llega al límite, la misma solicitud sigue con el crédito común y ahí sí descuenta', async () => {
+  let x = await conRed(() => pedir('ana', async () => [await askVertex('uno', undefined, 20000), await askVertex('dos', undefined, 20000)]), 200, 429);
+  assert.deepEqual([x.r.codigo, x.r.ia], [200, 'comun;falla=limite']); assert.deepEqual(x.claves, ['suya', 'plataforma', 'plataforma'], 'no insiste con la clave agotada');
+  x = await conRed(() => pedir('ana', () => askVertex('tres', undefined, 20000)), 200, 429);
+  assert.deepEqual([x.r.codigo, x.r.cuerpo.code, x.claves], [429, 'AI_PERSON_LIMIT_REACHED', ['suya']], 'una clave agotada no da uso ilimitado de la plataforma');
+  x = await conRed(() => pedir('ana', () => askVertex('cuatro', undefined, 20000)), 200, 401); assert.equal(x.r.cuerpo.clave.falla, 'clave');
+});
+test('Sophia verifica hechos igual: Tavily busca y la cuenta de la persona lee', async () => {
+  process.env.TAVILY_API_KEY = 't';
+  const { r, claves } = await conRed(() => pedir('ana', () => askVertexWithSearch('p', undefined, 20000)));
+  delete process.env.TAVILY_API_KEY; assert.equal(r.cuerpo.dato.text, 'ok'); assert.equal(r.cuerpo.dato.sources.length, 1); assert.deepEqual(claves, ['tavily', 'suya']);
+});
+test('el límite dice qué pasó y si se puede seguir con una clave', async () => {
   await pedir('beto', async () => 1);
-  assert.equal((await pedir('beto')).cuerpo.error, MENSAJE_CLAVE);
-  const secreto = process.env.USER_KEYS_SECRET; delete process.env.USER_KEYS_SECRET;
-  assert.equal((await pedir('ana')).cuerpo.error, MENSAJE_CUENTA);
-  process.env.USER_KEYS_SECRET = secreto;
+  let r = await pedir('beto', async () => 1); assert.equal(r.cuerpo.error, MENSAJE_CLAVE); assert.deepEqual(r.cuerpo.clave, { caso: 'persona', puedeUsar: true, requiereSesion: false, falla: undefined });
+  const j = process.env.JWT_SECRET; delete process.env.JWT_SECRET; r = await pedir('beto', async () => 1); process.env.JWT_SECRET = j;
+  assert.equal(r.cuerpo.error, MENSAJE_CUENTA); assert.equal(r.cuerpo.clave.puedeUsar, false);
+  const caso = (path, status, cuerpo) => new Promise(listo => { const res = { statusCode: status, setHeader() {}, json: listo }; propia.middleware({ path }, res, () => res.json(cuerpo)); });
+  assert.equal((await caso('/api/clio/x', 502, { motivo: 'cuota' })).clave.caso, 'llena'); assert.equal((await caso('/api/x', 429, { code: 'AI_DAILY_LIMIT_REACHED' })).clave.caso, 'plataforma');
+  assert.equal((await caso('/api/agora/x', 429, { code: 'AI_DAILY_LIMIT_REACHED' })).clave.puedeUsar, false, 'Ágora no usa claves personales');
+  assert.equal((await caso('/api/clio/lobby', 429, { error: 'Demasiadas búsquedas seguidas', limite: true })).clave, undefined, 'otros límites no son de IA');
+});
+test('agregar después una llave de cifrado propia no pierde las claves guardadas', async () => {
+  process.env.USER_KEYS_SECRET = 'ab'.repeat(32); assert.equal(await servicio.getForUser('ana'), CLAVE); delete process.env.USER_KEYS_SECRET;
+});
+test('solo se llama más simple a un modelo que lo es', () => {
+  assert.deepEqual(['openai/gpt-oss-120b', 'gemini-3.6-flash', 'mistral-large-latest'].filter(propia.esSimple), []);
+  assert.deepEqual(['openai/gpt-oss-20b', 'gemini-3.5-flash-lite', 'mistral-small-latest', 'llama-3.1-8b-instant'].filter(m => !propia.esSimple(m)), []);
+});
+test('dos personas a la vez nunca comparten clave', async () => {
+  const [a, b] = await Promise.all([propia.usar('A', null, async () => { await new Promise(r => setTimeout(r, 5)); return propia.actual(); }), propia.usar('B', null, async () => propia.actual())]); assert.deepEqual([a, b, propia.actual()], ['A', 'B', null]);
+});
+test('Clío usa la clave de la persona y avisa si respondió un modelo más simple por falta de cupo', async () => {
+  const { pedirJSON } = cargar('logodemocracy-api/src/services/clio/iaClio.js'), original = global.fetch, visto = [], restaurar = silenciar();
+  global.fetch = async (u, o) => { const m = JSON.parse(o.body).model, suya = o.headers.Authorization === 'Bearer ' + CLAVE; visto.push((suya ? 'suya ' : '') + m); const st = suya ? 429 : /120b/.test(m) ? 429 : 200; return { ok: st === 200, status: st, json: async () => (st === 200 ? { choices: [{ message: { content: '{"a":1}' } }], usage: {} } : {}) }; };
+  const cab = {}, res = { statusCode: 200, setHeader(k, v) { cab[k] = v; }, json() {} };
+  try { await new Promise(listo => propia.middleware({ path: '/api/clio/x' }, res, () => propia.usar(CLAVE, async () => true, async () => { await pedirJSON({ etapa: 'x', mensajes: [], leer: j => j }); res.json({}); listo(); }))); } finally { global.fetch = original; restaurar(); }
+  assert.deepEqual(visto, ['suya openai/gpt-oss-120b', 'openai/gpt-oss-120b', 'openai/gpt-oss-20b']); assert.equal(cab['X-LD-IA'], 'comun;simple=cupo;falla=limite');
 });
 test('al borrarla deja de usarse', async () => {
   await servicio.deleteForUser('ana');
   assert.equal(await servicio.getForUser('ana'), null);
+});
+
+test('la guía está en cada página con IA, y es la misma pieza', () => {
+  const fs = require('fs'), path = require('path'), leer = p => fs.readFileSync(path.join(__dirname, '..', '..', p), 'utf8');
+  for (const p of ['sophia', 'logos', 'clio', 'en-que-se-parece', 'archive-template', 'lector-libros', 'principia', 'rey-filosofo', 'agora']) assert.match(leer(`pages/${p}.html`), /ClavePropia\.js\?v=2/, p);
+  assert.equal(leer('assets/js/platform/ui/ClavePropia.js'), leer('public/assets/js/platform/ui/ClavePropia.js')); assert.match(leer('pages/rey-filosofo.html'), /data-view="mi-clave"/);
+  assert.ok(fs.statSync(path.join(__dirname, '..', '..', 'public/assets/clave/groq-1.webp')).size > 1000);
 });

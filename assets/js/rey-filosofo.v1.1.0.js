@@ -1378,7 +1378,11 @@ function renderProfileView(root) {
       </section>
 
       <section class="rf2-panel" id="rfCorreo" hidden></section>
-      <section class="rf2-panel" id="rfClavePropia" hidden></section>
+      <section class="rf2-panel">
+        <h2 class="rf2-h2">Tu clave de IA</h2>
+        <p>Puedes usar la IA con tu propio cupo gratuito.</p>
+        <button type="button" class="rf2-btn" data-rf-nav="mi-clave">Ver mi clave de IA</button>
+      </section>
 
       <div id="profileMessage" class="profile-message"></div>
 
@@ -1390,7 +1394,6 @@ function renderProfileView(root) {
   `;
 
   if (window.LDCorreoConfirmado) LDCorreoConfirmado.montar(document.getElementById('rfCorreo'));
-  if (window.LDClavePropia) LDClavePropia.montar(document.getElementById('rfClavePropia'));
 
   var editBtn = document.getElementById('profileEdit');
   if (editBtn) {
@@ -1837,9 +1840,20 @@ var views = {
       }
     },
 
+    'mi-clave': {
+      title: 'Rey Filósofo — Mi clave de IA',
+      render: function() {
+        return '<div class="view rf2"><header class="rf2-head"><div class="view-eyebrow">Tu espacio</div><h1 class="view-title">Usa la IA con tu propio cupo</h1><p class="rf2-lead">LogoDemocracy comparte un crédito diario de IA entre todas las personas. Con tu propia clave gratuita de Groq, no dependes de él.</p></header><section id="rfMiClave"></section></div>';
+      },
+      onEnter: function() {
+        if (window.LDClavePropia) LDClavePropia.montar(document.getElementById('rfMiClave'));
+      }
+    },
+
     inicio: {
       title: 'Rey Filósofo — Inicio',
       onEnter: function() {
+        if (window.LDClavePropia) LDClavePropia.sugerir(document.getElementById('rf-clave-sug'));
         var updateCta = function() {
           if (typeof CurrentUser === 'undefined') return;
           var cta = document.getElementById('rf-cta-crear-cuenta');
@@ -1871,6 +1885,8 @@ var views = {
             <section class="rf-next" id="rf-next" aria-live="polite"></section>
 
             <section class="rf2-section" id="rf-progreso" hidden></section>
+
+            <section class="rf2-cta" id="rf-clave-sug" style="display:none"></section>
 
             <section class="rf2-section">
               <h2 class="rf2-h2">Cómo funciona</h2>
@@ -2348,7 +2364,7 @@ var views = {
 
     // Establecer la vista inicial (#biblioteca, #perfil-aprendizaje… abren esa pestaña)
     var rfHash = (location.hash || '').replace('#', '');
-    navigateTo(['perfil-aprendizaje', 'insignias', 'usuario'].indexOf(rfHash) >= 0 ? rfHash : (rfHash === 'biblioteca' ? 'biblioteca' : 'inicio'));
+    navigateTo(['perfil-aprendizaje', 'insignias', 'usuario', 'mi-clave'].indexOf(rfHash) >= 0 ? rfHash : (rfHash === 'biblioteca' ? 'biblioteca' : 'inicio'));
 
     // Exponer funciones necesarias globalmente para interactuar desde el HTML u otros scripts
     window.ReyFilosofo = {

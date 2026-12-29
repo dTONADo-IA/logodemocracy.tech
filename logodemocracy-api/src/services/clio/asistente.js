@@ -49,16 +49,19 @@ function extraerJSON(txt) {
 
 async function conversar({ mensaje, historial, contexto, config }) {
   const clave = process.env.GROQ_API_KEY, claveG = require('../../../../modules/geminiActivo')() ? process.env.GEMINI_API_KEY : null;
-  if (!clave && !claveG) throw Object.assign(new Error('El asistente aún no está activado en el servidor (faltan las claves de IA).'), { status: 503 });
+  if (!clave && !claveG && !require('../../../../modules/clavePropia').actual()) throw Object.assign(new Error('El asistente aún no está activado en el servidor (faltan las claves de IA).'), { status: 503 });
   const msgs = [{ role: 'system', content: require('../../../../modules/idiomaIA').agregarAlSistema(sistema(contexto, config)) }]
     .concat((historial || []).slice(-10).map(m => ({ role: m.rol === 'ia' ? 'assistant' : 'user', content: String(m.texto || '').slice(0, 1200) })))
     .concat([{ role: 'user', content: String(mensaje).slice(0, 1200) }]);
   let ultimoError = null, sinPresupuesto = null;
   const intentos = (clave ? MODELOS.map(m => ({ url: GROQ_URL, key: clave, modelo: m, prov: 'Groq' })) : [])
     .concat(claveG ? [{ url: GEMINI_URL, key: claveG, modelo: GEMINI_MODELO, prov: 'Gemini' }] : []);
-  let saltarGroq = false;
+  const clavePropia = require('../../../../modules/clavePropia'), personal = clavePropia.actual();
+  if (personal) intentos.unshift({ url: GROQ_URL, key: personal, modelo: 'openai/gpt-oss-120b', prov: 'groq_personal' });
+  let saltarGroq = false, sinCupo = false;
   for (const { url, key, modelo, prov } of intentos) {
     if (saltarGroq && prov === 'Groq') continue;
+    if (personal && prov !== 'groq_personal' && !await clavePropia.permitirComun()) throw clavePropia.limitePersona();
     const maxTokens = prov === 'Gemini' ? 2000 : 700;
     try {
       const r = await conPresupuesto({ modulo: 'clio', etapa: 'clio_asistente', proveedor: prov.toLowerCase(), modelo, mensajes: msgs, maxTokens }, async () => {
@@ -74,9 +77,13 @@ async function conversar({ mensaje, historial, contexto, config }) {
         } catch (e) { return { status: 0, vencida: e.name === 'AbortError', error: e }; }
         finally { clearTimeout(t); }
       });
+      if (r.status !== 200 && prov === 'groq_personal') clavePropia.fallo(clavePropia.motivoDe(r.status));
+      if (r.status === 429) sinCupo = true;
       if (r.error) { ultimoError = r.error; continue; }
       if (r.status !== 200) { ultimoError = new Error(prov + ' ' + r.status); if (r.status === 429 && prov === 'Groq') saltarGroq = true; continue; }
       const j = r.j;
+      clavePropia.anotar(prov === 'groq_personal' ? 'propia' : 'comun');
+      if (prov !== 'groq_personal' && clavePropia.esSimple(modelo)) clavePropia.simple(sinCupo ? 'cupo' : 'otro');
       const out = extraerJSON(j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content);
       let respuesta = String((out && out.respuesta) || '').slice(0, 1200) || 'No entendí bien. ¿Me cuentas qué quieres investigar?';
       // El asistente no afirma conductas: si su texto usa palabras que las imputan, se advierte a la persona.
@@ -90,7 +97,7 @@ async function conversar({ mensaje, historial, contexto, config }) {
     } catch (e) { ultimoError = e; if (e.code === 'AI_DAILY_LIMIT_REACHED') sinPresupuesto = e; }
   }
   if (sinPresupuesto) throw sinPresupuesto;
-  throw Object.assign(new Error('El asistente no respondió (' + (ultimoError ? ultimoError.message : 'sin detalle') + '). Intenta de nuevo en un momento.'), { status: 502 });
+  throw Object.assign(new Error('El asistente no respondió (' + (ultimoError ? ultimoError.message : 'sin detalle') + '). Intenta de nuevo en un momento.'), { status: 502, ...(sinCupo ? { motivo: 'cuota' } : {}) });
 }
 
 module.exports = { conversar, _sistema: sistema, _extraerJSON: extraerJSON };

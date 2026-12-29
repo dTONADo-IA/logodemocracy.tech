@@ -139,9 +139,19 @@ function extraerJSON(txt) {
   return null;
 }
 
-async function llamar(msgs, { json, max_tokens, temperature, idioma, modulo, etapa, prioritario, solo, esperaMs, evitar }) {
+// Con clave personal atiende primero la persona; si no puede, sigue el crédito común con el tiempo que quede.
+async function llamar(msgs, o) {
+  const clavePropia = require('../../../../modules/clavePropia'), personal = o.modulo === 'agora' ? null : clavePropia.actual();
+  if (!personal) { const r = await llamarCon(msgs, o); clavePropia.anotar('comun'); return r; }
+  const fin = o.esperaMs ? Date.now() + o.esperaMs : 0;
+  try { const r = await llamarCon(msgs, Object.assign({}, o, o.esperaMs ? { esperaMs: Math.max(8000, Math.round(o.esperaMs * 0.6)) } : {}), personal); clavePropia.anotar('propia'); return r; }
+  catch (e) { if (!e.sinModelo) clavePropia.fallo(e.falla || 'otro'); }
+  if (!await clavePropia.permitirComun()) throw clavePropia.limitePersona();
+  const r = await llamarCon(msgs, Object.assign({}, o, fin ? { esperaMs: Math.max(3000, fin - Date.now()) } : {})); clavePropia.anotar('comun'); return r;
+}
+async function llamarCon(msgs, { json, max_tokens, temperature, idioma, modulo, etapa, prioritario, solo, esperaMs, evitar }, personal) {
   if (idioma !== false) msgs = require('../../../../modules/idiomaIA').aplicarAMensajes(msgs);
-  const personal = require('../../../../modules/clavePropia').actual();
+  const clavePropia = require('../../../../modules/clavePropia');
   const lista = personal ? [propia(personal)] : activos().filter(p => !solo || solo.includes(p.id));
   const fin = esperaMs ? Date.now() + esperaMs : 0;   // esperaMs es el tiempo total, aunque atiendan varios
   if (!lista.length) throw Object.assign(new Error('La IA de este módulo aún no está activada en el servidor.'), { status: 503 });
@@ -150,7 +160,7 @@ async function llamar(msgs, { json, max_tokens, temperature, idioma, modulo, eta
   const orden = lista.filter(p => !(estado[p.id] && estado[p.id].hasta > ahora))
     .concat(lista.filter(p => estado[p.id] && estado[p.id].hasta > ahora));
   const fallos = [], gasto = { modulo, etapa, prioritario, esperaMs };
-  let sinPresupuesto = null;
+  let sinPresupuesto = null, sinCupo = false, falla = '';
   for (const p of orden) {
     if (fin) { gasto.esperaMs = fin - Date.now(); if (fallos.length && gasto.esperaMs < 3000) break; }
     const modelo = await modeloPara(p, evitar);
@@ -173,6 +183,7 @@ async function llamar(msgs, { json, max_tokens, temperature, idioma, modulo, eta
     if (r.status === 200) {
       const txt = r.j && r.j.choices && r.j.choices[0] && r.j.choices[0].message && r.j.choices[0].message.content;
       if (txt) {
+        if (!personal && clavePropia.esSimple(modelo)) clavePropia.simple(sinCupo || sinPresupuesto ? 'cupo' : 'otro');
         if (!json) return { texto: txt, modelo, proveedor: p.id };
         const datos = extraerJSON(txt);
         if (datos) return { datos, modelo, proveedor: p.id };
@@ -180,15 +191,17 @@ async function llamar(msgs, { json, max_tokens, temperature, idioma, modulo, eta
       }
       fallos.push(p.nombre + ': respuesta vacía'); continue;
     }
+    if (r.status === 429) sinCupo = true;
+    falla = clavePropia.motivoDe(r.status);
     const e = estado[p.id] || (estado[p.id] = {});
     if (r.status === 404) e.modelo = null;          // modelo retirado: volver a elegir
     if (!personal && (r.status === 429 || r.status >= 500 || r.status === 0)) e.hasta = Date.now() + DESCANSO_MS;
     fallos.push(p.nombre + ': ' + (r.status === 429 ? 'muchas peticiones' : (r.error || ('código ' + r.status))));
   }
   if (sinPresupuesto) throw sinPresupuesto;
-  if (evitar && evitar.length && !fallos.length) throw Object.assign(new Error('Ahora no hay otro modelo de IA disponible para una segunda lectura.'), { status: 503 });
-  if (personal) throw Object.assign(new Error('Tu clave de Groq no respondió. Revísala en «Mi cuenta» o vuelve mañana.'), { status: 503 });
-  throw Object.assign(new Error('La IA está muy ocupada en este momento (' + fallos.join('; ') + '). Intenta de nuevo en un minuto.'), { status: 503 });
+  if (evitar && evitar.length && !fallos.length) throw Object.assign(new Error('Ahora no hay otro modelo de IA disponible para una segunda lectura.'), { status: 503, sinModelo: true });
+  if (personal) throw Object.assign(new Error('Tu clave de Groq no respondió.'), { status: 503, falla });
+  throw Object.assign(new Error('La IA está muy ocupada en este momento (' + fallos.join('; ') + '). Intenta de nuevo en un minuto.'), { status: 503, ...(sinCupo ? { motivo: 'cuota' } : {}) });
 }
 
 // La prueba gasta IA: su resultado se guarda 10 minutos.
