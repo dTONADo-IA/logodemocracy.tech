@@ -386,3 +386,4 @@ ul.cr-fu { display: flex; flex-wrap: wrap; gap: 4px 18px; font-size: 15px; }
 .cr-comp b { display: block; font-size: 18px; line-height: 1.35; overflow-wrap: anywhere; }
 .cr-hilo { margin: 14px 0; overflow-wrap: anywhere; }
 #crPlan > h2 { margin-top: 28px; }
+.cr-s--regla { border-style: dashed; }

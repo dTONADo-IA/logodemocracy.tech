@@ -198,3 +198,29 @@ test('lobby por empresa: si el registro no la encuentra entre las representadas,
   global.fetch = async u => { q.push(decodeURIComponent(u)); const l = /c:datosRepresentados \?x/.test(q.at(-1)) ? [] : [fila('a1', '2026-01-05'), fila('a2', '2026-03-05')]; return { ok: true, text: async () => JSON.stringify({ results: { bindings: l } }) }; };
   try { const r = await L.buscarLobbyEmpresa({ nombre: "Enel' }", fecha: '2026-03-01', dias: 105 }); assert.equal(q.length, 2); assert.deepEqual(r.audiencias.map(a => a.id), ['a2', 'a1']); assert.equal(r.total, 2); assert.doesNotMatch(q[0], /Enel' \}/); } finally { global.fetch = f; }
 });
+
+/* Lo que pasó con la IA real el 28 de diciembre de 2026: encontró todo y dijo que nada servía. */
+const LUZ = [
+  { texto: 'Audiencia de lobby con Subsecretario de Energía. Figura: Enel. Materia: Proyecto de protección tarifaria eléctrica', fecha: '2026-06-10', fuente: 'InfoLobby', tipo: 'lobby' },
+  { texto: 'Audiencia de lobby con Director de Obras. Figura: Enel. Materia: Permiso de uso de un estacionamiento', fecha: '2026-06-20', fuente: 'InfoLobby', tipo: 'lobby' },
+  { texto: 'Noticia: «Gobierno ingresa proyecto para evitar alza de cuentas de la luz». Resumen: Enel y Saesa pidieron conocer el detalle de las tarifas eléctricas', fecha: '2026-06-22', fuente: 'medio.cl', tipo: 'prensa' },
+  { texto: 'Proyecto de ley «Establece protección tarifaria eléctrica» (boletín 1-08)', fecha: '2026-06-22', fuente: 'Cámara', tipo: 'congreso' },
+  { texto: 'Proyecto de ley que cambia la fecha de la cuenta pública presidencial', fecha: '2026-06-21', fuente: 'Cámara', tipo: 'congreso' }];
+const BL = { comprobacion: 'Se presentó un proyecto de ley para limitar aumentos y aún está en trámite', pregunta: Q, hipotesis: HIP, hechos: LUZ, empresas: ['Enel', 'Saesa'], temas: ['tarifas eléctricas', 'cuentas de luz'] };
+test('las coincidencias salen por regla: misma empresa y mismo tema, con sus días de diferencia y sin hablar de causas', () => {
+  const l = G._coincidencias(G._hechosDe(LUZ), BL.empresas, Q + ' ' + BL.temas.join(' '));
+  assert.deepEqual(l.map(x => x.hechos), [[0, 2], [3, 2]]); assert.match(l[0].texto, /^Enel tuvo una audiencia de lobby con Subsecretario de Energía el 10 de junio de 2026, 12 días antes de la noticia «Gobierno ingresa/); assert.match(l[1].texto, /el mismo día de la noticia/);
+  assert.ok(l.every(x => x.sentido === 'contexto' && x.regla)); assert.doesNotMatch(JSON.stringify(l), /estacionamiento|pública presidencial|porque|causó/);
+  assert.deepEqual(G._coincidencias(G._hechosDe(LUZ), [], 'la contaminación de un río'), []);
+});
+test('si la IA dice que nada sirve, se le muestran los hechos del tema; y si insiste, quedan las coincidencias', async () => {
+  const nada = resp([], { pertinentes: [] }), si = { revision: [{ n: 1, respaldado: true, mismo_tema: true, inclina: 'favor' }] };
+  let x = await conIA([nada, resp([{ texto: 'El Gobierno ingresó un proyecto para evitar el alza de las cuentas de la luz', hechos: ['H3', 'H4'], sentido: 'favor' }]), si], () => G.enfoque(BL));
+  assert.match(x.pedidos[1][1].content, /Estos hechos sí tratan del tema: H1, H3, H4\./); assert.equal(x.r.estado, 'cumple'); assert.equal(x.r.conclusiones.length, 1);
+  x = await conIA([nada, nada], () => G.enfoque(BL));
+  assert.deepEqual([x.r.conclusiones.length, x.r.estado, x.r.cruce, x.r.pertinentes.includes(4)], [2, 'sin_info', true, false]);
+});
+test('siempre hay una comprobación que une a quien gana con quien decide', () => {
+  const l = G._leerPlan({ comprobaciones: [{ texto: 'Se presentó una ley para limitar las alzas y quedó detenida', frase: 'ley alza luz', fuentes: ['leyes'] }, { texto: 'El Congreso habló del alza y no hizo nada', frase: 'congreso alza luz', fuentes: ['disc'] }] }, Q, HIP, ['tarifas eléctricas']).comprobaciones;
+  assert.equal(l.length, 3); assert.match(l[0].texto, /se reunieron con las autoridades/); assert.deepEqual([l[0].id, l[0].frase], ['c1', 'tarifas eléctricas']);
+});

@@ -2,7 +2,7 @@
 // `leer` valida la respuesta: si devuelve null o lanza un error, se intenta con el modelo siguiente.
 // El registro anota la etapa, el modelo y el tipo de rechazo, nunca los textos.
 'use strict';
-async function pedirJSON({ etapa, mensajes, leer, maxTokens = 1500, ms = 12000, hasta = Date.now() + 50000 }) {
+async function pedirJSON({ etapa, mensajes, leer, maxTokens = 1500, ms = 12000, hasta = Date.now() + 50000, esfuerzo = 'low' }) {
   const { conPresupuesto } = require('../../../../modules/presupuestoIA');
   const groq = process.env.GROQ_API_KEY, gemini = require('../../../../modules/geminiActivo')() ? process.env.GEMINI_API_KEY : null, intentos = [];
   if (groq) for (const m of [process.env.CLIO_GROQ_MODEL, 'openai/gpt-oss-120b', 'openai/gpt-oss-20b'].filter(Boolean)) intentos.push({ prov: 'groq', url: 'https://api.groq.com/openai/v1/chat/completions', clave: groq, modelo: m, maxTokens, ms });
@@ -15,7 +15,7 @@ async function pedirJSON({ etapa, mensajes, leer, maxTokens = 1500, ms = 12000, 
         const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), Math.min(x.ms, queda));
         try {
           const resp = await fetch(x.url, { method: 'POST', signal: ctl.signal, headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + x.clave },
-            body: JSON.stringify({ model: x.modelo, messages: mensajes, temperature: 0.3, max_tokens: x.maxTokens, response_format: { type: 'json_object' }, ...(/gpt-oss|gemini/.test(x.modelo) ? { reasoning_effort: 'low' } : {}) }) });
+            body: JSON.stringify({ model: x.modelo, messages: mensajes, temperature: 0.3, max_tokens: x.maxTokens, response_format: { type: 'json_object' }, ...(/gpt-oss|gemini/.test(x.modelo) ? { reasoning_effort: esfuerzo } : {}) }) });
           const j = resp.ok ? await resp.json() : null;
           // Solo el código del error: el mensaje del proveedor puede traer parte de lo escrito.
           const e = resp.ok ? null : await Promise.resolve().then(() => resp.json()).catch(() => null), cod = e && e.error && e.error.code;
@@ -25,7 +25,7 @@ async function pedirJSON({ etapa, mensajes, leer, maxTokens = 1500, ms = 12000, 
       });
       const txt = r.j && r.j.choices && r.j.choices[0] && r.j.choices[0].message && r.j.choices[0].message.content;
       let j = null; if (txt) try { j = JSON.parse(txt); } catch (e) { const m = String(txt).match(/\{[\s\S]*\}/); try { j = m && JSON.parse(m[0]); } catch (e2) { j = null; } }
-      const bueno = j && leer(j);
+      const bueno = j && leer(j, x.modelo);
       if (bueno) return bueno;
       ultimo = r.error || new Error(r.status === 200 ? 'respuesta sin respaldo suficiente' : x.prov + ' ' + r.status + (r.codigo ? ' ' + r.codigo : ''));
     } catch (e) { ultimo = e; }

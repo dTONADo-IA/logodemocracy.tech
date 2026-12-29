@@ -75,7 +75,7 @@ router.post('/guia', db, async (req, res) => {
 /* ---------- Salud (solo sí/no; nunca muestra valores) ---------- */
 router.get('/salud', (req, res) => {
   res.set('Cache-Control', 'no-store');
-  res.json({ rapida: 4, groq: !!process.env.GROQ_API_KEY, tavily: !!process.env.TAVILY_API_KEY, mongo: !!(process.env.MONGODB_URI || process.env.MONGO_URI), indice: (() => { try { return require('../services/clio/data/indice-proyectos.json').proyectos.length; } catch (e) { return 0; } })() });
+  res.json({ rapida: 5, groq: !!process.env.GROQ_API_KEY, tavily: !!process.env.TAVILY_API_KEY, mongo: !!(process.env.MONGODB_URI || process.env.MONGO_URI), indice: (() => { try { return require('../services/clio/data/indice-proyectos.json').proyectos.length; } catch (e) { return 0; } })() });
 });
 
 /* ---------- Fuentes en vivo (sin base de datos) ---------- */

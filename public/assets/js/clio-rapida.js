@@ -204,9 +204,9 @@ window.ClioRapida = function (c) {
   // Cada fuente aporta por turnos, para que una sola no llene la lista. Lo que trajo el hilo va primero.
   function reunir(id) {
     var fs = todasDe(id), l = [], v = {}, n, hay = true; fs = fs.filter(function (f) { return /^h/.test(f); }).concat(fs.filter(function (f) { return !/^h/.test(f); }));
-    for (n = 0; hay && l.length < 24; n++) {
+    for (n = 0; hay && l.length < 20; n++) {
       hay = false;
-      fs.forEach(function (f) { var x = ((R.res[f] || {}).items || [])[n]; if (!x || n >= CUPO[clase(f)]) return; hay = true; var k = clase(f) + (x.cuenta ? '=' : ':') + x.url; if (!v[k] && l.length < 24) { v[k] = 1; l.push(f + ':' + n); } });
+      fs.forEach(function (f) { var x = ((R.res[f] || {}).items || [])[n]; if (!x || n >= CUPO[clase(f)]) return; hay = true; var k = clase(f) + (x.cuenta ? '=' : ':') + x.url; if (!v[k] && l.length < 20) { v[k] = 1; l.push(f + ':' + n); } });
     }
     return l;
   }
@@ -224,7 +224,7 @@ window.ClioRapida = function (c) {
       E.claves = reunir(id);
       if (!E.claves.length) return { vacio: true };
       E.estado = 'pensando'; pintarEstado();
-      return api('/rapida/enfoque', { method: 'POST', body: { enfoque: comp(id) ? '' : id, comprobacion: comp(id) ? enfoque(id).nombre : '', pregunta: R.q, hipotesis: R.hip, hechos_enfoques: R.orden.filter(function (x) { return x !== id; }), hechos: E.claves.map(function (k) { return paraIA(k.split(':')[0], dato(k)); }) } })
+      return api('/rapida/enfoque', { method: 'POST', body: { enfoque: comp(id) ? '' : id, comprobacion: comp(id) ? enfoque(id).nombre : '', pregunta: R.q, hipotesis: R.hip, temas: palabras(), empresas: R.hilo.empresas, hechos_enfoques: R.orden.filter(function (x) { return x !== id; }), hechos: E.claves.map(function (k) { return paraIA(k.split(':')[0], dato(k)); }) } })
         .catch(function (e) { return { fallo: LDEspera.texto(e) }; });
     }).then(function (r) {
       if (!r || R !== mia || R.enf[id] !== E) return;
@@ -233,7 +233,7 @@ window.ClioRapida = function (c) {
       else if (r.vacio) E.vacio = true;
       else {
         E.usa = r.pertinentes.map(function (n) { return E.claves[n]; }).filter(Boolean); E.lectura = r.lectura; E.veredicto = r.estado || ''; E.cruce = !!r.cruce; E.falta = r.falta; E.pregunta = r.pregunta; E.siguiente = r.siguiente;
-        E.concl = r.conclusiones.map(function (x) { return { t: x.texto, s: x.sentido, k: x.hechos.map(function (n) { return E.claves[n]; }) }; });
+        E.concl = r.conclusiones.map(function (x) { return { t: x.texto, s: x.sentido, r: !!x.regla, k: x.hechos.map(function (n) { return E.claves[n]; }) }; });
       }
       E.usa.forEach(function (k) { if (R.marcas[k] === undefined) R.marcas[k] = true; });
       if (R.orden.indexOf(id) < 0) R.orden.push(id);
@@ -288,7 +288,7 @@ window.ClioRapida = function (c) {
   }
   function planear() {
     var mia = R, hip = R.hip; if (R.comp || planeando === hip) return; planeando = hip;
-    api('/rapida/plan', { method: 'POST', body: { pregunta: R.q, hipotesis: R.hip } }).then(function (r) { return r.comprobaciones; }, function () { return []; }).then(function (l) {
+    api('/rapida/plan', { method: 'POST', body: { pregunta: R.q, hipotesis: R.hip, frases: palabras() } }).then(function (r) { return r.comprobaciones; }, function () { return []; }).then(function (l) {
       if (planeando === hip) planeando = null; if (R !== mia || R.hip !== hip) return;
       R.comp = l; guardarR(); var s = document.getElementById('crPlan'); if (s) s.innerHTML = htmlPlan();
     });
@@ -327,8 +327,9 @@ window.ClioRapida = function (c) {
         (co.length ? '<ul class="cr-co">' + co.map(function (o) { return '<li><p data-no-i18n lang="es">' + esc(o.t) + '</p></li>'; }).join('') + '</ul>' : '');
     } else if (!E.usa.length) h += '<p>Revisé lo que trajeron las fuentes y nada trata de verdad de tu pregunta. Eso también es un resultado: no hay información pública a mano, o está con otras palabras.</p>';
     else {
-      h += l.length ? '<p class="cr-lec">' + (e.comp ? VEREDICTO[veredicto(E)] : LECTURA[l.length === E.concl.length ? E.lectura : lectura(l)]) + '</p><ul class="cr-co">' + l.map(function (x) { return '<li><p>' + etiqueta(x.s) + '<span data-no-i18n>' + esc(x.t) + '</span></p><p class="cr-enl">' + enlaces(x.k) + '</p></li>'; }).join('') + '</ul>'
+      h += l.length ? '<p class="cr-lec">' + (e.comp ? VEREDICTO[veredicto(E)] : LECTURA[l.length === E.concl.length ? E.lectura : lectura(l)]) + '</p><ul class="cr-co">' + l.map(function (x) { return '<li><p>' + (x.r ? '<span class="cr-s cr-s--regla">Coincidencia</span> ' : etiqueta(x.s)) + '<span data-no-i18n>' + esc(x.t) + '</span></p><p class="cr-enl">' + enlaces(x.k) + '</p></li>'; }).join('') + '</ul>'
         : (e.comp ? '<p class="cr-lec">' + VEREDICTO.sin_info + '</p>' : '') + '<p>Encontré datos sobre tu tema, pero no alcanzan para sacar una conclusión con respaldo. Míralos abajo.</p>';
+      if (l.some(function (x) { return x.r; })) h += '<p class="ca-help">Una coincidencia dice que dos registros hablan de lo mismo por esos días. No prueba que una cosa haya causado la otra.</p>';
       if (l.length && !E.cruce) h += '<p class="ca-help">No encontré una relación entre fuentes de distinto tipo. Tenlo en cuenta al decidir.</p>';
     }
     if (!E.vacio && !E.fallo) h += htmlHilo(id);
@@ -356,7 +357,7 @@ window.ClioRapida = function (c) {
   // Con conclusiones van las conclusiones; si la IA no respondió, los datos que nombran el tema.
   function hallazgos() {
     var l = todas(), orden = { favor: 0, contra: 0, contexto: 1 };
-    if (l.length) return l.map(function (x) { return { t: x.t, s: x.s, u: urls(x.k), f: x.k.map(function (k) { return clase(k.split(':')[0]) === 'prensa' ? dato(k).sub : dato(k).nota.fuente; }).filter(function (f, k, a) { return a.indexOf(f) === k; }).join(', ') }; }).sort(function (a, b) { return orden[a.s] - orden[b.s]; });
+    if (l.length) return l.map(function (x) { return { t: (x.r ? 'Coincidencia: ' : '') + x.t, s: x.s, u: urls(x.k), f: x.k.map(function (k) { return clase(k.split(':')[0]) === 'prensa' ? dato(k).sub : dato(k).nota.fuente; }).filter(function (f, k, a) { return a.indexOf(f) === k; }).join(', ') }; }).sort(function (a, b) { return orden[a.s] - orden[b.s]; });
     return usados().slice(0, 8).map(function (k) { var x = dato(k), h = paraIA(k.split(':')[0], x), t = clase(k.split(':')[0]) === 'prensa' ? x.nota.texto : h.texto; return { t: (x.fecha && t.indexOf(c.fechaEs(x.fecha)) < 0 ? c.fechaEs(x.fecha) + ': ' : '') + X.corta(t, 420), s: 'contexto', u: [x.url], f: h.fuente }; });
   }
   function datos() {
