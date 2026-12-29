@@ -197,6 +197,14 @@ window.ClioTema = function (c) {
         nota: { texto: 'Se mencionó «' + r.buscado + '» al tratar el proyecto «' + x.titulo + '» (boletín ' + x.boletin + ')', fuente: 'Biblioteca del Congreso Nacional' } };
     });
   }
+  // A dónde se pregunta en cada fuente. Aparte de la pantalla, porque la prueba de punta a punta usa esto mismo.
+  function consulta(f, pal, tema, fe, dias) {
+    var q = encodeURIComponent(pal), suelto = pal.replace(/[,;]/g, ' ');
+    if (deDocs(f)) return { ruta: '/periodista/buscar', op: { method: 'POST', body: { tipo: f === 'oficiales' ? 'base' : f === 'estudios' ? 'estudio' : 'sitio', sitio: f, puzzle: 'control', aFondo: true, pregunta: tema, caso: suelto } } };
+    if (f === 'pagos') return { ruta: '/periodista/dinero', op: { method: 'POST', body: { empresas: pal.split(/[,;]/).map(function (x) { return x.trim(); }).filter(Boolean).slice(0, 2), organismo: '' } } };
+    if (f === 'cifras') return { ruta: '/periodista/datos', op: { method: 'POST', body: { datos: ['campamentos', 'desempleo'], lugar: pal } } };
+    return { ruta: f === 'leyes' ? '/buscar?q=' + encodeURIComponent(suelto) : f === 'prensa' ? '/prensa?fecha=' + fe + '&dias=' + dias + '&q=' + q : f === 'snifa' ? '/sanciones?temas=' + q : '/lobby?fecha=' + fe + '&dias=' + dias + '&temas=' + q };
+  }
   var LIMITE = {
     oficiales: 'Un documento oficial dice lo que ese organismo afirma. Mira su fecha y si después cambió.',
     estudios: 'Un estudio mide lo que midió, en su lugar y su año. No siempre se puede aplicar a tu caso.',
@@ -309,6 +317,7 @@ window.ClioTema = function (c) {
   function repintar() { var y = window.scrollY; mesa(); c.verParecidas(); window.scrollTo(0, y); }
   function hoy(menos) { var d = new Date(); d.setDate(d.getDate() - (menos || 0)); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
   function idNuevo(pre) { return pre + Date.now().toString(36) + Math.random().toString(36).slice(2, 5); }
+  function notaDe(x) { return { texto: x.nota.texto, url: x.url, fuente: x.nota.fuente, fecha: x.anio ? null : x.fecha, tipo_fecha: x.nota.tipo_fecha }; }
   function sumarHecho(o) {
     S.inv.notas.push({ id: idNuevo('n'), capa: 'HECHO', texto: o.texto, url: o.url, fuente: o.fuente, fecha_fuente: o.fecha || null, tipo_fecha: o.tipo_fecha || null, contraste: '', pregunta_id: panel.p });
     c.guardar(true);
@@ -347,12 +356,10 @@ window.ClioTema = function (c) {
       p.periodo = document.getElementById('ctPer').value; p.fecha = document.getElementById('ctFecha').value;
       if (p.periodo === 'fecha') { fe = p.fecha; if (!fe) { document.getElementById('ctFecha').focus(); return; } } else { dias = +p.periodo / 2; fe = hoy(dias); }
     }
-    var tema = S.inv.guia.inquietud, cu = deDocs(p.f) ? { tipo: p.f === 'oficiales' ? 'base' : p.f === 'estudios' ? 'estudio' : 'sitio', sitio: p.f, puzzle: 'control', aFondo: true, pregunta: tema, caso: pal.replace(/[,;]/g, ' ') } : null;
-    var ruta = cu ? '/periodista/buscar' : p.f === 'pagos' ? '/periodista/dinero' : p.f === 'cifras' ? '/periodista/datos' : p.f === 'leyes' ? '/buscar?q=' + encodeURIComponent(pal.replace(/[,;]/g, ' ')) : p.f === 'prensa' ? '/prensa?fecha=' + fe + '&dias=' + dias + '&q=' + encodeURIComponent(pal) : p.f === 'snifa' ? '/sanciones?temas=' + encodeURIComponent(pal) : '/lobby?fecha=' + fe + '&dias=' + dias + '&temas=' + encodeURIComponent(pal);
+    var q = consulta(p.f, pal, S.inv.guia.inquietud, fe, dias), cu = deDocs(p.f);
     ev.target.querySelector('[type=submit]').disabled = true;
     LDEspera.en(document.getElementById('ctRes'), 'buscar', p.f === 'prensa' ? 'Buscando en el archivo de noticias (puede tardar hasta un minuto)…' : p.f === 'lobby' ? 'Consultando el registro de lobby…' : p.f === 'snifa' ? 'Buscando en las sanciones ambientales…' : cu ? 'Buscando y abriendo cada documento para comprobar su fecha…' : p.f === 'pagos' ? 'Revisando los pagos que registra el Estado (puede tardar hasta un minuto)…' : p.f === 'cifras' ? 'Pidiendo las cifras oficiales…' : 'Consultando al Congreso…');
-    var pide = cu ? { method: 'POST', body: cu } : p.f === 'pagos' ? { method: 'POST', body: { empresas: pal.split(/[,;]/).map(function (x) { return x.trim(); }).filter(Boolean).slice(0, 2), organismo: '' } } : p.f === 'cifras' ? { method: 'POST', body: { datos: ['campamentos', 'desempleo'], lugar: pal } } : undefined;
-    api(ruta, pide).then(function (r) { if (r.temas && r.temas.error) throw new Error('InfoLobby no respondió. Intenta de nuevo en un rato.'); p.res = r; p.items = aItems(p.f, r); }).catch(function (e) { p.error = LDEspera.texto(e); })
+    api(q.ruta, q.op).then(function (r) { if (r.temas && r.temas.error) throw new Error('InfoLobby no respondió. Intenta de nuevo en un rato.'); p.res = r; p.items = aItems(p.f, r); }).catch(function (e) { p.error = LDEspera.texto(e); })
       .then(function () { if (panel === p && S.inv && S.tab === 'exp' && document.getElementById('ctPanel')) repintar(); });
   });
   root.addEventListener('click', function (ev) {
@@ -387,7 +394,7 @@ window.ClioTema = function (c) {
       return;
     }
     if (!editable()) return;
-    if (t.hasAttribute('data-ct-guardar')) { var it = panel.items[+t.getAttribute('data-ct-guardar')]; sumarHecho({ texto: it.nota.texto, url: it.url, fuente: it.nota.fuente, fecha: it.anio ? null : it.fecha, tipo_fecha: it.nota.tipo_fecha }); repintar(); }
+    if (t.hasAttribute('data-ct-guardar')) { sumarHecho(notaDe(panel.items[+t.getAttribute('data-ct-guardar')])); repintar(); }
     else if (t.hasAttribute('data-ct-quitar')) { var id = t.getAttribute('data-ct-quitar'); if (!confirm(T('¿Quitar este hecho?'))) return; S.inv.notas = S.inv.notas.filter(function (n) { return n.id !== id; }); repintar(); c.guardar(true); }
     else if (t.hasAttribute('data-ct-editar')) { panel = { editar: t.getAttribute('data-ct-editar') }; repintar(); var ed = root.querySelector('[data-ct-gq]'); if (ed) ed.focus(); }
     else if (a === 'mas-pregunta') { var q = { id: idNuevo('q'), texto: '', fuentes: porDefecto(S.inv.pais) }; S.inv.guia.preguntas.push(q); panel = { editar: q.id }; repintar(); var e2 = root.querySelector('[data-ct-gq]'); if (e2) e2.focus(); }
@@ -400,5 +407,5 @@ window.ClioTema = function (c) {
     }
   });
 
-  return { fuente: fuente, claves: claves, hoy: hoy, aItems: aItems, discItems: discItems, LIMITE: LIMITE, vTema: vTema, recibir: recibir, idioma: idioma, mesa: mesa, camposNota: camposNota, lectura: lectura, preparar: function () { panel = null; return cargarFuentes(); } };
+  return { fuente: fuente, claves: claves, hoy: hoy, aItems: aItems, consulta: consulta, notaDe: notaDe, discItems: discItems, LIMITE: LIMITE, vTema: vTema, recibir: recibir, idioma: idioma, mesa: mesa, camposNota: camposNota, lectura: lectura, preparar: function () { panel = null; return cargarFuentes(); } };
 };

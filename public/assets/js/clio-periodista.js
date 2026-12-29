@@ -48,6 +48,11 @@
   }
   function corto(p, ms) { return new Promise(function (ok, no) { var t = setTimeout(function () { ok(null); }, ms); p.then(function (x) { clearTimeout(t); ok(x); }, function (e) { clearTimeout(t); no(e); }); }); }
 
+  // Un tope por minuto de la IA o un tropiezo se arreglan esperando: la pantalla sigue diciendo que trabaja y se pide una vez más.
+  function conPaciencia(api, ruta, op, espera) {
+    var dormir = espera || function (ms) { return new Promise(function (ok) { setTimeout(ok, ms); }); };
+    return api(ruta, op).catch(function (e) { var d = e && (e.data || e) || {}, s = d.motivo === 'minuto' ? Math.min(65, d.segundos || 30) : e && (e.status === 502 || e.status === 504) && d.motivo !== 'cuota' ? 4 : 0; if (!s) throw e; return dormir(s * 1000).then(function () { return api(ruta, op); }); });
+  }
   // o: { api, pregunta, caso: { nombre, empresas }, puzzle, ley, ficha, hoy(n), aviso(E), sigue(), sanciones, previo }
   function gruposDe(E) { return Puzzles.tipo(E.puzzle).grupos.map(function (x) { return x[0]; }); }
   function investigar(o) {
@@ -69,7 +74,7 @@
     /* ---------- pedir ---------- */
     function paso(p, extra) {
       if (!sigue()) return Promise.resolve(null); E.consultas++; var c = { paso: p, puzzle: T.id, pregunta: o.pregunta, caso: E.caso }; for (var k in extra) c[k] = extra[k];
-      return o.api('/periodista/paso', { method: 'POST', body: c }).catch(function (e) { if (e && e.status === 429) E.sinCupo = true; E.ultimo = e; return null; });
+      return conPaciencia(o.api, '/periodista/paso', { method: 'POST', body: c }).catch(function (e) { if (e && e.status === 429) E.sinCupo = true; E.ultimo = e; return null; });
     }
     function guardarDocs(l, de) {
       var ya = E.docs.map(function (d) { return d.url; }), nuevos = [], v = (l || []).map(function (d) {
@@ -160,7 +165,7 @@
       if (T.directas.indexOf('lobby') < 0 || T.id === 'ley') return Promise.resolve(); if (!('Registro de lobby' in E.sitios)) E.sitios['Registro de lobby'] = 0;
       return Promise.all(E.empresas.slice(0, 2).map(function (nom) {
         var i = inicio(), centro = i && !i.aprox && dias(i.ini, o.hoy(0)) > 170 ? i.ini : o.hoy(180);
-        return corto(o.api('/lobby/empresa?nombre=' + encodeURIComponent(nom) + '&fecha=' + centro + '&dias=180'), 30000).catch(function () { return null; }).then(function (x) {
+        return corto(conPaciencia(o.api, '/lobby/empresa?nombre=' + encodeURIComponent(nom) + '&fecha=' + centro + '&dias=180'), 45000).catch(function () { return null; }).then(function (x) {
           if (!x) { E.noPude.push('lobby'); return []; } var l = (x.reuniones || []).filter(function (y) { return y.fecha <= o.hoy(0); }), out = [];
           function lejos(y) { return Math.abs(dias(i.ini, y.fecha)) + (dias(i.ini, y.fecha) < 0 ? 4 : 0); }   // a igual distancia, primero la posterior
           var cerca = i ? l.filter(function (y) { return Math.abs(dias(i.ini, y.fecha)) <= 21; }).sort(function (a, b) { return lejos(a) - lejos(b); }).slice(0, 3) : l.filter(function (y) { return menciona(y.materia); }).slice(-3);
@@ -210,7 +215,8 @@
     // Por qué no hay más: un proyecto que quedó en su ingreso no es el final. Se dice hasta dónde llegó y qué pasó con otros sobre lo mismo.
     function rumbo(x, h, v, sen) {
       var b = x.meta && x.meta.estado_fuentes && x.meta.estado_fuentes.bcn, u = h[h.length - 1], q = E.rumbo = { ley: x.ficha && x.ficha.ley || '', pasos: h.length, ingreso: h[0].fecha, ultimo: u.fecha, votos: v.length, quieto: !(x.ficha && x.ficha.ley) && !E.esLey && h.length < 3 && !v.length, bcn: b === 'error' ? 'falla' : '', senado: sen ? '' : 'falla', otros: E.otros || [] };
-      if (!v.length) E.sinVotos = !sen ? 'La Biblioteca del Congreso, que publica las votaciones del Senado, no respondió. La Cámara no registra ninguna. Vuelve a intentarlo más tarde: no puedo decirte que no haya.' : q.quieto ? 'No hay votaciones porque este proyecto no llegó a votarse en la sala. En los registros abiertos solo aparece su ingreso.' : h[0].fecha < '2004' ? 'La Cámara y la Biblioteca del Congreso no registran votaciones de este proyecto. Las del Senado están publicadas desde 2004, así que las anteriores pueden faltar.' : 'Pregunté a la Cámara y a la Biblioteca del Congreso, y ninguna registra una votación en la sala. Puede haber avanzado solo en comisión, o haberse votado junto con otro proyecto.';
+      var cam = x.meta && x.meta.estado_fuentes && x.meta.estado_fuentes.camara; q.copia = /^copia/.test(cam || ''); if (q.copia) { q.quieto = false; if (E.noPude.indexOf('camara') < 0) E.noPude.push('camara'); }
+      if (!v.length) E.sinVotos = cam === 'copia_parcial' ? 'La Cámara no respondió ahora. Muestro la ficha guardada de este proyecto, que no incluye votaciones: vuelve a intentarlo más tarde para saber si se votó.' : !sen ? 'La Biblioteca del Congreso, que publica las votaciones del Senado, no respondió. La Cámara no registra ninguna. Vuelve a intentarlo más tarde: no puedo decirte que no haya.' : q.quieto ? 'No hay votaciones porque este proyecto no llegó a votarse en la sala. En los registros abiertos solo aparece su ingreso.' : h[0].fecha < '2004' ? 'La Cámara y la Biblioteca del Congreso no registran votaciones de este proyecto. Las del Senado están publicadas desde 2004, así que las anteriores pueden faltar.' : 'Pregunté a la Cámara y a la Biblioteca del Congreso, y ninguna registra una votación en la sala. Puede haber avanzado solo en comisión, o haberse votado junto con otro proyecto.';
     }
     // Los otros proyectos sobre lo mismo son piezas que la persona puede poner en su historia. Se dice que tratan del tema, no que uno reemplazó al otro.
     function hermanos() {
@@ -248,7 +254,7 @@
         var P2 = E.temaLey && E.temaLey.length > 2 ? E.temaLey.slice(0, 4) : temaLey();
         // El registro se pregunta por un año: el del final y, si el proyecto es largo, el de su primera votación o el de su mitad.
         var u = h[h.length - 1].fecha, centros = [u > o.hoy(170) ? o.hoy(170) : u], otro = v.length ? v.map(function (y) { return y.fecha; }).sort()[0] : h[Math.floor(h.length / 2)].fecha; if (Math.abs(dias(otro, centros[0])) > 360) centros.push(otro);
-        return Promise.all(centros.map(function (f) { return corto(o.api('/lobby?temas=' + encodeURIComponent([E.ley.boletin].concat(P2).join(',')) + '&fecha=' + f + '&dias=180'), 25000).catch(function () { return null; }); })).then(function (ys) {
+        return Promise.all(centros.map(function (f) { return corto(conPaciencia(o.api, '/lobby?temas=' + encodeURIComponent([E.ley.boletin].concat(P2).join(',')) + '&fecha=' + f + '&dias=180'), 45000).catch(function () { return null; }); })).then(function (ys) {
           if (ys.every(function (y) { return !y; })) E.noPude.push('lobby');
           var veces = {}, a = [].concat.apply([], ys.map(function (y) { return y && y.temas && y.temas.audiencias || []; })).filter(function (z, i, y) { return cerca(z) && y.map(function (w) { return w.id; }).indexOf(z.id) === i; });
           function cerca(z) { var m = z.materia || ''; z.directa = plano(m).indexOf(E.ley.boletin) >= 0 || delProyecto(m) && /(^|[^a-z])(ley|boletin|proyecto de ley|mocion)/.test(plano(m)); if (z.directa) return true; if (nucleo().length < 3 || tocaTema(m) < 2) return false;
@@ -383,6 +389,6 @@
     return out.filter(function (x) { n[x.tipo] = (n[x.tipo] || 0) + 1; return n[x.tipo] <= 2; }).sort(function (a, b) { return orden.indexOf(a.tipo) - orden.indexOf(b.tipo); }).slice(0, 7);
   }
   function firme(e, doc) { return !e.publicada || doc(e).confirmada; }
-  var api = { gruposDe: gruposDe, investigar: investigar, revisar: revisar, sello: sello, lapso: lapso, dias: dias, AMPLIACIONES: AMPLIACIONES, TANDA: TANDA, piezasPagos: piezasPagos, POR_PLATA: POR_PLATA };
+  var api = { gruposDe: gruposDe, investigar: investigar, revisar: revisar, sello: sello, lapso: lapso, dias: dias, AMPLIACIONES: AMPLIACIONES, conPaciencia: conPaciencia, TANDA: TANDA, piezasPagos: piezasPagos, POR_PLATA: POR_PLATA };
   if (nodo) module.exports = api; else g.ClioPeriodista = api;
 })(typeof window !== 'undefined' ? window : this);

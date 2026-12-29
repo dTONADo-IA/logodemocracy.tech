@@ -206,6 +206,16 @@ async function camaraVotacionDetalle(id) {
 // compatibilidad con el nombre anterior
 async function camaraVotaciones(boletin) { const p = await camaraProyecto(boletin); return { url: p ? p.url : '', votaciones: p ? p.votaciones : [] }; }
 
+// Lo que se sabe de un proyecto sin preguntarle a la Cámara: su ficha en el índice, que es una copia con fecha. No dice nada de sus votaciones.
+function delIndice(full) {
+  try { const I = require('./data/indice-proyectos.json'), p = I.proyectos.find(x => x[0] === full); return p ? { v: { url: `${CAMARA_WS}/retornarVotacionesXProyectoLey?prmNumeroBoletin=${encodeURIComponent(full)}`, id: '', boletin: p[0], titulo: String(p[1]).replace(/\.$/, ''), fecha_ingreso: p[2], iniciativa: p[3] || '', camara_origen: '', autores: [], materias: [], votaciones: [] }, copia: String(I.generado).slice(0, 10), parcial: true } : null; } catch (e) { return null; }
+}
+// Primero en vivo; si no responde, la última respuesta guardada; si tampoco hay, el índice.
+async function camaraConRespaldo(full) {
+  try { return await require('./respaldo').conCopia('camara:' + full, () => camaraProyecto(full), { dias: 180 }); }
+  catch (e) { const i = delIndice(full); if (i) return i; throw e; }
+}
+
 /* ---------- Búsqueda por tema ---------- */
 async function bcnBuscarTema(texto) {
   const t = String(texto).toLowerCase().replace(/["\\]/g, '').slice(0, 60);
@@ -229,9 +239,9 @@ async function buscar(texto) {
   if (b) {
     if (!b.sufijo) return { tipo: 'boletin', resultados: [], avisos: ['Escribe el boletín completo, con el número que va después del guion (por ejemplo, 7543-12). Ese número indica la comisión y la Cámara lo exige.'] };
     const full = `${b.numero}-${b.sufijo}`;
-    const p = await camaraProyecto(full).catch(e => ({ error: e.message }));
+    const r = await camaraConRespaldo(full).catch(e => ({ v: { error: e.message } })), p = r.v;
     if (p && p.error) return { tipo: 'boletin', resultados: [], avisos: ['La Cámara no respondió (' + p.error + '). Intenta de nuevo en un momento.'] };
-    return { tipo: 'boletin', resultados: p ? [{ boletin: p.boletin, titulo: p.titulo, fecha_ingreso: p.fecha_ingreso, estado: `${p.votaciones.length} votaciones en la Cámara`, fuente: 'Cámara' }] : [] };
+    return { tipo: 'boletin', resultados: p ? [{ boletin: p.boletin, titulo: p.titulo, fecha_ingreso: p.fecha_ingreso, estado: r.parcial ? '' : `${p.votaciones.length} votaciones en la Cámara`, fuente: 'Cámara' }] : [], ...(r.copia ? { avisos: [`La Cámara no respondió ahora. Muestro la copia guardada del ${r.copia.split('-').reverse().join('-')}.`], copia: r.copia } : {}) };
   }
   if (/^ley\s*n?[°º]?\s*[\d.]+$/i.test(texto2)) {
     return { tipo: 'ley', resultados: [], avisos: ['Por ahora Clío busca por número de boletín, no de ley. El boletín aparece en la ficha de la ley en bcn.cl/leychile.'] };
@@ -323,7 +333,7 @@ const crypto = require('crypto');
 const idHecho = (fecha, origen, texto) => 'H-' + crypto.createHash('sha1').update(fecha + '|' + origen + '|' + texto).digest('hex').slice(0, 7);
 const normTxt = t => String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
 const cache = new Map(); // por instancia serverless, solo la parte de la Cámara
-async function armarExpediente(boletinTexto, senadoPegado) {
+async function armarExpediente(boletinTexto, senadoPegado, { estricto = false } = {}) {
   const b = normalizarBoletin(boletinTexto);
   if (!b) throw Object.assign(new Error('Número de boletín no válido'), { status: 400 });
   if (!b.sufijo) throw Object.assign(new Error('Escribe el boletín completo, con el número después del guion (ej. 7543-12).'), { status: 400 });
@@ -336,16 +346,16 @@ async function armarExpediente(boletinTexto, senadoPegado) {
   const caidas = [];
   const pBCN = require('./bcn').proyectoBCN(full).then(v => { if (!v || !v.tramites.length) estado.bcn = 'sin_registros'; else if (v.guardado) estado.bcn = 'copia_guardada'; return v; })
     .catch(e => { estado.bcn = 'error'; caidas.push({ id: 'BCN', nombre: 'La Biblioteca del Congreso (BCN)', error: e.name === 'AbortError' ? 'tiempo de espera' : e.message }); return null; });
-  let cam; const c = cache.get(full);
+  let cam, copia = null, parcial = false; const c = cache.get(full);
   if (c && Date.now() - c.t < 30 * 60e3) cam = c.v;
   else {
-    try { cam = await camaraProyecto(full); }
+    try { if (estricto) cam = await camaraProyecto(full); else { const r = await camaraConRespaldo(full); cam = r.v; copia = r.copia; parcial = !!r.parcial; } }
     catch (e) { throw Object.assign(new Error('La Cámara no respondió (' + e.message + '). Intenta de nuevo en un momento.'), { status: 502 }); }
     if (!cam) throw Object.assign(new Error('La Cámara no tiene un proyecto con el boletín ' + full + '. Revisa el número.'), { status: 404 });
-    cache.set(full, { t: Date.now(), v: cam });
+    if (copia) { estado.camara = parcial ? 'copia_parcial' : 'copia_guardada'; caidas.push({ id: 'CAMARA', nombre: 'La Cámara', error: 'se usó una copia del ' + copia.split('-').reverse().join('-') + (parcial ? ', que no incluye votaciones' : '') }); } else cache.set(full, { t: Date.now(), v: cam });
   }
   const consultado = ahora();
-  const fC = { nombre: 'Cámara · datos abiertos', url: cam.url, humano: urlCamaraHumano(full, cam.id), consultado, oficial: true };
+  const fC = { nombre: 'Cámara · datos abiertos', url: cam.url, humano: urlCamaraHumano(full, cam.id), consultado: copia || consultado, oficial: true };
   const sp = senadoPegado && ((senadoPegado.tramites || []).length || (senadoPegado.votaciones || []).length) ? senadoPegado : null;
   if (sp) estado.senado = sp.incompleto ? 'copia_incompleta' : 'copia_incorporada';
   const bcn = await pBCN;

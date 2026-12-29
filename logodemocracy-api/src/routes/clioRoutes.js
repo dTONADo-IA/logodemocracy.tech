@@ -21,7 +21,7 @@ const clavePropia = require('../../../modules/clavePropia');
 const hoyChile = () => new Date(Date.now() - 3 * 3600e3).toISOString().slice(0, 10);
 
 const db = [mongooseServerless, requireAuth];
-const err = (res, e) => res.status(e.status || 500).json({ error: e.message || 'Error interno', ...(e.code ? { code: e.code } : {}), ...(e.motivo ? { motivo: e.motivo } : {}) });
+const err = (res, e) => res.status(e.status || 500).json({ error: e.message || 'Error interno', ...(e.code ? { code: e.code } : {}), ...(e.motivo ? { motivo: e.motivo } : {}), ...(e.segundos ? { segundos: e.segundos } : {}) });
 // Cupo diario de IA en Clío. Con clave de Groq guardada no descuenta, salvo que esa cuenta no pueda y siga el crédito común.
 const sumarUso = id => ClioUsoIA.findOneAndUpdate({ userId: id, dia: hoyChile() }, { $inc: { n: 1 } }, { upsert: true, new: true });
 const contarUso = async req => (clavePropia.guardada() ? { n: 0, _id: null } : sumarUso(req.user._id));
@@ -101,7 +101,7 @@ router.get('/expediente/:boletin', dbOpcional, async (req, res) => {
   try {
     const e = await fuentes.armarExpediente(req.params.boletin);
     // Un expediente completo se guarda 6 horas en la CDN; uno al que le faltó la BCN, solo 1 minuto, y uno con copia, 10.
-    const falto = e.meta.estado_fuentes.bcn;
+    const falto = /^copia/.test(e.meta.estado_fuentes.camara) ? 'error' : e.meta.estado_fuentes.bcn;
     res.set('Cache-Control', falto === 'error' ? 'public, s-maxage=60' : falto === 'copia_guardada' ? 'public, s-maxage=600' : 'public, s-maxage=21600, stale-while-revalidate=86400');
     res.json(e);
   } catch (e) { err(res, e); }
@@ -161,7 +161,7 @@ router.get('/lobby', dbOpcional, cupoLobby, async (req, res) => {
     const fecha = String(req.query.fecha || '');
     if (!/^\d{4}-\d{2}-\d{2}$/.test(fecha) || !fuentes.fechaValida(...fecha.split('-'))) return res.status(400).json({ error: 'Fecha no válida' });
     const r = await buscarLobby({ personas: lista(req.query.personas, 12), temas: lista(req.query.temas, 5), fecha, dias: req.query.dias });
-    const parcial = [r.personas, r.temas].some(x => x && x.error);
+    const parcial = r.copia || [r.personas, r.temas].some(x => x && x.error);
     res.set('Cache-Control', parcial ? 'no-store' : 'public, s-maxage=86400');
     res.json(r);
   } catch (e) { err(res, e); }
@@ -173,7 +173,7 @@ router.get('/lobby/empresa', dbOpcional, cupoLobby, async (req, res) => {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(fecha) || !fuentes.fechaValida(...fecha.split('-'))) return res.status(400).json({ error: 'Fecha no válida' });
     if (nombre.length < 3) return res.status(400).json({ error: 'Escribe el nombre de la organización.' });
     const r = await require('../services/clio/lobby').buscarLobbyEmpresa({ nombre, fecha, dias: req.query.dias });
-    res.set('Cache-Control', 'public, s-maxage=86400'); res.json(r);
+    res.set('Cache-Control', r.copia ? 'no-store' : 'public, s-maxage=86400'); res.json(r);
   } catch (e) { res.set('Cache-Control', 'no-store'); err(res, e); }
 });
 // Sanciones ambientales firmes: busca en una copia con fecha del registro público, sin consultar su sitio.
@@ -343,7 +343,7 @@ router.post('/investigaciones/:id/enviar', db, async (req, res) => {
     // Foto del expediente al momento de enviar: así la revisión y la publicación son reproducibles.
     let snap = null;
     if (!inv.boletin) snap = { meta: { consultado: new Date().toISOString(), sin_ley: true, fuentes: [] }, guia: inv.guia };   // sin ley no hay expediente que fijar: se fija la guía
-    else try { snap = await fuentes.armarExpediente(inv.boletin, inv.senado); } catch (e) { return res.status(502).json({ error: 'No se pudo consultar el expediente oficial para fijarlo. Intenta de nuevo.' }); }
+    else try { snap = await fuentes.armarExpediente(inv.boletin, inv.senado, { estricto: true }); } catch (e) { return res.status(502).json({ error: 'No se pudo consultar el expediente oficial para fijarlo. Intenta de nuevo.' }); }
     inv.snapshot = snap;
     inv.estado = 'en_revision'; inv.enviadaAt = new Date();
     inv.revision = { revisorId: null, comentario: '', fecha: null };
@@ -473,6 +473,8 @@ router.post('/periodista/registros', dbOpcional, cupoSanciones, (req, res) => { 
 // La plata del Estado: Presupuesto Abierto y, con ticket, ChileCompra. No usa IA ni buscador.
 router.post('/periodista/dinero', dbOpcional, cupoLobby, async (req, res) => { try { res.json(await require('../services/clio/dinero').dinero(req.body || {})); } catch (e) { if (!e.status) { e = Object.assign(new Error('Presupuesto Abierto no respondió. Intenta de nuevo en un rato.'), { status: 502 }); } err(res, e); } });
 router.post('/periodista/paso', ...conCupo(b => require('../services/clio/periodista').paso(b)));
+// Prueba de punta a punta: una persona simulada y un juez de otro modelo. Tareas fijas, no un acceso libre a la IA, y solo con clave propia: nadie más la paga.
+router.post('/ensayo', ...conCupo(b => { if (!clavePropia.guardada()) throw Object.assign(new Error('Esta prueba usa el crédito de tu propia clave de Groq. Guárdala en tu cuenta e intenta de nuevo.'), { status: 403, code: 'FALTA_CLAVE' }); return require('../services/clio/ensayo').tarea(b); }));
 // El hallazgo: una mesa de trabajo, con una sola tarea para la IA en cada petición.
 router.post('/rapida/mesa', ...conCupo(b => require('../services/clio/hallazgo').mesa(b)));
 
