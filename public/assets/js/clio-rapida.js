@@ -572,35 +572,13 @@ window.ClioRapida = function (c) {
   }
 
   /* ---------- Tres preguntas para mejorarla. Sin cuenta ni tema. ---------- */
-  function trio(n, t) { return '<fieldset class="cr-op"><legend>' + t + '</legend>' + [['si', 'Sí'], ['parte', 'En parte'], ['no', 'No']].map(function (o) { return '<label><input type="radio" name="' + n + '" value="' + o[0] + '" required> <span>' + o[1] + '</span></label>'; }).join('') + '</fieldset>'; }
-  var opino = false;
-  function pintarOpinion() {
-    var s = document.getElementById('crOp'); if (!s) return;
-    s.innerHTML = '<h2>¿Cómo te fue?</h2>' + (opino ? '<p>Gracias. Tu respuesta ayuda a mejorar esta búsqueda.</p>' :
-      '<p class="ca-help">Son tres preguntas. No se guarda tu nombre ni lo que buscaste.</p><form id="crOpF">' + trio('encontro', '¿Encontraste lo que buscabas?') + trio('confia', '¿Confías en lo que encontraste?') +
-      '<label class="ca-lab" for="crCosto">¿Qué te costó? (opcional, sin datos personales)</label><textarea id="crCosto" maxlength="500"></textarea><div class="ca-actions"><button class="clio-btn" type="submit">Enviar mi respuesta</button></div><p class="ca-save" id="crOpM" aria-live="polite"></p></form>');
-  }
-  function opiniones() {
-    c.cargando();
-    api('/opiniones').then(function (o) {
-      var T = { si: 'Sí', parte: 'En parte', no: 'No' };
-      function fila(t, x) { return '<tr><th scope="row">' + t + '</th>' + ['si', 'parte', 'no'].map(function (k) { return '<td data-no-i18n>' + x[k] + '</td>'; }).join('') + '</tr>'; }
-      root.innerHTML = '<div class="ca"><a class="ca-back" href="#revision">← Revisión</a><h1>Opiniones sobre la investigación rápida</h1><p>Respuestas: <b data-no-i18n>' + o.total + '</b></p>' +
-        '<table class="cr-tabla"><thead><tr><td></td>' + ['si', 'parte', 'no'].map(function (k) { return '<th scope="col">' + T[k] + '</th>'; }).join('') + '</tr></thead><tbody>' + fila('¿Encontraste lo que buscabas?', o.encontro) + fila('¿Confías en lo que encontraste?', o.confia) + '</tbody></table>' +
-        '<h2>Qué les costó</h2>' + (o.comentarios.length ? '<ul class="ct-hechos">' + o.comentarios.map(function (x) { return '<li><span class="ca-date">' + c.fecha(x.dia) + '</span><span data-no-i18n>' + esc(x.texto) + '</span></li>'; }).join('') + '</ul>' : '<p class="ca-muted">Todavía no hay comentarios.</p>') + '</div>';
-    }).catch(function (e) { c.fallo(e, '#'); });
-  }
+  function pintarOpinion() { ClioOpinion.encuesta(document.getElementById('crOp'), 'rapida', R && R.q || ''); }
+  function opiniones() { c.cargando(); api('/opiniones').then(function (o) { root.innerHTML = '<div class="ca"><a class="ca-back" href="#revision">← Revisión</a>' + ClioOpinion.resumen(o, c.fecha) + '</div>'; }).catch(function (e) { c.fallo(e, '#'); }); }
 
   root.addEventListener('submit', function (ev) {
     if (ev.target.id === 'crOtro') { ev.preventDefault(); return c.go('#caminos/' + encodeURIComponent(document.getElementById('crTema').value.trim())); }
     if (ev.target.id === 'crCasoF') { ev.preventDefault(); var ca = limpia(document.getElementById('crCaso').value).slice(0, 90); return ca.length > 7 ? conCaso({ nombre: ca, urls: [], empresas: [], escrito: true }) : undefined; }
     if (ev.target.id === 'crHipF') { ev.preventDefault(); return conHipotesis(document.getElementById('crHip').value); }
-    if (ev.target.id === 'crOpF') {
-      ev.preventDefault();
-      var f = ev.target, b = f.querySelector('[type=submit]'), m = document.getElementById('crOpM'); b.disabled = true;
-      api('/opiniones', { method: 'POST', body: { encontro: f.elements.encontro.value, confia: f.elements.confia.value, costo: document.getElementById('crCosto').value } })
-        .then(function () { opino = true; pintarOpinion(); }).catch(function (e) { b.disabled = false; m.textContent = LDEspera.texto(e); });
-    }
   });
   function sinMover(fn, sel) { var y = window.scrollY; fn(); window.scrollTo(0, y); var x = sel && root.querySelector(sel); if (x) x.focus({ preventScroll: true }); }
   root.addEventListener('change', function (ev) {

@@ -79,11 +79,12 @@
   function tr(s) { return window.LDI18N ? LDI18N.t(s) : s; }
 
   /* ---------- lateral ---------- */
+  ClioOpinion.montar(root, api);
   function pintarLateral() {
     var n = document.getElementById('clioSideNav'); if (!n) return;
     var h = location.hash.split('/')[0];
     function a(href, txt, extra) { var cur = (href === '#' ? (h === '' || h === '#') : h === href) ? ' aria-current="page"' : ''; return '<a href="' + href + '"' + cur + '>' + txt + (extra || '') + '</a>'; }
-    n.innerHTML = a('#', 'Inicio de Clío') + a('#buscar', 'Buscar proyectos de ley') + (token() ? a('#mis', 'Mis investigaciones') : '') + (S.yo && S.yo.revisor ? a('#revision', 'Revisión') : '');
+    n.innerHTML = a('#', 'Inicio de Clío') + (token() ? a('#mis', 'Mis investigaciones') : '') + (S.yo && S.yo.revisor ? a('#revision', 'Revisión') : '');
   }
 
   function origen(x) { return (x.boletin ? '<span>Boletín ' + esc(x.boletin) + '</span>' : '<span>Investigación desde una pregunta</span>') + (x.pais && x.pais !== LDPaises.BASE ? ' · <span data-no-i18n>' + esc(Pais.nombre(x.pais)) + '</span>' : ''); }
@@ -126,7 +127,7 @@
         '<form class="ca-search cl-inicio" id="caBuscarF" role="search">' + campoLibre('caQ', '', '¿Qué te inquieta?', '¿Qué te inquieta?', 400, 'search') +
           '<div class="cl-puertas" role="group" aria-label="Cómo quieres investigar"><button class="cl-puerta" type="submit" id="caRapida" value="rapida"><b>Investigación rápida</b><span>Unos 5 minutos. Clío busca y te hace unas seis preguntas.</span></button><button class="cl-puerta" type="submit" value="fondo"><b>Investigación a fondo</b><span>A tu ritmo. Tú eliges las preguntas, buscas en cada fuente y llevas tu cuaderno.</span></button></div></form>' +
         '<div class="ca-ex" role="group" aria-label="Ideas para empezar">' + ['las pensiones', 'la cuenta de la luz', 'las listas de espera en salud', 'las crisis ambientales'].map(function (q) { return '<button class="ca-chip" data-q="' + q + '">' + q + '</button>'; }).join('') + '</div><p class="cl-como"><a class="clio-btn" href="#como">Cómo funciona</a></p><div id="caPais" class="cp-pais"></div>' +
-      '</div></header><div class="ca ca--portada"><div id="caSigue"></div>' +
+      '</div></header><div class="ca ca--portada"><div id="caSigue"></div>' + ClioOpinion.aviso() +
         '<section class="ca-pub"><h2>Investigaciones publicadas</h2>' +
           '<p>Casos cerrados y revisados. Se leen en unos cinco minutos, pista por pista.</p>' +
           '<div id="caPubF" class="cp-pais cp-pais--pub"></div><ul class="ca-list" id="caPub"><li><a class="ca-item" href="' + CASO_AGUA.url + '"><span class="ca-item-t">' + esc(CASO_AGUA.titulo) + '</span><span class="ca-item-m">Boletín ' + CASO_AGUA.boletin + ' · ' + esc(CASO_AGUA.autor) + '</span></a></li></ul>' +
@@ -139,7 +140,7 @@
     api('/publicadas').then(function (l) {
       var ul = document.getElementById('caPub'); if (!ul || !l || !l.length) return;
       ul.insertAdjacentHTML('beforeend', l.map(function (x) {
-        return '<li data-pais="' + LDPaises.de(x.pais) + '"><a class="ca-item" href="#leer/' + esc(x.id) + '"><span class="ca-item-t">' + esc(x.titulo) + '</span><span class="ca-item-m">' + origen(x) + ' · ' + esc(x.autorNombre || '') + ' · ' + fecha(x.publicadaAt) + '</span></a></li>';
+        return '<li data-pais="' + LDPaises.de(x.pais) + '"><a class="ca-item" href="/pages/clio-caso.html?id=' + esc(x.id) + '"><span class="ca-item-t">' + esc(x.titulo) + '</span><span class="ca-item-m">' + origen(x) + ' · ' + esc(x.autorNombre || '') + ' · ' + fecha(x.publicadaAt) + '</span></a></li>';
       }).join('')); filtrarPub();
     }).catch(function () {});
   }
@@ -745,10 +746,11 @@
         (ed ? '<div class="ca-nota-act"><button class="clio-btn clio-btn--ghost" data-del="' + k + '">Borrar</button></div>' : '') + '</details>';
     });
     if (ed) h += '<div class="ca-add"><button class="clio-btn" data-add="HECHO">+ Hecho</button><button class="clio-btn" data-add="HIPOTESIS">+ Hipótesis</button><button class="clio-btn" data-add="PREGUNTA">+ Pregunta</button></div>';
-    h += '<h2 id="caConcT" tabindex="-1">Conclusión</h2><div class="ca-nb-block"><textarea id="caConc" data-f="conclusion" maxlength="4000" placeholder="Qué encontraste, qué no se puede saber y qué queda abierto para seguir investigando."' + dis + '>' + esc(i.conclusion) + '</textarea></div>';
+    h += '<h2 id="caConcT" tabindex="-1">Conclusión</h2><div class="ca-nb-block"><textarea id="caConc" data-f="conclusion" maxlength="4000" placeholder="Qué encontraste, qué no se puede saber y qué queda abierto para seguir investigando."' + dis + '>' + esc(i.conclusion) + '</textarea></div>'; if (window.LDModulos && LDModulos.activo('clio-analisis')) h += '<p class="ca-help">Cuando la tengas, pide «Analizar lo reunido»: Clío te dice si tus hechos alcanzan para concluirlo.</p>';
     h += '<h2 id="caReq" tabindex="-1">' + (IA.activa() ? 'Antes de pedir la publicación' : 'Antes de enviar a revisión') + '</h2>' + (IA.activa() ? '<p class="ca-muted">Una persona del equipo de Clío la lee antes de publicarla. El análisis de la IA no reemplaza esa revisión.</p>' : '') + '<ul class="ca-check" id="caCheck">' + htmlChecklist() + '</ul>';
     if (ed) h += '<div class="ca-actions"><button class="clio-btn' + (IA.activa() ? '' : ' clio-btn--primary') + '" data-act="enviar" id="caEnviar"' + (i.checklist && i.checklist.listo ? '' : ' disabled') + '>' + (IA.activa() ? 'Pedir la publicación' : 'Enviar a revisión') + '</button>' + (i.estado === 'borrador' ? '<button class="clio-btn clio-btn--ghost" data-act="borrar">Borrar investigación</button>' : '') + '</div>';
     h += ed ? '<div class="ca-barra"><p class="ca-save" id="caSave" aria-live="polite">' + avisoGuardado() + '</p><button class="clio-btn clio-btn--primary" data-act="guardar">Guardar</button></div>' : '<p class="ca-save" id="caSave" aria-live="polite"></p>';
+    if (String(i.conclusion || '').trim().length > 39) h += '<section class="ct-p" id="caOp"></section>';
     return h;
   }
   // Cuándo se guardó por última vez esta investigación en esta visita.
@@ -759,8 +761,10 @@
     return c.reglas.map(function (r) { return '<li><span class="' + (r.ok ? 'ok' : 'no') + '">' + (r.ok ? '✓' : '○') + '</span><span>' + esc(r.texto) + (r.detalle && !r.ok ? ' <span class="ca-muted">(' + esc(r.detalle) + ')</span>' : '') + '</span></li>'; }).join('');
   }
 
+  // Al final del cuaderno, cuando ya hay una conclusión: cómo le fue. No interrumpe nada.
+  function verEncuesta() { ClioOpinion.encuesta(document.getElementById('caOp'), 'fondo', S.inv && (S.inv.pregunta || S.inv.titulo) || ''); }
   function pintarMesa() {
-    if (S.inv && !S.inv.boletin) { Tema.mesa(); pintarLateral(); verParecidas(); return; }
+    if (S.inv && !S.inv.boletin) { Tema.mesa(); pintarLateral(); verParecidas(); verEncuesta(); return; }
     sumarVotSenado();
     var e = S.exp, i = S.inv;
     var n = i ? i.pistas.length + i.notas.length : 0;
@@ -770,7 +774,7 @@
       (i ? '<div class="ca-fin"><a class="clio-btn" href="#contenido/inv/' + esc(i.id) + '">Crear contenido para redes</a>' + (editable() ? '<button class="clio-btn clio-btn--ghost" data-act="cerrar">Cerrar investigación</button>' : i.estado === 'cerrada' ? '<button class="clio-btn" data-act="reabrir">Reabrir para editar</button>' : '') + '</div>' + htmlParecidas() : '') +
       '<div class="ca-tabs" role="tablist"><button role="tab" data-tab="exp" aria-selected="' + (S.tab === 'exp') + '">Expediente</button><button role="tab" data-tab="nb" aria-selected="' + (S.tab === 'nb') + '">Cuaderno' + (n ? '<small>' + n + '</small>' : '') + '</button><button role="tab" data-tab="ia" aria-selected="' + (S.tab === 'ia') + '">Asistente</button></div>' + (i ? IA.banda() + (S.tab === 'ia' ? '' : Material.traer()) : '') +
       '<div id="caPanel">' + (S.tab === 'exp' ? htmlExpediente() : S.tab === 'nb' ? htmlCuaderno() : htmlAsistente()) + '</div></div>';
-    pintarLateral(); verParecidas();
+    pintarLateral(); verParecidas(); verEncuesta();
   }
 
   /* ---------- investigaciones parecidas (función nueva: solo si está activa en el panel de control) ---------- */
@@ -1173,7 +1177,7 @@
     else if (r === 'mis') vMis();
     else if (r === 'revision') vRevision();
     else if (r === 'rev') vRev(arg);
-    else if (r === 'leer') vLeer(arg);
+    else if (r === 'leer') { if (/^[a-f0-9]{24}$/.test(arg)) location.replace('/pages/clio-caso.html?id=' + arg); else vLeer(arg); }
     else if (r === 'contenido') vContenido(parts[1], parts[2]);
     else vPortada();
     pintarLateral();

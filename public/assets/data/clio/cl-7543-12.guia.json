@@ -1,0 +1,19 @@
+{
+  "que_es": "Cómo se arma el caso del agua con las mismas preguntas que hace hoy la herramienta (puzzle «La historia de una ley»). Los hechos y las fuentes son los del expediente; aquí solo se dice a qué pregunta responde cada pista.",
+  "actualizado": "2026-12-29",
+  "tipo": "La historia de una ley",
+  "preguntas": [
+    { "id": "camino", "texto": "¿Cómo pasó por el Congreso?", "hitos": ["h01", "h02", "h03", "h06", "h08", "h10", "h13"] },
+    { "id": "votos", "texto": "¿Cómo se votó?", "hitos": ["h05", "h07", "h09", "h11", "h12"] },
+    { "id": "reuniones", "texto": "¿Quién fue a reunirse?", "hitos": ["h04"], "falta": "El registro de lobby parte en noviembre de 2014. De los primeros 3 años y 8 meses no hay registro, y las reuniones posteriores todavía no se cruzan en este caso." },
+    { "id": "despues", "texto": "¿Qué pasó después de publicada?", "hitos": ["h14", "h15", "h16"] },
+    { "id": "estudio", "texto": "¿Qué dicen los estudios?", "hitos": [], "falta": "El estudio citado analiza el contenido de la reforma. No encontramos uno que mida su efecto en el acceso al agua." }
+  ],
+  "conclusion": "En 2016 la reforma dividió a la Cámara: 63 votos a favor y 32 en contra. En 2022 casi nadie votó en contra: 128 a 2. Entre una votación y otra cambiaron el texto, parte de quienes votaban y lo que se estaba votando. Las fuentes muestran esos cambios, pero no cuál de ellos explica el acuerdo.",
+  "balance": {
+    "fortalezas": ["La votación de 2022 sale del registro oficial, nombre por nombre.", "Cada pista tiene al menos una fuente que puedes abrir."],
+    "debilidades": ["La votación de 2016 se apoya en la prensa: falta la lista oficial con nombres.", "No hay ningún dato que mida qué cambió en el acceso al agua."],
+    "oportunidades": ["Comparar la lista de quienes votaron en 2016 con la de 2022.", "Revisar en InfoLobby las reuniones de las comisiones desde noviembre de 2014."],
+    "riesgos": ["La nota de prensa de la Cámara dice 129 votos a favor y su registro oficial dice 128.", "Que el apoyo subiera después de los cambios al texto no prueba que esa sea la causa."]
+  }
+}

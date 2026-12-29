@@ -253,3 +253,27 @@ body .cl-cab--pista h1 { font-size: clamp(32px, 4.4vw, 56px); margin-bottom: 12p
   .clio .cl-leyenda { gap: 20px 16px; }
 }
 .clio-fab[hidden] { display: none; }
+
+/* Investigaciones publicadas con el formato de la herramienta: preguntas, niveles de fuente, rompecabezas armado y balance. */
+.cl-nivel { display: inline-block; padding: 4px 11px; font: 700 15px/1.4 var(--ld-ui); white-space: nowrap; box-shadow: inset 0 0 0 2px currentColor; }
+.cl-responde { margin: 0 0 10px; font-size: 17px; line-height: 1.4; }
+.document-content .cl-niveles, .cl-niveles { list-style: none; display: flex; flex-wrap: wrap; gap: 12px 24px; margin: 18px 0; padding: 0; } .cl-niveles li { margin: 0; }
+.cl-preg, .cl-arma, .cl-concluye, .cl-invita { margin: 36px 0 0; }
+.cl-preg h2, .cl-arma h2, .cl-concluye h2, .cl-invita h2 { margin: 0 0 12px; font: 800 28px/1.15 var(--ld-ti); letter-spacing: -.02em; }
+.document-content .cl-preg ol, .cl-preg ol, .document-content .cl-arma ol, .cl-arma ol { list-style: none; margin: 0; padding: 0; }
+.cl-preg li, .cl-arma li { margin: 0; border-top: 1px solid var(--ld-border); }
+.cl-preg li > .cl-preg-t { display: inline-block; padding-top: 14px; } .cl-preg li { padding-bottom: 12px; }
+.cl-preg button, .cl-arma button { display: block; width: 100%; min-height: 48px; padding: 14px 0 2px; border: 0; background: none; color: inherit; font: inherit; text-align: start; cursor: pointer; }
+.cl-preg-t { font-weight: 700; font-size: 19px; } .cl-preg button:hover .cl-preg-t, .cl-arma button:hover b { text-decoration: underline; text-underline-offset: 4px; }
+.cl-preg small { display: block; font-size: 16px; color: var(--ld-muted); }
+.cl-arma li { padding-bottom: 14px; } .cl-arma button .clio-date { display: block; margin-bottom: 2px; } .cl-arma button b { display: block; margin-bottom: 8px; font-size: 19px; line-height: 1.35; overflow-wrap: anywhere; }
+.cl-preg button:focus-visible, .cl-arma button:focus-visible { outline: 3px solid var(--ld-focus); outline-offset: 2px; }
+.cl-hueco { margin: 12px 0 0; padding: 14px 16px; border-inline-start: 8px solid var(--ld-naranja); background: var(--ld-surface); }
+.cl-concluye { padding: 22px 20px; background: var(--ld-cobalto); color: var(--ld-blanco); } .cl-concluye h2, .cl-concluye p { color: var(--ld-blanco); } .cl-concluye p { margin: 0 0 10px; font-size: 20px; line-height: 1.5; }
+.cl-foda { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); }
+.cl-foda section { padding: 18px 16px 20px; background: var(--q); color: var(--kt); }
+.cl-foda h3 { margin: 0 0 10px; font: 800 23px/1.15 var(--ld-ti); color: var(--kt); }
+.document-content .cl-foda ul, .cl-foda ul { list-style: none; display: grid; gap: 12px; margin: 0; padding: 0; } .cl-foda li { margin: 0; padding-top: 10px; border-top: 2px solid var(--kt); color: var(--kt); font-size: 17px; line-height: 1.45; }
+.document-content .cl-abiertas, .cl-abiertas { padding-inline-start: 20px; } .cl-abiertas li { margin: 8px 0; font-size: 18px; }
+.document-content .cl-invita a.clio-btn { color: var(--ld-text); text-decoration: none; } .document-content .cl-invita a.clio-btn--primary { color: var(--ld-on-accent); }
+.clio-cover .cl-w > .clio-kicker:first-child { margin-top: 24px; }

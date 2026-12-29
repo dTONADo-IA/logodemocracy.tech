@@ -115,6 +115,8 @@ function leerPropuesta(txt, inquietud, pais) {
   if (!g) return null;
   const buenas = g.preguntas.filter(p => !PROHIBIDAS.test(p.texto) && !/\d{2,}/.test(p.texto.replace(/\d+/g, n => (inquietud.includes(n) ? '' : n))) && !nombraANuevos(p.texto, dicho)).slice(0, 7);
   if (buenas.length < 3) return null;
+  // Si hay una cifra oficial en vivo sobre el tema, se ofrece siempre: el 29 de diciembre de 2026 la de campamentos existía y nadie la vio.
+  if (PAISES.de(pais) === PAISES.BASE && /campament|desemple|cesant/i.test(inquietud) && !buenas.some(p => p.fuentes.includes('cifras'))) buenas[0] = { ...buenas[0], fuentes: ['cifras'].concat(buenas[0].fuentes) };
   return { preguntas: buenas.map((p, i) => ({ ...p, id: 'q' + (i + 1) })), terminos: g.terminos };
 }
 

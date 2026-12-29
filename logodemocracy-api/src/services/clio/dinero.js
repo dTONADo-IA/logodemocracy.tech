@@ -26,7 +26,7 @@ const pagos = (o, ms = 20000) => traer(direccion(o), ms).then(l => { if (!Array.
 async function guardado(clave, dias, hacer) {
   const c = memoria.get(clave); if (c && Date.now() - c.t < dias * 864e5) return c.v;
   const BD = bd(); if (BD) { const g = await BD.findOne({ clave }).lean().catch(() => null); if (g && g.valor && Date.now() - g.valor.t < dias * 864e5) { memoria.set(clave, g.valor); return g.valor.v; } }
-  const valor = { t: Date.now(), v: await hacer() }; if (memoria.size > 300) memoria.clear(); memoria.set(clave, valor);
+  const valor = { t: Date.now(), v: await hacer() }; if (valor.v === null) return null; if (memoria.size > 300) memoria.clear(); memoria.set(clave, valor);
   if (BD) await BD.updateOne({ clave }, { $set: { valor, hasta: new Date(Date.now() + dias * 864e5) } }, { upsert: true }).catch(() => {});
   return valor.v;
 }
@@ -62,11 +62,17 @@ async function deEmpresa([rut, nombre, total], anio) {
     antes: [1, 2].map(k => ({ anio: anio - k, total: v(2 + k) ? Math.round(v(2 + k).reduce((n, x) => n + x.sum, 0)) : null })).filter(x => x.total !== null), parcial: l.some(x => x.status === 'rejected') };
 }
 /* ---------- De un organismo ---------- */
+// El registro escribe «CENTRAL DE ABASTECIMIENTOS…», «SERV. NAC. …»: se compara por el comienzo de cada palabra y se aceptan abreviaturas.
+const SIGLAS_ORG = { cenabast: 'central abastecimiento', junaeb: 'auxilio escolar becas', junji: 'jardines infantiles', minsal: 'subsecretaria salud publica', fonasa: 'fondo nacional salud', mop: 'direccion general obras publicas', serviu: 'serviu region metropolitana', gendarmeria: 'gendarmeria', minvu: 'subsecretaria vivienda urbanismo', sence: 'capacitacion empleo', indap: 'desarrollo agropecuario' };
+function elegirOrganismo(nombre, lista) {
+  const w = plano(nombre).split(' ').filter(x => x.length > 2 && !COMUN.test(x)), s = w.find(x => Object.hasOwn(SIGLAS_ORG, x)), ws = s ? SIGLAS_ORG[s].split(' ') : w.filter(x => !(w.length > 2 && /^(nacional|chile)$/.test(x)));
+  const calza = (y, z) => z.startsWith(y.slice(0, Math.max(5, y.length - 2))) || (z.length > 2 && z.length < y.length && y.startsWith(z));
+  return ws.length ? lista.filter(x => { const n = plano(x.nombre_capitulo).split(' '); return ws.every(y => n.some(z => calza(y, z))); }).sort((a, b) => a.nombre_capitulo.length - b.nombre_capitulo.length)[0] || null : null;
+}
 async function deOrganismo(nombre, anio) {
   const w = plano(nombre).split(' ').filter(x => x.length > 2 && !COMUN.test(x)); if (w.join('').length < 5) return null;
   const lista = await guardado('dinero-organismos-' + anio, 30, () => pagos({ por: ['partida', 'capitulo'], donde: { periodo: anio }, n: 500 }, 25000));
-  const SIGLA = { cenabast: 'central nacional abastecimiento', junaeb: 'auxilio escolar becas', junji: 'jardines infantiles', minsal: 'subsecretaria salud publica', fonasa: 'fondo nacional salud', mop: 'direccion general obras publicas', serviu: 'serviu region metropolitana', gendarmeria: 'gendarmeria' }, ws = w.length === 1 && Object.hasOwn(SIGLA, w[0]) ? SIGLA[w[0]].split(' ') : w;
-  const o = lista.filter(x => { const n = plano(x.nombre_capitulo).split(' '); return ws.every(y => n.includes(y)); }).sort((a, b) => a.nombre_capitulo.length - b.nombre_capitulo.length)[0]; if (!o) return null;
+  const o = elegirOrganismo(nombre, lista); if (!o) return null;
   const donde = { partida: o.partida, capitulo: o.capitulo, periodo: anio }, [l, m] = await Promise.all([pagos({ por: ['beneficiario'], donde: { ...donde, proveedor: true, intraestado: false }, n: 12 }), pagos({ por: ['mes'], donde }).catch(() => [])]);
   const p = resumir(l).slice(0, 8); return p.length ? { nombre: o.nombre_capitulo, anio, total: Math.round(o.sum), hasta: m.length ? Math.max(...m.map(x => x.mes)) : null, proveedores: p.map(x => ({ rut: x[0], nombre: x[1], total: x[2] })), url: SITIO + 'institutions/' + o.partida + '/' + o.capitulo + '?view=providers' } : null;
 }
@@ -90,10 +96,10 @@ async function dinero(b, deps = {}) {
     if (!l.length) { const o = otros.map(y => buscarNombre(y, I.l).filter(x => !vistos.has(x[0]))[0]).filter(Boolean)[0]; if (o) { vistos.add(o[0]); empresas.push([n, o, true]); } else sin.push(n); } }
   const hechas = await Promise.all(empresas.slice(0, 2).map(([n, x, relacionada]) => guardado('dinero1-' + I.anio + '-' + x[0], DIAS, async () => { const r = await deEmpresa(x, I.anio); if (r.parcial && !r.organismos.length && !r.mayores.length) throw new Error('parcial'); return r; }).catch(() => ({ rut: x[0], nombre: x[1], anio: I.anio, total: x[2], hasta: null, organismos: [], mayores: [], antes: [], parcial: true })).then(r => ({ ...r, buscada: n, ...(relacionada ? { relacionada: true } : {}) }))));
   // Lo que se buscó como empresa puede ser quien paga: Cenabast compra, no cobra.
-  let propio = null; for (const n of sin.slice()) { const o = await guardado('dinero-org-' + I.anio + '-' + plano(n), DIAS, () => (deps.deOrganismo || deOrganismo)(n, I.anio)).catch(() => null); if (o) { propio = o; sin.splice(sin.indexOf(n), 1); break; } }
+  let propio = null, cayo = false; for (const n of sin.slice()) { const o = await guardado('dinero-org2-' + I.anio + '-' + plano(n), DIAS, () => (deps.deOrganismo || deOrganismo)(n, I.anio)).catch(() => { cayo = true; return null; }); if (o) { propio = o; sin.splice(sin.indexOf(n), 1); break; } }
   const conOC = hechas.flatMap(h => h.mayores.filter(m => m.compra)).filter((m, i, z) => z.findIndex(y => y.compra.codigo === m.compra.codigo) === i).slice(0, 1);
   for (const m of conOC) { const d = await deCompra(m.compra.codigo).catch(() => null); if (d) hechas.forEach(h => h.mayores.forEach(y => { if (y.compra && y.compra.codigo === m.compra.codigo) y.compra = { ...y.compra, ...d, orden: y.compra.url }; })); }
-  const org = propio || (organismo ? await guardado('dinero-org-' + I.anio + '-' + plano(organismo), DIAS, () => (deps.deOrganismo || deOrganismo)(organismo, I.anio)).catch(() => null) : null);
-  return { fuente: 'Presupuesto Abierto', url: SITIO, copiado: I.copiado, anio: I.anio, mayores_de: I.l.length, empresas: hechas, sin, organismo: org, meses: MESES };
+  const org = propio || (organismo ? await guardado('dinero-org2-' + I.anio + '-' + plano(organismo), DIAS, () => (deps.deOrganismo || deOrganismo)(organismo, I.anio)).catch(() => { cayo = true; return null; }) : null);
+  return { fuente: 'Presupuesto Abierto', url: SITIO, copiado: I.copiado, anio: I.anio, mayores_de: I.l.length, empresas: hechas, sin, organismo: org, ...(organismo && !org ? { organismo_buscado: organismo, organismo_estado: cayo ? 'no_respondio' : 'no_figura' } : {}), meses: MESES };
 }
-module.exports = { dinero, _buscarNombre: buscarNombre, _resumir: resumir, _direccion: direccion, _esPersona: esPersona, _compra: compra, TOPE };
+module.exports = { dinero, _buscarNombre: buscarNombre, _elegirOrganismo: elegirOrganismo, _resumir: resumir, _direccion: direccion, _esPersona: esPersona, _compra: compra, TOPE };

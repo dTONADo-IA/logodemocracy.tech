@@ -150,7 +150,7 @@ router.get('/prensa', dbOpcional, async (req, res) => {
     const u = !mongoListo ? null : await ClioUsoIA.findOneAndUpdate({ userId: null, dia: 'prensa:' + quien + ':' + dia }, { $inc: { n: 1 } }, { upsert: true, new: true }).catch(() => null);
     if (u && u.n > LIM_PRENSA_IP_DIA) return res.status(429).json({ error: `Llegaste al límite de ${LIM_PRENSA_IP_DIA} búsquedas de prensa por hoy. Mañana se renueva.` });
     res.set('Cache-Control', 'public, s-maxage=604800'); // las noticias pasadas no cambian: 7 días en la CDN ahorra créditos
-    res.json(await require('../services/clio/prensa').buscarPrensa({ terminos, fecha, dias: req.query.dias, permitirTavily }));
+    const Pr = require('../services/clio/prensa'); res.json(Pr.soloDelTema(await Pr.buscarPrensa({ terminos, fecha, dias: req.query.dias, permitirTavily }), q, require('../services/clio/periodista')._comunaDe(q)));
   } catch (e) { res.status(e.status || 500).json({ error: e.message, guiadas: e.guiadas || null }); }
 });
 // Audiencias de InfoLobby. El registro es público: la respuesta se guarda un día en la CDN para no repetir consultas.
@@ -479,22 +479,16 @@ router.post('/ensayo', ...conCupo(b => { if (!clavePropia.guardada()) throw Obje
 router.post('/rapida/mesa', ...conCupo(b => require('../services/clio/hallazgo').mesa(b)));
 
 /* ---------- Revisión editorial ---------- */
-// Opinión sobre la investigación rápida: tres respuestas, sin cuenta, conexión ni tema.
+// Cómo le fue a quien la usó, y las frases que alguien marcó como equivocadas. Sin cuenta ni conexión; el tema, solo con permiso.
 const cupoOpinion = limitar([{ nombre: 'clio_opinion_ip', ventanaSeg: 3600, max: 10, clave: req => clientIp(req) }], 'Ya recibimos varias respuestas desde tu conexión. Intenta más tarde.');
-router.post('/opiniones', mongooseServerless, cupoOpinion, async (req, res) => {
-  try {
-    const b = req.body || {}, vale = v => ['si', 'parte', 'no'].includes(v);
-    if (!vale(b.encontro) || !vale(b.confia)) return res.status(400).json({ error: 'Responde las dos primeras preguntas.' });
-    await require('../models/ClioOpinion').create({ encontro: b.encontro, confia: b.confia, costo: typeof b.costo === 'string' ? corto(b.costo.trim(), 500) : '', dia: hoyChile() });
-    res.status(201).json({ ok: true });
-  } catch (e) { err(res, e); }
-});
+const cupoReporte = limitar([{ nombre: 'clio_reporte_ip', ventanaSeg: 3600, max: 30, clave: req => clientIp(req) }], 'Ya recibimos varios avisos desde tu conexión. Intenta más tarde.');
+router.post('/opiniones', mongooseServerless, cupoOpinion, async (req, res) => { try { await require('../models/ClioOpinion').create(require('../services/clio/opiniones').leerOpinion(req.body, hoyChile())); res.status(201).json({ ok: true }); } catch (e) { err(res, e); } });
+router.post('/reportes', mongooseServerless, cupoReporte, async (req, res) => { try { await require('../models/ClioReporte').create(require('../services/clio/opiniones').leerReporte(req.body, hoyChile())); res.status(201).json({ ok: true }); } catch (e) { err(res, e); } });
 router.get('/opiniones', db, soloRevisor, async (req, res) => {
   try {
     res.set('Cache-Control', 'no-store');
-    const l = await require('../models/ClioOpinion').find({}).sort({ _id: -1 }).limit(1000).lean();
-    const cuenta = k => l.reduce((o, x) => { o[x[k]]++; return o; }, { si: 0, parte: 0, no: 0 });
-    res.json({ total: l.length, encontro: cuenta('encontro'), confia: cuenta('confia'), comentarios: l.filter(x => x.costo).slice(0, 50).map(x => ({ dia: x.dia, texto: x.costo })) });
+    const [l, r] = await Promise.all([require('../models/ClioOpinion').find({}).sort({ _id: -1 }).limit(1000).lean(), require('../models/ClioReporte').find({}).sort({ _id: -1 }).limit(100).lean()]);
+    res.json(require('../services/clio/opiniones').resumir(l, r));
   } catch (e) { err(res, e); }
 });
 function soloRevisor(req, res, next) { if (!esRevisor(req.user)) return res.status(403).json({ error: 'Solo para revisores de Clío.' }); next(); }

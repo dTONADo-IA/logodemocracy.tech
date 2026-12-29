@@ -11,6 +11,7 @@ const express = () => ({}); express.Router = () => router; inyectarPaquete('expr
 const auth = () => {}, creadas = [];
 let guardadas = [];
 inyectar('logodemocracy-api/src/models/ClioOpinion.js', { create: async o => { creadas.push(o); }, find: () => ({ sort() { return this; }, limit() { return this; }, lean: async () => guardadas }) });
+const reportes = []; inyectar('logodemocracy-api/src/models/ClioReporte.js', { create: async o => { reportes.push(o); }, find: () => ({ sort() { return this; }, limit() { return this; }, lean: async () => reportes }) });
 inyectar('logodemocracy-api/src/models/ClioInvestigacion.js', {});
 inyectar('logodemocracy-api/src/models/ClioUsoIA.js', { ClioUsoIA: {}, ClioPedido: {} });
 inyectar('logodemocracy-api/src/models/ClioCache.js', {});
@@ -22,28 +23,31 @@ inyectar('modules/presupuestoIA.js', { conPresupuesto: (o, f) => f() });
 cargar('logodemocracy-api/src/routes/clioRoutes.js');
 const llamar = async (h, req) => { const r = { codigo: 200, status(c) { this.codigo = c; return this; }, json(o) { this.cuerpo = o; return this; }, set() {} }; await h(req, r); return r; };
 
-test('la opinión guarda solo tres respuestas y el día', async () => {
-  const h = rutas['post /opiniones'].at(-1);
-  const r = await llamar(h, { body: { encontro: 'si', confia: 'parte', costo: '  Elegir palabras ', tema: 'el río', userId: 'u' }, user: { _id: 'u' }, headers: { 'x-forwarded-for': '1.1.1.1' } });
-  assert.equal(r.codigo, 201);
-  assert.deepEqual(Object.keys(creadas[0]).sort(), ['confia', 'costo', 'dia', 'encontro']);
-  assert.equal(creadas[0].costo, 'Elegir palabras'); assert.match(creadas[0].dia, /^\d{4}-\d\d-\d\d$/);
+test('la encuesta guarda respuestas y el día, nunca quién fue; el tema, solo con permiso', async () => {
+  const h = rutas['post /opiniones'].at(-1), envia = body => llamar(h, { body, user: { _id: 'u' }, headers: { 'x-forwarded-for': '1.1.1.1' } });
+  assert.equal((await envia({ modo: 'fondo', encontro: 'si', sirvio: ['balance', 'invento'], confia: 'parte', cambio: 'rapida', textos: { cambio: '  Menos  pasos. Escríbeme a ana@ejemplo.cl o al +56 9 1234 5678, RUT 12.345.678-5 ' }, userId: 'u' })).codigo, 201);
+  assert.deepEqual(Object.keys(creadas[0]).sort(), ['cambio', 'confia', 'dia', 'encontro', 'modo', 'sirvio', 'textos']); assert.deepEqual(creadas[0].sirvio, ['balance']);
+  assert.equal(creadas[0].textos.cambio, 'Menos pasos. Escríbeme a [correo] o al [teléfono], RUT [RUT]'); assert.match(creadas[0].dia, /^\d{4}-\d\d-\d\d$/);
+  await envia({ encontro: 'no', tema: 'el río Mapocho' }); assert.equal(creadas.at(-1).tema, 'el río Mapocho');
+  await envia({ encontro: 'si', confia: 'no', costo: 'a'.repeat(900) }); assert.equal(creadas.at(-1).costo.length, 500, 'la pantalla anterior todavía sirve');
 });
-test('rechaza respuestas fuera de la lista y recorta el comentario', async () => {
+test('una encuesta vacía o con respuestas inventadas no se guarda', async () => {
   const h = rutas['post /opiniones'].at(-1), antes = creadas.length;
-  for (const body of [{}, { encontro: 'si' }, { encontro: { $ne: 1 }, confia: 'si' }]) assert.equal((await llamar(h, { body })).codigo, 400);
+  for (const body of [{}, null, { encontro: { $ne: 1 } }, { sirvio: 'balance' }, { textos: { otra: 'x' } }]) assert.equal((await llamar(h, { body })).codigo, 400);
   assert.equal(creadas.length, antes);
-  await llamar(h, { body: { encontro: 'no', confia: 'no', costo: 'a'.repeat(900) } }); assert.equal(creadas.at(-1).costo.length, 500);
-  await llamar(h, { body: { encontro: 'no', confia: 'no', costo: { a: 1 } } }); assert.equal(creadas.at(-1).costo, '');
+});
+test('«Esto está mal» guarda la frase y su fuente, sin saber de quién', async () => {
+  const h = rutas['post /reportes'].at(-1), r = await llamar(h, { body: { lugar: 'balance', frase: 'Falta una medición del agua', fuente: 'Radio, 15-12-2026', motivo: 'yaestaba', texto: 'Está en la quinta pieza', userId: 'u' }, user: { _id: 'u' } });
+  assert.equal(r.codigo, 201); assert.deepEqual(Object.keys(reportes[0]).sort(), ['dia', 'frase', 'fuente', 'lugar', 'motivo', 'texto']);
+  assert.equal((await llamar(h, { body: { frase: '' } })).codigo, 400); await llamar(h, { body: { frase: 'Una frase mala', motivo: { $gt: '' }, lugar: '<b>' } }); assert.deepEqual([reportes[1].motivo, reportes[1].lugar], ['otro', 'otro']);
 });
 test('solo el equipo de revisión lee las respuestas', async () => {
   const h = rutas['get /opiniones'].flat(); assert.ok(h.includes(auth));
   let paso = false; const r = { status(c) { this.codigo = c; return this; }, json() { return this; } };
   h.at(-2)({ user: { role: 'user', email: 'a@ejemplo.cl' } }, r, () => { paso = true; });
   assert.equal(r.codigo, 403); assert.equal(paso, false);
-  guardadas = [{ encontro: 'si', confia: 'no', costo: 'Nada', dia: '2026-12-26' }, { encontro: 'si', confia: 'si', costo: '', dia: '2026-12-26' }];
-  const o = (await llamar(h.at(-1), {})).cuerpo;
-  assert.deepEqual([o.total, o.encontro, o.confia, o.comentarios.length], [2, { si: 2, parte: 0, no: 0 }, { si: 1, parte: 0, no: 1 }, 1]);
+  guardadas = [{ encontro: 'si', confia: 'no', costo: 'Nada', dia: '2026-12-26' }, { modo: 'fondo', encontro: 'si', molesto: ['demora', 'confuso'], textos: { molesto: 'Tardó' }, dia: '2026-12-29' }];
+  const o = (await llamar(h.at(-1), {})).cuerpo; assert.deepEqual([o.total, o.fondo, o.preguntas.encontro.si, o.preguntas.molesto.demora, o.comentarios.length, o.reportes.length], [2, 1, 2, 1, 2, 2]);
 });
 const js = leer('assets/js/clio-rapida.js');
 test('la pantalla no guarda sola, no llama prueba a una coincidencia y respeta su interruptor', () => {

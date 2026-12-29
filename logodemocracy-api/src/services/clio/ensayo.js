@@ -5,6 +5,7 @@
      persona   elige piezas entre las alternativas, sospecha y concluye, según su manera de ser
      buscar    en la investigación a fondo: qué fuente abre para cada pregunta y con qué palabras
      guardar   qué guarda de lo que encontró y qué concluye
+     frases    marca cada frase que recibió la persona: fiel, falsa, ya estaba, fecha, genérica o confusa
      juez      notas de 1 a 10 con su motivo, y si cada observación es cierta
    Las tareas y las instrucciones son fijas: quien llama solo entrega material. La usa tools/clio/punta-a-punta.js.
    ========================================================= */
@@ -72,6 +73,23 @@ Responde SOLO con JSON: {"coherencia":{"nota":7,"motivo":"..."},"consistencia":{
     for (const k of CRITERIOS) { const n = Number(j[k] && j[k].nota); if (!(n >= 1 && n <= 10)) return null; out[k] = { nota: Math.round(n * 10) / 10, motivo: limpio(j[k].motivo, 260) }; } return out;
   }, 1600, JUECES);
 }
-const TAREAS = { persona, buscar, guardar, juez };
+// Frase por frase: una nota general tapaba los errores. Cada frase recibe una sola marca, y las malas llevan su motivo.
+const MARCAS = ['ok', 'falso', 'yaesta', 'fecha', 'generico', 'confuso'];
+function frases(b) {
+  const material = limpio(b.material, 7000), F = lista(b.frases, 30).map(x => limpio(x, 420)).filter(Boolean); if (material.length < 40 || !F.length) throw mal('Falta el material o las frases.');
+  return pedir('ensayo_frases', `Eres verificador de datos en Chile y muy estricto. Una herramienta ayudó a una persona a investigar. Recibes el MATERIAL que la persona tenía y las FRASES que la herramienta le entregó. Marca cada frase con UNA palabra:
+- "falso": afirma algo que el MATERIAL no dice, cambia quién hizo qué, o atribuye a una ley lo que es de otra.
+- "yaesta": dice que falta un dato, o manda a buscarlo, y ese dato está en el MATERIAL.
+- "fecha": presenta la fecha de una noticia como la fecha en que ocurrió el hecho, o cambia una fecha. «Según una noticia del 15» está bien.
+- "generico": serviría igual para cualquier otra investigación.
+- "confuso": está cortada, mal escrita o no se entiende sola.
+- "ok": es fiel al MATERIAL, se entiende y sirve.
+Pedir mediciones de antes y después, otra fuente independiente o un documento que no está en el MATERIAL es "ok". Contar las piezas y decir de dónde vienen es "ok" si la cuenta calza. Una pregunta es "ok" si lo que da por hecho está en el MATERIAL.
+Responde SOLO con JSON y marca todas: {"marcas":{"1":"ok","2":"falso"},"motivos":{"2":"por qué, en menos de 20 palabras"}}`, `TEMA: ${limpio(b.tema, 300)}\nMATERIAL:\n${material}\n\nFRASES:\n${F.map((x, i) => `${i + 1}. ${x}`).join('\n')}`, (j, modelo) => {
+    if (!j || !j.marcas || typeof j.marcas !== 'object') return null; const m = F.map((x, i) => String(j.marcas[i + 1] || '')); if (m.filter(x => MARCAS.includes(x)).length < F.length * .8) return null;
+    return { modelo, marcas: m.map(x => (MARCAS.includes(x) ? x : 'ok')), motivos: F.map((x, i) => limpio(j.motivos && j.motivos[i + 1], 220)) };
+  }, 1800, JUECES);
+}
+const TAREAS = { persona, buscar, guardar, juez, frases };
 function tarea(b) { const f = Object.hasOwn(TAREAS, String(b && b.tarea)) && TAREAS[b.tarea]; if (!f) throw mal('Esa tarea no existe.'); return f(b); }
 module.exports = { tarea, PERFILES: Object.keys(PERFILES), JUECES, CRITERIOS };

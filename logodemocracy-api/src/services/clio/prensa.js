@@ -167,4 +167,14 @@ async function buscarPrensa({ terminos, fecha, dias = 45, permitirTavily = async
   cache.set(clave, { t: Date.now(), v });
   return v;
 }
-module.exports = { buscarPrensa, MEDIOS_CL, TAVILY, sumarDias, fecharArticulos, _fechaDeEnlace: fechaDeEnlace, _fechaDePagina: fechaDePagina, _hostPermitido: hostPermitido, _consulta: consulta };
+// El buscador rellena con lo que tenga: por «campamentos Viña del Mar» trajo una tienda de vitaminas y panoramas de verano.
+// Una noticia queda si su título o su resumen nombra el asunto y, si se preguntó por una comuna, también la comuna.
+const sinTilde = s => ' ' + String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim() + ' ';
+const DE_PASO = /^(noticias?|chile|chilen[oa]s?|recientes?|ultim[oa]s?|sanciones|problemas?|caso|actual|publicos?|publicas?|sobre|para|desde|entre|como|este|esta)$/;
+function soloDelTema(v, q, comuna) {
+  if (!v || !Array.isArray(v.articulos)) return v; const lugar = comuna ? sinTilde(comuna).trim().split(' ') : [], w = [...new Set(sinTilde(q).trim().split(' '))].filter(x => x.length > 3 && !DE_PASO.test(x) && !lugar.includes(x)), minimo = Math.max(1, Math.round(w.length / 2));
+  const sirve = a => { const t = sinTilde(a.titulo + ' ' + (a.extracto || a.resumen || '')); if (comuna && !t.includes(sinTilde(comuna)) && (a.extracto || a.resumen)) return false; return !w.length || w.filter(x => t.includes(' ' + x.slice(0, Math.max(4, x.length - 2)))).length >= (a.extracto || a.resumen ? minimo : 1); };
+  const articulos = v.articulos.filter(sirve), sin_fecha = (v.sin_fecha || []).filter(sirve), fuera = v.articulos.length - articulos.length + (v.sin_fecha || []).length - sin_fecha.length;
+  return { ...v, articulos, sin_fecha, ...(fuera ? { fuera_de_tema: fuera } : {}), aviso: !articulos.length && !sin_fecha.length && fuera ? 'El buscador trajo noticias, pero ninguna trata de lo que buscas. Prueba con otras palabras u otro período.' : v.aviso };
+}
+module.exports = { soloDelTema, buscarPrensa, MEDIOS_CL, TAVILY, sumarDias, fecharArticulos, _fechaDeEnlace: fechaDeEnlace, _fechaDePagina: fechaDePagina, _hostPermitido: hostPermitido, _consulta: consulta };

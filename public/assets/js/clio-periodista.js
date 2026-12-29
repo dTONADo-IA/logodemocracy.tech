@@ -117,7 +117,7 @@
     }
     function pesa(e) {
       var d = doc(e), pal = palabras(o.pregunta + ' ' + E.caso + ' ' + (E.claves.lugar || '')), t = plano(e.que + ' ' + e.cita), n = pal.filter(function (w, i) { return pal.indexOf(w) === i && t.indexOf(w.slice(0, 7)) >= 0; }).length;
-      return n * .7 + (d.clase === 'oficial' || d.clase === 'registro' ? 1.5 : /estudio|ong/.test(d.clase) ? 1 : 0) + (d.confirmada ? .6 : 0) + (FUERTE.test(e.que) ? .8 : 0) + (e.tipo === 'version' ? 1 : 0) + (d.nombra ? .5 : 0) - (/se re[uú]ne con|particip[óo] en|visit[óo]|homenaje|invita a/i.test(e.que) ? 3 : 0) - (d.orden || 0) / 12;
+      return n * .7 + (d.clase === 'oficial' || d.clase === 'registro' ? 1.5 : /estudio|ong/.test(d.clase) ? 1 : 0) + (d.confirmada ? .6 : 0) + (FUERTE.test(e.que) ? .8 : 0) + (e.tipo === 'version' ? 1 : 0) + (d.nombra ? .5 : 0) - (/se re[uú]ne con|particip[óo] en|visit[óo]|homenaje|invita a/i.test(e.que) ? 3 : 0) - (d.orden || 0) / 12 - Math.min(2.5, Math.max(0, dias(e.ini, o.hoy(0)) / 365.25 - 3) * .5);
     }
     function porPeso(a, b) { return pesa(b) - pesa(a); }
     var JUNTA = /reuni[oó]|reuniones|audiencia|encuentro con/i, AUTORIDAD = /ministr|subsecretari|seremi|superintendent|alcald|gobernador|diputad|senador/i;
@@ -138,7 +138,15 @@
     // La misma noticia en cinco medios es una sola pieza.
     function repetida(e, l) { return l.some(function (y) { return y !== e && !(e.clase === 'registro' && y.clase === 'registro') && Math.abs(dias(y.ini, e.ini)) < 6 && Mesa.igual(y.que || y.cita, e.que || e.cita); }); }
     // Una noticia vieja solo sirve si es un aviso, una sanción o un estudio. En una ley, si habla de esa ley.
-    function sirve(e) { var d = doc(e); return T.id === 'ley' ? d.clase === 'registro' || tratan(e) : !(dias(e.ini, o.hoy(0)) > 1100 && d.clase === 'prensa' && !(e.tipo === 'aviso' || CASTIGO.test(e.que))); }
+    // Lo que pasó hace mucho rara vez explica lo de hoy, y una noticia tiene que nombrar lo que se preguntó: con «Cenabast» llegaba un convenio de listas de espera, y con «la cuenta de la luz», un apunte de 2001.
+    var CLAVE = (plano(o.pregunta).match(/[a-z0-9]{3,}/g) || []).filter(function (w) { return !/^(las|los|del|que|por|con|una|uno|para|como|cuenta|sobre|entre|desde|compra|compras|chile|pais|nuevo|nueva|caso|tema|problema|publico|publicos|publica|publicas)$/.test(plano(w)); }).map(function (w) { return plano(w).slice(0, 6); });
+    function vigente(e) {
+      var d = doc(e), a = dias(e.ini, o.hoy(0)) / 365.25; if (d.clase === 'registro' || e.reservada || e.sancion) return true;
+      if (T.id === 'ley') return !(d.clase === 'estudio' && E.rumbo && E.rumbo.ingreso && dias(e.ini, E.rumbo.ingreso) / 365.25 > 10);
+      return a <= (d.clase === 'estudio' ? 10 : T.id === 'dinero' ? 6 : 8);
+    }
+    function delAsunto(e) { var d = doc(e); if (d.clase !== 'prensa' || !CLAVE.length || T.id === 'ley') return true; var t = plano([e.que, e.cita, d.titulo].join(' ')), otros = palabras([E.caso, E.claves.lugar, E.claves.faena, E.claves.empresa].concat(E.empresas, E.claves.materias || []).join(' ')).map(function (w) { return plano(w).slice(0, 7); }); return CLAVE.concat(otros).some(function (w) { return new RegExp('(^|[^a-z0-9])' + w).test(t); }); }
+    function sirve(e) { if (!vigente(e) || !delAsunto(e)) return false; var d = doc(e); return T.id === 'ley' ? d.clase === 'registro' || tratan(e) : !(dias(e.ini, o.hoy(0)) > 1100 && d.clase === 'prensa' && !(e.tipo === 'aviso' || CASTIGO.test(e.que))); }
     // Los registros oficiales y las reuniones cercanas se ofrecen por regla, antes que las noticias.
     function reservar(l, tope) { l.filter(Boolean).forEach(function (e, i) { if (i < (tope === undefined ? 9 : tope)) e.reservada = true; }); di(); }
 
@@ -155,8 +163,8 @@
     // Las reuniones no se filtran por «si tratan del tema»: una reunión cercana cuya acta no lo menciona es justo la que hay que mirar.
     function menciona(t) { var x = String(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); return palabras([E.caso, E.claves.lugar, E.claves.faena, (E.claves.materias || []).join(' ')].join(' ')).filter(function (w) { return !/^(contaminacion|crisis|chile|minera|empresa|emergencia|ambiental)$/.test(w); }).some(function (w) { return x.indexOf(w) >= 0; }); }
     // El registro escribe todo en mayúsculas, y a veces una dirección web donde va el nombre de la organización.
-    function autoridad(t) { var x = String(t || '').split(':').map(function (y) { return y.trim(); }); if (x.length < 3) return persona(t); return x[0] + ' (' + (/^ministr/i.test(x[1]) ? 'ministra o ministro, ' : '') + bonito(x.slice(2).join(':')) + ')'; }
-    function partes(t) { return String(t || '').split(/\s[-|]\s|;/).map(function (x) { return x.trim(); }).filter(function (x) { return x && !/https?:|www\.|\.cl\//i.test(x); }); }
+    function autoridad(t) { var x = String(t || '').split(':').map(function (y) { return y.trim(); }); if (x.length < 3) return persona(t); var org = bonito(x.slice(2).join(':')).replace(/^Subsecretaria /, 'Subsecretaría '); return x[0] + ' (' + (/^ministr/i.test(x[1]) ? 'ministra o ministro, ' : '') + org + ')'; }
+    function partes(t) { return String(t || '').split(/\s[-|]\s|;/).map(function (x) { return x.trim(); }).filter(function (x) { return x && !/https?:|www\.|\.cl\//i.test(x) && !/^(n\/?a|no aplica|no informa|sin informaci[oó]n|ning[uú]n[oa]?|s\/?i|-+|\.+)$/i.test(x); }); }
     function quienes(z) { var l = partes(z.representados), org = l.length; if (!org) l = partes(z.asistentes); if (!l.length) return ['Una organización', false]; l = l.map(bonito).filter(function (x, i, y) { return y.indexOf(x) === i; }); return [l.slice(0, 2).join(' y ').slice(0, 120), l.length > 1]; }
     function persona(t) { return String(t || '').split(/\s[-|]\s|;/).map(function (x) { return x.trim(); }).filter(Boolean).slice(0, 2).join(', ').slice(0, 110); }
     function docLobby(r, titulo) { var n = E.docs.push({ titulo: titulo, url: 'https://www.infolobby.cl/Ficha/Audiencia/' + r.id, medio: 'Registro de lobby', clase: 'registro', porque: 'Las autoridades deben anotar con quién se reúnen y de qué hablan. Reunirse es legal.', fecha: r.fecha, confirmada: true, abierta: true, orden: 0 }) - 1; E.docs[n].n = n; return n; }
@@ -190,6 +198,7 @@
         function pago(p) { var n = E.docs.push({ titulo: p.que, url: p.url || x.url, medio: p.medio || 'Presupuesto Abierto', clase: 'registro', porque: p.porque || POR_PLATA, fecha: p.f, confirmada: true, abierta: true, orden: 0 }) - 1; E.docs[n].n = n; var e = sumar({ n: n, grupo: p.g, visto: true, que: p.que, cita: p.cita, dice: p.dice || '', pagos: p.pagos, quien: '', tipo: p.tipo || 'hecho', ini: p.f, fin: p.f }); if (e) out.push(e); }
         piezasPagos(x).forEach(pago);
         if ((x.sin || []).length && !(x.empresas || []).length) E.sinPagos = x.sin.join(', ');
+        if (x.organismo_estado) { E.pagosDe = { quien: x.organismo_buscado, falla: x.organismo_estado === 'no_respondio' }; if (E.pagosDe.falla) E.noPude.push('pagos'); }
         reservar(out, 4);
       }).catch(function (e) { E.noPude.push('pagos'); });
     }

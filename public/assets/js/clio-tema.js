@@ -96,7 +96,7 @@ window.ClioTema = function (c) {
       '<div class="ca-actions ct-fin">' + (c.token()
         ? '<button class="clio-btn clio-btn--primary" data-ct="empezar"' + (n ? '' : ' disabled') + '>Empezar la investigación</button>'
         : '<button class="clio-btn clio-btn--primary" data-act="login">Iniciar sesión para empezar</button>') +
-      (esChile(b.pais) ? '<a class="clio-btn clio-btn--ghost" href="#buscar/' + encodeURIComponent(b.inquietud) + '">Ver solo proyectos de ley</a>' : '') + '</div>' +
+      '</div>' +
       '<p class="ca-help">' + (c.token() ? 'Se guardará en tu cuenta. Solo tú podrás verla mientras no la envíes a revisión.' : 'La investigación se guarda en tu cuenta. Tus preguntas quedan aquí mientras tanto.') + '</p><p class="ca-save" id="ctMsg" aria-live="polite"></p></div>';
     ajustar();
   }
@@ -243,6 +243,8 @@ window.ClioTema = function (c) {
     if (panel.f === 'snifa') h += '<p class="ca-help"><span>Copia del registro oficial hecha el</span> <span data-no-i18n>' + c.fecha(r.copiado) + '</span>. <span>No incluye procedimientos en curso ni cargos absueltos.</span> <a href="https://snifa.sma.gob.cl/Sancionatorio" target="_blank" rel="noopener">Ver procedimientos en el sitio oficial ↗</a></p><p class="ca-help">UTA es la unidad tributaria anual, la medida con que se fijan estas multas.</p>' +
       (r.hay_mas ? '<div class="ca-note ca-note--warn">Hay más sanciones de las que muestro. Usa palabras más precisas.</div>' : '');
     if (!panel.items.length) h += '<p>No encontré nada con esas palabras. Eso no prueba que no exista: prueba con otras palabras o con otro período.</p>';
+    // Este registro se ordena por empresa y faena: los nombres ya están en lo que la persona guardó.
+    if (!panel.items.length && panel.f === 'snifa') { var nom = nombresDe(S.inv).filter(function (x) { return x !== panel.palabras; }); h += '<p>Este registro se busca por el nombre de la empresa o de la faena, no por el río o la comuna.</p>' + (nom.length ? '<div class="ca-ex" role="group" aria-label="Nombres de tu cuaderno">' + nom.map(function (x) { return '<button type="button" class="ca-chip" data-ct-nombre="' + esc(x) + '" data-no-i18n>' + esc(x) + '</button>'; }).join('') + '</div>' : ''); }
     // Lo guardado sale de la lista: queda solo lo que todavía se puede agregar.
     var urls = {}; hechosDe(S.inv, p.id).forEach(function (n) { if (n.url) urls[n.url] = 1; });
     var ya = panel.items.filter(function (x) { return urls[x.url]; }).length;
@@ -316,6 +318,11 @@ window.ClioTema = function (c) {
   /* ---------- acciones ---------- */
   function repintar() { var y = window.scrollY; mesa(); c.verParecidas(); window.scrollTo(0, y); }
   function hoy(menos) { var d = new Date(); d.setDate(d.getDate() - (menos || 0)); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+  // Nombres propios de dos palabras que se repiten en el cuaderno: casi siempre la empresa o la faena.
+  function nombresDe(i) {
+    var n = {}; (i && i.notas || []).filter(function (x) { return x.capa === 'HECHO'; }).forEach(function (x) { var v = {}; (String(x.texto).match(/[A-ZÁÉÍÓÚÑ][a-záéíóúñ]{2,} [A-ZÁÉÍÓÚÑ][a-záéíóúñ]{2,}/g) || []).forEach(function (y) { if (!v[y] && !/^(Superint|Direcci|Ministeri|Contralor|Subsecret|Municipal|Universidad|Biblioteca|Comisi|Servicio|Registro|Viña|San |Santa |Lo |La |El |Los |Las |Un |Una )/.test(y + ' ')) { v[y] = 1; n[y] = (n[y] || 0) + 1; } }); });
+    var l = Object.keys(n).sort(function (a, b) { return n[b] - n[a]; }); return l.filter(function (x) { return n[x] > 1; }).concat(l.filter(function (x) { return n[x] === 1; })).slice(0, 3);
+  }
   function idNuevo(pre) { return pre + Date.now().toString(36) + Math.random().toString(36).slice(2, 5); }
   function notaDe(x) { return { texto: x.nota.texto, url: x.url, fuente: x.nota.fuente, fecha: x.anio ? null : x.fecha, tipo_fecha: x.nota.tipo_fecha }; }
   function sumarHecho(o) {
@@ -342,6 +349,7 @@ window.ClioTema = function (c) {
     t.closest('li').classList.toggle('is-no', !t.checked);
     var b = root.querySelector('[data-ct=empezar]'); if (b) b.disabled = !borrador.preguntas.some(function (p) { return p.si && p.texto.trim(); });
   });
+  root.addEventListener('click', function (ev) { var t = ev.target.closest('[data-ct-nombre]'), i = document.getElementById('ctPal'); if (!t || !i) return; i.value = t.getAttribute('data-ct-nombre'); i.form.querySelector('[type=submit]').click(); });
   root.addEventListener('submit', function (ev) {
     if (ev.target.id === 'ctAnotar') {
       ev.preventDefault();

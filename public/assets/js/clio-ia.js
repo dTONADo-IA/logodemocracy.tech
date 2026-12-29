@@ -31,6 +31,7 @@ window.ClioIA = function (c) {
 
   /* ---------- el análisis ---------- */
   var LECTURA = { apoya: 'Tus hechos la apoyan, pero no la prueban', debilita: 'Tus hechos la debilitan', mixto: 'Hay hechos en los dos sentidos', no_alcanza: 'Todavía no alcanza para decir algo' };
+  var ALCANCE = { se_sostiene: 'Tu conclusión se sostiene con tus hechos', en_parte: 'Tus hechos sostienen una parte de tu conclusión', mas_alla: 'Tu conclusión va más lejos que tus hechos' };
   function cita(i, refs) {
     var l = (refs || []).map(function (r) { return i.notas.filter(function (n) { return n.id === r; })[0] || i.pistas.filter(function (p) { return p.ref === r; })[0]; }).filter(Boolean);
     if (!l.length) return refs && refs.length ? '<p class="ca-muted">Ya no están en tu cuaderno los hechos que citaba.</p>' : '';
@@ -39,12 +40,13 @@ window.ClioIA = function (c) {
       return '<li><span data-no-i18n>' + esc(x.texto || x.titulo) + '</span>' + (u ? ' <a href="' + esc(u) + '" target="_blank" rel="noopener" data-no-i18n>' + esc(x.fuente || 'Fuente') + ' ↗</a>' : '') + '</li>';
     }).join('') + '</ul></details>';
   }
-  function parte(i, titulo, lista) { return lista && lista.length ? '<h3>' + titulo + '</h3><ul class="ci-lista">' + lista.map(function (x) { return '<li><p data-no-i18n>' + esc(x.texto) + '</p>' + cita(i, x.hechos) + '</li>'; }).join('') + '</ul>' : ''; }
+  function parte(i, titulo, lista) { return lista && lista.length ? '<h3>' + titulo + '</h3><ul class="ci-lista">' + lista.map(function (x) { return '<li><p data-no-i18n>' + esc(x.texto) + '</p>' + cita(i, x.hechos) + ClioOpinion.boton('analisis', x.texto) + '</li>'; }).join('') + '</ul>' : ''; }
   function htmlAnalisis(i) {
     var a = i.analisis; if (!a) return '';
     return '<details class="ci-analisis" id="ciAnalisis"' + (abierto ? ' open' : '') + '><summary><span>Análisis de lo reunido</span> <span class="ca-muted">' + c.fecha(a.fecha) + '</span></summary>' +
       (a.al_dia === false ? '<div class="ca-note">Tu cuaderno cambió después de este análisis. Puedes pedirlo de nuevo.</div>' : '') +
-      (a.hipotesis ? '<h3>' + LECTURA[a.hipotesis.lectura] + '</h3><p data-no-i18n>' + esc(a.hipotesis.texto) + '</p>' + cita(i, a.hipotesis.hechos) : '') +
+      (a.hipotesis ? '<h3>' + LECTURA[a.hipotesis.lectura] + '</h3><p data-no-i18n>' + esc(a.hipotesis.texto) + '</p>' + cita(i, a.hipotesis.hechos) + (a.hipotesis.fija ? '' : ClioOpinion.boton('hipotesis', a.hipotesis.texto)) : '') +
+      (a.conclusion ? '<h3>' + ALCANCE[a.conclusion.alcance] + '</h3><p data-no-i18n>' + esc(a.conclusion.texto) + '</p>' + cita(i, a.conclusion.hechos) + (a.conclusion.fija ? '' : ClioOpinion.boton('conclusion', a.conclusion.texto)) : '') +
       (a.coincidencias.length + a.contradicciones.length ? '' : '<p>Por ahora no hay una relación clara entre tus hechos.</p>') + parte(i, 'Lo que coincide', a.coincidencias) + parte(i, 'Lo que se contradice', a.contradicciones) + parte(i, 'Lo que falta saber', a.vacios) + parte(i, 'Qué buscar ahora', a.pasos) +
       '<p class="ca-help">Lo escribió una IA a partir de tus hechos y puede equivocarse. Abre las fuentes antes de sacar conclusiones.</p></details>';
   }

@@ -2,9 +2,10 @@
 // `leer` valida la respuesta: si devuelve null o lanza un error, se intenta con el modelo siguiente.
 // tarea: 'simple' (leer, ordenar) usa primero el modelo chico, que tiene su propio cupo; 'principal' (pensar, escribir) solo el grande:
 // si no está disponible, es mejor decirlo que mostrar algo flojo.
+// `pareja`: la misma pregunta debe recibir la misma respuesta (evaluar, balance, comprobar). La segunda oportunidad sí cambia, o repetiría el error.
 // El registro anota la etapa, el modelo y el tipo de rechazo, nunca los textos.
 'use strict';
-async function pedirJSON({ etapa, mensajes, leer, maxTokens = 1500, ms = 12000, hasta = Date.now() + 50000, esfuerzo = 'low', espera = 0, tarea = '', modelosFijos = null }) {
+async function pedirJSON({ etapa, mensajes, leer, maxTokens = 1500, ms = 12000, hasta = Date.now() + 50000, esfuerzo = 'low', espera = 0, tarea = '', modelosFijos = null, pareja = false }) {
   const { conPresupuesto } = require('../../../../modules/presupuestoIA');
   const groq = process.env.GROQ_API_KEY, gemini = require('../../../../modules/geminiActivo')() ? process.env.GEMINI_API_KEY : null, intentos = [];
   const G = 'openai/gpt-oss-120b', C = 'openai/gpt-oss-20b', modelos = modelosFijos || (tarea === 'simple' ? [C, G] : tarea === 'escribir' ? [G, C] : tarea === 'principal' ? [G] : [process.env.CLIO_GROQ_MODEL, G, C].filter(Boolean));
@@ -22,7 +23,7 @@ async function pedirJSON({ etapa, mensajes, leer, maxTokens = 1500, ms = 12000, 
         const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), Math.min(x.ms, queda));
         try {
           const resp = await fetch(x.url, { method: 'POST', signal: ctl.signal, headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + x.clave },
-            body: JSON.stringify({ model: x.modelo, messages: mensajes, temperature: 0.3, max_tokens: x.maxTokens, response_format: { type: 'json_object' }, ...(/gpt-oss|gemini/.test(x.modelo) ? { reasoning_effort: esfuerzo } : /qwen/.test(x.modelo) ? { reasoning_effort: 'none' } : {}) }) });
+            body: JSON.stringify({ model: x.modelo, messages: mensajes, temperature: pareja ? (x.segunda ? 0.4 : 0) : 0.3, ...(pareja && x.prov !== 'gemini' ? { seed: x.segunda ? 11 : 7 } : {}), max_tokens: x.maxTokens, response_format: { type: 'json_object' }, ...(/gpt-oss|gemini/.test(x.modelo) ? { reasoning_effort: esfuerzo } : /qwen/.test(x.modelo) ? { reasoning_effort: 'none' } : {}) }) });
           const j = resp.ok ? await resp.json() : null;
           // Solo el código del error: el mensaje del proveedor puede traer parte de lo escrito.
           const e = resp.ok ? null : await Promise.resolve().then(() => resp.json()).catch(() => null), cod = e && e.error && e.error.code;
