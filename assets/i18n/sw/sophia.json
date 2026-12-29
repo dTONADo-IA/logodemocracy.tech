@@ -468,5 +468,11 @@
 "El texto es largo: solo se buscaron hechos en la primera parte.": "Maandishi ni marefu: ukweli ulitafutwa katika sehemu ya kwanza tu.",
 "No se pudieron comprobar:": "Hayakuweza kukaguliwa:",
 "No se pudieron comprobar ({0})": "Hayakuweza kukaguliwa ({0})",
-"Escribe algo antes de enviar.": "Andika kitu kabla ya kutuma."
+"Escribe algo antes de enviar.": "Andika kitu kabla ya kutuma.",
+"No quedó claro de qué país habla. SOPHIA lo buscó en Chile.": "Haikuwa wazi ni nchi gani inayozungumziwa. SOPHIA ilitafuta nchini Chile.",
+"No quedó claro de qué lugar habla la afirmación.": "Haikuwa wazi dai hili linahusu mahali gani.",
+"Las fuentes encontradas no hablan del mismo lugar.": "Vyanzo vilivyopatikana havizungumzii mahali hapo hapo.",
+"Las fuentes de Chile dicen otra cosa, pero no quedó claro de qué país habla el texto.": "Vyanzo vya Chile vinasema jambo tofauti, lakini haikuwa wazi maandishi yanazungumzia nchi gani.",
+"Las fuentes encontradas no contradicen directamente la afirmación.": "Vyanzo vilivyopatikana havipingi dai hili moja kwa moja.",
+"La búsqueda no entregó resultados.": "Utafutaji haukuleta matokeo."
 }

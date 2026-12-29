@@ -17,6 +17,8 @@ test('los textos del código, del motor y del glosario están en la lista', () =
   const motor = leer('assets/js/sophiaEngineV4.js');
   for (const m of motor.matchAll(/definicion_(?:base|contextual): '((?:[^'\\]|\\.)+)'/g)) ver(m[1].replace(/\\'/g, "'"));
   for (const m of motor.matchAll(/(?:descripcion:|\?|:) '((?:Se |Hay )[^']+\.)'/g)) ver(m[1]);
+  const hechos = leer('modules/evidencePipeline.js'), f = hechos.slice(hechos.indexOf('const FIJAS = {'), hechos.indexOf('};', hechos.indexOf('const FIJAS = {')));
+  for (const m of f.matchAll(/: "([^"]+)"/g)) ver(m[1]);
   assert.deepEqual(faltan, []);
 });
 test('lo que escriben la persona y la IA queda fuera del traductor', () => {

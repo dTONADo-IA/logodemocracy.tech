@@ -468,5 +468,11 @@
 "El texto es largo: solo se buscaron hechos en la primera parte.": "النص طويل: لم يُبحث عن الوقائع إلا في الجزء الأول.",
 "No se pudieron comprobar:": "تعذّر التحقق منها:",
 "No se pudieron comprobar ({0})": "تعذّر التحقق منها ({0})",
-"Escribe algo antes de enviar.": "اكتب شيئًا قبل الإرسال."
+"Escribe algo antes de enviar.": "اكتب شيئًا قبل الإرسال.",
+"No quedó claro de qué país habla. SOPHIA lo buscó en Chile.": "لم يتضح أي بلد يقصده النص. بحثت SOPHIA عنه في تشيلي.",
+"No quedó claro de qué lugar habla la afirmación.": "لم يتضح المكان الذي يتحدث عنه هذا الادعاء.",
+"Las fuentes encontradas no hablan del mismo lugar.": "المصادر التي عُثر عليها لا تتحدث عن المكان نفسه.",
+"Las fuentes de Chile dicen otra cosa, pero no quedó claro de qué país habla el texto.": "تقول مصادر تشيلي شيئًا مختلفًا، لكن لم يتضح أي بلد يقصده النص.",
+"Las fuentes encontradas no contradicen directamente la afirmación.": "المصادر التي عُثر عليها لا تناقض الادعاء مباشرة.",
+"La búsqueda no entregó resultados.": "لم يُسفر البحث عن نتائج."
 }

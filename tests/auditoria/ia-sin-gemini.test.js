@@ -37,6 +37,10 @@ test('con tope, busca solo la afirmación, y las fuentes son las del buscador', 
   const dos = await conRed(() => askVertexWithSearch('p', undefined, 20000, 'factual_verification', 'c'));
   assert.equal(dos.r.motivo, 'busqueda');
 });
+test('si la búsqueda es sobre Chile, el buscador prioriza ese país', async () => {
+  const pais = async c => { n = 0; const { pedidos } = await conRed(() => askVertexWithSearch('p', undefined, 20000, 'factual_verification', c)); return JSON.parse(pedidos[0].cuerpo).country; };
+  assert.equal(await pais('El desempleo subió 2% Chile'), 'chile'); assert.equal(await pais('El desempleo subió 2% Francia'), undefined);
+});
 test('sin resultados no se consulta a la IA: la evidencia es insuficiente', async () => {
   n = 0; const { r, pedidos } = await conRed(() => askVertexWithSearch('p', undefined, 20000, 'factual_verification', 'c'), []);
   assert.match(r.text, /evidencia_insuficiente/); assert.equal(pedidos.length, 1);

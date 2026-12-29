@@ -360,5 +360,11 @@
  "Quedaron fuera por el límite de cada análisis:",
  "El texto es largo: solo se buscaron hechos en la primera parte.",
  "No se pudieron comprobar:",
- "No se pudieron comprobar ({0})"
+ "No se pudieron comprobar ({0})",
+ "No quedó claro de qué país habla. SOPHIA lo buscó en Chile.",
+ "No quedó claro de qué lugar habla la afirmación.",
+ "Las fuentes encontradas no hablan del mismo lugar.",
+ "Las fuentes de Chile dicen otra cosa, pero no quedó claro de qué país habla el texto.",
+ "Las fuentes encontradas no contradicen directamente la afirmación.",
+ "La búsqueda no entregó resultados."
 ]

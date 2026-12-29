@@ -338,7 +338,8 @@
             var t = typeof s === 'string' ? s : (s && (s.title || s.uri)) || '(fuente)'; var u = s && typeof s === 'object' ? safeUrl(s.uri) : null;
             return u ? '<a href="' + esc(u) + '" target="_blank" rel="noopener noreferrer">' + esc(t) + '</a>' : esc(t);
           }).join(', ');
-          return '<div class="sr-act"><p>' + ia(claimText(c)) + '</p>' + (c && c.justificacion ? '<p class="sr-muted">' + ia(c.justificacion) + '</p>' : '') +
+          return '<div class="sr-act"><p>' + ia(claimText(c)) + '</p>' + (c && c.lugar_supuesto ? '<p class="sr-muted">No quedó claro de qué país habla. SOPHIA lo buscó en Chile.</p>' : '') +
+            (c && c.justificacion ? '<p class="sr-muted">' + (c.justificacion_fija ? '<span>' + esc(c.justificacion) + '</span>' : ia(c.justificacion)) + '</p>' : '') +
             (g[0] === 'No se pudieron comprobar' || g[0] === 'No aplicables' ? '' : '<p class="sr-muted">' + (fh ? '<span>Fuentes:</span> <span data-no-i18n>' + fh + '</span>' : 'Sin fuentes registradas') + '</p>') + '</div>';
         }).join('') + '</div></details>';
       }).join(''));

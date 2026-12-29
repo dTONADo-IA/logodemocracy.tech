@@ -26,7 +26,7 @@ async function buscar(consulta, timeoutMs, minimo) {
   const r = await fetch('https://api.tavily.com/search', {
     method: 'POST', signal: AbortSignal.timeout(Math.min(10000, timeoutMs)),
     headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + process.env.TAVILY_API_KEY },
-    body: JSON.stringify({ query: String(consulta).slice(0, 380), max_results: 5, search_depth: 'basic', exclude_domains: SIN_RESPALDO })
+    body: JSON.stringify({ query: String(consulta).slice(0, 380), max_results: 5, search_depth: 'basic', exclude_domains: SIN_RESPALDO, ...(/\bchile\b/i.test(consulta) ? { country: 'chile' } : {}) })
   });
   if (!r.ok) throw noDisponible('El buscador respondió ' + r.status + '.');
   const j = await r.json();

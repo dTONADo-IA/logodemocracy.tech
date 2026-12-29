@@ -468,5 +468,11 @@
 "El texto es largo: solo se buscaron hechos en la primera parte.": "Текст длинный: факты искали только в первой части.",
 "No se pudieron comprobar:": "Не удалось проверить:",
 "No se pudieron comprobar ({0})": "Не удалось проверить ({0})",
-"Escribe algo antes de enviar.": "Напиши что-нибудь, прежде чем отправлять."
+"Escribe algo antes de enviar.": "Напиши что-нибудь, прежде чем отправлять.",
+"No quedó claro de qué país habla. SOPHIA lo buscó en Chile.": "Неясно, о какой стране идёт речь. SOPHIA искала данные по Чили.",
+"No quedó claro de qué lugar habla la afirmación.": "Неясно, о каком месте говорится в утверждении.",
+"Las fuentes encontradas no hablan del mismo lugar.": "Найденные источники говорят о другом месте.",
+"Las fuentes de Chile dicen otra cosa, pero no quedó claro de qué país habla el texto.": "Источники по Чили говорят иное, но неясно, о какой стране идёт речь в тексте.",
+"Las fuentes encontradas no contradicen directamente la afirmación.": "Найденные источники прямо не противоречат утверждению.",
+"La búsqueda no entregó resultados.": "Поиск не дал результатов."
 }

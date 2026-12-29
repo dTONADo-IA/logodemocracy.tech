@@ -879,5 +879,11 @@
 "El texto es largo: solo se buscaron hechos en la primera parte.": "The text is long: facts were only looked for in the first part.",
 "No se pudieron comprobar:": "Could not be checked:",
 "No se pudieron comprobar ({0})": "Could not be checked ({0})",
-"Escribe algo antes de enviar.": "Write something before sending."
+"Escribe algo antes de enviar.": "Write something before sending.",
+"No quedó claro de qué país habla. SOPHIA lo buscó en Chile.": "It was not clear which country this refers to. SOPHIA searched for it in Chile.",
+"No quedó claro de qué lugar habla la afirmación.": "It was not clear which place the claim refers to.",
+"Las fuentes encontradas no hablan del mismo lugar.": "The sources found do not refer to the same place.",
+"Las fuentes de Chile dicen otra cosa, pero no quedó claro de qué país habla el texto.": "Sources from Chile say otherwise, but it was not clear which country the text refers to.",
+"Las fuentes encontradas no contradicen directamente la afirmación.": "The sources found do not directly contradict the claim.",
+"La búsqueda no entregó resultados.": "The search returned no results."
 }
