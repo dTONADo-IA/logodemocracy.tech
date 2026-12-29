@@ -71,7 +71,9 @@
     var MUESTRA = /informe|detect|midi|medici|muestr|denunci|advirt|alert|inspecci|fiscaliz/i, CASTIGO = /cargos|mult[aó]|sancion|clausur|conden/i;
     function pieza(d) {
       var t = String(d.titulo || '').replace(/\s+[|]\s+[^|]{2,40}$/, '').replace(/\s+[|]\s+[^|]{2,40}$/, '').replace(/\s+[-–]\s+(La Tercera|Meganoticias|CIPER Chile|El Mostrador|Fundación Terram)$/, ''), s = senalados()[0] || '', i = inicio(), aut = d.clase === 'oficial' || /superintend|contralor|fiscal|ministeri|tribunal|corte|gobierno|municip|\b(SMA|DGA|CNE|SEC|CMF|FNE)\b/i.test(t);
-      var p = s ? plano(t).indexOf(plano(s)) : -1, f = t.search(FUERTE), habla = p >= 0 && p < 45 && HABLA.test(t) && (f < 0 || p < f) && !/(^|\s)(a|al|contra|de|del|con|por|sobre|en|ante)\s+(la\s+|el\s+)?(minera\s+|empresa\s+)?$/.test(plano(t).slice(0, p));
+      // Por un ministerio habla su ministro; por una superintendencia, su superintendente.
+      var voz = s.match(/^(ministerio|subsecretar[ií]a|superintendencia) (de.*)$/i), cargo = voz && plano(t).search(new RegExp('^(?:el |la )?(?:' + { m: 'ministr[oa]', s: /^super/i.test(voz[1]) ? 'superintendent[ea]' : 'subsecretari[oa]' }[voz[1][0].toLowerCase()] + ') ' + plano(voz[2]).replace(/[^a-z ]/g, '')));
+      var p = s ? plano(t).indexOf(plano(s)) : -1; if (p < 0 && cargo === 0) p = 0; var f = t.search(FUERTE), habla = p >= 0 && p < 45 && HABLA.test(t) && (f < 0 || p < f) && !/(^|\s)(a|al|contra|de|del|con|por|sobre|en|ante)\s+(la\s+|el\s+)?(minera\s+|empresa\s+)?$/.test(plano(t).slice(0, p));
       // «Gerente de Los Bronces vincula…», «CEO de Anglo American aclara…»: también habla la parte señalada.
       if (d.clase === 'ong') habla = false; else if (!habla && s && /^(el |la )?(gerent|ceo|presidente ejecutiv|vocer|ejecutiv|director[a]? ejecutiv)/i.test(t) && senalados().concat(E.claves.faena || []).some(function (x) { return x && plano(t).slice(0, 70).indexOf(plano(x)) >= 0; })) habla = true;
       var tipo = d.clase === 'estudio' ? 'estudio' : habla ? 'version' : i && dias(d.fecha, i.ini) >= 30 && MUESTRA.test(t) && !CASTIGO.test(t) ? 'aviso' : aut && f >= 0 ? 'accion' : 'hecho';

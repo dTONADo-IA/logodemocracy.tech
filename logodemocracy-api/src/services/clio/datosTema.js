@@ -7,7 +7,9 @@
    ========================================================= */
 'use strict';
 const MINVU = 'https://geoide.minvu.cl/server/rest/services/Catastros/Catastros_campamentos/MapServer/', DIAS = 3, memoria = new Map();
-async function traer(url, ms = 12000) {
+// El servicio del Ministerio a veces demora: se intenta dos veces antes de rendirse.
+async function traer(url) { try { return await unaVez(url, 9000); } catch (e) { return unaVez(url, 9000); } }
+async function unaVez(url, ms) {
   const c = memoria.get(url); if (c && Date.now() - c.t < DIAS * 864e5) return c.v;
   const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), ms);
   try { const r = await fetch(url, { signal: ctl.signal, headers: { Accept: 'application/json', 'User-Agent': 'LogoDemocracy-Clio/1.0' } }); if (!r.ok) throw new Error('HTTP ' + r.status); const v = JSON.parse(await r.text()); if (v && v.error) throw new Error('respuesta'); if (memoria.size > 200) memoria.clear(); memoria.set(url, { t: Date.now(), v }); return v; } finally { clearTimeout(tm); }

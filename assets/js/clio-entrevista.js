@@ -54,6 +54,8 @@
   function ev(E, id) { return E.eventos.filter(function (e) { return e.id === id; })[0]; }
   function raices(E) { return plano([E.caso, E.claves.lugar, E.claves.faena, E.empresas.join(' ')].join(' ')).match(/[a-z0-9]{5,}/g) || []; }
   function toca(E, t) { var x = plano(t); return raices(E).some(function (w) { return x.indexOf(w.slice(0, 8)) >= 0; }) || /emergencia|crisis|contingencia|situacion|problema|conflicto|derrame/.test(x); }
+  // La frase nombra el caso, o cuenta algo de un organismo en una página sobre el caso. Un pleito entre dos personas no es el comienzo de un problema público.
+  function delCaso(E, t, d) { var x = plano(t); if (/(demand|denunci|querell)[^.]{0,30}(?:desalojo|contra un (?:ocupante|vecino|arrendatario)|restituir)/.test(x)) return false; return raices(E).some(function (w) { return x.indexOf(w.slice(0, 8)) >= 0; }) || toca(E, t + ' ' + d.titulo) && (FISCALIZA.test(x) || /emergencia|crisis|contingencia|situacion|conflicto|derrame/.test(x)); }
   // La fecha que va con la palabra: la que está más cerca, a no más de 90 letras.
   function junto(fs, i) { return fs.map(function (f) { return [f.i >= i ? f.i - i : (i - f.j) * 1.5, f]; }).filter(function (x) { return x[0] >= 0 && x[0] < 90; }).sort(function (a, b) { return a[0] - b[0]; }).map(function (x) { return x[1]; })[0]; }
   function busca(re, t) { var l = [], m; re.lastIndex = 0; while ((m = re.exec(t))) { l.push(m.index); if (re.lastIndex === m.index) re.lastIndex++; } return l; }
@@ -79,7 +81,7 @@
     var l = []; toca.E = E;
     leidos(E).forEach(function (d) {
       oraciones(d.texto).forEach(function (t) {
-        var x = plano(t), fs = fechas(t, d.fecha); if (!fs.length || !toca(E, t + ' ' + d.titulo)) return;
+        var x = plano(t), fs = fechas(t, d.fecha); if (!fs.length || !delCaso(E, t, d)) return;
         var i = busca(EMPIEZA, x).filter(function (n) { return !OTRO.test(x.slice(Math.max(0, n - 34), n + 32)) && !/(despues|antes|dias) (de|del|desde) (la |el |lo )?(que )?$/.test(x.slice(Math.max(0, n - 24), n)); }).map(function (n) { return junto(fs, n); }).filter(function (f) { return f && !f.mes; })[0];
         if (i && dias(i.f, d.fecha) < 1100) l.push({ d: d, t: recorta(t, i), f: i.f, mes: false, p: peso(d, t) + (d.clase === 'oficial' ? 4 : 0) });
       });
@@ -91,7 +93,7 @@
     var l = []; toca.E = E;
     leidos(E).forEach(function (d) {
       oraciones(d.texto).forEach(function (t) {
-        var x = plano(t), i = x.search(AVISA), f = i >= 0 && junto(fechas(t, d.fecha), i); if (!f || CASTIGA.test(x) || !toca(E, t + ' ' + d.titulo) || dias(f.f, antesDe) < 30 || dias(f.f, antesDe) > 1500) return;
+        var x = plano(t), i = x.search(AVISA), f = i >= 0 && junto(fechas(t, d.fecha), i); if (!f || CASTIGA.test(x) || !delCaso(E, t, d) || dias(f.f, antesDe) < 30 || dias(f.f, antesDe) > 1500) return;
         l.push({ d: d, t: t, f: f.f, mes: f.mes, p: peso(d, t) + (f.mes ? 0 : 1) });
       });
     });

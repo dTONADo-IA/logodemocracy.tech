@@ -122,10 +122,10 @@
   function vPortada() {
     root.innerHTML = '<header class="cl-cab"><div class="cl-w">' +
         '<h1>¿Qué hay detrás de lo que te inquieta?</h1>' +
-        '<p class="ca-lead"><strong>Clío te pasa las piezas. El rompecabezas lo armas tú.</strong> <span>Busca noticias, documentos oficiales, reuniones de lobby y estudios sobre lo que te afecta.</span> <span>Cuando lo armas, mira contigo si las piezas calzan.</span> <a href="#como">Cómo funciona</a></p>' +
+        '<p class="ca-lead"><strong>Clío te pasa las piezas. El rompecabezas lo armas tú.</strong> <span>Busca noticias, documentos oficiales, reuniones de lobby y estudios sobre lo que te afecta.</span> <span>Cuando lo armas, mira contigo si las piezas calzan.</span></p>' +
         '<form class="ca-search" id="caBuscarF" role="search">' + campoLibre('caQ', '', '¿Qué te inquieta?', '¿Qué te inquieta?', 400, 'search') + '<button class="clio-btn clio-btn--primary" type="submit">Investigar</button></form>' +
-        '<div class="ca-ex" role="group" aria-label="Ideas para empezar">' + ['las pensiones', 'la cuenta de la luz', 'las listas de espera en salud', 'las crisis ambientales'].map(function (q) { return '<button class="ca-chip" data-q="' + q + '">' + q + '</button>'; }).join('') + '</div><div id="caPais" class="cp-pais"></div>' +
-      '</div></header><div class="ca ca--portada">' +
+        '<div class="ca-ex" role="group" aria-label="Ideas para empezar">' + ['las pensiones', 'la cuenta de la luz', 'las listas de espera en salud', 'las crisis ambientales'].map(function (q) { return '<button class="ca-chip" data-q="' + q + '">' + q + '</button>'; }).join('') + '</div><p class="cl-como"><a class="clio-btn" href="#como">Cómo funciona</a></p><div id="caPais" class="cp-pais"></div>' +
+      '</div></header><div class="ca ca--portada"><div id="caSigue"></div>' +
         '<section class="ca-pub"><h2>Investigaciones publicadas</h2>' +
           '<p>Casos cerrados y revisados. Se leen en unos cinco minutos, pista por pista.</p>' +
           '<div id="caPubF" class="cp-pais cp-pais--pub"></div><ul class="ca-list" id="caPub"><li><a class="ca-item" href="' + CASO_AGUA.url + '"><span class="ca-item-t">' + esc(CASO_AGUA.titulo) + '</span><span class="ca-item-m">Boletín ' + CASO_AGUA.boletin + ' · ' + esc(CASO_AGUA.autor) + '</span></a></li></ul>' +
@@ -133,7 +133,7 @@
       '<p class="ca-muted">Cada investigación pasa por revisión antes de publicarse. Así se cuida que cada afirmación tenga su fuente.</p>' +
     '</div>';
     document.getElementById('caBuscarF').addEventListener('submit', function (e) { e.preventDefault(); var q = document.getElementById('caQ').value.trim(); if (q) go((Pais.actual() === LDPaises.BASE && /^[\d.]+(-\d+)?$/.test(q) ? '#buscar/' : camino(q)) + encodeURIComponent(q)); });
-    LDModulos.listo.then(function () { pintarPais(); filtrarPub(); });
+    LDModulos.listo.then(function () { pintarPais(); filtrarPub(); Fichas.sigue(); });
     root.querySelectorAll('[data-q]').forEach(function (b) { b.addEventListener('click', function () { var q = b.getAttribute('data-q'); go(camino(q) + encodeURIComponent(q)); }); });
     api('/publicadas').then(function (l) {
       var ul = document.getElementById('caPub'); if (!ul || !l || !l.length) return;
@@ -1186,6 +1186,7 @@
     else if (document.getElementById('caPais')) { pintarPais(); filtrarPub(); }
   });
   window.addEventListener('hashchange', function () { window.scrollTo(0, 0); render(); });
-  window.addEventListener('storage', function () { S.yo = null; render(); });
+  window.addEventListener('storage', function (e) { if (e.key && e.key.indexOf('clio-') === 0) return;   // otra pestaña guardó una investigación: no se vuelve a pintar esta
+    S.yo = null; render(); });
   if (root) render();
 })();

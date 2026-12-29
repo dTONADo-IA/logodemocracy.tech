@@ -236,6 +236,14 @@ router.get('/publicadas/:id', mongooseServerless, async (req, res) => {
   } catch (e) { err(res, e); }
 });
 
+/* ---------- Autoguardado de las investigaciones en marcha ---------- */
+const cupoGuardar = limitar([{ nombre: 'clio_guardar', ventanaSeg: 3600, max: num(process.env.CLIO_GUARDAR_HORA, 600), clave: req => String(req.user && req.user._id || clientIp(req)) }], 'Demasiados cambios seguidos. Tu investigación sigue guardada en este equipo.');
+const guardado = f => async (req, res) => { try { res.set('Cache-Control', 'no-store'); res.json(await f(require('../services/clio/guardado'), req)); } catch (e) { err(res, e); } };
+router.get('/puzzles', db, guardado((G, req) => G.lista(req.user._id)));
+router.get('/puzzles/:k', db, guardado((G, req) => G.una(req.user._id, req.params.k)));
+router.put('/puzzles/:k', db, cupoGuardar, guardado((G, req) => G.guardar(req.user._id, req.params.k, req.body || {})));
+router.delete('/puzzles/:k', db, guardado((G, req) => G.borrar(req.user._id, req.params.k)));
+
 /* ---------- Cuaderno de la persona ---------- */
 router.get('/yo', db, (req, res) => res.json({ revisor: esRevisor(req.user), nombre: req.user.display_name || req.user.name }));
 
@@ -449,7 +457,7 @@ const cupoPeriodista = limitar([{ nombre: 'clio_periodista_cuenta', ventanaSeg: 
 req => (req.user ? 'Usaste todas tus búsquedas de Clío por hoy. No es tu crédito de inteligencia artificial: es un tope para que alcance para todos. Mañana se renueva.' : 'Desde esta conexión ya se usaron las búsquedas de hoy sin cuenta. Inicia sesión para seguir: es gratis.'), req => ({ conCuenta: !!req.user }));
 router.post('/periodista/buscar', dbOpcional, optionalAuth, cupoPeriodista, async (req, res) => { try { res.set('Cache-Control', 'no-store'); res.json(await require('../services/clio/periodista').buscar(req.body || {}, { permitir: permitirTavily, hoy: hoyChile() })); } catch (e) { err(res, e); } });
 // Los nombres de las fuentes de cada tema, para «Cómo funciona Clío»: salen de las mismas listas que usa el buscador.
-router.get('/periodista/temas', (req, res) => { const P = require('../services/clio/periodista'), T = require('../../../assets/js/clio-temas'); res.set('Cache-Control', 'public, max-age=3600'); res.json({ nombres: Object.fromEntries(T.LISTA.map(t => [t.id, [t.sitios.map(d => P.OFICIALES[d][0]).join(', '), t.saben.map(d => P.ESTUDIOS[d][0]).filter((x, i, z) => z.indexOf(x) === i).join(', ')]])) }); });
+router.get('/periodista/temas', (req, res) => { const P = require('../services/clio/periodista'), T = require('../../../assets/js/clio-temas'); res.set('Cache-Control', 'public, max-age=3600'); res.json({ nombres: Object.fromEntries(T.LISTA.map(t => [t.id, [t.sitios.map(d => P.OFICIALES[d][0]).join(', '), t.saben.map(d => P.ESTUDIOS[d][0]).filter((x, i, z) => z.indexOf(x) === i).join(', ')]])), medios: require('../services/clio/prensa').MEDIOS_CL.filter(d => !/^(camara|senado)\.cl$|elpais/.test(d)) }); });
 // Más atrás o más adelante en el tiempo. Usa el mismo cupo; si el buscador no responde, prensa.js sigue con el archivo abierto de GDELT.
 router.post('/periodista/noticias', dbOpcional, optionalAuth, cupoPeriodista, async (req, res) => { try { res.set('Cache-Control', 'no-store'); res.json(await require('../services/clio/periodista').noticias(req.body || {}, { permitir: permitirTavily, hoy: hoyChile() })); } catch (e) { err(res, e); } });
 // Cifras propias de un tema (campamentos, desempleo): sin IA ni buscador.

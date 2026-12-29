@@ -88,7 +88,9 @@ function leerCasos(j, titulares, pregunta = '') {
     const sirve = n => { const r = _tokens(n); return r.length && n.length >= 8 && r.filter(x => hay.has(x)).length >= r.length * .75 && !ACUSATORIO.test(n) && !reparo(n, todo) && !acusa(n, todo); };
     const nombre = [c.nombre, [c.problema, c.lugar].filter(Boolean).join(' en '), c.lugar].map(x => limpio(x, 90).replace(/[.\s]+$/, '')).find(sirve);
     // El nombre se arma con palabras de sus titulares; una de cada cuatro puede ser de enlace («derrame en»).
-    if (!nombre) return null;
+    if (!nombre || _tokens(nombre).length < 2) return null;
+    // Un caso tiene que ser de lo que se preguntó: si ni su nombre ni sus titulares lo tocan, es otro tema.
+    const pide = [...new Set(_tokens(pregunta))].filter(x => !/^compr/.test(x)), roza = n => { const w = new Set(_tokens(n)); return pide.filter(x => w.has(x)).length; }; if (pide.length && !roza(nombre) && ids.filter(k => roza(por[k].titulo)).length * 2 < ids.length) return null;
     ids.forEach(k => usadas.add(k)); return { nombre, noticias: ids.map(k => por[k].ref), empresas: leerEmpresas(c.empresas, todo, medios) };
   }).filter(Boolean).slice(0, 3);
   return j.casos.length && !casos.length ? null : { casos };
