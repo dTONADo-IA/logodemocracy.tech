@@ -27,9 +27,21 @@
     '5.3': '¿Se aplicaría el mismo criterio si el caso fuera el contrario?',
     '5.4': '¿Podría mostrarse que esto está equivocado? ¿Cómo?'
   };
+  /* Buenas prácticas que el motor reconoce. No suman puntos. */
+  var FORTALEZA = {
+    '1.2': 'Aclara el significado de sus términos',
+    '1.4': 'Da razones para lo que afirma',
+    '3.1': 'Menciona de dónde sale la información',
+    '3.2': 'Reconoce lo que no es seguro',
+    '3.4': 'Entrega contexto',
+    '4.1': 'Presenta la postura contraria',
+    '4.3': 'Declara sus posibles conflictos de interés',
+    '5.2': 'Propone una alternativa',
+    '5.3': 'Aplica el mismo criterio a ambos lados',
+    '5.4': 'Dice qué mostraría que está equivocado'
+  };
   var FASES = ['fase1', 'fase2', 'fase3', 'fase4', 'fase5'];
   var NATURALEZA = { SC: 'Científica', INF: 'Informativa', ARG: 'Argumentativa', POL: 'Política deliberativa', NORM: 'Normativa o propositiva' };
-  var RIESGO_TXT = { 'Normal': 'Normal', 'Atención': 'Con atención', 'Alta Fragilidad': 'Alta fragilidad', 'Riesgo Extremo': 'Riesgo extremo' };
 
   function esc(v) {
     return String(v === null || v === undefined ? '' : v)
@@ -110,7 +122,8 @@
     negacion: 'hay una negación cerca',
     cita: 'parece una cita o las palabras de otra persona',
     hipotesis: 'está en una hipótesis',
-    contraindicador: 'otra expresión del texto la matiza'
+    contraindicador: 'otra expresión del texto la matiza',
+    con_dato: 'un dato del texto trata el mismo tema'
   };
   /* Los informes guardados antes de error_tecnico traen la falla en la razón. */
   function revisionFallo(it) {
@@ -172,20 +185,21 @@
     if (!(i >= 0 && j > i && j <= frag.length)) return esc(frag);
     return esc(frag.slice(0, i)) + '<strong class="sr-ind">' + esc(frag.slice(i, j)) + '</strong>' + esc(frag.slice(j));
   }
-  function resaltar(texto, pts) {
+  function resaltar(texto, pts, forts) {
     var ranges = [];
-    pts.forEach(function (p) {
-      var frag = p.evid && p.evid.fragmento ? String(p.evid.fragmento) : '';
-      if (!frag) return;
-      var i = texto.indexOf(frag);
+    function sumar(frag, pos, id, clase) {
+      frag = String(frag || ''); if (!frag) return;
+      var i = pos && texto.slice(pos.inicio, pos.fin) === frag ? pos.inicio : texto.indexOf(frag);
       if (i < 0) i = texto.toLowerCase().indexOf(frag.toLowerCase());
-      if (i >= 0) ranges.push({ a: i, b: i + frag.length, n: p.n });
-    });
-    ranges.sort(function (x, y) { return x.a - y.a; });
+      if (i >= 0) ranges.push({ a: i, b: i + frag.length, id: id, clase: clase });
+    }
+    pts.forEach(function (p) { if (p.evid) sumar(p.evid.fragmento, p.evid.posicion_segmento, 'p' + p.n, 'r'); });
+    forts.forEach(function (f, n) { sumar(f.fragmento, f.posicion_segmento, 'f' + n, 'f'); });
+    ranges.sort(function (x, y) { return x.a - y.a || (x.clase === 'r' ? -1 : 1); });
     var out = '', pos = 0;
     ranges.forEach(function (r) {
       if (r.a < pos) return;
-      out += esc(texto.slice(pos, r.a)) + '<mark tabindex="0" role="button" data-goto="p' + r.n + '" title="Ver este punto">' + esc(texto.slice(r.a, r.b)) + '</mark>';
+      out += esc(texto.slice(pos, r.a)) + '<mark class="' + r.clase + '" tabindex="0" role="button" data-goto="' + r.id + '">' + esc(texto.slice(r.a, r.b)) + '</mark>';
       pos = r.b;
     });
     return { html: out + esc(texto.slice(pos)), marcados: ranges.length };
@@ -203,7 +217,17 @@
     return a / w.length >= 0.12 && a >= b;
   }
 
-  function cardApertura(data, pts, texto) {
+  /* Si algo falló, se dice antes que nada: una falla técnica no es un resultado. */
+  function avisoFalla(data) {
+    if (data.solo_motor) return '<div class="sr-aviso" role="note"><b>Solo respondió el motor de reglas</b><p>No se pudo contactar al servidor. Faltan la lectura con IA y la comprobación de hechos.</p></div>';
+    var c = data.completitud;
+    if (!c || c.status !== 'partial') return '';
+    var m = arr(c.motivos_ia);
+    return '<div class="sr-aviso" role="note"><b>Este análisis quedó incompleto</b><p>Parte de la revisión con IA falló esta vez. Lo que falta aparece señalado en cada paso: no dice nada bueno ni malo de tu texto.</p><p>' +
+      (m.indexOf('cuota') >= 0 ? 'La IA alcanzó su límite de uso. Prueba más tarde.' : 'Puedes intentarlo de nuevo en unos minutos.') + '</p></div>';
+  }
+
+  function cardApertura(data, pts, texto, forts) {
     var n = pts.length;
     var words = texto ? texto.trim().split(/\s+/).filter(Boolean).length : 0;
     var nat = data.naturaleza_documental ? (NATURALEZA[data.naturaleza_documental] || data.naturaleza_documental) + (data.hibrido ? ' (híbrido)' : '') : null;
@@ -212,52 +236,22 @@
     if (texto && !pareceEspanol(texto)) {
       cautela = '<p class="sr-aviso" role="note">El motor de SOPHIA reconoce palabras en español. Como tu texto parece estar en otro idioma, puede no haber detectado señales que sí existen: no tomes un cero como un buen resultado.</p>' + cautela;
     }
-    var riesgo = data.riesgo ? RIESGO_TXT[data.riesgo] || data.riesgo : null;
     var head = n === 0 ? 'No identifiqué puntos de atención' : (n === 1 ? 'Hay un punto que vale la pena examinar' : 'Hay ' + n + ' puntos que valen la pena examinar');
-    return '<article class="sr-card" data-key="apertura" data-label="Inicio">' +
-      rv('<p class="sr-kicker">Lo que SOPHIA vio en tu texto</p>', 0) +
-      rv('<div class="sr-big" data-count="' + n + '">' + n + '</div>', 1) +
+    var r = texto ? resaltar(texto, pts, forts) : { marcados: 0 };
+    return '<article class="sr-card" data-key="apertura" data-label="De un vistazo">' +
+      rv(avisoFalla(data), 0) +
+      rv('<p class="sr-kicker">Lo que SOPHIA vio en tu texto</p><div class="sr-big" data-count="' + n + '">' + n + '</div>', 1) +
       rv('<h2>' + esc(head) + '</h2>', 2) +
-      rv('<p>No es una nota ni un veredicto. Es un <b>mapa de atención</b>: te muestra dónde mirar, y la decisión de qué pensar después es tuya.' + (n === 0 ? ' Que no haya puntos no significa que el razonamiento sea correcto; solo que, según las reglas del protocolo, nada se activó.' : '') + '</p>', 3) +
-      rv('<div class="sr-chips">' + (nat ? '<span class="sr-chip">Tipo de texto: <b>' + esc(nat) + '</b></span>' : '') +
-        (words ? '<span class="sr-chip"><b>' + words + '</b> palabras</span>' : '') +
-        (riesgo ? '<span class="sr-chip">Fragilidad del razonamiento: <b>' + esc(riesgo) + '</b></span>' : '') + '</div>' + cautela, 4) +
-      rv('<div class="sr-layers"><div class="sr-layer sr-l1"><b>Capa 1 · Motor determinista</b><span>Aplica reglas fijas: el mismo texto da siempre el mismo resultado. Dice qué se activó, dónde y por qué.</span></div>' +
-        '<div class="sr-layer sr-l2"><b>Capa 2 · Lectura con IA</b><span>Aporta contexto para interpretar los hallazgos. No cambia el conteo de puntos.</span></div></div>', 5) +
+      rv('<div class="sr-chips"><span class="sr-chip">Fortalezas: <b>' + forts.length + '</b></span>' + (nat ? '<span class="sr-chip">Tipo de texto: <b>' + esc(nat) + '</b></span>' : '') +
+        (words ? '<span class="sr-chip"><b>' + words + '</b> palabras</span>' : '') + '</div>' + cautela, 3) +
+      rv('<p>No es una nota ni un veredicto. Es un <b>mapa de atención</b>: te muestra dónde mirar, y la decisión de qué pensar después es tuya.' + (n === 0 ? ' Que no haya puntos no significa que el razonamiento sea correcto; solo que, según las reglas del protocolo, nada se activó.' : '') + '</p>', 4) +
+      (r.marcados ? rv('<h3>Tu texto, con las señales marcadas</h3><p class="sr-muted">Toca un fragmento marcado para ver qué detectó SOPHIA allí.</p><p class="sr-leyenda"><span><i class="r"></i>Punto por revisar</span><span><i class="f"></i>Fortaleza</span></p><div class="sr-text" data-no-i18n>' + r.html + '</div>', 5) : '') +
       '</article>';
-  }
-
-  function cardTexto(texto, pts) {
-    if (!texto) return '';
-    var r = resaltar(texto, pts);
-    if (!r.marcados) return '';
-    return '<article class="sr-card" data-key="texto" data-label="Tu texto">' +
-      rv('<p class="sr-kicker">Dónde se activaron las señales</p>', 0) +
-      rv('<h2>Tu texto, con los puntos marcados</h2>', 1) +
-      rv('<p class="sr-muted">Toca un fragmento marcado para ver qué detectó SOPHIA allí.</p>', 2) +
-      rv('<div class="sr-text" data-no-i18n>' + r.html + '</div>', 3) + '</article>';
-  }
-
-  function cardDimensiones(data, pts) {
-    var porFase = {};
-    pts.forEach(function (p) { (porFase[p.fase.id] = porFase[p.fase.id] || []).push(p); });
-    var rows = arr(data.fases).map(function (f, i) {
-      var c = (porFase[f.id] || []).length;
-      var desc = (typeof FASE_DESCRIPCION !== 'undefined' && FASE_DESCRIPCION[f.id]) || '';
-      var first = c ? porFase[f.id][0].n : null;
-      var inner = '<span class="n">' + esc(faseNombre(f)) + '</span><span class="c">' + (c === 0 ? 'sin puntos' : c + ' ' + plural(c, 'punto', 'puntos')) + '</span>' +
-        '<span class="d">' + esc(desc) + '</span><span class="sr-bar"><i data-w="' + (c ? 100 : 0) + '"></i></span>';
-      return rv(c ? '<button type="button" class="sr-dim" data-goto="p' + first + '">' + inner + '</button>' : '<div class="sr-dim">' + inner + '</div>', i + 2);
-    }).join('');
-    return '<article class="sr-card" data-key="dimensiones" data-label="Dimensiones">' +
-      rv('<p class="sr-kicker">Cinco formas de mirar un razonamiento</p>', 0) +
-      rv('<h2>Dónde apareció algo que examinar</h2>', 1) +
-      '<div class="sr-dims">' + rows + '</div></article>';
   }
 
   function atomBtn(id) { return id ? '<button type="button" class="sr-atom" data-atomo="' + esc(id) + '">' + esc(id) + '</button>' : '—'; }
 
-  function cardPunto(data, p, total) {
+  function puntoHtml(data, p) {
     var cid = p.crit, nombre = critNombre(p.inf.criterio);
     var g = glosarioDe(p.atomo);
     var preg = (cid && PREGUNTA[cid]) || '¿Qué hay aquí que valga la pena examinar?';
@@ -284,15 +278,28 @@
       (d || g ? '<dt>Definición</dt><dd>' + esc(d ? d.definicion_base : g.definicion) + '</dd>' : '') +
       (d && d.definicion_contextual ? '<dt>En este tipo de texto</dt><dd>' + esc(d.definicion_contextual) + '</dd>' : '') +
       '</dl>' + (evs.length ? '<p class="sr-muted">El motor reconoce palabras y frases, no su significado. Por eso la señal es una invitación a revisar, no una prueba.</p>' : '') + '</div></details>';
-    return '<article class="sr-card" data-key="p' + p.n + '" data-label="Punto ' + (p.n + 1) + '">' +
-      rv('<span class="sr-tag l1">Punto ' + (p.n + 1) + ' de ' + total + ' · ' + esc(faseNombre(p.fase)) + '</span>', 0) +
-      rv('<h2>' + esc(nombre) + '</h2>', 1) +
-      (frag ? rv('<h3>Lo que dice tu texto</h3><div class="sr-quote" data-no-i18n>“' + esc(frag) + '”</div>', 2) : rv('<p class="sr-muted">El motor no devolvió un fragmento para este punto.</p>', 2)) +
-      rv('<div class="sr-ask"><small>Pregunta para examinarlo</small>' + esc(preg) + '</div>', 3) +
-      rv(traza + semHtml, 4) + '</article>';
+    var contra = evs.some(function (e) { return e.contraria; });
+    var falso = sem.length && sem.every(function (it) { return it.revision_semantica && it.revision_semantica.falso_positivo === true; });
+    return '<details class="sr-punto r" data-punto="p' + p.n + '"><summary><span>' + esc(nombre) + '</span>' + (falso ? '<small class="sr-muted">La IA cree que aquí no hay problema</small>' : '') + '</summary><div class="sr-in">' +
+      (frag ? '<div class="sr-quote" data-no-i18n>“' + esc(frag) + '”</div>' : p.atomo ? '<p class="sr-muted">El motor no devolvió un fragmento para este punto.</p>' : '') +
+      (contra ? '<p>Esta frase va en contra de una buena práctica.</p>' : '') +
+      '<div class="sr-ask"><small>Pregunta para examinarlo</small>' + esc(preg) + '</div>' + traza + semHtml + '</div></details>';
+  }
+  function fortalezaHtml(data, f, n) {
+    var d = (data.definiciones_aplicadas || {})[f.atomo];
+    return '<details class="sr-punto f" data-punto="f' + n + '"><summary><span>' + esc(FORTALEZA[f.criterio] || critNombre(f.criterio)) + '</span></summary><div class="sr-in"><div class="sr-frag sr-cita" data-no-i18n>' + fragmentoConIndicador(f) + '</div>' +
+      (d ? '<p>' + esc(d.definicion_base) + '</p>' : '') + '<p class="sr-muted">El motor la reconoció por la frase destacada. Comprueba si de verdad se cumple.</p></div></details>';
+  }
+  function cardPuntos(data, pts, forts) {
+    return '<article class="sr-card" data-key="puntos" data-label="Fortalezas y puntos por revisar">' +
+      rv('<h2>Fortalezas y puntos por revisar</h2>', 0) +
+      rv('<h3>Lo que tu texto hace bien</h3>' + (forts.length ? '<p class="sr-muted">Son buenas prácticas que el motor reconoció por sus palabras. No prueban que el argumento sea correcto.</p>' + forts.map(function (f, n) { return fortalezaHtml(data, f, n); }).join('')
+        : '<p class="sr-muted">El motor no encontró frases que muestren buenas prácticas. Puede haberlas: solo reconoce algunas expresiones.</p>'), 1) +
+      rv('<h3>Lo que conviene revisar</h3>' + (pts.length ? pts.map(function (p) { return puntoHtml(data, p); }).join('') : '<p class="sr-muted">Ninguna regla se activó. No significa que el razonamiento sea correcto.</p>'), 2) +
+      rv(rutaHtml(data), 3) + rv(iaHtml(data), 4) + '</article>';
   }
 
-  function cardRuta(data) {
+  function rutaHtml(data) {
     var r = data.rutas_evaluadas;
     var saltos = r && arr(r.saltos_detectados);
     if (!r || !saltos.length) return '';
@@ -302,11 +309,8 @@
       var falta = present[s] === false;
       return (i ? '<span class="sr-arrow">→</span>' : '') + '<span class="sr-step' + (falta ? ' gap' : '') + '">' + esc(s) + (falta ? ' (falta)' : '') + '</span>';
     }).join('');
-    return '<article class="sr-card" data-key="ruta" data-label="Ruta">' +
-      rv('<span class="sr-tag l1">Capa 1 · Motor determinista</span>', 0) +
-      rv('<h2>El camino de tu razonamiento</h2><p class="sr-muted">La pregunta es: ¿qué pasos llevan desde la evidencia hasta la conclusión?</p>', 1) +
-      rv('<div class="sr-route">' + chain + '</div>', 2) +
-      rv('<h3>Saltos detectados</h3><ul>' + saltos.map(function (s) { return '<li>' + esc(s.descripcion || s) + '</li>'; }).join('') + '</ul>', 3) + '</article>';
+    return '<details><summary>El camino de tu razonamiento</summary><div class="sr-in"><p class="sr-muted">La pregunta es: ¿qué pasos llevan desde la evidencia hasta la conclusión?</p><div class="sr-route">' + chain + '</div>' +
+      '<h3>Saltos detectados</h3><ul>' + saltos.map(function (s) { return '<li>' + esc(s.descripcion || s) + '</li>'; }).join('') + '</ul></div></details>';
   }
 
   function claimText(c) {
@@ -315,32 +319,38 @@
     return c.canonical_text || (Array.isArray(c.original_texts) ? c.original_texts.join(' / ') : null) || c.text || c.claim || '(afirmación sin texto)';
   }
   function cardFactual(data) {
-    var cf = data.confiabilidad_factual;
-    if (!cf) return '';
+    var cf = data.confiabilidad_factual || {}, estado = data.confiabilidad_factual ? cf.estado_verificacion : 'sin_dato', cob = cf.cobertura || {};
+    /* Los informes anteriores dejaban las fallas dentro de «evidencia insuficiente». */
+    var insuf = arr(cf.claims_evidencia_insuficiente), sinComprobar = arr(cf.claims_no_comprobados).concat(insuf.filter(function (c) { return c && c.error_tecnico === true; }));
     var G = [['Verificadas', cf.claims_verificados], ['Refutadas', cf.claims_refutados], ['En conflicto', cf.claims_en_conflicto],
-             ['Evidencia insuficiente', cf.claims_evidencia_insuficiente], ['No aplicables', cf.claims_no_aplicables]];
-    var total = G.reduce(function (a, g) { return a + arr(g[1]).length; }, 0);
-    var body = total === 0 ? '<p class="sr-muted">No se identificaron afirmaciones verificables en el texto.</p>' :
-      '<div class="sr-chips">' + G.filter(function (g) { return arr(g[1]).length; }).map(function (g) { return '<span class="sr-chip">' + esc(g[0]) + ': <b>' + arr(g[1]).length + '</b></span>'; }).join('') + '</div>' +
-      G.filter(function (g) { return arr(g[1]).length; }).map(function (g) {
-        return '<details><summary>' + esc(g[0]) + ' (' + arr(g[1]).length + ')</summary><div class="sr-in">' + arr(g[1]).map(function (c) {
+             ['Evidencia insuficiente', insuf.filter(function (c) { return !c || c.error_tecnico !== true; })], ['No se pudieron comprobar', sinComprobar], ['No aplicables', cf.claims_no_aplicables]]
+      .filter(function (g) { return arr(g[1]).length; });
+    var omitidas = arr(cf.claims_no_verificados_por_limite).length;
+    var aviso = estado === 'sin_dato' ? 'La comprobación de hechos no se hizo en este análisis.' : estado === 'no_realizada' ? 'Esta vez no se pudieron comprobar los hechos de tu texto.' : estado === 'incompleta' ? 'Solo se comprobó una parte de los hechos de tu texto.' : '';
+    var body = (aviso ? '<div class="sr-aviso" role="note"><b>' + aviso + '</b>' + (sinComprobar.length || estado === 'no_realizada' ? '<p>Falló la búsqueda, no el hecho: no dice nada sobre si es cierto.</p>' : '') +
+        (omitidas ? '<p><span>Quedaron fuera por el límite de cada análisis:</span> <b>' + omitidas + '</b></p>' : '') + (cob.truncado ? '<p>El texto es largo: solo se buscaron hechos en la primera parte.</p>' : '') + '</div>' : '') +
+      (!G.length ? (aviso ? '' : '<p class="sr-muted">No se identificaron afirmaciones verificables en el texto.</p>') :
+      '<div class="sr-chips">' + G.map(function (g) { return '<span class="sr-chip">' + esc(g[0]) + ': <b>' + g[1].length + '</b></span>'; }).join('') + '</div>' +
+      G.map(function (g) {
+        return '<details><summary>' + esc(g[0]) + ' (' + g[1].length + ')</summary><div class="sr-in">' + g[1].map(function (c) {
           var f = (c && typeof c === 'object') ? arr(c.fuentes || c.sources) : [];
           var fh = f.map(function (s) {
             var t = typeof s === 'string' ? s : (s && (s.title || s.uri)) || '(fuente)'; var u = s && typeof s === 'object' ? safeUrl(s.uri) : null;
-            return u ? '<a href="' + esc(u) + '" target="_blank" rel="noopener noreferrer" style="color:var(--sr-accent)">' + esc(t) + '</a>' : esc(t);
+            return u ? '<a href="' + esc(u) + '" target="_blank" rel="noopener noreferrer">' + esc(t) + '</a>' : esc(t);
           }).join(', ');
-          return '<p>' + ia(claimText(c)) + '<br><span class="sr-muted">' + (fh ? '<span>Fuentes:</span> <span data-no-i18n>' + fh + '</span>' : 'Sin fuentes registradas') + '</span></p>';
+          return '<div class="sr-act"><p>' + ia(claimText(c)) + '</p>' + (c && c.justificacion ? '<p class="sr-muted">' + ia(c.justificacion) + '</p>' : '') +
+            (g[0] === 'No se pudieron comprobar' || g[0] === 'No aplicables' ? '' : '<p class="sr-muted">' + (fh ? '<span>Fuentes:</span> <span data-no-i18n>' + fh + '</span>' : 'Sin fuentes registradas') + '</p>') + '</div>';
         }).join('') + '</div></details>';
-      }).join('');
+      }).join(''));
     return '<article class="sr-card" data-key="factual" data-label="Hechos">' +
-      rv('<span class="sr-tag l2">Verificación factual</span>', 0) +
-      rv('<h2>¿Lo que se afirma es verificable?</h2><p class="sr-muted">Comprobar hechos es distinto de examinar el razonamiento: una afirmación puede ser cierta y estar mal argumentada.</p>', 1) +
-      rv(body, 2) + '</article>';
+      rv('<h2>¿Lo que se afirma es verificable?</h2><p class="sr-muted">Comprobar hechos es distinto de examinar el razonamiento: una afirmación puede ser cierta y estar mal argumentada.</p>', 0) +
+      rv(body, 1) + '</article>';
   }
 
-  function cardIA(data) {
+  function iaHtml(data) {
     var l = data.llm, g = data.gemini_review, sem = arr(data.semantic_review);
     if (!l && !g && !sem.length && !data.llmError) return '';
+    if (g && (g.error_tecnico || g.error)) { g = null; if (!l) data = Object.assign({}, data, { llmError: true }); }
     var parts = '';
     if (l) {
       if (l.overall_comment) parts += '<p>' + ia(l.overall_comment) + '</p>';
@@ -372,14 +382,10 @@
       }).join('') + '</div></details>';
       if (sem.some(function (it) { return it && it.id_senal && it.atomo; })) parts += '<div data-auditor hidden></div>';
     }
-    var preg = g && arr(g.preguntas_reflexivas).length ? '<div class="sr-ask"><small>Para pensar</small><ul style="margin:6px 0 0;padding-left:18px">' + g.preguntas_reflexivas.map(function (p) { return '<li style="font-size:16px">' + ia(p) + '</li>'; }).join('') + '</ul></div>' : '';
-    return '<article class="sr-card" data-key="ia" data-label="Lectura IA">' +
-      rv('<span class="sr-tag l2">Capa 2 · Lectura con IA · no cambia el conteo</span>', 0) +
-      rv('<h2>Qué podría significar esto en tu texto</h2><p class="sr-muted">La IA aporta contexto: puede decir que algo que el motor marcó era, en realidad, una hipótesis, un ejemplo o una metáfora. Es una interpretación, no una regla.</p>', 1) +
-      rv(parts + preg, 2) + '</article>';
+    return '<h3>Qué podría significar esto en tu texto</h3><p class="sr-muted">La IA aporta contexto: puede decir que algo que el motor marcó era, en realidad, una hipótesis, un ejemplo o una metáfora. Es una interpretación, no una regla.</p>' + parts.replace(/<(\/?)h3>/g, '<$1h4>');
   }
 
-  function cardTraza(data, pts, texto) {
+  function trazaHtml(data, pts, texto) {
     var md = data.metadata || {};
     var ver = md.module_versions || {};
     var verRows = Object.keys(ver).filter(function (k) { return k !== 'protocol'; }).map(function (k) { return '<dt>' + esc(k) + '</dt><dd>' + esc(ver[k]) + '</dd>'; }).join('');
@@ -396,28 +402,27 @@
           '<span class="sr-muted"><span>Motivo:</span> <span>' + esc(MOTIVO_DESCARTE[x.motivo] || x.motivo) + '</span>' + (x.contraindicador ? ' ' + ia('(«' + x.contraindicador + '»)') : '') + '</span></div>'; }).join('') +
       (desc.length > MAX ? '<p class="sr-muted">Se muestran las primeras ' + MAX + '.</p>' : '') + '</div></details>' : '';
     var noEvalHtml = noEval.length ? '<details><summary>Criterios que el motor no pudo evaluar (' + noEval.length + ')</summary><div class="sr-in"><p class="sr-muted">No tiene reglas para ellos en este tipo de texto. Que no aparezcan no significa que estén bien.</p><ul>' +
-      noEval.map(function (x) { return '<li><span data-no-i18n>' + esc(x.criterio) + '</span> <span>' + esc(critNombre(x.criterio)) + '</span></li>'; }).join('') + '</ul></div></details>' : '';
-    return '<article class="sr-card" data-key="traza" data-label="Trazabilidad">' +
-      rv('<span class="sr-tag l1">Trazabilidad</span>', 0) +
-      rv('<h2>Cómo se obtuvo este resultado</h2><p>Los puntos y su conteo los calcula el <b>motor determinista</b>: reglas explícitas, el mismo texto produce el mismo resultado. La lectura con IA se muestra aparte y no los modifica. Así puedes comprobar, repetir y discutir cada hallazgo.</p>', 1) +
-      rv('<dl>' + (proto ? '<dt>Protocolo</dt><dd>' + esc(proto) + '</dd>' : '') + verRows +
+      noEval.map(function (x) { return '<li><span data-no-i18n>' + esc(x.criterio) + '</span> <span>' + esc(critNombre(x.criterio)) + '</span>' + (x.motivo === 'criterio_en_rediseno' ? ' <span class="sr-muted">En rediseño</span>' : '') + '</li>'; }).join('') + '</ul></div></details>' : '';
+    return '<details><summary>Cómo se obtuvo este resultado</summary><div class="sr-in"><p>Los puntos y su conteo los calcula el <b>motor determinista</b>: reglas explícitas, el mismo texto produce el mismo resultado. La lectura con IA se muestra aparte y no los modifica. Así puedes comprobar, repetir y discutir cada hallazgo.</p>' +
+      '<dl>' + (proto ? '<dt>Protocolo</dt><dd>' + esc(proto) + '</dd>' : '') + verRows +
         '<dt>Huella del texto</dt><dd data-huella>calculando…</dd>' +
         '<dt>Fecha del análisis</dt><dd>' + esc(new Date().toLocaleString((window.LDI18N && LDI18N.current() !== 'es' && LDI18N.current()) || 'es-CL')) + '</dd>' +
         '<dt>Átomos activados</dt><dd>' + atomosHtml + '</dd>' +
-        (md.evidence_density !== undefined ? '<dt>Densidad de evidencia</dt><dd>' + esc(Number(md.evidence_density).toFixed(4)) + '</dd>' : '') + auth + '</dl>' + descHtml + noEvalHtml, 2) +
-      rv('<p class="sr-muted" style="margin-top:14px">La huella (SHA-256) identifica el texto exacto que se analizó: si cambias una coma, cambia.</p>', 3) + '</article>';
+        (md.evidence_density !== undefined ? '<dt>Densidad de evidencia</dt><dd>' + esc(Number(md.evidence_density).toFixed(4)) + '</dd>' : '') + auth + '</dl>' + descHtml + noEvalHtml +
+      '<p class="sr-muted">La huella (SHA-256) identifica el texto exacto que se analizó: si cambias una coma, cambia.</p></div></details>';
   }
 
-  function cardCierre(pts, key) {
+  function cardCierre(data, pts, key, texto) {
     var saved = lsGet('ld-sr-turno:' + key) || '';
     var top = pts.length ? 'Elige el punto que revisarías primero y explica por qué. Después, decide tú si cambias algo.' : 'Aunque no se activó ninguna señal, ¿qué parte de tu razonamiento revisarías tú mismo?';
+    var preg = data.gemini_review && !data.gemini_review.error_tecnico ? arr(data.gemini_review.preguntas_reflexivas) : [];
     return '<article class="sr-card" data-key="cierre" data-label="Tu turno">' +
       rv('<p class="sr-kicker">Tu turno</p><h2>¿Qué piensas ahora?</h2>', 0) +
-      rv('<p>SOPHIA te mostró dónde mirar. El pensamiento es tuyo.</p><div class="sr-ask"><small>Pregunta final</small>' + esc(top) + '</div>', 1) +
+      rv('<p>SOPHIA te mostró dónde mirar. El pensamiento es tuyo.</p><div class="sr-ask"><small>Pregunta final</small>' + esc(top) + '</div>' + (preg.length ? '<h3>Para pensar</h3><ul>' + preg.map(function (p) { return '<li>' + ia(p) + '</li>'; }).join('') + '</ul>' : ''), 1) +
       rv('<textarea id="srTurno" placeholder="Escribe aquí tus ideas (queda solo en tu navegador)">' + esc(saved) + '</textarea><div class="sr-hint" style="text-align:left;margin-top:6px">Esto no se envía a ningún servidor.</div>', 2) +
       rv('<div class="sr-act"><button type="button" class="sr-btn pri" data-act="rey">Conversar con el Rey Filósofo sobre esto</button>' +
         '<button type="button" class="sr-btn" data-act="atomos">Ver el glosario de átomos</button>' +
-        '<button type="button" class="sr-btn" data-act="inicio">Volver al inicio</button></div>', 3) + '</article>';
+        '<button type="button" class="sr-btn" data-act="inicio">Volver al inicio</button></div>', 3) + rv(trazaHtml(data, pts, texto), 4) + '</article>';
   }
 
   /* ---------- ensamblado y comportamiento ---------- */
@@ -427,9 +432,8 @@
       var texto = (this._lastEvaluationData && this._lastEvaluationData.text) || '';
       var pts = buildPoints(data);
       var key = hash32(texto || JSON.stringify(data.fases || []));
-      var cards = [cardApertura(data, pts, texto), cardTexto(texto, pts), cardDimensiones(data, pts)]
-        .concat(pts.map(function (p) { return cardPunto(data, p, pts.length); }))
-        .concat([cardRuta(data), cardFactual(data), cardIA(data), cardTraza(data, pts, texto), cardCierre(pts, key)]).filter(Boolean);
+      var forts = arr(data.fortalezas);
+      var cards = [cardApertura(data, pts, texto, forts), cardPuntos(data, pts, forts), cardFactual(data), cardCierre(data, pts, key, texto)];
       var mode = lsGet('ld-sr-mode') === 'all' ? 'all' : 'step';
       out.innerHTML = '<div class="sr" data-i18n-partes data-mode="' + mode + '">' +
         '<div class="sr-top"><div class="sr-dots" role="tablist" aria-label="Pasos del resultado"></div><span class="sr-count" aria-live="polite"></span>' +
@@ -481,7 +485,9 @@
       var t = e.target.closest ? e.target : null; if (!t) return;
       var m = t.closest('[data-mode]'); if (m && m.closest('.sr-mode')) return setMode(m.dataset.mode);
       var n = t.closest('[data-nav]'); if (n) return go(cur + Number(n.dataset.nav));
-      var g = t.closest('[data-goto]'); if (g) { var i = target(g.dataset.goto); if (i >= 0) { if (root.dataset.mode === 'all') cards[i].scrollIntoView({ behavior: 'smooth', block: 'start' }); else go(i); } return; }
+      var g = t.closest('[data-goto]'); if (g) { var i = target(g.dataset.goto); var caja = i < 0 && root.querySelector('[data-punto="' + g.dataset.goto + '"]');
+        if (caja) { if (root.dataset.mode !== 'all') go(target('puntos'), false); caja.open = true; caja.scrollIntoView({ behavior: reduced() ? 'auto' : 'smooth', block: 'center' }); caja.querySelector('summary').focus({ preventScroll: true }); }
+        else if (i >= 0) { if (root.dataset.mode === 'all') cards[i].scrollIntoView({ behavior: 'smooth', block: 'start' }); else go(i); } return; }
       var a = t.closest('[data-atomo]'); if (a) { var id = a.dataset.atomo, gl = glosarioDe(id);
         var def = gl ? gl.definicion + ' (criterio ' + gl.criterio + ' — ' + gl.nombreCriterio + ')' : 'Definición no disponible (el motor no está cargado o el átomo no existe en el glosario).';
         if (typeof showDefinitionPopup === 'function') showDefinitionPopup('Átomo: ' + esc(id), esc(def)); return; }

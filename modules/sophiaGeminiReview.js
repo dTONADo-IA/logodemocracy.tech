@@ -63,7 +63,7 @@ INSTRUCCIÓN: si una señal tiene falso_positivo = true, preséntala como una se
 // documentos largos: a la IA le basta con el total.
 function resumirResultadoLocal(localResult) {
   if (!localResult || !Array.isArray(localResult.senales_descartadas)) return localResult;
-  const { senales_descartadas, ...resto } = localResult;
+  const { senales_descartadas, riesgo, ...resto } = localResult;
   return { ...resto, total_senales_descartadas: senales_descartadas.length };
 }
 
@@ -75,7 +75,7 @@ async function generateGeminiReview(documentText, localResult, confiabilidadFact
 
   // 1. Construir la sección de confiabilidad si existen los datos
   let confiabilidadSection = '';
-  if (confiabilidadFactual && !confiabilidadFactual.error) {
+  if (confiabilidadFactual) {
 
     // MODIFICACIÓN: Intercepción de estado inactivo
     // El coordinador entrega el estado en `estado_verificacion`; `estado` queda por compatibilidad.
@@ -83,11 +83,11 @@ async function generateGeminiReview(documentText, localResult, confiabilidadFact
     if (estadoVerif === "verificacion_no_realizada" || estadoVerif === "no_realizada") {
       confiabilidadSection = `
 RESULTADO DEL PIPELINE DE VERIFICACIÓN (Confiabilidad Factual):
-- ESTADO: VERIFICACIÓN NO REALIZADA (Pipeline sin proveedor de búsqueda configurado en esta instancia).
+- ESTADO: VERIFICACIÓN NO REALIZADA (falla técnica: la búsqueda o la extracción de hechos no funcionó esta vez).
 - Afirmaciones detectadas pero NO verificadas: ${confiabilidadFactual.claims_extraidos || (confiabilidadFactual.cobertura && confiabilidadFactual.cobertura.afirmaciones_detectadas) || 0}
 
 INSTRUCCIÓN ESTRICTA PARA LA IA: 
-Como la verificación factual NO se realizó por falta de conexión a un buscador, ESTÁ ESTRICTAMENTE PROHIBIDO mencionar que hay "falta de evidencia", "ausencia de soporte factual" o similares. Ignora la factibilidad por ahora y evalúa la estructura del texto asumiendo que los datos aportados por el autor podrían ser correctos. Concéntrate exclusivamente en qué partes del razonamiento vale la pena examinar con más cuidado.
+Como la verificación factual NO se realizó por una falla técnica, ESTÁ ESTRICTAMENTE PROHIBIDO mencionar que hay "falta de evidencia", "ausencia de soporte factual" o similares. Ignora la factibilidad por ahora y evalúa la estructura del texto asumiendo que los datos aportados por el autor podrían ser correctos. Concéntrate exclusivamente en qué partes del razonamiento vale la pena examinar con más cuidado.
 `;
     } else {
       confiabilidadSection = `
@@ -97,6 +97,7 @@ RESULTADO DEL PIPELINE DE VERIFICACIÓN (Confiabilidad Factual):
 - Afirmaciones refutadas: ${confiabilidadFactual.claims_refutados?.length || 0}
 - Afirmaciones con evidencia en conflicto: ${confiabilidadFactual.claims_en_conflicto?.length || 0}
 - Afirmaciones sin evidencia suficiente: ${confiabilidadFactual.claims_evidencia_insuficiente?.length || 0}
+- Afirmaciones que NO se pudieron comprobar por una falla técnica (no digas nada sobre su veracidad): ${confiabilidadFactual.claims_no_comprobados?.length || 0}
 
 Detalle de afirmaciones verificadas:
 ${confiabilidadFactual.claims_verificados?.map(c => `  ✅ "${c.canonical_text}"`).join('\n') || '  (ninguna)'}
@@ -129,6 +130,8 @@ REGLAS ESTRICTAS DE ARQUITECTURA:
 4. PROHIBIDO usar las expresiones "IRD", "Índice de Robustez Deliberativa", "puntaje", "puntuación", "nota" o "califica" en cualquier campo de tu respuesta. Refiérete siempre a "puntos de atención (VPA)", nunca a una nota de 0 a 100.
 5. Si VPA = 0, no lo presentes como "el argumento es correcto" o "está probado" — solo como "SOPHIA no encontró puntos de atención en la estructura", dejando claro que esto no certifica la verdad del contenido.
 
+6. "fortalezas" son buenas prácticas que el motor encontró (citar una fuente, dar una razón, reconocer dudas). No son problemas ni puntos de atención: puedes reconocerlas, sin decir que por eso el argumento es correcto.
+
 DOCUMENTO ORIGINAL:
 """
 ${documentText}
@@ -159,7 +162,8 @@ Devuelve ÚNICAMENTE un objeto JSON válido con la siguiente estructura exacta (
     // Detecta y corrige comas faltantes entre propiedades (ej. antes de "contexto": o "observaciones":)
     cleanJson = cleanJson.replace(/([}\]"])\s+(?="[a-zA-Z0-9_]+":)/g, '$1,');
 
-    const parsed = JSON.parse(cleanJson);
+    const a = cleanJson.indexOf('{'), b = cleanJson.lastIndexOf('}');
+    const parsed = JSON.parse(a >= 0 && b > a ? cleanJson.slice(a, b + 1) : cleanJson);
 
     // La respuesta se devuelve tal como fue generada.
     // El prompt ya establece el contrato semántico: VPA, no IRD ni puntuaciones.

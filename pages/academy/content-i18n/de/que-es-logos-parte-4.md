@@ -51,24 +51,24 @@ Diese Fragen bilden den Kern des kollektiven Denkens.
 
 ## 14. Aktueller Stand des Werkzeugs
 
-LOGOS wird aktiv weiterentwickelt. Dieses Dokument beschreibt das Protokoll und zugleich das, was das Werkzeug heute tut (Version 0.2.3 der Oberfläche).
+LOGOS wird aktiv weiterentwickelt. Dieses Dokument beschreibt das Protokoll und zugleich das, was das Werkzeug heute tut, in vier Etappen.
 
 **Was schon funktioniert**
 
 - Zwei Positionen von jeweils bis zu 5.000 Zeichen vergleichen.
 - Jede Position rekonstruieren und dabei Explizites und Abgeleitetes kennzeichnen.
 - Die Rekonstruktionsprobe (bestätigen, ablehnen oder präzisieren), mit Korrektur und erneuter Bestätigung.
-- Gegenseitiges Verständnis, Steelman, Übereinstimmungen, geteilte Annahmen, nach Art klassifizierte Meinungsverschiedenheiten und Annäherungen (gefundene oder mögliche).
+- Steelman, Übereinstimmungen, geteilte Annahmen, nach Art klassifizierte Meinungsverschiedenheiten und Annäherungen (gefundene oder mögliche).
 - Relationale und generative Synthese (der Lösung oder des Problems), als Vorschläge dargestellt, und deliberative Fragen.
 - Ein Bereich, um Kommentare zum Vergleich zu senden.
 
 **Was es noch nicht gibt**
 
-- **Bestätigung des gegenseitigen Verständnisses und des Steelman** durch die Person, deren Position beschrieben wird. Heute wird nur die anfängliche Rekonstruktion bestätigt.
+- **Bestätigung des Steelman** durch die Person, deren Position beschrieben wird. Heute wird nur die anfängliche Rekonstruktion bestätigt.
 - **Vorherige Prüfung, ob es genügend Grundlage für eine Synthese gibt.** Das Protokoll sieht vor, dass LOGOS darauf verzichten kann, eine Synthese vorzuschlagen, wenn das Material sie nicht trägt, statt sie zu erfinden. Diese Funktion ist in einer neueren Engine gebaut, aber noch nicht mit dem Werkzeug verbunden. Heute versucht LOGOS immer, eine Synthese vorzuschlagen, und wer sie liest, muss beurteilen, ob das Material sie stützt.
 - **Ein eigenes Feld für die Bedingung** der möglichen Annäherungen.
 - **Der Modus zum Deliberieren**, in dem mehrere Personen an ein und derselben Position arbeiten. Heute gibt es nur den Vergleich.
-- **Gedächtnis zwischen Sitzungen.** Das Werkzeug bewahrt den Verlauf eines Vergleichs nicht auf: Der Stand der Bestätigung existiert nur in der Ansicht, während du sie nutzt.
+- **Gedächtnis zwischen Sitzungen.** Der Stand eines Vergleichs bleibt im Browser-Tab erhalten, auch wenn die Seite neu geladen wird. Beim Schließen des Tabs geht er verloren: LOGOS speichert keinen Verlauf.
 
 ---
 

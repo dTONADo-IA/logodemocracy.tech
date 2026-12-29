@@ -13,7 +13,7 @@ inyectar('modules/vertexClient.js', {
     if (etapa === 'claim_extraction') return '[]';
     if (etapa === 'semantic_review') {
       if (revisionFalla) throw new Error('Gemini caído');
-      return '{"categoria":"uso_legitimo","confianza":0.95,"explicacion":"Razón de prueba."}';
+      return JSON.stringify({ senales: Array.from({ length: 12 }, (_, i) => ({ n: i + 1, categoria: 'uso_legitimo', confianza: 0.95, explicacion: 'Razón de prueba.' })) });
     }
     return '{"interpretacion":"i","contexto":"c","observaciones":"o","preguntas_reflexivas":[]}';
   },
@@ -47,9 +47,8 @@ test('cada evidencia conserva palabra, posición, definición y peso', () => {
 });
 
 test('segmentos repetidos se ubican en su propia posición', () => {
-  const t = 'Quiero té, pero no hay. Quiero té, pero no hay.';
-  const texto = t.replace(/no hay/g, 'falta');
-  const ev = motor.evaluate(texto).evidencias.filter(e => e.atomo === 'ATOMO_CONTRADICCION');
+  const texto = 'Siempre llueve en nuestro gobierno. Siempre llueve en nuestro gobierno.';
+  const ev = motor.evaluate(texto).evidencias.filter(e => e.atomo === 'ATOMO_GENERALIZACION');
   assert.strictEqual(ev.length, 2);
   assert.notStrictEqual(ev[0].posicion_segmento.inicio, ev[1].posicion_segmento.inicio);
 });
@@ -72,19 +71,19 @@ test('las señales descartadas se informan con su motivo y no suman', () => {
 test('se declaran los átomos que no se pueden evaluar en ese tipo de texto', () => {
   const r = motor.evaluate('Me gusta el té, pero prefiero el café.');
   assert.strictEqual(r.naturaleza_documental, 'ARG');
-  assert.deepStrictEqual(r.atomos_no_evaluados.map(a => a.atomo).sort(), ['ATOMO_IDENTIDAD_ARGUMENTO', 'ATOMO_SIMETRIA_EPISTEMICA']);
+  assert.deepStrictEqual(r.atomos_no_evaluados.map(a => a.atomo).sort(), ['ATOMO_CONTRADICCION', 'ATOMO_HECHO_VALOR', 'ATOMO_SIMETRIA_EPISTEMICA']);
 });
 
 test('la IA revisora recibe definición, indicador, fase y severidad', async () => {
   const inf = await correr(TEXTO);
   const revisiones = prompts.filter(p => p.etapa === 'semantic_review');
   const conAtomo = inf.local.evidencias;
-  conAtomo.forEach((e, i) => {
-    const p = revisiones[i].prompt;
+  assert.strictEqual(revisiones.length, 1, 'todas las señales van en una sola consulta');
+  conAtomo.forEach(e => {
+    const p = revisiones[0].prompt;
     const d = motor.describeAtom(e.atomo, e.perfil);
     assert.ok(p.includes(d.definicion_base) && p.includes(d.definicion_contextual));
     assert.ok(p.includes(`Indicador activado: ${e.indicador_activado}`));
-    assert.ok(!p.includes('No especificado'));
   });
 });
 
@@ -109,7 +108,7 @@ test('si la revisión falla se declara, y no se presenta como dictamen', async (
 });
 
 test('Academia distingue señales de segmentos distintos', () => {
-  const sel = selectAcademySemanticEvidence(motor.evaluate(TEXTO).evidencias, 5);
+  const sel = selectAcademySemanticEvidence(motor.evaluate('Nuestro gobierno siempre cumple. La ley causa pobreza. Es una situación terrible. Esto resolverá el problema.').evidencias, 5);
   assert.ok(sel.length > 1 && sel.length <= 5);
   assert.strictEqual(new Set(sel.map(e => e.segmento_indice)).size, sel.length);
 });

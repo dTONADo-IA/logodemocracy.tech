@@ -60,7 +60,7 @@ test('la lectura final recibe el estado que entrega el coordinador', async () =>
 
 test('busca palabras completas: «general» no es «genera»', () => {
   const S = require('../../assets/js/sophiaEngineV4.js');
-  const palabras = t => S.evaluate(t).evidencias.map(e => e.indicador_activado);
+  const palabras = t => { const r = S.evaluate(t); return r.evidencias.concat(r.fortalezas).map(e => e.indicador_activado).concat(r.senales_descartadas.map(e => e.indicador)); };
   assert.ok(!palabras('La asamblea general revisó la causalidad del proceso.').some(p => p === 'genera' || p === 'causa'));
   const t = 'El estudio usa un método con hipótesis y muestra. Los datos generan un efecto en la muestra. La asamblea general es de control.';
   for (const e of S.evaluate(t).evidencias) assert.equal(t.slice(e.posicion_indicador.inicio, e.posicion_indicador.fin).toLowerCase(), e.indicador_activado);

@@ -70,7 +70,7 @@ It also does not determine whether a person is right or wrong.
 
 Its function is to guide the reader's attention to certain parts of the reasoning.
 
-Alongside the VPA, the results screen shows a **risk level**: Normal, Attention, High fragility or Extreme risk. It is a summary of how many findings are of high severity: two lead to “Attention”, three to “High fragility” and four or more to “Extreme risk”. It is a signal about the robustness of the reasoning as written. It does not state whether the claim is true nor judge its author.
+Alongside the attention points, the screen shows the text's **strengths**: good practices the engine recognizes by their wording, such as giving reasons, saying where the information comes from or presenting the opposing view. A strength does not add attention points, nor does it prove that the argument is right. There is no grade and no risk level either.
 
 When SOPHIA identifies an attention point, the question is not:
 

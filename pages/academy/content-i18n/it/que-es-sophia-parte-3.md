@@ -42,7 +42,7 @@ Questo strato apporta ulteriore contesto, ma non cambia i punti di attenzione de
 
 SOPHIA lavora su quattro strati. Ognuno conserva il proprio risultato e nessuno può modificare quello di un altro:
 
-1. **Motore deterministico:** applica le regole e produce i punti di attenzione, il VPA e il rischio.
+1. **Motore deterministico:** applica le regole e produce i punti di attenzione, il VPA e i punti di forza.
 2. **Revisione semantica:** un'intelligenza artificiale rivede ogni riscontro nel suo contesto.
 3. **Verifica fattuale:** un'intelligenza artificiale con ricerca reale mette alla prova le affermazioni verificabili.
 4. **Revisione globale:** un'intelligenza artificiale interpreta il documento completo a partire da quanto precede, senza alterare il calcolo del motore.
@@ -54,7 +54,7 @@ Gli strati 2 e 3 vengono eseguiti in parallelo. Il flusso si può rappresentare 
             │
             ▼
   1. MOTORE DETERMINISTICO
-  (punti di attenzione · VPA · rischio)
+  (punti di attenzione · VPA · punti di forza)
             │
      ┌──────┴───────┐
      ▼              ▼
@@ -159,7 +159,7 @@ Perché lo scopo di SOPHIA non è chiudere il pensiero.
 
 ## 22. Stato attuale e limiti
 
-SOPHIA funziona oggi con il protocollo 4.0 e i suoi 20 atomi. Può analizzare un testo scritto da te, fino a 5.000 caratteri, o mostrare l'analisi salvata dei documenti dell'Accademia.
+SOPHIA funziona oggi con il protocollo 4.0 e i suoi 20 atomi; due di essi sono in revisione e per ora non vengono contati. Può analizzare un testo scritto da te, fino a 5.000 caratteri, o mostrare l'analisi salvata dei documenti dell'Accademia.
 
 Conviene conoscerne i limiti:
 

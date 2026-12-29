@@ -51,24 +51,24 @@ These questions form the core of collective thinking.
 
 ## 14. Current state of the tool
 
-LOGOS is in active development. This document describes the protocol and, at the same time, what the tool does today (interface version 0.2.3).
+LOGOS is in active development. This document describes the protocol and, at the same time, what the tool does today, in four stages.
 
 **What already works**
 
 - Compare two positions of up to 5,000 characters each.
 - Reconstruct each position marking explicit and inferred.
 - The Reconstruction Test (confirm, reject or specify), with correction and new confirmation.
-- Mutual understanding, steelman, agreements, shared assumptions, disagreements classified by type and convergences (found or possible).
+- Steelman, agreements, shared assumptions, disagreements classified by type and convergences (found or possible).
 - Relational and generative synthesis (of solution or problem), presented as proposals, and deliberative questions.
 - A space to send comments about the comparison.
 
 **What still does not exist**
 
-- **Validation of mutual understanding and of the steelman** by the person whose position is described. Today only the initial reconstruction is validated.
+- **Validation of the steelman** by the person whose position is described. Today only the initial reconstruction is validated.
 - **Pre‑evaluation of whether there is sufficient basis to synthesize.** The protocol provides that LOGOS may abstain from proposing a synthesis when the material does not support it, instead of inventing one. That function is built into a newer engine, but is not yet connected to the tool. Today LOGOS always tries to propose a synthesis, and the reader must judge whether the material supports it.
 - **A dedicated field for the condition** of possible convergences.
 - **The deliberation mode**, in which several people work on the same position. Today only comparison exists.
-- **Memory between sessions.** The tool does not retain the history of a comparison: the validation state lives on the screen while you use it.
+- **Memory between sessions.** The progress of a comparison is kept in the browser tab, even if the page is reloaded. It is lost when the tab is closed: LOGOS does not keep a history.
 
 ---
 

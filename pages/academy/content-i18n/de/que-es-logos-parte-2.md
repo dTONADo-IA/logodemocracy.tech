@@ -50,18 +50,15 @@ Die Person kann:
 
 Wenn sie ablehnt oder präzisiert, schreibt sie eine Korrektur, und LOGOS verarbeitet den Text unter deren Einbeziehung erneut. Die korrigierte Rekonstruktion braucht ihre eigene Bestätigung.
 
-Diese Bestätigung ist grundlegend: Die Ansicht zeigt die vollständige Analyse erst, wenn beide Personen ihre Rekonstruktion bestätigt haben.
+Diese Bestätigung ist grundlegend: Die Analyse beginnt erst, wenn beide Rekonstruktionen bestätigt sind. Wird danach eine korrigiert, behält die andere ihre Bestätigung, und die Analyse wird neu erstellt.
 
 ---
 
-### 4.2. Gegenseitiges Verständnis und Steelman
+### 4.2. Steelman
 
-Sobald beide Positionen rekonstruiert sind, erzeugt LOGOS zweierlei:
+Sobald beide Rekonstruktionen bestätigt sind, erzeugt LOGOS einen **dialektischen Steelman**: die bestmögliche Fassung jeder Position, streng aus dem bereits Rekonstruierten gebildet, ohne äußere Argumente hinzuzufügen. Er ist das Gegenteil eines Strohmanns: Er stellt die Position in ihrer stärksten Form dar, bevor sie verglichen wird.
 
-- **Gegenseitiges Verständnis:** wie Position A Position B versteht und umgekehrt. Es ist eine auf den Rekonstruktionen beruhende Deutung, keine Übereinkunft.
-- **Dialektischer Steelman:** die bestmögliche Fassung jeder Position, streng aus dem bereits Rekonstruierten gebildet, ohne äußere Argumente hinzuzufügen. Er ist das Gegenteil eines Strohmanns: Er stellt die Position in ihrer stärksten Form dar, bevor sie verglichen wird.
-
-Weder das gegenseitige Verständnis noch der Steelman werden heute ausdrücklich von der Person bestätigt, deren Position sie beschreiben. Sie sind eine deutende Schicht, die man lesen und bewerten kann, und diese Bewertung hängt von den Beteiligten ab.
+Der Steelman wird heute nicht ausdrücklich von der Person bestätigt, deren Position er beschreibt. Er ist eine deutende Schicht, die man lesen und bewerten kann, und diese Bewertung hängt von den Beteiligten ab.
 
 ---
 

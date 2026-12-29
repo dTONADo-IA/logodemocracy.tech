@@ -50,18 +50,15 @@ The person can:
 
 If they reject or clarify, they write a correction and LOGOS processes the text again incorporating it. The corrected reconstruction needs its own confirmation.
 
-This validation is fundamental: the screen does not show the full analysis until both people have confirmed their reconstruction.
+This validation is fundamental: the analysis does not begin until both reconstructions are confirmed. If one is corrected afterwards, the other keeps its confirmation and the analysis is done again.
 
 ---
 
-### 4.2. Mutual understanding and steelman
+### 4.2. Steelman
 
-Once both positions are reconstructed, LOGOS generates two things:
+Once both reconstructions are confirmed, LOGOS generates a **dialectical steelman**: the best possible version of each position, built strictly from what has already been reconstructed, without adding external arguments. It is the opposite of a straw man: it presents the position in its most robust form before comparing it.
 
-- **Mutual understanding:** how Position A understands Position B and vice versa. It is an interpretation based on the reconstructions, not an agreement.
-- **Dialectical steelman:** the best possible version of each position, built strictly from what has already been reconstructed, without adding external arguments. It is the opposite of a straw man: it presents the position in its most robust form before comparing it.
-
-Neither mutual understanding nor the steelman currently have explicit validation from the person whose position they describe. They are an interpretive layer that can be read and evaluated, and that evaluation depends on the participants.
+The steelman currently has no explicit validation from the person whose position it describes. It is an interpretive layer that can be read and evaluated, and that evaluation depends on the participants.
 
 ---
 

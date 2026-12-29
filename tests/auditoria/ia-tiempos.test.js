@@ -54,13 +54,13 @@ test('Sophia revisa varias señales a la vez, en orden, y declara las que no alc
   const { procesarPenalizaciones } = cargar('modules/semanticReview.js');
   let activas = 0, maximo = 0;
   responder = async () => { maximo = Math.max(maximo, ++activas); await new Promise(r => setTimeout(r, 15)); activas--;
-    return { ...bien, text: '{"categoria":"infraccion_confirmada","confianza":0.9,"explicacion":"ok"}' }; };
-  const senales = Array.from({ length: 6 }, (_, i) => ({ id_senal: 's' + i, criterio: '1.4', fragmento: 'x' }));
+    return { ...bien, text: JSON.stringify({ senales: Array.from({ length: 12 }, (_, i) => ({ n: i + 1, categoria: 'infraccion_confirmada', confianza: 0.9, explicacion: 'ok' })) }) }; };
+  const senales = Array.from({ length: 30 }, (_, i) => ({ id_senal: 's' + i, criterio: '1.4', fragmento: 'x' }));
   const r = silenciar();
   const a = await procesarPenalizaciones(senales, 'texto'), b = await procesarPenalizaciones(senales, 'texto', Date.now());
   r();
   assert.deepStrictEqual(a.map(x => x.id_senal), senales.map(x => x.id_senal));
-  assert.ok(maximo > 1 && maximo <= 4);
+  assert.ok(maximo > 1 && maximo <= 2);
   assert.ok(a.every(x => !x.revision_semantica.error_tecnico));
   assert.ok(b.every(x => x.revision_semantica.error_tecnico && x.revision_semantica.motivo === 'tiempo'));
 });

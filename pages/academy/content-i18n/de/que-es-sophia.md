@@ -70,7 +70,7 @@ Sie legt auch nicht fest, ob eine Person recht hat oder sich irrt.
 
 Ihre Aufgabe ist es, die Aufmerksamkeit des Lesers auf bestimmte Teile der Argumentation zu lenken.
 
-Neben dem VPA zeigt die Ergebnisansicht eine **Risikostufe**: Normal, Achtung, Hohe Fragilität oder Extremes Risiko. Sie fasst zusammen, wie viele Befunde von hohem Schweregrad sind: Zwei führen zu „Achtung“, drei zu „Hohe Fragilität“ und vier oder mehr zu „Extremes Risiko“. Sie ist ein Signal für die Tragfähigkeit der Argumentation, so wie sie geschrieben steht. Sie sagt nicht, ob das Behauptete wahr ist, und urteilt nicht über die Person, die es geschrieben hat.
+Neben den Aufmerksamkeitspunkten zeigt die Ansicht die **Stärken** des Textes: gute Praktiken, die die Engine an ihren Worten erkennt, etwa Gründe zu nennen, die Herkunft der Information anzugeben oder die Gegenposition darzustellen. Eine Stärke erhöht die Zahl der Aufmerksamkeitspunkte nicht und beweist nicht, dass das Argument stimmt. Es gibt auch keine Note und keine Risikostufe.
 
 Wenn SOPHIA einen Aufmerksamkeitspunkt findet, lautet die Frage nicht:
 

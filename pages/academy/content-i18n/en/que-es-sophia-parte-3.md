@@ -42,7 +42,7 @@ This layer provides additional context, but does not change the reasoning attent
 
 SOPHIA works in four layers. Each retains its own result and none can modify another's:
 
-1. **Deterministic engine:** applies the rules and produces the attention points, the VPA and the risk.
+1. **Deterministic engine:** applies the rules and produces the attention points, the VPA and the strengths.
 2. **Semantic review:** an artificial intelligence reviews each finding in its context.
 3. **Factual verification:** an artificial intelligence with real search contrasts verifiable statements.
 4. **Global review:** an artificial intelligence interprets the entire document from the above, without altering the engine's calculation.
@@ -54,7 +54,7 @@ Layers 2 and 3 run in parallel. The flow can be represented as follows:
                   │
                   ▼
        1. DETERMINISTIC ENGINE
- (points of attention · VPA · risk)
+ (points of attention · VPA · strengths)
                   │
         ┌─────────┴─────────┐
         ▼                   ▼
@@ -159,7 +159,7 @@ It is **provoking** it.
 
 ## 22. Current state and limits
 
-SOPHIA currently works with protocol 4.0 and its 20 atoms. It can analyze a text you write, up to 5,000 characters, or show the saved analysis of the Academy's documents.
+SOPHIA currently works with protocol 4.0 and its 20 atoms; two of them are being redesigned and are not counted for now. It can analyze a text you write, up to 5,000 characters, or show the saved analysis of the Academy's documents.
 
 It is advisable to know its limits:
 

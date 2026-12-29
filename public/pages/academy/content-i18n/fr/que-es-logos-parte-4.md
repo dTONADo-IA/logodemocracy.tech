@@ -51,24 +51,24 @@ Ces questions constituent le noyau de la pensée collective.
 
 ## 14. État actuel de l'outil
 
-LOGOS est en développement actif. Ce document décrit le protocole et, en même temps, ce que l'outil fait aujourd'hui (version 0.2.3 de l'interface).
+LOGOS est en développement actif. Ce document décrit le protocole et, en même temps, ce que l'outil fait aujourd'hui, en quatre étapes.
 
 **Ce qui fonctionne déjà**
 
 - Comparer deux positions de 5 000 caractères au maximum chacune.
 - Reconstruire chaque position en marquant ce qui est explicite et ce qui est inféré.
 - L'Épreuve de reconstruction (confirmer, rejeter ou préciser), avec correction et nouvelle confirmation.
-- Compréhension mutuelle, steelman, accords, présupposés partagés, désaccords classés par type et convergences (trouvées ou possibles).
+- Steelman, accords, présupposés partagés, désaccords classés par type et convergences (trouvées ou possibles).
 - Synthèse relationnelle et générative (de solution ou de problème), présentées comme des propositions, et questions délibératives.
 - Un espace pour envoyer des commentaires sur la comparaison.
 
 **Ce qui n'existe pas encore**
 
-- **La validation de la compréhension mutuelle et du steelman** par la personne dont la position est décrite. Aujourd'hui, seule la reconstruction initiale est validée.
+- **La validation du steelman** par la personne dont la position est décrite. Aujourd'hui, seule la reconstruction initiale est validée.
 - **L'évaluation préalable de l'existence d'une base suffisante pour synthétiser.** Le protocole prévoit que LOGOS puisse s'abstenir de proposer une synthèse quand le matériau ne la soutient pas, au lieu de l'inventer. Cette fonction est construite dans un moteur plus récent, mais elle n'est pas encore reliée à l'outil. Aujourd'hui, LOGOS tente toujours de proposer une synthèse, et c'est à la personne qui la lit de juger si le matériau l'étaye.
 - **Un champ propre pour la condition** des convergences possibles.
 - **Le mode délibération**, dans lequel plusieurs personnes travaillent sur une même position. Aujourd'hui, seule la comparaison existe.
-- **La mémoire entre les sessions.** L'outil ne conserve pas l'historique d'une comparaison : l'état de la validation vit à l'écran pendant que tu l'utilises.
+- **La mémoire entre les sessions.** L'avancement d'une comparaison est conservé dans l'onglet du navigateur, même si la page est rechargée. Il se perd à la fermeture de l'onglet : LOGOS ne garde pas d'historique.
 
 ---
 

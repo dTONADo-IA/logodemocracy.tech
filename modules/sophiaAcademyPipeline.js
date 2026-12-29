@@ -175,7 +175,8 @@ async function generateAcademyAnalysis({ docId, text }) {
         confiabilidadFactual.claims_verificados || [],
         confiabilidadFactual.claims_refutados || [],
         confiabilidadFactual.claims_en_conflicto || [],
-        confiabilidadFactual.claims_evidencia_insuficiente || []
+        confiabilidadFactual.claims_evidencia_insuficiente || [],
+        confiabilidadFactual.claims_no_comprobados || []
       ]) {
         for (const claim of grupo) {
           if (claim.error_tecnico === true) {

@@ -41,7 +41,7 @@ Esta capa aporta contexto adicional, pero no cambia los puntos de atención del 
 
 SOPHIA trabaja en cuatro capas. Cada una conserva su propio resultado y ninguna puede modificar el de otra:
 
-1. **Motor determinista:** aplica las reglas y produce los puntos de atención, el VPA y el riesgo.
+1. **Motor determinista:** aplica las reglas y produce los puntos de atención, el VPA y las fortalezas.
 2. **Revisión semántica:** una inteligencia artificial revisa cada hallazgo en su contexto.
 3. **Verificación factual:** una inteligencia artificial con búsqueda real contrasta las afirmaciones verificables.
 4. **Revisión global:** una inteligencia artificial interpreta el documento completo a partir de lo anterior, sin alterar el cálculo del motor.
@@ -53,7 +53,7 @@ Las capas 2 y 3 se ejecutan en paralelo. El flujo puede representarse así:
             │
             ▼
   1. MOTOR DETERMINISTA
-  (puntos de atención · VPA · riesgo)
+  (puntos de atención · VPA · fortalezas)
             │
      ┌──────┴───────┐
      ▼              ▼
@@ -158,7 +158,7 @@ Es **provocarlo**.
 
 ## 22. Estado actual y límites
 
-SOPHIA funciona hoy con el protocolo 4.0 y sus 20 átomos. Puede analizar un texto que escribas, de hasta 5.000 caracteres, o mostrar el análisis guardado de los documentos de la Academia.
+SOPHIA funciona hoy con el protocolo 4.0 y sus 20 átomos; dos de ellos están en rediseño y por ahora no se cuentan. Puede analizar un texto que escribas, de hasta 5.000 caracteres, o mostrar el análisis guardado de los documentos de la Academia.
 
 Conviene conocer sus límites:
 

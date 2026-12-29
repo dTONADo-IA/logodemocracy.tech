@@ -42,7 +42,7 @@ Cette couche apporte un contexte supplémentaire, mais elle ne change pas les po
 
 SOPHIA travaille en quatre couches. Chacune conserve son propre résultat et aucune ne peut modifier celui d'une autre :
 
-1. **Moteur déterministe :** il applique les règles et produit les points d'attention, le VPA et le risque.
+1. **Moteur déterministe :** il applique les règles et produit les points d'attention, le VPA et les points forts.
 2. **Révision sémantique :** une intelligence artificielle revoit chaque constat dans son contexte.
 3. **Vérification factuelle :** une intelligence artificielle dotée d'une recherche réelle confronte les affirmations vérifiables aux sources.
 4. **Révision globale :** une intelligence artificielle interprète le document complet à partir de ce qui précède, sans altérer le calcul du moteur.
@@ -54,7 +54,7 @@ Les couches 2 et 3 s'exécutent en parallèle. Le flux peut être représenté a
                   │
                   ▼
        1. MOTEUR DÉTERMINISTE
- (points d'attention · VPA · risque)
+ (points d'attention · VPA · points forts)
                   │
         ┌─────────┴─────────┐
         ▼                   ▼
@@ -159,7 +159,7 @@ Il est de **la provoquer**.
 
 ## 22. État actuel et limites
 
-SOPHIA fonctionne aujourd'hui avec le protocole 4.0 et ses 20 atomes. Elle peut analyser un texte que tu écris, de 5 000 caractères au maximum, ou afficher l'analyse enregistrée des documents de l'Académie.
+SOPHIA fonctionne aujourd'hui avec le protocole 4.0 et ses 20 atomes ; deux d'entre eux sont en cours de refonte et ne sont pas comptés pour l'instant. Elle peut analyser un texte que tu écris, de 5 000 caractères au maximum, ou afficher l'analyse enregistrée des documents de l'Académie.
 
 Il est bon de connaître ses limites :
 

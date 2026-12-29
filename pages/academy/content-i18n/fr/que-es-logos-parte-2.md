@@ -50,18 +50,15 @@ La personne peut :
 
 Si elle rejette ou précise, elle écrit une correction et LOGOS traite de nouveau le texte en l'intégrant. La reconstruction corrigée nécessite sa propre confirmation.
 
-Cette validation est fondamentale : l'écran n'affiche pas l'analyse complète tant que les deux personnes n'ont pas confirmé leur reconstruction.
+Cette validation est fondamentale : l'analyse ne commence pas tant que les deux reconstructions ne sont pas confirmées. Si l'une est corrigée ensuite, l'autre conserve sa confirmation et l'analyse est refaite.
 
 ---
 
-### 4.2. Compréhension mutuelle et steelman
+### 4.2. Steelman
 
-Une fois les deux positions reconstruites, LOGOS génère deux choses :
+Une fois les deux reconstructions confirmées, LOGOS génère un **steelman dialectique** : la meilleure version possible de chaque position, construite strictement avec ce qui a déjà été reconstruit, sans ajouter d'arguments externes. C'est le contraire d'un homme de paille : il présente la position sous sa forme la plus solide avant de la comparer.
 
-- **Compréhension mutuelle :** comment la Position A comprend la Position B et vice versa. C'est une interprétation fondée sur les reconstructions, pas un accord.
-- **Steelman dialectique :** la meilleure version possible de chaque position, construite strictement avec ce qui a déjà été reconstruit, sans ajouter d'arguments externes. C'est le contraire d'un homme de paille : il présente la position sous sa forme la plus solide avant de la comparer.
-
-Ni la compréhension mutuelle ni le steelman ne font aujourd'hui l'objet d'une validation explicite par la personne dont ils décrivent la position. C'est une couche interprétative que l'on peut lire et évaluer, et cette évaluation dépend des participants.
+Le steelman ne fait aujourd'hui l'objet d'aucune validation explicite par la personne dont il décrit la position. C'est une couche interprétative que l'on peut lire et évaluer, et cette évaluation dépend des participants.
 
 ---
 

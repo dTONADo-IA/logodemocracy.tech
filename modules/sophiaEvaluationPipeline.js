@@ -14,9 +14,9 @@ const { generateGeminiReview } = require("./sophiaGeminiReview");
 const VERSIONS = {
   protocol: "4.0",
   engine: SophiaEngineV4.version || "4.0",
-  semantic_review: "2.1",
-  fact_checker: "1.0",
-  gemini_review: "1.1"
+  semantic_review: "3.0",
+  fact_checker: "1.1",
+  gemini_review: "1.2"
 };
 
 const evaluateText = SophiaEngineV4.evaluate.bind(SophiaEngineV4);
@@ -154,7 +154,8 @@ async function evaluate({ text }) {
         ...(confiabilidad.claims_verificados || []),
         ...(confiabilidad.claims_refutados || []),
         ...(confiabilidad.claims_en_conflicto || []),
-        ...(confiabilidad.claims_evidencia_insuficiente || [])
+        ...(confiabilidad.claims_evidencia_insuficiente || []),
+        ...(confiabilidad.claims_no_comprobados || [])
       ].filter(c => c.error_tecnico === true && motivosIA.add(c.motivo || "otro")).length;
 
       let estado;
@@ -195,6 +196,7 @@ async function evaluate({ text }) {
         claims_refutados: [],
         claims_en_conflicto: [],
         claims_evidencia_insuficiente: [],
+        claims_no_comprobados: [],
         claims_no_aplicables: []
       };
     }

@@ -23,7 +23,7 @@ inyectar('modules/vertexClient.js', {
     busquedasEnCurso++; maxSimultaneas = Math.max(maxSimultaneas, busquedasEnCurso);
     await new Promise(r => setTimeout(r, 10));
     busquedasEnCurso--;
-    return { text: '{"estado":"verificado","justificacion":"x"}', sources: [] };
+    return { text: '{"estado":"verificado","justificacion":"x"}', sources: [{ uri: 'https://ejemplo.cl/dato', title: 'Fuente' }] };
   }
 });
 
