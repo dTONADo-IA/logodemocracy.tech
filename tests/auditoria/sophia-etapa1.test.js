@@ -2,11 +2,11 @@
 'use strict';
 const test = require('node:test'), assert = require('node:assert/strict');
 const { inyectar, cargar, silenciar } = require('./_dobles');
-let buscar, revisar, pedidos, lugar, consulta;
+let buscar, revisar, pedidos, lugar, enTexto, consulta;
 inyectar('modules/vertexClient.js', {
   async askVertex(prompt, _m, _t, config, etapa) {
     pedidos.push({ etapa, prompt, config });
-    if (etapa === 'claim_extraction') return JSON.stringify([{ claim_text: 'El 10% de los hogares lee', tipo: 'estadístico', verificable: true, ...(lugar ? { lugar } : {}) }]);
+    if (etapa === 'claim_extraction') return JSON.stringify([{ claim_text: 'El 10% de los hogares lee', tipo: 'estadístico', verificable: true, ...(lugar ? { lugar, lugar_en_texto: enTexto } : {}) }]);
     if (etapa === 'semantic_review') return revisar(prompt);
     return 'Aquí va: {"interpretacion":"i","contexto":"c","observaciones":"o","preguntas_reflexivas":[]} Listo.';
   },
@@ -77,14 +77,23 @@ test('el mensaje interno del proveedor no sale en la respuesta', async () => {
   assert.doesNotMatch(JSON.stringify(r), /detalle interno/);
 });
 test('lo que pasa en otro país no confirma ni desmiente: caso real de Chile y México', async () => {
-  const con = async (l, estado, fuentes) => { lugar = l; const r = await correr(T, () => ({ text: JSON.stringify({ estado, lugar_fuentes: fuentes }), sources: F })); lugar = undefined; return r.confiabilidad_factual; };
+  const con = async (l, estado, fuentes) => { lugar = l; const r = await correr(T + ' Es un dato de Chile.', () => ({ text: JSON.stringify({ estado, lugar_fuentes: fuentes }), sources: F })); lugar = undefined; return r.confiabilidad_factual; };
   let c = await con('Chile', 'refutado', 'México');
   assert.equal(c.claims_refutados.length, 0); assert.equal(c.claims_evidencia_insuficiente.length, 1); assert.deepEqual(c.claims_evidencia_insuficiente[0].fuentes, []);
   assert.match(consulta, /Chile$/, 'la búsqueda lleva el lugar');
   c = await con('Chile', 'refutado', 'Región Metropolitana, Chile'); assert.equal(c.claims_refutados.length, 1);
-  for (const e of ['refutado', 'verificado']) { c = await con('no dicho', e, 'Chile'); assert.equal(c.claims_evidencia_insuficiente.length, 1); }
-  assert.equal(consulta, 'El 10% de los hogares lee');
+  c = await con('Chile', 'evidencia_insuficiente', 'México'); assert.equal(c.claims_evidencia_insuficiente[0].justificacion, 'Las fuentes encontradas no hablan del mismo lugar.');
   c = await con('no aplica', 'verificado', ''); assert.equal(c.claims_verificados.length, 1);
+});
+test('si el texto no dice el país se busca en Chile, se avisa y nunca alcanza para refutar', async () => {
+  const con = async (l, cita, estado, fuentes, texto = T) => { lugar = l; enTexto = cita; const r = await correr(texto, () => ({ text: JSON.stringify({ estado, justificacion: 'x', lugar_fuentes: fuentes }), sources: F })); lugar = enTexto = undefined; return r.confiabilidad_factual; };
+  let c = await con('no dicho', '', 'verificado', 'Chile'); assert.equal(c.claims_verificados[0].lugar_supuesto, 'Chile'); assert.match(consulta, /Chile$/);
+  c = await con('no dicho', '', 'refutado', 'Chile'); assert.equal(c.claims_refutados.length, 0);
+  assert.deepEqual(c.claims_evidencia_insuficiente[0].fuentes, F); assert.equal(c.claims_evidencia_insuficiente[0].justificacion_fija, true);
+  // Caso real: la IA supuso España por la sigla «INE».
+  for (const cita of ['', 'INE', 'España']) { c = await con('España', cita, 'verificado', 'España', T + ' Lo dice el INE.'); assert.equal(c.claims_verificados.length, 0, cita); assert.equal(c.claims_evidencia_insuficiente[0].lugar_supuesto, 'Chile'); }
+  c = await con('Francia', 'París', 'verificado', 'Francia', T + ' Pasó en París.'); assert.equal(c.claims_verificados.length, 1); assert.equal(c.claims_verificados[0].lugar_supuesto, undefined); assert.match(consulta, /Francia$/);
+  c = await con('no aplica', '', 'verificado', ''); assert.equal(c.claims_verificados[0].lugar_supuesto, undefined);
 });
 test('una lectura que se contradice no se muestra: se pide otra vez', async () => {
   let n = 0; const s = x => JSON.stringify({ senales: Array.from({ length: 12 }, (_, i) => ({ n: i + 1, categoria: 'uso_legitimo', incumple: x, confianza: 0.9, explicacion: 'e' })) });

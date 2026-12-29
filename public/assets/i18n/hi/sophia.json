@@ -468,5 +468,11 @@
 "El texto es largo: solo se buscaron hechos en la primera parte.": "पाठ लंबा है: तथ्य केवल पहले हिस्से में खोजे गए।",
 "No se pudieron comprobar:": "जाँच नहीं हो सकी:",
 "No se pudieron comprobar ({0})": "जाँच नहीं हो सकी ({0})",
-"Escribe algo antes de enviar.": "भेजने से पहले कुछ लिखिए।"
+"Escribe algo antes de enviar.": "भेजने से पहले कुछ लिखिए।",
+"No quedó claro de qué país habla. SOPHIA lo buscó en Chile.": "यह स्पष्ट नहीं था कि बात किस देश की है। SOPHIA ने इसे चिली में खोजा।",
+"No quedó claro de qué lugar habla la afirmación.": "यह स्पष्ट नहीं था कि यह दावा किस जगह के बारे में है।",
+"Las fuentes encontradas no hablan del mismo lugar.": "मिले हुए स्रोत उसी जगह के बारे में नहीं हैं।",
+"Las fuentes de Chile dicen otra cosa, pero no quedó claro de qué país habla el texto.": "चिली के स्रोत कुछ और कहते हैं, लेकिन यह स्पष्ट नहीं था कि पाठ किस देश के बारे में है।",
+"Las fuentes encontradas no contradicen directamente la afirmación.": "मिले हुए स्रोत इस दावे का सीधे खंडन नहीं करते।",
+"La búsqueda no entregó resultados.": "खोज में कोई परिणाम नहीं मिला।"
 }

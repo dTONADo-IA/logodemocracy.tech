@@ -14,18 +14,32 @@ const ESTADOS = ["verificado", "refutado", "evidencia_en_conflicto", "evidencia_
 
 const plano = t => String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
 
+// Explicaciones que escribe el código, no la IA: la pantalla las traduce.
+const FIJAS = {
+  sinLugar: "No quedó claro de qué lugar habla la afirmación.",
+  otroLugar: "Las fuentes encontradas no hablan del mismo lugar.",
+  supuesto: "Las fuentes de Chile dicen otra cosa, pero no quedó claro de qué país habla el texto.",
+  noContradicen: "Las fuentes encontradas no contradicen directamente la afirmación.",
+  sinResultados: "La búsqueda no entregó resultados."
+};
+
 /*
  * Regla fija, sin IA: lo que pasa en un país no confirma ni desmiente lo que se dice de otro.
  * Devuelve por qué no se puede concluir, o null. Al 29-12-2026 la IA refutó un dato de Chile con cifras de México.
  */
 function motivoLugar(claim, evaluation) {
-  if (evaluation.estado === "evidencia_insuficiente") return null;
-  const suyo = plano(claim.lugar), hallado = plano(evaluation.lugar_fuentes);
+  const suyo = plano(claim.lugar), hallado = plano(evaluation.lugar_fuentes), insuficiente = evaluation.estado === "evidencia_insuficiente";
   if (suyo === "no aplica") return null;
-  if (suyo === "no dicho") return "El texto no dice de qué lugar habla, así que no se puede comprobar.";
-  if (!suyo) return evaluation.estado === "refutado" ? "No quedó claro de qué lugar habla la afirmación." : null;
-  return hallado && (hallado.includes(suyo) || suyo.includes(hallado)) ? null : "Las fuentes encontradas no hablan del mismo lugar.";
+  if (!suyo) return evaluation.estado === "refutado" ? FIJAS.sinLugar : null;
+  // También si ya era insuficiente: una explicación con cifras de otro país solo confunde.
+  if (insuficiente && !hallado) return null;
+  if (!hallado || !(hallado.includes(suyo) || suyo.includes(hallado))) return FIJAS.otroLugar;
+  return claim.lugar_supuesto && evaluation.estado === "refutado" ? FIJAS.supuesto : null;
 }
+
+// Si el texto no dice el país, se busca en este y la pantalla lo avisa.
+const PAIS_SUPUESTO = "Chile";
+const conLugar = claim => plano(claim.lugar) === "no dicho" ? { ...claim, lugar: PAIS_SUPUESTO, lugar_supuesto: true } : claim;
 
 /**
  * Evalúa un claim usando búsqueda real de Google (vía Vertex grounding).
@@ -55,7 +69,7 @@ Devuelve EXCLUSIVAMENTE un JSON, sin texto adicional, sin comillas de markdown:
 {
   "estado": "verificado|refutado|evidencia_en_conflicto|evidencia_insuficiente",
   "justificacion": "breve explicación de por qué, basada en lo que encontraste en la búsqueda",
-  "lugar_fuentes": "país o lugar del que hablan las fuentes en que te apoyas"
+  "lugar_fuentes": "país del que hablan las fuentes, y la ciudad o región si corresponde"
 }`;
 
   const { text, sources } = await askVertexWithSearch(
@@ -73,7 +87,7 @@ Devuelve EXCLUSIVAMENTE un JSON, sin texto adicional, sin comillas de markdown:
   try { evaluation = JSON.parse(crudo.slice(ini, fin + 1)); } catch (err) { /* se declara abajo */ }
   if (!evaluation || !ESTADOS.includes(evaluation.estado)) throw Object.assign(new Error("No se entendió la respuesta del evaluador"), { motivo: "formato" });
   const porLugar = motivoLugar(claim, evaluation);
-  if (porLugar) return { estado: "evidencia_insuficiente", justificacion: porLugar, fuentes_relevantes: [] };
+  if (porLugar) return { estado: "evidencia_insuficiente", justificacion: porLugar, fuentes_relevantes: porLugar === FIJAS.supuesto ? sources || [] : [] };
   // Sin fuentes a la vista no se puede decir que algo está verificado o refutado.
   if (evaluation.estado !== "evidencia_insuficiente" && !(sources && sources.length)) throw Object.assign(new Error("La búsqueda no entregó fuentes"), { motivo: "sin_fuentes" });
 
@@ -114,7 +128,7 @@ async function verifyClaims(claims, timeoutMs = 50000, hasta = Infinity) {
 
   // En paralelo, pero con tope (FACTUAL_CONCURRENCY) y conservando el orden.
   const evaluaciones = await mapConLimite(
-    claims,
+    claims.map(conLugar),
     FACTUAL_CONCURRENCY,
     async (claim) => {
       console.log(`   🔎 Verificando con búsqueda real (Vertex grounding): "${claim.canonical_text.substring(0, 80)}..."`);
@@ -147,6 +161,8 @@ async function verifyClaims(claims, timeoutMs = 50000, hasta = Infinity) {
       estado: evaluation.estado,
       fuentes: evaluation.fuentes_relevantes || [],
       ...(evaluation.justificacion ? { justificacion: String(evaluation.justificacion).slice(0, 600) } : {}),
+      ...(Object.values(FIJAS).includes(evaluation.justificacion) ? { justificacion_fija: true } : {}),
+      ...(claim.lugar_supuesto ? { lugar_supuesto: claim.lugar } : {}),
       ...(evaluation.error_tecnico === true
         ? {
             error_tecnico: true,

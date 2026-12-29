@@ -468,5 +468,11 @@
 "El texto es largo: solo se buscaron hechos en la primera parte.": "Umbhalo mude: amaqiniso afunwe engxenyeni yokuqala kuphela.",
 "No se pudieron comprobar:": "Akukwazanga ukuhlolwa:",
 "No se pudieron comprobar ({0})": "Akukwazanga ukuhlolwa ({0})",
-"Escribe algo antes de enviar.": "Bhala okuthile ngaphambi kokuthumela."
+"Escribe algo antes de enviar.": "Bhala okuthile ngaphambi kokuthumela.",
+"No quedó claro de qué país habla. SOPHIA lo buscó en Chile.": "Bekungacaci ukuthi kukhulunywa ngaliphi izwe. I-SOPHIA iseshe e-Chile.",
+"No quedó claro de qué lugar habla la afirmación.": "Bekungacaci ukuthi lesi simangalo sikhuluma ngayiphi indawo.",
+"Las fuentes encontradas no hablan del mismo lugar.": "Imithombo etholakele ayikhulumi ngendawo efanayo.",
+"Las fuentes de Chile dicen otra cosa, pero no quedó claro de qué país habla el texto.": "Imithombo yase-Chile isho okunye, kodwa bekungacaci ukuthi umbhalo ukhuluma ngaliphi izwe.",
+"Las fuentes encontradas no contradicen directamente la afirmación.": "Imithombo etholakele ayiphikisani ngqo nalesi simangalo.",
+"La búsqueda no entregó resultados.": "Usesho aluvezanga miphumela."
 }

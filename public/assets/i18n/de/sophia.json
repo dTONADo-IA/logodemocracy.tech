@@ -468,5 +468,11 @@
 "El texto es largo: solo se buscaron hechos en la primera parte.": "Der Text ist lang: Fakten wurden nur im ersten Teil gesucht.",
 "No se pudieron comprobar:": "Konnten nicht geprüft werden:",
 "No se pudieron comprobar ({0})": "Konnten nicht geprüft werden ({0})",
-"Escribe algo antes de enviar.": "Schreib etwas, bevor du sendest."
+"Escribe algo antes de enviar.": "Schreib etwas, bevor du sendest.",
+"No quedó claro de qué país habla. SOPHIA lo buscó en Chile.": "Es war nicht klar, um welches Land es geht. SOPHIA hat in Chile gesucht.",
+"No quedó claro de qué lugar habla la afirmación.": "Es war nicht klar, auf welchen Ort sich die Aussage bezieht.",
+"Las fuentes encontradas no hablan del mismo lugar.": "Die gefundenen Quellen beziehen sich nicht auf denselben Ort.",
+"Las fuentes de Chile dicen otra cosa, pero no quedó claro de qué país habla el texto.": "Quellen aus Chile sagen etwas anderes, aber es war nicht klar, um welches Land es im Text geht.",
+"Las fuentes encontradas no contradicen directamente la afirmación.": "Die gefundenen Quellen widersprechen der Aussage nicht direkt.",
+"La búsqueda no entregó resultados.": "Die Suche ergab keine Treffer."
 }
