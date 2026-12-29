@@ -6,6 +6,9 @@ const { encrypt, decrypt } = require('./personalKeyCrypto');
 const GROQ_MODELS_URL = 'https://api.groq.com/openai/v1/models';
 
 async function validateGroqKey(apiKey) {
+  if (typeof apiKey === 'string' && /^\s*xai-/i.test(apiKey)) {
+    return { valid: false, message: 'Esa clave es de Grok, con k. Necesitas una de Groq, con q: empieza con gsk_.' };
+  }
   if (typeof apiKey !== 'string' || !/^gsk_[A-Za-z0-9]{20,200}$/.test(apiKey.trim())) {
     return { valid: false, message: 'Eso no parece una clave de Groq. Empieza con gsk_.' };
   }
@@ -92,7 +95,8 @@ async function statusForUser(userId) {
   return {
     configured: true,
     lastFour: stored.lastFour,
-    updatedAt: stored.updatedAt || null
+    updatedAt: stored.updatedAt || null,
+    uso: await require('../../../modules/usoClave').leer(String(userId), stored.lastFour)
   };
 }
 

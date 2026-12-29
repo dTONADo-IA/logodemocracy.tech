@@ -16,7 +16,7 @@ const {
 
 // Se acabó el presupuesto diario de IA: se avisa como límite, no como una falla.
 function avisarLimite(res, error) {
-  if (!error || error.code !== 'AI_DAILY_LIMIT_REACHED') return false;
+  if (!error || !['AI_DAILY_LIMIT_REACHED', 'AI_PERSON_LIMIT_REACHED'].includes(error.code)) return false;
   res.status(429).json({
     error: 'Se alcanzó el límite de uso por ahora. Vuelve a intentarlo más tarde.',
     code: error.code,

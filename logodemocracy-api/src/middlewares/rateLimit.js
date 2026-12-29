@@ -18,9 +18,13 @@ const mongoose = require('mongoose');
 
 let indiceListo = null;
 
-function coleccion() {
+function base() {
   const db = mongoose.connection && mongoose.connection.db;
   if (!db) throw new Error('MongoDB no conectado');
+  return db;
+}
+function coleccion() {
+  const db = base();
   const col = db.collection('rate_limits');
   if (!indiceListo) {
     indiceListo = col.createIndex({ expira: 1 }, { expireAfterSeconds: 0 }).catch(e => {
@@ -93,4 +97,4 @@ const num = (v, d) => {
   return Number.isFinite(n) && n > 0 ? n : d;
 };
 
-module.exports = { limitar, consumir, clientIp, num };
+module.exports = { base, limitar, consumir, clientIp, num };

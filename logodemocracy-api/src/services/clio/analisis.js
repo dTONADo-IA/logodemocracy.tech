@@ -187,4 +187,4 @@ Responde SOLO con JSON: {"titulares":[{"texto":"...","hechos":["H1"]}]}`;
   return buenos.slice(0, 5);
 }
 
-module.exports = { contraste, analizar, titulares, huella, MIN_HECHOS, _leerContraste: leerContraste, _leerAnalisis: leerAnalisis, _leerTitulares: leerTitulares, _leerRevision: leerRevision, _hechosDe: hechosDe };
+module.exports = { contraste, analizar, titulares, huella, MIN_HECHOS, _leerContraste: leerContraste, _leerAnalisis: leerAnalisis, _leerTitulares: leerTitulares, _leerRevision: leerRevision, _hechosDe: hechosDe, _reparo: reparo, _organismos: organismos, _repite: repite };

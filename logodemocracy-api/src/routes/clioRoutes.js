@@ -3,7 +3,7 @@
 const express = require('express');
 const crypto = require('crypto');
 const router = express.Router();
-const { requireAuth } = require('../middlewares/auth');
+const { requireAuth, optionalAuth } = require('../middlewares/auth');
 const { enLista } = require('../utils/correoConfirmado');
 const { mongooseServerless } = require('../config/mongooseServerless');
 const fuentes = require('../services/clio/fuentesVivas');
@@ -16,11 +16,16 @@ const analisis = require('../services/clio/analisis');
 const { ClioUsoIA, ClioPedido } = require('../models/ClioUsoIA');
 const { buscarLobby } = require('../services/clio/lobby');
 const { limitar, clientIp, num } = require('../middlewares/rateLimit');
-const LIMITE_DIARIO_IA = parseInt(process.env.CLIO_LIMITE_IA || '40', 10);
+const LIMITE_DIARIO_IA = parseInt(process.env.CLIO_LIMITE_IA || '150', 10);
+const clavePropia = require('../../../modules/clavePropia');
 const hoyChile = () => new Date(Date.now() - 3 * 3600e3).toISOString().slice(0, 10);
 
 const db = [mongooseServerless, requireAuth];
-const err = (res, e) => res.status(e.status || 500).json({ error: e.message || 'Error interno' });
+const err = (res, e) => res.status(e.status || 500).json({ error: e.message || 'Error interno', ...(e.code ? { code: e.code } : {}), ...(e.motivo ? { motivo: e.motivo } : {}) });
+// Cupo diario de IA en Clío. Con clave de Groq guardada no descuenta, salvo que esa cuenta no pueda y siga el crédito común.
+const sumarUso = id => ClioUsoIA.findOneAndUpdate({ userId: id, dia: hoyChile() }, { $inc: { n: 1 } }, { upsert: true, new: true });
+const contarUso = async req => (clavePropia.guardada() ? { n: 0, _id: null } : sumarUso(req.user._id));
+const conClave = require('../middlewares/cupoIA').conClaveO(null, async req => (await sumarUso(req.user._id)).n <= LIMITE_DIARIO_IA);
 const corto = (s, n) => String(s == null ? '' : s).slice(0, n);
 function limpiarSenado(x) {
   if (!x || typeof x !== 'object') return null;
@@ -58,11 +63,11 @@ router.get('/estante', (req, res) => { res.set('Cache-Control', 'public, max-age
 /* ---------- Investigar desde una pregunta ----------
    GET: las fuentes y las preguntas de siempre, sin IA ni cuenta. POST: preguntas propuestas por la IA para esa inquietud. */
 router.get('/guia', (req, res) => { res.set('Cache-Control', 'public, max-age=300'); res.json({ fuentes: guia.FUENTES, preguntas: guia.preguntasBase(), mundo: guia.FUENTES_MUNDO, preguntas_mundo: guia.preguntasBase('AR') }); });
-router.post('/guia', db, async (req, res) => {
+router.post('/guia', db, conClave, async (req, res) => {
   try {
     const inquietud = guia.limpio(req.body && req.body.inquietud, 400), pais = guia.PAISES.de(req.body && req.body.pais);
     if (inquietud.length < 10) return res.status(400).json({ error: 'Cuéntame un poco más: escribe al menos una frase.' });
-    const u = await ClioUsoIA.findOneAndUpdate({ userId: req.user._id, dia: hoyChile() }, { $inc: { n: 1 } }, { upsert: true, new: true });
+    const u = await contarUso(req);
     if (u.n > LIMITE_DIARIO_IA) return res.json({ origen: 'base', motivo: 'limite', preguntas: guia.preguntasBase(pais), terminos: [] });
     try { res.json({ origen: 'ia', ...(await guia.proponer(inquietud, pais)) }); }
     catch (e) {
@@ -75,7 +80,7 @@ router.post('/guia', db, async (req, res) => {
 /* ---------- Salud (solo sí/no; nunca muestra valores) ---------- */
 router.get('/salud', (req, res) => {
   res.set('Cache-Control', 'no-store');
-  res.json({ groq: !!process.env.GROQ_API_KEY, tavily: !!process.env.TAVILY_API_KEY, mongo: !!(process.env.MONGODB_URI || process.env.MONGO_URI), indice: (() => { try { return require('../services/clio/data/indice-proyectos.json').proyectos.length; } catch (e) { return 0; } })() });
+  res.json({ rapida: 6, clave: clavePropia.disponible(), groq: !!process.env.GROQ_API_KEY, tavily: !!process.env.TAVILY_API_KEY, mongo: !!(process.env.MONGODB_URI || process.env.MONGO_URI), indice: (() => { try { return require('../services/clio/data/indice-proyectos.json').proyectos.length; } catch (e) { return 0; } })() });
 });
 
 /* ---------- Fuentes en vivo (sin base de datos) ---------- */
@@ -125,6 +130,12 @@ router.post('/senado/leer', (req, res) => {
 const LIM_PRENSA_IP_DIA = parseInt(process.env.CLIO_PRENSA_IP_DIA || '40', 10);       // búsquedas nuevas por persona (IP) al día
 const LIM_TAVILY_MES = parseInt(process.env.CLIO_TAVILY_MES || '900', 10);            // tope mensual de consultas a Tavily (el plan gratis trae 1.000)
 // Sin base de datos la prensa sigue funcionando: solo se pierden los contadores de uso de ese momento.
+// Tope mensual de búsquedas, compartido por toda la plataforma.
+async function permitirTavily() {
+  if (require('mongoose').connection.readyState !== 1) return true;
+  const g = await ClioUsoIA.findOneAndUpdate({ userId: null, dia: 'tavily:' + hoyChile().slice(0, 7) }, { $inc: { n: 1 } }, { upsert: true, new: true }).catch(() => null);
+  return !g || g.n <= LIM_TAVILY_MES;
+}
 router.get('/prensa', dbOpcional, async (req, res) => {
   try {
     const q = String(req.query.q || '');
@@ -133,16 +144,11 @@ router.get('/prensa', dbOpcional, async (req, res) => {
     const fecha = String(req.query.fecha || '');
     if (!/^\d{4}-\d{2}-\d{2}$/.test(fecha) || !fuentes.fechaValida(...fecha.split('-'))) return res.status(400).json({ error: 'Fecha no válida' });
     const ip = String(req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim();
-    const dia = hoyChile(), mes = dia.slice(0, 7);
+    const dia = hoyChile();
     const quien = crypto.createHash('sha256').update(ip + '|' + dia).digest('hex').slice(0, 24);   // la IP no se guarda
     const mongoListo = require('mongoose').connection.readyState === 1;
     const u = !mongoListo ? null : await ClioUsoIA.findOneAndUpdate({ userId: null, dia: 'prensa:' + quien + ':' + dia }, { $inc: { n: 1 } }, { upsert: true, new: true }).catch(() => null);
     if (u && u.n > LIM_PRENSA_IP_DIA) return res.status(429).json({ error: `Llegaste al límite de ${LIM_PRENSA_IP_DIA} búsquedas de prensa por hoy. Mañana se renueva.` });
-    const permitirTavily = async () => {
-      if (!mongoListo) return true;
-      const g = await ClioUsoIA.findOneAndUpdate({ userId: null, dia: 'tavily:' + mes }, { $inc: { n: 1 } }, { upsert: true, new: true }).catch(() => null);
-      return !g || g.n <= LIM_TAVILY_MES;
-    };
     res.set('Cache-Control', 'public, s-maxage=604800'); // las noticias pasadas no cambian: 7 días en la CDN ahorra créditos
     res.json(await require('../services/clio/prensa').buscarPrensa({ terminos, fecha, dias: req.query.dias, permitirTavily }));
   } catch (e) { res.status(e.status || 500).json({ error: e.message, guiadas: e.guiadas || null }); }
@@ -159,6 +165,16 @@ router.get('/lobby', dbOpcional, cupoLobby, async (req, res) => {
     res.set('Cache-Control', parcial ? 'no-store' : 'public, s-maxage=86400');
     res.json(r);
   } catch (e) { err(res, e); }
+});
+// Audiencias de una empresa o gremio en un período: el hilo que sigue la investigación rápida.
+router.get('/lobby/empresa', dbOpcional, cupoLobby, async (req, res) => {
+  try {
+    const fecha = String(req.query.fecha || ''), nombre = guia.limpio(req.query.nombre, 80);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(fecha) || !fuentes.fechaValida(...fecha.split('-'))) return res.status(400).json({ error: 'Fecha no válida' });
+    if (nombre.length < 3) return res.status(400).json({ error: 'Escribe el nombre de la organización.' });
+    const r = await require('../services/clio/lobby').buscarLobbyEmpresa({ nombre, fecha, dias: req.query.dias });
+    res.set('Cache-Control', 'public, s-maxage=86400'); res.json(r);
+  } catch (e) { res.set('Cache-Control', 'no-store'); err(res, e); }
 });
 // Sanciones ambientales firmes: busca en una copia con fecha del registro público, sin consultar su sitio.
 const cupoSanciones = limitar([{ nombre: 'clio_sanciones_ip', ventanaSeg: 3600, max: num(process.env.CLIO_SANCIONES_IP_HORA, 120), clave: req => clientIp(req) }], 'Demasiadas búsquedas seguidas. Espera unos minutos.');
@@ -349,7 +365,7 @@ router.post('/investigaciones/:id/reabrir', db, async (req, res) => {
 });
 
 /* ---------- Asistente configurador (solo con sesión, con límite diario) ---------- */
-router.post('/investigaciones/:id/asistente', db, async (req, res) => {
+router.post('/investigaciones/:id/asistente', db, conClave, async (req, res) => {
   try {
     const mensaje = String((req.body && req.body.mensaje) || '').trim();
     if (mensaje.length < 2) return res.status(400).json({ error: 'Escribe tu mensaje.' });
@@ -357,8 +373,8 @@ router.post('/investigaciones/:id/asistente', db, async (req, res) => {
     if (!inv) return res.status(404).json({ error: 'No encontrada' });
     if (!inv.boletin) return res.status(400).json({ error: 'El asistente ordena el expediente de una ley. Esta investigación parte de una pregunta.' });
     const dia = hoyChile();
-    const u = await ClioUsoIA.findOneAndUpdate({ userId: req.user._id, dia }, { $inc: { n: 1 } }, { upsert: true, new: true });
-    if (u.n > LIMITE_DIARIO_IA) return res.status(429).json({ error: `Llegaste al límite de ${LIMITE_DIARIO_IA} mensajes de hoy con el asistente. Mañana se renueva. Mientras tanto puedes ordenar tus herramientas a mano.` });
+    const u = await contarUso(req);
+    if (u.n > LIMITE_DIARIO_IA) return res.status(429).json({ error: `Llegaste al límite de ${LIMITE_DIARIO_IA} mensajes de hoy con el asistente. Mañana se renueva. Mientras tanto puedes ordenar tus herramientas a mano.`, ia: true });
     const config = estante.validarConfig(inv.config || estante.configPorDefecto());
     const s = inv.snapshot || null;
     const contexto = `boletín ${inv.boletin}, «${inv.tituloProyecto || ''}»; investigación: «${inv.titulo || 'sin titular'}»; pregunta: «${inv.pregunta || 'sin definir'}»; ${inv.pistas.length} pistas guardadas; datos del Senado ${inv.senado ? 'incluidos' : 'aún no incluidos'}.` + (s ? '' : '');
@@ -381,30 +397,61 @@ router.post('/material/enlace', db, cupoEnlace, async (req, res) => {
 
 /* ---------- Ayuda de la IA sobre lo reunido (función nueva `clio-analisis`) ----------
    Usa el mismo cupo diario que las preguntas y el asistente; si la IA falla, no descuenta. */
-const conIA = fn => async (req, res) => {
+const conIA = fn => [conClave, async (req, res) => {
   try {
     res.set('Cache-Control', 'no-store');
     const inv = await Inv.findOne({ _id: req.params.id, userId: req.user._id });
     if (!inv) return res.status(404).json({ error: 'No encontrada' });
-    const u = await ClioUsoIA.findOneAndUpdate({ userId: req.user._id, dia: hoyChile() }, { $inc: { n: 1 } }, { upsert: true, new: true });
+    const u = await contarUso(req);
     const devolver = () => ClioUsoIA.updateOne({ _id: u._id }, { $inc: { n: -1 } });
-    if (u.n > LIMITE_DIARIO_IA) { await devolver(); return res.status(429).json({ error: 'Llegaste al límite diario de ayuda con IA en Clío. Mañana se renueva. Tu investigación sigue guardada y puedes continuar a mano.' }); }
+    if (u.n > LIMITE_DIARIO_IA) { await devolver(); return res.status(429).json({ error: 'Llegaste al límite diario de ayuda con IA en Clío. Mañana se renueva. Tu investigación sigue guardada y puedes continuar a mano.', ia: true }); }
     try { res.json(await fn(inv, req.body || {})); } catch (e) { await devolver(); throw e; }
   } catch (e) { err(res, e); }
-};
-router.post('/ia/contraste/:id', db, conIA((inv, b) => {
+}];
+router.post('/ia/contraste/:id', db, ...conIA((inv, b) => {
   const t = guia.limpio(b.hipotesis, 600);
   if (t.length < 10) throw Object.assign(new Error('Escribe primero tu hipótesis, con al menos una frase.'), { status: 400 });
   return analisis.contraste(inv, t);
 }));
-router.post('/ia/analisis/:id', db, conIA(async (inv, b) => {
+router.post('/ia/analisis/:id', db, ...conIA(async (inv, b) => {
   if (!['borrador', 'devuelta'].includes(inv.estado)) throw Object.assign(new Error('Solo se puede analizar una investigación que estés editando.'), { status: 409 });
   const r = await analisis.analizar(inv.toObject(), b.documentos === true);
   // Se guarda aparte: si la persona siguió escribiendo mientras tanto, sus cambios no se pisan.
   await Inv.updateOne({ _id: inv._id, userId: inv.userId }, { $set: { analisis: r } });
   return { analisis: { ...r, al_dia: true } };
 }));
-router.post('/ia/titulares/:id', db, conIA(async (inv, b) => ({ titulares: await analisis.titulares(inv.toObject(), b.evitar) })));
+router.post('/ia/titulares/:id', db, ...conIA(async (inv, b) => ({ titulares: await analisis.titulares(inv.toObject(), b.evitar) })));
+
+/* ---------- Investigación rápida (función `clio-rapida`) ----------
+   Con cuenta usa el cupo diario de siempre. Sin cuenta alcanza para una investigación completa por conexión y con holgura. */
+const LIM_RAPIDA_INVITADO = num(process.env.CLIO_RAPIDA_INVITADO, 120);
+const cupoInvitado = limitar([{ nombre: 'clio_rapida_ip', ventanaSeg: 86400, max: LIM_RAPIDA_INVITADO, clave: req => clientIp(req) }], 'Ya se usó la investigación sin cuenta desde esta conexión. Inicia sesión para seguir: es gratis.', () => ({ conCuenta: false, ia: true }));
+const conCupo = fn => [dbOpcional, optionalAuth, conClave, (req, res, next) => (req.user ? next() : cupoInvitado(req, res, next)), async (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  try {
+    let devolver = async () => {};
+    if (req.user) {
+      const u = await contarUso(req);
+      devolver = () => ClioUsoIA.updateOne({ _id: u._id }, { $inc: { n: -1 } });
+      if (u.n > LIMITE_DIARIO_IA) { await devolver(); return res.status(429).json({ error: 'Llegaste al límite diario de ayuda con IA en Clío. Mañana se renueva.', limite: true, ia: true }); }
+    }
+    try { res.json(await fn(req.body || {})); } catch (e) { await devolver(); throw e; }
+  } catch (e) { err(res, e); }
+}];
+router.post('/rapida/partir', ...conCupo(b => require('../services/clio/rapida').partir(b.pregunta)));
+router.post('/rapida/plan', ...conCupo(b => require('../services/clio/rapida').plan(b)));
+router.post('/rapida/pistas', ...conCupo(b => require('../services/clio/rapida').pistas(b)));
+router.post('/rapida/enfoque', ...conCupo(b => require('../services/clio/rapida').enfoque(b)));
+// El periodista: busca en prensa, organismos públicos y centros de estudio, y lee con una sola tarea para la IA en cada petición.
+// Con cuenta, el cupo es de la persona; sin cuenta, de la conexión. Así una redacción o un colegio no comparten uno solo.
+const cupoPeriodista = limitar([{ nombre: 'clio_periodista_cuenta', ventanaSeg: 86400, max: num(process.env.CLIO_PERIODISTA_CUENTA_DIA, 100), clave: req => (req.user ? String(req.user._id || req.user.id) : null) },
+  { nombre: 'clio_periodista_ip', ventanaSeg: 86400, max: num(process.env.CLIO_PERIODISTA_BUSQUEDAS_DIA, 60), clave: req => (req.user ? null : clientIp(req)) }],
+req => (req.user ? 'Usaste todas tus búsquedas de Clío por hoy. No es tu crédito de inteligencia artificial: es un tope para que alcance para todos. Mañana se renueva.' : 'Desde esta conexión ya se usaron las búsquedas de hoy sin cuenta. Inicia sesión para seguir: es gratis.'), req => ({ conCuenta: !!req.user }));
+router.post('/periodista/buscar', dbOpcional, optionalAuth, cupoPeriodista, async (req, res) => { try { res.set('Cache-Control', 'no-store'); res.json(await require('../services/clio/periodista').buscar(req.body || {}, { permitir: permitirTavily, hoy: hoyChile() })); } catch (e) { err(res, e); } });
+router.post('/periodista/registros', dbOpcional, cupoSanciones, (req, res) => { try { res.json(require('../services/clio/periodista').registros(req.body || {})); } catch (e) { err(res, e); } });
+router.post('/periodista/paso', ...conCupo(b => require('../services/clio/periodista').paso(b)));
+// El hallazgo: una mesa de trabajo, con una sola tarea para la IA en cada petición.
+router.post('/rapida/mesa', ...conCupo(b => require('../services/clio/hallazgo').mesa(b)));
 
 /* ---------- Revisión editorial ---------- */
 // Opinión sobre la investigación rápida: tres respuestas, sin cuenta, conexión ni tema.

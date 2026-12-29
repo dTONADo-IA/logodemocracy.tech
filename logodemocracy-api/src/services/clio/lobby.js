@@ -75,12 +75,33 @@ async function consultar(q, tope = TOPE, temas = null) {
       out.push({ id, fecha, autoridad: limpio(f.p, 260), asistentes: limpio(f.a, 260), representados: limpio(String(f.e || '').split(/\s-\s/).filter(x => !/^\s*S\/I\s*$/i.test(x)).join(' - '), 200).replace(/^S\/I$/i, ''),
         materia: limpio(f.o, 420) || limpio(f.m, 260), url: 'https://www.infolobby.cl/Ficha/Audiencia/' + id });
     }
-    const lista = temas ? ordenar(out, textos, temas) : out;
-    return { audiencias: lista.slice(0, TOPE), hay_mas: out.length > TOPE || filas.length > tope };
+    const lista = temas ? ordenar(out, textos, temas) : tope === 200 ? out.reverse() : out;
+    return { ...(tope === 200 ? { reuniones: out.map(a => ({ id: a.id, fecha: a.fecha, con: a.autoridad, quienes: a.asistentes.slice(0, 160), materia: a.materia.slice(0, 260) })) } : {}), audiencias: lista.slice(0, TOPE), total: out.length, hay_mas: out.length > TOPE || filas.length > tope };
   } finally { clearTimeout(tm); }
 }
 function sumarDias(iso, n) { const d = new Date(iso + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); }
 
+// Audiencias en que figura una organización. Primero entre las representadas; si el registro no responde a eso o no trae nada,
+// entre quienes asistieron. Van las más recientes primero.
+async function buscarEmpresa(nombre, desde, hasta) {
+  const e = expresion([nombre]); let fallas = 0;
+  if (!e) return { nombre, audiencias: [], hay_mas: false };
+  for (const campo of ['datosRepresentados', 'datosActivos']) {
+    try {
+      const r = await consultar(consulta(campo, e, desde, hasta, 200), 200);
+      if (r.audiencias.length) return { nombre, campo, ...r };
+    } catch (x) { fallas++; }
+  }
+  if (fallas === 2) throw Object.assign(new Error('InfoLobby no respondió. Intenta de nuevo en un rato.'), { status: 502 });
+  return { nombre, audiencias: [], hay_mas: false };
+}
+async function buscarLobbyEmpresa({ nombre, fecha, dias = 45 }) {
+  dias = Math.max(3, Math.min(180, parseInt(dias, 10) || 45));
+  let desde = sumarDias(fecha, -dias); const hasta = sumarDias(fecha, dias);
+  if (hasta < REGISTRO_DESDE) return { desde, hasta, sin_registro: true, nombre, audiencias: [] };
+  if (desde < REGISTRO_DESDE) desde = REGISTRO_DESDE;
+  return { desde, hasta, ...(await buscarEmpresa(String(nombre || '').slice(0, 80), desde, hasta)) };
+}
 async function buscarLobby({ personas = [], temas = [], fecha, dias = 45 }) {
   dias = Math.max(3, Math.min(180, parseInt(dias, 10) || 45));
   let desde = sumarDias(fecha, -dias); const hasta = sumarDias(fecha, dias);
@@ -94,4 +115,4 @@ async function buscarLobby({ personas = [], temas = [], fecha, dias = 45 }) {
   if (pedidas.every(x => x.status === 'rejected')) throw Object.assign(new Error('InfoLobby no respondió. Usa la búsqueda guiada o intenta de nuevo en un rato.'), { status: 502 });
   return { desde, hasta, sin_registro: false, personas: p.status === 'fulfilled' ? p.value : { error: true }, temas: t.status === 'fulfilled' ? t.value : { error: true } };
 }
-module.exports = { buscarLobby, _expresion: expresion, _palabras: palabras };
+module.exports = { buscarLobby, buscarLobbyEmpresa, _expresion: expresion, _palabras: palabras };

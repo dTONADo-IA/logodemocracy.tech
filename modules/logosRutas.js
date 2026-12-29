@@ -43,10 +43,10 @@ async function dentroDelTope(reglas) {
   } catch (e) { console.error('[LOGOS] Sin contador, se deja pasar:', e.message); }
   return true;
 }
-/* Quien empezó con su propia clave de Groq, por tener el cupo agotado, sigue con ella hasta el final. */
+/* Con clave de Groq guardada, todo el recorrido la usa. Quien empezó con ella no descontó cupo: si la borró o cerró su sesión, no puede seguir gratis. */
 async function conSuClave(datos, req, res, seguir) {
-  if (!datos.propia) return seguir();
   if (await seguirConClavePropia(req, seguir)) return;
+  if (!datos.propia) return seguir();
   falla(res, 429, 'AI_PERSON_LIMIT_REACHED', 'Este recorrido usaba tu clave de Groq. Inicia sesión con la misma cuenta para seguir.');
 }
 

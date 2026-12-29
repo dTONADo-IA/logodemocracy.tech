@@ -105,16 +105,16 @@ async function buscarTavily(terminos, desde, hasta) {
     if (r.status === 429 || r.status === 432 || r.status === 433) throw new Error('se agotaron los créditos de Tavily de este mes');
     if (!r.ok) throw new Error('HTTP ' + r.status);
     const j = JSON.parse(txt);
-    return (j.results || []).map(a => {
+    return (j.results || []).map((a, orden) => {
       let medio = ''; try { medio = new URL(a.url).hostname.replace(/^www\./, ''); } catch (e) {}
-      const f = (a.published_date || '').slice(0, 10); return { titulo: String(a.title || '').trim(), url: a.url, medio, fecha: /^\d{4}-\d{2}-\d{2}$/.test(f) ? f : null, tipo_fecha: f ? 'publicacion' : null, resumen: String(a.content || '').slice(0, 220) };
+      const f = (a.published_date || '').slice(0, 10); return { orden, titulo: String(a.title || '').trim(), url: a.url, medio, fecha: /^\d{4}-\d{2}-\d{2}$/.test(f) ? f : null, tipo_fecha: f ? 'publicacion' : null, resumen: String(a.content || '').slice(0, 420), extracto: String(a.content || '').replace(/\s+/g, ' ').slice(0, 1200) };
     });
   } finally { clearTimeout(tm); }
 }
 
 async function buscarPrensa({ terminos, fecha, dias = 45, permitirTavily = async () => true }) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(String(fecha || ''))) throw Object.assign(new Error('Fecha no válida'), { status: 400 });
-  dias = Math.max(3, Math.min(120, parseInt(dias, 10) || 45));
+  dias = Math.max(3, Math.min(400, parseInt(dias, 10) || 45));
   const desde = sumarDias(fecha, -dias), hasta = sumarDias(fecha, dias);
   const guiadas = busquedasGuiadas(terminos, desde, hasta);
   if (!terminos.length) throw Object.assign(new Error('Faltan palabras para buscar'), { status: 400 });
@@ -167,4 +167,4 @@ async function buscarPrensa({ terminos, fecha, dias = 45, permitirTavily = async
   cache.set(clave, { t: Date.now(), v });
   return v;
 }
-module.exports = { buscarPrensa, _fechaDeEnlace: fechaDeEnlace, _fechaDePagina: fechaDePagina, _hostPermitido: hostPermitido, _consulta: consulta };
+module.exports = { buscarPrensa, MEDIOS_CL, TAVILY, sumarDias, fecharArticulos, _fechaDeEnlace: fechaDeEnlace, _fechaDePagina: fechaDePagina, _hostPermitido: hostPermitido, _consulta: consulta };

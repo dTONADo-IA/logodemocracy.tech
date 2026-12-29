@@ -1,37 +1,53 @@
-// Clío · Pide un JSON a la IA (Groq y, si falla, Gemini) dentro del presupuesto diario.
+// Clío · Pide un JSON a la IA (la cuenta de Groq de la persona si guardó su clave; después Groq y, si falla, Gemini) dentro del presupuesto diario.
 // `leer` valida la respuesta: si devuelve null o lanza un error, se intenta con el modelo siguiente.
+// tarea: 'simple' (leer, ordenar) usa primero el modelo chico, que tiene su propio cupo; 'principal' (pensar, escribir) solo el grande:
+// si no está disponible, es mejor decirlo que mostrar algo flojo.
 // El registro anota la etapa, el modelo y el tipo de rechazo, nunca los textos.
 'use strict';
-async function pedirJSON({ etapa, mensajes, leer, maxTokens = 1500, ms = 12000, hasta = Date.now() + 50000 }) {
+async function pedirJSON({ etapa, mensajes, leer, maxTokens = 1500, ms = 12000, hasta = Date.now() + 50000, esfuerzo = 'low', espera = 0, tarea = '' }) {
   const { conPresupuesto } = require('../../../../modules/presupuestoIA');
   const groq = process.env.GROQ_API_KEY, gemini = require('../../../../modules/geminiActivo')() ? process.env.GEMINI_API_KEY : null, intentos = [];
-  if (groq) for (const m of [process.env.CLIO_GROQ_MODEL, 'openai/gpt-oss-120b', 'openai/gpt-oss-20b'].filter(Boolean)) intentos.push({ prov: 'groq', url: 'https://api.groq.com/openai/v1/chat/completions', clave: groq, modelo: m, maxTokens, ms });
+  const G = 'openai/gpt-oss-120b', C = 'openai/gpt-oss-20b', modelos = tarea === 'simple' ? [C, G] : tarea === 'principal' ? [G] : [process.env.CLIO_GROQ_MODEL, G, C].filter(Boolean);
+  if (groq) for (const m of modelos) intentos.push({ prov: 'groq', url: 'https://api.groq.com/openai/v1/chat/completions', clave: groq, modelo: m, maxTokens, ms });
   if (gemini) intentos.push({ prov: 'gemini', url: 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions', clave: gemini, modelo: process.env.CLIO_GEMINI_MODEL || 'gemini-flash-latest', maxTokens: maxTokens + 1500, ms: 15000 });
-  let ultimo = new Error('La IA no está configurada.');
+  // Con clave personal, primero la cuenta de la persona, con el modelo principal.
+  const clavePropia = require('../../../../modules/clavePropia'), personal = clavePropia.actual();
+  if (personal) intentos.unshift(...(tarea === 'simple' ? [C, G] : [G]).map(modelo => ({ prov: 'groq_personal', url: 'https://api.groq.com/openai/v1/chat/completions', clave: personal, modelo, maxTokens, ms })));
+  let sinCupo = false, ultimo = new Error('La IA no está configurada.');
   for (const x of intentos) {
     const queda = hasta - Date.now()   /* Vercel corta a los 60 s */; if (queda < 3000) break;
+    if (personal && x.prov !== 'groq_personal' && !await clavePropia.permitirComun()) throw clavePropia.limitePersona();
     try {
       const r = await conPresupuesto({ modulo: 'clio', etapa, proveedor: x.prov, modelo: x.modelo, mensajes, maxTokens: x.maxTokens }, async () => {
         const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), Math.min(x.ms, queda));
         try {
           const resp = await fetch(x.url, { method: 'POST', signal: ctl.signal, headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + x.clave },
-            body: JSON.stringify({ model: x.modelo, messages: mensajes, temperature: 0.3, max_tokens: x.maxTokens, response_format: { type: 'json_object' }, ...(/gpt-oss|gemini/.test(x.modelo) ? { reasoning_effort: 'low' } : {}) }) });
+            body: JSON.stringify({ model: x.modelo, messages: mensajes, temperature: 0.3, max_tokens: x.maxTokens, response_format: { type: 'json_object' }, ...(/gpt-oss|gemini/.test(x.modelo) ? { reasoning_effort: esfuerzo } : {}) }) });
           const j = resp.ok ? await resp.json() : null;
           // Solo el código del error: el mensaje del proveedor puede traer parte de lo escrito.
           const e = resp.ok ? null : await Promise.resolve().then(() => resp.json()).catch(() => null), cod = e && e.error && e.error.code;
-          return { status: resp.ok ? 200 : resp.status, j, uso: j && j.usage, codigo: /^[\w-]{1,40}$/.test(String(cod || '')) ? String(cod) : '' };
+          if (x.prov === 'groq_personal') await clavePropia.medir(x.modelo, resp.headers, j && j.usage, e && e.error && e.error.message);
+          return { status: resp.ok ? 200 : resp.status, pausa: resp.status === 429 && resp.headers && resp.headers.get ? Number(resp.headers.get('retry-after')) * 1000 || 0 : 0, j, uso: j && j.usage, codigo: /^[\w-]{1,40}$/.test(String(cod || '')) ? String(cod) : '' };
         } catch (e) { return { status: 0, vencida: e.name === 'AbortError', error: e }; }
         finally { clearTimeout(t); }
       });
       const txt = r.j && r.j.choices && r.j.choices[0] && r.j.choices[0].message && r.j.choices[0].message.content;
       let j = null; if (txt) try { j = JSON.parse(txt); } catch (e) { const m = String(txt).match(/\{[\s\S]*\}/); try { j = m && JSON.parse(m[0]); } catch (e2) { j = null; } }
-      const bueno = j && leer(j);
-      if (bueno) return bueno;
+      const bueno = j && leer(j, x.modelo);
+      if (bueno) {
+        clavePropia.anotar(x.prov === 'groq_personal' ? 'propia' : 'comun');
+        if (x.prov !== 'groq_personal' && tarea !== 'simple' && clavePropia.esSimple(x.modelo)) clavePropia.simple(sinCupo ? 'cupo' : 'otro');
+        return bueno;
+      }
+      // Si el límite es por minuto, vale más esperar unos segundos al modelo principal que pasar a uno más simple.
+      if (r.pausa && r.pausa <= espera && !x.otra && hasta - Date.now() > r.pausa + 6000) { await new Promise(ok => setTimeout(ok, r.pausa + 300)); intentos.splice(intentos.indexOf(x) + 1, 0, { ...x, otra: true }); continue; }
+      if (r.status === 429 || r.status === 413) sinCupo = true;
+      if (x.prov === 'groq_personal' && r.status !== 200) clavePropia.fallo(r.status === 429 && r.pausa > 0 && r.pausa <= 120000 ? 'minuto' : clavePropia.motivoDe(r.status));
       ultimo = r.error || new Error(r.status === 200 ? 'respuesta sin respaldo suficiente' : x.prov + ' ' + r.status + (r.codigo ? ' ' + r.codigo : ''));
     } catch (e) { ultimo = e; }
     console.warn('[CLIO-IA]', etapa, x.modelo, ultimo.message);
   }
   if (ultimo.code === 'AI_DAILY_LIMIT_REACHED') throw ultimo;
-  throw Object.assign(new Error('La IA no pudo responder ahora. Tu investigación está guardada: intenta de nuevo en un momento.'), { status: 502, causa: ultimo.message });
+  throw Object.assign(new Error('La IA no pudo responder ahora. Tu investigación está guardada: intenta de nuevo en un momento.'), { status: 502, causa: ultimo.message, ...(sinCupo ? { motivo: 'cuota' } : {}) });
 }
 module.exports = { pedirJSON };

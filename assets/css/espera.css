@@ -53,6 +53,17 @@
   .ld-espera .ld-esp-sub { margin-top: 20px !important; }
 }
 
+/* pasos con avance real */
+.ld-esp-pasos--vivos { list-style: none; padding: 0; }
+.ld-esp-pasos--vivos li { position: relative; margin: 0; padding: 5px 0; padding-inline-start: 32px; color: var(--esp-mut); overflow-wrap: anywhere; }
+.ld-esp-pasos--vivos li::before { content: ""; position: absolute; inset-inline-start: 0; top: 10px; width: 16px; height: 16px; box-sizing: border-box; border: 2px solid var(--ld-border, #999); }
+.ld-esp-pasos--vivos li[data-s="va"] { color: var(--esp-ink); font-weight: 600; }
+.ld-esp-pasos--vivos li[data-s="va"]::before { border-color: var(--esp-acc); }
+.ld-esp-pasos--vivos li[data-s="listo"] { color: var(--esp-ink); }
+.ld-esp-pasos--vivos li[data-s="listo"]::before { border-color: var(--esp-acc); background: var(--esp-acc); }
+.ld-esp-pasos--vivos li[data-s="listo"]::after { content: ""; position: absolute; inset-inline-start: 5px; top: 12px; width: 4px; height: 8px; border: solid var(--ld-on-accent, #fff); border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.ld-esp-pd { font-weight: 700; }
+
 /* movimiento: solo si la persona no pidió reducirlo */
 @media (prefers-reduced-motion: no-preference) {
   .ld-esp-ic .l1, .ld-esp-ic .l2, .ld-esp-ic .l3 { stroke-dasharray: 1; stroke-dashoffset: 1; animation: ld-esp-linea 3.6s ease-in-out infinite; }
