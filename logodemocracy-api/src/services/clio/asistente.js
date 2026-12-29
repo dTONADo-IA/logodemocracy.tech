@@ -73,6 +73,7 @@ async function conversar({ mensaje, historial, contexto, config }) {
             body: JSON.stringify({ model: modelo, messages: msgs, temperature: 0.3, max_tokens: maxTokens, response_format: { type: 'json_object' } })
           });
           const j = x.ok ? await x.json() : null;
+          if (prov === 'groq_personal') await clavePropia.medir(modelo, x.headers, j && j.usage);
           return { status: x.ok ? 200 : x.status, j, uso: j && j.usage };
         } catch (e) { return { status: 0, vencida: e.name === 'AbortError', error: e }; }
         finally { clearTimeout(t); }

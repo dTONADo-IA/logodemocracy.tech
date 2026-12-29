@@ -4,7 +4,7 @@ const test = require('node:test'), assert = require('node:assert/strict');
 const { inyectar, inyectarPaquete, cargar, silenciar } = require('./_dobles');
 const CLAVE = 'gsk_' + 'a1B2'.repeat(8);
 const guardados = [], usuarios = { ana: {}, beto: {} };
-const col = { async createIndex() {}, async findOneAndUpdate(f) { cuentas[f._id] = (cuentas[f._id] || 0) + 1; return { n: cuentas[f._id] }; } }, cuentas = {};
+const col = { async createIndex() {}, async updateOne(f, u) { const d = usos[f._id] = usos[f._id] || { h: {} }; Object.assign(d, u.$set); for (const [k, v] of Object.entries(u.$inc || {})) d.h[k.slice(2)] = (d.h[k.slice(2)] || 0) + v; }, async findOne(f) { return usos[f._id] || null; }, async findOneAndUpdate(f) { cuentas[f._id] = (cuentas[f._id] || 0) + 1; return { n: cuentas[f._id] }; } }, cuentas = {}, usos = {};
 inyectar('modules/database.js', { async connect() { return { collection: () => col }; }, async saveAIUsage(d) { guardados.push(d); }, async getDailyAIUsage() { return { totalCostUsd: 0, calls: 0, totalTokens: 0 }; } });
 inyectarPaquete('mongoose', { connection: { db: { collection: () => col } } });
 inyectarPaquete('jsonwebtoken', { verify: t => ({ id: t }) });
@@ -29,7 +29,7 @@ async function conRed(fn, estadoModelos = 200, estadoPropia = 200) {
     assert.match(String(url), /^https:\/\/api\.groq\.com\//);
     if (/models$/.test(url)) return { ok: estadoModelos === 200, status: estadoModelos, json: async () => ({ data: [{ id: 'openai/gpt-oss-120b' }] }) };
     const suya = o.headers.Authorization === 'Bearer ' + CLAVE; claves.push(suya ? 'suya' : 'plataforma'); const status = suya ? estadoPropia : 200;
-    return { status, ok: status === 200, json: async () => (status === 200 ? ok : {}) };
+    return { status, ok: status === 200, headers: new Headers(suya ? { 'x-ratelimit-limit-requests': '100', 'x-ratelimit-remaining-requests': '70', 'x-ratelimit-reset-requests': '7h12m0s' } : {}), json: async () => (status === 200 ? ok : {}) };
   };
   try { return { r: await fn().catch(e => e), claves }; } finally { global.fetch = original; restaurar(); }
 }
@@ -109,7 +109,31 @@ test('al borrarla deja de usarse', async () => {
 
 test('la guía está en cada página con IA, y es la misma pieza', () => {
   const fs = require('fs'), path = require('path'), leer = p => fs.readFileSync(path.join(__dirname, '..', '..', p), 'utf8');
-  for (const p of ['sophia', 'logos', 'clio', 'en-que-se-parece', 'archive-template', 'lector-libros', 'principia', 'rey-filosofo', 'agora']) assert.match(leer(`pages/${p}.html`), /ClavePropia\.js\?v=4/, p);
+  for (const p of ['sophia', 'logos', 'clio', 'en-que-se-parece', 'archive-template', 'lector-libros', 'principia', 'rey-filosofo', 'agora']) assert.match(leer(`pages/${p}.html`), /ClavePropia\.js\?v=5/, p);
   assert.equal(leer('assets/js/platform/ui/ClavePropia.js'), leer('public/assets/js/platform/ui/ClavePropia.js')); assert.match(leer('pages/rey-filosofo.html'), /data-view="mi-clave"/);
   for (const n of [1, 2, 3, 4, 5, 6, 7]) assert.ok(fs.statSync(path.join(__dirname, '..', '..', `public/assets/clave/groq-${n}.webp`)).size > 1000);
+});
+
+const uso = cargar('modules/usoClave.js');
+test('la barra muestra lo que esté más cerca de acabarse, y no promete de más', () => {
+  const A = Date.UTC(2026, 11, 28, 12), h = n => String(Math.floor(A / 36e5) - n), base = { at: A, limite: 100, quedan: 70, reinicia: A + 7 * 36e5 };
+  assert.equal(uso.calcular({ ...base, h: { [h(0)]: 20000 } }, A).queda, 70, 'mandan las consultas');
+  assert.equal(uso.calcular({ ...base, h: { [h(0)]: 100000, [h(3)]: 60000, [h(30)]: 90000 } }, A).queda, 20, 'mandan los tokens, y los de ayer ya no cuentan');
+  assert.equal(uso.calcular({ ...base, h: { [h(0)]: 900000 } }, A).queda, 0); assert.equal(uso.calcular(base, A + 8 * 36e5).queda, 100, 'pasado el plazo que dio Groq, está completo');
+  assert.equal(uso.calcular({ ...base, limite: 1000, quedan: 900, h: { [h(0)]: 199000 } }, A).queda, 90, 'en otro plan no se inventa un tope de tokens');
+  assert.equal(uso.calcular({ ...base, tope: 200000, topeUsado: 199500, topeAt: A }, A).queda, 0, 'si Groq dice que se acabó, se acabó'); assert.equal(uso.calcular(null), null);
+  assert.deepEqual(['2m59.5s', '120ms', '1h2m3s', ''].map(uso._duracion), [179500, 120, 3723000, 0]);
+});
+test('cada módulo anota el gasto de la clave propia; solo su dueño lo ve y no se guarda la clave', async () => {
+  const restaurar = silenciar(); await conRed(() => servicio.saveForUser('ana', CLAVE)); restaurar(); for (const k of Object.keys(usos)) delete usos[k];
+  await conRed(() => pedir('ana', () => askVertex('hola', undefined, 20000)));
+  assert.equal((await servicio.statusForUser('ana')).uso.queda, 70); assert.equal(Object.keys(usos).length, 1);
+  const { pedirJSON } = cargar('logodemocracy-api/src/services/clio/iaClio.js'), f = global.fetch, r2 = silenciar();
+  global.fetch = async () => ({ ok: true, status: 200, headers: new Headers({ 'x-ratelimit-limit-requests': '100', 'x-ratelimit-remaining-requests': '41' }), json: async () => ({ choices: [{ message: { content: '{"a":1}' } }], usage: { total_tokens: 5000 } }) });
+  try { await propia.usar(CLAVE, null, () => pedirJSON({ etapa: 'x', mensajes: [], leer: j => j }), 'ana'); } finally { global.fetch = f; r2(); }
+  assert.equal((await servicio.statusForUser('ana')).uso.queda, 41); assert.ok(!JSON.stringify(usos).includes(CLAVE.slice(-8)) && !JSON.stringify(usos).includes('ana'));
+});
+test('si no se puede anotar el gasto, la respuesta llega igual', async () => {
+  const u = col.updateOne; col.updateOne = async () => { throw new Error('sin base'); };
+  const { r } = await conRed(() => pedir('ana', () => askVertex('hola', undefined, 20000))); col.updateOne = u; assert.equal(r.codigo, 200);
 });

@@ -23,6 +23,7 @@ async function pedirJSON({ etapa, mensajes, leer, maxTokens = 1500, ms = 12000, 
           const j = resp.ok ? await resp.json() : null;
           // Solo el código del error: el mensaje del proveedor puede traer parte de lo escrito.
           const e = resp.ok ? null : await Promise.resolve().then(() => resp.json()).catch(() => null), cod = e && e.error && e.error.code;
+          if (x.prov === 'groq_personal') await clavePropia.medir(x.modelo, resp.headers, j && j.usage, e && e.error && e.error.message);
           return { status: resp.ok ? 200 : resp.status, j, uso: j && j.usage, codigo: /^[\w-]{1,40}$/.test(String(cod || '')) ? String(cod) : '' };
         } catch (e) { return { status: 0, vencida: e.name === 'AbortError', error: e }; }
         finally { clearTimeout(t); }

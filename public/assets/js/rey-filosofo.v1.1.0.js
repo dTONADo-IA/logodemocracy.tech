@@ -1853,7 +1853,7 @@ var views = {
     inicio: {
       title: 'Rey Filósofo — Inicio',
       onEnter: function() {
-        if (window.LDClavePropia) LDClavePropia.sugerir(document.getElementById('rf-clave-sug'));
+        if (window.LDClavePropia) { LDClavePropia.sugerir(document.getElementById('rf-clave-sug')); LDClavePropia.credito(document.getElementById('rf-credito')); }
         var updateCta = function() {
           if (typeof CurrentUser === 'undefined') return;
           var cta = document.getElementById('rf-cta-crear-cuenta');
@@ -1883,6 +1883,8 @@ var views = {
             </header>
 
             <section class="rf-next" id="rf-next" aria-live="polite"></section>
+
+            <section class="rf2-section" id="rf-credito" style="display:none"></section>
 
             <section class="rf2-section" id="rf-progreso" hidden></section>
 

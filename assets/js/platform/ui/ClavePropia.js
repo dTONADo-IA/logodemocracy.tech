@@ -1,6 +1,7 @@
 /* ============================================================
    LDClavePropia · usar la IA con la propia clave gratuita de Groq. Una sola pieza para todo el sitio:
      montar(caja)       la pestaña «Mi clave de IA» de Rey Filósofo
+     credito(caja)      la barra con lo que queda hoy en la cuenta de Groq de la persona, en Inicio
      sugerir(caja)      tarjeta breve en el inicio, para quien no la tiene
      guiar(opciones)    la guía de tres pasos, en cualquier página
    Además escucha las respuestas de /api/:
@@ -40,6 +41,7 @@
       '.lk .lk-m,.lk-pest .lk-m{min-height:1.5em;margin:12px 0;font-weight:600}.lk-ch{font-size:15px;color:var(--ld-muted,inherit)}' +
       '.lk-aviso{position:fixed;z-index:9990;left:12px;right:88px;bottom:14px;max-width:440px;box-sizing:border-box;padding:14px 16px;border:2px solid var(--ld-text,#15161b);background:var(--ld-bg,#fff);color:var(--ld-text,#15161b);font:400 16px/1.45 var(--ld-ui,system-ui,sans-serif)}.lk-aviso p{margin:0 0 8px}.lk-aviso .lk-ac{margin:0}.lk-aviso .lk-b{min-height:44px;padding:8px 14px;font-size:16px}' +
       '.lk-figs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:18px;margin:14px 0 6px}.lk-figs figure{display:flex;flex-direction:column;justify-content:flex-end;margin:0;max-width:340px}.lk-figs figcaption{margin:0 0 8px;font:500 16px/1.4 var(--ld-ui,system-ui)!important;color:var(--ld-text,#15161b)!important}.lk-figs .lk-img{margin:0}' +
+      '#viewContent .lk-queda{margin:0 0 10px;font:800 20px/1.2 var(--ld-ti,system-ui);color:var(--ld-text,#15161b)}.lk-barra{height:16px;margin:0 0 10px;background:var(--ld-track,#ddd)}.lk-barra span{display:block;height:100%;background:var(--ld-accent,#15161b)}' +
       '.lk-pest li .lk-ac{margin:16px 0 4px}.lk-pest .lk-m:empty{display:none}#viewContent .lk-pest .rf2-auth .rf2-small{margin:14px 0 0!important}#viewContent .lk-pest .rf-next :is(h2,p,span,strong){color:var(--ld-blanco,#fff)!important}';
     document.head.appendChild(e);
   }
@@ -187,6 +189,25 @@
     });
   };
 
+  /* ---------- cuánto queda hoy ---------- */
+  // Redondeado hacia abajo de 5 en 5: el dato es aproximado y no debe prometer de más.
+  function barra(u) {
+    var cab = '<h2 class="rf2-h2">Tu crédito de IA de hoy</h2>';
+    if (!u) return cab + '<p>Haz una consulta en cualquier módulo y aquí verás cuánto te queda.</p>';
+    var q = u.queda >= 100 ? 100 : Math.floor(u.queda / 5) * 5, d = new Date(u.at), hoy = d.toDateString() === new Date().toDateString(), len = document.documentElement.lang || 'es';
+    var hora = hoy ? d.toLocaleTimeString(len, { hour: '2-digit', minute: '2-digit' }) : d.toLocaleDateString(len, { day: 'numeric', month: 'long' });
+    return cab + '<p class="lk-queda">' + (u.queda < 1 ? 'Se acabó por ahora' : u.queda >= 100 ? 'Lo tienes completo' : q < 5 ? 'Te queda menos de 5 %' : 'Te queda cerca de ' + q + ' %') + '</p>' +
+      '<div class="lk-barra" role="meter" aria-label="Crédito que te queda" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + q + '"><span style="width:' + (u.queda < 1 ? 0 : Math.max(3, q)) + '%"></span></div>' +
+      '<p class="rf2-small"><span>Aproximado, según tu última consulta:</span> <span data-no-i18n>' + esc(hora) + '</span>.' + (u.queda < 1 ? ' <span>Mientras se renueva, sigues con el crédito de LogoDemocracy.</span>' : u.queda < 20 ? ' <span>Si se acaba, sigues con el crédito de LogoDemocracy.</span>' : '') + '</p>';
+  }
+  function credito(caja) {
+    if (!caja || !token()) return;
+    pedir('GET').then(function (e) {
+      guardada(e.configured); if (!e.configured || !document.contains(caja)) return;
+      estilo(); caja.setAttribute('data-i18n-partes', ''); caja.innerHTML = barra(e.uso) + '<button type="button" class="rf2-link" data-rf-nav="mi-clave">Ver mi clave de IA</button>'; caja.style.display = '';
+    }).catch(function () {});
+  }
+
   /* ---------- la pestaña de Rey Filósofo ---------- */
   function montar(caja, aviso) {
     if (!caja) return; estilo(); caja.setAttribute('data-i18n-partes', ''); caja.classList.add('lk-pest');
@@ -196,12 +217,12 @@
       if (t) guardada(e.configured);
       if (!e.disponible) { caja.innerHTML = '<div class="rf2-note"><strong>No pudimos abrir esta opción ahora.</strong> Intenta de nuevo en unos minutos.</div>'; return; }
       caja.innerHTML = (e.configured
-        ? '<section class="rf-next"><div class="rf-next-label">Clave activa</div><h2 class="rf-next-title"><span>Termina en</span> <span data-no-i18n>' + esc(e.lastFour) + '</span></h2><p class="rf-next-text">' + (aviso ? '<strong>' + aviso + '</strong> ' : '') + '<span>Ya usas tu propio cupo en Sophia, Logos, Clío, «¿En qué se parece?», el tutor y los cursos. Si se agota, seguimos con el crédito de LogoDemocracy.</span></p><div class="rf2-actions"><button type="button" class="rf2-btn rf2-btn--primary" data-c="cambiar">Cambiar la clave</button><button type="button" class="rf2-btn" data-c="borrar">Borrar la clave</button></div><p class="lk-m rf-next-text" data-c-msg role="status"></p></section><div data-c-cambio hidden style="margin-top:32px">' + forma + '</div>'
+        ? '<section class="rf-next"><div class="rf-next-label">Clave activa</div><h2 class="rf-next-title"><span>Termina en</span> <span data-no-i18n>' + esc(e.lastFour) + '</span></h2><p class="rf-next-text">' + (aviso ? '<strong>' + aviso + '</strong> ' : '') + '<span>Ya usas tu propio cupo en Sophia, Logos, Clío, «¿En qué se parece?», el tutor y los cursos. Si se agota, seguimos con el crédito de LogoDemocracy.</span></p><div class="rf2-actions"><button type="button" class="rf2-btn rf2-btn--primary" data-c="cambiar">Cambiar la clave</button><button type="button" class="rf2-btn" data-c="borrar">Borrar la clave</button></div><p class="lk-m rf-next-text" data-c-msg role="status"></p></section><section class="rf2-section">' + barra(e.uso) + '</section><div data-c-cambio hidden style="margin-top:32px">' + forma + '</div>'
         : (aviso ? '<div class="rf2-note" role="status" style="margin:0 0 24px">' + aviso + '</div>' : '') + forma) +
         '<section class="rf2-section"><h2 class="rf2-h2">' + (e.configured ? 'Cómo sacar una clave nueva' : '¿No tienes clave? Sácala gratis') + '</h2>' +
         pasos('rf-flow', '<div class="lk-ac"><a class="rf2-btn rf2-btn--primary" data-c="abrir" href="' + GROQ + '" target="_blank" rel="noopener noreferrer">Abrir Groq</a></div>', '<li><strong>Vuelve aquí y pégala.</strong> <span>La comprobamos al momento.</span><div class="lk-ac"><button type="button" class="rf2-btn" data-c="campo">Ir a pegarla</button></div></li>') + '</section>' +
         '<section class="rf2-section"><h2 class="rf2-h2">Qué ganas</h2><ul class="rf2-list"><li>Sigues usando la IA cuando a LogoDemocracy se le acaba el crédito del día.</li><li>Es menos probable que te responda un modelo de IA más simple.</li><li>Dejas más crédito para quienes no pueden sacar una clave.</li></ul></section>' +
-        '<details class="rf2-more"><summary>Saber más</summary><p><strong>Groq, con q.</strong> <span>Grok, con k, es otra IA y sus claves no sirven aquí.</span></p><p><strong>Ágora no la usa.</strong> <span>Sus mensajes también son de otra persona, así que nunca pasan por tu cuenta.</span></p><p><strong>Edad.</strong> <span>Groq pide tener 18 años o más.</span></p></details>';
+        '<details class="rf2-more"><summary>Saber más</summary><p><strong>Groq, con q.</strong> <span>Grok, con k, es otra IA y sus claves no sirven aquí.</span></p><p><strong>Ágora no la usa.</strong> <span>Sus mensajes también son de otra persona, así que nunca pasan por tu cuenta.</span></p><p><strong>Una sola cuenta.</strong> <span>Groq no permite abrir varias cuentas para saltarse su límite diario y puede suspenderlas. Usa solo la tuya.</span></p><p><strong>Edad.</strong> <span>Groq pide tener 18 años o más.</span></p></details>';
       var b = function (q, fn) { var x = caja.querySelector('[data-c=' + q + ']'); if (x) x.addEventListener('click', function () { fn(x); }); };
       var ver = function () { var z = caja.querySelector('[data-c-cambio]'); if (z) z.hidden = false; var i = caja.querySelector('#rfClave'); i.scrollIntoView({ block: 'center' }); i.focus({ preventScroll: true }); };
       conectar(caja.querySelector('#rfClaveForma'), function () { return t0; }, function (j, s) { montar(caja, s > 5 && s < 900 ? 'Listo. Te tomó ' + s + ' segundos.' : 'Listo, tu clave funciona.'); caja.scrollIntoView({ block: 'center' }); });
@@ -219,5 +240,5 @@
     if (!token()) return ver();
     pedir('GET').then(function (e) { guardada(e.configured); if (e.disponible && !e.configured) ver(); }).catch(function () {});
   }
-  window.LDClavePropia = { montar: montar, sugerir: sugerir, guiar: guiar, _avisar: avisar };
+  window.LDClavePropia = { montar: montar, sugerir: sugerir, credito: credito, guiar: guiar, _avisar: avisar };
 })();

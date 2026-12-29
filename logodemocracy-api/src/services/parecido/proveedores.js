@@ -93,7 +93,7 @@ async function pedir(url, clave, cuerpo, metodo, esperaMs) {
       body: cuerpo ? JSON.stringify(cuerpo) : undefined
     });
     let j = null; try { j = await r.json(); } catch (e) {}
-    return { status: r.status, j };
+    return { status: r.status, j, cabeceras: r.headers };
   } catch (e) {
     const vencida = e.name === 'AbortError';
     return { status: 0, j: null, vencida, error: vencida ? 'tardó demasiado' : e.message };
@@ -104,6 +104,7 @@ async function pedir(url, clave, cuerpo, metodo, esperaMs) {
 function chatear(p, cuerpo, { modulo = 'parecido', etapa = 'parecido', prioritario = false, esperaMs } = {}) {
   return conPresupuesto({ modulo, etapa, proveedor: p.id, modelo: cuerpo.model, mensajes: cuerpo.messages, maxTokens: cuerpo.max_tokens, prioritario }, async () => {
     const r = await pedir(p.base + '/chat/completions', p.clave(), cuerpo, 'POST', esperaMs);
+    if (p.id === 'groq_personal') await require('../../../../modules/clavePropia').medir(cuerpo.model, r.cabeceras, r.j && r.j.usage, r.j && r.j.error && r.j.error.message);
     return Object.assign(r, { uso: r.j && r.j.usage });
   });
 }

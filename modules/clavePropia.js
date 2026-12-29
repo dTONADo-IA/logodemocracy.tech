@@ -9,7 +9,7 @@
 const crypto = require('crypto');
 const { AsyncLocalStorage } = require('async_hooks');
 const als = new AsyncLocalStorage();
-const nuevo = () => ({ clave: null, agotada: false, falla: '', propia: 0, comun: 0, simple: '', contar: null, permiso: null });
+const nuevo = () => ({ clave: null, agotada: false, falla: '', propia: 0, comun: 0, simple: '', contar: null, permiso: null, persona: '' });
 const s = () => als.getStore();
 
 // La llave que cifra las claves: la propia del servidor o, si no está, una que sale del secreto de las sesiones.
@@ -28,11 +28,13 @@ const api = module.exports = {
   actual: () => { const x = s(); return x && !x.agotada ? x.clave : null; },
   guardada: () => { const x = s(); return !!(x && x.clave); },
   // contar(): descuenta del cupo de la persona al volver al crédito común y dice si todavía le queda.
-  usar(clave, contar, fn) {
-    const x = s(); if (!x) return als.run({ ...nuevo(), clave, contar }, fn);
-    Object.assign(x, { clave, contar, agotada: false, falla: '', permiso: null }); return fn();
+  usar(clave, contar, fn, persona = '') {
+    const x = s(); if (!x) return als.run({ ...nuevo(), clave, contar, persona }, fn);
+    Object.assign(x, { clave, contar, persona, agotada: false, falla: '', permiso: null }); return fn();
   },
   con: (clave, fn) => als.run({ ...nuevo(), clave }, fn),
+  // Lo que gastó una respuesta de la cuenta de la persona, para mostrarle cuánto le queda (modules/usoClave.js).
+  async medir(modelo, cabeceras, uso, error) { const x = s(); if (x && x.clave && x.persona) await require('./usoClave').anotar({ persona: x.persona, clave: x.clave, modelo, cabeceras, uso, error }); },
   // La clave no pudo: el resto de la solicitud sigue con el crédito común. motivo: limite, clave u otro.
   fallo(motivo) { const x = s(); if (x && x.clave) { x.agotada = true; x.falla = x.falla || motivo; } },
   async permitirComun() {

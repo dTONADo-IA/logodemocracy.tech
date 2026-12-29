@@ -40,7 +40,7 @@ async function claveDe(req) {
 async function seguirConClavePropia(req, next, contar) {
   const clave = await claveDe(req);
   if (!clave) return false;
-  clavePropia.usar(clave, contar || null, next);
+  clavePropia.usar(clave, contar || null, next, String(req.user._id || req.user.id));
   return true;
 }
 /** Para las rutas con su propio contador: con clave guardada la usa; sin ella, sigue el contador. */

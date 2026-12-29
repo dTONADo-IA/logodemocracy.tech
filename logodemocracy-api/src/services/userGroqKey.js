@@ -95,7 +95,8 @@ async function statusForUser(userId) {
   return {
     configured: true,
     lastFour: stored.lastFour,
-    updatedAt: stored.updatedAt || null
+    updatedAt: stored.updatedAt || null,
+    uso: await require('../../../modules/usoClave').leer(String(userId), stored.lastFour)
   };
 }
 
