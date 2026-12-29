@@ -1843,7 +1843,7 @@ var views = {
     'mi-clave': {
       title: 'Rey Filósofo — Mi clave de IA',
       render: function() {
-        return '<div class="view rf2"><header class="rf2-head"><div class="view-eyebrow">Tu espacio</div><h1 class="view-title">Usa la IA con tu propio cupo</h1><p class="rf2-lead">LogoDemocracy comparte un crédito diario de IA entre todas las personas. Con tu propia clave gratuita de Groq, no dependes de él.</p></header><section id="rfMiClave"></section></div>';
+        return '<div class="view rf2"><header class="rf2-head"><div class="view-eyebrow">Tu espacio</div><h1 class="view-title">Mi clave de IA</h1><p class="rf2-lead">LogoDemocracy comparte un crédito diario de IA entre todas las personas. Con tu propia clave gratuita de Groq, no dependes de él.</p></header><section id="rfMiClave"></section></div>';
       },
       onEnter: function() {
         if (window.LDClavePropia) LDClavePropia.montar(document.getElementById('rfMiClave'));

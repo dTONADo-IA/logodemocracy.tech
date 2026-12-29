@@ -7,7 +7,6 @@
      - si se acabó el crédito, deja la solicitud en espera, ofrece la guía y, al guardar la clave, la repite: el módulo
        sigue donde estaba, con el mismo texto y sin saber nada de esto;
      - si respondió un modelo más simple por falta de cupo, o la cuenta de Groq de la persona no pudo, lo dice sin interrumpir.
-   Capturas reales de Groq en /assets/clave/groq-N.webp; las que hay están en CAPTURAS. Sin captura, el paso va solo con texto.
    ============================================================ */
 (function () {
   'use strict';
@@ -32,52 +31,62 @@
       '.lk{box-sizing:border-box;width:100%;max-width:480px;max-height:100%;overflow:auto;padding:20px 20px 24px;background:var(--ld-bg,#fff);color:var(--ld-text,#15161b);font:400 17px/1.5 var(--ld-ui,system-ui,sans-serif)}' +
       '@media(min-width:560px){.lk-fondo{align-items:center}}' +
       '.lk h2,.lk-t{font:800 24px/1.15 var(--ld-ti,system-ui,sans-serif);letter-spacing:-.015em;margin:0 0 10px;color:inherit}.lk p{margin:0 0 12px}.lk h2:focus{outline:none}' +
-      '.lk-pasos{display:flex;gap:6px;margin:0 0 14px;padding:0;list-style:none}.lk-pasos li{flex:1;height:6px;margin:0;background:var(--ld-border,#ccc)}.lk-pasos li.si{background:var(--ld-text,#15161b)}' +
-      '.lk-img{display:block;width:100%;max-height:36vh;object-fit:contain;object-position:left top;margin:0 0 14px;border:1px solid var(--ld-border,#ccc);background:#fff}' +
-      '.lk-l{margin:0;padding-left:22px}.lk-l li{margin:0 0 8px}.lk-l .lk-img{margin:8px 0 10px;max-height:26vh}' +
+      '.lk-img{box-sizing:border-box;display:block;width:100%;height:auto;margin:0 0 14px;border:1px solid var(--ld-border,#ccc);background:#fff}' +
+      '.lk-l{margin:0;padding-left:22px}.lk-l li{margin:0 0 8px}.lk-l .lk-img{margin:8px 0 14px}.lk-l li::marker{font-weight:800}.lk .lk-pie{position:sticky;bottom:-24px;margin:0 -20px -24px;padding:12px 20px 20px;background:var(--ld-bg,#fff);border-top:1px solid var(--ld-border,#ccc)}.lk label{display:block;margin:0 0 6px;font-weight:600;font-size:16px}' +
       '.lk-ac{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 0}' +
-      '.lk-b{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:10px 20px;border:2px solid var(--ld-text,#15161b);background:transparent;color:var(--ld-text,#15161b);font:600 17px/1.25 var(--ld-ui,system-ui,sans-serif);text-decoration:none;cursor:pointer}' +
+      '.lk-b{box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:10px 20px;border:2px solid var(--ld-text,#15161b);background:transparent;color:var(--ld-text,#15161b);font:600 17px/1.25 var(--ld-ui,system-ui,sans-serif);text-decoration:none;cursor:pointer}' +
       '.lk-b--1{background:var(--ld-text,#15161b);color:var(--ld-bg,#fff)}.lk-b:focus-visible,.lk input:focus-visible{outline:3px solid var(--ld-focus,#2a5bd7);outline-offset:2px}.lk-b[disabled]{opacity:.55;cursor:default}' +
-      '.lk-in{box-sizing:border-box;width:100%;min-height:48px;padding:10px 12px;border:2px solid var(--ld-border,#999);background:var(--ld-card,#fff);color:inherit;font:400 17px/1.3 var(--ld-ui,monospace)}' +
+      '.lk-in{box-sizing:border-box;width:100%;min-height:48px;padding:10px 12px;border:2px solid var(--ld-text,#15161b);border-radius:0;background:var(--ld-bg,#fff);color:inherit;font:400 17px/1.3 var(--ld-ui,system-ui)}' +
       '.lk .lk-m,.lk-panel .lk-m{min-height:1.5em;margin:12px 0;font-weight:600}.lk-ch{font-size:15px;color:var(--ld-muted,inherit)}' +
       '.lk-aviso{position:fixed;z-index:9990;left:12px;right:88px;bottom:14px;max-width:440px;box-sizing:border-box;padding:14px 16px;border:2px solid var(--ld-text,#15161b);background:var(--ld-bg,#fff);color:var(--ld-text,#15161b);font:400 16px/1.45 var(--ld-ui,system-ui,sans-serif)}.lk-aviso p{margin:0 0 8px}.lk-aviso .lk-ac{margin:0}.lk-aviso .lk-b{min-height:44px;padding:8px 14px;font-size:16px}' +
-      '.lk-panel ul,.lk-panel ol{margin:0 0 20px;padding-left:22px}.lk-panel li{margin:0 0 8px}.lk-panel h2{margin-top:26px}.lk-panel .lk-img{max-width:420px;max-height:none}';
+      '.lk-panel .lk-img{max-width:420px;margin:12px 0 4px}.lk-panel li .lk-ac{margin:14px 0 4px}.lk-panel .lk-m:empty{display:none}#viewContent .lk-panel .rf2-auth .rf2-small{margin:14px 0 0!important}#viewContent .lk-panel .rf-next :is(h2,p,span,strong){color:var(--ld-blanco,#fff)!important}';
     document.head.appendChild(e);
   }
 
   /* ---------- la guía ---------- */
+  // Capturas en /assets/clave/groq-N.webp. La 1 es de la página real; 2, 3 y 4 reproducen sus ventanas, sin ninguna clave.
   var PASOS = [
-    { t: 'Entra a Groq', p: 'Se abre en otra pestaña. Toca «Continue with Google» y elige tu cuenta. Al volver, sigues donde estabas.', alt: 'Página de entrada de Groq, con el botón «Continue with Google» marcado' },
-    { t: 'Crea tu clave y cópiala', p: 'Toca «Create API Key», ponle cualquier nombre y copia la clave que aparece. Empieza con gsk_ y Groq la muestra una sola vez.', alt: 'Página de claves de Groq, con el botón «Create API Key» marcado' },
-    { t: 'Pégala aquí', p: 'La comprobamos y queda lista.', alt: 'Ventana de Groq con la clave creada y el botón para copiarla' }
+    ['Entra a Groq con tu cuenta de Google.', 'Se abre en otra pestaña y no pide tarjeta.', 'Entrada de Groq, con «Continue with Google» marcado'],
+    ['Toca «Create API Key».', '', 'Página de claves de Groq, con «Create API Key» marcado'],
+    ['Escribe un nombre y toca «Submit».', 'Cualquier nombre sirve.', 'Ventana que pide el nombre de la clave, con «Submit» marcado'],
+    ['Toca «Copy».', 'La clave empieza con gsk_. Groq la muestra una sola vez.', 'Ventana con la clave creada, con «Copy» marcado']
   ];
-  var CAPTURAS = [1];   // agregar 2 cuando exista assets/clave/groq-2.webp (página de claves, sin ninguna clave a la vista)
-  function imagen(n) { return CAPTURAS.indexOf(n) < 0 ? '' : '<img class="lk-img" src="/assets/clave/groq-' + n + '.webp" alt="' + PASOS[n - 1].alt + '" onerror="this.remove()">'; }
-  function formulario() {
-    return '<label class="lk-ch" for="lkClave">Clave de Groq</label><input class="lk-in" id="lkClave" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="gsk_…" data-no-i18n>' +
-      '<div class="lk-ac"><button type="button" class="lk-b lk-b--1" data-lk="pegar">Pegar mi clave</button><button type="button" class="lk-b" data-lk="guardar">Guardar</button></div>';
+  function pasos(clase, primero, ultimo) {
+    return '<ol class="' + clase + '">' + PASOS.map(function (p, k) { return '<li><strong>' + p[0] + '</strong> ' + (p[1] ? '<span>' + p[1] + '</span>' : '') + '<img class="lk-img" src="/assets/clave/groq-' + (k + 1) + '.webp" alt="' + p[2] + '" loading="lazy">' + (k ? '' : primero) + '</li>'; }).join('') + ultimo + '</ol>';
   }
-  // Conecta el formulario de una caja: pegar guarda solo, sin otro toque.
+  var PEGA = !!(navigator.clipboard && navigator.clipboard.readText);
+  function campo(id) { return '<label for="' + id + '">Tu clave de Groq</label><input class="lk-in" id="' + id + '" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="gsk_…" data-no-i18n>'; }
+  function boton(clase) { return '<button type="button" class="' + clase + '" data-lk="guardar">' + (PEGA ? 'Pegar y guardar' : 'Guardar') + '</button>'; }
+  // Un solo botón: con el campo vacío pega lo copiado; con texto, lo guarda. Sin sesión, la pide y guarda al volver.
   function conectar(caja, desde, listo) {
-    var campo = caja.querySelector('#lkClave'), m = caja.querySelector('.lk-m'), ocupado = false;
+    var c = caja.querySelector('.lk-in'), b = caja.querySelector('[data-lk=guardar]'), m = caja.querySelector('.lk-m'), ocupado = false;
+    function rotulo() { b.textContent = PEGA && !c.value ? 'Pegar y guardar' : 'Guardar'; }
     function guardar() {
-      var v = campo.value.trim(); if (ocupado) return; if (!v) { campo.focus(); return; }
-      ocupado = true; m.textContent = 'Comprobando…'; caja.querySelectorAll('[data-lk=pegar],[data-lk=guardar]').forEach(function (b) { b.disabled = true; });
-      pedir('PUT', { clave: v }).then(function (j) { guardada(true); campo.value = ''; listo(j, desde() ? Math.round((Date.now() - desde()) / 1000) : 0); }, function (e) {
-        ocupado = false; m.textContent = e.message; caja.querySelectorAll('[data-lk=pegar],[data-lk=guardar]').forEach(function (b) { b.disabled = false; });
-      });
+      var v = c.value.trim(); if (ocupado) return; if (!v) { c.focus(); return; }
+      if (!token()) { m.textContent = 'Inicia sesión y la guardamos en tu cuenta.'; pedirSesion(function (entro) { if (entro) guardar(); else m.textContent = 'Para guardar tu clave necesitas iniciar sesión.'; }); return; }
+      ocupado = b.disabled = true; m.textContent = 'Comprobando…';
+      pedir('PUT', { clave: v }).then(function (j) { guardada(true); c.value = ''; listo(j, desde() ? Math.round((Date.now() - desde()) / 1000) : 0); }, function (e) { ocupado = b.disabled = false; m.textContent = e.message; });
     }
-    caja.querySelector('[data-lk=guardar]').addEventListener('click', guardar);
-    campo.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); guardar(); } });
-    campo.addEventListener('paste', function () { setTimeout(function () { if (/^\s*(gsk_|xai-)\S{10,}\s*$/.test(campo.value)) guardar(); }, 0); });
-    var pegar = caja.querySelector('[data-lk=pegar]');
-    if (!navigator.clipboard || !navigator.clipboard.readText) { pegar.hidden = true; pegar.style.display = 'none'; caja.querySelector('[data-lk=guardar]').classList.add('lk-b--1'); }
-    pegar.addEventListener('click', function () {
+    c.addEventListener('input', rotulo);
+    c.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); guardar(); } });
+    c.addEventListener('paste', function () { setTimeout(function () { rotulo(); if (/^\s*(gsk_|xai-)\S{10,}\s*$/.test(c.value)) guardar(); }, 0); });
+    b.addEventListener('click', function () {
+      if (c.value || !PEGA) return guardar();
       navigator.clipboard.readText().then(function (t) {
-        t = String(t || '').trim(); if (!/^(gsk_|xai-)/.test(t)) { m.textContent = 'Lo que copiaste no parece una clave de Groq. Cópiala de nuevo: empieza con gsk_.'; return; }
-        campo.value = t; guardar();
-      }, function () { m.textContent = 'Mantén presionado el campo y elige «Pegar».'; campo.focus(); });
+        t = String(t || '').trim(); if (!/^(gsk_|xai-)/.test(t)) { m.textContent = 'Lo que copiaste no parece una clave de Groq. Cópiala de nuevo: empieza con gsk_.'; c.focus(); return; }
+        c.value = t; rotulo(); guardar();
+      }, function () { m.textContent = 'Mantén presionado el campo y elige «Pegar».'; c.focus(); });
     });
+  }
+  // Abre el inicio de sesión del sitio y avisa si la persona entró o lo cerró.
+  function pedirSesion(fin) {
+    var b = document.querySelector('#ld-header-auth #authButton'), nada = 0; if (!b) { fin(false); return null; }
+    setTimeout(function () { b.click(); var h = document.getElementById('ld-header-auth'); if (h && h.scrollIntoView) h.scrollIntoView({ block: 'nearest' }); }, 0);
+    var reloj = setInterval(function () {
+      if (token()) { clearInterval(reloj); return fin(true); }
+      var p = document.querySelector('#ld-header-auth .auth-panel'); nada = p && !p.hidden ? 0 : nada + 1; if (nada > 5) { clearInterval(reloj); fin(false); }
+    }, 700);
+    return reloj;
   }
   var CASOS = {
     plataforma: ['Se acabó el crédito de IA por hoy', 'Lo que escribiste sigue aquí. Puedes continuar ahora con tu propia clave gratuita de Groq, o volver mañana.'],
@@ -117,22 +126,18 @@
       }
       // La ventana de inicio de sesión del sitio queda debajo de esta y de la de espera: se apartan mientras tanto.
       function sesion() {
-        var b = document.querySelector('#ld-header-auth #authButton');
-        if (!b) { location.href = PESTANA; return; }
-        var esperas = [].slice.call(document.querySelectorAll('.ld-esp-fondo')), nada = 0; function apartar(si) { f.hidden = si; f.style.display = si ? 'none' : ''; esperas.forEach(function (e) { e.style.display = si ? 'none' : ''; }); }
-        apartar(true); setTimeout(function () { b.click(); }, 0);
-        reloj = setInterval(function () {
-          if (token()) { clearInterval(reloj); apartar(false); return o.sesion && caso === 'persona' ? cerrar('sesion') : pedir('GET').then(function (e) { guardada(e.configured); e.configured ? cerrar('lista') : paso(1); }, function () { paso(1); }); }
-          // Si cerró el inicio de sesión sin entrar, vuelve la guía.
-          var panel = document.querySelector('#ld-header-auth .auth-panel'); nada = panel && !panel.hidden ? 0 : nada + 1; if (nada > 5) { clearInterval(reloj); apartar(false); inicio(); }
-        }, 700);
+        var esperas = [].slice.call(document.querySelectorAll('.ld-esp-fondo')); function apartar(si) { f.hidden = si; f.style.display = si ? 'none' : ''; esperas.forEach(function (e) { e.style.display = si ? 'none' : ''; }); }
+        apartar(true);
+        reloj = pedirSesion(function (entro) {
+          apartar(false); if (!entro) return inicio(); if (o.sesion && caso === 'persona') return cerrar('sesion');
+          pedir('GET').then(function (e) { guardada(e.configured); e.configured ? cerrar('lista') : paso(1); }, function () { paso(1); });
+        });
       }
       // Dos pantallas: qué hacer en Groq, que se lee antes de salir, y pegar la clave al volver.
       function paso(n) {
-        var barra = '<ol class="lk-pasos" aria-hidden="true"><li class="si"></li><li' + (n > 1 ? ' class="si"' : '') + '></li></ol>', ir = '" href="' + GROQ + '" target="_blank" rel="noopener noreferrer">';
-        poner(n === 1 ? barra + '<h2>Crea tu clave en Groq</h2><ol class="lk-l"><li>Entra con Google.' + imagen(1) + '</li><li>Toca «Create API Key» y ponle cualquier nombre.' + imagen(2) + '</li><li>Copia la clave, que empieza con gsk_, y vuelve aquí.</li></ol>' +
-            '<div class="lk-ac"><a class="lk-b lk-b--1" data-lk="abrir' + ir + 'Abrir Groq</a><button type="button" class="lk-b" data-lk="tengo">Ya tengo una clave</button></div><p class="lk-ch" style="margin-top:12px">Es Groq, con q. Pide tener 18 años o más.</p>'
-          : barra + '<h2>Pega tu clave</h2>' + formulario() + '<p class="lk-m" role="status"></p><p class="lk-ch">Se guarda cifrada. Tus textos pasarán por tu cuenta de Groq. Puedes borrarla cuando quieras.</p><div class="lk-ac"><a class="lk-b' + ir + 'Volver a Groq</a><button type="button" class="lk-b" data-lk="atras">Atrás</button></div>');
+        var ir = '" href="' + GROQ + '" target="_blank" rel="noopener noreferrer">';
+        poner(n === 1 ? '<h2>Saca tu clave en Groq</h2>' + pasos('lk-l', '', '<li><strong>Vuelve aquí y pégala.</strong></li>') + '<p class="lk-ch">Es Groq, con q. Pide tener 18 años o más.</p><div class="lk-ac lk-pie"><a class="lk-b lk-b--1" data-lk="abrir' + ir + 'Abrir Groq</a><button type="button" class="lk-b" data-lk="tengo">Ya la tengo</button></div>'
+          : '<h2>Pega tu clave</h2>' + campo('lkClave') + '<div class="lk-ac">' + boton('lk-b lk-b--1') + '</div><p class="lk-m" role="status"></p><p class="lk-ch">Se guarda cifrada. Tus textos pasarán por tu cuenta de Groq. Puedes borrarla cuando quieras.</p><div class="lk-ac"><a class="lk-b' + ir + 'Volver a Groq</a><button type="button" class="lk-b" data-lk="atras">Ver los pasos</button></div>');
         toca('abrir', function () { t0 = Date.now(); setTimeout(function () { paso(2); }, 300); }); toca('tengo', function () { paso(2); }); toca('atras', function () { paso(1); });
         if (n === 2) conectar(c, function () { return t0; }, function (j, s) {
           poner('<h2>Listo, tu clave funciona</h2><p>' + (s > 5 && s < 900 ? 'Te tomó ' + s + ' segundos.' : 'Desde ahora usas tu propio cupo.') + '</p>' + (o.seguir ? '<p>Seguimos donde estabas…</p>' : '<div class="lk-ac"><button type="button" class="lk-b lk-b--1" data-lk="fin">Cerrar</button></div>'));
@@ -179,20 +184,23 @@
   /* ---------- la pestaña de Rey Filósofo ---------- */
   function montar(caja, aviso) {
     if (!caja) return; estilo(); caja.setAttribute('data-i18n-partes', ''); caja.classList.add('lk-panel');
-    var t = token();
-    (t ? pedir('GET').catch(function () { return { disponible: false }; }) : Promise.resolve({ disponible: true, invitado: true })).then(function (e) {
+    var t = token(), t0 = 0;
+    var forma = '<div class="rf2-auth" id="rfClaveForma"><div class="rf2-form"><div class="rf2-field">' + campo('rfClave') + '</div>' + boton('rf2-btn rf2-btn--primary rf2-btn--block') + '</div><p class="lk-m" role="status"></p><p class="rf2-small">Se guarda cifrada y la borras cuando quieras. Tus textos pasarán por tu cuenta de Groq.</p></div>';
+    (t ? pedir('GET').catch(function () { return { disponible: false }; }) : Promise.resolve({ disponible: true })).then(function (e) {
       if (t) guardada(e.configured);
-      var arriba = !e.disponible ? '<p>Esta opción no está disponible por ahora.</p>'
-        : e.configured ? '<h2 class="rf2-h2">Tu clave está activa</h2><p><span>Termina en</span> <strong data-no-i18n>' + esc(e.lastFour) + '</strong>. <span>Sophia, Logos, Clío, «¿En qué se parece?», el tutor y los cursos usan tu cupo. Si se agota, seguimos con el crédito de LogoDemocracy.</span></p><div class="lk-ac"><button type="button" class="lk-b" data-c="cambiar">Cambiar la clave</button><button type="button" class="lk-b" data-c="borrar">Borrar la clave</button></div>'
-        : '<div class="lk-ac" style="margin:0 0 20px"><button type="button" class="lk-b lk-b--1" data-c="guia">Obtener mi clave gratis</button></div>';
-      caja.innerHTML = arriba + '<p class="lk-m" role="status">' + (aviso || '') + '</p>' +
-        '<h2 class="rf2-h2">Qué ganas</h2><ul><li>No compartes el cupo con nadie: si a LogoDemocracy se le acaba el crédito, tú sigues.</li><li>Es menos probable que te responda un modelo de IA más simple.</li><li>Es gratis y no pide tarjeta.</li><li>Ayudas a que alcance para quienes no pueden sacar una.</li></ul>' +
-        '<h2 class="rf2-h2">Así se saca</h2><ol>' + PASOS.map(function (p, k) { return '<li><strong>' + p.t + '.</strong> <span>' + p.p + '</span>' + (k < 2 ? imagen(k + 1) : '') + '</li>'; }).join('') + '</ol>' +
-        '<h2 class="rf2-h2">Lo que tienes que saber</h2><ul><li>Es Groq, con q. Grok, con k, es otra IA y sus claves no sirven aquí.</li><li>Tus textos pasarán por tu cuenta de Groq. Los mensajes de Ágora nunca, porque también son de otra persona.</li><li>La clave se guarda cifrada, no se vuelve a mostrar y la borras cuando quieras.</li><li>Groq pide tener 18 años o más.</li></ul>';
+      if (!e.disponible) { caja.innerHTML = '<div class="rf2-note"><strong>No pudimos abrir esta opción ahora.</strong> Intenta de nuevo en unos minutos.</div>'; return; }
+      caja.innerHTML = (e.configured
+        ? '<section class="rf-next"><div class="rf-next-label">Clave activa</div><h2 class="rf-next-title"><span>Termina en</span> <span data-no-i18n>' + esc(e.lastFour) + '</span></h2><p class="rf-next-text">' + (aviso ? '<strong>' + aviso + '</strong> ' : '') + '<span>Ya usas tu propio cupo en Sophia, Logos, Clío, «¿En qué se parece?», el tutor y los cursos. Si se agota, seguimos con el crédito de LogoDemocracy.</span></p><div class="rf2-actions"><button type="button" class="rf2-btn rf2-btn--primary" data-c="cambiar">Cambiar la clave</button><button type="button" class="rf2-btn" data-c="borrar">Borrar la clave</button></div><p class="lk-m rf-next-text" data-c-msg role="status"></p></section><div data-c-cambio hidden style="margin-top:32px">' + forma + '</div>'
+        : (aviso ? '<div class="rf2-note" role="status" style="margin:0 0 24px">' + aviso + '</div>' : '') + forma) +
+        '<section class="rf2-section"><h2 class="rf2-h2">' + (e.configured ? 'Cómo sacar una clave nueva' : '¿No tienes clave? Sácala gratis') + '</h2>' +
+        pasos('rf-flow', '<div class="lk-ac"><a class="rf2-btn rf2-btn--primary" data-c="abrir" href="' + GROQ + '" target="_blank" rel="noopener noreferrer">Abrir Groq</a></div>', '<li><strong>Vuelve aquí y pégala.</strong> <span>La comprobamos al momento.</span><div class="lk-ac"><button type="button" class="rf2-btn" data-c="campo">Ir a pegarla</button></div></li>') + '</section>' +
+        '<section class="rf2-section"><h2 class="rf2-h2">Qué ganas</h2><ul class="rf2-list"><li>Sigues usando la IA cuando a LogoDemocracy se le acaba el crédito del día.</li><li>Es menos probable que te responda un modelo de IA más simple.</li><li>Dejas más crédito para quienes no pueden sacar una clave.</li></ul></section>' +
+        '<details class="rf2-more"><summary>Saber más</summary><p><strong>Groq, con q.</strong> <span>Grok, con k, es otra IA y sus claves no sirven aquí.</span></p><p><strong>Ágora no la usa.</strong> <span>Sus mensajes también son de otra persona, así que nunca pasan por tu cuenta.</span></p><p><strong>Edad.</strong> <span>Groq pide tener 18 años o más.</span></p></details>';
       var b = function (q, fn) { var x = caja.querySelector('[data-c=' + q + ']'); if (x) x.addEventListener('click', function () { fn(x); }); };
-      var abrir = function () { guiar({ caso: 'propia', directo: true }).then(function (r) { montar(caja, r === 'lista' ? 'Listo.' : ''); }); };
-      b('guia', abrir); b('cambiar', abrir);
-      b('borrar', function (x) { x.disabled = true; pedir('DELETE').then(function () { guardada(false); montar(caja, 'Clave borrada.'); }, function (er) { x.disabled = false; caja.querySelector('.lk-m').textContent = er.message; }); });
+      var ver = function () { var z = caja.querySelector('[data-c-cambio]'); if (z) z.hidden = false; var i = caja.querySelector('#rfClave'); i.scrollIntoView({ block: 'center' }); i.focus({ preventScroll: true }); };
+      conectar(caja.querySelector('#rfClaveForma'), function () { return t0; }, function (j, s) { montar(caja, s > 5 && s < 900 ? 'Listo. Te tomó ' + s + ' segundos.' : 'Listo, tu clave funciona.'); caja.scrollIntoView({ block: 'center' }); });
+      b('abrir', function () { t0 = Date.now(); }); b('campo', ver); b('cambiar', ver);
+      b('borrar', function (x) { x.disabled = true; pedir('DELETE').then(function () { guardada(false); montar(caja, 'Clave borrada.'); }, function (er) { x.disabled = false; caja.querySelector('[data-c-msg]').textContent = er.message; }); });
     });
   }
   function sugerir(caja) {
