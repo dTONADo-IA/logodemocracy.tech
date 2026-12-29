@@ -159,13 +159,16 @@ async function buscar(b, { permitir = async () => true, hoy = new Date().toISOSt
   const temas = temasDe(b, [pregunta, caso].join(' ')), suyos = Temas.mezcla(temas, 'sitios', P.suma || 8);
   if (P.elige && suyos.length) P = { ...P, sitios: suyos }; else if (P.suma) P = { ...P, sitios: P.sitios.slice(0, 3).concat(suyos.length ? suyos : P.sitios.slice(3)) };
   const saben = Temas.mezcla(temas, 'saben', 9);
-  const hasta = b.tipo === 'antes' && real(String(b.hasta)) && b.hasta < hoy ? b.hasta : hoy, dominios = P.medios === 'prensa' ? prensa.MEDIOS_CL : P.medios === 'oficial' ? Object.keys(OFICIALES) : P.medios === 'saben' ? (saben.length ? saben : Object.keys(ESTUDIOS)) : P.medios === 'propios' ? P.sitios.concat(prensa.MEDIOS_CL) : [...new Set(prensa.MEDIOS_CL.concat(Object.keys(OFICIALES)))];
-  const crudos = await tavily({ q, dominios, n: P.n, ...(P.atras ? { desde: prensa.sumarDias(hoy, -P.atras), hasta } : {}) }), vistos = new Set();
-  const l = crudos.filter(a => a && a.title && /^https?:\/\//.test(a.url || '') && !vistos.has(a.url) && vistos.add(a.url)).map(a => ({ a, f: fuenteDe(a.url) })).filter(o => o.f && (P.medios === 'prensa' || P.medios === 'todo' || P.medios === 'propios' || P.medios === 'saben' && /estudio|ong/.test(o.f.clase))).slice(0, 7);
+  const hasta = b.tipo === 'antes' && real(String(b.hasta)) && b.hasta < hoy ? b.hasta : hoy, INVESTIGA = [...new Set((saben.length ? saben : Object.keys(ESTUDIOS)).concat(['scielo.cl', 'uchile.cl', 'uc.cl', 'udec.cl', 'usach.cl', 'cepal.org']))];
+  const dominios = P.medios === 'prensa' ? prensa.MEDIOS_CL : P.medios === 'saben' ? (saben.length ? saben : INVESTIGA) : P.medios === 'propios' ? P.sitios : [...new Set(prensa.MEDIOS_CL.concat(Object.keys(OFICIALES)))], vistos = new Set();
+  // Una ronda: buscar en unos sitios, abrir cada página y quedarse con lo que trata del caso. «amplio» acepta lo que habla del problema aunque no nombre el caso.
+  const ronda = async (q, dominios, admite, amplio) => {
+  const crudos = await tavily({ q, dominios, n: P.n, ...(P.atras ? { desde: prensa.sumarDias(hoy, -P.atras), hasta } : {}) });
+  const l = crudos.filter(a => a && a.title && /^https?:\/\//.test(a.url || '') && !vistos.has(a.url) && vistos.add(a.url)).map(a => ({ a, f: fuenteDe(a.url) })).filter(o => o.f && (!admite || admite.test(o.f.clase))).slice(0, 7);
   // Se abre cada página: ahí están el texto completo y la fecha verdadera. El buscador a veces se equivoca de fecha hasta en un año.
-  const docs = await Promise.all(l.map(async ({ a, f }, i) => {
+  const leidos = await Promise.all(l.map(async ({ a, f }, i) => {
     let pag = null; try { pag = await conPlazo(enlace.leer(a.url), 11000); } catch (e) { /* un PDF, un muro o un sitio lento: queda el texto del buscador */ }
-    const completo = pag ? pag.parrafos.join('\n') : String(a.raw_content || a.content || ''); if (f.clase === 'estudio' && !esEstudio(a.url, a.title + ' ' + completo)) f = { clase: 'prensa', medio: f.medio, porque: /^Universidad/.test(f.medio) ? POR_UNIVERSIDAD : POR_CENTRO + (f.porque === POR_ESTUDIO ? '' : f.porque) };
+    const completo = pag ? pag.parrafos.join('\n') : String(a.raw_content || a.content || ''); const estudia = esEstudio(a.url, a.title + ' ' + completo); if (f.clase === 'ong' && estudia) f = { ...f, clase: 'estudio' }; if (f.clase === 'estudio' && !estudia) f = { clase: 'prensa', medio: f.medio, porque: /^Universidad/.test(f.medio) ? POR_UNIVERSIDAD : POR_CENTRO + (f.porque === POR_ESTUDIO ? '' : f.porque) };
     // Un manual o una carta que no nombra el caso no prueba nada de él.
     const texto = pasajes(completo, tema) || limpio(a.content, 900), delBuscador = String(a.published_date || '').slice(0, 10);
     const enTexto = f.clase === 'prensa' ? null : fechaDeTexto(completo, hoy), propia = (pag && pag.fecha) || prensa._fechaDeEnlace(a.url) || enTexto;
@@ -173,12 +176,26 @@ async function buscar(b, { permitir = async () => true, hoy = new Date().toISOSt
     if (!fecha && f.clase !== 'prensa') { const y = anioDeTexto(a.title + ' ' + completo, hoy); if (y) { fecha = y + '-01-01'; anio = true; } }
     const titulo = limpio((pag && pag.titulo) || a.title, 220), veces = nombres.reduce((n, x) => n + junto(texto).split(x).length - 1, 0), junta = t => { const w = new Set(_tokens(t)); return raices.filter(x => w.has(x)).length; }, nombra = nombres.length ? nombres.some(x => junto(titulo).includes(x)) : junta(titulo) >= Math.min(2, raices.length);
     // Un estudio habla del problema y no siempre nombra el caso.
-    if (P.trata && !nombra && (nombres.length ? veces < 2 : junta(texto) < Math.min(3, raices.length)) && !(f.clase === 'estudio' && junta(titulo + ' ' + texto) >= Math.min(3, raices.length))) return null;
+    if (amplio) { if (junta(titulo + ' ' + texto) < Math.min(2, raices.length)) return null; } else if (P.trata && !nombra && (nombres.length ? veces < 2 : junta(texto) < Math.min(3, raices.length)) && !(f.clase === 'estudio' && junta(titulo + ' ' + texto) >= Math.min(3, raices.length))) return null;
     return { titulo, nombra, url: a.url, ...f, fecha, anio, confirmada: !!propia || anio, abierta: !!pag, texto, frase: fraseDe(texto, raices, nombres, titulo), etapa: temas.includes('corrupcion') ? Temas.etapa(titulo + ' ' + texto) : '', orden: i };
   }));
+  return leidos.filter(d => d && d.fecha && d.texto.length > 80 && d.fecha <= hoy);
+  };
+  const otra = async (q, d, admite) => { try { return await permitir() ? await ronda(palabras(q.filter(Boolean).join(' '), 16), d, admite, true) : []; } catch (e) { return []; } };
+  let docs;
+  if (P.medios === 'propios') {
+    // Las fuentes oficiales se buscan solas: junto a la prensa, que publica mucho más, casi no aparecían. Si no traen nada, se pregunta por el problema en general.
+    const dePrensa = b.tipo === 'base2' && b.puzzle !== 'ley' ? permitir().then(si => (si ? ronda(q, prensa.MEDIOS_CL, /prensa/) : [])).catch(() => []) : Promise.resolve([]);
+    docs = await ronda(q, P.sitios, /oficial/); if (!docs.length) docs = await otra([c.organismo, pregunta], P.sitios, /oficial/);
+    docs = docs.concat(await dePrensa); if (!docs.length && b.puzzle === 'ley') docs = await otra([c.caso, 'proyecto de ley a favor en contra'], prensa.MEDIOS_CL, /prensa/);
+  } else {
+    docs = await ronda(q, dominios, P.medios === 'saben' ? /estudio|ong/ : null);
+    // Que nadie haya estudiado este caso no significa que nadie haya estudiado el problema.
+    if (P.medios === 'saben' && !docs.some(d => d.clase === 'estudio')) docs = docs.concat((await otra([pregunta, c.materias, 'estudio investigación resultados'], INVESTIGA, /estudio|ong/)).filter(d => d.clase === 'estudio'));
+  }
   // Dónde se buscó, para decirlo en pantalla aunque no haya nada.
   const sitios = P.medios === 'propios' ? P.sitios : P.medios === 'saben' ? saben : [];
-  return { q, sitios: [...new Set(sitios.map(d => (OFICIALES[d] || ESTUDIOS[d])[0]))], docs: docs.filter(d => d && d.fecha && d.texto.length > 80 && d.fecha <= hoy) };
+  return { q, sitios: [...new Set(sitios.map(d => (OFICIALES[d] || ESTUDIOS[d])[0]))], docs: docs.map((d, i) => ({ ...d, orden: i })) };
 }
 
 /* ---------- Lo común de los pasos ---------- */

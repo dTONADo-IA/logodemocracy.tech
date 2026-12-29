@@ -5,7 +5,8 @@
      hechos(E, m, hoy)     busca en lo ya leído las frases que cuentan un hecho con su fecha: cuándo empezó, quién avisó, qué reunión hubo y a
                            quién afecta. Cada una queda como una pieza con la fecha DEL HECHO, no la de la noticia. No usa IA ni busca de nuevo.
      preguntas(E)          las preguntas de este puzzle. La de estudios aparece solo si se encontró uno.
-     alternativas(E, k, H) hasta cuatro, en orden de fecha y sin marcar una favorita, y las demás en «mas». H.desde: dónde parte la historia
+     categoria(clase)      las tres clases de fuente: oficial, investigación y noticia
+     alternativas(E, k, H) hasta cuatro, primero las oficiales y sin marcar una favorita, y las demás en «mas». H.desde: dónde parte la historia
                            de la persona; cambia lo que se ofrece después.
      reparte(E, H)         deja en E.grupos lo que se ofrece en cada pregunta
    Las reglas de aquí se cuentan en «Cómo funciona Clío» (#como): si cambian, hay que cambiarlas también allá.
@@ -17,6 +18,11 @@
   function plano(t) { return String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); }
   function dia(f) { return Date.parse(f + 'T12:00:00Z'); }
   function dias(a, b) { return Math.round((dia(b) - dia(a)) / 864e5); }
+
+  // Las tres clases de fuente. Toda investigación consulta las tres, y las oficiales se muestran primero.
+  var CATEGORIAS = [['oficial', 'Fuentes oficiales'], ['investigacion', 'Investigación'], ['noticia', 'Noticias']];
+  function categoria(clase) { return /oficial|registro/.test(clase) ? 'oficial' : clase === 'estudio' ? 'investigacion' : 'noticia'; }
+  function balance(E) { var b = { oficial: 0, investigacion: 0, noticia: 0 }; E.docs.forEach(function (d) { b[categoria(d.clase)]++; }); return b; }
 
   /* ---------- frases y fechas ---------- */
   var MENU = /(lunes|martes|mi[ée]rcoles|jueves|viernes|s[áa]bado|domingo) \d{1,2} (de )?[a-z]+,? \d{4}|streaming|tu cuenta|\{\{|doctype|haga check|resumen generado|ver resumen|suscr[ií]b|newsletter|lee tambi[ée]n|te puede interesar|derechos reservados|# /i;
@@ -63,6 +69,11 @@
 
   /* ---------- los hechos que ya están en lo leído ---------- */
   function leidos(E, clases) { return E.docs.filter(function (d) { return d.texto && !d.anio && d.fecha && (!clases || clases.test(d.clase)); }); }
+  // Una frase larga se corta alrededor de su fecha, sin cambiar una palabra. Los puntos suspensivos dicen que sigue.
+  function recorta(t, f) {
+    if (t.length < 270) return t; var a = 0, b = t.length, cortes = busca(/, |; | tras | en el marco /g, t).filter(function (n) { return n < f.i - 38 && n > f.i - 190; }), n0 = cortes[cortes.length - 1]; if (f.j > 230 && n0 !== undefined) a = n0 + (/[,;]/.test(t[n0]) ? 2 : 1);
+    if (b - a > 270) { var fin = t.slice(f.j).search(/[,;.]/); if (fin >= 0 && f.j + fin - a < 300) b = f.j + fin; } return (a ? '… ' : '') + t.slice(a, b).trim() + (b < t.length ? '…' : '');
+  }
   // Cuándo empezó: todas las fechas que las fuentes dan como comienzo. No se vota la verdad: se ordena por documento oficial y por cuántos la dan.
   function comienzos(E) {
     var l = []; toca.E = E;
@@ -70,7 +81,7 @@
       oraciones(d.texto).forEach(function (t) {
         var x = plano(t), fs = fechas(t, d.fecha); if (!fs.length || !toca(E, t + ' ' + d.titulo)) return;
         var i = busca(EMPIEZA, x).filter(function (n) { return !OTRO.test(x.slice(Math.max(0, n - 34), n + 32)) && !/(despues|antes|dias) (de|del|desde) (la |el |lo )?(que )?$/.test(x.slice(Math.max(0, n - 24), n)); }).map(function (n) { return junto(fs, n); }).filter(function (f) { return f && !f.mes; })[0];
-        if (i && dias(i.f, d.fecha) < 1100) l.push({ d: d, t: t, f: i.f, mes: false, p: peso(d, t) });
+        if (i && dias(i.f, d.fecha) < 1100) l.push({ d: d, t: recorta(t, i), f: i.f, mes: false, p: peso(d, t) + (d.clase === 'oficial' ? 4 : 0) });
       });
     });
     return agrupa(l, function (x) { return x.f; });
@@ -160,7 +171,14 @@
       var antes = 0; pri = l.filter(function (e) { return !e.lobby && (!c || dias(c, e.ini) >= 0 || antes++ < 1); }); if (!pri.length) pri = l;
     } else if (k === 'afecta') { pri = l.slice().sort(por(function (e) { return e.apoyo || 0; }));
     } else pri = distintas(l.slice().sort(por(P)));
-    pri = pri.slice(0, TOPE); var ids = enOrden(pri).map(function (e) { return e.id; });
+    var fila = pri.concat(l.filter(function (e) { return !e.sobra && !e.lobby && pri.indexOf(e) < 0; })); pri = pri.slice(0, TOPE); var C = function (e) { return categoria(doc(E, e).clase); };
+    // Si hay fuentes de otra clase, al menos una se ofrece a la vista.
+    if (k !== 'paso' || E.puzzle !== 'control') CATEGORIAS.forEach(function (c) {
+      if (pri.some(function (e) { return C(e) === c[0]; })) return; var x = fila.filter(function (e) { return C(e) === c[0]; })[0]; if (!x) return; if (pri.length < TOPE) return void pri.push(x);
+      for (var i = pri.length - 1; i >= 0; i--) if (pri.filter(function (e) { return C(e) === C(pri[i]); }).length > 1) { pri.splice(i, 1, x); return; }
+    });
+    // Primero lo oficial, después la investigación y al final las noticias; dentro de cada clase, por fecha. El comienzo va solo por fecha: es una línea de tiempo.
+    var orden = enOrden(pri), ids = (k === 'paso' && E.puzzle === 'control' ? orden : CATEGORIAS.reduce(function (r, c) { return r.concat(orden.filter(function (e) { return C(e) === c[0]; })); }, [])).map(function (e) { return e.id; });
     return { ids: ids, mas: distintas(enOrden(l.concat(pri))).map(function (e) { return e.id; }).filter(function (i, n, z) { return ids.indexOf(i) < 0 && z.indexOf(i) === n; }).slice(-14) };
   }
   // «No encontré qué hizo la autoridad entre mayo de 2025 y noviembre de 2026»: solo cuando la historia de la persona parte antes.
@@ -171,6 +189,6 @@
     E.eventos.forEach(function (e) { if (e.reunion && !e.contada) e.silencio = !e.menciona && !!E.comienzo && e.ini >= E.comienzo; });
     return E;
   }
-  var api = { oraciones: oraciones, fechas: fechas, comienzos: comienzos, hechos: hechos, preguntas: preguntas, alternativas: alternativas, hueco: hueco, reparte: reparte, desde: desde, TOPE: TOPE, QUIENES: QUIENES.map(function (q) { return q[0]; }) };
+  var api = { CATEGORIAS: CATEGORIAS, categoria: categoria, balance: balance, oraciones: oraciones, fechas: fechas, comienzos: comienzos, hechos: hechos, preguntas: preguntas, alternativas: alternativas, hueco: hueco, reparte: reparte, desde: desde, TOPE: TOPE, QUIENES: QUIENES.map(function (q) { return q[0]; }) };
   if (nodo) module.exports = api; else g.ClioEntrevista = api;
 })(typeof window !== 'undefined' ? window : this);

@@ -73,11 +73,11 @@ if (b.paso === 'entender') return { ficha: { temas: ['ambiente'], empresa: 'Mine
 }
 const N = require(path.join(raiz, 'assets/js/clio-entrevista.js')), mesaDe = E => P.gruposDe(E).flatMap(k => E.grupos[k].fichas);
 const investigar = (o, puzzle) => { const f = falso(o), v = P.investigar({ api: f.api, pregunta: 'la contaminación de un río', caso: { nombre: 'Contaminación del río Claro', empresas: o && o.sinEmpresa ? [] : ['Minera Quebrada'] }, hoy, puzzle, ficha: o && o.ficha, ley: puzzle === 'ley' ? { boletin: '15000-12', titulo: 'Protege los ríos' } : null }); return v.listo.then(E => ({ E, v, f })); };
-test('cada pregunta ofrece hasta cuatro alternativas en orden de fecha, y lo demás no se pierde', async () => {
+test('cada pregunta ofrece hasta cuatro alternativas ordenadas, y lo demás no se pierde', async () => {
   const { E, v, f } = await investigar(), de = k => E.grupos[k].fichas.map(i => E.eventos.find(e => e.id === i)); assert.deepEqual(N.preguntas(E), ['paso', 'aviso', 'control', 'responde', 'raro', 'afecta', 'estudio']);
-  for (const k of N.preguntas(E)) { const l = de(k); assert.ok(l.length <= 4, k); assert.deepEqual(l.map(e => e.ini), l.map(e => e.ini).slice().sort(), k); }
+  for (const k of N.preguntas(E)) { const l = de(k); assert.ok(l.length <= 4, k); const o = l.map(e => (k === 'paso' ? '' : ['oficial', 'investigacion', 'noticia'].indexOf(N.categoria(e.clase))) + e.ini); assert.deepEqual(o, o.slice().sort(), k); }
   assert.ok(de('paso').some(e => e.tipo === 'inicio' && e.ini === '2026-11-25')); assert.ok(de('paso').some(e => e.ini === '2025-09-26'), 'también se puede partir desde el aviso'); assert.ok(de('control').some(e => /SMA formula cargos/.test(e.que))); assert.equal(de('responde')[0].tipo, 'version'); assert.equal(de('estudio')[0].clase, 'estudio'); assert.ok(de('afecta').some(e => e.rotulo === 'Agricultores y regantes'));
-  assert.ok(E.eventos.filter(e => !e.hecho && e.clase === 'prensa').every(e => Object.values(D0).flat().some(d => d[0] === e.que)), 'los titulares van tal como se publicaron'); assert.ok(E.eventos.filter(e => e.hecho).every(e => E.docs[e.n].texto.includes(e.cita)), 'las frases son copias');
+  assert.ok(E.eventos.filter(e => !e.hecho && e.clase === 'prensa').every(e => Object.values(D0).flat().some(d => d[0] === e.que)), 'los titulares van tal como se publicaron'); assert.ok(E.eventos.filter(e => e.hecho).every(e => E.docs[e.n].texto.includes(e.cita.replace(/^… |…$/g, ''))), 'las frases son copias');
   assert.ok(E.bandeja.length > 6); assert.deepEqual([...new Set(f.pedidos.map(x => x.b.paso).filter(Boolean))], ['entender', 'clasificar'], 'nada decide ni concluye por la persona');
   const p = await v.pedido('¿Qué hizo la municipalidad?'); assert.equal(p.estado, 'listo'); assert.equal(p.fichas.length, 1);
 });
@@ -198,6 +198,28 @@ test('más noticias: solo medios de la lista, dentro de las fechas y con su titu
   const a = (titulo, url, fecha) => ({ titulo, extracto: '', medio: 'x', url, fecha }), fuente = async () => ({ articulos: [a('Vecinos del río Claro piden agua', 'https://www.biobiochile.cl/a', '2025-05-02'), a('Otra del río Claro', 'https://www.biobiochile.cl/b', '2026-05-02'), a('El río Claro en un blog', 'https://blog.ejemplo.com/b', '2025-05-02'), a('Receta de cocina', 'https://www.biobiochile.cl/c', '2025-05-02')] });
   const b = { pregunta: 'la contaminación de un río', caso: 'Contaminación del río Claro', claves: { lugar: 'río Claro' }, desde: '2025-05-01', hasta: '2025-05-31' }, r = await V.noticias(b, { hoy: '2026-12-29', fuente });
   assert.deepEqual(r.docs.map(d => d.titulo), ['Vecinos del río Claro piden agua']); await assert.rejects(V.noticias({ ...b, desde: '2025-06-01' }, { fuente }), e => e.status === 400);
+});
+// Pedido de Rodrigo, 29 de diciembre de 2026: fuentes oficiales, investigación y noticias; cada preconfiguración usa al menos una de cada clase, y las oficiales van primero.
+test('cada tipo de puzzle, en cada uno de los 13 temas, consulta las tres clases de fuente por separado', async () => {
+  const Z = require(path.join(raiz, 'assets/js/clio-puzzles.js')), G = require(path.join(raiz, 'assets/js/clio-temas.js')), M = require(S + 'prensa.js').MEDIOS_CL, k = process.env.TAVILY_API_KEY, f0 = global.fetch; process.env.TAVILY_API_KEY = 'x'; let v = [];
+  global.fetch = async (u, o) => { v.push(JSON.parse(o.body).include_domains); return { ok: true, status: 200, json: async () => ({ results: [] }) }; }; const es = (l, t) => l.length > 0 && l.every(d => t.includes(d)), OF = Object.keys(V.OFICIALES), ES = Object.keys(V.ESTUDIOS);
+  try {
+    for (const t of Z.LISTA.filter(x => !x.pronto)) for (const g of G.LISTA) {
+      v = []; for (const tipo of ['prensa', ...t.busca]) await V.buscar({ tipo, puzzle: t.id, temas: [g.id], pregunta: 'la contaminación de un río', caso: 'Río Claro', claves: {} }, { hoy: '2026-12-29' });
+      const n = t.id + ' ' + g.id; assert.ok(v.some(l => es(l, OF)), n + ': oficiales sin mezclar'); assert.ok(v.some(l => es(l, M)), n + ': noticias'); assert.ok(v.some(l => es(l, ES)), n + ': investigación'); assert.ok(!v.some(l => l.some(d => OF.includes(d) && !M.includes(d)) && l.some(d => M.includes(d) && !OF.includes(d))), n + ': la prensa no tapa a lo oficial');
+      if (t.id === 'control') assert.ok(v.some(l => es(l, g.sitios)), n + ': los organismos son los del tema');
+    }
+  } finally { global.fetch = f0; if (k === undefined) delete process.env.TAVILY_API_KEY; else process.env.TAVILY_API_KEY = k; }
+});
+test('si nadie estudió este caso, se busca investigación sobre el problema', async () => {
+  const k = process.env.TAVILY_API_KEY, f0 = global.fetch, l0 = enlace.leer; process.env.TAVILY_API_KEY = 'x'; let n = 0; enlace.leer = async () => { throw new Error('cerrada'); };
+  const t = 'Metodología: se tomaron muestras para medir la contaminación de un río por la minería, en la cordillera de la zona central, durante los años 2018 y 2019.';
+  global.fetch = async () => ({ ok: true, status: 200, json: async () => ({ results: n++ ? [{ title: 'Contaminación de río por metales en la zona central', url: 'https://repositorio.uchile.cl/tesis/1', content: t, published_date: '2020-03-01' }] : [] }) });
+  try { const r = await V.buscar({ tipo: 'estudio', puzzle: 'control', temas: ['ambiente'], pregunta: 'la contaminación de un río', caso: 'Crisis del Mapocho', claves: { lugar: 'Mapocho' } }, { hoy: '2026-12-29' }); assert.equal(n, 2); assert.equal(r.docs[0].clase, 'estudio'); } finally { global.fetch = f0; enlace.leer = l0; if (k === undefined) delete process.env.TAVILY_API_KEY; else process.env.TAVILY_API_KEY = k; }
+});
+test('las fuentes oficiales se muestran primero, y si hay de varias clases se ve al menos una de cada una', () => {
+  const D = ['prensa', 'prensa', 'prensa', 'prensa', 'prensa', 'oficial', 'estudio'], E = { puzzle: 'dinero', caso: 'x', empresas: [], claves: {}, comienzo: '', docs: D.map((clase, n) => ({ n, clase, medio: 'm' + n })), eventos: D.map((clase, n) => ({ id: 'E' + n, n, clase, casa: 'decide', tipo: 'hecho', que: ['Ministro anuncia plan', 'Alcalde critica demora', 'Gremio pide plazo', 'Vecinos marchan hoy', 'Diputada exige datos', 'Decreto fija montos', 'Tesis mide efectos'][n], cita: '', ini: '2026-0' + (n + 1) + '-01', peso: 9 - n })) };
+  const c = N.alternativas(E, 'decide', {}).ids.map(i => N.categoria(E.eventos.find(e => e.id === i).clase)); assert.equal(c.length, 4); assert.deepEqual(c, ['oficial', 'investigacion', 'noticia', 'noticia']);
 });
 test('una cifra vencida se descarta, y sin respuesta se avisa', async () => {
   const T1 = require(S + 'datosTema.js'), f0 = global.fetch, da = (fecha, valor) => ({ fecha: fecha + 'T03:00:00.000Z', valor });
