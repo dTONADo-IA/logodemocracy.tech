@@ -1,27 +1,31 @@
 /* =========================================================
    Clío te pasa las piezas; el rompecabezas lo armas tú (función «clio-rapida»)
-     #investigar/<inquietud>            el caso, el tipo de puzzle y la mesa: los bordes y las piezas agrupadas por las preguntas del tipo
-     #investigar/<inquietud>/~armar     el puzzle de la persona: ordena, une, anota lo que le huele raro, dice qué imagen ve y pide la revisión
+     #investigar/<inquietud>            el caso, el tipo de puzzle y la mesa: los bordes (con el tema y los nombres, que se pueden corregir),
+                                        de 7 a 9 piezas agrupadas por preguntas, y la bandeja de noticias con su línea de tiempo
+     #investigar/<inquietud>/~armar     el puzzle de la persona: ordena, une, sospecha y dice qué imagen ve. Clío lo ordena en un texto y,
+                                        aparte, lo evalúa como alguien de afuera
      #investigar/<inquietud>/~mapa      la mesa completa, con su puzzle marcado
-     #investigar/<inquietud>/~compartir el resultado, con su conclusión y sus fuentes
-   No es un chat: lo que manda son las fuentes. Cada pieza dice de qué clase es, quién lo dice, cuándo y por qué se buscó ahí.
-   La IA nunca arma el hilo ni entrega la conclusión. Sus observaciones se pueden ignorar.
+     #investigar/<inquietud>/~compartir el resultado, con su conclusión, sus fuentes y su sello
+     #como                              cómo funciona Clío: las mismas recetas del código, en palabras simples
+   No es un chat: lo que manda son las fuentes. Los titulares van tal como se publicaron, sin resumen de la IA.
+   El sello de cada investigación está en las noticias que la persona revisa: cuántas, de qué fechas y cuáles usa o descarta.
    Las pautas del oficio están escritas aquí, no las inventa la IA. Los textos que vienen de las fuentes no se traducen.
    ========================================================= */
 window.ClioFichas = function (c) {
   'use strict';
-  var esc = c.esc, api = c.api, root = c.root, X = window.LDCruces, P = window.ClioPeriodista, Z = window.ClioPuzzles, CLAVE = 'clio-puzzle-1', LIBRE = 'clio-rapida-libre', R = null, vivo = null;
-  var CLASE = { oficial: 'Documento oficial', registro: 'Registro público', estudio: 'Universidad o centro de estudios', prensa: 'Prensa', version: 'Versión de una de las partes' };
+  var esc = c.esc, api = c.api, root = c.root, X = window.LDCruces, P = window.ClioPeriodista, Z = window.ClioPuzzles, M = window.ClioTemas, CLAVE = 'clio-puzzle-2', LIBRE = 'clio-rapida-libre', R = null, vivo = null;
+  var CLASE = { oficial: 'Documento oficial', registro: 'Registro público', estudio: 'Universidad o centro de estudios', ong: 'Organización social', prensa: 'Prensa', version: 'Versión de una de las partes' };
   // Las preguntas de cada tipo, con sus indicaciones, están en clio-puzzles.js.
   function Pre(k) { return Z.tipo(R.tipo).grupos.filter(function (x) { return x[0] === k; })[0] || ['', '', '', '', '']; }
   // A qué poner atención al construir el hilo. Lo escribimos nosotros, no la IA.
-  var OJO_CLASE = { oficial: 'Un documento es una base firme. ¿Dice qué se decidió o solo qué se pidió?', registro: 'Un registro muestra que ya había pasado algo. ¿Es sobre lo mismo?', estudio: 'Úsalo para poner a prueba una explicación, no para culpar a alguien.', prensa: 'Si en la mesa hay un documento que diga lo mismo, prefiere el documento.', version: 'Preséntala como lo que dice una parte, no como un hecho.' };
+  var OJO_CLASE = { oficial: 'Un documento es una base firme. ¿Dice qué se decidió o solo qué se pidió?', registro: 'Un registro muestra que ya había pasado algo. ¿Es sobre lo mismo?', ong: 'Conoce el problema de cerca y también defiende una causa. Compárala con un documento o con un estudio.', estudio: 'Úsalo para poner a prueba una explicación, no para culpar a alguien.', prensa: 'Si en la mesa hay un documento que diga lo mismo, prefiere el documento.', version: 'Preséntala como lo que dice una parte, no como un hecho.' };
   var UNE = [['despues', 'Después'], ['ala', 'Al mismo tiempo'], ['pero', 'Pero'], ['poreso', 'Por eso']];
   var PUBLICO = [['familia', 'A mi familia'], ['vecinos', 'A mis vecinos'], ['periodista', 'A un periodista'], ['redes', 'En mis redes']];
   var LEER = {
     oficial: ['Cómo leer un documento oficial', 'Mira tres cosas: la fecha, quién lo firma y qué recomienda o decide. Lo tercero te dice a quién preguntarle después.'],
     registro: ['Cómo leer un registro', 'Un registro dice que algo quedó anotado, no por qué pasó. Fíjate en la fecha, en los nombres y en el motivo escrito. Lo que no está anotado también puede haber ocurrido.'],
     estudio: ['Cómo leer un estudio', 'Busca qué midieron, dónde y cuándo. Un estudio explica el problema en general: no resuelve por sí solo tu caso.'],
+    ong: ['Cómo leer a una organización social', 'Pregúntate dos cosas: qué midió o vio directamente, y qué está pidiendo. Las dos valen, pero no son lo mismo.'],
     prensa: ['Cómo leer una noticia', 'Pregúntate de dónde lo sacó: ¿un documento, una persona con nombre o «fuentes»? Mientras más cerca del documento, mejor.'],
     version: ['Cómo leer una versión', 'Quien responde tiene un interés, y eso no significa que mienta. Separa lo que se puede medir de lo que solo es una opinión.'] };
 
@@ -38,6 +42,7 @@ window.ClioFichas = function (c) {
     if (R.E) R.E.pedidos = R.E.pedidos.filter(function (p) { return p.estado !== 'espera'; });
     return true;
   }
+  function nueva(q) { return { q: q, casos: null, caso: null, tipo: '', ley: null, leyes: null, ficha: null, E: null, ab: {}, sosp: {}, mas: {}, juicio: {}, desde: 0, hilo: [], veo: '', pide: '', txt: null, publico: 'familia', obs: null, vistas: {}, formato: 'breve' }; }
   function libre(q) { if (c.token()) return true; try { var u = localStorage.getItem(LIBRE); return !u || u === q; } catch (e) { return true; } }
   function usarLibre() { if (!c.token()) try { localStorage.setItem(LIBRE, R.q); } catch (e) {} }
 
@@ -46,7 +51,7 @@ window.ClioFichas = function (c) {
     var u = partes(a), q = u.q; if (q.length < 5) return c.go('#');
     if (!LDModulos.activo('clio-rapida') || c.pais.actual() !== LDPaises.BASE) return location.replace('#tema/' + encodeURIComponent(q));
     if (!libre(q)) return pedirCuenta(q);
-    if (!traer(q)) { R = { q: q, casos: null, caso: null, tipo: '', ley: null, leyes: null, E: null, ab: {}, sosp: {}, mas: {}, hilo: [], veo: '', publico: 'familia', obs: null, vistas: {}, formato: 'breve' }; vivo = null; }
+    if (!traer(q)) { R = nueva(q); vivo = null; }
     if (u.p === 'mapa' && R.E) return pintarMapa();
     if (u.p === 'armar' && R.E) return pintarHilo();
     if (u.p === 'compartir' && R.E && R.hilo.length > 1 && R.veo.length > 9) return compartir();
@@ -58,7 +63,7 @@ window.ClioFichas = function (c) {
     root.innerHTML = '<div class="ca"><a class="ca-back" href="#">← Clío</a><h1>Ya hiciste tu primera investigación</h1><div class="ca-read-q" data-no-i18n>' + esc(q) + '</div>' +
       '<p class="ca-lead">Para empezar otra, inicia sesión. Es gratis, y con tu clave de Groq tienes tu propio crédito.</p><div class="ca-actions"><button class="clio-btn clio-btn--primary" type="button" data-act="login">Iniciar sesión</button></div></div>';
   }
-  function cabeza() { return '<p class="pe-quien"><b>Clío te pasa las piezas. El rompecabezas lo armas tú.</b> <span>Usa inteligencia artificial.</span></p>'; }
+  function cabeza() { return '<p class="pe-quien"><b>Clío te pasa las piezas. El rompecabezas lo armas tú.</b> <span>Usa inteligencia artificial.</span> <a href="#como">Cómo funciona</a></p>'; }
   function buscarCasos() {
     var mia = R; usarLibre();
     api('/periodista/buscar', { method: 'POST', body: { tipo: 'prensa', pregunta: R.q } }).then(function (r) {
@@ -72,7 +77,7 @@ window.ClioFichas = function (c) {
     var l = R.casos;
     root.innerHTML = '<div class="ca pe"><a class="ca-back" href="#">← Clío</a>' + cabeza() + '<h1>Entiendo que te preocupa esto</h1><div class="ca-read-q" data-no-i18n>' + esc(R.q) + '</div>' +
       (!l ? '<div aria-live="polite">' + LDEspera.html('buscar', 'Buscando de qué caso se habla…', 'Mientras tanto, te cuento cómo voy a trabajar.') + '</div>' +
-        '<ol class="pe-metodo"><li><b>Eliges cómo investigar.</b> <span>Cada tipo de puzzle mira fuentes distintas.</span></li><li><b>Clío pone las piezas en la mesa.</b> <span>Cada una con su idea principal, su frase exacta y su fuente. También las que parecen no tener que ver.</span></li><li><b>Tú armas.</b> <span>Eliges, unes y sospechas. Para eso eres mejor que una máquina.</span></li><li><b>Clío mira si calzan.</b> <span>Te avisa si una fecha no cuadra, si forzaste una pieza o si queda un hueco.</span></li></ol>'
+        '<ol class="pe-metodo"><li><b>Eliges cómo investigar.</b> <span>Cada tipo de puzzle busca cosas distintas. El tema decide en qué fuentes.</span></li><li><b>Clío pone de 7 a 9 piezas en la mesa.</b> <span>Cada una con su titular original, su fecha y su fuente. También las que parecen no tener que ver.</span></li><li><b>Tú revisas más noticias.</b> <span>Vas atrás o adelante en el tiempo, y eliges cuáles valen. Ahí tu investigación se vuelve tuya.</span></li><li><b>Tú armas.</b> <span>Unes, sospechas y dices qué ves. Clío lo ordena en un texto y después lo evalúa desde afuera.</span></li></ol>'
         : (R.error ? '<div class="ca-note ca-note--warn"><p>' + esc(R.error) + '</p></div>' : '') +
           (l.length ? '<p class="ca-lead">¿Hablamos de uno de estos casos? Con un caso concreto llego más lejos.</p><div class="cr-temas cr-an cr-casos">' + l.map(function (x, k) { return '<button class="clio-btn" type="button" data-pe-caso="' + k + '"><span><b data-no-i18n>' + esc(x.nombre) + '</b><span class="cr-frase"><span>Noticias: ' + x.n + '</span>' + (x.nueva ? ' · <span>Última:</span> <span data-no-i18n>' + c.fecha(x.nueva.fecha) + ', ' + esc(x.nueva.medio) + '</span>' : '') + '</span></span></button>'; }).join('') + '</div>'
             : '<p class="ca-lead">No encontré un caso que se repita en la prensa. Dime uno, o investigo el tema en general.</p>') +
@@ -82,7 +87,7 @@ window.ClioFichas = function (c) {
 
   /* ---------- 2. la investigación ---------- */
   function empezar(caso) { R.caso = caso; R.tipo = ''; limpiar(); pintarTipos(); window.scrollTo(0, 0); }
-  function limpiar() { R.E = null; vivo = turnoDe = null; R.ley = null; R.leyes = null; R.ab = {}; R.mas = {}; R.sosp = {}; R.hilo = []; R.veo = ''; R.obs = null; R.vistas = {}; R.falla = ''; guardar(); }
+  function limpiar() { R.E = null; vivo = turnoDe = null; R.ley = null; R.leyes = null; R.ficha = null; R.corrige = false; R.ab = {}; R.mas = {}; R.sosp = {}; R.juicio = {}; R.desde = 0; R.hilo = []; R.veo = ''; R.pide = ''; R.txt = null; R.obs = null; R.vistas = {}; R.falla = ''; guardar(); }
   /* ---------- 2. qué tipo de puzzle ---------- */
   function pintarTipos() {
     root.innerHTML = '<div class="ca pe"><button class="ca-back ca-more" type="button" data-pe-a="caso">← Cambiar el caso</button>' + cabeza() + '<h1>¿Cómo quieres investigarlo?</h1><div class="ca-read-q" data-no-i18n>' + esc(R.caso.nombre || R.q) + '</div><p class="ca-lead">Cada tipo de puzzle mira fuentes distintas. El mismo caso puede mostrar otra imagen si lo armas de otra manera.</p><div class="pe-tipos">' +
@@ -99,7 +104,7 @@ window.ClioFichas = function (c) {
   function buscarLeyes(q) { var mia = R; api('/buscar?q=' + encodeURIComponent(q)).then(function (x) { return (x.resultados || []).slice(0, 6); }, function () { return []; }).then(function (l) { if (R !== mia) return; R.leyes = l; guardar(); if (enRuta() && R.tipo === 'ley' && !R.ley) pintarLeyes(); }); }
   var turnoDe = null;   // si la persona cambia de caso, la búsqueda anterior se detiene
   function trabajar() {
-    var mia = R, yo = turnoDe = {}, v = vivo = P.investigar({ api: api, puzzle: R.tipo, ley: R.ley, pregunta: R.q, caso: R.caso, hoy: c.hoy, previo: R.E, sanciones: LDModulos.activo('clio-sanciones'), sigue: function () { return R === mia && turnoDe === yo; }, aviso: function (E) { if (R === mia) { R.E = E; refrescar(); } } });
+    var mia = R, yo = turnoDe = {}, v = vivo = P.investigar({ api: api, puzzle: R.tipo, ley: R.ley, ficha: R.ficha, pregunta: R.q, caso: R.caso, hoy: c.hoy, previo: R.E, sanciones: LDModulos.activo('clio-sanciones'), sigue: function () { return R === mia && turnoDe === yo; }, aviso: function (E) { if (R === mia) { R.E = E; refrescar(); } } });
     R.E = v.E;
     v.listo.then(function () { if (R !== mia) return; guardar(); refrescar(); }, function (e) { if (R !== mia || turnoDe !== yo) return; R.E = null; vivo = null; R.falla = LDEspera.texto(e); if (enRuta()) pintar(); });
   }
@@ -107,15 +112,18 @@ window.ClioFichas = function (c) {
   function doc(e) { return R.E.docs[e.n] || {}; }
   function cuando(e) { var d = doc(e); return (e.anio ? '<span data-no-i18n>' + e.ini.slice(0, 4) + '</span>' : e.mes ? '<span data-no-i18n>' + e.ini.slice(5, 7) + '/' + e.ini.slice(0, 4) + '</span>' : c.fecha(e.ini)) + (e.publicada && !d.confirmada ? ' <span>(fecha sin confirmar)</span>' : ''); }
   function dicho(e) { return e.que || '«' + X.corta(e.cita, 240) + '»'; }
+  function sello(e) { return e.etapa ? '<p class="pe-etapa"><span>En qué etapa está, según esta fuente:</span> <b>' + e.etapa + '</b></p>' : ''; }
   function claseDe(e) { return e.tipo === 'version' ? 'version' : doc(e).clase || 'prensa'; }
   function mini(e) { return '<p class="pe-mini"><span data-no-i18n lang="es">«' + esc(X.corta(e.cita, 220)) + '»</span> <a href="' + esc(doc(e).url) + '" target="_blank" rel="noopener" data-no-i18n>' + esc(e.medio) + ', ' + cuando(e) + ' ↗</a></p>'; }
 
   function enHilo(id) { for (var i = 0; i < R.hilo.length; i++) if (R.hilo[i].id === id) return i + 1; return 0; }
+  // A la vista, lo propio de esta pieza. Lo que sirve para leerla mejor se abre con «Mirarla de cerca».
+  var LUPA = [['cita', 'La fuente'], ['cuando', 'La fecha'], ['leer', 'Cómo leerla'], ['porque', '¿Por qué aquí?']];
   function botones(e) {
-    var l = []; if (e.lobby) l.push(['lobby', 'De qué hablaron']); if (e.pagos && e.pagos.length > 1) l.push(['pagos', 'Ver el detalle']); if (e.reunion && e.silencio) l.push(['silencio', 'Lo que no dice']); l.push(['cita', 'La fuente'], ['cuando', 'La fecha']);
+    var l = []; if (e.reunion && e.silencio) l.push(['silencio', 'Lo que no dice']); if (e.lobby) l.push(['lobby', 'De qué hablaron']); if (e.pagos && e.pagos.length > 1) l.push(['pagos', 'Ver el detalle']);
     if (e.distintos && e.distintos.length) l.push(['distintos', 'Quiénes votaron distinto']);
     if (e.tipo === 'version') l.push(['contra', 'Con qué compararla']);
-    l.push(['leer', 'Cómo leerla'], ['porque', '¿Por qué aquí?'], ['raro', R.sosp[e.id] ? '✓ Me huele raro' : 'Me huele raro']); return l;
+    l.push(['raro', R.sosp[e.id] ? '✓ Me huele raro' : 'Me huele raro']); return l;
   }
   function ojo(t, v) { return '<p class="pe-ojo"><b>Para armar:</b> <span>' + t + '</span>' + (v ? ' <span data-no-i18n>«' + esc(v) + '»</span>' : '') + '</p>'; }
   function abierto(e, b, g) {
@@ -128,7 +136,7 @@ window.ClioFichas = function (c) {
     if (b === 'leer') return '<p><b>' + LEER[k][0] + '</b></p><p>' + LEER[k][1] + '</p>' + ojo(OJO_CLASE[k]);
     if (b === 'cita') {
       m = e.cita.match(/presunt[a-z]*|supuest[a-z]*|habrían?|podrían?|preliminar[a-z]*/i);
-      return (e.quien ? '<p class="pe-sub"><span>Lo dice o lo hizo:</span> <span data-no-i18n>' + esc(e.quien) + '</span></p>' : '') + '<p class="pe-sub">' + (d.clase === 'registro' ? '' : e.titular ? 'Es el titular. Abre el original para leer el resto.' : d.abierta ? 'Abrí la página: la frase sale de ahí.' : 'No pude abrir la página. El texto me lo entregó el buscador: ábrela antes de compartir.') + '</p><p><a href="' + esc(d.url) + '" target="_blank" rel="noopener">Abrir el original ↗</a></p>' +
+      return (e.quien ? '<p class="pe-sub"><span>Lo dice o lo hizo:</span> <span data-no-i18n>' + esc(e.quien) + '</span></p>' : '') + '<p class="pe-sub">' + (d.clase === 'registro' ? '' : e.titular ? 'Es el titular original. Abre la página para leer el resto.' : d.abierta ? 'Abrí la página: la frase sale de ahí.' : 'No pude abrir la página. El texto me lo entregó el buscador: ábrela antes de compartir.') + '</p><p><a href="' + esc(d.url) + '" target="_blank" rel="noopener">Abrir el original ↗</a></p>' +
         (m ? ojo('La fuente no lo da por seguro. No pierdas esta palabra:', m[0]) : /\d/.test(e.cita.replace(/\b(19|20)\d\d\b|\d{1,2} de [a-z]+|N[°º] ?\d+/gi, '')) ? ojo('Trae un número. Cópialo tal cual y di de cuándo es.') : ojo('Usa solo lo que dice la frase exacta, no lo que imaginas que quiso decir.'));
     }
     if (b === 'cuando') return '<p>' + (e.publicada ? (d.confirmada ? '<span>Esta es la fecha en que se publicó:</span> ' : '<span>El buscador dice esta fecha, y no pude confirmarla en la página:</span> ') : '<span>La fecha está escrita en la frase:</span> ') + cuando(e) + '.</p>' + (!e.publicada && d.fecha && d.fecha !== e.ini ? '<p class="pe-sub"><span>Se publicó el</span> ' + c.fecha(d.fecha) + '.</p>' : '') + ojo(e.publicada ? 'Lo que cuenta pudo pasar antes. Revisa el original si la fecha es importante para tu puzzle.' : 'Ordena tu puzzle por la fecha en que pasó, no por la de la noticia.');
@@ -139,18 +147,19 @@ window.ClioFichas = function (c) {
     return '<ul class="ct-hechos">' + e.lobby.map(function (r) { return '<li><span class="ca-date">' + c.fecha(r.fecha) + '</span> <span data-no-i18n lang="es">' + esc(X.corta(r.con, 130)) + (r.materia ? '. «' + esc(X.corta(r.materia, 200)) + '»' : '') + '</span> <a href="https://www.infolobby.cl/Ficha/Audiencia/' + esc(r.id) + '" target="_blank" rel="noopener">InfoLobby ↗</a></li>'; }).join('') + '</ul>' + ojo('Reunirse con una autoridad es legal y no prueba nada por sí solo.');
   }
   function ficha(id, g) {
-    var e = ev(id); if (!e) return ''; var k = claseDe(e), ab = R.ab[id], d = doc(e), h = enHilo(id);
-    return '<article class="pe-f pe-f--' + k + (h ? ' pe-f--mia' : '') + '" id="f-' + id + '"><p class="pe-k">' + CLASE[k] + '</p><h3 data-no-i18n lang="es">' + esc(dicho(e)) + '</h3>' + (e.que && !e.titular && e.cita !== e.que ? '<p class="pe-frase" data-no-i18n lang="es">«' + esc(X.corta(e.cita, 260)) + '»</p>' : '') + '<p class="pe-sub"><span data-no-i18n>' + esc(d.medio || '') + '</span> · ' + cuando(e) + '</p>' + (e.dice ? '<p class="pe-dice">' + e.dice + '</p>' : '') + (e.pausa ? '<p class="pe-hueco"><span>Antes de esto no hay nada registrado durante:</span> <span data-no-i18n>' + esc(e.pausa) + '</span></p>' : '') + (e.silencio ? '<p class="pe-hueco">El registro no menciona el problema.</p>' : '') +
-      '<div class="pe-b">' + botones(e).map(function (b) { return '<button type="button" data-pe-b="' + b[0] + '" data-pe-f="' + id + '" aria-expanded="' + (ab === b[0]) + '" aria-controls="x-' + id + '">' + b[1] + '</button>'; }).join('') + '</div>' +
-      '<div class="pe-x" id="x-' + id + '"' + (ab ? '' : ' hidden') + '>' + (ab ? abierto(e, ab, g) : '') + '</div>' +
-      '<div class="pe-pie"><button type="button" class="clio-btn pe-mete" data-pe-h="' + id + '" aria-pressed="' + !!h + '">' + (h ? '✓ En tu puzzle' : '+ Poner en mi puzzle') + '</button><button type="button" class="ca-more" data-pe-hilo="' + id + '">Buscar más sobre esto</button></div></article>';
+    var e = ev(id); if (!e) return ''; var k = claseDe(e), ab = R.ab[id], d = doc(e), h = enHilo(id), cerca = !!(R.cerca || {})[id] || LUPA.some(function (b) { return b[0] === ab; });
+    function fila(l) { return l.map(function (b) { return '<button type="button" data-pe-b="' + b[0] + '" data-pe-f="' + id + '" aria-expanded="' + (ab === b[0]) + '" aria-controls="x-' + id + '">' + b[1] + '</button>'; }).join(''); }
+    return '<article class="pe-f pe-f--' + k + (h ? ' pe-f--mia' : '') + '" id="f-' + id + '"><p class="pe-k">' + CLASE[k] + '</p><h3 data-no-i18n lang="es">' + esc(dicho(e)) + '</h3>' + (e.que && !e.titular && e.cita !== e.que ? '<p class="pe-frase" data-no-i18n lang="es">«' + esc(X.corta(e.cita, 260)) + '»</p>' : '') + '<p class="pe-sub"><span data-no-i18n>' + esc(d.medio || '') + '</span> · ' + cuando(e) + '</p>' + sello(e) + (e.dice ? '<p class="pe-dice">' + e.dice + '</p>' : '') + (e.pausa ? '<p class="pe-hueco"><span>Antes de esto no hay nada registrado durante:</span> <span data-no-i18n>' + esc(e.pausa) + '</span></p>' : '') + (e.silencio ? '<p class="pe-hueco">El registro no menciona el problema.</p>' : '') +
+      '<div class="pe-pie"><button type="button" class="clio-btn pe-mete" data-pe-h="' + id + '" aria-pressed="' + !!h + '">' + (h ? '✓ En tu puzzle' : '+ Poner en mi puzzle') + '</button></div>' +
+      '<div class="pe-b">' + fila(botones(e)) + '<button type="button" data-pe-cerca="' + id + '" aria-expanded="' + cerca + '">Mirarla de cerca</button></div>' + (cerca ? '<div class="pe-b pe-lupa">' + fila(LUPA) + '<button type="button" data-pe-hilo="' + id + '">Buscar más sobre esto</button></div>' : '') +
+      '<div class="pe-x" id="x-' + id + '"' + (ab ? '' : ' hidden') + '>' + (ab ? abierto(e, ab, g) : '') + '</div></article>';
   }
   function buscandoHtml(t) { return '<p class="pe-busca" role="status"><i aria-hidden="true"></i><span>' + t + '</span></p>'; }
 
   function cuerpo(k) {
-    var G = R.E.grupos[k], l = G.fichas, n = R.mas[k] ? l.length : 4;
-    return l.slice(0, n).map(function (id) { return ficha(id, k); }).join('') + (l.length > n ? '<button type="button" class="ca-more pe-mas" data-pe-mas="' + k + '"><span>Más piezas:</span> ' + (l.length - n) + '</button>' : '') +
-      (G.estado === 'espera' || G.estado === 'va' ? buscandoHtml(l.length ? 'Puede llegar alguna más…' : 'Buscando piezas…') : l.length ? '' : G.estado === 'falla' ? '<div class="ca-note"><p>Algunas búsquedas o lecturas fallaron, así que no puedo decirte si hay algo aquí. Prueba de nuevo en un rato.</p></div>' : '<p class="pe-nota">' + Pre(k)[3] + '</p>') + (k === 'raro' && R.E.fin && R.E.sinRespuesta ? '<p class="pe-nota">Estas piezas nombran a una autoridad y no encontré qué respondió. Búscalo antes de contarlo: falta escuchar un lado.</p>' : '') + (k === 'recibe' && R.E.sinPagos ? '<p class="pe-nota"><span>No están entre los mayores proveedores del Estado este año:</span> <span data-no-i18n>' + esc(R.E.sinPagos) + '</span>. <span>Eso no prueba que no reciban plata pública.</span></p>' : '');
+    var G = R.E.grupos[k], l = G.fichas, x = G.mas;
+    return l.map(function (id) { return ficha(id, k); }).join('') + (x.length ? (R.mas[k] ? x.map(function (id) { return ficha(id, k); }).join('') : '<button type="button" class="ca-more pe-mas" data-pe-mas="' + k + '"><span>Ver más de los registros:</span> ' + x.length + '</button>') : '') +
+      (G.estado === 'espera' || G.estado === 'va' ? buscandoHtml(l.length ? 'Puede llegar alguna más…' : 'Buscando piezas…') : l.length ? '' : G.estado === 'falla' ? '<div class="ca-note"><p>Algunas búsquedas o lecturas fallaron, así que no puedo decirte si hay algo aquí. Prueba de nuevo en un rato.</p></div>' : '<p class="pe-nota">' + Pre(k)[3] + '</p>') + (k === 'recibe' && R.E.sinPagos ? '<p class="pe-nota"><span>No están entre los mayores proveedores del Estado este año:</span> <span data-no-i18n>' + esc(R.E.sinPagos) + '</span>. <span>Eso no prueba que no reciban plata pública.</span></p>' : '');
   }
   function pedidosHtml() {
     return R.E.pedidos.map(function (p) { return '<section class="pe-g"><h2 data-no-i18n>' + esc(p.texto) + '</h2>' + (p.estado === 'espera' ? buscandoHtml('Voy a buscarlo. Son unos 20 segundos: puedes seguir leyendo.') : p.estado === 'listo' ? p.fichas.map(function (id) { return ficha(id, 'paso'); }).join('') : '<p>' + (p.estado === 'nada' ? 'Busqué en la prensa y en los organismos públicos y no encontré nada que lo responda. Prueba con otras palabras.' : 'Ahora no pude buscarlo. Intenta de nuevo en un rato.') + '</p>') + '</section>'; }).join('');
@@ -159,25 +168,64 @@ window.ClioFichas = function (c) {
     return '<form id="pePideF" class="pe-pide"><label class="ca-lab" for="pePide">¿Te falta una pieza? Pídela</label><div class="pe-pide-l"><input type="text" id="pePide" minlength="4" maxlength="160" required placeholder="' + esc(window.LDI18N ? LDI18N.t('¿Y qué hizo la municipalidad?') : '¿Y qué hizo la municipalidad?') + '"><button class="clio-btn" type="submit">Buscar</button></div></form><p><a href="' + ruta('mapa') + '">Ver el mapa de la mesa</a></p>';
   }
   function barra() {
-    var n = R.hilo.length;
-    return '<p><b>Tu puzzle</b> <span>' + (n ? 'Piezas:' : 'Elige las piezas que te llamen la atención.') + '</span>' + (n ? ' <span data-no-i18n>' + n + '</span>' : '') + '</p>' + (n ? '<a class="clio-btn clio-btn--primary" href="' + ruta('armar') + '">' + (n > 1 ? 'Armar mi puzzle' : 'Ver mi puzzle') + '</a>' : '');
+    var n = R.hilo.length, S = P.sello(R.E, R.hilo.map(function (x) { return x.id; }), R.juicio);
+    return '<p><b>Tu puzzle</b> <span>' + (n ? 'Piezas:' : 'Elige las piezas que te llamen la atención.') + '</span>' + (n ? ' <span data-no-i18n>' + n + '</span>' : '') + (S.revisadas > n ? ' · <span>Revisadas:</span> <span data-no-i18n>' + S.revisadas + '</span>' : '') + '</p>' + (n ? '<a class="clio-btn clio-btn--primary" href="' + ruta('armar') + '">' + (n > 1 ? 'Armar mi puzzle' : 'Ver mi puzzle') + '</a>' : '');
+  }
+
+  /* ---------- la bandeja: más noticias, atrás o adelante en el tiempo ---------- */
+  function libres() { return R.E.bandeja.filter(function (i) { return !R.juicio[i] && !enHilo(i) && ev(i); }); }
+  function carta(id) {
+    var e = ev(id); if (!e) return ''; var k = claseDe(e), j = R.juicio[id];
+    return '<li class="pe-carta pe-f--' + k + '" id="c-' + id + '"><p class="pe-sub"><b>' + CLASE[k] + '</b> · <span data-no-i18n>' + esc(e.medio) + '</span> · ' + cuando(e) + '</p><h3 data-no-i18n lang="es">' + esc(dicho(e)) + '</h3>' + (e.que && !e.titular ? '<p class="pe-frase" data-no-i18n lang="es">«' + esc(X.corta(e.cita, 220)) + '»</p>' : '') + sello(e) + '<p><a href="' + esc(doc(e).url) + '" target="_blank" rel="noopener">Leer el original ↗</a></p>' +
+      '<div class="pe-juicio" role="group" aria-label="¿Qué haces con ella?"><button type="button" data-pe-usa="' + id + '">Usar</button><button type="button" data-pe-duda="' + id + '" aria-pressed="' + (j === 'duda') + '">En duda</button><button type="button" data-pe-no="' + id + '" aria-pressed="' + (j === 'no') + '">Descartar</button></div></li>';
+  }
+  function dibujo() {
+    // Cada punto es una pieza en su fecha. Los llenos son los de tu puzzle.
+    var l = P.gruposDe(R.E).reduce(function (a, k) { return a.concat(R.E.grupos[k].fichas); }, []).concat(R.E.bandeja, R.hilo.map(function (x) { return x.id; })).filter(function (i, n, z) { return z.indexOf(i) === n; }).map(ev).filter(function (e) { return e && !e.anio && R.juicio[e.id] !== 'no'; }), corta = c.hoy(1500), T = R.E.tramos; l = l.filter(function (e) { return e.ini >= corta || enHilo(e.id); }); if (l.length < 2) return '';
+    var a = T.map(function (t) { return t.desde; }).concat(l.map(function (e) { return e.ini; })).sort()[0], b = c.hoy(0), t0 = Date.parse(a), w = Date.parse(b) - t0 || 1, A = T[R.E.tramo] || { desde: a, hasta: b }, x = function (f) { return Math.max(0, Math.min(100, (Date.parse(f) - t0) / w * 100)); };
+    return '<div class="pe-linea" role="img" aria-label="Línea de tiempo con tus piezas"><i class="pe-tramo" style="inset-inline-start:' + x(A.desde).toFixed(1) + '%;width:' + Math.max(2, x(A.hasta) - x(A.desde)).toFixed(1) + '%"></i>' + l.map(function (e) { return '<i class="pe-punto pe-f--' + claseDe(e) + (enHilo(e.id) ? ' si' : '') + '" style="inset-inline-start:' + x(e.ini).toFixed(1) + '%"></i>'; }).join('') + '</div><p class="pe-ext"><span>' + c.fecha(a) + '</span><span>' + c.fecha(b) + '</span></p>';
+  }
+  function bandeja() {
+    var E = R.E; if (!E.fin) return ''; var l = libres(), n = P.TANDA, i = R.desde < l.length ? R.desde : 0, van = l.slice(i, i + n), duda = Object.keys(R.juicio).filter(function (k) { return R.juicio[k] === 'duda' && ev(k) && !enHilo(k); }), no = Object.keys(R.juicio).filter(function (k) { return R.juicio[k] === 'no' && ev(k); }), A = E.tramos[E.tramo] || {}, Z = E.ultimaTanda, quedan = P.AMPLIACIONES - E.ampliaciones;
+    return '<section class="pe-g pe-band" id="g-mas"><h2 tabindex="-1">Más noticias: aquí la investigación se vuelve tuya</h2><p class="pe-voz">Revisa las que quieras, de la época que quieras. Dos personas con las mismas piezas pueden llegar a historias distintas.</p>' + dibujo() +
+      (E.ampliando ? buscandoHtml(/^\d/.test(E.ampliando) ? 'Buscando en esas fechas…' : E.ampliando === 'atras' ? 'Yendo más atrás…' : 'Yendo más adelante…') : (R.fallaMas ? '<p class="pe-nota">' + esc(R.fallaMas) + '</p>' : Z ? '<p class="pe-nota" role="status">' + (Z.n ? '<span>Noticias nuevas:</span> <b data-no-i18n>' + Z.n + '</b>. ' : '<span>No encontré nada nuevo.</span> ') + '<span>Busqué entre</span> ' + c.fecha(Z.desde) + ' <span>y</span> ' + c.fecha(Z.hasta) + '. ' + (Z.n ? '' : '<span>Eso no prueba que no se publicara nada: el buscador no tiene todas las noticias antiguas.</span>') + '</p>' : '')) +
+      (van.length ? '<ul class="pe-cartas">' + van.map(carta).join('') + '</ul>' + (l.length > n ? '<button type="button" class="ca-more pe-mas" data-pe-a="otras"><span>Ver otras. Quedan sin revisar:</span> ' + (l.length - van.length) + '</button>' : '') : '<p class="pe-nota">Ya revisaste todas las que tengo. Puedes ir más atrás o más adelante.</p>') +
+      '<div class="pe-viaje"><button type="button" class="clio-btn" data-pe-a="atras"' + (E.ampliando || quedan < 1 ? ' disabled' : '') + '>← Más atrás</button><button type="button" class="clio-btn" data-pe-a="adelante"' + (E.ampliando || quedan < 1 || !(A.hasta < c.hoy(0)) ? ' disabled' : '') + '>Más adelante →</button></div>' +
+      '<form id="peMesF" class="pe-pide-l"><label class="ca-lab" for="peMes">Ir a un mes</label><input type="month" id="peMes" min="2015-01" max="' + c.hoy(0).slice(0, 7) + '" required><button class="clio-btn" type="submit"' + (E.ampliando || quedan < 1 ? ' disabled' : '') + '>Ir</button></form><p class="pe-sub"><span>Viajes en el tiempo que te quedan en esta investigación:</span> <span data-no-i18n>' + Math.max(0, quedan) + '</span></p>' +
+      (duda.length ? '<details class="pe-sin"' + (R.abDuda ? ' open' : '') + '><summary><span>En duda:</span> <span data-no-i18n>' + duda.length + '</span></summary><ul class="pe-cartas">' + duda.map(carta).join('') + '</ul></details>' : '') + (no.length ? '<details class="pe-sin"><summary><span>Descartadas:</span> <span data-no-i18n>' + no.length + '</span></summary><p class="pe-sub">No se pierden: al final Clío mira si alguna contradice lo que concluyes.</p><ul class="pe-cartas">' + no.map(carta).join('') + '</ul></details>' : '') + '</section>';
+  }
+  function viajar(a) {
+    if (!vivo) trabajar(); var mia = R; R.fallaMas = ''; R.desde = 0;
+    vivo.mas(a).then(function (z) { if (R !== mia) return; if (z && z.fin) R.fallaMas = 'Ya estás en las noticias más nuevas.'; if (z && z.tope) R.fallaMas = 'Usaste todos los viajes en el tiempo de esta investigación.'; guardar(); refrescar(); }, function (e) { if (R !== mia) return; R.fallaMas = LDEspera.texto(e); refrescar(); });
   }
   function pintar() {
     if (R.falla) { root.innerHTML = '<div class="ca pe"><a class="ca-back" href="#">← Clío</a>' + cabeza() + '<h1>No pude seguir</h1><div class="ca-note ca-note--warn"><p>' + esc(R.falla) + '</p></div><div class="ca-actions"><button class="clio-btn clio-btn--primary" type="button" data-pe-a="otra">Volver a intentar</button></div></div>'; return; }
     if (!vivo) trabajar();
-    root.innerHTML = '<div class="ca pe"><button class="ca-back ca-more" type="button" data-pe-a="tipo">← Otro tipo de puzzle</button>' + cabeza() + '<p class="pe-tipo">' + Z.tipo(R.tipo).nombre + '</p><h1 class="cr-q" data-no-i18n>' + esc(R.ley ? X.corta(R.ley.titulo, 120) : R.caso.nombre || R.q) + '</h1><div id="peB"></div><div id="peG"></div><div id="peP"></div><div id="peF"></div><div id="peH" class="pe-barra" role="region" aria-label="Tu puzzle"></div></div>';
+    root.innerHTML = '<div class="ca pe"><button class="ca-back ca-more" type="button" data-pe-a="tipo">← Otro tipo de puzzle</button>' + cabeza() + '<p class="pe-tipo">' + Z.tipo(R.tipo).nombre + '</p><h1 class="cr-q" data-no-i18n>' + esc(R.ley ? X.corta(R.ley.titulo, 120) : R.caso.nombre || R.q) + '</h1><div id="peB"></div><div id="peG"></div><div id="peN"></div><div id="peP"></div><div id="peF"></div><div id="peH" class="pe-barra" role="region" aria-label="Tu puzzle"></div></div>';
     grupos(true);
+  }
+  // El dato propio del tema que Clío todavía no puede traer sola: se dice cuál es y dónde está.
+  function faltaDato() {
+    var l = R.E.temas.map(M.tema).filter(function (t) { return t && t.falta; }); if (!R.E.fin || !l.length || R.ley) return '';
+    return '<details class="pe-sin"><summary>Datos que tendrías que mirar tú</summary>' + l.map(function (t) { return '<p><span>' + t.falta[0] + '</span> <a href="' + t.falta[1] + '" target="_blank" rel="noopener">Abrir la página oficial ↗</a></p>'; }).join('') + '</details>';
+  }
+  function corrige() {
+    var E = R.E, C = E.claves, t = E.temas;
+    function campo(id, n, v) { return '<label class="ca-lab" for="' + id + '">' + n + '</label><input type="text" id="' + id + '" maxlength="60" value="' + esc(v || '') + '">'; }
+    function lista(id, n, v, vacio) { return '<label class="ca-lab" for="' + id + '">' + n + '</label><select id="' + id + '">' + (vacio ? '<option value="">Ninguno</option>' : '') + M.LISTA.map(function (x) { return '<option value="' + x.id + '"' + (x.id === v ? ' selected' : '') + '>' + x.nombre + '</option>'; }).join('') + '</select>'; }
+    return '<form id="peCorrF" class="pe-bordes"><h2>Corrige lo que entendí</h2>' + lista('coT1', 'Tema', t[0]) + lista('coT2', 'Segundo tema, si toca dos', t[1], true) + campo('coE', R.tipo === 'dinero' ? 'Empresa o institución' : 'Parte señalada', E.empresas[0]) + campo('coO', R.tipo === 'dinero' ? 'Organismo público' : 'Quién está a cargo', C.organismo) + campo('coL', 'Dónde', C.lugar) + '<p class="pe-sub">Clío volverá a buscar con estos datos. Las piezas de tu puzzle se pierden.</p><div class="ca-actions"><button class="clio-btn clio-btn--primary" type="submit">Buscar de nuevo</button><button class="clio-btn" type="button" data-pe-a="nocorregir">Dejarlo así</button></div></form>';
   }
   // Los bordes: lo primero que se arma. Dónde y cuándo empezó, quiénes están y dónde se buscó.
   function bordes() {
-    var E = R.E, C = E.claves, ini = E.eventos.filter(function (e) { return e.tipo === 'inicio' && !e.publicada && !e.anio; }).sort(function (a, b) { return a.ini.localeCompare(b.ini); })[0], ks = Object.keys(E.sitios), con = ks.filter(function (k) { return E.sitios[k]; }), sin = ks.filter(function (k) { return !E.sitios[k]; });
+    var E = R.E, C = E.claves, ini = E.eventos.filter(function (e) { return e.tipo === 'inicio'; })[0], ks = Object.keys(E.sitios), con = ks.filter(function (k) { return E.sitios[k]; }), sin = ks.filter(function (k) { return !E.sitios[k]; });
     function fila(t, v) { return '<div><dt>' + t + '</dt><dd>' + v + '</dd></div>'; }
-    return '<section class="pe-bordes"><h2>Los bordes</h2><p class="pe-voz">Como en todo puzzle, conviene partir por los bordes.</p><dl>' + (R.ley ? fila('Proyecto', '<span>Boletín</span> <span data-no-i18n>' + esc(R.ley.boletin) + '</span>') : R.tipo === 'dinero' ? '' : fila('Cuándo empezó', ini ? cuando(ini) : '<span>Todavía no lo sé</span>')) +
+    if (R.corrige) return corrige();
+    return '<section class="pe-bordes"><h2>Los bordes</h2><p class="pe-voz">Esto es lo que entendí. Si algo está mal, corrígelo: de aquí dependen las fuentes.</p><dl>' + (E.temas.length ? fila('Tema', E.temas.map(function (t) { return '<span>' + M.tema(t).nombre + '</span>'; }).join(' + ')) : '') + (R.ley ? fila('Proyecto', '<span>Boletín</span> <span data-no-i18n>' + esc(R.ley.boletin) + '</span>') : R.tipo === 'dinero' ? '' : fila('Cuándo empezó', ini ? cuando(ini) : E.fin ? '<span>No lo encontré escrito en las noticias</span>' : '<span>Todavía no lo sé</span>')) +
       (E.ley ? (E.ultimoPaso ? fila('Último paso registrado', c.fecha(E.ultimoPaso)) : '') : (E.empresas.length ? fila(R.tipo === 'dinero' ? 'Empresa o institución' : 'Parte señalada', '<span data-no-i18n>' + esc(E.empresas.join(', ')) + '</span>') : '') + (C.organismo ? fila(R.tipo === 'dinero' ? 'Organismo público' : 'Quién está a cargo', '<span data-no-i18n>' + esc(C.organismo) + '</span>') : '') + (C.lugar || C.faena ? fila('Dónde', '<span data-no-i18n>' + esc([C.faena, C.lugar].filter(Boolean).join(', ')) + '</span>') : '')) +
-      (ks.length ? fila('Fuentes propias de este puzzle', (con.length ? '<span>Con piezas:</span> <span data-no-i18n>' + con.map(function (k) { return esc(k) + ' (' + E.sitios[k] + ')'; }).join(', ') + '</span>. ' : '') + (!E.fin ? '<span>Buscando…</span>' : sin.length ? '<details class="pe-sin"><summary>También busqué en otras y no encontré nada útil</summary><span data-no-i18n>' + esc(sin.join(', ')) + '</span></details>' : '')) : '') + '</dl>' + (E.ley && E.ultimoPaso && !E.esLey && (Date.parse(c.hoy(0)) - Date.parse(E.ultimoPaso)) / 864e5 > 180 ? '<p class="pe-nota">El registro abierto no trae pasos posteriores. No significa que el proyecto esté detenido: puede haber avances que esta fuente no tiene.</p>' : '') + (E.lobbyAtrasado ? '<p class="pe-nota">El registro abierto de lobby llega con semanas de retraso: todavía no trae reuniones posteriores al comienzo del problema. Puede haberlas.</p>' : '') + (E.sinBusquedas ? '<p class="pe-nota" data-no-i18n>' + esc(E.sinBusquedas) + '</p>' : '') + '</section>';
+      '</dl>' + (ks.length ? '<details class="pe-sin"><summary>' + (E.fin ? 'Dónde busqué' : 'Dónde estoy buscando') + '</summary>' + (con.length ? '<p><span>Con piezas:</span> <span data-no-i18n>' + con.map(function (k) { return esc(k) + ' (' + E.sitios[k] + ')'; }).join(', ') + '</span></p>' : '') + (E.fin && sin.length ? '<p><span>También busqué aquí y no encontré nada útil:</span> <span data-no-i18n>' + esc(sin.join(', ')) + '</span></p>' : '') + '</details>' : '') + (E.ley && E.ultimoPaso && !E.esLey && (Date.parse(c.hoy(0)) - Date.parse(E.ultimoPaso)) / 864e5 > 180 ? '<p class="pe-nota">El registro abierto no trae pasos posteriores. No significa que el proyecto esté detenido: puede haber avances que esta fuente no tiene.</p>' : '') + (E.lobbyAtrasado ? '<p class="pe-nota">El registro abierto de lobby llega con semanas de retraso: todavía no trae reuniones posteriores al comienzo del problema. Puede haberlas.</p>' : '') + (E.sinIA ? '<p class="pe-nota">La IA no respondió, así que esta vez ordené las piezas por palabras y por fecha. Puede haber alguna menos útil.</p>' : '') + faltaDato() + (E.sinBusquedas ? '<p class="pe-nota" data-no-i18n>' + esc(E.sinBusquedas) + '</p>' : '') + (R.ley || !E.temas.length && !E.fin ? '' : '<button type="button" class="ca-more" data-pe-a="corregir">Corregir esto</button>') + '</section>';
   }
   function tablero() {
-    return '<ul class="pe-tablero" aria-label="Qué preguntas ya tienen piezas">' + P.gruposDe(R.E).map(function (k) { var n = R.hilo.filter(function (x) { return R.E.grupos[k].fichas.indexOf(x.id) >= 0; }).length; return '<li class="' + (n ? 'si' : 'no') + '"><button type="button" data-pe-ver="' + k + '"><span>' + Pre(k)[1] + '</span><b>' + (n ? '<span data-no-i18n>' + n + '</span>' : 'Hueco') + '</b></button></li>'; }).join('') + '</ul>';
+    return '<ul class="pe-tablero" aria-label="Qué preguntas ya tienen piezas">' + P.gruposDe(R.E).map(function (k) { var n = R.hilo.filter(function (x) { var G = R.E.grupos[k]; return G.fichas.indexOf(x.id) >= 0 || G.mas.indexOf(x.id) >= 0; }).length; return '<li class="' + (n ? 'si' : 'no') + '"><button type="button" data-pe-ver="' + k + '"><span>' + Pre(k)[1] + '</span><b>' + (n ? '<span data-no-i18n>' + n + '</span>' : 'Hueco') + '</b></button></li>'; }).join('') + '</ul>';
   }
   var pintado = {};
   function grupos(todo) {
@@ -187,13 +235,13 @@ window.ClioFichas = function (c) {
       // Solo se vuelve a escribir lo que cambió: la persona puede estar leyendo ahí.
       var h = cuerpo(k); if (pintado[k] !== h) { pintado[k] = h; s.querySelector('.pe-c').innerHTML = h; }
     });
-    [['peB', bordes()], ['peP', pedidosHtml()], ['peF', pie()], ['peH', barra()]].forEach(function (x) { var s = document.getElementById(x[0]), i = s.querySelector('input'), v = i && i.value, f = i && document.activeElement === i; if (pintado[x[0]] === x[1]) return; pintado[x[0]] = x[1]; s.innerHTML = x[1]; if (v) { i = s.querySelector('input'); i.value = v; if (f) i.focus({ preventScroll: true }); } });
+    [['peB', bordes()], ['peN', bandeja()], ['peP', pedidosHtml()], ['peF', pie()], ['peH', barra()]].forEach(function (x) { var s = document.getElementById(x[0]), i = s.querySelector('input:not([type=month])'), v = i && i.value, f = i && document.activeElement === i; if (pintado[x[0]] === x[1] || x[0] === 'peB' && R.corrige && document.getElementById('peCorrF')) return; pintado[x[0]] = x[1]; s.innerHTML = x[1]; if (v && x[0] === 'peF') { i = s.querySelector('input'); i.value = v; if (f) i.focus({ preventScroll: true }); } });
   }
   function refrescar() { if (enRuta() && R.caso) grupos(); }
   function irA(id) { var s = document.getElementById(id); if (!s) return; s.scrollIntoView({ block: 'start' }); var h = s.querySelector('h2, h3'); if (h) { h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); } }
 
   /* ---------- 3. el hilo: aquí trabaja la persona ---------- */
-  var TOBS = { sospecha: 'Para comprobar tu sospecha', fecha: 'Esta fecha no calza', lados: 'Aquí hay un hueco', logica: 'Aquí puede haber una pieza forzada', palabra: 'Cuida esta palabra', cifra: 'Revisa este número', tiempo: 'Mira el tiempo que pasó', publico: 'Piensa en quien te escucha', contradiccion: 'Estas piezas no calzan', falta: 'Esta pieza quedó en la mesa', fuerte: 'Esto está bien logrado' };
+  var TOBS = { sospecha: 'Para comprobar tu sospecha', fecha: 'Esta fecha no calza', lados: 'Aquí hay un hueco', logica: 'Aquí puede haber una pieza forzada', salto: 'Aquí hay un salto', sesgo: 'Dejaste esto fuera', error: 'Compara esto con su fuente', palabra: 'Cuida esta palabra', cifra: 'Revisa este número', tiempo: 'Mira el tiempo que pasó', publico: 'Piensa en quien te escucha', contradiccion: 'Estas piezas no calzan', falta: 'Esta pieza quedó en la mesa', fuerte: 'Esto está bien logrado' };
   function pintarHilo() {
     if (!vivo) trabajar(); R.hilo = R.hilo.filter(function (x) { return ev(x.id); });
     var n = R.hilo.length;
@@ -204,29 +252,46 @@ window.ClioFichas = function (c) {
           '<div class="pe-paso pe-f--' + claseDe(e) + '"><p class="pe-sub">' + cuando(e) + ' · <span data-no-i18n>' + esc(e.medio) + '</span></p><p class="pe-idea" data-no-i18n lang="es">' + esc(dicho(e)) + '</p>' + (R.sosp[x.id] ? '<p class="pe-huele"><b>Me huele raro:</b> <span data-no-i18n>' + esc(R.sosp[x.id]) + '</span></p>' : '') + '<div class="pe-mueve">' + (i ? '<button type="button" class="ca-more" data-pe-sube="' + i + '">↑ Subir</button>' : '') + (i < n - 1 ? '<button type="button" class="ca-more" data-pe-sube="' + (i + 1) + '" data-pe-de="' + i + '">↓ Bajar</button>' : '') + '<button type="button" class="ca-more" data-pe-ir="' + x.id + '">Ver la pieza</button><button type="button" class="ca-more" data-pe-saca="' + x.id + '">Quitar</button></div></div></li>';
       }).join('') + '</ol>' : '<p class="pe-nota">Todavía no pones piezas. Vuelve a la mesa y elige al menos dos.</p>') +
       (n === 1 ? '<p class="pe-nota">Con una sola pieza no se ve ninguna imagen. Elige al menos otra.</p>' : '') +
-      (n > 1 ? '<label class="ca-lab" for="peVeo">¿Qué imagen ves?</label><p class="pe-sub">Cuéntalo con tus palabras. Lo que piensas tú es lo más importante de esta página.</p><textarea id="peVeo" rows="5" maxlength="700">' + esc(R.veo) + '</textarea><p class="ca-lab" id="peQuien">¿A quién se lo vas a contar?</p><div class="ca-ex" role="group" aria-labelledby="peQuien">' + PUBLICO.map(function (p) { return '<button type="button" class="ca-chip" data-pe-pub="' + p[0] + '" aria-pressed="' + (R.publico === p[0]) + '">' + p[1] + '</button>'; }).join('') + '</div><div class="ca-actions"><button class="clio-btn clio-btn--primary" type="button" data-pe-a="revisar">' + (R.obs ? 'Mirar otra vez' : 'Pedirle a Clío que mire si calzan') + '</button></div><p class="ca-save" id="peVeoM" aria-live="polite" style="text-align:start"></p>' : '') +
+      (n > 1 ? '<label class="ca-lab" for="peVeo">¿Qué imagen ves?</label><p class="pe-sub">Cuéntalo con tus palabras. Lo que piensas tú es lo más importante de esta página.</p><textarea id="peVeo" rows="5" maxlength="700">' + esc(R.veo) + '</textarea><p class="ca-lab" id="peQuien">¿A quién se lo vas a contar?</p><div class="ca-ex" role="group" aria-labelledby="peQuien">' + PUBLICO.map(function (p) { return '<button type="button" class="ca-chip" data-pe-pub="' + p[0] + '" aria-pressed="' + (R.publico === p[0]) + '">' + p[1] + '</button>'; }).join('') + '</div>' + pasoTexto() : '') +
       '<div id="peO" aria-live="polite">' + obsHtml() + '</div></div>';
+  }
+  // Dos momentos de la IA, separados: primero ordena lo que armó la persona; después, sin saber quién lo escribió, lo evalúa.
+  function textoDe(T) { return T.parrafos.map(function (p) { return p.texto; }).join('\n\n'); }
+  function pasoTexto() {
+    var T = R.txt;
+    return '<section class="pe-g" id="peT"><h2 tabindex="-1">Tu texto</h2><p class="pe-voz">Clío ordena tus piezas en un texto. No agrega datos ni opina: lo que tú ves va aparte, con tus palabras.</p><label class="ca-lab" for="pePideT">Indicaciones, si quieres</label><input type="text" id="pePideT" maxlength="300" value="' + esc(R.pide || '') + '" placeholder="' + esc(window.LDI18N ? LDI18N.t('Más corto, o parte por el informe') : 'Más corto, o parte por el informe') + '">' +
+      '<div class="ca-actions"><button class="clio-btn' + (T && T.txt ? '' : ' clio-btn--primary') + '" type="button" data-pe-a="redactar"' + (T && T.estado === 'espera' ? ' disabled' : '') + '>' + (T && T.txt ? 'Escribirlo de nuevo' : 'Ordenar en un texto') + '</button></div><p class="ca-save" id="peVeoM" aria-live="polite" style="text-align:start"></p>' +
+      (T && T.estado === 'espera' ? buscandoHtml('Ordenando tus piezas…') : T && T.estado === 'falla' ? '<p class="pe-nota">La IA no pudo escribirlo ahora. Puedes escribirlo tú aquí abajo, o intentar en un rato.</p>' : '') +
+      (T && T.estado !== 'espera' ? '<label class="ca-lab" for="peTexto">Corrígelo como quieras. Es tuyo.</label><textarea id="peTexto" rows="12" maxlength="4000" data-no-i18n>' + esc(T.txt || '') + '</textarea>' + (T.literal ? '<p class="pe-sub">Algunos párrafos van copiados de la fuente, porque lo que escribió la IA no pasó la revisión.</p>' : '') : '') +
+      '</section><section class="pe-g"><h2>Una mirada de afuera</h2><p class="pe-voz">Clío evalúa el resultado como si no supiera quién lo hizo: si dejaste algo fuera, si dos piezas se contradicen o si diste un salto.</p><div class="ca-actions"><button class="clio-btn' + (T && T.txt ? ' clio-btn--primary' : '') + '" type="button" data-pe-a="revisar">' + (R.obs ? 'Evaluar otra vez' : 'Evaluar mi investigación') + '</button></div></section>';
+  }
+  function paraIA(e, une) { var x = { une: une || '' }; ['id', 'n', 'cita', 'que', 'quien', 'tipo', 'ini', 'fin', 'anio', 'mes', 'publicada', 'clase', 'medio'].forEach(function (k) { if (e[k] !== undefined) x[k] = e[k]; }); return x; }
+  function hiloIA() { return R.hilo.map(function (x) { var y = paraIA(ev(x.id), x.une); y.sospecha = R.sosp[x.id] || ''; return y; }); }
+  function faltaVeo() { var t = document.getElementById('peVeo'), m = document.getElementById('peVeoM'); R.veo = t.value.trim(); if (R.veo.length > 9) return false; m.textContent = 'Escribe primero qué imagen ves.'; t.focus(); return true; }
+  function redactar() {
+    if (faltaVeo()) return; var mia = R, T = R.txt = { estado: 'espera', txt: '' }; R.pide = limpia(document.getElementById('pePideT').value); guardar(); pintarHilo(); irA('peT');
+    api('/periodista/paso', { method: 'POST', body: { paso: 'redactar', pregunta: R.q, caso: R.caso.nombre, veo: R.veo, pide: R.pide, publico: R.publico, hilo: hiloIA() } }).then(function (r) { T.txt = textoDe(r); T.literal = r.parrafos.some(function (p) { return p.literal; }); T.estado = 'listo'; }, function () { T.estado = 'falla'; }).then(function () { if (R !== mia || R.txt !== T) return; guardar(); if (enRuta('armar')) { pintarHilo(); irA('peT'); } });
   }
   function obsHtml() {
     var O = R.obs; if (!O) return '';
     var l = O.l.filter(function (o) { return !R.vistas[o.k]; });
-    return '<section class="pe-g" id="peObs"><h2 tabindex="-1">Lo que Clío ve en tu puzzle</h2><p class="pe-voz">Son observaciones, no correcciones. Tú decides cuáles te sirven.</p>' + l.map(function (o) {
+    return '<section class="pe-g" id="peObs"><h2 tabindex="-1">Lo que se ve desde afuera</h2><p class="pe-voz">Son observaciones, no correcciones. Tú decides cuáles te sirven. Clío solo puede evaluar lo que tú viste: no sabe si falta algo que nadie encontró.</p>' + l.map(function (o) {
       var e = o.ficha && ev(o.ficha);
       return '<article class="pe-o pe-o--' + o.tipo + '"><h3>' + TOBS[o.tipo] + '</h3><p>' + (o.ia ? '<span data-no-i18n>' + esc(o.t) + '</span>' : '<span>' + o.t + '</span>') + (o.v ? ' <b data-no-i18n>«' + esc(o.v) + '»</b>' : '') + '</p>' + (e ? '<p class="pe-ref"><span data-no-i18n lang="es">' + esc(X.corta(dicho(e), 150)) + '</span> <span class="pe-sub">(<span data-no-i18n>' + esc(e.medio) + '</span>, ' + cuando(e) + ')</span></p>' : '') +
         '<div class="pe-pie">' + (e && !enHilo(e.id) ? '<button type="button" class="clio-btn" data-pe-h="' + e.id + '">+ Poner en mi puzzle</button>' : '') + (e ? '<button type="button" class="ca-more" data-pe-ir="' + e.id + '">Ver la pieza</button>' : '') + '<button type="button" class="ca-more" data-pe-visto="' + esc(o.k) + '">Ya lo pensé</button></div></article>';
-    }).join('') + (O.estado === 'espera' ? buscandoHtml('Mirando tu puzzle completo para ver si algo no calza…') : O.estado === 'falla' ? '<p class="pe-nota">Por ahora solo pude revisar fechas, lados y palabras. Para buscar contradicciones necesito el modelo de IA más completo, y no está disponible en este momento.</p>' : l.length ? '' : '<p class="pe-nota">No veo nada más que revisar. Eso no prueba que tu conclusión sea cierta: abre las fuentes antes de compartir.</p>') +
+    }).join('') + (O.estado === 'espera' ? buscandoHtml('Leyendo tu resultado, tus piezas y lo que dejaste fuera…') : O.estado === 'falla' ? '<p class="pe-nota">Por ahora solo pude revisar fechas, lados y palabras. Para buscar sesgos y contradicciones necesito el modelo de IA más completo, y no está disponible en este momento.</p>' : l.length ? '' : '<p class="pe-nota">No veo nada más que revisar. Eso no prueba que tu conclusión sea cierta: abre las fuentes antes de compartir.</p>') +
       (O.estado === 'espera' ? '' : '<div class="ca-actions pe-fin"><a class="clio-btn clio-btn--primary" href="' + ruta('compartir') + '">Armar mi resultado para compartir</a></div>') + '</section>';
   }
   function pedirRevision() {
-    var m = document.getElementById('peVeoM'), t = document.getElementById('peVeo'); R.veo = t.value.trim(); if (R.veo.length < 10) { m.textContent = 'Escribe primero qué imagen ves.'; t.focus(); return; }
+    if (faltaVeo()) return; var tx = document.getElementById('peTexto'); if (tx && R.txt) R.txt.txt = tx.value.trim();
     function llave(o) { return o.tipo + '|' + o.ficha + '|' + (o.v || o.t.slice(0, 40)); }
-    var H = { hilo: R.hilo.map(function (x) { return { id: x.id, une: x.une, sospecha: R.sosp[x.id] || '' }; }), veo: R.veo, publico: R.publico }, O = R.obs = { estado: 'espera', l: P.revisar(R.E, H).map(function (o) { o.k = llave(o); return o; }) }, mia = R, mesa = P.gruposDe(R.E).reduce(function (l, k) { return l.concat(R.E.grupos[k].fichas); }, []).filter(function (i) { return !enHilo(i); });
-    function limpio(e, une) { var x = { une: une || '' }; ['id', 'n', 'cita', 'que', 'quien', 'tipo', 'ini', 'fin', 'anio', 'mes', 'publicada', 'clase', 'medio'].forEach(function (k) { if (e[k] !== undefined) x[k] = e[k]; }); return x; }
+    var H = { hilo: R.hilo.map(function (x) { return { id: x.id, une: x.une, sospecha: R.sosp[x.id] || '' }; }), veo: R.veo, publico: R.publico }, O = R.obs = { estado: 'espera', l: P.revisar(R.E, H).map(function (o) { o.k = llave(o); return o; }) }, mia = R;
+    // Lo que vio y dejó fuera: primero lo descartado, después lo dudoso, lo de la mesa y lo que ni miró.
+    var de = function (v) { return Object.keys(R.juicio).filter(function (k) { return R.juicio[k] === v && ev(k) && !enHilo(k); }); }, no = de('no'), fuera = no.concat(de('duda'), P.gruposDe(R.E).reduce(function (l, k) { return l.concat(R.E.grupos[k].fichas); }, []), libres()).filter(function (i, n, z) { return z.indexOf(i) === n && !enHilo(i); }).slice(0, 18);
     guardar(); pintarHilo(); irA('peObs');
-    api('/periodista/paso', { method: 'POST', body: { paso: 'observar', pregunta: R.q, caso: R.caso.nombre, veo: R.veo, hilo: R.hilo.map(function (x) { var y = limpio(ev(x.id), x.une); y.sospecha = R.sosp[x.id] || ''; return y; }), mesa: mesa.slice(0, 14).map(function (i) { return limpio(ev(i)); }) } }).then(function (r) {
-      // Primero las contradicciones; al final, lo que está bien logrado.
-      var ia = r.observaciones.filter(function (o) { return !(o.tipo === 'logica' && O.l.some(function (y) { return y.tipo === 'logica'; })); }).map(function (o) { o = { tipo: o.tipo, ficha: o.ficha, t: o.texto, ia: true }; o.k = llave(o); return o; });
-      O.l = ia.filter(function (o) { return o.tipo !== 'fuerte'; }).concat(O.l.filter(function (o) { return !(o.tipo === 'sospecha' && ia.some(function (y) { return y.tipo === 'sospecha' && y.ficha === o.ficha; })); }), ia.filter(function (o) { return o.tipo === 'fuerte'; })); O.estado = 'listo';
+    api('/periodista/paso', { method: 'POST', body: { paso: 'evaluar', pregunta: R.q, caso: R.caso.nombre, texto: [R.txt && R.txt.txt || R.hilo.map(function (x) { return dicho(ev(x.id)); }).join('. '), 'Lo que concluye: ' + R.veo].join('\n\n').slice(0, 4000), hilo: hiloIA(), fuera: fuera.map(function (i) { return paraIA(ev(i)); }), descartadas: no } }).then(function (r) {
+      var ia = r.observaciones.filter(function (o) { return !(o.tipo === 'salto' && O.l.some(function (y) { return y.tipo === 'logica'; })); }).map(function (o) { o = { tipo: o.tipo, ficha: o.ficha, t: o.texto, ia: true }; o.k = llave(o); return o; });
+      O.l = ia.concat(O.l); O.estado = 'listo';
     }, function () { O.estado = 'falla'; }).then(function () { if (R !== mia || R.obs !== O) return; guardar(); var d = document.getElementById('peO'); if (d) d.innerHTML = obsHtml(); });
   }
 
@@ -235,7 +300,7 @@ window.ClioFichas = function (c) {
     if (!vivo) trabajar(); var U = {}; UNE.forEach(function (u) { U[u[0]] = u[1]; });
     root.innerHTML = '<div class="ca pe"><a class="ca-back" href="' + ruta() + '">← Volver a la mesa</a>' + cabeza() + '<h1>Mapa de la mesa</h1><p class="ca-lead">Todas las ideas que encontramos. Las de tu puzzle llevan su número. Toca una para ver su ficha.</p>' + (R.E.fin ? '' : '<p class="ca-help">Todavía estoy buscando: el mapa va a crecer.</p>') +
       '<div class="cx-mapa pe-mapa"><p class="cx-raiz" data-no-i18n>' + esc(R.caso.nombre || R.q) + '</p>' + P.gruposDe(R.E).map(function (k) {
-        var l = R.E.grupos[k].fichas.map(ev).filter(Boolean).sort(function (a, b) { return a.ini.localeCompare(b.ini); }); if (!l.length) return '';
+        var l = R.E.grupos[k].fichas.concat(R.E.grupos[k].mas.filter(enHilo)).map(ev).filter(Boolean).sort(function (a, b) { return a.ini.localeCompare(b.ini); }); if (!l.length) return '';
         return '<section class="pe-rama"><h2>' + Pre(k)[1] + '</h2><ul class="cx-ramas">' + l.map(function (e) {
           var h = enHilo(e.id), s = h && R.hilo[h], x = s && ev(s.id);
           return '<li class="pe-nodo pe-f--' + claseDe(e) + '"><button type="button" data-pe-ir="' + e.id + '"><span class="pe-sub">' + (h ? '<b class="pe-num" data-no-i18n>' + h + '</b> ' : '') + cuando(e) + ' · <span data-no-i18n>' + esc(e.medio) + '</span></span><b data-no-i18n lang="es">' + esc(X.corta(dicho(e), 130)) + '</b></button>' + (x ? '<p class="pe-rel"><span>' + (U[s.une] || 'Sigue con') + '</span> <button type="button" class="ca-more" data-pe-ir="' + s.id + '" data-no-i18n>' + (h + 1) + '. ' + esc(X.corta(dicho(x), 80)) + '</button></p>' : '') + '</li>';
@@ -243,7 +308,8 @@ window.ClioFichas = function (c) {
       }).join('') + '</div>' + (R.hilo.length > 1 ? '<div class="ca-actions"><a class="clio-btn clio-btn--primary" href="' + ruta('armar') + '">Armar mi puzzle</a></div>' : '') + '</div>';
   }
   function irFicha(id) {
-    var k = P.gruposDe(R.E).filter(function (g) { return R.E.grupos[g].fichas.indexOf(id) >= 0; })[0]; if (k && R.E.grupos[k].fichas.indexOf(id) > 3) R.mas[k] = 1;
+    var k = P.gruposDe(R.E).filter(function (g) { return R.E.grupos[g].fichas.indexOf(id) >= 0; })[0]; if (!k) { k = P.gruposDe(R.E).filter(function (g) { return R.E.grupos[g].mas.indexOf(id) >= 0; })[0]; if (k) R.mas[k] = 1; }
+    if (!k && !R.E.pedidos.some(function (p) { return p.fichas.indexOf(id) >= 0; })) return void window.open(doc(ev(id)).url, '_blank', 'noopener');
     guardar(); R.ir = 'f-' + id; if (enRuta()) { grupos(); irA(R.ir); } else c.go(ruta());
   }
 
@@ -254,26 +320,32 @@ window.ClioFichas = function (c) {
     return 'Solicito copia de los documentos que muestren qué hizo ' + (org ? conArticulo(org) : 'este organismo') + ' entre ' + f(a) + ' y ' + f(b) + ' respecto de este caso: ' + (R.caso.nombre || R.q) + '.\n\nEn particular:\n1. La fecha en que conoció el siguiente antecedente, y quién se lo informó: «' + X.corta(a.cita, 260) + '» (' + a.medio + ').\n2. Las inspecciones, medidas o respuestas que dio desde entonces.\n3. Si no hizo ninguna, la razón que quedó escrita.';
   }
   var FIRMA = 'El puzzle lo armé yo. Las piezas me las pasó Clío, de LogoDemocracy, con IA. Nadie más lo ha revisado.';
+  function selloTxt() {
+    var S = P.sello(R.E, R.hilo.map(function (x) { return x.id; }), R.juicio), f = function (x) { return x.slice(0, 4); };
+    return 'Revisé ' + S.revisadas + (S.revisadas === 1 ? ' pieza' : ' piezas') + ' de ' + S.medios + (S.medios === 1 ? ' fuente' : ' fuentes') + (S.desde ? f(S.desde) === f(S.hasta) ? ', de ' + f(S.desde) : ', de ' + f(S.desde) + ' a ' + f(S.hasta) : '') + ', y usé ' + S.usadas + '.';
+  }
+  function largo() { var u = R.hilo.map(function (x) { var e = ev(x.id); return '• ' + e.medio + ': ' + doc(e).url; }); return (R.caso.nombre || R.q) + '\n\n' + R.txt.txt + '\n\nLo que veo yo: ' + R.veo + '\n\n' + selloTxt() + ' ' + X.FALTA + '\n\nFuentes:\n' + u.join('\n') + '\n\n' + FIRMA + '\n'; }
   function datos() {
     var U = { despues: 'Después: ', ala: 'Al mismo tiempo: ', pero: 'Pero: ', poreso: 'Por eso: ' }, sinV = !R.hilo.some(function (x) { var e = ev(x.id); return e && e.tipo === 'version'; });
     return { tema: R.caso.nombre || R.q, rotulo: 'Lo que veo', hip: R.veo, decision: '', firma: FIRMA, hallazgos: R.hilo.map(function (x, i) { var e = ev(x.id), f = e.anio ? e.ini.slice(0, 4) : c.fechaEs(e.ini); return { t: (i ? U[x.une] || '' : '') + dicho(e).replace(/[.\s]*$/, '') + ' (' + e.medio + ', ' + f + ')', s: 'contexto', u: [doc(e).url], f: e.medio }; }),
-      falta: [sinV ? 'Aquí falta lo que responde la parte señalada.' : ''].concat(R.hilo.filter(function (x) { return R.sosp[x.id]; }).slice(0, 2).map(function (x) { return 'Me huele raro, y no lo he comprobado: ' + R.sosp[x.id]; }), [X.FALTA]).filter(Boolean) };
+      falta: [selloTxt(), sinV ? 'Aquí falta lo que responde la parte señalada.' : ''].concat(R.hilo.filter(function (x) { return R.sosp[x.id]; }).slice(0, 2).map(function (x) { return 'Me huele raro, y no lo he comprobado: ' + R.sosp[x.id]; }), [X.FALTA]).filter(Boolean) };
   }
   function compartir() {
-    var d = datos();
-    root.innerHTML = '<div class="ca pe"><a class="ca-back" href="' + ruta('armar') + '">← Volver a tu puzzle</a><h1>Tu resultado para compartir</h1><div class="ca-note ca-note--warn">Va con tu nombre. Abre cada fuente antes de publicarlo.</div>' + (R.obs && R.obs.l.some(function (o) { return o.tipo !== 'fuerte' && !R.vistas[o.k]; }) ? '<p class="pe-nota">Te quedan observaciones por mirar. <a href="' + ruta('armar') + '">Volver a revisarlas</a></p>' : !R.obs ? '<p class="pe-nota">Todavía no le pides a Clío que mire si tus piezas calzan. <a href="' + ruta('armar') + '">Pedir la revisión</a></p>' : '') +
-      '<div class="ca-ex" role="group" aria-label="Formato">' + [['breve', 'Publicación breve'], ['hilo', 'Hilo'], ['video', 'Guion de video']].map(function (f) { return '<button class="ca-chip" type="button" data-pe-formato="' + f[0] + '" aria-pressed="' + (R.formato === f[0]) + '">' + f[1] + '</button>'; }).join('') + '</div>' +
-      '<label class="ca-lab" for="peTxt">Tu borrador</label><textarea id="peTxt" class="ca-cont-txt" data-no-i18n>' + esc(X.texto(R.formato, d)) + '</textarea><div class="ca-actions"><button class="clio-btn clio-btn--primary" type="button" data-pe-a="copiar">Copiar el texto</button>' + (navigator.share ? '<button class="clio-btn" type="button" data-pe-a="enviar">Compartir</button>' : '') + '</div><p class="ca-save" id="peTxtM" aria-live="polite" style="text-align:start"></p>' +
+    var d = datos(), hay = R.txt && R.txt.txt && R.txt.txt.length > 40; if (R.formato === 'texto' && !hay) R.formato = 'breve'; if (hay && !R.eligioFormato) R.formato = 'texto';
+    root.innerHTML = '<div class="ca pe"><a class="ca-back" href="' + ruta('armar') + '">← Volver a tu puzzle</a><h1>Tu resultado para compartir</h1><div class="ca-note ca-note--warn">Va con tu nombre. Abre cada fuente antes de publicarlo.</div>' + (R.obs && R.obs.l.some(function (o) { return o.tipo !== 'fuerte' && !R.vistas[o.k]; }) ? '<p class="pe-nota">Te quedan observaciones por mirar. <a href="' + ruta('armar') + '">Volver a revisarlas</a></p>' : !R.obs ? '<p class="pe-nota">Todavía no evalúas tu investigación. <a href="' + ruta('armar') + '">Pedir la evaluación</a></p>' : '') +
+      '<div class="ca-ex" role="group" aria-label="Formato">' + (hay ? [['texto', 'Tu texto']] : []).concat([['breve', 'Publicación breve'], ['hilo', 'Hilo'], ['video', 'Guion de video']]).map(function (f) { return '<button class="ca-chip" type="button" data-pe-formato="' + f[0] + '" aria-pressed="' + (R.formato === f[0]) + '">' + f[1] + '</button>'; }).join('') + '</div>' +
+      '<label class="ca-lab" for="peTxt">Tu borrador</label><textarea id="peTxt" class="ca-cont-txt" data-no-i18n>' + esc(R.formato === 'texto' ? largo() : X.texto(R.formato, d)) + '</textarea><div class="ca-actions"><button class="clio-btn clio-btn--primary" type="button" data-pe-a="copiar">Copiar el texto</button>' + (navigator.share ? '<button class="clio-btn" type="button" data-pe-a="enviar">Compartir</button>' : '') + '</div><p class="ca-save" id="peTxtM" aria-live="polite" style="text-align:start"></p>' +
       LDLamina.html('crLam') + LDHistoria.html('crHis') +
       '<section class="ct-p"><h2>¿Te falta un dato que no está publicado?</h2><p>Puedes preguntarlo por Ley de Transparencia: tienen 20 días hábiles para responder.</p><div class="ca-actions"><button class="clio-btn" type="button" data-pe-a="solicitud">Copiar una solicitud lista</button><a class="clio-btn" href="https://www.portaltransparencia.cl" target="_blank" rel="noopener">Portal de Transparencia ↗</a></div><p class="ca-save" id="peSolM" aria-live="polite" style="text-align:start"></p></section>' +
       '<section class="ct-p"><h2>¿Tienes una hora o más?</h2><p>Puedes seguir con una investigación completa, con tu cuaderno y todas las fuentes.</p><div class="ca-actions"><a class="clio-btn" href="#tema/' + encodeURIComponent(R.caso.nombre || R.q) + '">Investigar paso a paso</a></div></section><section class="ct-p" id="crOp"></section></div>';
-    var dl = { titulo: X.corta(d.tema, 160), sub: X.corta(d.hip, 160), puntos: d.hallazgos.slice(0, 8).map(function (x) { return { t: X.corta(x.t, 420), f: x.f }; }), cruce: '', falta: 'Lo que no se sabe: ' + d.falta[0], pie: 'Armado por una persona, piezas reunidas con IA · Clío, LogoDemocracy · Sin revisión' };
+    var dl = { titulo: X.corta(d.tema, 160), sub: X.corta(d.hip, 160), puntos: d.hallazgos.slice(0, 8).map(function (x) { return { t: X.corta(x.t, 420), f: x.f }; }), cruce: '', falta: 'Lo que no se sabe: ' + d.falta[1], pie: 'Armado por una persona, piezas reunidas con IA · Clío, LogoDemocracy · Sin revisión' };
     LDLamina.montar(root, 'crLam', dl); LDHistoria.montar(root, 'crHis', dl); c.opinion();
   }
 
   /* ---------- acciones ---------- */
   function pedir(t) { if (!vivo) trabajar(); if (R.E.pedidos.some(function (p) { return p.estado === 'espera'; })) return; vivo.pedido(t).then(function () { guardar(); refrescar(); }); refrescar(); var s = document.getElementById('peP'); if (s && s.lastElementChild) s.lastElementChild.scrollIntoView({ block: 'start' }); }
   // Al elegir piezas, el hilo parte ordenado por fecha: moverlas es decisión de la persona.
+  function trasCarta() { grupos(); var b = document.querySelector('#g-mas .pe-carta h3'); if (b) { b.setAttribute('tabindex', '-1'); b.focus({ preventScroll: true }); } }
   function alHilo(id) {
     var k = enHilo(id); if (k) { R.hilo.splice(k - 1, 1); return; }
     var e = ev(id), i = 0; if (R.obs) i = R.hilo.length; else while (i < R.hilo.length && ev(R.hilo[i].id).ini <= e.ini) i++; R.hilo.splice(i, 0, { id: id, une: '' });
@@ -281,16 +353,24 @@ window.ClioFichas = function (c) {
   root.addEventListener('submit', function (x) {
     if (x.target.id === 'peCasoF') { x.preventDefault(); var n = limpia(document.getElementById('peCaso').value).slice(0, 90); if (n.length > 7) empezar({ nombre: n, empresas: [] }); }
     if (x.target.id === 'peLeyF') { x.preventDefault(); var ql = limpia(document.getElementById('peLey').value).slice(0, 90); if (ql.length > 2) { root.querySelector('#peLeyF button').disabled = true; buscarLeyes(ql); } }
+    if (x.target.id === 'peMesF') { x.preventDefault(); var mes = document.getElementById('peMes').value; if (/^\d{4}-\d\d$/.test(mes)) viajar(mes); }
+    if (x.target.id === 'peCorrF') {
+      x.preventDefault(); var v = function (i) { return limpia(document.getElementById(i).value).slice(0, 60); }, F = { temas: [v('coT1'), v('coT2')].filter(function (t, n, z) { return t && z.indexOf(t) === n; }), empresa: v('coE'), organismo: v('coO'), lugar: v('coL') };
+      limpiar(); R.ficha = F; guardar(); window.scrollTo(0, 0); return pintar();
+    }
     if (x.target.id === 'pePideF') { x.preventDefault(); var i = document.getElementById('pePide'), t = limpia(i.value).slice(0, 160); if (t.length > 3) { i.value = ''; pedir(t); } }
   });
-  root.addEventListener('input', function (x) { if (x.target.id === 'peVeo') { R.veo = x.target.value.slice(0, 700); guardar(); } });
+  root.addEventListener('input', function (x) { if (!R) return; if (x.target.id === 'peVeo') { R.veo = x.target.value.slice(0, 700); guardar(); } if (x.target.id === 'peTexto' && R.txt) { R.txt.txt = x.target.value.slice(0, 4000); guardar(); } if (x.target.id === 'pePideT') { R.pide = x.target.value.slice(0, 300); } });
   root.addEventListener('click', function (x) {
     var t = x.target.closest('button'); if (!t || !R) return; var id;
     if (t.hasAttribute('data-pe-caso')) { var k = t.getAttribute('data-pe-caso'); return empezar(k === 'general' ? { nombre: '', empresas: [] } : { nombre: R.casos[+k].nombre, empresas: R.casos[+k].empresas }); }
+    if (t.hasAttribute('data-pe-cerca')) { id = t.getAttribute('data-pe-cerca'); R.cerca = R.cerca || {}; var ya = t.getAttribute('aria-expanded') === 'true'; if (ya) { delete R.cerca[id]; if (LUPA.some(function (b) { return b[0] === R.ab[id]; })) R.ab[id] = ''; } else R.cerca[id] = 1; guardar(); grupos(); var zc = root.querySelector('[data-pe-cerca="' + id + '"]'); if (zc) zc.focus({ preventScroll: true }); return; }
     if (t.hasAttribute('data-pe-b')) {
       id = t.getAttribute('data-pe-f'); var b = t.getAttribute('data-pe-b'); R.ab[id] = R.ab[id] === b ? '' : b;
       guardar(); grupos(); var z = root.querySelector('[data-pe-f="' + id + '"][data-pe-b="' + b + '"]'); if (z) z.focus({ preventScroll: true }); return;
     }
+    if (t.hasAttribute('data-pe-usa')) { id = t.getAttribute('data-pe-usa'); delete R.juicio[id]; if (!enHilo(id)) alHilo(id); guardar(); return trasCarta(); }
+    if (t.hasAttribute('data-pe-duda') || t.hasAttribute('data-pe-no')) { var ju = t.hasAttribute('data-pe-no') ? 'no' : 'duda'; id = t.getAttribute('data-pe-' + ju); if (R.juicio[id] === ju) delete R.juicio[id]; else R.juicio[id] = ju; guardar(); return trasCarta(); }
     if (t.hasAttribute('data-pe-tipo')) { R.tipo = t.getAttribute('data-pe-tipo'); limpiar(); window.scrollTo(0, 0); return R.tipo === 'ley' ? pintarLeyes() : pintar(); }
     if (t.hasAttribute('data-pe-ley')) { var le = R.leyes[+t.getAttribute('data-pe-ley')]; R.ley = { boletin: le.boletin, titulo: le.titulo }; guardar(); window.scrollTo(0, 0); return pintar(); }
     if (t.hasAttribute('data-pe-sosp')) { id = t.getAttribute('data-pe-sosp'); var so = document.getElementById('so-' + id).value.trim().slice(0, 240); if (so) R.sosp[id] = so; else delete R.sosp[id]; if (so && !enHilo(id)) alHilo(id); R.ab[id] = ''; guardar(); grupos(); return irA('f-' + id); }
@@ -304,10 +384,14 @@ window.ClioFichas = function (c) {
     if (t.hasAttribute('data-pe-mas')) { R.mas[t.getAttribute('data-pe-mas')] = 1; guardar(); return grupos(); }
     if (t.hasAttribute('data-pe-hilo')) { var e = ev(t.getAttribute('data-pe-hilo')); return pedir(X.corta(dicho(e).replace(/[«»]/g, ''), 150)); }
     if (t.hasAttribute('data-pe-ir')) return irFicha(t.getAttribute('data-pe-ir'));
-    if (t.hasAttribute('data-pe-formato')) { R.formato = t.getAttribute('data-pe-formato'); guardar(); return compartir(); }
+    if (t.hasAttribute('data-pe-formato')) { R.formato = t.getAttribute('data-pe-formato'); R.eligioFormato = true; guardar(); return compartir(); }
     var a = t.getAttribute('data-pe-a'), tx = document.getElementById('peTxt'), m = document.getElementById('peTxtM');
-    if (a === 'caso') { R.caso = null; R.E = null; vivo = turnoDe = null; R.hilo = []; R.obs = null; guardar(); pintarCasos(); if (!R.casos) buscarCasos(); return window.scrollTo(0, 0); }
+    if (a === 'caso') { R.caso = null; R.E = null; vivo = turnoDe = null; R.hilo = []; R.juicio = {}; R.txt = null; R.obs = null; guardar(); pintarCasos(); if (!R.casos) buscarCasos(); return window.scrollTo(0, 0); }
     if (a === 'tipo') { R.tipo = ''; limpiar(); pintarTipos(); return window.scrollTo(0, 0); }
+    if (a === 'corregir' || a === 'nocorregir') { R.corrige = a === 'corregir'; pintado.peB = ''; var pb = document.getElementById('peB'); pb.innerHTML = bordes(); return void pb.scrollIntoView({ block: 'start' }); }
+    if (a === 'atras' || a === 'adelante') return viajar(a);
+    if (a === 'otras') { R.desde = (R.desde || 0) + P.TANDA; if (R.desde >= libres().length) R.desde = 0; grupos(); return irA('g-mas'); }
+    if (a === 'redactar') return redactar();
     if (a === 'otra') { R.falla = ''; return pintar(); }
     if (a === 'revisar') return pedirRevision();
     if (a === 'solicitud') { var so = document.getElementById('peSolM'); return void navigator.clipboard.writeText(solicitud()).then(function () { so.textContent = 'Solicitud copiada. Léela antes de enviarla.'; }, function () { so.textContent = solicitud(); }); }
@@ -315,5 +399,16 @@ window.ClioFichas = function (c) {
     if (a === 'enviar') return void navigator.share({ title: R.caso.nombre || R.q, text: tx.value }).catch(function () {});
   });
   window.addEventListener('hashchange', function () { if (R && R.ir) setTimeout(function () { if (R && R.ir && enRuta()) { irA(R.ir); R.ir = ''; } }, 60); });
-  return { ver: ver };
+  /* ---------- cómo funciona Clío: las recetas del código, dichas en simple ---------- */
+  function como() {
+    var abiertos = Z.LISTA.filter(function (t) { return !t.pronto; });
+    root.innerHTML = '<div class="ca pe"><a class="ca-back" href="#">← Clío</a><h1>Cómo funciona Clío</h1><p class="ca-lead">Clío elige dónde buscar y te pasa las piezas. Tú decides cuáles valen y qué historia cuentan.</p>' +
+      '<section class="pe-g"><h2>Quién hace qué</h2><ol class="pe-metodo"><li><b>La IA entiende tu pregunta.</b> <span>Reconoce el tema, los nombres y desde cuándo pasa. Puedes corregirla.</span></li><li><b>Un programa busca y comprueba.</b> <span>Mira solo las fuentes elegidas para ese tema, revisa la fecha en la propia página y copia el titular tal cual.</span></li><li><b>La IA señala las que mejor responden.</b> <span>Elige de esa lista. Nunca escribe un dato.</span></li><li><b>El programa arma la mesa.</b> <span>Deja de 7 a 9 piezas. Algunas entran siempre, aunque la IA no las elija: por ejemplo, una reunión de lobby muy cercana al hecho que no lo menciona.</span></li><li><b>Tú revisas, sospechas y unes.</b> <span>Lo que no se dice, lo que huele raro y lo que falta lo ves tú mejor que una máquina.</span></li><li><b>La IA ordena tu texto y, aparte, lo evalúa.</b> <span>Son dos pasos separados, para que no se apruebe a sí misma.</span></li></ol></section>' +
+      '<section class="pe-g"><h2>El tipo de puzzle dice qué se busca</h2>' + abiertos.map(function (t) { return '<details class="pe-sin"><summary>' + t.nombre + '</summary><p>' + t.frase + '</p><p class="pe-sub">Estas son las preguntas que intenta responder:</p><ul class="ct-hechos">' + t.grupos.map(function (x) { return '<li>' + x[1] + '</li>'; }).join('') + '</ul></details>'; }).join('') + '</section>' +
+      '<section class="pe-g"><h2>El tema dice dónde</h2><p class="pe-voz">Todos miran además la prensa chilena, la Contraloría, el Congreso, el registro de lobby y los pagos del Estado, según el tipo de puzzle.</p>' + M.LISTA.map(function (t) { return '<details class="pe-sin"><summary>' + t.nombre + '</summary><p><b>Organismos:</b> <span data-no-i18n>' + esc((NOMBRES[t.id] || [])[0] || '') + '</span></p><p><b>Quiénes lo estudian:</b> <span data-no-i18n>' + esc((NOMBRES[t.id] || [])[1] || '') + '</span></p><p><b>Lo que todavía tienes que mirar tú:</b> <span>' + t.falta[0] + '</span> <a href="' + t.falta[1] + '" target="_blank" rel="noopener">Abrir la página oficial ↗</a></p></details>'; }).join('') + '</section>' +
+      '<section class="pe-g"><h2>Lo que Clío no puede hacer</h2><ul class="ct-hechos"><li>No tiene todas las noticias antiguas. Si no encuentra algo, no significa que no pasó.</li><li>El registro de lobby llega con semanas de retraso.</li><li>Solo evalúa lo que tú viste. No sabe si falta algo que nadie encontró.</li><li>No dice quién es culpable. Una denuncia no es una condena.</li></ul></section><div class="ca-actions"><a class="clio-btn clio-btn--primary" href="#">Empezar una investigación</a></div></div>';
+    if (!NOMBRES.listo) api('/periodista/temas').then(function (x) { NOMBRES = x.nombres; NOMBRES.listo = 1; if (location.hash === '#como') como(); }, function () {});
+  }
+  var NOMBRES = {};
+  return { ver: ver, como: como };
 };

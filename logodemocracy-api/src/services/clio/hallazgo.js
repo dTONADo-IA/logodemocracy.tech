@@ -348,10 +348,10 @@ function leerCuento(j, lista, fijo) {
   const suya = fijo + ' ' + c.texto + ' ' + c.corto, tit = limpio(j.titular, 220), por = limpio(j.importa, 260), preg = limpio(j.pregunta, 180);
   return { c, suya, titular: sirve(tit, suya, 200) ? tit : '', importa: sirve(por, suya, 240) ? por : '', pregunta: /^¿.+\?$/.test(preg) && preg.length < 150 && limpia(preg) && !reparo(preg, suya) && !acusa(preg, suya) && !cifraAjena(preg, suya) ? preg : '' };
 }
-function eventosDe(l, tipos = TIPOS, tope = MAX_NOTICIAS) {
+function eventosDe(l, tipos = TIPOS, tope = MAX_NOTICIAS, max = MAX_EVENTOS) {
   const vistos = new Set();
-  return (Array.isArray(l) ? l : []).slice(0, MAX_EVENTOS).map(e => ({ id: String(e && e.id || ''), cita: limpio(e && e.cita, 300), quien: limpio(e && e.quien, 90), tipo: tipos.includes(e && e.tipo) || e && e.tipo === 'ajeno' ? e.tipo : 'hecho', ini: String(e && e.ini || ''), fin: String(e && e.fin || ''), anio: !!(e && e.anio), mes: !!(e && e.mes), publicada: !!(e && e.publicada), n: Number(e && e.n) }))
-    .filter(e => /^E\d{1,2}$/.test(e.id) && !vistos.has(e.id) && vistos.add(e.id) && e.cita.length > 20 && real(e.ini) && real(e.fin) && Number.isInteger(e.n) && e.n >= 0 && e.n < tope).sort((a, b) => a.ini.localeCompare(b.ini));
+  return (Array.isArray(l) ? l : []).slice(0, max).map(e => ({ id: String(e && e.id || ''), cita: limpio(e && e.cita, 300), quien: limpio(e && e.quien, 90), tipo: tipos.includes(e && e.tipo) || e && e.tipo === 'ajeno' ? e.tipo : 'hecho', ini: String(e && e.ini || ''), fin: String(e && e.fin || ''), anio: !!(e && e.anio), mes: !!(e && e.mes), publicada: !!(e && e.publicada), n: Number(e && e.n) }))
+    .filter(e => /^E\d{1,3}$/.test(e.id) && !vistos.has(e.id) && vistos.add(e.id) && e.cita.length > 20 && real(e.ini) && real(e.fin) && Number.isInteger(e.n) && e.n >= 0 && e.n < tope).sort((a, b) => a.ini.localeCompare(b.ini));
 }
 const publico = c => ({ id: c.id, tipo: c.tipo, corto: c.corto, texto: c.texto, eventos: c.eventos, reuniones: c.reuniones, entre: c.entre || null });
 // Una lectura estricta antes de contar nada: ¿los dos lados de cada cruce hablan de lo mismo? Sin esa respuesta, no hay hallazgo.

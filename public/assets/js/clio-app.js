@@ -122,7 +122,7 @@
   function vPortada() {
     root.innerHTML = '<header class="cl-cab"><div class="cl-w">' +
         '<h1>¿Qué hay detrás de lo que te inquieta?</h1>' +
-        '<p class="ca-lead"><strong>Clío te pasa las piezas. El rompecabezas lo armas tú.</strong> <span>Busca noticias, documentos oficiales, reuniones de lobby y estudios sobre lo que te afecta.</span> <span>Cuando lo armas, mira contigo si las piezas calzan.</span></p>' +
+        '<p class="ca-lead"><strong>Clío te pasa las piezas. El rompecabezas lo armas tú.</strong> <span>Busca noticias, documentos oficiales, reuniones de lobby y estudios sobre lo que te afecta.</span> <span>Cuando lo armas, mira contigo si las piezas calzan.</span> <a href="#como">Cómo funciona</a></p>' +
         '<form class="ca-search" id="caBuscarF" role="search">' + campoLibre('caQ', '', '¿Qué te inquieta?', '¿Qué te inquieta?', 400, 'search') + '<button class="clio-btn clio-btn--primary" type="submit">Investigar</button></form>' +
         '<div class="ca-ex" role="group" aria-label="Ideas para empezar">' + ['las pensiones', 'la cuenta de la luz', 'las listas de espera en salud', 'las crisis ambientales'].map(function (q) { return '<button class="ca-chip" data-q="' + q + '">' + q + '</button>'; }).join('') + '</div><div id="caPais" class="cp-pais"></div>' +
       '</div></header><div class="ca ca--portada">' +
@@ -1166,6 +1166,7 @@
     if (r === 'buscar') vBuscar(arg);
     else if (r === 'tema') Tema.vTema(arg);
     else if (r === 'investigar' || r === 'rapida' || r === 'caminos' || r === 'opiniones') { cargando(); LDModulos.listo.then(function () { if (location.hash === aqui) r === 'investigar' ? Fichas.ver(arg) : r === 'opiniones' ? Rapida.opiniones() : location.replace(arg ? '#investigar/' + encodeURIComponent(arg.replace(/\/~[a-z]+$/, '')) : '#'); }); }
+    else if (r === 'como') Fichas.como();
     else if (r === 'exp') vMesa(arg, null);
     else if (r === 'inv') vMesa(null, arg);
     else if (r === 'mis') vMis();

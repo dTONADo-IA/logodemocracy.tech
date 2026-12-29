@@ -1,0 +1,36 @@
+/* =========================================================
+   Clío · Los registros propios de un tema
+   Cifras que se consultan en vivo, sin clave, sin buscador y sin IA. Cada una lleva su fecha y se descarta si está vencida:
+   el 29 de diciembre de 2026 el IPC de mindicador.cl llevaba un año detenido sin avisar.
+     campamentos   Catastro Nacional de Campamentos (Ministerio de Vivienda), del país o de una comuna
+     desempleo     tasa nacional (INE y Banco Central, a través de mindicador.cl)
+   ========================================================= */
+'use strict';
+const MINVU = 'https://geoide.minvu.cl/server/rest/services/Catastros/Catastros_campamentos/MapServer/', DIAS = 3, memoria = new Map();
+async function traer(url, ms = 12000) {
+  const c = memoria.get(url); if (c && Date.now() - c.t < DIAS * 864e5) return c.v;
+  const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), ms);
+  try { const r = await fetch(url, { signal: ctl.signal, headers: { Accept: 'application/json', 'User-Agent': 'LogoDemocracy-Clio/1.0' } }); if (!r.ok) throw new Error('HTTP ' + r.status); const v = JSON.parse(await r.text()); if (v && v.error) throw new Error('respuesta'); if (memoria.size > 200) memoria.clear(); memoria.set(url, { t: Date.now(), v }); return v; } finally { clearTimeout(tm); }
+}
+const miles = n => String(Math.round(n)).replace(/\B(?=(\d{3})+$)/g, '.');
+const contar = (capa, donde, id) => traer(MINVU + capa + '/query?where=' + encodeURIComponent(donde) + '&outStatistics=' + encodeURIComponent(JSON.stringify([{ statisticType: 'count', onStatisticField: id, outStatisticFieldName: 'n' }])) + '&f=json').then(j => { const n = j.features && j.features[0] && j.features[0].attributes.n; if (!Number.isInteger(n)) throw new Error('respuesta'); return n; });
+// Solo letras: el nombre va dentro de la consulta.
+const comunaDe = t => String(t || '').replace(/^(comuna|ciudad) de /i, '').trim().match(/^[\p{L}' ]{3,40}$/u) ? String(t).replace(/^(comuna|ciudad) de /i, '').trim() : '';
+async function campamentos({ lugar }) {
+  const c = comunaDe(lugar).replace(/'/g, "''"); let donde = '', de = 'en Chile', a = 0, b = 0;
+  if (c) { [a, b] = await Promise.all([contar(1, "COM='" + c + "' AND EST='VIGENTE'", 'FOLIO'), contar(2, "COMUNA='" + c + "'", 'FOLIO')]); if (a || b) { donde = c; de = 'en ' + comunaDe(lugar); } }
+  if (!donde) [a, b] = await Promise.all([contar(1, "EST='VIGENTE'", 'FOLIO'), contar(2, '1=1', 'FOLIO')]);
+  return { id: 'campamentos', medio: 'Ministerio de Vivienda', url: 'https://www.minvu.gob.cl/catastro-campamentos/', fecha: '2026-02-27', que: `El catastro oficial de 2026 cuenta ${miles(a)} campamentos vigentes ${de}`, cita: `Catastro 2026: ${miles(a)} vigentes. Catastro 2024: ${miles(b)}.`, porque: 'Es la lista oficial de campamentos. Dice cuántos hay, no cuántas familias esperan una casa.', dice: 'Cada catastro se hizo con sus propias reglas: compara con cuidado.' };
+}
+async function desempleo({ hoy }) {
+  const j = await traer('https://mindicador.cl/api/tasa_desempleo'), l = (j.serie || []).map(x => ({ f: String(x.fecha).slice(0, 10), v: Number(x.valor) })).filter(x => /^\d{4}-\d\d-\d\d$/.test(x.f) && x.v > 0 && x.v < 60), u = l[0];
+  if (!u || (Date.parse(hoy) - Date.parse(u.f)) / 864e5 > 130) return null;   // vencido: mejor nada
+  const y = l.find(x => x.f.slice(0, 7) === (+u.f.slice(0, 4) - 1) + u.f.slice(4, 7)), p = v => String(v).replace('.', ',') + ' %', M = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'], mes = f => M[+f.slice(5, 7) - 1] + ' de ' + f.slice(0, 4);
+  return { id: 'desempleo', medio: 'mindicador.cl, con datos del Banco Central', url: 'https://mindicador.cl/', fecha: u.f, que: `El desempleo en Chile era de ${p(u.v)} en ${mes(u.f)}` + (y ? `, y de ${p(y.v)} un año antes` : ''), cita: `Tasa de desempleo: ${p(u.v)} (${mes(u.f)})` + (y ? `; ${p(y.v)} (${mes(y.f)})` : ''), porque: 'Es la cifra del país. No dice qué pasa en una empresa ni en una comuna.', dice: 'Es un promedio de todo el país.' };
+}
+const DATOS = { campamentos, desempleo };
+async function datos(b, { hoy = new Date().toISOString().slice(0, 10) } = {}) {
+  const ids = (Array.isArray(b && b.datos) ? b.datos : []).filter(x => Object.hasOwn(DATOS, String(x))).slice(0, 3), r = await Promise.allSettled(ids.map(i => DATOS[i]({ lugar: String(b.lugar || '').slice(0, 60), hoy })));
+  return { datos: r.map(x => x.value).filter(Boolean), fallas: ids.filter((i, k) => r[k].status === 'rejected'), vencidos: ids.filter((i, k) => r[k].status === 'fulfilled' && !r[k].value) };
+}
+module.exports = { datos, _comunaDe: comunaDe, DATOS: Object.keys(DATOS) };

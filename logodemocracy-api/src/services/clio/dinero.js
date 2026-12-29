@@ -40,7 +40,8 @@ async function indice() {
   return guardado('dinero-indice', 30, async () => { const anio = new Date().getUTCFullYear(); return { anio, copiado: new Date().toISOString().slice(0, 10), l: resumir(await pagos({ por: ['beneficiario'], donde: { periodo: anio, proveedor: true, intraestado: false }, n: TOPE }, 45000)) }; });
 }
 // Nombres de la calle que no se parecen a la razón social.
-const ALIAS = { cge: 'compania general de electricidad', entel: 'empresa nacional de telecomunicaciones', enap: 'empresa nacional del petroleo', codelco: 'corporacion nacional del cobre', copec: 'compania de petroleos de chile copec', aliservice: 'soc administradora de casinos y servicios aliservice', bancoestado: 'banco del estado de chile', integra: 'fundacion educacional para el desarollo integral', limchile: 'limchile' };
+const ALIAS = { cge: 'compania general de electricidad', entel: 'empresa nacional de telecomunicaciones', enap: 'empresa nacional del petroleo', codelco: 'corporacion nacional del cobre', copec: 'compania de petroleos de chile copec', aliservice: 'soc administradora de casinos y servicios aliservice', bancoestado: 'banco del estado de chile', integra: 'fundacion educacional para el desarollo integral', limchile: 'limchile',
+  soser: 'soc de servicios de alimentacion' /* la prensa la nombra «Sociedad Servicios de Alimentación (SOSER)» */ };
 const COMUN = /^(soc|sociedad|empresa|emp|compania|cia|constructora|comercial|comercializadora|distribuidora|fundacion|fund|corporacion|corp|grupo|servicios|inversiones|inmobiliaria|laboratorio|laboratorios|clinica|concesionaria|administradora|de|del|la|el|los|las|y|e)$/, FINAL = /^(s|a|sa|spa|ltda|limitada|chile|e|i|r|l|eirl|sociedad|anonima)$/;
 const nucleo = t => { const w = plano(t).split(' '); while (w.length > 1 && COMUN.test(w[0])) w.shift(); while (w.length > 1 && FINAL.test(w[w.length - 1])) w.pop(); return w; };
 // Tiene que empezar igual: «Salud» no es «Salud y Vida S.A.», y una mención de pasada no sirve.
@@ -81,11 +82,13 @@ async function deCompra(codigo) {
   });
 }
 async function dinero(b, deps = {}) {
-  const limpio = (x, n) => String(x == null ? '' : x).replace(/[<>\u0000-\u001f]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n), nombres = (Array.isArray(b && b.empresas) ? b.empresas : []).slice(0, 2).map(x => limpio(x, 60)).filter(x => x.length > 2), organismo = limpio(b && b.organismo, 80);
+  const limpio = (x, n) => String(x == null ? '' : x).replace(/[<>\u0000-\u001f]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n), nombres = (Array.isArray(b && b.empresas) ? b.empresas : []).slice(0, 2).map(x => limpio(x, 60)).filter(x => x.length > 2), organismo = limpio(b && b.organismo, 80), otros = (Array.isArray(b && b.otros) ? b.otros : []).slice(0, 3).map(x => limpio(x, 60)).filter(x => x.length > 5);
   if (!nombres.length && !organismo) throw Object.assign(new Error('Falta el nombre de una empresa o de un organismo.'), { status: 400 });
   const I = await (deps.indice || indice)(), vistos = new Set(), empresas = [], sin = [];
-  for (const n of nombres) { const l = buscarNombre(n, I.l).filter(x => !vistos.has(x[0]) && vistos.add(x[0])); if (!l.length) sin.push(n); l.forEach(x => empresas.push([n, x])); }
-  const hechas = await Promise.all(empresas.slice(0, 2).map(([n, x]) => guardado('dinero1-' + I.anio + '-' + x[0], DIAS, async () => { const r = await deEmpresa(x, I.anio); if (r.parcial && !r.organismos.length && !r.mayores.length) throw new Error('parcial'); return r; }).catch(() => ({ rut: x[0], nombre: x[1], anio: I.anio, total: x[2], hasta: null, organismos: [], mayores: [], antes: [], parcial: true })).then(r => ({ ...r, buscada: n }))));
+  for (const n of nombres) { const l = buscarNombre(n, I.l).filter(x => !vistos.has(x[0]) && vistos.add(x[0])); l.forEach(x => empresas.push([n, x]));
+    // Otra manera de escribirla, que propuso la IA: vale solo si el registro la tiene, y se dice.
+    if (!l.length) { const o = otros.map(y => buscarNombre(y, I.l).filter(x => !vistos.has(x[0]))[0]).filter(Boolean)[0]; if (o) { vistos.add(o[0]); empresas.push([n, o, true]); } else sin.push(n); } }
+  const hechas = await Promise.all(empresas.slice(0, 2).map(([n, x, relacionada]) => guardado('dinero1-' + I.anio + '-' + x[0], DIAS, async () => { const r = await deEmpresa(x, I.anio); if (r.parcial && !r.organismos.length && !r.mayores.length) throw new Error('parcial'); return r; }).catch(() => ({ rut: x[0], nombre: x[1], anio: I.anio, total: x[2], hasta: null, organismos: [], mayores: [], antes: [], parcial: true })).then(r => ({ ...r, buscada: n, ...(relacionada ? { relacionada: true } : {}) }))));
   const conOC = hechas.flatMap(h => h.mayores.filter(m => m.compra)).filter((m, i, z) => z.findIndex(y => y.compra.codigo === m.compra.codigo) === i).slice(0, 1);
   for (const m of conOC) { const d = await deCompra(m.compra.codigo).catch(() => null); if (d) hechas.forEach(h => h.mayores.forEach(y => { if (y.compra && y.compra.codigo === m.compra.codigo) y.compra = { ...y.compra, ...d, orden: y.compra.url }; })); }
   const org = organismo ? await guardado('dinero-org-' + I.anio + '-' + plano(organismo), DIAS, () => deOrganismo(organismo, I.anio)).catch(() => null) : null;

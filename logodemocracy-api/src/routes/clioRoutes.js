@@ -442,12 +442,18 @@ router.post('/rapida/partir', ...conCupo(b => require('../services/clio/rapida')
 router.post('/rapida/plan', ...conCupo(b => require('../services/clio/rapida').plan(b)));
 router.post('/rapida/pistas', ...conCupo(b => require('../services/clio/rapida').pistas(b)));
 router.post('/rapida/enfoque', ...conCupo(b => require('../services/clio/rapida').enfoque(b)));
-// El periodista: busca en prensa, organismos públicos y centros de estudio, y lee con una sola tarea para la IA en cada petición.
+// El periodista: el código busca, comprueba y copia; la IA entiende, elige, redacta y evalúa, con una sola tarea en cada petición.
 // Con cuenta, el cupo es de la persona; sin cuenta, de la conexión. Así una redacción o un colegio no comparten uno solo.
 const cupoPeriodista = limitar([{ nombre: 'clio_periodista_cuenta', ventanaSeg: 86400, max: num(process.env.CLIO_PERIODISTA_CUENTA_DIA, 100), clave: req => (req.user ? String(req.user._id || req.user.id) : null) },
   { nombre: 'clio_periodista_ip', ventanaSeg: 86400, max: num(process.env.CLIO_PERIODISTA_BUSQUEDAS_DIA, 60), clave: req => (req.user ? null : clientIp(req)) }],
 req => (req.user ? 'Usaste todas tus búsquedas de Clío por hoy. No es tu crédito de inteligencia artificial: es un tope para que alcance para todos. Mañana se renueva.' : 'Desde esta conexión ya se usaron las búsquedas de hoy sin cuenta. Inicia sesión para seguir: es gratis.'), req => ({ conCuenta: !!req.user }));
 router.post('/periodista/buscar', dbOpcional, optionalAuth, cupoPeriodista, async (req, res) => { try { res.set('Cache-Control', 'no-store'); res.json(await require('../services/clio/periodista').buscar(req.body || {}, { permitir: permitirTavily, hoy: hoyChile() })); } catch (e) { err(res, e); } });
+// Los nombres de las fuentes de cada tema, para «Cómo funciona Clío»: salen de las mismas listas que usa el buscador.
+router.get('/periodista/temas', (req, res) => { const P = require('../services/clio/periodista'), T = require('../../../assets/js/clio-temas'); res.set('Cache-Control', 'public, max-age=3600'); res.json({ nombres: Object.fromEntries(T.LISTA.map(t => [t.id, [t.sitios.map(d => P.OFICIALES[d][0]).join(', '), t.saben.map(d => P.ESTUDIOS[d][0]).filter((x, i, z) => z.indexOf(x) === i).join(', ')]])) }); });
+// Más atrás o más adelante en el tiempo. Usa el mismo cupo; si el buscador no responde, prensa.js sigue con el archivo abierto de GDELT.
+router.post('/periodista/noticias', dbOpcional, optionalAuth, cupoPeriodista, async (req, res) => { try { res.set('Cache-Control', 'no-store'); res.json(await require('../services/clio/periodista').noticias(req.body || {}, { permitir: permitirTavily, hoy: hoyChile() })); } catch (e) { err(res, e); } });
+// Cifras propias de un tema (campamentos, desempleo): sin IA ni buscador.
+router.post('/periodista/datos', dbOpcional, cupoLobby, async (req, res) => { try { res.json(await require('../services/clio/datosTema').datos(req.body || {}, { hoy: hoyChile() })); } catch (e) { err(res, e); } });
 router.post('/periodista/registros', dbOpcional, cupoSanciones, (req, res) => { try { res.json(require('../services/clio/periodista').registros(req.body || {})); } catch (e) { err(res, e); } });
 // La plata del Estado: Presupuesto Abierto y, con ticket, ChileCompra. No usa IA ni buscador.
 router.post('/periodista/dinero', dbOpcional, cupoLobby, async (req, res) => { try { res.json(await require('../services/clio/dinero').dinero(req.body || {})); } catch (e) { if (!e.status) { e = Object.assign(new Error('Presupuesto Abierto no respondió. Intenta de nuevo en un rato.'), { status: 502 }); } err(res, e); } });
