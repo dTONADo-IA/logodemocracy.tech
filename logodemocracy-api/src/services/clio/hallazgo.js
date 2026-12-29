@@ -77,14 +77,18 @@ function leerEmpresas(l, todo, medios) {
   const vistos = new Set();
   return (Array.isArray(l) ? l : []).map(x => limpio(x, 60)).filter(x => { const k = plano(x); if (x.length < 3 || vistos.has(k) || LUGAR.test(k) || !/^[\p{Lu}\d]/u.test(x) || !contiene(todo, x) || k.split(/\s+/).some(w => GENERICO.has(w)) || medios.includes(k.replace(/\s+/g, ''))) return false; vistos.add(k); return true; }).slice(0, 2);
 }
-function leerCasos(j, titulares) {
+// El nombre del caso guía todas las búsquedas: si nace de una acusación, solo se encuentra a quienes acusan.
+const ACUSATORIO = /(?<!\p{L})(denunci|acus|ecocid|critic|cr[ií]tic|exig|repudi|querell|culpa|negligen|esc[áa]ndalo|tragedia|dice que|afirma|asegura|niega|descarta|pide|responde)/iu;
+function leerCasos(j, titulares, pregunta = '') {
   if (!Array.isArray(j.casos)) return null;
   const por = Object.fromEntries(titulares.map(t => [t.id, t])), medios = titulares.map(t => plano(t.medio).split('.')[0]), usadas = new Set();
   const casos = j.casos.slice(0, 5).map(c => {
     const ids = [...new Set((Array.isArray(c && c.titulares) ? c.titulares : []).map(String))].filter(k => por[k] && !usadas.has(k)); if (!ids.length) return null;
-    const todo = ids.map(k => por[k].titulo).join(' . '), nombre = limpio(c.nombre, 90).replace(/[.\s]+$/, ''), raices = _tokens(nombre), hay = new Set(_tokens(todo));
+    const todo = ids.map(k => por[k].titulo).join(' . '), hay = new Set(_tokens(todo + ' ' + pregunta));
+    const sirve = n => { const r = _tokens(n); return r.length && n.length >= 8 && r.filter(x => hay.has(x)).length >= r.length * .75 && !ACUSATORIO.test(n) && !reparo(n, todo) && !acusa(n, todo); };
+    const nombre = [c.nombre, [c.problema, c.lugar].filter(Boolean).join(' en '), c.lugar].map(x => limpio(x, 90).replace(/[.\s]+$/, '')).find(sirve);
     // El nombre se arma con palabras de sus titulares; una de cada cuatro puede ser de enlace («derrame en»).
-    if (!raices.length || nombre.length < 8 || raices.filter(x => hay.has(x)).length < raices.length * .75 || reparo(nombre, todo) || acusa(nombre, todo)) return null;
+    if (!nombre) return null;
     ids.forEach(k => usadas.add(k)); return { nombre, noticias: ids.map(k => por[k].ref), empresas: leerEmpresas(c.empresas, todo, medios) };
   }).filter(Boolean).slice(0, 3);
   return j.casos.length && !casos.length ? null : { casos };
@@ -95,10 +99,12 @@ function casos(b) {
   return pedir('clio_casos', `Lees titulares de Chile. Responde una sola cosa: ¿qué casos concretos cuentan, que tengan que ver con el tema?
 Un caso es algo que pasó o está pasando, con su lugar, su nombre o su fecha: «Metales en el río Claro», «Alza de la cuenta de la luz en julio». El tema en general no es un caso.
 Entrega hasta 3 casos distintos entre sí. Primero el más reciente y más contado.
-- "nombre": de 4 a 9 palabras tomadas de sus titulares, como lo diría una persona en la calle.
+- "nombre": de 3 a 9 palabras tomadas de sus titulares: QUÉ pasó y DÓNDE. Neutral: no nombres a quien denuncia, acusa u opina, ni digas de quién es la culpa. Bien: «Contaminación del río Claro». Mal: «Vecinos denuncian ecocidio en el río Claro».
+- "problema": qué pasó, en 1 a 3 palabras de los titulares o del tema. "lugar": dónde, copiado tal cual, o "".
+Si varios titulares hablan del mismo lugar y del mismo problema, son un solo caso.
 - "titulares": los ids de los titulares que cuentan ese caso.
 - "empresas": hasta 2 empresas o gremios nombrados en esos titulares que están al centro del caso, copiados tal cual. No pongas organismos públicos, medios, personas, hospitales, faenas ni lugares. Si no hay, [].
-Responde SOLO con JSON: {"casos":[{"nombre":"...","titulares":["N1","N4"],"empresas":["..."]}]}`, `Tema: ${pregunta}\nTitulares:\n${t.map(x => `${x.id} [${x.fecha}; ${x.medio}] ${corta(x.titulo, 150)}`).join('\n')}`, j => leerCasos(j, t), 900);
+Responde SOLO con JSON: {"casos":[{"nombre":"...","problema":"...","lugar":"...","titulares":["N1","N4"],"empresas":["..."]}]}`, `Tema: ${pregunta}\nTitulares:\n${t.map(x => `${x.id} [${x.fecha}; ${x.medio}] ${corta(x.titulo, 150)}`).join('\n')}`, j => leerCasos(j, t, pregunta), 1000);
 }
 function leer(b) {
   const { tema } = base(b), noticias = noticiasDe(b.noticias, 3);
@@ -387,4 +393,4 @@ Responde SOLO con JSON y revisa todas: {"revision":[{"n":1,"fiel":true,"neutra":
 }
 const PASOS = { casos, leer, tipos, hipotesis, cifras, dichos, lobby, cruzar, contar };
 function mesa(b) { const f = Object.hasOwn(PASOS, String(b && b.paso)) && PASOS[b.paso]; if (!f) throw mal('Ese paso no existe.'); return f(b); }
-module.exports = { mesa, _base: { contiene, junto, plano, real, enChile, corta, lapso, dias, limpia, listar, cuando, candidatas, lobbyDe, mismo, esAutoridad, organismosDe, titulo, SOLO_AUTORIDAD, GENERICO }, _eventosDe: eventosDe, PASOS: Object.keys(PASOS), _leerLectura: leerLectura, _noticiasDe: noticiasDe, _leerCasos: leerCasos, _leerTipos: leerTipos, _leerHipotesis: leerHipotesis, _EJEMPLO: EJEMPLO, _cierra: cierra, _cruces: cruces, _serie: serie, _leerCifras: leerCifras, _leerDichos: leerDichos, _candidatas: candidatas, _limpia: limpia, _mismo: mismo, _organismosDe: organismosDe, _cuandoDe: cuandoDe };
+module.exports = { mesa, _base: { contiene, junto, plano, real, enChile, corta, lapso, dias, limpia, listar, cuando, candidatas, lobbyDe, mismo, esAutoridad, organismosDe, titulo, SOLO_AUTORIDAD, GENERICO }, _empresas: leerEmpresas, _eventosDe: eventosDe, PASOS: Object.keys(PASOS), _leerLectura: leerLectura, _noticiasDe: noticiasDe, _leerCasos: leerCasos, _leerTipos: leerTipos, _leerHipotesis: leerHipotesis, _EJEMPLO: EJEMPLO, _cierra: cierra, _cruces: cruces, _serie: serie, _leerCifras: leerCifras, _leerDichos: leerDichos, _candidatas: candidatas, _limpia: limpia, _mismo: mismo, _organismosDe: organismosDe, _cuandoDe: cuandoDe };

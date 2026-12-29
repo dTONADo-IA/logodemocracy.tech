@@ -167,6 +167,7 @@
     var x = r.headers.get('X-LD-IA') || ''; if (!x) return;
     if (/^propia|^mixta/.test(x)) guardada(true);
     if (/falla=clave/.test(x)) avisar('clave', 'Tu clave de Groq ya no funciona. Seguimos con el crédito de LogoDemocracy.', 'Pegar una nueva', 'clave');
+    else if (/falla=minuto/.test(x)) avisar('minuto', 'Tu cuenta de Groq llegó a su límite por minuto, no al del día. Por un momento usamos el crédito de LogoDemocracy.');
     else if (/falla=limite/.test(x)) avisar('limite', 'Tu cuenta de Groq llegó a su límite por ahora. Seguimos con el crédito de LogoDemocracy.');
     else if (/simple=cupo/.test(x) && !(token() && leer('ld-clave'))) avisar('simple', 'Esta respuesta la dio un modelo de IA más simple, porque el principal se quedó sin cupo. Con tu propia clave gratuita es menos probable que pase.', 'Usar mi clave', 'propia');
   }

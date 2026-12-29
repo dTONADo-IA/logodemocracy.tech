@@ -42,7 +42,7 @@ async function pedirJSON({ etapa, mensajes, leer, maxTokens = 1500, ms = 12000, 
       // Si el límite es por minuto, vale más esperar unos segundos al modelo principal que pasar a uno más simple.
       if (r.pausa && r.pausa <= espera && !x.otra && hasta - Date.now() > r.pausa + 6000) { await new Promise(ok => setTimeout(ok, r.pausa + 300)); intentos.splice(intentos.indexOf(x) + 1, 0, { ...x, otra: true }); continue; }
       if (r.status === 429 || r.status === 413) sinCupo = true;
-      if (x.prov === 'groq_personal' && r.status !== 200) clavePropia.fallo(clavePropia.motivoDe(r.status));
+      if (x.prov === 'groq_personal' && r.status !== 200) clavePropia.fallo(r.status === 429 && r.pausa > 0 && r.pausa <= 120000 ? 'minuto' : clavePropia.motivoDe(r.status));
       ultimo = r.error || new Error(r.status === 200 ? 'respuesta sin respaldo suficiente' : x.prov + ' ' + r.status + (r.codigo ? ' ' + r.codigo : ''));
     } catch (e) { ultimo = e; }
     console.warn('[CLIO-IA]', etapa, x.modelo, ultimo.message);
