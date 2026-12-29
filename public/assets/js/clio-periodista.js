@@ -55,10 +55,10 @@
     }
     function buscar(tipo, extra) {
       if (!sigue()) return Promise.resolve([]); E.busquedas++; var C = E.claves;
-      var c = { tipo: tipo, puzzle: T.id, pregunta: o.pregunta, caso: E.caso, temas: E.temas, empresas: E.empresas, claves: { empresa: E.empresas[0] || '', faena: C.faena, lugar: C.lugar, organismo: C.organismo, materias: C.materias } }; if (!C.lugar && !C.organismo && !C.faena) delete c.claves; for (var k in extra) c[k] = extra[k];
+      var c = { tipo: tipo, puzzle: T.id, pregunta: o.pregunta, caso: E.busca || E.caso, temas: E.temas, empresas: E.empresas, claves: { empresa: E.empresas[0] || '', faena: C.faena, lugar: C.lugar, organismo: C.organismo, materias: C.materias } }; if (!C.lugar && !C.organismo && !C.faena) delete c.claves; for (var k in extra) c[k] = extra[k];
       return corto(o.api('/periodista/buscar', { method: 'POST', body: c }), 45000).then(function (r) {
         if (!r) throw new Error('tarde'); (r.sitios || []).forEach(function (n) { if (!(n in E.sitios)) E.sitios[n] = 0; }); return guardarDocs(r.docs, tipo);
-      }).catch(function (e) { E.noPude.push(tipo); if (e && e.status === 429) E.sinBusquedas = e.message; if (tipo !== 'pedido' && tipo !== 'estudio') E.sinLeer = true; E.ultimo = e; var v = []; v.todos = []; return v; });
+      }).catch(function (e) { E.noPude.push(tipo); if (e && e.status === 429) E.sinBusquedas = e.message; if (!/^(pedido|estudio|afecta)$/.test(tipo)) E.sinLeer = true; E.ultimo = e; var v = []; v.todos = []; return v; });
     }
     function sumar(e) { if (E.eventos.length >= 380) return null; ids++; e.id = 'E' + ids; var d = doc(e); e.clase = d.clase; e.medio = d.medio; E.eventos.push(e); return e; }
     function plano(t) { return String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); }
@@ -67,13 +67,13 @@
     function senalados() { return E.empresas.length ? E.empresas : E.claves.organismo ? [E.claves.organismo] : []; }
 
     /* ---------- de una página a una pieza: titular original, frase copiada y fecha. Sin IA ---------- */
-    var FUERTE = /formul|cargos|mult|sancion|orden|dicta|parali|inspec|fiscaliz|investig|indaga|clausur|revoc|suspend|decret|adjudic|auditor/i, HABLA = /respond|responde|acata|asegur|disculp|aclar|reconoc|lament|afirm|nieg|neg[óo]|descart|defiend|desmient|explic|justific|se[ñn]al|sostien|atribuy|:|"|“|«/i;
+    var FUERTE = /formul|cargos|mult|sancion|orden|dicta|parali|inspec|fiscaliz|investig|indaga|clausur|revoc|suspend|decret|adjudic|auditor/i, HABLA = /respond|responde|acata|asegur|disculp|aclar|reconoc|lament|afirm|nieg|neg[óo]|descart|defiend|desmient|explic|justific|se[ñn]al|sostien|atribuy|admit|pid[ei]|"|“|«/i;
     var MUESTRA = /informe|detect|midi|medici|muestr|denunci|advirt|alert|inspecci|fiscaliz/i, CASTIGO = /cargos|mult[aó]|sancion|clausur|conden/i;
     function pieza(d) {
       var t = String(d.titulo || '').replace(/\s+[|]\s+[^|]{2,40}$/, '').replace(/\s+[|]\s+[^|]{2,40}$/, '').replace(/\s+[-–]\s+(La Tercera|Meganoticias|CIPER Chile|El Mostrador|Fundación Terram)$/, ''), s = senalados()[0] || '', i = inicio(), aut = d.clase === 'oficial' || /superintend|contralor|fiscal|ministeri|tribunal|corte|gobierno|municip|\b(SMA|DGA|CNE|SEC|CMF|FNE)\b/i.test(t);
       // Por un ministerio habla su ministro; por una superintendencia, su superintendente.
       var voz = s.match(/^(ministerio|subsecretar[ií]a|superintendencia) (de.*)$/i), cargo = voz && plano(t).search(new RegExp('^(?:el |la )?(?:' + { m: 'ministr[oa]', s: /^super/i.test(voz[1]) ? 'superintendent[ea]' : 'subsecretari[oa]' }[voz[1][0].toLowerCase()] + ') ' + plano(voz[2]).replace(/[^a-z ]/g, '')));
-      var p = s ? plano(t).indexOf(plano(s)) : -1; if (p < 0 && cargo === 0) p = 0; var f = t.search(FUERTE), habla = p >= 0 && p < 45 && HABLA.test(t) && (f < 0 || p < f) && !/(^|\s)(a|al|contra|de|del|con|por|sobre|en|ante)\s+(la\s+|el\s+)?(minera\s+|empresa\s+)?$/.test(plano(t).slice(0, p));
+      var p = s ? plano(t).indexOf(plano(s)) : -1; if (p < 0 && cargo === 0) p = 0; var f = t.search(FUERTE), habla = p >= 0 && p < 45 && HABLA.test(t) && (f < 0 || p < f) && !/:\s*(la |el )?(fiscal|sma|superint|contralor|tribunal|corte|gobierno)/i.test(t) && !/(^|\s)(a|al|contra|de|del|con|por|sobre|en|ante)\s+(la\s+|el\s+)?(minera\s+|empresa\s+)?$/.test(plano(t).slice(0, p));
       // «Gerente de Los Bronces vincula…», «CEO de Anglo American aclara…»: también habla la parte señalada.
       if (d.clase === 'ong') habla = false; else if (!habla && s && /^(el |la )?(gerent|ceo|presidente ejecutiv|vocer|ejecutiv|director[a]? ejecutiv)/i.test(t) && senalados().concat(E.claves.faena || []).some(function (x) { return x && plano(t).slice(0, 70).indexOf(plano(x)) >= 0; })) habla = true;
       var tipo = d.clase === 'estudio' ? 'estudio' : habla ? 'version' : i && dias(d.fecha, i.ini) >= 30 && MUESTRA.test(t) && !CASTIGO.test(t) ? 'aviso' : aut && f >= 0 ? 'accion' : 'hecho';
@@ -97,12 +97,12 @@
     function casaDe(e) {
       if (e.tema) return e.tema === 'reunion' ? hay('raro') || hay('reuniones') : e.tema === 'afecta' ? hay('afecta') : ''; if (e.grupo && hay(e.grupo)) return e.grupo;
       var d = doc(e), i = inicio(), c = i ? i.ini : o.hoy(45), antes = dias(e.fin || e.ini, c) >= 30, t = e.que + ' ' + e.cita, emp = E.empresas.some(function (n) { return plano(e.que).indexOf(plano(n)) >= 0; });
-      if (e.tipo === 'estudio') return hay('estudio'); if (hay('raro') && emp && JUNTA.test(e.que) && AUTORIDAD.test(e.que)) return 'raro'; if (e.tipo === 'version') return hay('responde') || hay('lados');
+      if (d.de === 'afecta' && e.tipo === 'estudio') return hay('afecta'); if (e.tipo === 'estudio') return hay('estudio'); if (hay('raro') && emp && JUNTA.test(e.que) && AUTORIDAD.test(e.que)) return 'raro'; if (e.tipo === 'version') return hay('responde') || hay('lados');
       if (hay('aviso') && antes && (e.tipo === 'aviso' || d.de === 'antes' && !CASTIGO.test(e.que) && MUESTRA.test(e.que))) return 'aviso';
       if (T.id === 'control' && (e.tipo === 'accion' || d.clase === 'oficial')) return 'control';
       if (T.id === 'dinero' && /decret|resoluci[oó]n|licitaci[oó]n|trato directo|convenio|adjudic|aprob[oó]|decidi|contralor|auditor/i.test(t) && !/recib/i.test(e.que)) return 'decide';
       if (T.id === 'dinero' && /recib|proveedor|contrat|transfer|pag[oóa]|ganan|utilidad/i.test(t) && /\$|millon|mil |UF|%/i.test(t)) return 'recibe';
-      if (e.propone && hay(e.propone) && !(e.propone === 'aviso' && !antes)) return e.propone;
+      if (e.propone && hay(e.propone) && !(e.propone === 'aviso' && !antes) && !(e.propone === 'responde' && dias(e.ini, o.hoy(0)) > 1100)) return e.propone;
       return d.clase === 'ong' ? '' : hay(T.va[d.de]) || hay('paso') || hay('lados');
     }
     // La misma noticia en cinco medios es una sola pieza.
@@ -191,11 +191,29 @@
     /* ---------- el Congreso, sin buscador ---------- */
     // De qué trata la ley, en pocas palabras propias. «Glaciares» a secas también trae paseos en barco: tiene que hablarse de una ley.
     function temaLey() { return palabras((E.ley && E.ley.titulo || '') + ' ' + (E.materias || []).join(' ')).filter(function (w, n, z) { return z.indexOf(w) === n && !/^(sobre|modifica|modificar|establece|proyecto|codigo|diversos|cuerpos|legales|materia|materias|normas|proteccion|protege|proteger|regula|nacional|chile|publico|publica|publicos|sistema|derecho|derechos|reforma|constitucional|crea|elimina|requisito|estar|general|nuevo|nueva|objeto|efecto|determinar|casos|indica)$/.test(w); }).slice(0, 4); }
-    function delProyecto(t) { t = plano(t); return t.indexOf(E.ley.boletin) >= 0 || temaLey().some(function (w) { w = w.slice(0, 9); return new RegExp('(^|[^a-z])(ley|leyes|boletin|mocion|tramitacion|senado|camara de diputad[a-z]*)([^a-z]).{0,70}' + w + '|' + w + '.{0,50}[^a-z](ley|boletin|mocion|tramitacion|senado|camara de diputad[a-z]*)([^a-z]|$)').test(t); }); }
-    function tratan(e) { var d = doc(e); if (!E.ley) return true; if (/estudio|ong/.test(d.clase)) return temaLey().some(function (w) { return plano(d.titulo).indexOf(w.slice(0, 8)) >= 0; }); return delProyecto(e.cita) || delProyecto(d.titulo); }
+    // Con el tema que comparten los proyectos parecidos, un texto tiene que tocar dos palabras: «vehículos eléctricos» no es «tarifas eléctricas».
+    function nucleo() { return (E.temaLey || []).map(function (w) { return plano(w).slice(0, 7).replace(/[aeios]+$/, ''); }).filter(function (w) { return w.length > 3; }); }
+    function tocaTema(t) { t = plano(t); return nucleo().filter(function (w) { return t.indexOf(w) >= 0; }).length; }
+    function delProyecto(t) { t = plano(t); if (nucleo().length > 2 && t.indexOf(E.ley.boletin) < 0) return tocaTema(t) >= 2 && /(^|[^a-z])(ley|leyes|boletin|mocion|proyecto|congreso|senado|senador|diputad|camara|gobierno|ministr|tarifa)/.test(t); return t.indexOf(E.ley.boletin) >= 0 || temaLey().some(function (w) { w = w.slice(0, 9); return new RegExp('(^|[^a-z])(ley|leyes|boletin|mocion|tramitacion|senado|camara de diputad[a-z]*)([^a-z]).{0,70}' + w + '|' + w + '.{0,50}[^a-z](ley|boletin|mocion|tramitacion|senado|camara de diputad[a-z]*)([^a-z]|$)').test(t); }); }
+    function tratan(e) { var d = doc(e); if (!E.ley) return true; if (/estudio|ong/.test(d.clase)) return nucleo().length > 2 ? tocaTema(d.titulo + ' ' + (d.texto || '')) >= 2 : temaLey().some(function (w) { return plano(d.titulo).indexOf(w.slice(0, 8)) >= 0; }); return delProyecto(e.cita) || delProyecto(d.titulo); }
     // Los trámites, en palabras de todos los días.
     var DICE = [[/ingreso/i, 'Alguien presentó el proyecto.'], [/segundo informe/i, 'Una comisión lo revisó otra vez, con los cambios propuestos.'], [/comisi[oó]n mixta/i, 'La Cámara y el Senado no se pusieron de acuerdo y buscaron un texto común.'], [/informe/i, 'Un grupo de parlamentarios lo estudió y entregó su informe.'], [/urgencia/i, 'El Presidente pidió apurarlo.'], [/discusi[oó]n (general|[uú]nica)/i, 'Se debatió la idea completa del proyecto.'], [/discusi[oó]n particular/i, 'Se revisó artículo por artículo.'],
       [/promulgaci/i, 'El Presidente lo firmó como ley.'], [/publicaci/i, 'Se publicó: desde ahí es ley.'], [/veto|observaciones/i, 'El Presidente propuso cambios de última hora.'], [/oficio/i, 'Una cámara avisó lo que decidió.'], [/tribunal constitucional/i, 'Se revisó si respeta la Constitución.']];
+    // Por qué no hay más: un proyecto que quedó en su ingreso no es el final. Se dice hasta dónde llegó y qué pasó con otros sobre lo mismo.
+    function rumbo(x, h, v, sen) {
+      var b = x.meta && x.meta.estado_fuentes && x.meta.estado_fuentes.bcn, u = h[h.length - 1], q = E.rumbo = { ley: x.ficha && x.ficha.ley || '', pasos: h.length, ingreso: h[0].fecha, ultimo: u.fecha, votos: v.length, quieto: !(x.ficha && x.ficha.ley) && !E.esLey && h.length < 3 && !v.length, bcn: b === 'error' ? 'falla' : '', senado: sen ? '' : 'falla', otros: E.otros || [] };
+      if (!v.length) E.sinVotos = !sen ? 'La Biblioteca del Congreso, que publica las votaciones del Senado, no respondió. La Cámara no registra ninguna. Vuelve a intentarlo más tarde: no puedo decirte que no haya.' : q.quieto ? 'No hay votaciones porque este proyecto no llegó a votarse en la sala. En los registros abiertos solo aparece su ingreso.' : h[0].fecha < '2004' ? 'La Cámara y la Biblioteca del Congreso no registran votaciones de este proyecto. Las del Senado están publicadas desde 2004, así que las anteriores pueden faltar.' : 'Pregunté a la Cámara y a la Biblioteca del Congreso, y ninguna registra una votación en la sala. Puede haber avanzado solo en comisión, o haberse votado junto con otro proyecto.';
+    }
+    // Los otros proyectos sobre lo mismo son piezas que la persona puede poner en su historia. Se dice que tratan del tema, no que uno reemplazó al otro.
+    function hermanos() {
+      var l = (E.otros || []).filter(function (y) { return y.votado; }).slice(0, 2); if (!l.length) return Promise.resolve();
+      return Promise.all(l.map(function (y) { return corto(o.api('/expediente/' + encodeURIComponent(y.boletin)), 30000).catch(function () { return null; }).then(function (x) {
+        var f = x && x.ficha || {}, n = Math.abs(y.dias), x0 = E.rumbo && E.rumbo.ingreso || y.ingreso, url = f.fuente && f.fuente.humano || 'https://www.camara.cl/legislacion/ProyectosDeLey/proyectos_ley.aspx'; y.ley = f.ley || ''; y.publicada = f.fecha_publicacion || ''; if (!sigue()) return;
+        var d = E.docs.push({ titulo: y.titulo, url: url, medio: 'Cámara de Diputadas y Diputados', clase: 'registro', porque: 'Es otro proyecto sobre el mismo tema. El registro no dice si uno reemplazó al otro.', fecha: y.publicada || y.votado, confirmada: true, abierta: true, orden: 0 }) - 1; E.docs[d].n = d;
+        var e = sumar({ n: d, grupo: 'camino', visto: true, hermano: y.boletin, que: 'Otro proyecto sobre lo mismo, el boletín ' + y.boletin + (y.ley ? ', terminó como la Ley ' + y.ley : ', sí llegó a votarse'), cita: y.titulo, dice: 'Entró ' + (n ? (n < 60 ? n + (n === 1 ? ' día ' : ' días ') : lapso(y.dias < 0 ? y.ingreso : x0, y.dias < 0 ? x0 : y.ingreso) + ' ') + (y.dias < 0 ? 'antes' : 'después') + ' que el tuyo.' : 'el mismo día que el tuyo.') + ' El registro no dice si el tema siguió por ahí: es una pregunta que puedes hacer.', quien: '', tipo: 'hecho', ini: y.publicada || y.votado, fin: y.publicada || y.votado }); if (E.rumbo && E.rumbo.quieto) reservar([e], 1);
+      }); }));
+    }
+    function parecidas() { return corto(o.api('/periodista/ley/' + encodeURIComponent(E.ley.boletin)), 9000).catch(function () { return null; }).then(function (r) { E.otros = r && r.hermanas || []; E.temaLey = r && r.tema || []; if (E.temaLey.length > 2) E.busca = E.temaLey.slice(0, 5).join(' '); }); }
     function congreso() {
       E.sitios['Cámara de Diputadas y Diputados'] = 0; E.sitios['Biblioteca del Congreso'] = 0; E.sitios['Registro de lobby'] = 0;
       function pieza(f, medio, url, grupo, que, cita, porque) { var n = E.docs.push({ titulo: que, url: url, medio: medio, clase: 'registro', porque: porque, fecha: f, confirmada: true, abierta: true, orden: 0 }) - 1; E.docs[n].n = n; return sumar({ n: n, grupo: grupo, visto: true, que: que, cita: cita || que, quien: '', tipo: 'hecho', ini: f, fin: f }); }
@@ -217,19 +235,20 @@
         return corto(o.api('/votaciones-senado/' + encodeURIComponent(E.ley.boletin)), 45000).catch(function () { E.noPude.push('senado'); return null; }).then(function (sen) {
         var v = (x.votaciones || []).concat((sen && sen.votaciones || []).map(function (y) { y.fuente = { humano: sen.url }; return y; })), pct = function (y) { return y.pct_favor === null ? 100 : y.pct_favor; }, elegidas = v.filter(function (y) { return /rechaz/i.test(y.resultado || ''); }).slice(0, 2).concat(v.slice().sort(function (a, b) { return Math.abs(pct(a) - 50) - Math.abs(pct(b) - 50); }).slice(0, 2)).filter(function (y, n, z) { return z.indexOf(y) === n; }).slice(0, 4);
         if (!elegidas.length) elegidas = v.slice(0, 3);
-        elegidas.sort(function (a, b) { return a.fecha.localeCompare(b.fecha); }).forEach(function (y) { var w = pieza(y.fecha, y.camara === 'Senado' ? 'Senado' : 'Cámara de Diputadas y Diputados', y.fuente && y.fuente.humano || 'https://www.camara.cl', 'votos', (y.camara || 'La Cámara') + ': ' + y.si + ' a favor, ' + y.no + ' en contra' + (y.abst ? ' y ' + y.abst + (y.abst === 1 ? ' abstención' : ' abstenciones') : '') + (y.resultado ? ' (' + String(y.resultado).toLowerCase() + ')' : ''), String(y.tema || y.tipo || 'Votación del proyecto').slice(0, 260), 'Registra cómo se votó en la sala.'); if (!w) return; w.distintos = (y.nominal || []).filter(function (z) { return z.voto !== (y.si >= y.no ? 'Si' : 'No'); }).slice(0, 20).map(function (z) { return z.nombre + ' (' + (z.voto === 'Si' ? 'a favor' : z.voto === 'No' ? 'en contra' : z.voto.toLowerCase()) + ')'; }); if (y.sin_atribuir) w.sinNombre = y.sin_atribuir; out.push(w); });
-        reservar(out.filter(function (e) { return e && e.grupo === 'votos'; }), 2);
-        var P2 = temaLey();
+        elegidas.sort(function (a, b) { return a.fecha.localeCompare(b.fecha); }).forEach(function (y) { var w = pieza(y.fecha, y.camara === 'Senado' ? /bcn\.cl/.test(y.fuente && y.fuente.humano || '') ? 'Biblioteca del Congreso' : 'Senado' : 'Cámara de Diputadas y Diputados', y.fuente && y.fuente.humano || 'https://www.camara.cl', 'votos', (y.camara || 'La Cámara') + ': ' + y.si + ' a favor, ' + y.no + ' en contra' + (y.abst ? ' y ' + y.abst + (y.abst === 1 ? ' abstención' : ' abstenciones') : '') + (y.resultado ? ' (' + String(y.resultado).toLowerCase() + ')' : ''), String(y.tema || y.tipo || 'Votación del proyecto').slice(0, 260), y.camara === 'Senado' ? 'La Biblioteca del Congreso publica cómo votó cada senador en la sala.' : 'Registra cómo se votó en la sala.'); if (!w) return; w.distintos = (y.nominal || []).filter(function (z) { return z.voto !== (y.si >= y.no ? 'Si' : 'No'); }).slice(0, 20).map(function (z) { return z.nombre + ' (' + (z.voto === 'Si' ? 'a favor' : z.voto === 'No' ? 'en contra' : z.voto.toLowerCase()) + ')'; }); if (y.sin_atribuir) w.sinNombre = y.sin_atribuir; out.push(w); });
+        reservar(out.filter(function (e) { return e && e.grupo === 'votos'; }), 2); rumbo(x, h, v, sen);
+        var P2 = E.temaLey && E.temaLey.length > 2 ? E.temaLey.slice(0, 4) : temaLey();
         // El registro se pregunta por un año: el del final y, si el proyecto es largo, el de su primera votación o el de su mitad.
         var u = h[h.length - 1].fecha, centros = [u > o.hoy(170) ? o.hoy(170) : u], otro = v.length ? v.map(function (y) { return y.fecha; }).sort()[0] : h[Math.floor(h.length / 2)].fecha; if (Math.abs(dias(otro, centros[0])) > 360) centros.push(otro);
         return Promise.all(centros.map(function (f) { return corto(o.api('/lobby?temas=' + encodeURIComponent([E.ley.boletin].concat(P2).join(',')) + '&fecha=' + f + '&dias=180'), 25000).catch(function () { return null; }); })).then(function (ys) {
           if (ys.every(function (y) { return !y; })) E.noPude.push('lobby');
-          var veces = {}, a = [].concat.apply([], ys.map(function (y) { return y && y.temas && y.temas.audiencias || []; })).filter(function (z, i, y) { return delProyecto(z.materia || '') && y.map(function (w) { return w.id; }).indexOf(z.id) === i; });
+          var veces = {}, a = [].concat.apply([], ys.map(function (y) { return y && y.temas && y.temas.audiencias || []; })).filter(function (z, i, y) { return cerca(z) && y.map(function (w) { return w.id; }).indexOf(z.id) === i; });
+          function cerca(z) { var m = z.materia || ''; z.directa = plano(m).indexOf(E.ley.boletin) >= 0 || delProyecto(m) && /(^|[^a-z])(ley|boletin|proyecto de ley|mocion)/.test(plano(m)); return z.directa || nucleo().length > 2 && tocaTema(m) >= 2 && /congreso|diputad|senad|ministeri|subsecretar|energia|comision|superintend/.test(plano(z.autoridad)); }
           function cercania(z) { return Math.min.apply(null, h.map(function (t) { return Math.abs(dias(z.fecha, t.fecha)); })); }
-          a = a.sort(function (p, q) { return cercania(p) - cercania(q); }).filter(function (z) { var k = z.representados || z.id; veces[k] = (veces[k] || 0) + 1; return veces[k] <= 2; });
+          a = a.sort(function (p, q) { return (q.directa ? 1 : 0) - (p.directa ? 1 : 0) || cercania(p) - cercania(q); }).filter(function (z) { var k = z.representados || z.id; veces[k] = (veces[k] || 0) + 1; return veces[k] <= 2; });
           return reservar(a.slice(0, 5).map(function (z) {
             var c = h.slice().sort(function (p, q) { return Math.abs(dias(z.fecha, p.fecha)) - Math.abs(dias(z.fecha, q.fecha)); })[0], d = dias(z.fecha, c.fecha);
-            return sumar({ n: docLobby(z, 'Reunión de lobby'), grupo: 'reuniones', visto: true, reunion: true, quienes: z.asistentes || '', cita: z.materia || 'Sin motivo escrito en el registro', que: (function (q) { return q[0] + (q[1] ? ' se reunieron con ' : ' se reunió con '); })(quienes(z)) + autoridad(z.autoridad) + (Math.abs(d) < 31 ? ', ' + (d === 0 ? 'el mismo día de un trámite' : Math.abs(d) + (Math.abs(d) === 1 ? ' día ' : ' días ') + (d > 0 ? 'antes' : 'después') + ' de un trámite') : ''), quien: '', tipo: 'hecho', ini: z.fecha, fin: z.fecha });
+            return sumar({ n: docLobby(z, 'Reunión de lobby'), grupo: 'reuniones', visto: true, reunion: true, quienes: z.asistentes || '', dice: z.directa ? '' : 'Trata del mismo tema, pero no nombra este proyecto. Es una pista, no una prueba.', cita: z.materia || 'Sin motivo escrito en el registro', que: (function (q) { return q[0] + (q[1] ? ' se reunieron con ' : ' se reunió con '); })(quienes(z)) + autoridad(z.autoridad) + (Math.abs(d) < 31 ? ', ' + (d === 0 ? 'el mismo día de un trámite' : Math.abs(d) + (Math.abs(d) === 1 ? ' día ' : ' días ') + (d > 0 ? 'antes' : 'después') + ' de un trámite') : ''), quien: '', tipo: 'hecho', ini: z.fecha, fin: z.fecha });
           }).filter(Boolean), 2);
         }); });
       }).catch(function (e) { E.noPude.push('congreso'); E.ultimo = E.ultimo || e; });
@@ -264,12 +283,16 @@
       var v = E.bandeja.map(ev).filter(Boolean); candidatas().forEach(function (e) { if (E.bandeja.indexOf(e.id) < 0 && !repetida(e, v)) { v.push(e); E.bandeja.push(e.id); } });
     }
     function cierra() { GRUPOS.forEach(function (k) { E.grupos[k].estado = (T.id === 'ley' && /camino|votos|reuniones/.test(k) ? E.noPude.indexOf('congreso') >= 0 : E.sinLeer) ? 'falla' : 'nada'; }); Ent.reparte(E, o.camino && o.camino()); }
-    var primero = T.id === 'ley' && E.ley ? congreso() : Promise.resolve();
-    var listo = Promise.all([buscar('prensa'), primero]).then(function (x) {
+    // De una ley se averigua primero su tema: con el título legal completo casi no se encuentra prensa.
+    var antesLey = T.id === 'ley' && E.ley ? parecidas() : Promise.resolve();
+    var listo = antesLey.then(function () { return Promise.all([buscar('prensa'), T.id === 'ley' && E.ley ? congreso().then(hermanos) : null]); }).then(function (x) {
       var l = x[0]; return entender(l).then(function () {
         piezas(l); di(); if (!sigue()) return null; var i = inicio(), viejas = l.map(function (d) { return d.fecha; }).sort();
         return Promise.all(T.busca.map(function (b) { return buscar(b, b === 'antes' ? { hasta: i ? i.ini : viejas[0] || o.hoy(45) } : null).then(function (d) { piezas(d); di(); }); }).concat([T.directas.indexOf('sanciones') >= 0 ? sanciones() : null, lobby(), pagos(), datos()]));
       });
+    }).then(function () {
+      // «¿A quién le afecta?» también se responde con estudios. Si los que llegaron no lo dicen, se busca una vez más.
+      if (!sigue() || !hay('afecta') || !E.docs.length || Ent.midieron(E)) return null; return buscar('afecta').then(function (d) { piezas(d); di(); });
     }).then(function () { return clasificar(); }).then(function () {
       if (!E.eventos.length && (corte || E.ultimo)) throw corte || E.ultimo;
       ubicar(); cierra(); var f = E.docs.filter(function (d) { return d.de === 'prensa' && d.clase === 'prensa' && !d.anio; }).map(function (d) { return d.fecha; }).sort(); // «Más atrás» tiene que retroceder de verdad: parte desde el comienzo, no desde la primera noticia leída.
@@ -278,7 +301,7 @@
     });
 
     /* ---------- más atrás, más adelante ---------- */
-    function pedirNoticias(desde, hasta) { E.busquedas++; return o.api('/periodista/noticias', { method: 'POST', body: { pregunta: o.pregunta, caso: E.caso, claves: { empresa: E.empresas[0] || '', lugar: E.claves.lugar || '' }, desde: desde, hasta: hasta } }); }
+    function pedirNoticias(desde, hasta) { E.busquedas++; return o.api('/periodista/noticias', { method: 'POST', body: { pregunta: o.pregunta, puzzle: T.id, caso: E.busca || E.caso, claves: { empresa: E.empresas[0] || '', lugar: E.claves.lugar || '' }, desde: desde, hasta: hasta } }); }
     function mas(hacia) {
       var A = E.tramos[E.tramo] || { desde: o.hoy(60), hasta: o.hoy(0) }, hoy = o.hoy(0), a, b; if (E.ampliando) return Promise.resolve(null);
       if (E.ampliaciones >= AMPLIACIONES) return Promise.resolve({ tope: true });

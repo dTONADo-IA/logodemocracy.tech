@@ -34,7 +34,7 @@
   // Plazos de un proyecto, desde su expediente. Con pocos trámites registrados no se habla de pausas.
   function plazos(e, hoy, fechaEs) {
     var f = e.ficha || {}; if (!f.fecha_ingreso) return null;
-    var url = 'https://www.camara.cl/legislacion/ProyectosDeLey/tramitacion.aspx?prmBOLETIN=' + encodeURIComponent(e.meta.boletin), nombre = '«' + corta(f.titulo, 140) + '» (boletín ' + e.meta.boletin + ')';
+    var url = f.fuente && f.fuente.humano || 'https://www.camara.cl/legislacion/ProyectosDeLey/tramitacion.aspx?prmBOLETIN=' + encodeURIComponent(e.meta.boletin), nombre = '«' + corta(f.titulo, 140) + '» (boletín ' + e.meta.boletin + ')';
     var ley = f.fecha_publicacion && f.fecha_publicacion >= f.fecha_ingreso;
     var texto = ley ? 'El proyecto ' + nombre + ' ingresó el ' + fechaEs(f.fecha_ingreso) + ' y se publicó como ley' + (f.ley ? ' ' + f.ley : '') + ' el ' + fechaEs(f.fecha_publicacion) + ': tardó ' + lapso(f.fecha_ingreso, f.fecha_publicacion)
       : 'El proyecto ' + nombre + ' ingresó el ' + fechaEs(f.fecha_ingreso) + '. Han pasado ' + lapso(f.fecha_ingreso, hoy) + ' y no encontramos su publicación como ley';

@@ -90,7 +90,8 @@ function normalizarBoletin(texto) {
   return { numero: m[1].replace('.', ''), sufijo: m[2] || null };
 }
 const urlSenadoHumano = b => `https://tramitacion.senado.cl/appsenado/templates/tramitacion/index.php?boletin_ini=${encodeURIComponent(b)}`;
-const urlCamaraHumano = b => `https://www.camara.cl/legislacion/ProyectosDeLey/tramitacion.aspx?prmBOLETIN=${encodeURIComponent(b)}`;
+// Sin el número interno del proyecto (prmID) la página de la Cámara sale en blanco.
+const urlCamaraHumano = (b, id, pagina = 'tramitacion') => `https://www.camara.cl/legislacion/ProyectosDeLey/${pagina}.aspx?${/^\d+$/.test(String(id || '')) ? 'prmID=' + id + '&' : ''}prmBOLETIN=${encodeURIComponent(b)}`;
 
 /* ---------- Senado ----------
    El servicio del Senado está detrás de una verificación "soy humano" (Cloudflare),
@@ -188,7 +189,7 @@ async function camaraProyecto(boletin) {
     si: num(campo(v, 'TotalSi')), no: num(campo(v, 'TotalNo')), abst: num(campo(v, 'TotalAbstencion')), dispensados: num(campo(v, 'TotalDispensado')), nominal: []
   })).filter(v => v.fecha && v.si != null);
   return {
-    url, boletin: campo(sinVot, 'NumeroBoletin'), titulo: campo(sinVot, 'Nombre').replace(/\.$/, ''),
+    url, id: campo(sinVot, 'Id'), boletin: campo(sinVot, 'NumeroBoletin'), titulo: campo(sinVot, 'Nombre').replace(/\.$/, ''),
     fecha_ingreso: fechaISO(campo(sinVot, 'FechaIngreso')), iniciativa: campo(sinVot, 'TipoIniciativa'), camara_origen: campo(sinVot, 'CamaraOrigen'),
     autores, materias, votaciones
   };
@@ -344,7 +345,7 @@ async function armarExpediente(boletinTexto, senadoPegado) {
     cache.set(full, { t: Date.now(), v: cam });
   }
   const consultado = ahora();
-  const fC = { nombre: 'Cámara · datos abiertos', url: cam.url, humano: urlCamaraHumano(full), consultado, oficial: true };
+  const fC = { nombre: 'Cámara · datos abiertos', url: cam.url, humano: urlCamaraHumano(full, cam.id), consultado, oficial: true };
   const sp = senadoPegado && ((senadoPegado.tramites || []).length || (senadoPegado.votaciones || []).length) ? senadoPegado : null;
   if (sp) estado.senado = sp.incompleto ? 'copia_incompleta' : 'copia_incorporada';
   const bcn = await pBCN;
@@ -391,7 +392,7 @@ async function armarExpediente(boletinTexto, senadoPegado) {
     urgencia: sp && sp.urgencia, autores: cam.autores.length ? cam.autores : (sp && sp.autores) || [], materias: cam.materias.length ? cam.materias : (bcn ? bcn.materias : []), link_mocion: sp && sp.link_mocion,
     link_ley: bcn && bcn.leychile || null, fuente: fC
   };
-  const votaciones = cam.votaciones.map(v => ({ ...v, capa: 'HECHO', pct_favor: pctFavor(v), fuente: fC }))
+  const votaciones = cam.votaciones.map(v => ({ ...v, capa: 'HECHO', pct_favor: pctFavor(v), fuente: { ...fC, humano: urlCamaraHumano(full, cam.id, 'votaciones') } }))
     .concat(sp ? (sp.votaciones || []).map(v => ({ ...v, capa: 'HECHO', pct_favor: pctFavor(v), fuente: fS })) : [])
     .sort((x, y) => x.fecha.localeCompare(y.fecha));
   const base = { fecha_ingreso: ficha.fecha_ingreso, fecha_publicacion: ficha.fecha_publicacion };

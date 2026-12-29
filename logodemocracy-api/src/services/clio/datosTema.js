@@ -18,11 +18,14 @@ const miles = n => String(Math.round(n)).replace(/\B(?=(\d{3})+$)/g, '.');
 const contar = (capa, donde, id) => traer(MINVU + capa + '/query?where=' + encodeURIComponent(donde) + '&outStatistics=' + encodeURIComponent(JSON.stringify([{ statisticType: 'count', onStatisticField: id, outStatisticFieldName: 'n' }])) + '&f=json').then(j => { const n = j.features && j.features[0] && j.features[0].attributes.n; if (!Number.isInteger(n)) throw new Error('respuesta'); return n; });
 // Solo letras: el nombre va dentro de la consulta.
 const comunaDe = t => String(t || '').replace(/^(comuna|ciudad) de /i, '').trim().match(/^[\p{L}' ]{3,40}$/u) ? String(t).replace(/^(comuna|ciudad) de /i, '').trim() : '';
+// Si el servicio no responde, la copia con fecha: el 29 de diciembre de 2026 la cifra de Viña del Mar se perdió dos veces sin aviso.
+function deCopia(lugar) { const C = require('./data/campamentos.json'), p = t => String(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(), k = Object.keys(C.comunas).find(x => p(x) === p(lugar)); return k ? C.comunas[k].concat(C.copiado) : null; }
 async function campamentos({ lugar }) {
+  lugar = String(lugar || '').normalize('NFC');
   const c = comunaDe(lugar).replace(/'/g, "''"); let donde = '', de = 'en Chile', a = 0, b = 0;
-  if (c) { [a, b] = await Promise.all([contar(1, "COM='" + c + "' AND EST='VIGENTE'", 'FOLIO'), contar(2, "COMUNA='" + c + "'", 'FOLIO')]); if (a || b) { donde = c; de = 'en ' + comunaDe(lugar); } }
+  let copia = ''; if (c) { try { [a, b] = await Promise.all([contar(1, "COM='" + c + "' AND EST='VIGENTE'", 'FOLIO'), contar(2, "COMUNA='" + c + "'", 'FOLIO')]); } catch (e) { const g = deCopia(comunaDe(lugar)); if (!g) throw e; [a, b, copia] = g; } if (a || b) { donde = c; de = 'en ' + comunaDe(lugar); } }
   if (!donde) [a, b] = await Promise.all([contar(1, "EST='VIGENTE'", 'FOLIO'), contar(2, '1=1', 'FOLIO')]);
-  return { id: 'campamentos', medio: 'Ministerio de Vivienda', url: 'https://www.minvu.gob.cl/catastro-campamentos/', fecha: '2026-02-27', que: `El catastro oficial de 2026 cuenta ${miles(a)} campamentos vigentes ${de}`, cita: `Catastro 2026: ${miles(a)} vigentes. Catastro 2024: ${miles(b)}.`, porque: 'Es la lista oficial de campamentos. Dice cuántos hay, no cuántas familias esperan una casa.', dice: 'Cada catastro se hizo con sus propias reglas: compara con cuidado.' };
+  return { id: 'campamentos', medio: 'Ministerio de Vivienda', url: 'https://www.minvu.gob.cl/catastro-campamentos/', fecha: '2026-02-27', que: `El catastro oficial de 2026 cuenta ${miles(a)} campamentos vigentes ${de}`, cita: `Catastro 2026: ${miles(a)} vigentes. Catastro 2024: ${miles(b)}.` + (copia ? ' Copia del ' + copia.split('-').reverse().join('-') + '.' : ''), porque: 'Es la lista oficial de campamentos. Dice cuántos hay, no cuántas familias esperan una casa.', dice: 'Cada catastro se hizo con sus propias reglas: compara con cuidado.' };
 }
 async function desempleo({ hoy }) {
   const j = await traer('https://mindicador.cl/api/tasa_desempleo'), l = (j.serie || []).map(x => ({ f: String(x.fecha).slice(0, 10), v: Number(x.valor) })).filter(x => /^\d{4}-\d\d-\d\d$/.test(x.f) && x.v > 0 && x.v < 60), u = l[0];
