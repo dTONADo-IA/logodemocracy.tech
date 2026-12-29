@@ -31,6 +31,7 @@ REGLAS ABSOLUTAS:
 - NUNCA inventes fuentes ni verificaciones sin datos reales de búsqueda.
 - Solo asigna "verificado" si encontraste fuentes concretas que respaldan el claim.
 - Solo asigna "refutado" si encontraste fuentes concretas que contradicen el claim.
+- Para verificar o refutar, la fuente debe hablar de lo mismo: el mismo lugar, el mismo período y la misma medida. Si habla de otro país, de otro período o de una parte del período, el estado es "evidencia_insuficiente" y lo explicas.
 - Asigna "evidencia_en_conflicto" si las fuentes encontradas se contradicen entre sí.
 
 Devuelve EXCLUSIVAMENTE un JSON, sin texto adicional, sin comillas de markdown:
@@ -110,7 +111,6 @@ async function verifyClaims(claims, timeoutMs = 50000, hasta = Infinity) {
             estado: "no_comprobado",
             fuentes_relevantes: [],
             error_tecnico: true,
-            error_mensaje: err.message,
             motivo: err.motivo || "otro"
           }
         };
@@ -129,10 +129,7 @@ async function verifyClaims(claims, timeoutMs = 50000, hasta = Infinity) {
       ...(evaluation.error_tecnico === true
         ? {
             error_tecnico: true,
-            motivo: evaluation.motivo,
-            error_mensaje:
-              evaluation.error_mensaje ||
-              "Error técnico durante la verificación"
+            motivo: evaluation.motivo
           }
         : {})
     };

@@ -385,13 +385,14 @@ const respaldos = () => require("../logodemocracy-api/src/services/parecido/prov
 let geminiDescansaHasta = 0;
 
 // Devuelve la misma forma que una respuesta de Gemini. El gasto lo registra presupuestoIA.
-async function pedirAlRespaldo({ prompt, stage, timeoutMs, temperature = 0.3 }) {
-  const { pedirTexto } = require("../logodemocracy-api/src/services/parecido/proveedores");
-  const r = await pedirTexto(
+// json: pide la respuesta en modo JSON. Sin él, una cita entre comillas dentro de un texto rompe el formato.
+async function pedirAlRespaldo({ prompt, stage, timeoutMs, temperature = 0.3, json = false }) {
+  const { pedirTexto, pedirJSON } = require("../logodemocracy-api/src/services/parecido/proveedores");
+  const r = await (json ? pedirJSON : pedirTexto)(
     [{ role: "user", content: typeof prompt === "string" ? prompt : JSON.stringify(prompt) }],
     { solo: respaldos(), idioma: false, max_tokens: 3500, temperature, modulo: "respaldo", etapa: stage, esperaMs: timeoutMs }
   );
-  return { candidates: [{}], text: r.texto, modelVersion: r.modelo, usageMetadata: {} };
+  return { candidates: [{}], text: json ? JSON.stringify(r.datos) : r.texto, modelVersion: r.modelo, usageMetadata: {} };
 }
 
 const { anotarModelo } = require("./modelosIA");
@@ -460,7 +461,7 @@ async function askVertex(
           ' model=' + actual
         );
         const response = actual === RESPALDO
-          ? await pedirAlRespaldo({ prompt, stage, timeoutMs: tiempo, temperature: requestConfig.temperature })
+          ? await pedirAlRespaldo({ prompt, stage, timeoutMs: tiempo, temperature: requestConfig.temperature, json: requestConfig.responseMimeType === 'application/json' })
           : await guardedGenerate({ client, model: actual, prompt, config: requestConfig, timeoutMs: tiempo, stage });
         anotarModelo(response?.modelVersion || actual);
         if (actual !== RESPALDO) clavePropia.anotar('comun');   // el respaldo anota el suyo
@@ -597,7 +598,7 @@ async function askVertexWithSearch(
     try {
       return await require("./busquedaRespaldo").verificar({
         prompt, consulta, timeoutMs: Math.round(timeoutMs * 0.6), conClave: true,
-        pedir: async (p, ms) => { const r = await pedirAlRespaldo({ prompt: p, stage, timeoutMs: ms, temperature: 0.1 }); anotarModelo(r.modelVersion); return r.text; }
+        pedir: async (p, ms) => { const r = await pedirAlRespaldo({ prompt: p, stage, timeoutMs: ms, temperature: 0.1, json: true }); anotarModelo(r.modelVersion); return r.text; }
       });
     } catch (e) {
       if (!geminiActivo() || !await clavePropia.permitirComun()) throw e;
@@ -609,7 +610,7 @@ async function askVertexWithSearch(
     return require("./busquedaRespaldo").verificar({
       prompt, consulta, timeoutMs,
       pedir: async (p, ms) => {
-        const r = await pedirAlRespaldo({ prompt: p, stage, timeoutMs: ms, temperature: 0.1 });
+        const r = await pedirAlRespaldo({ prompt: p, stage, timeoutMs: ms, temperature: 0.1, json: true });
         anotarModelo(r.modelVersion);
         return r.text;
       }
