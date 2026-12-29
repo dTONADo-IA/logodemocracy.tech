@@ -65,7 +65,7 @@ async function deEmpresa([rut, nombre, total], anio) {
 async function deOrganismo(nombre, anio) {
   const w = plano(nombre).split(' ').filter(x => x.length > 2 && !COMUN.test(x)); if (w.join('').length < 5) return null;
   const lista = await guardado('dinero-organismos-' + anio, 30, () => pagos({ por: ['partida', 'capitulo'], donde: { periodo: anio }, n: 500 }, 25000));
-  const SIGLA = { junaeb: 'auxilio escolar becas', junji: 'jardines infantiles', minsal: 'subsecretaria salud publica', fonasa: 'fondo nacional salud', mop: 'direccion general obras publicas', serviu: 'serviu region metropolitana', gendarmeria: 'gendarmeria' }, ws = w.length === 1 && Object.hasOwn(SIGLA, w[0]) ? SIGLA[w[0]].split(' ') : w;
+  const SIGLA = { cenabast: 'central nacional abastecimiento', junaeb: 'auxilio escolar becas', junji: 'jardines infantiles', minsal: 'subsecretaria salud publica', fonasa: 'fondo nacional salud', mop: 'direccion general obras publicas', serviu: 'serviu region metropolitana', gendarmeria: 'gendarmeria' }, ws = w.length === 1 && Object.hasOwn(SIGLA, w[0]) ? SIGLA[w[0]].split(' ') : w;
   const o = lista.filter(x => { const n = plano(x.nombre_capitulo).split(' '); return ws.every(y => n.includes(y)); }).sort((a, b) => a.nombre_capitulo.length - b.nombre_capitulo.length)[0]; if (!o) return null;
   const donde = { partida: o.partida, capitulo: o.capitulo, periodo: anio }, [l, m] = await Promise.all([pagos({ por: ['beneficiario'], donde: { ...donde, proveedor: true, intraestado: false }, n: 12 }), pagos({ por: ['mes'], donde }).catch(() => [])]);
   const p = resumir(l).slice(0, 8); return p.length ? { nombre: o.nombre_capitulo, anio, total: Math.round(o.sum), hasta: m.length ? Math.max(...m.map(x => x.mes)) : null, proveedores: p.map(x => ({ rut: x[0], nombre: x[1], total: x[2] })), url: SITIO + 'institutions/' + o.partida + '/' + o.capitulo + '?view=providers' } : null;
@@ -89,9 +89,11 @@ async function dinero(b, deps = {}) {
     // Otra manera de escribirla, que propuso la IA: vale solo si el registro la tiene, y se dice.
     if (!l.length) { const o = otros.map(y => buscarNombre(y, I.l).filter(x => !vistos.has(x[0]))[0]).filter(Boolean)[0]; if (o) { vistos.add(o[0]); empresas.push([n, o, true]); } else sin.push(n); } }
   const hechas = await Promise.all(empresas.slice(0, 2).map(([n, x, relacionada]) => guardado('dinero1-' + I.anio + '-' + x[0], DIAS, async () => { const r = await deEmpresa(x, I.anio); if (r.parcial && !r.organismos.length && !r.mayores.length) throw new Error('parcial'); return r; }).catch(() => ({ rut: x[0], nombre: x[1], anio: I.anio, total: x[2], hasta: null, organismos: [], mayores: [], antes: [], parcial: true })).then(r => ({ ...r, buscada: n, ...(relacionada ? { relacionada: true } : {}) }))));
+  // Lo que se buscó como empresa puede ser quien paga: Cenabast compra, no cobra.
+  let propio = null; for (const n of sin.slice()) { const o = await guardado('dinero-org-' + I.anio + '-' + plano(n), DIAS, () => (deps.deOrganismo || deOrganismo)(n, I.anio)).catch(() => null); if (o) { propio = o; sin.splice(sin.indexOf(n), 1); break; } }
   const conOC = hechas.flatMap(h => h.mayores.filter(m => m.compra)).filter((m, i, z) => z.findIndex(y => y.compra.codigo === m.compra.codigo) === i).slice(0, 1);
   for (const m of conOC) { const d = await deCompra(m.compra.codigo).catch(() => null); if (d) hechas.forEach(h => h.mayores.forEach(y => { if (y.compra && y.compra.codigo === m.compra.codigo) y.compra = { ...y.compra, ...d, orden: y.compra.url }; })); }
-  const org = organismo ? await guardado('dinero-org-' + I.anio + '-' + plano(organismo), DIAS, () => deOrganismo(organismo, I.anio)).catch(() => null) : null;
+  const org = propio || (organismo ? await guardado('dinero-org-' + I.anio + '-' + plano(organismo), DIAS, () => (deps.deOrganismo || deOrganismo)(organismo, I.anio)).catch(() => null) : null);
   return { fuente: 'Presupuesto Abierto', url: SITIO, copiado: I.copiado, anio: I.anio, mayores_de: I.l.length, empresas: hechas, sin, organismo: org, meses: MESES };
 }
 module.exports = { dinero, _buscarNombre: buscarNombre, _resumir: resumir, _direccion: direccion, _esPersona: esPersona, _compra: compra, TOPE };

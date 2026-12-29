@@ -53,11 +53,11 @@ test('todas las páginas lo cargan antes que cualquier módulo', () => {
 });
 test('toda casilla que use el sitio está declarada: personal, propia del equipo o ya separada', () => {
   const lista = n => vm.runInNewContext(codigo.match(new RegExp('var ' + n + ' = (\\[[^\\]]*\\])'))[1]);
-  const equipoYOtras = ['platform_token', 'platform_user', 'platform_preferences', 'ld-dueno', 'ld-de:', 'ld-lang', 'ld-theme', 'ld-ac', 'ld-lector', 'ld-sidebar', 'ld-md-nav', 'ld-lr-mode', 'ld-sr-mode', 'ld-modulos', 'ld-espera-v1', 'clio-rapida-libre', 'clio-pais', 'ld-logos-recorrido', 'ld-lr-turno:', 'ld-aviso-'];
+  const equipoYOtras = ['platform_token', 'platform_user', 'platform_preferences', 'ld-dueno', 'ld-de:', 'ld-lang', 'ld-theme', 'ld-ac', 'ld-lector', 'ld-sidebar', 'ld-md-nav', 'ld-lr-mode', 'ld-sr-mode', 'ld-modulos', 'ld-espera-v1', 'clio-rapida-libre', 'clio-pais', 'ld-logos-recorrido', 'ld-lr-turno:', 'ld-aviso-', 'clio-guardadas', 'clio-guardada-']; // el autoguardado de Clío lleva su propio dueño
   const sabidas = [...lista('LOCAL'), ...lista('PESTANA'), ...equipoYOtras], faltan = [];
   const js = d => fs.readdirSync(path.join(RAIZ, d), { withFileTypes: true }).flatMap(x => x.isDirectory() ? js(d + '/' + x.name) : /\.js$/.test(x.name) && !/backup|v1\.1\.0/.test(x.name) ? [d + '/' + x.name] : []);
   for (const f of js('assets/js')) { const s = leer(f); if (!/(local|session)Storage/.test(s)) continue;
-    const ks = [...s.matchAll(/(?:(?:Storage\.(?:get|set|remove)Item|lsGet|lsSet|leer|escribir)\(|\b(?:KEY|NB_KEY|CLAVE|LIBRE|LS|LS_[A-Z]+|GUARDADO|LS_KEY|SESSION_STORAGE_KEY)\s*[=:]\s*)["']([^"']+)["']/g)].map(m => m[1]);
+    const ks = [...s.matchAll(/(?:(?:Storage\.(?:get|set|remove)Item|lsGet|lsSet|leer|escribir)\(|\b(?:KEY|NB_KEY|CLAVE|LIBRE|LS|LS_[A-Z]+|GUARDADO|INDICE|DATO|LS_KEY|SESSION_STORAGE_KEY)\s*[=:]\s*)["']([^"']+)["']/g)].map(m => m[1]);
     for (const k of ks) if (!sabidas.some(p => p === k || /[:.\-]$/.test(p) && k.startsWith(p))) faltan.push(f + ': ' + k); }
   assert.deepEqual([...new Set(faltan)], []);
 });

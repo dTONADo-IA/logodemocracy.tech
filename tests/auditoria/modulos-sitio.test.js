@@ -56,15 +56,15 @@ test('rechaza módulos desconocidos y valores que no sean sí o no', async () =>
 test('una función nueva nace apagada, la ve administración y se abre desde el panel', async () => {
   M._olvidar();
   assert.equal(M.rige('correo-confirmado'), true, 'sin haber leído el panel, vale lo más estricto');
-  assert.equal(M.moduloDeRuta('/api/clio/sanciones'), 'clio-sanciones');
-  assert.equal((await pedir('/api/clio/sanciones')).codigo, 503);
+  assert.equal(M.moduloDeRuta('/api/clio/votaciones-senado'), 'clio-votaciones');
+  assert.equal((await pedir('/api/clio/votaciones-senado')).codigo, 503);
   assert.equal(await pedir('/api/clio/lobby'), 'sigue');
   assert.equal(M.rige('correo-confirmado'), false);
-  usuario = { role: 'admin' }; assert.equal(await pedir('/api/clio/sanciones'), 'sigue'); usuario = null;
-  const r = await pasar(M.cambiar, { user: { name: 'Ana' }, body: { modulo: 'clio-sanciones', activo: true } });
-  assert.deepEqual(r.cuerpo.modulos.filter(m => m.nueva).map(m => [m.id, m.activo]), [['clio-sanciones', true], ['clio-rapida', false], ['clio-votaciones', false], ['clio-analisis', false], ['clio-material', false], ['clio-parecidas', false], ['clio-historia', false], ['clio-paises', false], ['agora-revisar', false], ['agora-grupos', false], ['encuentros', false], ['argos', false], ['talento', false], ['municipal', false], ['apoya', false], ['sophia-auditor', false], ['correo-confirmado', false], ['rf-crecimiento', false]]);
-  assert.equal(await pedir('/api/clio/sanciones'), 'sigue');
-  caida = true; M._olvidar(); assert.equal((await pedir('/api/clio/sanciones')).codigo, 503, 'si falla la base, lo nuevo sigue apagado');
+  usuario = { role: 'admin' }; assert.equal(await pedir('/api/clio/votaciones-senado'), 'sigue'); usuario = null;
+  const r = await pasar(M.cambiar, { user: { name: 'Ana' }, body: { modulo: 'clio-votaciones', activo: true } });
+  assert.deepEqual(r.cuerpo.modulos.filter(m => m.nueva).map(m => [m.id, m.activo]), [['clio-rapida', false], ['clio-votaciones', true], ['clio-analisis', false], ['clio-material', false], ['clio-parecidas', false], ['clio-historia', false], ['clio-paises', false], ['agora-revisar', false], ['agora-grupos', false], ['encuentros', false], ['argos', false], ['talento', false], ['municipal', false], ['apoya', false], ['sophia-auditor', false], ['correo-confirmado', false], ['rf-crecimiento', false]]);
+  assert.equal(await pedir('/api/clio/votaciones-senado'), 'sigue');
+  caida = true; M._olvidar(); assert.equal((await pedir('/api/clio/votaciones-senado')).codigo, 503, 'si falla la base, lo nuevo sigue apagado');
   caida = false; M._olvidar();
 });
 
@@ -89,7 +89,7 @@ test('al arrancar no se informa un estado sin haberlo leído, y una lectura lent
 
 test('cada módulo está marcado en la portada y todas sus páginas cargan el interruptor', () => {
   const leer = p => fs.readFileSync(path.join(RAIZ, p), 'utf8'), inicio = leer('index.html');
-  for (const m of M.MODULOS.filter(x => !x.nueva)) {
+  for (const m of M.MODULOS.filter(x => !x.nueva && x.id !== 'clio-sanciones')) {   // esa vive dentro de Clío
     assert.ok(inicio.includes(`<section class="ix-sec" id="${m.id}" data-modulo="${m.id}">`) || inicio.includes(`<section class="ix-sec alt" id="${m.id}" data-modulo="${m.id}">`), m.id);
     for (const p of m.paginas) if (p !== 'academy-intro') assert.match(leer(`pages/${p}.html`), /platform\/modulos\.js/, p);
   }

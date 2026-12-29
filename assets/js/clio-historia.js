@@ -9,7 +9,7 @@ window.LDHistoria = (function () {
   'use strict';
   var W = 1080, H = 1920, M = 90, MIN = 10, MAX = 20, ENTRA = 0.4;
   var TIPOS = ['video/mp4;codecs=avc1.42E01E', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm'];
-  var COLOR = { titulo: '#bfe3f5', hecho: '#ffffff', cruce: '#ffcb2b', fin: '#15161b' };
+  var COLOR = { titulo: '#19203b', hecho: '#fffde7', cruce: '#d95337', fin: '#19203b' }, CLARO = { hecho: 1 };   // los colores del logo
   function activa() { return !!(window.LDModulos && LDModulos.activo('clio-historia')); }
   function formato() {
     if (!window.MediaRecorder || !HTMLCanvasElement.prototype.captureStream) return '';
@@ -20,7 +20,7 @@ window.LDHistoria = (function () {
     var corta = function (t, n) { return LDCruces.corta(String(t || ''), n); }, leer = function (t) { return Math.max(2.8, t.length / 22 + 0.8); };
     var ini = { tipo: 'titulo', sobre: d.sub || '', texto: corta(d.titulo, 110), seg: 3 }, fin = { tipo: 'fin', texto: corta(d.falta, 120), pie: d.pie, seg: 3.4 }, queda = MAX - ini.seg - fin.seg, medio = [], cruce = null;
     if (d.cruce) { cruce = { tipo: 'cruce', texto: corta(d.cruce, 130) }; cruce.seg = leer(cruce.texto); queda -= cruce.seg; }
-    d.puntos.forEach(function (x) { var e = { tipo: 'hecho', texto: corta(x.t, 120), sobre: x.f ? 'Fuente: ' + x.f : '' }; e.seg = leer(e.texto); if (e.seg <= queda + 0.001) { medio.push(e); queda -= e.seg; } });
+    (d.ganchos && d.ganchos.length ? d.ganchos : d.puntos).forEach(function (x) { var e = { tipo: 'hecho', texto: corta(x.t, 120), sobre: x.f ? 'Fuente: ' + x.f : '' }; e.seg = leer(e.texto); if (e.seg <= queda + 0.001) { medio.push(e); queda -= e.seg; } });
     var l = [ini].concat(medio, cruce || [], fin), total = l.reduce(function (a, e) { return a + e.seg; }, 0), k = total < MIN ? MIN / total : 1, t = 0;
     l.forEach(function (e) { e.seg *= k; e.de = t; t += e.seg; });
     return { lista: l, total: t };
@@ -42,7 +42,7 @@ window.LDHistoria = (function () {
   var suave = function (x) { x = Math.max(0, Math.min(1, x)); return 1 - Math.pow(1 - x, 3); };
   function cuadro(g, h, f, t, quieto) {
     var l = h.lista, k = l.length - 1; while (k > 0 && l[k].de > t) k--;
-    var e = l[k], s = quieto ? 9 : t - e.de, tinta = e.tipo === 'fin' ? '#ffffff' : '#15161b';
+    var e = l[k], s = quieto ? 9 : t - e.de, tinta = CLARO[e.tipo] ? '#19203b' : '#fffde7';
     if (!e.renglones) e.renglones = componer(g, e, f);
     // La escena nueva entra como una puerta que se abre sobre la anterior.
     var abre = k ? suave(s / ENTRA) : 1;
@@ -53,6 +53,8 @@ window.LDHistoria = (function () {
       g.save(); g.beginPath(); g.rect(0, r.y - r.tam * 1.02, W, r.tam * 1.34); g.clip();
       g.font = r.font; g.fillStyle = tinta; g.fillText(r.t, M, r.y + (1 - p) * r.tam * 1.3); g.restore();
     });
+    // El logo va en todas las escenas: el video se corta y se comparte por partes.
+    g.fillStyle = '#19203b'; g.fillRect(M - 20, 1500, 270, 284); LDLamina.ponLogo(g, M - 12, 1510, 264); g.fillStyle = tinta; g.font = '700 38px ' + f.ui; g.fillText(LDLamina.MARCA.web, M + 276, 1662);
     var ancho = (W - 2 * M - (l.length - 1) * 12) / l.length;
     l.forEach(function (x, n) {
       var px = M + n * (ancho + 12), lleno = n < k ? 1 : n > k ? 0 : quieto ? 0 : Math.min(1, s / x.seg);
@@ -91,7 +93,7 @@ window.LDHistoria = (function () {
       yo.onerror = function () { yo.cancelada = true; rec = null; ocupado(false); quieta(); di('No se pudo crear el video. Usa la imagen de arriba.'); };
       yo.onstop = function () {
         if (yo.cancelada) return; rec = null; ocupado(false);
-        var mp4 = /mp4/.test(yo.mimeType || tipo), clase = mp4 ? 'video/mp4' : 'video/webm'; archivo = new File(partes, 'clio-historia.' + (mp4 ? 'mp4' : 'webm'), { type: clase });
+        var mp4 = /mp4/.test(yo.mimeType || tipo), clase = mp4 ? 'video/mp4' : 'video/webm'; archivo = new File(partes, 'logodemocracy-clio-historia.' + (mp4 ? 'mp4' : 'webm'), { type: clase });
         if (!archivo.size) { archivo = null; return di('No se pudo crear el video. Usa la imagen de arriba.'); }
         b('crear').hidden = true; b('bajar').hidden = false; try { b('compartir').hidden = !(navigator.canShare && navigator.canShare({ files: [archivo] })); } catch (e) {}
         di(mp4 ? 'El video está listo.' : 'El video está listo en formato WebM. Algunas redes no lo aceptan: si te pasa, comparte la imagen.'); (b('compartir').hidden ? b('bajar') : b('compartir')).focus();
@@ -113,7 +115,7 @@ window.LDHistoria = (function () {
       if (document.hidden && rec) { parar(); ocupado(false); quieta(); di('Se interrumpió porque saliste de la página. Vuelve a crear el video.'); }
     });
     if (tipo) b('crear').hidden = false; else sinVideo();
-    (document.fonts && document.fonts.ready || Promise.resolve()).then(function () { if (document.body.contains(s)) quieta(); });
+    Promise.all([LDLamina.cargar(), document.fonts && document.fonts.ready]).then(function () { if (document.body.contains(s)) quieta(); });
   }
   return { html: html, montar: montar, activa: activa, escenas: escenas };
 })();

@@ -32,9 +32,11 @@
   }
   // Las fechas escritas en una frase. Sin año, es la última vez que hubo ese día antes de publicarse.
   function fechas(t, publicada) {
-    var out = [], x = plano(t), m, re = new RegExp('(\\d{1,2})(?: y (?:el )?\\d{1,2})? de ' + M + '(?:,? de[l]? (?:ano )?(\\d{4}))?|(?:^|[^a-z])' + M + ',? de[l]? (?:ano )?(\\d{4})', 'g');
+    var futuro = /proxim[oa]s? |a partir del|(?:comenz|empez|inici|entr|permit|implement|realiz)ara|sera (?:el|en|a partir)|tendra|se aplicara|antes de(?:l)? /, out = [], x = plano(t), m, re = new RegExp('(\\d{1,2})(?: y (?:el )?\\d{1,2})? de ' + M + '(?:,? de[l]? (?:ano )?(\\d{4}))?|(?:^|[^a-z])' + M + ',? de[l]? (?:ano )?(\\d{4})', 'g');
     while ((m = re.exec(x))) {
       var mes = MES.indexOf((m[2] || m[4]).replace('setiembre', 'septiembre')) + 1, a = +(m[3] || m[5] || 0), d = m[1] ? +m[1] : 0, mm = (mes < 10 ? '0' : '') + mes, dd = (d < 10 ? '0' : '') + (d || 1); if (m[1] && (d < 1 || d > 31)) continue;
+      // «El próximo 1 de septiembre», escrito en agosto, todavía no pasa: no es septiembre del año anterior.
+      if (!a && (+publicada.slice(0, 4)) + '-' + mm + '-' + dd > publicada && futuro.test(x)) continue;
       if (!a) { a = +publicada.slice(0, 4); if (a + '-' + mm + '-' + dd > publicada) a--; } var f = a + '-' + mm + '-' + dd; if (f > publicada || a < 1990 || isNaN(dia(f))) continue;
       out.push({ f: f, mes: !d, i: m.index, j: re.lastIndex });
     }
@@ -44,7 +46,7 @@
   /* ---------- qué cuenta una frase ---------- */
   var EMPIEZA = /comenz|empez|(?:^|[^a-z])inici(?:o|ad[oa]s?|aron)(?![a-z])|se origin|estall|primer[oa]? (?:derrame|episodio|descarga|brote|caso|corte|falla|incidente|filtracion|alza|dia|emergencia|vertimiento)|(?:incident|derrame|emergencia|accidente|explosion|incendio|corte|vertimiento)[^.]{0,40}(?:registrad|ocurrid)|desde (?:el|la (?:madrugada|noche|manana) del) (?:pasado )?\d/g;
   // Empezar una investigación, una obra o una temporada no es el comienzo del problema.
-  var OTRO = /investigacion|procedimiento|sancionatori|proceso|obras?|construccion|inspeccion|fiscalizacion|suspension|paralizacion|temporada|plazo|operaciones|periodo de|querella|catastro|elabora/;
+  var OTRO = /investigacion|procedimiento|sancionatori|proceso|obras?|construccion|inspeccion|fiscalizacion|suspension|paralizacion|temporada|plazo|implement|iniciativa|programa|beneficio|cobertura|vigencia|operaciones|periodo de|querella|catastro|elabora/;
   var AVISA = /denunci|advirti|advert|alert|detect|observo|constat|tomo muestras|informe|reclam/, CASTIGA = /cargos|mult[ao]|sancion|clausur|conden/, REUNE = /reuni(?:o|on|eron)(?![a-z])|audiencia|encuentro|recibio (?:en|a)|se junt/g, AUTORIDAD = /ministr|subsecretari|seremi|superintendent|alcald|gobernador|diputad|senador|presidente de la republica/;
   // A quién le afecta: grupos de personas, no organismos ni empresas.
   var QUIENES = [['Agricultores y regantes', 'agricult|regantes|hortaliz|cultivos|campesin|cosechas'], ['Vecinos y comunas', 'vecin|habitantes|pobladores|santiaguin|barrios|comunas del|municipios de'], ['Usuarios de un servicio', 'usuari|agua potable|suministro|consumidor|clientes|cuentas de'], ['Pacientes', 'pacient|enferm[oa]s|listas? de espera'], ['Niños y estudiantes', 'ninos|ninas|escolares|estudiantes|alumn|apoderad'], ['Trabajadores', 'trabajador|empleos|despid|sindicat'], ['Familias', 'familias|hogares|jefas de hogar'], ['Personas mayores', 'adult[oa]s mayores|personas mayores|jubilad|pensionad'], ['Pequeños negocios', 'pymes|comerciantes|locatarios|feriantes'], ['Personas migrantes', 'migrantes'], ['Víctimas', 'victimas|fallecid|heridos'], ['Animales y naturaleza', 'peces|cisnes|patos|fauna|biodiversidad|humedal']].map(function (q) { return [q[0], new RegExp('(?:^|[^a-z])(?:' + q[1] + ')')]; });
@@ -54,6 +56,8 @@
   function ev(E, id) { return E.eventos.filter(function (e) { return e.id === id; })[0]; }
   function raices(E) { return plano([E.caso, E.claves.lugar, E.claves.faena, E.empresas.join(' ')].join(' ')).match(/[a-z0-9]{5,}/g) || []; }
   function toca(E, t) { var x = plano(t); return raices(E).some(function (w) { return x.indexOf(w.slice(0, 8)) >= 0; }) || /emergencia|crisis|contingencia|situacion|problema|conflicto|derrame/.test(x); }
+  // La frase nombra el caso, o cuenta algo de un organismo en una página sobre el caso. Un pleito entre dos personas no es el comienzo de un problema público.
+  function delCaso(E, t, d) { var x = plano(t); if (/(demand|denunci|querell)[^.]{0,30}(?:desalojo|contra un (?:ocupante|vecino|arrendatario)|restituir)/.test(x)) return false; return raices(E).some(function (w) { return x.indexOf(w.slice(0, 8)) >= 0; }) || toca(E, t + ' ' + d.titulo) && (FISCALIZA.test(x) || /emergencia|crisis|contingencia|situacion|conflicto|derrame/.test(x)); }
   // La fecha que va con la palabra: la que está más cerca, a no más de 90 letras.
   function junto(fs, i) { return fs.map(function (f) { return [f.i >= i ? f.i - i : (i - f.j) * 1.5, f]; }).filter(function (x) { return x[0] >= 0 && x[0] < 90; }).sort(function (a, b) { return a[0] - b[0]; }).map(function (x) { return x[1]; })[0]; }
   function busca(re, t) { var l = [], m; re.lastIndex = 0; while ((m = re.exec(t))) { l.push(m.index); if (re.lastIndex === m.index) re.lastIndex++; } return l; }
@@ -68,7 +72,7 @@
   function peso(d, t) { return (d.clase === 'oficial' ? 1 : 0) + (/^(por|para|sin embargo|ademas|en este|en ese|dich|est[ae] |es[ae] |asimismo|cabe|tambien|segun indico|considerando|junto con)/.test(plano(t)) ? 0 : 1) + (t.length < 250 ? 2 : t.length < 330 ? 1 : 0) + (toca.E && raices(toca.E).some(function (w) { return plano(t).indexOf(w.slice(0, 8)) >= 0; }) ? 1 : 0); }
 
   /* ---------- los hechos que ya están en lo leído ---------- */
-  function leidos(E, clases) { return E.docs.filter(function (d) { return d.texto && !d.anio && d.fecha && (!clases || clases.test(d.clase)); }); }
+  function leidos(E, clases) { return E.docs.filter(function (d) { return d.texto && (!d.anio || d.clase === 'estudio' && clases) && d.fecha && (!clases || clases.test(d.clase)); }); }
   // Una frase larga se corta alrededor de su fecha, sin cambiar una palabra. Los puntos suspensivos dicen que sigue.
   function recorta(t, f) {
     if (t.length < 270) return t; var a = 0, b = t.length, cortes = busca(/, |; | tras | en el marco /g, t).filter(function (n) { return n < f.i - 38 && n > f.i - 190; }), n0 = cortes[cortes.length - 1]; if (f.j > 230 && n0 !== undefined) a = n0 + (/[,;]/.test(t[n0]) ? 2 : 1);
@@ -79,7 +83,7 @@
     var l = []; toca.E = E;
     leidos(E).forEach(function (d) {
       oraciones(d.texto).forEach(function (t) {
-        var x = plano(t), fs = fechas(t, d.fecha); if (!fs.length || !toca(E, t + ' ' + d.titulo)) return;
+        var x = plano(t), fs = fechas(t, d.fecha); if (!fs.length || !delCaso(E, t, d)) return;
         var i = busca(EMPIEZA, x).filter(function (n) { return !OTRO.test(x.slice(Math.max(0, n - 34), n + 32)) && !/(despues|antes|dias) (de|del|desde) (la |el |lo )?(que )?$/.test(x.slice(Math.max(0, n - 24), n)); }).map(function (n) { return junto(fs, n); }).filter(function (f) { return f && !f.mes; })[0];
         if (i && dias(i.f, d.fecha) < 1100) l.push({ d: d, t: recorta(t, i), f: i.f, mes: false, p: peso(d, t) + (d.clase === 'oficial' ? 4 : 0) });
       });
@@ -91,7 +95,7 @@
     var l = []; toca.E = E;
     leidos(E).forEach(function (d) {
       oraciones(d.texto).forEach(function (t) {
-        var x = plano(t), i = x.search(AVISA), f = i >= 0 && junto(fechas(t, d.fecha), i); if (!f || CASTIGA.test(x) || !toca(E, t + ' ' + d.titulo) || dias(f.f, antesDe) < 30 || dias(f.f, antesDe) > 1500) return;
+        var x = plano(t), i = x.search(AVISA), f = i >= 0 && junto(fechas(t, d.fecha), i); if (!f || CASTIGA.test(x) || !delCaso(E, t, d) || dias(f.f, antesDe) < 30 || dias(f.f, antesDe) > 1500) return;
         l.push({ d: d, t: t, f: f.f, mes: f.mes, p: peso(d, t) + (f.mes ? 0 : 1) });
       });
     });
@@ -111,28 +115,30 @@
   function afectados(E) {
     var l = []; toca.E = E;
     leidos(E, /prensa|oficial|ong|estudio/).forEach(function (d) {
-      if (E.comienzo && dias(d.fecha, E.comienzo) > 30) return;
+      if (d.clase === 'estudio' && dias(d.fecha, new Date().toISOString().slice(0, 10)) > 5500) return;   // un estudio de 2001 no dice a quién le afecta hoy
+      if (d.clase !== 'estudio' && E.comienzo && dias(d.fecha, E.comienzo) > 30) return;
       oraciones(d.texto).forEach(function (t) {
         var x = plano(t), h = busca(DANO, x); if (!h.length || LEGAL.test(x)) return;
         QUIENES.forEach(function (q) { var n = x.search(q[1]); if (n < 0) return; var cerca = Math.min.apply(null, h.map(function (y) { return Math.abs(y - n); })); if (cerca > 130) return; l.push({ d: d, t: t, f: d.fecha, q: q[0], p: peso(d, t) + (/\d/.test(t) ? 1 : 0) + (cerca < 60 ? 2 : 0) + (/^[«"“]/.test(t) ? -1 : 0) + (toca(E, t) ? 1 : 0) }); });
       });
     });
-    var usada = {}; return agrupa(l, function (x) { return x.q; }).filter(function (g) { if (usada[g.x.t]) return false; usada[g.x.t] = 1; return true; });
+    var usada = {}; return agrupa(l, function (x) { return x.q + (x.d.clase === 'estudio' ? '|e' : ''); }).filter(function (g) { if (usada[g.x.t]) return false; usada[g.x.t] = 1; return true; });
   }
+  function midieron(E) { return afectados(E).some(function (g) { return g.x.d.clase === 'estudio'; }); }
   // m.sumar(pieza) agrega una pieza a E.eventos y le da su número.
   function hechos(E, m) {
     var ya = {}; E.eventos.forEach(function (e) { if (e.hecho) ya[e.tema + e.ini + (e.rotulo || '')] = e; });
     function pone(tema, tipo, g, extra) {
       var x = g.x, k = tema + x.f + (extra && extra.rotulo || ''), e = ya[k]; if (e) { e.tambien = g.medios.filter(function (y) { return y !== e.medio; }); e.apoyo = g.p; e.docsDe = g.n; return e; }
-      e = { n: x.d.n, hecho: true, tema: tema, visto: true, que: '', cita: x.t, quien: '', tipo: tipo, ini: x.f, fin: x.f, apoyo: g.p, docsDe: g.n, tambien: g.medios.filter(function (y) { return y !== x.d.medio; }) }; if (x.mes) e.mes = true;
+      e = { n: x.d.n, hecho: true, tema: tema, visto: true, que: '', cita: x.t, quien: '', tipo: tipo, ini: x.f, fin: x.f, apoyo: g.p, docsDe: g.n, tambien: g.medios.filter(function (y) { return y !== x.d.medio; }) }; if (x.mes) e.mes = true; if (x.d.anio) { e.anio = true; e.fin = x.f.slice(0, 4) + '-12-31'; }
       for (var j in extra) e[j] = extra[j]; return ya[k] = m.sumar(e);
     }
-    if (E.puzzle === 'ley') return E; var c = comienzos(E); E.comienzo = c[0] ? c[0].x.f : '';
+    function quienes() { afectados(E).slice(0, 7).forEach(function (g) { pone('afecta', 'hecho', g, { rotulo: g.x.q, publicada: true }); }); }
+    if (E.puzzle === 'ley') { quienes(); return E; } var c = comienzos(E); E.comienzo = c[0] ? c[0].x.f : '';
     c.slice(0, 3).forEach(function (g) { pone('comienzo', 'inicio', g); });
     avisos(E, E.comienzo || m.hoy(45)).slice(0, 5).forEach(function (g) { pone('aviso', 'aviso', g); });
     reuniones(E).slice(0, 4).forEach(function (g) { pone('reunion', 'hecho', g, { reunion: true, contada: true }); });
-    afectados(E).slice(0, 7).forEach(function (g) { pone('afecta', 'hecho', g, { rotulo: g.x.q, publicada: true }); });
-    return E;
+    quienes(); return E;
   }
 
   /* ---------- las alternativas ---------- */
@@ -169,7 +175,7 @@
     } else if (k === 'raro' || k === 'reuniones' && E.puzzle !== 'ley') {
       var lejos = function (e) { if (!c) return 0; var n = dias(c, e.ini); return n < 0 ? -n * 1.5 + 6 : n; }; l = l.filter(function (e) { return !e.sobra; }).sort(function (a, b) { return lejos(a) - lejos(b); });
       var antes = 0; pri = l.filter(function (e) { return !e.lobby && (!c || dias(c, e.ini) >= 0 || antes++ < 1); }); if (!pri.length) pri = l;
-    } else if (k === 'afecta') { pri = l.slice().sort(por(function (e) { return e.apoyo || 0; }));
+    } else if (k === 'afecta') { pri = l.slice().sort(por(function (e) { return e.reservada ? 9 : e.apoyo || 0; }));
     } else pri = distintas(l.slice().sort(por(P)));
     var fila = pri.concat(l.filter(function (e) { return !e.sobra && !e.lobby && pri.indexOf(e) < 0; })); pri = pri.slice(0, TOPE); var C = function (e) { return categoria(doc(E, e).clase); };
     // Si hay fuentes de otra clase, al menos una se ofrece a la vista.
@@ -189,6 +195,6 @@
     E.eventos.forEach(function (e) { if (e.reunion && !e.contada) e.silencio = !e.menciona && !!E.comienzo && e.ini >= E.comienzo; });
     return E;
   }
-  var api = { CATEGORIAS: CATEGORIAS, categoria: categoria, balance: balance, oraciones: oraciones, fechas: fechas, comienzos: comienzos, hechos: hechos, preguntas: preguntas, alternativas: alternativas, hueco: hueco, reparte: reparte, desde: desde, TOPE: TOPE, QUIENES: QUIENES.map(function (q) { return q[0]; }) };
+  var api = { CATEGORIAS: CATEGORIAS, categoria: categoria, balance: balance, oraciones: oraciones, fechas: fechas, comienzos: comienzos, hechos: hechos, midieron: midieron, preguntas: preguntas, alternativas: alternativas, hueco: hueco, reparte: reparte, desde: desde, TOPE: TOPE, QUIENES: QUIENES.map(function (q) { return q[0]; }) };
   if (nodo) module.exports = api; else g.ClioEntrevista = api;
 })(typeof window !== 'undefined' ? window : this);

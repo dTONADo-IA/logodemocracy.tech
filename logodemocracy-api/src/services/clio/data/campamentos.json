@@ -1,0 +1,322 @@
+{
+"copiado": "2026-12-29",
+"fuente": "Catastro Nacional de Campamentos, Ministerio de Vivienda (geoide.minvu.cl)",
+"comunas": {
+"Viña del Mar": [
+105,
+114
+],
+"Valparaíso": [
+92,
+99
+],
+"Antofagasta": [
+80,
+87
+],
+"Copiapó": [
+75,
+82
+],
+"Alto Hospicio": [
+48,
+45
+],
+"Temuco": [
+40,
+41
+],
+"San Antonio": [
+31,
+27
+],
+"Quilpué": [
+30,
+32
+],
+"Lota": [
+30,
+30
+],
+"Talcahuano": [
+28,
+32
+],
+"Lampa": [
+21,
+21
+],
+"Osorno": [
+21,
+21
+],
+"Curanilahue": [
+20,
+26
+],
+"Puerto Montt": [
+18,
+18
+],
+"Coquimbo": [
+17,
+18
+],
+"Constitución": [
+15,
+12
+],
+"Villa Alemana": [
+14,
+20
+],
+"Coronel": [
+13,
+16
+],
+"Cartagena": [
+12,
+14
+],
+"Puente Alto": [
+12,
+12
+],
+"Concepción": [
+11,
+10
+],
+"Taltal": [
+11,
+11
+],
+"Tomé": [
+11,
+17
+],
+"Valdivia": [
+11,
+15
+],
+"Salamanca": [
+10,
+8
+],
+"Huechuraba": [
+10,
+11
+],
+"Colina": [
+9,
+10
+],
+"Arauco": [
+9,
+11
+],
+"Arica": [
+9,
+14
+],
+"Maipú": [
+9,
+11
+],
+"San José de Maipo": [
+9,
+9
+],
+"San Bernardo": [
+9,
+8
+],
+"Tierra Amarilla": [
+9,
+10
+],
+"Los Ángeles": [
+8,
+11
+],
+"Rancagua": [
+8,
+8
+],
+"Pozo Almonte": [
+8,
+8
+],
+"Iquique": [
+8,
+11
+],
+"La Florida": [
+7,
+9
+],
+"Los Álamos": [
+7,
+13
+],
+"Talagante": [
+7,
+9
+],
+"San Pedro de la Paz": [
+7,
+8
+],
+"San Felipe": [
+7,
+10
+],
+"San Fernando": [
+7,
+7
+],
+"Quintero": [
+7,
+7
+],
+"Río Bueno": [
+6,
+5
+],
+"Tiltil": [
+6,
+7
+],
+"Lebu": [
+6,
+13
+],
+"La Serena": [
+6,
+7
+],
+"Diego de Almagro": [
+6,
+7
+],
+"Estación Central": [
+5,
+3
+],
+"Buin": [
+5,
+8
+],
+"Calama": [
+5,
+8
+],
+"Calbuco": [
+5,
+5
+],
+"Chimbarongo": [
+5,
+5
+],
+"Chañaral": [
+5,
+6
+],
+"Huasco": [
+5,
+7
+],
+"Mariquina": [
+5,
+7
+],
+"Melipilla": [
+4,
+3
+],
+"Limache": [
+4,
+6
+],
+"Lo Barnechea": [
+4,
+4
+],
+"Panguipulli": [
+4,
+3
+],
+"Quilicura": [
+4,
+4
+],
+"Purén": [
+4,
+4
+],
+"Quellón": [
+4,
+5
+],
+"Cerrillos": [
+4,
+5
+],
+"Coelemu": [
+4,
+4
+],
+"Coyhaique": [
+4,
+5
+],
+"Collipulli": [
+4,
+5
+],
+"Bulnes": [
+4,
+4
+],
+"Vallenar": [
+4,
+7
+],
+"Rengo": [
+4,
+4
+],
+"Tocopilla": [
+3,
+5
+],
+"Chillán": [
+3,
+8
+],
+"Punta Arenas": [
+3,
+3
+],
+"Quillota": [
+3,
+2
+],
+"Ovalle": [
+3,
+6
+],
+"Los Andes": [
+3,
+4
+],
+"Machalí": [
+3,
+3
+],
+"Mulchén": [
+3,
+5
+]
+}
+}

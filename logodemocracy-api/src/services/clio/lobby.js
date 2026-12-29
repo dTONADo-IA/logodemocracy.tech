@@ -84,15 +84,12 @@ function sumarDias(iso, n) { const d = new Date(iso + 'T12:00:00Z'); d.setUTCDat
 // Audiencias en que figura una organización. Primero entre las representadas; si el registro no responde a eso o no trae nada,
 // entre quienes asistieron. Van las más recientes primero.
 async function buscarEmpresa(nombre, desde, hasta) {
-  const e = expresion([nombre]); let fallas = 0;
+  const e = expresion([nombre]);
   if (!e) return { nombre, audiencias: [], hay_mas: false };
-  for (const campo of ['datosRepresentados', 'datosActivos']) {
-    try {
-      const r = await consultar(consulta(campo, e, desde, hasta, 200), 200);
-      if (r.audiencias.length) return { nombre, campo, ...r };
-    } catch (x) { fallas++; }
-  }
-  if (fallas === 2) throw Object.assign(new Error('InfoLobby no respondió. Intenta de nuevo en un rato.'), { status: 502 });
+  // Las dos a la vez: una tras otra, con el registro lento, se pasaba el tiempo que espera la pantalla.
+  const campos = ['datosRepresentados', 'datosActivos'], l = await Promise.allSettled(campos.map(campo => consultar(consulta(campo, e, desde, hasta, 200), 200)));
+  for (let i = 0; i < 2; i++) if (l[i].status === 'fulfilled' && l[i].value.audiencias.length) return { nombre, campo: campos[i], ...l[i].value };
+  if (l.every(x => x.status === 'rejected')) throw Object.assign(new Error('InfoLobby no respondió. Intenta de nuevo en un rato.'), { status: 502 });
   return { nombre, audiencias: [], hay_mas: false };
 }
 async function buscarLobbyEmpresa({ nombre, fecha, dias = 45 }) {
@@ -100,7 +97,10 @@ async function buscarLobbyEmpresa({ nombre, fecha, dias = 45 }) {
   let desde = sumarDias(fecha, -dias); const hasta = sumarDias(fecha, dias);
   if (hasta < REGISTRO_DESDE) return { desde, hasta, sin_registro: true, nombre, audiencias: [] };
   if (desde < REGISTRO_DESDE) desde = REGISTRO_DESDE;
-  return { desde, hasta, ...(await buscarEmpresa(String(nombre || '').slice(0, 80), desde, hasta)) };
+  const n = String(nombre || '').slice(0, 80), r = await require('./respaldo').conCopia('lobby:' + sinTilde(n.toLowerCase()).trim(), () => buscarEmpresa(n, desde, hasta), { sirve: v => v && v.audiencias.length > 0 });
+  // La copia puede ser de otro período: solo valen las reuniones que caen en el que se preguntó.
+  if (r.copia) { const en = x => x.fecha >= desde && x.fecha <= hasta; r.v = { ...r.v, audiencias: r.v.audiencias.filter(en), ...(r.v.reuniones ? { reuniones: r.v.reuniones.filter(en) } : {}) }; }
+  return { desde, hasta, ...r.v, ...(r.copia ? { copia: r.copia } : {}) };
 }
 async function buscarLobby({ personas = [], temas = [], fecha, dias = 45 }) {
   dias = Math.max(3, Math.min(180, parseInt(dias, 10) || 45));

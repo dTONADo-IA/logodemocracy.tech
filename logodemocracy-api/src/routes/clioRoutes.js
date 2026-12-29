@@ -21,7 +21,7 @@ const clavePropia = require('../../../modules/clavePropia');
 const hoyChile = () => new Date(Date.now() - 3 * 3600e3).toISOString().slice(0, 10);
 
 const db = [mongooseServerless, requireAuth];
-const err = (res, e) => res.status(e.status || 500).json({ error: e.message || 'Error interno', ...(e.code ? { code: e.code } : {}), ...(e.motivo ? { motivo: e.motivo } : {}) });
+const err = (res, e) => res.status(e.status || 500).json({ error: e.message || 'Error interno', ...(e.code ? { code: e.code } : {}), ...(e.motivo ? { motivo: e.motivo } : {}), ...(e.segundos ? { segundos: e.segundos } : {}) });
 // Cupo diario de IA en Clío. Con clave de Groq guardada no descuenta, salvo que esa cuenta no pueda y siga el crédito común.
 const sumarUso = id => ClioUsoIA.findOneAndUpdate({ userId: id, dia: hoyChile() }, { $inc: { n: 1 } }, { upsert: true, new: true });
 const contarUso = async req => (clavePropia.guardada() ? { n: 0, _id: null } : sumarUso(req.user._id));
@@ -101,7 +101,7 @@ router.get('/expediente/:boletin', dbOpcional, async (req, res) => {
   try {
     const e = await fuentes.armarExpediente(req.params.boletin);
     // Un expediente completo se guarda 6 horas en la CDN; uno al que le faltó la BCN, solo 1 minuto, y uno con copia, 10.
-    const falto = e.meta.estado_fuentes.bcn;
+    const falto = /^copia/.test(e.meta.estado_fuentes.camara) ? 'error' : e.meta.estado_fuentes.bcn;
     res.set('Cache-Control', falto === 'error' ? 'public, s-maxage=60' : falto === 'copia_guardada' ? 'public, s-maxage=600' : 'public, s-maxage=21600, stale-while-revalidate=86400');
     res.json(e);
   } catch (e) { err(res, e); }
@@ -161,7 +161,7 @@ router.get('/lobby', dbOpcional, cupoLobby, async (req, res) => {
     const fecha = String(req.query.fecha || '');
     if (!/^\d{4}-\d{2}-\d{2}$/.test(fecha) || !fuentes.fechaValida(...fecha.split('-'))) return res.status(400).json({ error: 'Fecha no válida' });
     const r = await buscarLobby({ personas: lista(req.query.personas, 12), temas: lista(req.query.temas, 5), fecha, dias: req.query.dias });
-    const parcial = [r.personas, r.temas].some(x => x && x.error);
+    const parcial = r.copia || [r.personas, r.temas].some(x => x && x.error);
     res.set('Cache-Control', parcial ? 'no-store' : 'public, s-maxage=86400');
     res.json(r);
   } catch (e) { err(res, e); }
@@ -173,7 +173,7 @@ router.get('/lobby/empresa', dbOpcional, cupoLobby, async (req, res) => {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(fecha) || !fuentes.fechaValida(...fecha.split('-'))) return res.status(400).json({ error: 'Fecha no válida' });
     if (nombre.length < 3) return res.status(400).json({ error: 'Escribe el nombre de la organización.' });
     const r = await require('../services/clio/lobby').buscarLobbyEmpresa({ nombre, fecha, dias: req.query.dias });
-    res.set('Cache-Control', 'public, s-maxage=86400'); res.json(r);
+    res.set('Cache-Control', r.copia ? 'no-store' : 'public, s-maxage=86400'); res.json(r);
   } catch (e) { res.set('Cache-Control', 'no-store'); err(res, e); }
 });
 // Sanciones ambientales firmes: busca en una copia con fecha del registro público, sin consultar su sitio.
@@ -236,6 +236,14 @@ router.get('/publicadas/:id', mongooseServerless, async (req, res) => {
   } catch (e) { err(res, e); }
 });
 
+/* ---------- Autoguardado de las investigaciones en marcha ---------- */
+const cupoGuardar = limitar([{ nombre: 'clio_guardar', ventanaSeg: 3600, max: num(process.env.CLIO_GUARDAR_HORA, 600), clave: req => String(req.user && req.user._id || clientIp(req)) }], 'Demasiados cambios seguidos. Tu investigación sigue guardada en este equipo.');
+const guardado = f => async (req, res) => { try { res.set('Cache-Control', 'no-store'); res.json(await f(require('../services/clio/guardado'), req)); } catch (e) { err(res, e); } };
+router.get('/puzzles', db, guardado((G, req) => G.lista(req.user._id)));
+router.get('/puzzles/:k', db, guardado((G, req) => G.una(req.user._id, req.params.k)));
+router.put('/puzzles/:k', db, cupoGuardar, guardado((G, req) => G.guardar(req.user._id, req.params.k, req.body || {})));
+router.delete('/puzzles/:k', db, guardado((G, req) => G.borrar(req.user._id, req.params.k)));
+
 /* ---------- Cuaderno de la persona ---------- */
 router.get('/yo', db, (req, res) => res.json({ revisor: esRevisor(req.user), nombre: req.user.display_name || req.user.name }));
 
@@ -245,6 +253,13 @@ router.get('/investigaciones', db, async (req, res) => {
     res.json(l.map(i => vista(i)));
   } catch (e) { err(res, e); }
 });
+// Lo que se acepta en un cuaderno, venga de guardar o de una investigación rápida que se profundiza.
+const notasDe = l => l.slice(0, 120).filter(n => n && String(n.texto || '').trim()).map(n => ({
+  id: corto(n.id, 40) || crypto.randomUUID(), capa: ['HECHO', 'HIPOTESIS', 'PREGUNTA'].includes(n.capa) ? n.capa : 'PREGUNTA',
+  texto: corto(n.texto, 2000), url: n.url ? corto(n.url, 600) : null, fuente: n.fuente ? corto(n.fuente, 200) : null,
+  fecha_fuente: n.fecha_fuente && fuentes.fechaISO(String(n.fecha_fuente)) || null, tipo_fecha: ['publicacion', 'registro_gdelt'].includes(n.tipo_fecha) ? n.tipo_fecha : null,
+  contraste: n.contraste ? corto(n.contraste, 1000) : null, pregunta_id: n.pregunta_id ? corto(n.pregunta_id, 20) : null, postura: ['favor', 'contra'].includes(n.postura) ? n.postura : null, origen: n.origen === 'documento' ? 'documento' : null, creada: n.creada || new Date()
+}));
 router.post('/investigaciones', db, async (req, res) => {
   try {
     const pais = req.body.boletin ? 'CL' : guia.PAISES.de(req.body.pais);
@@ -256,7 +271,8 @@ router.post('/investigaciones', db, async (req, res) => {
     const n = await Inv.countDocuments({ userId: req.user._id, estado: { $nin: ['publicada', 'cerrada'] } });
     if (n >= 30) return res.status(400).json({ error: 'Tienes 30 investigaciones abiertas. Cierra o borra alguna antes de empezar otra.' });
     const hip = deTema ? guia.limpio(req.body.hipotesis, 600) : '';
-    const inv = await Inv.create({ userId: req.user._id, autorNombre: req.user.display_name || req.user.name, boletin, pais, ...(deTema ? { guia: deTema, pregunta: deTema.inquietud, ...(hip ? { notas: [{ id: crypto.randomUUID(), capa: 'HIPOTESIS', texto: hip, contraste: '' }] } : {}) } : { tituloProyecto: corto(req.body.tituloProyecto, 600) }) });
+    const notas = (hip ? [{ id: crypto.randomUUID(), capa: 'HIPOTESIS', texto: hip, contraste: '' }] : []).concat(deTema && Array.isArray(req.body.notas) ? notasDe(req.body.notas) : []);
+    const inv = await Inv.create({ userId: req.user._id, autorNombre: req.user.display_name || req.user.name, boletin, pais, ...(deTema ? { guia: deTema, pregunta: deTema.inquietud, ...(notas.length ? { notas } : {}), ...(req.body.conclusion ? { conclusion: corto(req.body.conclusion, 4000) } : {}) } : { tituloProyecto: corto(req.body.tituloProyecto, 600) }) });
     res.status(201).json(vista(inv));
   } catch (e) { err(res, e); }
 });
@@ -304,12 +320,7 @@ router.put('/investigaciones/:id', db, async (req, res) => {
       titulo: corto(p.titulo, 400), detalle: corto(p.detalle, 800), fecha: p.fecha ? corto(p.fecha, 10) : null,
       url: esUrl(p.url) ? corto(p.url, 600) : null, comentario: corto(p.comentario, 1500)
     }));
-    if (Array.isArray(b.notas)) inv.notas = b.notas.slice(0, 120).filter(n => n && String(n.texto || '').trim()).map(n => ({
-      id: corto(n.id, 40) || crypto.randomUUID(), capa: ['HECHO', 'HIPOTESIS', 'PREGUNTA'].includes(n.capa) ? n.capa : 'PREGUNTA',
-      texto: corto(n.texto, 2000), url: n.url ? corto(n.url, 600) : null, fuente: n.fuente ? corto(n.fuente, 200) : null,
-      fecha_fuente: n.fecha_fuente && fuentes.fechaISO(String(n.fecha_fuente)) || null, tipo_fecha: ['publicacion', 'registro_gdelt'].includes(n.tipo_fecha) ? n.tipo_fecha : null,
-      contraste: n.contraste ? corto(n.contraste, 1000) : null, pregunta_id: n.pregunta_id ? corto(n.pregunta_id, 20) : null, postura: ['favor', 'contra'].includes(n.postura) ? n.postura : null, origen: n.origen === 'documento' ? 'documento' : null, creada: n.creada || new Date()
-    }));
+    if (Array.isArray(b.notas)) inv.notas = notasDe(b.notas);
     if (inv.estado === 'devuelta') inv.estado = 'borrador';
     await inv.save();
     res.json(vista(inv));
@@ -332,7 +343,7 @@ router.post('/investigaciones/:id/enviar', db, async (req, res) => {
     // Foto del expediente al momento de enviar: así la revisión y la publicación son reproducibles.
     let snap = null;
     if (!inv.boletin) snap = { meta: { consultado: new Date().toISOString(), sin_ley: true, fuentes: [] }, guia: inv.guia };   // sin ley no hay expediente que fijar: se fija la guía
-    else try { snap = await fuentes.armarExpediente(inv.boletin, inv.senado); } catch (e) { return res.status(502).json({ error: 'No se pudo consultar el expediente oficial para fijarlo. Intenta de nuevo.' }); }
+    else try { snap = await fuentes.armarExpediente(inv.boletin, inv.senado, { estricto: true }); } catch (e) { return res.status(502).json({ error: 'No se pudo consultar el expediente oficial para fijarlo. Intenta de nuevo.' }); }
     inv.snapshot = snap;
     inv.estado = 'en_revision'; inv.enviadaAt = new Date();
     inv.revision = { revisorId: null, comentario: '', fecha: null };
@@ -449,15 +460,21 @@ const cupoPeriodista = limitar([{ nombre: 'clio_periodista_cuenta', ventanaSeg: 
 req => (req.user ? 'Usaste todas tus búsquedas de Clío por hoy. No es tu crédito de inteligencia artificial: es un tope para que alcance para todos. Mañana se renueva.' : 'Desde esta conexión ya se usaron las búsquedas de hoy sin cuenta. Inicia sesión para seguir: es gratis.'), req => ({ conCuenta: !!req.user }));
 router.post('/periodista/buscar', dbOpcional, optionalAuth, cupoPeriodista, async (req, res) => { try { res.set('Cache-Control', 'no-store'); res.json(await require('../services/clio/periodista').buscar(req.body || {}, { permitir: permitirTavily, hoy: hoyChile() })); } catch (e) { err(res, e); } });
 // Los nombres de las fuentes de cada tema, para «Cómo funciona Clío»: salen de las mismas listas que usa el buscador.
-router.get('/periodista/temas', (req, res) => { const P = require('../services/clio/periodista'), T = require('../../../assets/js/clio-temas'); res.set('Cache-Control', 'public, max-age=3600'); res.json({ nombres: Object.fromEntries(T.LISTA.map(t => [t.id, [t.sitios.map(d => P.OFICIALES[d][0]).join(', '), t.saben.map(d => P.ESTUDIOS[d][0]).filter((x, i, z) => z.indexOf(x) === i).join(', ')]])) }); });
+router.get('/periodista/temas', (req, res) => { const P = require('../services/clio/periodista'), T = require('../../../assets/js/clio-temas'); res.set('Cache-Control', 'public, max-age=3600'); res.json({ nombres: Object.fromEntries(T.LISTA.map(t => [t.id, [t.sitios.map(d => P.OFICIALES[d][0]).join(', '), t.saben.map(d => P.ESTUDIOS[d][0]).filter((x, i, z) => z.indexOf(x) === i).join(', ')]])), medios: require('../services/clio/prensa').MEDIOS_CL.filter(d => !/^(camara|senado)\.cl$|elpais/.test(d)) }); });
 // Más atrás o más adelante en el tiempo. Usa el mismo cupo; si el buscador no responde, prensa.js sigue con el archivo abierto de GDELT.
 router.post('/periodista/noticias', dbOpcional, optionalAuth, cupoPeriodista, async (req, res) => { try { res.set('Cache-Control', 'no-store'); res.json(await require('../services/clio/periodista').noticias(req.body || {}, { permitir: permitirTavily, hoy: hoyChile() })); } catch (e) { err(res, e); } });
+// Otros proyectos sobre lo mismo: por qué uno no avanzó suele estar en otro boletín. Sale del índice de la Cámara, sin red ni IA.
+router.get('/periodista/ley/:boletin', (req, res) => { try { if (!/^\d{1,6}-\d{2}$/.test(req.params.boletin)) return res.status(400).json({ error: 'Número de boletín no válido' }); res.set('Cache-Control', 'public, max-age=3600'); res.json(require('../services/clio/leyes').hermanas(req.params.boletin)); } catch (e) { err(res, e); } });
+// La página de la Cámara necesita el número interno del proyecto: se averigua al momento y se lleva a la persona a la página oficial.
+router.get('/ley/:boletin', cupoLobby, async (req, res) => { const b = fuentes.normalizarBoletin(req.params.boletin); if (!b || !b.sufijo) return res.redirect(302, 'https://www.camara.cl/legislacion/ProyectosDeLey/proyectos_ley.aspx'); const n = b.numero + '-' + b.sufijo, p = await fuentes.camaraProyecto(n).catch(() => null); res.set('Cache-Control', p ? 'public, max-age=86400' : 'no-store'); res.redirect(302, fuentes.urlCamaraHumano(n, p && p.id)); });
 // Cifras propias de un tema (campamentos, desempleo): sin IA ni buscador.
 router.post('/periodista/datos', dbOpcional, cupoLobby, async (req, res) => { try { res.json(await require('../services/clio/datosTema').datos(req.body || {}, { hoy: hoyChile() })); } catch (e) { err(res, e); } });
 router.post('/periodista/registros', dbOpcional, cupoSanciones, (req, res) => { try { res.json(require('../services/clio/periodista').registros(req.body || {})); } catch (e) { err(res, e); } });
 // La plata del Estado: Presupuesto Abierto y, con ticket, ChileCompra. No usa IA ni buscador.
 router.post('/periodista/dinero', dbOpcional, cupoLobby, async (req, res) => { try { res.json(await require('../services/clio/dinero').dinero(req.body || {})); } catch (e) { if (!e.status) { e = Object.assign(new Error('Presupuesto Abierto no respondió. Intenta de nuevo en un rato.'), { status: 502 }); } err(res, e); } });
 router.post('/periodista/paso', ...conCupo(b => require('../services/clio/periodista').paso(b)));
+// Prueba de punta a punta: una persona simulada y un juez de otro modelo. Tareas fijas, no un acceso libre a la IA, y solo con clave propia: nadie más la paga.
+router.post('/ensayo', ...conCupo(b => { if (!clavePropia.guardada()) throw Object.assign(new Error('Esta prueba usa el crédito de tu propia clave de Groq. Guárdala en tu cuenta e intenta de nuevo.'), { status: 403, code: 'FALTA_CLAVE' }); return require('../services/clio/ensayo').tarea(b); }));
 // El hallazgo: una mesa de trabajo, con una sola tarea para la IA en cada petición.
 router.post('/rapida/mesa', ...conCupo(b => require('../services/clio/hallazgo').mesa(b)));
 

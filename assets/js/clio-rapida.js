@@ -102,7 +102,7 @@ window.ClioRapida = function (c) {
         : '<p class="ca-lead">' + (hay ? 'Encontré noticias, pero no un caso que se repita. Escribe el tuyo o sigue con el tema en general.' : 'No encontré noticias con esas palabras. Escribe un caso o sigue sin prensa.') + '</p>') +
       '<form id="crCasoF"><label class="ca-lab" for="crCaso">' + (l.length ? 'Otro caso que conozcas' : 'Un caso que conozcas') + '</label><input type="text" id="crCaso" minlength="8" maxlength="90" required placeholder="' + esc(T('Con el lugar, la empresa o la fecha')) + '" value="' + (R.caso && R.caso.escrito ? esc(R.caso.nombre) : '') + '"><div class="ca-actions"><button class="clio-btn' + (l.length ? '' : ' clio-btn--primary') + '" type="submit">Investigar este caso</button></div></form>' +
       '<div class="cr-temas cr-otras">' + (hay ? '<button class="clio-btn" type="button" data-cr-caso="general">El tema en general</button>' : '') + '<button class="clio-btn" type="button" data-cr-caso="sinprensa">Es algo que no ha salido en la prensa</button></div>' +
-      '<p class="ca-help"><span>¿Tienes una hora o más?</span> <a href="#tema/' + encodeURIComponent(R.q) + '">Investigar paso a paso</a></p></div>';
+      '<p class="ca-help"><span>¿Este tema te apasiona?</span> <a href="#tema/' + encodeURIComponent(R.q) + '">Haz una investigación a fondo</a></p></div>';
   }
   function conCaso(x) {
     var igual = R.caso && (R.caso.nombre || '') === (x.nombre || '') && !!R.caso.sinprensa === !!x.sinprensa;
