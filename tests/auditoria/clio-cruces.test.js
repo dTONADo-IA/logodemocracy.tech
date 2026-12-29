@@ -61,6 +61,6 @@ test('los textos de los enfoques están traducidos o en la lista por traducir', 
   const lista = JSON.parse(leer('tools/i18n/fuentes/clio.json'));
   for (const l of ['en', 'pt', 'fr', 'de', 'it', 'ru', 'zh', 'ja', 'ar', 'hi', 'sw', 'zu']) {
     const d = JSON.parse(leer(`assets/i18n/${l}/clio.json`));
-    for (const a of X.ENFOQUES) for (const t of [a.nombre, a.frase]) assert.ok(d[t] || lista.includes(t), l + ': ' + t);
+    for (const a of X.ENFOQUES) for (const t of [a.nombre, a.frase, a.tutor]) assert.ok(d[t] || lista.includes(t), l + ': ' + t);
   }
 });

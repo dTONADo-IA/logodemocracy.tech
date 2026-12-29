@@ -92,11 +92,24 @@ const G = cargar('logodemocracy-api/src/services/clio/rapida.js');
 const Q = '¿Por qué sube la cuenta de la luz?', HIP = 'Las distribuidoras ganan más con cada alza';
 const H = G._hechosDe([{ texto: 'Noticia: «Tarifas eléctricas suben 20 %». Resumen: el alza regirá en enero', fecha: '2026-06-01', fuente: 'medio.cl' }, { texto: 'Audiencia de lobby con Ana Rojas, Ministra de Energía. En representación de: Eléctrica Ejemplo S.A.', fecha: '2026-05-20', fuente: 'InfoLobby' }, { texto: 'Proyecto de ley sobre la cuenta pública presidencial', fecha: '2026-12-01', fuente: 'Cámara' }]);
 const resp = (c, mas) => ({ pertinentes: ['H1', 'H2'], conclusiones: c, falta: 'Falta saber cuánto ganó la empresa', pregunta: '¿Quién aprobó el alza?', siguiente: 'responsables', ...mas });
-test('las hipótesis no acusan, no nombran a nadie nuevo, no traen cifras y son al menos dos', () => {
-  const buenas = ['El precio lo fija una norma que no ha cambiado', 'Quien debía controlar las tarifas no actuó a tiempo'];
-  const r = G._leerPartida({ hipotesis: [...buenas, 'Las empresas roban a sus clientes cada mes', 'La empresa Enel sube el precio a su gusto', 'Las tarifas subieron 60 por ciento sin aviso', '¿Será culpa de la ley vigente en el país?'], frases: ['tarifas eléctricas', 'de la'] }, Q);
-  assert.deepEqual(r, { hipotesis: buenas, frases: ['tarifas eléctricas'] });
-  assert.equal(G._leerPartida({ hipotesis: buenas.slice(0, 1), frases: ['x luz'] }, Q), null);
+test('las hipótesis suenan a conversación: sin jerga, acusaciones, nombres nuevos ni cifras', () => {
+  const gana = 'Las empresas eléctricas ganan más cada vez que sube la cuenta', control = 'Nadie revisa si lo que cobran es justo', frases = ['tarifas eléctricas', 'de la'];
+  const p = (o, f = frases) => G._leerPartida({ sospechas: o, frases: f }, Q);
+  assert.deepEqual(p({ gana, control }).hipotesis.slice(0, 2), [gana, control]); assert.deepEqual(p({ gana }).frases, ['tarifas eléctricas']);
+  // Las tres que escribió la IA real el 28 de diciembre de 2026
+  const reales = { gana: 'Las tarifas eléctricas se incrementaron por cambios regulatorios que permiten mayores costos a los generadores.', control: 'Los costos de producción de energía aumentaron por la escasez de combustibles y recursos renovables.', ley: 'Las empresas distribuidoras trasladan a los usuarios los gastos de inversión en infraestructura.' };
+  const r = p(reales); assert.equal(r.hipotesis.length, 3); assert.ok(r.hipotesis.every(h => !Object.values(reales).includes(h)));
+  const malas = { gana: 'Las empresas roban a sus clientes cada mes', control: 'La empresa Enel sube el precio a su gusto', ley: 'La cuenta subió 60 pesos sin aviso', decidio: '¿Será culpa de la ley vigente en el país?' };
+  assert.ok(p(malas).hipotesis.every(h => !Object.values(malas).includes(h)));
+  assert.equal(p({ gana, control }, []), null);
+  for (const m of [Q, 'las AFP']) assert.equal(new Set(G._leerPartida({ sospechas: {}, frases }, m).hipotesis).size, 3);
+});
+test('ni jerga ni tareas en el tutor, y ninguna conclusión habla de las fuentes', () => {
+  const con = pregunta => G._leerEnfoque(resp([], { pregunta }), H, Q, HIP).pregunta;
+  for (const x of ['¿Qué decisión regulatoria específica desencadenó la descongelación de la tarifa eléctrica?', '¿Qué indicios hay de que la empresa haya cambiado algo?', '¿Qué documentos muestran el alza?']) assert.equal(con(x), '', x);
+  assert.equal(con('Si sabían que venía el alza, ¿por qué nadie la frenó?'), 'Si sabían que venía el alza, ¿por qué nadie la frenó?');
+  assert.equal(G._leerEnfoque(resp([{ texto: 'Todas las fuentes citan el alza de tarifas, sin mencionar a otro organismo', hechos: ['H1'], sentido: 'favor' }]), H, Q, HIP), null);
+  for (const e of require('../../assets/js/clio-cruces.js').ENFOQUES) assert.match(e.tutor, /\?$/);
 });
 test('un enfoque deja fuera lo ajeno al tema y descarta conclusiones con cifras o nombres que no citan', () => {
   const r = G._leerEnfoque(resp([{ texto: 'La ministra Ana Rojas recibió a Eléctrica Ejemplo S.A. antes del alza de tarifas', hechos: ['H1', 'H2'], sentido: 'favor' }, { texto: 'Las tarifas subieron 45 % en un mes', hechos: ['H1'], sentido: 'favor' }, { texto: 'La empresa Enel pidió el alza de tarifas', hechos: ['H1'], sentido: 'favor' }, { texto: 'Hay corrupción detrás de las tarifas', hechos: ['H1'], sentido: 'favor' }, { texto: 'Algo sobre las tarifas del próximo enero', hechos: ['H9'], sentido: 'contra' }]), H, Q, HIP);
@@ -107,7 +120,7 @@ test('un enfoque deja fuera lo ajeno al tema y descarta conclusiones con cifras 
 });
 test('un enfoque completo: dos lecturas de la IA, y la balanza sale de lo que quedó en pie', async () => {
   const fetchReal = global.fetch, claves = [process.env.GROQ_API_KEY, process.env.GEMINI_API_KEY]; process.env.GROQ_API_KEY = 'x'; delete process.env.GEMINI_API_KEY;
-  const cola = [resp([{ texto: 'Las tarifas eléctricas suben y el alza regirá en enero', hechos: ['H1'], sentido: 'contra' }, { texto: 'La ministra Ana Rojas recibió a Eléctrica Ejemplo S.A. antes del alza', hechos: ['H1', 'H2'], sentido: 'favor' }]), { revision: [{ n: 1, respaldado: true, mismo_tema: true }, { n: 2, respaldado: false, mismo_tema: true }] }], pedidos = [];
+  const cola = [resp([{ texto: 'Las tarifas eléctricas suben y el alza regirá en enero', hechos: ['H1'], sentido: 'contra' }, { texto: 'La ministra Ana Rojas recibió a Eléctrica Ejemplo S.A. antes del alza', hechos: ['H1', 'H2'], sentido: 'favor' }]), { revision: [{ n: 1, respaldado: true, mismo_tema: true, inclina: 'contra' }, { n: 2, respaldado: false, mismo_tema: true, inclina: 'favor' }] }], pedidos = [];
   global.fetch = async (u, o) => { pedidos.push(JSON.parse(o.body)); return { ok: true, status: 200, json: async () => ({ choices: [{ message: { content: JSON.stringify(cola.shift()) } }], usage: {} }) }; };
   try {
     const r = await G.enfoque({ enfoque: 'dinero', pregunta: Q, hipotesis: HIP, hechos: H, hechos_enfoques: ['ley', 'x'] });
@@ -126,6 +139,7 @@ test('si ninguna conclusión queda en pie, lo pide una vez más; el tutor no da 
   try {
     const b = { enfoque: 'dinero', pregunta: Q, hipotesis: HIP, hechos: H };
     let r = await G.enfoque(b); assert.equal(r.conclusiones.length, 1); assert.equal(r.lectura, 'no_alcanza'); assert.match(pedidos[1], /intento anterior/);
+    cola = [resp([{ ...c[0], sentido: 'favor' }]), { revision: [{ n: 1, respaldado: true, mismo_tema: true, inclina: 'nada' }] }]; r = await G.enfoque(b); assert.deepEqual([r.conclusiones[0].sentido, r.lectura], ['contexto', 'no_alcanza'], 'si las dos lecturas no coinciden, no inclina la balanza');
     cola = [resp([])]; r = await G.enfoque(b); assert.deepEqual([r.conclusiones, r.pertinentes], [[], [0, 1]], 'si la segunda vuelta falla, sirve la primera');
   } finally { global.fetch = fetchReal; antes[0] === undefined ? delete process.env.GROQ_API_KEY : process.env.GROQ_API_KEY = antes[0]; if (antes[1] !== undefined) process.env.GEMINI_API_KEY = antes[1]; }
 });

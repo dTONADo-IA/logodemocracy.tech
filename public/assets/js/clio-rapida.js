@@ -235,7 +235,7 @@ window.ClioRapida = function (c) {
         : '<p>Encontré datos sobre tu tema, pero no alcanzan para sacar una conclusión con respaldo. Míralos abajo.</p>';
     }
     if (E.falta) h += '<p class="ca-help"><b>Lo que falta saber:</b> <span data-no-i18n>' + esc(E.falta) + '</span></p>';
-    if (E.pregunta) h += '<blockquote class="cr-tutor"><p data-no-i18n>' + esc(E.pregunta) + '</p></blockquote>';
+    h += '<blockquote class="cr-tutor">' + (E.pregunta ? '<p data-no-i18n>' + esc(E.pregunta) + '</p>' : '<p>' + e.tutor + '</p>') + '</blockquote>';
     if (sig) h += '<div class="ca-actions"><button class="clio-btn clio-btn--primary" type="button" data-cr-enf="' + sig.id + '"><span class="cr-sig"><span>Seguir con:</span> <span>' + sig.nombre + '</span></span></button></div>';
     return h + htmlDatos(id, E);
   }

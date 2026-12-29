@@ -7,12 +7,12 @@
 (function (g) {
   'use strict';
   var ENFOQUES = [
-    { id: 'dinero', nombre: 'Sigue el dinero', frase: '¿Quién gana, quién paga y cuánto?', fuentes: ['prensa', 'lobby', 'snifa', 'leyes', 'disc'] },
-    { id: 'responsables', nombre: 'Quiénes son los responsables', frase: '¿Quién decidió y quién estaba a cargo?', fuentes: ['prensa', 'lobby', 'leyes', 'votos', 'disc'] },
-    { id: 'ley', nombre: 'Qué dice la ley', frase: '¿Está permitido? ¿Qué se intentó cambiar?', fuentes: ['leyes', 'plazos', 'disc', 'votos', 'prensa'] },
-    { id: 'personas', nombre: 'Cómo afecta a las personas', frase: '¿A quiénes daña, dónde y cuánto?', fuentes: ['prensa', 'disc', 'leyes', 'snifa'] },
-    { id: 'tiempo', nombre: 'Desde cuándo pasa', frase: '¿Cuándo empezó y qué ha cambiado?', fuentes: ['prensa', 'plazos', 'leyes', 'disc', 'votos'] },
-    { id: 'control', nombre: 'Quién debía controlarlo', frase: '¿Qué organismo debía actuar y qué hizo?', fuentes: ['snifa', 'lobby', 'prensa', 'disc', 'leyes'] }
+    { id: 'dinero', nombre: 'Sigue el dinero', frase: '¿Quién gana, quién paga y cuánto?', tutor: 'Si alguien gana con esto, ¿quién tenía el poder de impedirlo?', fuentes: ['prensa', 'lobby', 'snifa', 'leyes', 'disc'] },
+    { id: 'responsables', nombre: 'Quiénes son los responsables', frase: '¿Quién decidió y quién estaba a cargo?', tutor: '¿Quién pudo haber dicho que no, y no lo hizo?', fuentes: ['prensa', 'lobby', 'leyes', 'votos', 'disc'] },
+    { id: 'ley', nombre: 'Qué dice la ley', frase: '¿Está permitido? ¿Qué se intentó cambiar?', tutor: 'Que la ley lo permita, ¿lo hace justo?', fuentes: ['leyes', 'plazos', 'disc', 'votos', 'prensa'] },
+    { id: 'personas', nombre: 'Cómo afecta a las personas', frase: '¿A quiénes daña, dónde y cuánto?', tutor: '¿A quién le duele más esto, y quién casi no lo nota?', fuentes: ['prensa', 'disc', 'leyes', 'snifa'] },
+    { id: 'tiempo', nombre: 'Desde cuándo pasa', frase: '¿Cuándo empezó y qué ha cambiado?', tutor: 'Si esto viene de antes, ¿por qué nadie lo arregló?', fuentes: ['prensa', 'plazos', 'leyes', 'disc', 'votos'] },
+    { id: 'control', nombre: 'Quién debía controlarlo', frase: '¿Qué organismo debía actuar y qué hizo?', tutor: 'Y a quien debía vigilar, ¿quién lo vigila?', fuentes: ['snifa', 'lobby', 'prensa', 'disc', 'leyes'] }
   ];
   var DIA = 86400000, CERCA = 90, MES = 30;
   var ms = function (f) { return Date.parse(String(f).slice(0, 10) + 'T12:00:00Z'); };
