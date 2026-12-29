@@ -2,7 +2,7 @@
 // `leer` valida la respuesta: si devuelve null o lanza un error, se intenta con el modelo siguiente.
 // El registro anota la etapa, el modelo y el tipo de rechazo, nunca los textos.
 'use strict';
-async function pedirJSON({ etapa, mensajes, leer, maxTokens = 1500, ms = 12000, hasta = Date.now() + 50000, esfuerzo = 'low' }) {
+async function pedirJSON({ etapa, mensajes, leer, maxTokens = 1500, ms = 12000, hasta = Date.now() + 50000, esfuerzo = 'low', espera = 0 }) {
   const { conPresupuesto } = require('../../../../modules/presupuestoIA');
   const groq = process.env.GROQ_API_KEY, gemini = require('../../../../modules/geminiActivo')() ? process.env.GEMINI_API_KEY : null, intentos = [];
   if (groq) for (const m of [process.env.CLIO_GROQ_MODEL, 'openai/gpt-oss-120b', 'openai/gpt-oss-20b'].filter(Boolean)) intentos.push({ prov: 'groq', url: 'https://api.groq.com/openai/v1/chat/completions', clave: groq, modelo: m, maxTokens, ms });
@@ -24,7 +24,7 @@ async function pedirJSON({ etapa, mensajes, leer, maxTokens = 1500, ms = 12000, 
           // Solo el código del error: el mensaje del proveedor puede traer parte de lo escrito.
           const e = resp.ok ? null : await Promise.resolve().then(() => resp.json()).catch(() => null), cod = e && e.error && e.error.code;
           if (x.prov === 'groq_personal') await clavePropia.medir(x.modelo, resp.headers, j && j.usage, e && e.error && e.error.message);
-          return { status: resp.ok ? 200 : resp.status, j, uso: j && j.usage, codigo: /^[\w-]{1,40}$/.test(String(cod || '')) ? String(cod) : '' };
+          return { status: resp.ok ? 200 : resp.status, pausa: resp.status === 429 && resp.headers && resp.headers.get ? Number(resp.headers.get('retry-after')) * 1000 || 0 : 0, j, uso: j && j.usage, codigo: /^[\w-]{1,40}$/.test(String(cod || '')) ? String(cod) : '' };
         } catch (e) { return { status: 0, vencida: e.name === 'AbortError', error: e }; }
         finally { clearTimeout(t); }
       });
@@ -36,6 +36,8 @@ async function pedirJSON({ etapa, mensajes, leer, maxTokens = 1500, ms = 12000, 
         if (x.prov !== 'groq_personal' && clavePropia.esSimple(x.modelo)) clavePropia.simple(sinCupo ? 'cupo' : 'otro');
         return bueno;
       }
+      // Si el límite es por minuto, vale más esperar unos segundos al modelo principal que pasar a uno más simple.
+      if (r.pausa && r.pausa <= espera && !x.otra && hasta - Date.now() > r.pausa + 6000) { await new Promise(ok => setTimeout(ok, r.pausa + 300)); intentos.splice(intentos.indexOf(x) + 1, 0, { ...x, otra: true }); continue; }
       if (r.status === 429 || r.status === 413) sinCupo = true;
       if (x.prov === 'groq_personal' && r.status !== 200) clavePropia.fallo(clavePropia.motivoDe(r.status));
       ultimo = r.error || new Error(r.status === 200 ? 'respuesta sin respaldo suficiente' : x.prov + ' ' + r.status + (r.codigo ? ' ' + r.codigo : ''));

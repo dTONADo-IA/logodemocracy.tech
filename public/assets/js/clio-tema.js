@@ -154,7 +154,7 @@ window.ClioTema = function (c) {
   /* Resultados de las fuentes automáticas, llevados a una misma forma: qué guardar y qué mostrar. */
   function aItems(f, r) {
     if (f === 'prensa') return (r.articulos || []).map(function (a) {
-      return { titulo: a.titulo, sub: a.medio, resumen: a.resumen, extracto: a.extracto, fecha: a.fecha, url: a.url, nota: { texto: 'Noticia: «' + a.titulo + '»', fuente: a.medio, tipo_fecha: a.tipo_fecha || null } };
+      return { titulo: a.titulo, sub: a.medio, resumen: a.resumen, extracto: a.extracto, orden: a.orden, fecha: a.fecha, url: a.url, nota: { texto: 'Noticia: «' + a.titulo + '»', fuente: a.medio, tipo_fecha: a.tipo_fecha || null } };
     });
     if (f === 'lobby') return ((r.temas && r.temas.audiencias) || []).map(function (a) {
       return { menciona: a.menciona, rep: a.representados || '', titulo: a.autoridad, sub: a.asistentes, resumen: a.materia, fecha: a.fecha, url: a.url, nota: { texto: c.textoAudiencia(a), fuente: 'InfoLobby' } };

@@ -8,7 +8,8 @@
    LDEspera.html(tipo, texto, nota)  → bloque para insertar en una vista
    LDEspera.mini(tipo, texto)        → una línea, para mensajes breves
    LDEspera.en(el, tipo, texto)      → escribe la línea dentro de un elemento
-   LDEspera.abrir({...})             → pantalla de espera; devuelve { cerrar }
+   LDEspera.abrir({...})             → pantalla de espera; devuelve { cerrar, pasos }. pasos([{ t, s, d }]) actualiza la lista
+                                       cuando sí se sabe en qué va: s es listo, va o luego; d, lo que se encontró
    LDEspera.texto(error)             → qué pasó y qué hacer, sin tecnicismos
    LDEspera.error(error, reintentar) → bloque de error con «Reintentar»
 
@@ -51,7 +52,7 @@
     Array.prototype.forEach.call(vivas, function (el) {
       var s = (Date.now() - +el.getAttribute('data-t0')) / 1000;
       var r = el.querySelector('.ld-esp-s'); if (r) { r.textContent = reloj(s); r.hidden = s < 5 && !el.classList.contains('ld-espera--panel'); }
-      if (s >= AVISO_1) poner(el.querySelector('.ld-esp-n'), s >= AVISO_2 ? MUY_LARGA : LARGA);
+      if (s >= AVISO_1 && !el.hasAttribute('data-larga')) poner(el.querySelector('.ld-esp-n'), s >= AVISO_2 ? MUY_LARGA : LARGA);
     });
   }
   /* el bloque se inserta después de crear su HTML: la primera revisión espera un segundo */
@@ -82,16 +83,16 @@
   }
 
   /* ---------- pantalla de espera ----------
-     o: { id, tipo, titulo, pasos: [], datos: [], cancelar: fn } */
+     o: { id, tipo, titulo, pasos: [], datos: [], cancelar: fn, demora: cuánto puede tardar, si no es un minuto } */
   function abrir(o) {
     var t0 = Date.now(), antes = document.activeElement, h = habitual(o.id), rota = null, abierta = true;
     var datos = (o.datos || []).slice().sort(function () { return Math.random() - .5; });
     var el = document.createElement('div');
     el.className = 'ld-esp-fondo';
-    el.innerHTML = '<div class="ld-espera ld-espera--panel" role="dialog" aria-modal="true" aria-labelledby="ldEspT" tabindex="-1" data-t0="' + t0 + '">' +
+    el.innerHTML = '<div class="ld-espera ld-espera--panel" role="dialog" aria-modal="true" aria-labelledby="ldEspT" tabindex="-1" data-t0="' + t0 + '"' + (o.demora ? ' data-larga="1"' : '') + '>' +
       '<div class="ld-esp-cab">' + icono(o.tipo) + '<div><h2 class="ld-esp-t" id="ldEspT">' + esc(o.titulo) + '</h2>' +
       '<p class="ld-esp-tiempo"><span class="ld-esp-s" data-no-i18n aria-hidden="true">0:00</span>' +
-      '<span class="ld-esp-h">' + (h ? 'Suele tardar unos ' + h + ' segundos en este equipo.' : 'Puede tardar hasta un minuto.') + '</span></p></div></div>' +
+      '<span class="ld-esp-h">' + (h && !o.demora ? 'Suele tardar unos ' + h + ' segundos en este equipo.' : esc(o.demora || 'Puede tardar hasta un minuto.')) + '</span></p></div></div>' +
       (o.pasos && o.pasos.length ? '<p class="ld-esp-sub">Qué está haciendo</p><ul class="ld-esp-pasos">' + o.pasos.map(function (p) { return '<li>' + esc(p) + '</li>'; }).join('') + '</ul>' : '') +
       '<p class="ld-esp-n" role="status"></p>' +
       (o.cancelar ? '<button type="button" class="ld-esp-btn">Cancelar</button>' : '') +
@@ -123,7 +124,14 @@
     document.addEventListener('keydown', tecla, true);
     panel.focus({ preventScroll: true });
     andar();
-    return { cerrar: cerrar };
+    // Solo para quien conoce su avance real: marca lo que ya terminó y muestra lo que trajo.
+    function pasos(l) {
+      var ul = el.querySelector('.ld-esp-pasos'); if (!ul) return;
+      if (ul.children.length !== l.length || !ul.querySelector('.ld-esp-pd')) ul.innerHTML = l.map(function (p) { return '<li><span class="ld-esp-pt">' + esc(p.t) + '</span> <b class="ld-esp-pd" data-no-i18n></b></li>'; }).join('');
+      ul.classList.add('ld-esp-pasos--vivos');
+      l.forEach(function (p, k) { var li = ul.children[k], d = li.querySelector('.ld-esp-pd'); if (li.getAttribute('data-s') !== p.s) { li.setAttribute('data-s', p.s); if (p.s === 'va') li.setAttribute('aria-current', 'step'); else li.removeAttribute('aria-current'); } if (d && d.textContent !== (p.d || '')) d.textContent = p.d || ''; });
+    }
+    return { cerrar: cerrar, pasos: pasos };
   }
 
   /* ---------- errores ---------- */

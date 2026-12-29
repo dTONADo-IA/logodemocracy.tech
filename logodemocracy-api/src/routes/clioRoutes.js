@@ -16,7 +16,7 @@ const analisis = require('../services/clio/analisis');
 const { ClioUsoIA, ClioPedido } = require('../models/ClioUsoIA');
 const { buscarLobby } = require('../services/clio/lobby');
 const { limitar, clientIp, num } = require('../middlewares/rateLimit');
-const LIMITE_DIARIO_IA = parseInt(process.env.CLIO_LIMITE_IA || '80', 10);
+const LIMITE_DIARIO_IA = parseInt(process.env.CLIO_LIMITE_IA || '150', 10);
 const clavePropia = require('../../../modules/clavePropia');
 const hoyChile = () => new Date(Date.now() - 3 * 3600e3).toISOString().slice(0, 10);
 
@@ -423,7 +423,7 @@ router.post('/ia/titulares/:id', db, ...conIA(async (inv, b) => ({ titulares: aw
 
 /* ---------- Investigación rápida (función `clio-rapida`) ----------
    Con cuenta usa el cupo diario de siempre. Sin cuenta alcanza para una investigación completa por conexión y con holgura. */
-const LIM_RAPIDA_INVITADO = num(process.env.CLIO_RAPIDA_INVITADO, 40);
+const LIM_RAPIDA_INVITADO = num(process.env.CLIO_RAPIDA_INVITADO, 60);
 const cupoInvitado = limitar([{ nombre: 'clio_rapida_ip', ventanaSeg: 86400, max: LIM_RAPIDA_INVITADO, clave: req => clientIp(req) }], 'Ya se usó la investigación sin cuenta desde esta conexión. Inicia sesión para seguir: es gratis.', () => ({ conCuenta: false, ia: true }));
 const conCupo = fn => [dbOpcional, optionalAuth, conClave, (req, res, next) => (req.user ? next() : cupoInvitado(req, res, next)), async (req, res) => {
   res.set('Cache-Control', 'no-store');
@@ -441,9 +441,8 @@ router.post('/rapida/partir', ...conCupo(b => require('../services/clio/rapida')
 router.post('/rapida/plan', ...conCupo(b => require('../services/clio/rapida').plan(b)));
 router.post('/rapida/pistas', ...conCupo(b => require('../services/clio/rapida').pistas(b)));
 router.post('/rapida/enfoque', ...conCupo(b => require('../services/clio/rapida').enfoque(b)));
-// El hallazgo: leer las noticias y cruzarlas con el lobby. Son dos pasos de una misma consulta.
-router.post('/rapida/leer', ...conCupo(b => require('../services/clio/hallazgo').leer(b)));
-router.post('/rapida/hallar', ...conCupo(b => require('../services/clio/hallazgo').hallar(b)));
+// El hallazgo: una mesa de trabajo, con una sola tarea para la IA en cada petición.
+router.post('/rapida/mesa', ...conCupo(b => require('../services/clio/hallazgo').mesa(b)));
 
 /* ---------- Revisión editorial ---------- */
 // Opinión sobre la investigación rápida: tres respuestas, sin cuenta, conexión ni tema.
