@@ -418,3 +418,57 @@ ul.cr-fu { display: flex; flex-wrap: wrap; gap: 4px 18px; font-size: 15px; }
 .cr-fuentes { margin-top: 28px; padding-top: 18px; border-top: 1px solid var(--ld-border); }
 .ca .cr-fuentes h2 { font-size: 20px; margin: 0 0 4px; }
 .cr-fuentes .cr-ajustes { margin: 0 0 6px; }
+
+/* ---------- el periodista y sus fichas ----------
+   Cada clase de fuente tiene su color, sacado de la paleta del estilo activo, y siempre también su nombre escrito. */
+.pe { --k-oficial: var(--ld-verde); --k-registro: var(--ld-naranja); --k-estudio: var(--ld-cobalto); --k-prensa: var(--ld-celeste); --k-version: var(--ld-amarillo); }
+.pe-quien { display: flex; flex-wrap: wrap; gap: 0 10px; align-items: baseline; margin: 0 0 12px; padding: 0 0 10px; border-bottom: 2px solid var(--ld-accent); font-size: 17px; }
+.pe-quien span { color: var(--ld-muted); font-size: 15px; }
+.md-main .document-content ol.pe-metodo, ol.pe-metodo { margin: 20px 0; padding-inline-start: 26px; display: grid; gap: 14px; }
+.pe-metodo li { margin: 0; }
+.pe-metodo span { display: block; color: var(--ld-muted); }
+.pe-g { margin: 34px 0 0; scroll-margin-top: 110px; }
+.ca .pe-g h2 { margin: 0 0 6px; }
+.pe-g h2:focus, .pe-f h3:focus { outline: none; }
+.pe-voz { margin: 0 0 16px; font-size: 18px; line-height: 1.5; color: var(--ld-muted); }
+.pe-f { margin: 0 0 16px; padding: 16px; border: 1px solid var(--ld-border); border-inline-start: 8px solid var(--k); background: var(--ld-surface); scroll-margin-top: 110px; overflow-wrap: anywhere; }
+.pe-f--oficial { --k: var(--k-oficial); --kt: #fff; } .pe-f--registro { --k: var(--k-registro); --kt: #15161b; } .pe-f--estudio { --k: var(--k-estudio); --kt: #fff; } .pe-f--prensa { --k: var(--k-prensa); --kt: #15161b; } .pe-f--version { --k: var(--k-version); --kt: #15161b; }
+.ca .pe-k { display: inline-block; margin: 0 0 10px; padding: 3px 10px; background: var(--k); color: var(--kt); font-size: 14px; font-weight: 700; line-height: 1.5; }
+.ca .pe-f h3 { margin: 0 0 6px; font: 700 20px/1.35 var(--ld-ui); letter-spacing: 0; }
+.ca .pe-sub { margin: 0; font-size: 15px; line-height: 1.5; color: var(--ld-muted); }
+.pe-b { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 0; }
+.pe-b button { min-height: 44px; padding: 6px 11px; border: 1px solid var(--ld-text); background: transparent; color: var(--ld-text); font: 600 15px/1.25 var(--ld-ui); text-align: start; cursor: pointer; }
+.pe-b button:hover { background: var(--ld-accent-soft); color: var(--ld-accent-soft-text); }
+.pe-b button[aria-expanded="true"] { background: var(--ld-text); color: var(--ld-bg); }
+.pe-x { margin-top: 12px; padding: 12px 0 0; border-top: 1px solid var(--ld-border); }
+.pe-x p { margin: 0 0 10px; }
+.pe-x a, .pe-mini a { display: inline-block; padding: 6px 0; font-weight: 600; }
+.pe-cita { font-size: 18px; line-height: 1.5; }
+.ca .pe-mini { margin: 0 0 8px; padding-inline-start: 14px; border-inline-start: 2px solid var(--ld-border); }
+.pe-pie { display: flex; flex-wrap: wrap; gap: 0 22px; margin-top: 8px; }
+.pe-pie .ca-more, .pe-rel .ca-more { min-height: 44px; }
+.pe-busca { display: flex; gap: 12px; align-items: center; min-height: 48px; margin: 0; font-weight: 600; }
+.pe-busca i { flex: none; width: 14px; height: 14px; background: var(--ld-accent); }
+@media (prefers-reduced-motion: no-preference) { .pe-busca i { animation: pe-late 1.2s ease-in-out infinite alternate; } }
+@keyframes pe-late { to { transform: scale(.45); opacity: .5; } }
+.pe-preg, .pe-tension { font-size: 20px; font-weight: 700; line-height: 1.4; margin: 12px 0; }
+.pe-g .cr-tutor p + p { margin-top: 8px; }
+.pe-ex { display: grid; gap: 14px; }
+.pe-ex-i > button { display: block; width: 100%; padding: 16px; border: 2px solid var(--ld-border); background: var(--ld-surface); color: var(--ld-text); font: 400 17px/1.5 var(--ld-ui); text-align: start; cursor: pointer; }
+.pe-ex-i > button[aria-checked="true"] { border-color: var(--ld-accent); background: var(--ld-accent-soft); color: var(--ld-accent-soft-text); }
+.pe-ex-i b { display: block; margin-bottom: 4px; font-size: 19px; }
+.pe-ex-i a { display: inline-block; padding: 8px 6px 8px 0; }
+.pe-falta { margin: 18px 0 8px; padding: 14px 16px; border: 2px dashed var(--ld-border); }
+.pe-pide { margin: 38px 0 0; padding-top: 20px; border-top: 2px solid var(--ld-text); }
+.pe-pide-l { display: flex; flex-wrap: wrap; gap: 8px; }
+.pe-pide-l input { flex: 1 1 220px; min-width: 0; }
+.pe-rama { margin: 18px 0 0; }
+.ca .pe-rama h2 { margin: 0 0 8px; font-size: 20px; }
+.pe-nodo { margin: 0 0 12px; padding: 0 0 0 14px; border-inline-start: 6px solid var(--k); }
+.pe-nodo > button { display: block; width: 100%; min-height: 48px; padding: 8px 0; border: 0; background: none; color: var(--ld-text); font: 400 17px/1.4 var(--ld-ui); text-align: start; cursor: pointer; }
+.pe-nodo > button b { display: block; }
+.pe-nodo > button:hover b { text-decoration: underline; text-underline-offset: 3px; }
+.ca .pe-rel { margin: 0; padding-inline-start: 12px; font-size: 16px; }
+.pe-rel > span { font-weight: 700; }
+.pe-rel--contradice > span { border-bottom: 3px solid var(--ld-naranja); } .pe-rel--antes > span { border-bottom: 3px solid var(--ld-amarillo); } .pe-rel--prueba > span { border-bottom: 3px solid var(--ld-celeste); } .pe-rel--apoya > span { border-bottom: 3px solid var(--ld-verde); }
+.pe-rel .ca-more { text-align: start; }

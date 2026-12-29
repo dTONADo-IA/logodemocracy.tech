@@ -1,15 +1,18 @@
 // Clío · Pide un JSON a la IA (la cuenta de Groq de la persona si guardó su clave; después Groq y, si falla, Gemini) dentro del presupuesto diario.
 // `leer` valida la respuesta: si devuelve null o lanza un error, se intenta con el modelo siguiente.
+// tarea: 'simple' (leer, ordenar) usa primero el modelo chico, que tiene su propio cupo; 'principal' (pensar, escribir) solo el grande:
+// si no está disponible, es mejor decirlo que mostrar algo flojo.
 // El registro anota la etapa, el modelo y el tipo de rechazo, nunca los textos.
 'use strict';
-async function pedirJSON({ etapa, mensajes, leer, maxTokens = 1500, ms = 12000, hasta = Date.now() + 50000, esfuerzo = 'low', espera = 0 }) {
+async function pedirJSON({ etapa, mensajes, leer, maxTokens = 1500, ms = 12000, hasta = Date.now() + 50000, esfuerzo = 'low', espera = 0, tarea = '' }) {
   const { conPresupuesto } = require('../../../../modules/presupuestoIA');
   const groq = process.env.GROQ_API_KEY, gemini = require('../../../../modules/geminiActivo')() ? process.env.GEMINI_API_KEY : null, intentos = [];
-  if (groq) for (const m of [process.env.CLIO_GROQ_MODEL, 'openai/gpt-oss-120b', 'openai/gpt-oss-20b'].filter(Boolean)) intentos.push({ prov: 'groq', url: 'https://api.groq.com/openai/v1/chat/completions', clave: groq, modelo: m, maxTokens, ms });
+  const G = 'openai/gpt-oss-120b', C = 'openai/gpt-oss-20b', modelos = tarea === 'simple' ? [C, G] : tarea === 'principal' ? [G] : [process.env.CLIO_GROQ_MODEL, G, C].filter(Boolean);
+  if (groq) for (const m of modelos) intentos.push({ prov: 'groq', url: 'https://api.groq.com/openai/v1/chat/completions', clave: groq, modelo: m, maxTokens, ms });
   if (gemini) intentos.push({ prov: 'gemini', url: 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions', clave: gemini, modelo: process.env.CLIO_GEMINI_MODEL || 'gemini-flash-latest', maxTokens: maxTokens + 1500, ms: 15000 });
   // Con clave personal, primero la cuenta de la persona, con el modelo principal.
   const clavePropia = require('../../../../modules/clavePropia'), personal = clavePropia.actual();
-  if (personal) intentos.unshift({ prov: 'groq_personal', url: 'https://api.groq.com/openai/v1/chat/completions', clave: personal, modelo: 'openai/gpt-oss-120b', maxTokens, ms });
+  if (personal) intentos.unshift(...(tarea === 'simple' ? [C, G] : [G]).map(modelo => ({ prov: 'groq_personal', url: 'https://api.groq.com/openai/v1/chat/completions', clave: personal, modelo, maxTokens, ms })));
   let sinCupo = false, ultimo = new Error('La IA no está configurada.');
   for (const x of intentos) {
     const queda = hasta - Date.now()   /* Vercel corta a los 60 s */; if (queda < 3000) break;
@@ -33,7 +36,7 @@ async function pedirJSON({ etapa, mensajes, leer, maxTokens = 1500, ms = 12000, 
       const bueno = j && leer(j, x.modelo);
       if (bueno) {
         clavePropia.anotar(x.prov === 'groq_personal' ? 'propia' : 'comun');
-        if (x.prov !== 'groq_personal' && clavePropia.esSimple(x.modelo)) clavePropia.simple(sinCupo ? 'cupo' : 'otro');
+        if (x.prov !== 'groq_personal' && tarea !== 'simple' && clavePropia.esSimple(x.modelo)) clavePropia.simple(sinCupo ? 'cupo' : 'otro');
         return bueno;
       }
       // Si el límite es por minuto, vale más esperar unos segundos al modelo principal que pasar a uno más simple.

@@ -124,6 +124,6 @@
       if (E.aviso && !E.h) throw E.aviso; delete E.aviso; return E;
     });
   }
-  var api = { casos: casos, leer: leer, hipotesis: hipotesis, juntar: juntar, elegir: elegir, dePrensa: dePrensa, LEER: LEER, JUNTAR: JUNTAR };
+  var api = { igual: igual, casos: casos, leer: leer, hipotesis: hipotesis, juntar: juntar, elegir: elegir, dePrensa: dePrensa, LEER: LEER, JUNTAR: JUNTAR };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else g.ClioMesa = api;
 })(typeof window !== 'undefined' ? window : this);

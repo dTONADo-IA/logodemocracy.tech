@@ -167,4 +167,4 @@ async function buscarPrensa({ terminos, fecha, dias = 45, permitirTavily = async
   cache.set(clave, { t: Date.now(), v });
   return v;
 }
-module.exports = { buscarPrensa, _fechaDeEnlace: fechaDeEnlace, _fechaDePagina: fechaDePagina, _hostPermitido: hostPermitido, _consulta: consulta };
+module.exports = { buscarPrensa, MEDIOS_CL, TAVILY, sumarDias, fecharArticulos, _fechaDeEnlace: fechaDeEnlace, _fechaDePagina: fechaDePagina, _hostPermitido: hostPermitido, _consulta: consulta };

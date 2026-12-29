@@ -573,9 +573,10 @@ window.ClioRapida = function (c) {
 
   /* ---------- Tres preguntas para mejorarla. Sin cuenta ni tema. ---------- */
   function trio(n, t) { return '<fieldset class="cr-op"><legend>' + t + '</legend>' + [['si', 'Sí'], ['parte', 'En parte'], ['no', 'No']].map(function (o) { return '<label><input type="radio" name="' + n + '" value="' + o[0] + '" required> <span>' + o[1] + '</span></label>'; }).join('') + '</fieldset>'; }
+  var opino = false;
   function pintarOpinion() {
     var s = document.getElementById('crOp'); if (!s) return;
-    s.innerHTML = '<h2>¿Cómo te fue?</h2>' + (R.opino ? '<p>Gracias. Tu respuesta ayuda a mejorar esta búsqueda.</p>' :
+    s.innerHTML = '<h2>¿Cómo te fue?</h2>' + (opino ? '<p>Gracias. Tu respuesta ayuda a mejorar esta búsqueda.</p>' :
       '<p class="ca-help">Son tres preguntas. No se guarda tu nombre ni lo que buscaste.</p><form id="crOpF">' + trio('encontro', '¿Encontraste lo que buscabas?') + trio('confia', '¿Confías en lo que encontraste?') +
       '<label class="ca-lab" for="crCosto">¿Qué te costó? (opcional, sin datos personales)</label><textarea id="crCosto" maxlength="500"></textarea><div class="ca-actions"><button class="clio-btn" type="submit">Enviar mi respuesta</button></div><p class="ca-save" id="crOpM" aria-live="polite"></p></form>');
   }
@@ -598,7 +599,7 @@ window.ClioRapida = function (c) {
       ev.preventDefault();
       var f = ev.target, b = f.querySelector('[type=submit]'), m = document.getElementById('crOpM'); b.disabled = true;
       api('/opiniones', { method: 'POST', body: { encontro: f.elements.encontro.value, confia: f.elements.confia.value, costo: document.getElementById('crCosto').value } })
-        .then(function () { R.opino = true; guardarR(); pintarOpinion(); }).catch(function (e) { b.disabled = false; m.textContent = LDEspera.texto(e); });
+        .then(function () { opino = true; pintarOpinion(); }).catch(function (e) { b.disabled = false; m.textContent = LDEspera.texto(e); });
     }
   });
   function sinMover(fn, sel) { var y = window.scrollY; fn(); window.scrollTo(0, y); var x = sel && root.querySelector(sel); if (x) x.focus({ preventScroll: true }); }
@@ -627,5 +628,5 @@ window.ClioRapida = function (c) {
     if (a === 'compartir') { return void navigator.share({ title: R.q, text: tx.value }).catch(function () {}); }
     if (a === 'guardar') guardarTodo(t);
   });
-  return { ver: ver, caminos: caminos, opiniones: opiniones };
+  return { ver: ver, caminos: caminos, opiniones: opiniones, opinion: pintarOpinion };
 };

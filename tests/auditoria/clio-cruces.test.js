@@ -54,8 +54,8 @@ test('todo texto dice la hipótesis, lo encontrado a favor y en contra, lo que n
 });
 test('con el camino rápido apagado se pasa directo a las preguntas, y las copias publicadas coinciden', () => {
   assert.match(leer('assets/js/clio-rapida.js'), /if \(!LDModulos\.activo\('clio-rapida'\) \|\| c\.pais\.actual\(\) !== LDPaises\.BASE\) return location\.replace\('#tema\//);
-  assert.match(leer('assets/js/clio-app.js'), /activo\('clio-rapida'\) && q\.length >= 5 \? '#caminos\/' : '#tema\/'/);
-  for (const a of ['clio-cruces', 'clio-lamina', 'clio-rapida', 'clio-app']) assert.equal(leer(`assets/js/${a}.js`), leer(`public/assets/js/${a}.js`), a);
+  assert.match(leer('assets/js/clio-app.js'), /activo\('clio-rapida'\) && q\.length >= 5 \? '#investigar\/' : '#tema\/'/);
+  for (const a of ['clio-cruces', 'clio-lamina', 'clio-rapida', 'clio-app', 'clio-periodista', 'clio-fichas', 'clio-mesa']) assert.equal(leer(`assets/js/${a}.js`), leer(`public/assets/js/${a}.js`), a);
 });
 test('los textos de los enfoques están traducidos o en la lista por traducir', () => {
   const lista = JSON.parse(leer('tools/i18n/fuentes/clio.json'));

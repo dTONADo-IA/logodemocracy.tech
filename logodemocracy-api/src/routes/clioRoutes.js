@@ -130,6 +130,12 @@ router.post('/senado/leer', (req, res) => {
 const LIM_PRENSA_IP_DIA = parseInt(process.env.CLIO_PRENSA_IP_DIA || '40', 10);       // búsquedas nuevas por persona (IP) al día
 const LIM_TAVILY_MES = parseInt(process.env.CLIO_TAVILY_MES || '900', 10);            // tope mensual de consultas a Tavily (el plan gratis trae 1.000)
 // Sin base de datos la prensa sigue funcionando: solo se pierden los contadores de uso de ese momento.
+// Tope mensual de búsquedas, compartido por toda la plataforma.
+async function permitirTavily() {
+  if (require('mongoose').connection.readyState !== 1) return true;
+  const g = await ClioUsoIA.findOneAndUpdate({ userId: null, dia: 'tavily:' + hoyChile().slice(0, 7) }, { $inc: { n: 1 } }, { upsert: true, new: true }).catch(() => null);
+  return !g || g.n <= LIM_TAVILY_MES;
+}
 router.get('/prensa', dbOpcional, async (req, res) => {
   try {
     const q = String(req.query.q || '');
@@ -138,16 +144,11 @@ router.get('/prensa', dbOpcional, async (req, res) => {
     const fecha = String(req.query.fecha || '');
     if (!/^\d{4}-\d{2}-\d{2}$/.test(fecha) || !fuentes.fechaValida(...fecha.split('-'))) return res.status(400).json({ error: 'Fecha no válida' });
     const ip = String(req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim();
-    const dia = hoyChile(), mes = dia.slice(0, 7);
+    const dia = hoyChile();
     const quien = crypto.createHash('sha256').update(ip + '|' + dia).digest('hex').slice(0, 24);   // la IP no se guarda
     const mongoListo = require('mongoose').connection.readyState === 1;
     const u = !mongoListo ? null : await ClioUsoIA.findOneAndUpdate({ userId: null, dia: 'prensa:' + quien + ':' + dia }, { $inc: { n: 1 } }, { upsert: true, new: true }).catch(() => null);
     if (u && u.n > LIM_PRENSA_IP_DIA) return res.status(429).json({ error: `Llegaste al límite de ${LIM_PRENSA_IP_DIA} búsquedas de prensa por hoy. Mañana se renueva.` });
-    const permitirTavily = async () => {
-      if (!mongoListo) return true;
-      const g = await ClioUsoIA.findOneAndUpdate({ userId: null, dia: 'tavily:' + mes }, { $inc: { n: 1 } }, { upsert: true, new: true }).catch(() => null);
-      return !g || g.n <= LIM_TAVILY_MES;
-    };
     res.set('Cache-Control', 'public, s-maxage=604800'); // las noticias pasadas no cambian: 7 días en la CDN ahorra créditos
     res.json(await require('../services/clio/prensa').buscarPrensa({ terminos, fecha, dias: req.query.dias, permitirTavily }));
   } catch (e) { res.status(e.status || 500).json({ error: e.message, guiadas: e.guiadas || null }); }
@@ -441,6 +442,11 @@ router.post('/rapida/partir', ...conCupo(b => require('../services/clio/rapida')
 router.post('/rapida/plan', ...conCupo(b => require('../services/clio/rapida').plan(b)));
 router.post('/rapida/pistas', ...conCupo(b => require('../services/clio/rapida').pistas(b)));
 router.post('/rapida/enfoque', ...conCupo(b => require('../services/clio/rapida').enfoque(b)));
+// El periodista: busca en prensa, organismos públicos y centros de estudio, y lee con una sola tarea para la IA en cada petición.
+const cupoPeriodista = limitar([{ nombre: 'clio_periodista_ip', ventanaSeg: 86400, max: num(process.env.CLIO_PERIODISTA_BUSQUEDAS_DIA, 60), clave: req => clientIp(req) }], 'Llegaste al límite de búsquedas por hoy. Mañana se renueva.');
+router.post('/periodista/buscar', dbOpcional, cupoPeriodista, async (req, res) => { try { res.set('Cache-Control', 'no-store'); res.json(await require('../services/clio/periodista').buscar(req.body || {}, { permitir: permitirTavily, hoy: hoyChile() })); } catch (e) { err(res, e); } });
+router.post('/periodista/registros', dbOpcional, cupoSanciones, (req, res) => { try { res.json(require('../services/clio/periodista').registros(req.body || {})); } catch (e) { err(res, e); } });
+router.post('/periodista/paso', ...conCupo(b => require('../services/clio/periodista').paso(b)));
 // El hallazgo: una mesa de trabajo, con una sola tarea para la IA en cada petición.
 router.post('/rapida/mesa', ...conCupo(b => require('../services/clio/hallazgo').mesa(b)));
 
