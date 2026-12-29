@@ -1,11 +1,10 @@
 /* =========================================================
-   Clío · El motor de la mesa
-   investigar(o)   arma la mesa por turnos: el código busca, comprueba y copia; la IA entiende la pregunta y elige entre lo encontrado.
-                     1 buscar la prensa   2 entender (IA)   3 registros y búsquedas propias del puzzle y del tema   4 elegir (IA)   5 armar
-                   Quedan de 7 a 9 piezas, repartidas en las preguntas del puzzle. Lo demás no se pierde: va a la bandeja.
-                   Hay piezas RESERVADAS por regla, que la IA no puede sacar: el comienzo, las reuniones de lobby cercanas al hecho (también
-                   si su materia no lo menciona), las sanciones firmes y, en «Sigue el dinero», los pagos. Que algo NO mencione el problema
-                   puede ser lo más interesante, y la IA lo descartaría por «no pertinente».
+   Clío · El motor que busca
+   investigar(o)   reúne lo que hay sobre un caso: el código busca, comprueba y copia. La IA solo hace dos cosas, y se pueden corregir:
+                     1 buscar la prensa   2 entender (IA: tema y nombres)   3 registros y búsquedas propias del puzzle y del tema
+                     4 clasificar (IA: a qué pregunta responde cada titular)   5 leer los hechos y sus fechas (clio-entrevista.js)
+                   No decide qué es importante. Lo que se ofrece en cada pregunta sale de reglas fijas y responde la persona.
+                   Que algo NO mencione el problema puede ser lo más interesante: las reuniones de lobby cercanas se ofrecen siempre.
      .mas(hacia)   más noticias: 'atras', 'adelante' o un mes ('2025-09'). Aquí cada investigación toma su propio sello.
      .pedido(t)    lo que la persona pide con sus palabras
    revisar(E, H)   cuando la persona ya armó su puzzle, el código revisa lo que se puede comprobar sin IA: fechas, lados, palabras y cifras.
@@ -15,8 +14,8 @@
    ========================================================= */
 (function (g) {
   'use strict';
-  var nodo = typeof module !== 'undefined' && module.exports, Mesa = nodo ? require('./clio-mesa.js') : g.ClioMesa, Puzzles = nodo ? require('./clio-puzzles.js') : g.ClioPuzzles, Temas = nodo ? require('./clio-temas.js') : g.ClioTemas;
-  var MINIMO = 7, MAXIMO = 9, POR_GRUPO = 3, AMPLIACIONES = 12, TANDA = 5;
+  var nodo = typeof module !== 'undefined' && module.exports, Mesa = nodo ? require('./clio-mesa.js') : g.ClioMesa, Puzzles = nodo ? require('./clio-puzzles.js') : g.ClioPuzzles, Temas = nodo ? require('./clio-temas.js') : g.ClioTemas, Ent = nodo ? require('./clio-entrevista.js') : g.ClioEntrevista;
+  var AMPLIACIONES = 12, TANDA = 5;
   var dia = function (f) { return Date.parse(f + 'T12:00:00Z'); }, dias = function (a, b) { return Math.round((dia(b) - dia(a)) / 864e5); }, masDias = function (f, n) { return new Date(dia(f) + n * 864e5).toISOString().slice(0, 10); };
   // «casi 14 meses», «más de 3 años»: sin prometer más precisión que la que dan las fechas.
   function lapso(a, b, aprox) {
@@ -30,21 +29,19 @@
   function gruposDe(E) { return Puzzles.tipo(E.puzzle).grupos.map(function (x) { return x[0]; }); }
   function investigar(o) {
     var T = Puzzles.tipo(o.puzzle), GRUPOS = T.grupos.map(function (x) { return x[0]; }), F = o.ficha || {};
-    var E = { puzzle: T.id, temas: [], sitios: {}, ley: o.ley || null, caso: o.puzzle === 'ley' && o.ley ? o.ley.titulo.replace(/[.\s]+$/, '').slice(0, 90) : o.caso && o.caso.nombre || '', empresas: o.puzzle === 'ley' ? [] : o.caso && o.caso.empresas || [], docs: [], eventos: [], grupos: {}, bandeja: [], claves: {}, pedidos: [], tramos: [], ampliaciones: 0, busquedas: 0, consultas: 0, vistas: 0, noPude: [], fin: false };
+    var E = { puzzle: T.id, temas: [], sitios: {}, ley: o.ley || null, caso: o.puzzle === 'ley' && o.ley ? o.ley.titulo.replace(/[.\s]+$/, '').slice(0, 90) : o.caso && o.caso.nombre || '', empresas: o.puzzle === 'ley' ? [] : o.caso && o.caso.empresas || [], docs: [], eventos: [], grupos: {}, bandeja: [], comienzo: '', claves: {}, pedidos: [], tramos: [], ampliaciones: 0, busquedas: 0, consultas: 0, vistas: 0, noPude: [], fin: false };
     GRUPOS.forEach(function (k) { E.grupos[k] = { estado: 'espera', fichas: [], mas: [] }; });
     if (o.previo) E = o.previo;   // al recargar se retoma lo encontrado, sin gastar de nuevo
     var corte = null, ids = E.eventos.reduce(function (n, e) { return Math.max(n, +e.id.slice(1)); }, 0);
     function sigue() { return !corte && (!o.sigue || o.sigue()); }
     function di() {
       Object.keys(E.sitios).forEach(function (k) { E.sitios[k] = 0; });
-      E.eventos.forEach(function (e) { var d = doc(e); if (d.clase && d.clase !== 'prensa' && enMesa(e)) E.sitios[d.medio] = (E.sitios[d.medio] || 0) + 1; }); E.vistas = E.docs.length;
+      E.eventos.forEach(function (e) { var d = doc(e); if (d.clase && d.clase !== 'prensa') E.sitios[d.medio] = (E.sitios[d.medio] || 0) + 1; }); E.vistas = E.docs.length;
       if (o.aviso) o.aviso(E);
     }
     function ev(id) { return E.eventos.filter(function (e) { return e.id === id; })[0]; }
     function doc(e) { return E.docs[e.n] || {}; }
     function hay(k) { return GRUPOS.indexOf(k) >= 0 ? k : ''; }
-    function enMesa(e) { return GRUPOS.some(function (k) { return E.grupos[k].fichas.indexOf(e.id) >= 0 || E.grupos[k].mas.indexOf(e.id) >= 0; }); }
-    function deMesa() { return GRUPOS.reduce(function (l, k) { return l.concat(E.grupos[k].fichas); }, []); }
 
     /* ---------- pedir ---------- */
     function paso(p, extra) {
@@ -73,17 +70,19 @@
     var FUERTE = /formul|cargos|mult|sancion|orden|dicta|parali|inspec|fiscaliz|investig|indaga|clausur|revoc|suspend|decret|adjudic|auditor/i, HABLA = /respond|responde|acata|asegur|disculp|aclar|reconoc|lament|afirm|nieg|neg[óo]|descart|defiend|desmient|explic|justific|se[ñn]al|sostien|atribuy|:|"|“|«/i;
     var MUESTRA = /informe|detect|midi|medici|muestr|denunci|advirt|alert|inspecci|fiscaliz/i, CASTIGO = /cargos|mult[aó]|sancion|clausur|conden/i;
     function pieza(d) {
-      var t = d.titulo || '', s = senalados()[0] || '', i = inicio(), aut = d.clase === 'oficial' || /superintend|contralor|fiscal|ministeri|tribunal|corte|gobierno|municip|\b(SMA|DGA|CNE|SEC|CMF|FNE)\b/i.test(t);
-      var p = s ? plano(t).indexOf(plano(s)) : -1, f = t.search(FUERTE), habla = p >= 0 && p < 45 && HABLA.test(t) && (f < 0 || p < f);
-      var tipo = /estudio|ong/.test(d.clase) ? 'estudio' : habla ? 'version' : i && dias(d.fecha, i.ini) >= 30 && MUESTRA.test(t) && !CASTIGO.test(t) ? 'aviso' : aut && f >= 0 ? 'accion' : 'hecho';
+      var t = String(d.titulo || '').replace(/\s+[|]\s+[^|]{2,40}$/, '').replace(/\s+[|]\s+[^|]{2,40}$/, '').replace(/\s+[-–]\s+(La Tercera|Meganoticias|CIPER Chile|El Mostrador|Fundación Terram)$/, ''), s = senalados()[0] || '', i = inicio(), aut = d.clase === 'oficial' || /superintend|contralor|fiscal|ministeri|tribunal|corte|gobierno|municip|\b(SMA|DGA|CNE|SEC|CMF|FNE)\b/i.test(t);
+      var p = s ? plano(t).indexOf(plano(s)) : -1, f = t.search(FUERTE), habla = p >= 0 && p < 45 && HABLA.test(t) && (f < 0 || p < f) && !/(^|\s)(a|al|contra|de|del|con|por|sobre|en|ante)\s+(la\s+|el\s+)?(minera\s+|empresa\s+)?$/.test(plano(t).slice(0, p));
+      // «Gerente de Los Bronces vincula…», «CEO de Anglo American aclara…»: también habla la parte señalada.
+      if (d.clase === 'ong') habla = false; else if (!habla && s && /^(el |la )?(gerent|ceo|presidente ejecutiv|vocer|ejecutiv|director[a]? ejecutiv)/i.test(t) && senalados().concat(E.claves.faena || []).some(function (x) { return x && plano(t).slice(0, 70).indexOf(plano(x)) >= 0; })) habla = true;
+      var tipo = d.clase === 'estudio' ? 'estudio' : habla ? 'version' : i && dias(d.fecha, i.ini) >= 30 && MUESTRA.test(t) && !CASTIGO.test(t) ? 'aviso' : aut && f >= 0 ? 'accion' : 'hecho';
       return sumar({ n: d.n, que: t, cita: d.frase || t, titular: !d.frase, visto: true, quien: tipo === 'version' ? s : '', tipo: tipo, etapa: d.etapa || '', ini: d.fecha, fin: d.anio ? d.fecha.slice(0, 4) + '-12-31' : d.fecha, publicada: !d.anio, anio: !!d.anio, dice: d.clase === 'prensa' && /no un estudio/.test(d.porque || '') ? d.porque : '' });
     }
     function piezas(l) { return l.filter(function (d) { return d.titulo && d.titulo.length > 20 && !/https?:|\.pdf/i.test(d.titulo) && !E.eventos.some(function (e) { return e.n === d.n && e.tipo !== 'inicio'; }); }).map(pieza).filter(Boolean); }
 
     /* ---------- dónde va y cuánto pesa ---------- */
-    // Cuándo empezó: la frase que copió la IA y comprobó el servidor. Si no hay, la primera noticia reciente, y se dice que es eso.
+    // Cuándo empezó: la fecha que dan las fuentes (clio-entrevista.js). Si no hay, la primera noticia reciente, y se dice que es eso.
     function inicio() {
-      var i = E.claves.inicio; if (i) return i;
+      if (E.comienzo) return { ini: E.comienzo, fin: E.comienzo };
       var f = E.docs.filter(function (d) { return d.de === 'prensa' && d.clase === 'prensa' && d.confirmada && !d.anio && dias(d.fecha, o.hoy(0)) < 150; }).map(function (d) { return d.fecha; }).sort()[0]; return f ? { ini: f, fin: f, aprox: true } : null;
     }
     function pesa(e) {
@@ -91,24 +90,25 @@
       return n * .7 + (d.clase === 'oficial' || d.clase === 'registro' ? 1.5 : /estudio|ong/.test(d.clase) ? 1 : 0) + (d.confirmada ? .6 : 0) + (FUERTE.test(e.que) ? .8 : 0) + (e.tipo === 'version' ? 1 : 0) + (d.nombra ? .5 : 0) - (/se re[uú]ne con|particip[óo] en|visit[óo]|homenaje|invita a/i.test(e.que) ? 3 : 0) - (d.orden || 0) / 12;
     }
     function porPeso(a, b) { return pesa(b) - pesa(a); }
-    // Si queda en una pregunta que no es, la persona lo ve y la usa igual: nada depende de este orden.
-    function grupoDe(e) {
-      if (e.grupo && hay(e.grupo)) return e.grupo; var d = doc(e), i = inicio(), c = i ? i.ini : o.hoy(45), antes = dias(e.fin || e.ini, c) >= 30, t = e.que + ' ' + e.cita;
-      if (e.tipo === 'estudio') return 'estudio'; if (e.tipo === 'version') return hay('responde') || hay('lados') || GRUPOS[0];
-      if (hay('aviso') && antes && (e.tipo === 'aviso' || d.de === 'antes' && !CASTIGO.test(e.que))) return 'aviso';
-      if (T.id === 'dinero') return /decret|resoluci[oó]n|licitaci[oó]n|trato directo|convenio|adjudic|aprob[oó]|decidi|contralor|auditor/i.test(t) && !/recib/i.test(e.que) ? 'decide' : /recib|proveedor|contrat|transfer|pag[oóa]|ganan|utilidad/i.test(t) && /\$|millon|mil |UF|%/i.test(t) ? 'recibe' : 'paso';
-      if (T.id === 'control') return e.tipo === 'accion' || d.clase === 'oficial' ? 'control' : 'paso';
-      return hay(T.va[d.de]) || hay('paso') || hay('lados') || GRUPOS[0];
+    var JUNTA = /reuni[oó]|reuniones|audiencia|encuentro con/i, AUTORIDAD = /ministr|subsecretari|seremi|superintendent|alcald|gobernador|diputad|senador/i;
+    // A qué pregunta responde. Primero reglas; si no alcanzan, lo que propuso la IA. Lo que no responde a ninguna queda en «Más noticias».
+    function casaDe(e) {
+      if (e.tema) return e.tema === 'reunion' ? hay('raro') || hay('reuniones') : e.tema === 'afecta' ? hay('afecta') : ''; if (e.grupo && hay(e.grupo)) return e.grupo;
+      var d = doc(e), i = inicio(), c = i ? i.ini : o.hoy(45), antes = dias(e.fin || e.ini, c) >= 30, t = e.que + ' ' + e.cita, emp = E.empresas.some(function (n) { return plano(e.que).indexOf(plano(n)) >= 0; });
+      if (e.tipo === 'estudio') return hay('estudio'); if (hay('raro') && emp && JUNTA.test(e.que) && AUTORIDAD.test(e.que)) return 'raro'; if (e.tipo === 'version') return hay('responde') || hay('lados');
+      if (hay('aviso') && antes && (e.tipo === 'aviso' || d.de === 'antes' && !CASTIGO.test(e.que) && MUESTRA.test(e.que))) return 'aviso';
+      if (T.id === 'control' && (e.tipo === 'accion' || d.clase === 'oficial')) return 'control';
+      if (T.id === 'dinero' && /decret|resoluci[oó]n|licitaci[oó]n|trato directo|convenio|adjudic|aprob[oó]|decidi|contralor|auditor/i.test(t) && !/recib/i.test(e.que)) return 'decide';
+      if (T.id === 'dinero' && /recib|proveedor|contrat|transfer|pag[oóa]|ganan|utilidad/i.test(t) && /\$|millon|mil |UF|%/i.test(t)) return 'recibe';
+      if (e.propone && hay(e.propone) && !(e.propone === 'aviso' && !antes)) return e.propone;
+      return d.clase === 'ong' ? '' : hay(T.va[d.de]) || hay('paso') || hay('lados');
     }
     // La misma noticia en cinco medios es una sola pieza.
     function repetida(e, l) { return l.some(function (y) { return y !== e && !(e.clase === 'registro' && y.clase === 'registro') && Math.abs(dias(y.ini, e.ini)) < 6 && Mesa.igual(y.que || y.cita, e.que || e.cita); }); }
     // Una noticia vieja solo sirve si es un aviso, una sanción o un estudio. En una ley, si habla de esa ley.
     function sirve(e) { var d = doc(e); return T.id === 'ley' ? d.clase === 'registro' || tratan(e) : !(dias(e.ini, o.hoy(0)) > 1100 && d.clase === 'prensa' && !(e.tipo === 'aviso' || CASTIGO.test(e.que))); }
-    // Las piezas reservadas entran por regla, apenas llegan.
-    function reservar(l, tope) {
-      l.filter(Boolean).forEach(function (e, i) { e.reservada = true; var G = E.grupos[grupoDe(e)]; if (enMesa(e)) return; if (i < (tope === undefined ? 9 : tope) && deMesa().length < MAXIMO) { G.fichas.push(e.id); if (G.estado === 'espera') G.estado = 'va'; } else G.mas.push(e.id); }); di();
-    }
-    function ordena() { GRUPOS.forEach(function (k) { E.grupos[k].fichas.sort(function (a, b) { return ev(a).ini.localeCompare(ev(b).ini); }); }); }
+    // Los registros oficiales y las reuniones cercanas se ofrecen por regla, antes que las noticias.
+    function reservar(l, tope) { l.filter(Boolean).forEach(function (e, i) { if (i < (tope === undefined ? 9 : tope)) e.reservada = true; }); di(); }
 
     /* ---------- registros que no gastan IA (o casi) ---------- */
     function miles(n) { var p = String(n).split('.'); return p[0].replace(/\B(?=(\d{3})+$)/g, '.') + (p[1] ? ',' + p[1] : ''); }
@@ -123,7 +123,6 @@
     }
     // Las reuniones no se filtran por «si tratan del tema»: una reunión cercana cuya acta no lo menciona es justo la que hay que mirar.
     function menciona(t) { var x = String(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); return palabras([E.caso, E.claves.lugar, E.claves.faena, (E.claves.materias || []).join(' ')].join(' ')).filter(function (w) { return !/^(contaminacion|crisis|chile|minera|empresa|emergencia|ambiental)$/.test(w); }).some(function (w) { return x.indexOf(w) >= 0; }); }
-    function cuantos(i, b) { var d = dias(i.ini, b), que = i.aprox ? ['en que salió la primera noticia que encontré', 'de la primera noticia que encontré', 'de la primera noticia que encontré'] : ['en que empezó el problema', 'de que empezó el problema', 'de que empezara el problema']; return d === 0 ? 'el mismo día ' + que[0] : Math.abs(d) + (Math.abs(d) === 1 ? ' día ' : ' días ') + (d > 0 ? 'después ' + que[1] : 'antes ' + que[2]); }
     // El registro escribe todo en mayúsculas, y a veces una dirección web donde va el nombre de la organización.
     function bonito(t) { t = String(t || '').trim().replace(/(^|\s)S\.? A\.?$/i, '$1S.A.').replace(/ SOCIEDAD ANONIMA$/i, ' S.A.'); return /[a-záéíóúñ]{2}/.test(t) ? t : t.toLowerCase().replace(/[^\s\-()]+/g, function (w, i) { return i && /^(de|del|la|las|los|el|y|e|en|para)$/.test(w) ? w : /\./.test(w) || /^(spa|sa|ltda|cchc|sma|dga)$/.test(w) ? w.toUpperCase() : w[0].toUpperCase() + w.slice(1); }); }
     function autoridad(t) { var x = String(t || '').split(':').map(function (y) { return y.trim(); }); if (x.length < 3) return persona(t); return x[0] + ' (' + (/^ministr/i.test(x[1]) ? 'ministra o ministro, ' : '') + bonito(x.slice(2).join(':')) + ')'; }
@@ -131,7 +130,7 @@
     function quienes(z) { var l = partes(z.representados), org = l.length; if (!org) l = partes(z.asistentes); if (!l.length) return ['Una organización', false]; l = l.map(bonito).filter(function (x, i, y) { return y.indexOf(x) === i; }); return [l.slice(0, 2).join(' y ').slice(0, 120), l.length > 1]; }
     function persona(t) { return String(t || '').split(/\s[-|]\s|;/).map(function (x) { return x.trim(); }).filter(Boolean).slice(0, 2).join(', ').slice(0, 110); }
     function docLobby(r, titulo) { var n = E.docs.push({ titulo: titulo, url: 'https://www.infolobby.cl/Ficha/Audiencia/' + r.id, medio: 'Registro de lobby', clase: 'registro', porque: 'Las autoridades deben anotar con quién se reúnen y de qué hablan. Reunirse es legal.', fecha: r.fecha, confirmada: true, abierta: true, orden: 0 }) - 1; E.docs[n].n = n; return n; }
-    // Regla fija: si la parte señalada se reunió con una autoridad cerca del comienzo, la reunión va a la mesa. No la elige la IA.
+    // Regla fija: si la parte señalada se reunió con una autoridad cerca del comienzo, la reunión se ofrece siempre. La IA no la ve ni la puede sacar.
     function lobby() {
       if (T.directas.indexOf('lobby') < 0 || T.id === 'ley') return Promise.resolve(); if (!('Registro de lobby' in E.sitios)) E.sitios['Registro de lobby'] = 0;
       return Promise.all(E.empresas.slice(0, 2).map(function (nom) {
@@ -142,7 +141,7 @@
           var cerca = i ? l.filter(function (y) { return Math.abs(dias(i.ini, y.fecha)) <= 21; }).sort(function (a, b) { return lejos(a) - lejos(b); }).slice(0, 3) : l.filter(function (y) { return menciona(y.materia); }).slice(-3);
           cerca.forEach(function (y) {
             var m = y.materia && menciona(y.materia);
-            out.push(sumar({ n: docLobby(y, 'Reunión de ' + nom), grupo: hay('reuniones') || hay('raro') || 'control', visto: true, cita: y.materia || 'Sin motivo escrito en el registro', que: nom + ' se reunió con ' + autoridad(y.con) + (i ? ', ' + cuantos(i, y.fecha) : ''), quien: '', tipo: 'hecho', reunion: true, silencio: !m && !!i && dias(i.ini, y.fecha) >= 0, quienes: y.quienes || '', ini: y.fecha, fin: y.fecha }));
+            out.push(sumar({ n: docLobby(y, 'Reunión de ' + nom), grupo: hay('reuniones') || hay('raro') || 'control', visto: true, cita: y.materia || 'Sin motivo escrito en el registro', que: nom + ' se reunió con ' + autoridad(y.con), quien: '', tipo: 'hecho', reunion: true, menciona: !!m, quienes: y.quienes || '', ini: y.fecha, fin: y.fecha }));
           });
           // El registro abierto llega con semanas de retraso: si no trae nada posterior al comienzo, se dice.
           if (i && dias(i.ini, o.hoy(0)) < 90 && !l.some(function (y) { return dias(i.ini, y.fecha) > 0; })) E.lobbyAtrasado = true;
@@ -150,19 +149,7 @@
           if (u) out.resto = sumar({ n: docLobby(u, 'Reuniones de ' + nom), grupo: hay('reuniones') || hay('raro') || hay('control') || 'paso', visto: true, cita: u.materia || 'Sin motivo escrito en el registro', que: nom + ' registra ' + (l.length >= 200 ? 'más de 200' : l.length) + (l.length === 1 ? ' reunión' : ' reuniones') + ' de lobby en un año', quien: '', tipo: 'hecho', lobby: resto.slice(-8).reverse(), ini: u.fecha, fin: u.fecha });
           return out;
         });
-      })).then(function (l) { var a = [].concat.apply([], l).filter(Boolean), r = l.map(function (x) { return x.resto; }).filter(Boolean); reservar(a, 2); r.forEach(function (e) { E.grupos[grupoDe(e)].mas.push(e.id); }); if (E.lobbyAtrasado) return enPrensa(); });
-    }
-    // El registro llega con semanas de atraso. Si la prensa ya contó una reunión entre la parte señalada y una autoridad, entra por la misma regla fija.
-    var REUNE = /reuni[oó]|reunir|reuni[oó]n|audiencia de lobby|cita con/i, AUTORIDAD = /ministr|subsecretari|seremi|superintendent|alcald|gobernador|diputad|senador|president[ea] (de la rep|kast|boric)/i;
-    function enPrensa() {
-      return buscar('cerca').then(function (l) {
-        var out = (l.todos || l).map(function (d) {
-          var f = [d.titulo].concat(String(d.texto || '').replace(/([.!?])\s+(?=[A-ZÁÉÍÓÚÑ«"“])/g, '$1\n').split('\n')).filter(function (t) { return t && t.length < 420 && REUNE.test(t) && AUTORIDAD.test(t) && E.empresas.some(function (n) { return plano(t).indexOf(plano(n)) >= 0; }); })[0]; if (!f) return null;
-          var e = E.eventos.filter(function (y) { return y.n === d.n && y.tipo !== 'inicio'; })[0] || pieza(d); if (!e || enMesa(e)) return null;
-          e.grupo = hay('reuniones') || hay('raro') || GRUPOS[0]; e.tipo = 'hecho'; e.contada = true; e.titular = f === d.titulo; e.cita = f; e.dice = 'Lo cuenta la prensa. El registro oficial de lobby todavía no trae esos días.'; return e;
-        }).filter(Boolean).sort(function (x, y) { return (REUNE.test(y.que) ? 1 : 0) - (REUNE.test(x.que) ? 1 : 0) || x.ini.localeCompare(y.ini); });
-        reservar(out.slice(0, 1)); di();
-      });
+      })).then(function (l) { var a = [].concat.apply([], l).filter(Boolean), r = l.map(function (x) { return x.resto; }).filter(Boolean); reservar(a, 3); r.forEach(function (e) { e.sobra = true; }); if (E.lobbyAtrasado) return buscar('cerca').then(function (d) { piezas(d); di(); }); });
     }
     /* ---------- la plata del Estado, sin buscador ---------- */
     function plata(n) { return '$' + (n >= 1e7 ? miles(Math.round(n / 1e6)) + ' millones' : n >= 1e6 ? miles(Math.round(n / 1e5) / 10) + ' millones' : miles(Math.round(n))); }
@@ -196,7 +183,7 @@
       var l = E.temas.reduce(function (a, t) { return a.concat((Temas.tema(t) || {}).datos || []); }, []).filter(function (x) { return x !== 'sanciones'; }); if (!l.length || T.id === 'ley') return Promise.resolve();
       return corto(o.api('/periodista/datos', { method: 'POST', body: { datos: l, lugar: E.claves.lugar || '' } }), 20000).then(function (r) {
         if (!r) throw new Error('tarde'); if ((r.fallas || []).length) E.noPude.push('datos');
-        reservar((r.datos || []).map(function (x) { var n = E.docs.push({ titulo: x.que, url: x.url, medio: x.medio, clase: 'registro', porque: x.porque, fecha: x.fecha, confirmada: true, abierta: true, orden: 0 }) - 1; E.docs[n].n = n; return sumar({ n: n, grupo: 'paso', visto: true, que: x.que, cita: x.cita, dice: x.dice, quien: '', tipo: 'hecho', ini: x.fecha, fin: x.fecha }); }), 1);
+        reservar((r.datos || []).map(function (x) { var n = E.docs.push({ titulo: x.que, url: x.url, medio: x.medio, clase: 'registro', porque: x.porque, fecha: x.fecha, confirmada: true, abierta: true, orden: 0 }) - 1; E.docs[n].n = n; return sumar({ n: n, grupo: hay('afecta') || 'paso', visto: true, que: x.que, cita: x.cita, dice: x.dice, quien: '', tipo: 'hecho', ini: x.fecha, fin: x.fecha }); }), 1);
       }).catch(function () { E.noPude.push('datos'); });
     }
     /* ---------- el Congreso, sin buscador ---------- */
@@ -252,43 +239,39 @@
     function entender(l) {
       var de = Mesa.elegir(l, tema, T.id === 'ley' ? 4 : 7).map(function (d) { return { titulo: d.titulo, texto: d.texto || d.frase || '', medio: d.medio, fecha: d.fecha, n: d.n }; });
       return paso('entender', { docs: de.map(function (d) { return { titulo: d.titulo, texto: d.texto, medio: d.medio, fecha: d.fecha }; }) }).then(function (r) {
-        var x = r && r.ficha || {}; if (!r) E.sinEntender = true; if (x.inicio) { x.inicio.n = de[x.inicio.n] ? de[x.inicio.n].n : -1; if (x.inicio.n < 0) delete x.inicio; }
+        var x = r && r.ficha || {}; if (!r) E.sinEntender = true;
         // Lo que corrigió la persona manda sobre lo que entendió la IA.
         ['empresa', 'organismo', 'lugar'].forEach(function (k) { if (F[k] !== undefined) x[k] = F[k]; }); E.temas = F.temas && F.temas.length ? F.temas : x.temas && x.temas.length ? x.temas : Temas.reconocer(tema);
         if (!x.organismo && F.organismo === undefined) x.organismo = Temas.organismo(E.temas, tema); E.claves = x; if (T.id === 'ley') return;
         if (F.empresa !== undefined) E.empresas = F.empresa ? [F.empresa] : []; else if (x.empresa && !E.empresas.length) E.empresas = [x.empresa];
-        if (x.inicio) reservar([sumar({ n: x.inicio.n, grupo: 'paso', visto: true, que: '', cita: x.inicio.cita, quien: '', tipo: 'inicio', ini: x.inicio.ini, fin: x.inicio.fin, mes: x.inicio.mes })]); else di();
+        var c = Ent.comienzos(E)[0]; E.comienzo = c ? c.x.f : ''; di();
       });
     }
-    function candidatas() { var v = []; return E.eventos.filter(function (e) { return !enMesa(e) && doc(e).clase !== 'registro' && sirve(e); }).sort(porPeso).filter(function (e) { if (repetida(e, v) || repetida(e, deMesa().map(ev))) return false; v.push(e); return true; }); }
+    function candidatas() { var v = []; return E.eventos.filter(function (e) { return !e.hecho && doc(e).clase !== 'registro' && sirve(e); }).sort(porPeso).filter(function (e) { if (repetida(e, v)) return false; v.push(e); return true; }); }
     function limpio(e) { var x = {}; ['id', 'n', 'cita', 'que', 'quien', 'tipo', 'ini', 'fin', 'anio', 'mes', 'publicada', 'clase', 'medio'].forEach(function (k) { if (e[k] !== undefined) x[k] = e[k]; }); return x; }
-    function armar() {
-      var l = candidatas(), libres = MAXIMO - deMesa().length; if (!l.length || libres < 1) return Promise.resolve();
-      return paso('elegir', { candidatas: l.slice(0, 34).map(limpio), senalados: senalados(), tope: Math.max(3, libres), grupos: T.grupos.map(function (x) { return { id: x[0], pregunta: x[1] }; }) }).then(function (r) {
-        var elige = r && r.piezas || []; if (!r) E.sinIA = true;
-        function cabe(e, tope) { var G = E.grupos[grupoDe(e)]; return e && !enMesa(e) && deMesa().length < MAXIMO && G.fichas.length < (tope || POR_GRUPO); }
-        function mete(e, tope) { if (!cabe(e, tope)) return false; E.grupos[grupoDe(e)].fichas.push(e.id); return true; }
-        // Primero, lo que no puede faltar si existe: un documento oficial, la respuesta de la parte señalada y quien lo estudió.
-        [function (e) { return doc(e).clase === 'oficial'; }, function (e) { return e.tipo === 'version'; }, function (e) { return e.tipo === 'estudio'; }].forEach(function (f) {
-          var suya = elige.map(function (p) { return ev(p.id); }).filter(function (e) { return e && f(e); })[0] || l.filter(f)[0], p = suya && elige.filter(function (y) { return y.id === suya.id; })[0]; if (!suya) return; if (p && p.grupo && !(suya.tipo === 'version')) suya.grupo = p.grupo; mete(suya);
-        });
-        elige.forEach(function (p) { var e = ev(p.id); if (!e || enMesa(e)) return; if (p.grupo && !(p.grupo === 'aviso' && inicio() && dias(e.ini, inicio().ini) < 30)) e.grupo = p.grupo; mete(e); });
-        // Ninguna pregunta queda vacía si hay una pieza para ella. Y si la IA eligió pocas o no respondió, el código completa hasta el mínimo.
-        l.forEach(function (e) { if (!E.grupos[grupoDe(e)].fichas.length) mete(e); }); l.forEach(function (e) { if (deMesa().length < MINIMO) mete(e, 4); });
-      });
+    // La IA solo dice a qué pregunta responde cada titular. No ordena, no descarta y no ve los registros ni las reuniones.
+    function clasificar() {
+      var l = candidatas().slice(0, 34); if (!l.length) return Promise.resolve();
+      return paso('clasificar', { candidatas: l.map(limpio), senalados: senalados(), grupos: T.grupos.map(function (x) { return { id: x[0], pregunta: x[1] }; }) }).then(function (r) { if (!r) { E.sinIA = true; return; } Object.keys(r.grupos || {}).forEach(function (id) { var e = ev(id); if (e) e.propone = r.grupos[id]; }); });
     }
-    // Lo que no quedó en la mesa sigue a mano: la persona decide si vale.
-    function aBandeja() { var v = E.bandeja.map(ev).filter(Boolean); candidatas().forEach(function (e) { if (E.bandeja.indexOf(e.id) < 0 && !repetida(e, v)) { v.push(e); E.bandeja.push(e.id); } }); }
-    function cierra() { GRUPOS.forEach(function (k) { var G = E.grupos[k]; if (!G.fichas.length && G.mas.length) G.fichas.push(G.mas.shift()); G.estado = G.fichas.length ? 'listo' : (T.id === 'ley' && /camino|votos|reuniones/.test(k) ? E.noPude.indexOf('congreso') >= 0 : E.sinLeer) ? 'falla' : 'nada'; }); }
+    // Se leen los hechos, cada pieza va a su pregunta y todo lo publicado queda además en «Más noticias».
+    function ubicar() {
+      Ent.hechos(E, { sumar: sumar, hoy: o.hoy }); E.eventos.forEach(function (e) { e.peso = Math.round(pesa(e) * 100) / 100; e.casa = sirve(e) ? casaDe(e) : ''; });
+      // Si una reunión ya está contada con su fecha, el titular de esa misma página no se ofrece otra vez.
+      var yaR = E.eventos.filter(function (e) { return e.tema === 'reunion'; }).map(function (e) { return e.ini; }); E.eventos.forEach(function (e) { var d = doc(e); if (!e.hecho && e.casa === 'raro' && d.texto && Ent.fechas(d.texto, d.fecha).some(function (f) { return yaR.indexOf(f.f) >= 0; })) e.sobra = true; });
+      var v = E.bandeja.map(ev).filter(Boolean); candidatas().forEach(function (e) { if (E.bandeja.indexOf(e.id) < 0 && !repetida(e, v)) { v.push(e); E.bandeja.push(e.id); } });
+    }
+    function cierra() { GRUPOS.forEach(function (k) { E.grupos[k].estado = (T.id === 'ley' && /camino|votos|reuniones/.test(k) ? E.noPude.indexOf('congreso') >= 0 : E.sinLeer) ? 'falla' : 'nada'; }); Ent.reparte(E, o.camino && o.camino()); }
     var primero = T.id === 'ley' && E.ley ? congreso() : Promise.resolve();
     var listo = Promise.all([buscar('prensa'), primero]).then(function (x) {
       var l = x[0]; return entender(l).then(function () {
         piezas(l); di(); if (!sigue()) return null; var i = inicio(), viejas = l.map(function (d) { return d.fecha; }).sort();
-        return Promise.all(T.busca.map(function (b) { return buscar(b, b === 'antes' ? { hasta: i ? i.ini : viejas[0] || o.hoy(45) } : null).then(function (d) { piezas(d); di(); }); }).concat([T.directas.indexOf('sanciones') >= 0 ? sanciones().then(function () { reservar(E.eventos.filter(function (e) { return e.sancion; })); }) : null, lobby(), pagos(), datos()]));
+        return Promise.all(T.busca.map(function (b) { return buscar(b, b === 'antes' ? { hasta: i ? i.ini : viejas[0] || o.hoy(45) } : null).then(function (d) { piezas(d); di(); }); }).concat([T.directas.indexOf('sanciones') >= 0 ? sanciones() : null, lobby(), pagos(), datos()]));
       });
-    }).then(function () { return armar(); }).then(function () {
+    }).then(function () { return clasificar(); }).then(function () {
       if (!E.eventos.length && (corte || E.ultimo)) throw corte || E.ultimo;
-      aBandeja(); ordena(); cierra(); var f = E.docs.filter(function (d) { return d.de === 'prensa' && d.clase === 'prensa' && !d.anio; }).map(function (d) { return d.fecha; }).sort(); E.tramos = [{ desde: f[0] || o.hoy(60), hasta: o.hoy(0) }]; E.tramo = 0;
+      ubicar(); cierra(); var f = E.docs.filter(function (d) { return d.de === 'prensa' && d.clase === 'prensa' && !d.anio; }).map(function (d) { return d.fecha; }).sort(); // «Más atrás» tiene que retroceder de verdad: parte desde el comienzo, no desde la primera noticia leída.
+      E.tramos = [{ desde: [f[0] || o.hoy(60), E.comienzo || o.hoy(0)].sort()[0], hasta: o.hoy(0) }]; E.tramo = 0;
       E.segundos = Math.round((Date.now() - t0) / 1000); E.fin = true; di(); return E;
     });
 
@@ -299,7 +282,7 @@
       if (E.ampliaciones >= AMPLIACIONES) return Promise.resolve({ tope: true });
       if (/^\d{4}-\d\d$/.test(hacia)) { a = hacia + '-01'; b = finDe(+hacia.slice(0, 4), +hacia.slice(5)); } else if (hacia === 'adelante') { a = masDias(A.hasta, 1); b = masDias(A.hasta, 90); } else { b = masDias(A.desde, -1); a = masDias(A.desde, -90); }
       if (b > hoy) b = hoy; if (a > hoy || a > b) return Promise.resolve({ fin: true }); E.ampliando = hacia; E.ampliaciones++; di();
-      function llega(r, x, y) { var l = guardarDocs(r.docs, 'noticias'), n = piezas(l), v = E.bandeja.map(ev).concat(deMesa().map(ev)).filter(Boolean), sirven = n.filter(function (e) { if (repetida(e, v)) return false; v.push(e); return true; }); E.bandeja = sirven.map(function (e) { return e.id; }).concat(E.bandeja); return { n: sirven.length, desde: x, hasta: y, ids: sirven.map(function (e) { return e.id; }), aviso: r.aviso || '' }; }
+      function llega(r, x, y) { var l = guardarDocs(r.docs, 'noticias'), n = piezas(l), v = E.eventos.filter(function (e) { return n.indexOf(e) < 0; }), sirven = n.filter(function (e) { if (repetida(e, v)) return false; v.push(e); return true; }); E.bandeja = sirven.map(function (e) { e.peso = pesa(e); e.casa = casaDe(e); return e.id; }).concat(E.bandeja); Ent.reparte(E, o.camino && o.camino()); return { n: sirven.length, desde: x, hasta: y, ids: sirven.map(function (e) { return e.id; }), aviso: r.aviso || '' }; }
       return pedirNoticias(a, b).then(function (r) { var z = llega(r, a, b); if (z.n || !/atras|adelante/.test(hacia)) return z;
         // En esos tres meses no hubo nada: se mira un año entero antes de decir que no se encontró.
         var c = hacia === 'atras' ? masDias(a, -275) : a, d = hacia === 'atras' ? a : masDias(b, 275); if (d > hoy) d = hoy; if (hacia === 'adelante' && d <= b) return z; return pedirNoticias(c, d).then(function (r2) { return llega(r2, hacia === 'atras' ? c : a, hacia === 'atras' ? b : d); });
@@ -308,7 +291,7 @@
     function pedido(texto) {
       var p = { texto: texto, estado: 'espera', fichas: [] }; E.pedidos.push(p); di();
       return buscar('pedido', { pedido: texto }).then(function (l) {
-        piezas(l); var pal = palabras(texto), v = [], n = (l.todos || l).map(function (d) { return E.eventos.filter(function (e) { return e.n === d.n; })[0]; }).filter(function (e) { return e && !enMesa(e) && !repetida(e, v) && v.push(e); });
+        piezas(l); var pal = palabras(texto), v = [], n = (l.todos || l).map(function (d) { return E.eventos.filter(function (e) { return e.n === d.n; })[0]; }).filter(function (e) { return e && !repetida(e, v) && v.push(e); }); n.forEach(function (e) { if (e.casa === undefined) { e.peso = pesa(e); e.casa = casaDe(e); } });
         function calza(e) { var t = plano(e.que + ' ' + e.cita); return pal.filter(function (w) { return t.indexOf(w.slice(0, 7)) >= 0; }).length; } n.sort(function (a, b) { return calza(b) - calza(a) || porPeso(a, b); });
         p.fichas = n.slice(0, 3).map(function (e) { return e.id; }); E.bandeja = E.bandeja.filter(function (i) { return p.fichas.indexOf(i) < 0; }); n.slice(3).forEach(function (e) { if (E.bandeja.indexOf(e.id) < 0) E.bandeja.push(e.id); });
         p.estado = p.fichas.length ? 'listo' : E.noPude.indexOf('pedido') >= 0 ? 'falla' : 'nada'; E.noPude = E.noPude.filter(function (x) { return x !== 'pedido'; }); di(); return p;
@@ -342,10 +325,10 @@
     h.forEach(function (x) { if (x.e.publicada && !doc(x.e).confirmada) di('fecha', x.e, 'No pude confirmar la fecha de esta pieza. Abre el original antes de usarla como «antes» o «después».'); });
     // Lados
     var ver = h.some(function (x) { return x.e.tipo === 'version'; }), otra = mesa.filter(function (e) { return e.tipo === 'version'; })[0];
-    if (!ver) { if (otra) di('lados', otra, 'En tu puzzle falta la respuesta de la parte señalada, y está en la mesa.'); else if (E.fin && E.grupos.responde && E.grupos.responde.estado === 'nada') di('lados', null, 'No encontramos qué responde la parte señalada. Dilo cuando lo cuentes: falta escuchar un lado.'); }
+    if (!ver) { if (otra) di('lados', otra, 'En tu puzzle falta la respuesta de la parte señalada, y está entre las opciones que no elegiste.'); else if (E.fin && E.grupos.responde && E.grupos.responde.estado === 'nada') di('lados', null, 'No encontramos qué responde la parte señalada. Dilo cuando lo cuentes: falta escuchar un lado.'); }
     if (h.length > 1 && h.every(function (x) { return x.e.tipo === 'version'; })) di('lados', null, 'Todas tus piezas son la versión de una de las partes. Agrega una que la ponga a prueba.');
     var medios = {}; h.forEach(function (x) { medios[x.e.medio] = 1; }); if (h.length > 1 && Object.keys(medios).length === 1) di('lados', h[0].e, 'Todo tu puzzle viene de una sola fuente. Busca otra que lo confirme.');
-    else if (h.length > 1 && h.every(function (x) { return x.e.clase === 'prensa'; })) { var of = mesa.filter(function (e) { return e.clase === 'oficial' || e.clase === 'registro'; })[0]; if (of) di('lados', of, 'Tu puzzle se apoya solo en la prensa. En la mesa hay un documento que podría confirmarlo.'); }
+    else if (h.length > 1 && h.every(function (x) { return x.e.clase === 'prensa'; })) { var of = mesa.filter(function (e) { return e.clase === 'oficial' || e.clase === 'registro'; })[0]; if (of) di('lados', of, 'Tu puzzle se apoya solo en la prensa. Entre las opciones que no elegiste hay un documento que podría confirmarlo.'); }
     // Palabras
     var m = veo.match(CERTEZA), citas = h.map(function (x) { return x.e.cita; }).join(' '); if (m && !new RegExp(m[2].slice(0, 6), 'i').test(citas)) di('palabra', (h.filter(function (x) { return DUDA.test(x.e.cita); })[0] || {}).e, 'Escribiste una palabra que tus piezas no dicen. Unos cargos o una denuncia no significan que alguien sea culpable.', m[2]);
     m = veo.match(CAUSA); if (m && !out.some(function (x) { return x.tipo === 'logica'; })) di('logica', null, 'Dices que una cosa causó la otra. ¿Cuál de tus piezas lo demuestra?', m[2]);
@@ -359,12 +342,12 @@
     if (gente && sig) di('publico', null, 'Quien te escuche puede no saber qué significa esta sigla. Dilo con palabras.', sig);
     if (h.length > 6 && gente) di('publico', null, 'Son muchas piezas para contarlo en una conversación. ¿Cuáles tres no pueden faltar?');
     if (h.length === 2) di('publico', null, 'Con dos piezas tienes una coincidencia. Una tercera puede convertirla en una historia: ¿qué pasó entre medio?');
-    var f = h.map(function (x) { return x.e; }).filter(function (e) { return firme(e, doc); }).sort(function (a, b) { return a.ini.localeCompare(b.ini); }), p = f[0], q = f[f.length - 1];
+    var f = h.map(function (x) { return x.e; }).filter(function (e) { return firme(e, doc) && e.tipo !== 'estudio'; }).sort(function (a, b) { return a.ini.localeCompare(b.ini); }), p = f[0], q = f[f.length - 1];
     if (p && q && dias(p.fin || p.ini, q.ini) > 60 && !/\d+ (mes|año)|un año|(19|20)\d\d/.test(veo)) di('tiempo', null, 'No lo mencionaste y puede ser lo más importante. Entre tu primera y tu última pieza pasaron:', lapso(p.ini, q.ini, p.anio || p.mes || q.mes || q.anio));
     var orden = ['sospecha', 'fecha', 'lados', 'logica', 'palabra', 'cifra', 'tiempo', 'publico'], n = {};
     return out.filter(function (x) { n[x.tipo] = (n[x.tipo] || 0) + 1; return n[x.tipo] <= 2; }).sort(function (a, b) { return orden.indexOf(a.tipo) - orden.indexOf(b.tipo); }).slice(0, 7);
   }
   function firme(e, doc) { return !e.publicada || doc(e).confirmada; }
-  var api = { gruposDe: gruposDe, investigar: investigar, revisar: revisar, sello: sello, lapso: lapso, MINIMO: MINIMO, MAXIMO: MAXIMO, AMPLIACIONES: AMPLIACIONES, TANDA: TANDA };
+  var api = { gruposDe: gruposDe, investigar: investigar, revisar: revisar, sello: sello, lapso: lapso, dias: dias, AMPLIACIONES: AMPLIACIONES, TANDA: TANDA };
   if (nodo) module.exports = api; else g.ClioPeriodista = api;
 })(typeof window !== 'undefined' ? window : this);
