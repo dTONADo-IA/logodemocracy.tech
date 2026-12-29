@@ -32,7 +32,7 @@ test('la idea fuerza se queda en la cita si agrega, pierde o invierte algo', () 
 });
 test('la revisión de la IA solo apunta a fichas reales, no acusa y no entrega la conclusión de otro', () => {
   const l = V._eventosDe(H), o = (tipo, ficha, texto) => ({ tipo, ficha, texto }), r = V._leerObservar({ observaciones: [o('logica', 'E1', 'Dices que nadie hizo nada, pero esta ficha no habla de lo que pasó después. Revisa ese paso.'), o('falta', 'E3', 'Esta ficha quedó en la mesa y muestra que la autoridad formuló cargos.'), o('falta', 'E1', 'Esta ficha ya está en el hilo y no puede faltar.'), o('logica', 'E9', 'Una observación sobre una ficha que no existe en ninguna parte.'), o('contradiccion', 'E2', 'La minera es culpable y ocultó la contaminación del río a las autoridades.'), o('fuerte', 'E1', 'Partir por el informe ayuda a entender la historia desde el comienzo.')] }, l.slice(0, 2), l.slice(2), 'nadie hizo nada en ese tiempo', T).observaciones;
-  assert.deepEqual(r.map(x => x.tipo + x.ficha), ['logicaE1', 'faltaE3', 'fuerteE1']); assert.throws(() => V.paso({ paso: 'observar', pregunta: 'la contaminación de un río', hilo: H.slice(0, 1), veo: 'esto es lo que veo' }), /dos piezas/);
+  assert.deepEqual(r.map(x => x.tipo + x.ficha), ['logicaE1', 'faltaE3']); assert.throws(() => V.paso({ paso: 'observar', pregunta: 'la contaminación de un río', hilo: H.slice(0, 1), veo: 'esto es lo que veo' }), /dos piezas/);
 });
 test('una autoridad no entrega «versiones» cuando actúa, y una empresa no toma decisiones públicas', () => {
   const l = V._eventosDe(H), r = V._leerTipos({ tipos: { E1: 'aviso', E2: 'accion', E3: 'version' } }, l).tipos; assert.equal(r.E1, 'aviso'); assert.equal(r.E2, 'hecho'); assert.equal(r.E3, 'accion');
@@ -96,10 +96,10 @@ test('un puzzle es una manera de investigar: cada tipo tiene sus fuentes, y las 
     for (const b of t.busca.filter(x => !comunes.includes(x))) { assert.ok(V.PUZZLES[t.id][b], t.id + ' ' + b); assert.ok(g.includes(t.va[b]), t.id + ' ' + b); for (const d of V.PUZZLES[t.id][b].sitios) assert.ok(V.OFICIALES[d], d); }
     assert.doesNotMatch(t.nombre + t.frase, /luz|agua|r[ií]o|salud|hospital|pensi/i, 'no es un tema');
   }
-  assert.notDeepEqual(V.PUZZLES.dinero.base.sitios, V.PUZZLES.control.base.sitios); assert.equal(Z.sugerir('la cuenta de la luz')[0].id, 'dinero'); assert.equal(Z.sugerir('contaminación de un río')[0].id, 'control');
+  assert.notDeepEqual(V.PUZZLES.dinero.base.sitios, V.PUZZLES.control.base.sitios); assert.deepEqual(Z.sugerir('contaminación de un río').map(t => t.id), ['control', 'ley']); assert.equal(Z.sugerir('una ley de glaciares')[0].id, 'ley');
 });
 test('la historia de una ley sale del Congreso y del lobby, sin buscador', async () => {
-  const { E } = await investigar({}, 'ley'), q = k => E.grupos[k].fichas.map(i => E.eventos.find(e => e.id === i)); assert.ok(q('camino').some(e => /más de 2 años sin movimiento/.test(e.que))); assert.match(q('votos')[0].que, /78 a favor, 70 en contra y 1 abstención/); assert.match(q('reuniones')[0].que, /6 días antes de un trámite/);
+  const { E } = await investigar({}, 'ley'), q = k => E.grupos[k].fichas.map(i => E.eventos.find(e => e.id === i)); assert.ok(q('camino').some(e => /más de 2 años/.test(e.pausa))); assert.ok(q('camino').every(e => e.dice)); assert.match(q('votos')[0].que, /78 a favor, 70 en contra y 1 abstención/); assert.match(q('reuniones')[0].que, /6 días antes de un trámite/);
 });
 test('lo que pasó cerca se muestra aunque no hable del tema', async () => {
   const { E } = await investigar(); assert.ok(E.grupos.raro.fichas.map(i => E.eventos.find(e => e.id === i)).some(e => /santuario/.test(e.cita)));
@@ -139,4 +139,22 @@ test('con las etiquetas equivocadas de la primera investigación real, las ficha
   assert.match(citas('responde'), /informó a tiempo/); assert.doesNotMatch(citas('responde'), /aumentó|pediatra|alerta/); assert.equal(E.grupos.estudio.estado, 'nada');
   // La reunión cuya acta no menciona el problema es justo la que hay que mostrar.
   const m = de('raro').find(e => e.reunion); assert.equal(m.silencio, true); assert.match(m.que, /5 días después de que empezó el problema/);
+});
+
+// Lo que mostró el examen de los cinco puzzles, el mismo día.
+test('las reuniones de una ley son de esa ley, y se dice quién votó distinto', async () => {
+  const api = async r => /expediente/.test(r) ? { ficha: { materias: ['GLACIARES'] }, hitos: [['2018-07-04', 'Ingreso del proyecto'], ['2019-06-04', 'Discusión general'], ['2023-08-22', 'Informe comisión legislativa']].map(x => ({ fecha: x[0], titulo: x[1], origen: 'BCN', camara: 'Senado' })), votaciones: [] }
+    : /votaciones-senado/.test(r) ? { url: 'https://datos.bcn.cl/x', votaciones: [{ fecha: '2019-06-04', camara: 'Senado', tema: 'Glaciares', si: 33, no: 0, abst: 1, pct_favor: 97, nominal: [{ nombre: 'Ana', voto: 'Si' }, { nombre: 'Luis', voto: 'Abstención' }] }] }
+    : /lobby/.test(r) ? { temas: { audiencias: [['a', '2023-08-10', 'PROYECTO DE LEY DE PROTECCIÓN DE GLACIARES', 'Consejo Minero'], ['b', '2023-06-30', 'Presentar la campaña y los glaciares del parque', 'QueremosParque'], ['c', '2024-02-09', 'Paseos en barco con destino glaciares', 'Austro']].map(x => ({ id: x[0], fecha: x[1], materia: x[2], representados: x[3], autoridad: 'Ministra' })) } } : { docs: [] };
+  const E = await P.investigar({ api, pregunta: 'ley de glaciares', hoy, puzzle: 'ley', ley: { boletin: '11876-12', titulo: 'Sobre protección de glaciares' } }).listo, q = k => E.grupos[k].fichas.map(i => E.eventos.find(e => e.id === i));
+  assert.equal(q('reuniones').length, 1); assert.match(q('reuniones')[0].que, /Consejo Minero.*12 días antes de un trámite/); assert.deepEqual(q('votos')[0].distintos, ['Luis (abstención)']); assert.equal(E.grupos.lados.estado, 'nada');
+});
+test('una reunión anterior al problema no «calla» el problema, y un registro atrasado se avisa', async () => {
+  const f = l => investigar({ lobby: l }).then(r => r.E), antes = await f([{ id: 'q', fecha: '2026-11-17', con: 'Subsecretario', materia: 'Plan minero' }]), despues = await f([{ id: 'q', fecha: '2026-11-30', con: 'Ministra', materia: 'Calidad del aire' }]);
+  assert.equal(antes.eventos.find(e => e.reunion).silencio, false); assert.equal(antes.lobbyAtrasado, true); assert.equal(despues.eventos.find(e => e.reunion).silencio, true); assert.ok(!despues.lobbyAtrasado);
+});
+test('dos cifras de fechas lejanas no se contradicen, y el cupo es de la persona cuando tiene cuenta', () => {
+  const o = con => V._leerObservar({ observaciones: [{ tipo: 'contradiccion', ficha: 'E1', con, texto: 'Estas dos piezas dicen cosas distintas sobre lo mismo. Revisa cuál es la correcta.' }] }, [{ ...V._eventosDe(H)[0], ini: '2026-07-01' }, { ...V._eventosDe(H)[1], ini: '2026-12-29' }], [], 'algo', 'tema');
+  assert.equal((o('E2').observaciones || o('E2')).length, 0);
+  assert.match(leer('logodemocracy-api/src/routes/clioRoutes.js'), /periodista\/buscar', dbOpcional, optionalAuth, cupoPeriodista/);
 });

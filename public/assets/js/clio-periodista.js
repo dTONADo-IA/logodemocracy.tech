@@ -12,7 +12,7 @@
 (function (g) {
   'use strict';
   var Mesa = typeof module !== 'undefined' && module.exports ? require('./clio-mesa.js') : g.ClioMesa;
-  var Puzzles = typeof module !== 'undefined' && module.exports ? require('./clio-puzzles.js') : g.ClioPuzzles, POR_GRUPO = 8, MAX_EVENTOS = 60;
+  var Puzzles = typeof module !== 'undefined' && module.exports ? require('./clio-puzzles.js') : g.ClioPuzzles, POR_GRUPO = 6, MAX_EVENTOS = 60;
   var dia = function (f) { return Date.parse(f + 'T12:00:00Z'); }, dias = function (a, b) { return Math.round((dia(b) - dia(a)) / 864e5); };
   // «casi 14 meses», «más de 3 años»: sin prometer más precisión que la que dan las fechas.
   function lapso(a, b, aprox) {
@@ -54,10 +54,11 @@
         (r.sitios || []).forEach(function (n) { if (!(n in E.sitios)) E.sitios[n] = 0; });
         var ya = E.docs.map(function (d) { return d.url; }), l = (r.docs || []).filter(function (d) { return ya.indexOf(d.url) < 0; });
         l.forEach(function (d) { d.n = E.docs.length; d.de = tipo; E.docs.push(d); }); l.ya = (r.docs || []).map(function (d) { return E.docs.filter(function (y) { return y.url === d.url; })[0]; }).filter(function (d) { return d && l.indexOf(d) < 0; }); return l;
-      }, function (e) { E.noPude.push(tipo); if (tipo !== 'pedido' && tipo !== 'estudio') E.sinLeer = true; E.ultimo = e; return []; });
+      }, function (e) { E.noPude.push(tipo); if (e && e.status === 429) E.sinBusquedas = e.message; if (tipo !== 'pedido' && tipo !== 'estudio') E.sinLeer = true; E.ultimo = e; return []; });
     }
     function sumar(e) { if (E.eventos.length >= tope) return null; ids++; e.id = 'E' + ids; var d = doc(e); if (d.clase !== 'prensa') E.sitios[d.medio] = (E.sitios[d.medio] || 0) + 1; e.clase = d.clase; e.medio = d.medio; E.eventos.push(e); return e; }
     function palabras(t) { return String(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().match(/[a-z0-9]{5,}/g) || []; }
+    palabras.plano = function (t) { return String(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); };
     // Lee de a tres textos y clasifica lo nuevo.
     // La parte señalada: la empresa o, si no hay, el organismo a cargo.
     function senalados() { return E.empresas.length ? E.empresas : E.claves.organismo ? [E.claves.organismo] : []; }
@@ -85,7 +86,7 @@
     function firme(e) { var d = doc(e); return !e.publicada || d.confirmada; }
     function pesa(e) {
       var d = doc(e), t = e.cita;
-      return (d.clase === 'oficial' || d.clase === 'registro' ? 1.5 : 0) + (firme(e) ? 1 : 0) + (e.publicada ? 0 : .6) + (e.quien ? .5 : 0) + (FUERTE.test(t) ? 1 : 0) - (FLOJA.test(t) && !FUERTE.test(t) ? 4 : 0) - (d.orden || 0) / 20;
+      return (d.clase === 'oficial' || d.clase === 'registro' ? 1.5 : 0) + (firme(e) ? 1 : 0) + (e.publicada ? 0 : .6) + (e.quien ? .5 : 0) + (FUERTE.test(t) ? 1 : 0) + (CASTIGO.test(t) && dias(e.ini, o.hoy(0)) > 200 && d.clase !== 'prensa' ? 1.5 : 0) - (FLOJA.test(t) && !FUERTE.test(t) && d.de !== 'cerca' ? 4 : 0) - (d.orden || 0) / 20;
     }
     function porPeso(a, b) { return pesa(b) - pesa(a); }
     // Cuándo empezó lo de ahora: un hecho con su fecha escrita, de los últimos cinco meses.
@@ -98,7 +99,7 @@
       if (e.tipo === 'estudio') return 'estudio'; if (d.de === 'cerca') return hay('raro') || hay(T.va.cerca) || GRUPOS[0];
       if (e.tipo === 'version') return hay('responde') || hay('lados') || GRUPOS[0];
       if (hay('aviso') && antes && (e.tipo === 'aviso' || MUESTRA.test(e.cita) && !CASTIGO.test(e.cita))) return 'aviso';
-      if (T.id === 'control') return e.tipo === 'accion' ? 'control' : 'paso';
+      if (T.id === 'control') return e.tipo === 'accion' || e.tipo !== 'inicio' && /contralor[ií]a|superintendencia|fiscaliz|sumario|querell/i.test(e.quien + ' ' + e.cita) ? 'control' : 'paso';
       return hay(propio) || hay('paso') || hay('lados') || GRUPOS[0];
     }
     function enMesa(e) { return GRUPOS.some(function (k) { return E.grupos[k].fichas.indexOf(e.id) >= 0; }) || E.pedidos.some(function (p) { return p.fichas.indexOf(e.id) >= 0; }); }
@@ -110,12 +111,16 @@
       l = l.filter(function (e) { return !e.visto; }); if (!l.length) return Promise.resolve();
       return paso('ideas', { eventos: l }).then(function (r) { l.forEach(function (e) { e.visto = !!r; e.que = r && r.ideas[e.id] || ''; }); });
     }
+    // Una noticia vieja solo sirve si es un aviso, una sanción o un estudio.
+    function vieja(e) { return dias(e.ini, o.hoy(0)) > 1100 && doc(e).clase === 'prensa' && !(e.tipo === 'aviso' || CASTIGO.test(e.cita)); }
+    // De lo que pasó en esos días solo interesan reuniones, firmas y permisos, y dentro de esas fechas.
+    function deEsosDias(e) { var i = inicio(), d = i && dias(i.ini, e.ini); return !!i && d >= -10 && d <= 30 && /reuni|lobby|acta|firm|autoriz|resoluci|permiso|tr[aá]mite|solicitud|nombr|santuario|audiencia/i.test(e.cita) && !/exig|querell|pide reuni/i.test(e.cita); }
     // De cada búsqueda llegan pocas piezas: las mejores. De un mismo texto, dos como máximo.
-    function poner(l, n0) {
-      var por = {}; l = l.filter(function (e) { return !enMesa(e) && !repetida(e) && pesa(e) > -.5; }).sort(porPeso);
-      var n = {}; l = l.filter(function (e) { if (e.tipo !== 'version' && !e.grupo) { por[e.n] = (por[e.n] || 0) + 1; if (por[e.n] > 2) return false; } var k = grupoDe(e); n[k] = (n[k] || 0) + 1; return n[k] <= 4 && E.grupos[k].fichas.length + n[k] <= POR_GRUPO; }).slice(0, n0 || 7);
+    function poner(l, n0, primera) {
+      var por = {}; l = l.filter(function (e) { if (doc(e).de === 'cerca' && !e.grupo) { if (!deEsosDias(e)) return false; e.silencio = /no (se )?(consign|mencion|registr|incluy|abord)|sin (mencionar|consignar)|ninguna menci/i.test(e.cita); } return !vieja(e) && !enMesa(e) && !repetida(e) && pesa(e) > -.5; }).sort(porPeso);
+      var n = {}; l = l.filter(function (e) { if (e.tipo !== 'version' && !e.grupo) { por[e.n] = (por[e.n] || 0) + 1; if (por[e.n] > 2) return false; } var k = grupoDe(e); n[k] = (n[k] || 0) + 1; return n[k] <= (n0 ? n0 : primera && k !== GRUPOS[0] ? 1 : 3) && E.grupos[k].fichas.length + n[k] <= POR_GRUPO; }).slice(0, n0 || 7);
       return ideas(l).then(function () {
-        l.slice().sort(function (a, b) { return a.ini.localeCompare(b.ini); }).forEach(function (e) { if (repetida(e)) return; var g = E.grupos[grupoDe(e)]; g.fichas.push(e.id); g.estado = g.estado === 'espera' ? 'va' : g.estado; }); di();
+        l.slice().sort(function (a, b) { return a.ini.localeCompare(b.ini); }).forEach(function (e) { if (repetida(e)) return; var g = E.grupos[grupoDe(e)]; if (g.fichas.length >= Math.max(POR_GRUPO, n0 || 0)) return; g.fichas.push(e.id); g.estado = g.estado === 'espera' ? 'va' : g.estado; }); di();
       });
     }
     // Lo que se abrió y no dio ninguna frase no se pierde: si el titular habla del caso, el titular es la ficha.
@@ -126,7 +131,7 @@
         return sumar({ n: d.n, cita: t, que: '', visto: true, titular: true, quien: tipo === 'version' ? emp : '', tipo: tipo, ini: d.fecha, fin: d.anio ? d.fecha.slice(0, 4) + '-12-31' : d.fecha, publicada: !d.anio, anio: !!d.anio });
       }).filter(Boolean);
     }
-    function cierra(ks) { ks.forEach(function (k) { var g = E.grupos[k]; g.estado = g.fichas.length ? 'listo' : E.sinLeer ? 'falla' : 'nada'; }); di(); }
+    function cierra(ks) { ks.forEach(function (k) { var g = E.grupos[k]; g.estado = g.fichas.length ? 'listo' : (T.id === 'ley' && /camino|votos|reuniones/.test(k) ? E.noPude.indexOf('congreso') >= 0 : E.sinLeer) ? 'falla' : 'nada'; }); di(); }
 
     /* ---------- registros que no gastan IA (o casi) ---------- */
     function miles(n) { var p = String(n).split('.'); return p[0].replace(/\B(?=(\d{3})+$)/g, '.') + (p[1] ? ',' + p[1] : ''); }
@@ -153,8 +158,10 @@
           var cerca = i ? l.filter(function (y) { return Math.abs(dias(i.ini, y.fecha)) <= 21; }).sort(function (a, b) { return Math.abs(dias(i.ini, a.fecha)) - Math.abs(dias(i.ini, b.fecha)); }).slice(0, 3) : l.filter(function (y) { return menciona(y.materia); }).slice(-3);
           cerca.forEach(function (y) {
             var m = y.materia && menciona(y.materia);
-            out.push(sumar({ n: docLobby(y, 'Reunión de ' + nom), grupo: hay('reuniones') || hay('raro') || 'control', visto: true, cita: y.materia || 'Sin motivo escrito en el registro', que: nom + ' se reunió con ' + persona(y.con) + (i ? ', ' + cuantos(i.ini, y.fecha) : ''), quien: '', tipo: 'hecho', reunion: true, silencio: !m, quienes: y.quienes || '', ini: y.fecha, fin: y.fecha }));
+            out.push(sumar({ n: docLobby(y, 'Reunión de ' + nom), grupo: hay('reuniones') || hay('raro') || 'control', visto: true, cita: y.materia || 'Sin motivo escrito en el registro', que: nom + ' se reunió con ' + persona(y.con) + (i ? ', ' + cuantos(i.ini, y.fecha) : ''), quien: '', tipo: 'hecho', reunion: true, silencio: !m && !!i && dias(i.ini, y.fecha) >= 0, quienes: y.quienes || '', ini: y.fecha, fin: y.fecha }));
           });
+          // El registro abierto llega con semanas de retraso: si no trae nada posterior al comienzo, se dice.
+          if (i && !l.some(function (y) { return dias(i.ini, y.fecha) > 0; })) E.lobbyAtrasado = true;
           var resto = l.filter(function (y) { return cerca.indexOf(y) < 0; });
           if (resto.length) alFinal.push(sumar({ n: docLobby(resto[resto.length - 1], 'Reuniones de ' + nom), grupo: hay('reuniones') || hay('control') || hay('decide') || 'raro', visto: true, cita: resto[resto.length - 1].materia || 'Sin motivo escrito en el registro', que: nom + ' registra ' + (l.length >= 200 ? 'más de 200' : l.length) + (l.length === 1 ? ' reunión' : ' reuniones') + ' de lobby en un año', quien: '', tipo: 'hecho', lobby: resto.slice(-8).reverse(), ini: resto[resto.length - 1].fecha, fin: resto[resto.length - 1].fecha }));
           return out.filter(Boolean);
@@ -162,6 +169,9 @@
       })).then(function (l) { return poner([].concat.apply([], l)); });
     }
     /* ---------- el Congreso, sin buscador ---------- */
+    // Los trámites, en palabras de todos los días.
+    var DICE = [[/ingreso/i, 'Alguien presentó el proyecto.'], [/segundo informe/i, 'Una comisión lo revisó otra vez, con los cambios propuestos.'], [/comisi[oó]n mixta/i, 'La Cámara y el Senado no se pusieron de acuerdo y buscaron un texto común.'], [/informe/i, 'Un grupo de parlamentarios lo estudió y entregó su informe.'], [/urgencia/i, 'El Presidente pidió apurarlo.'], [/discusi[oó]n (general|[uú]nica)/i, 'Se debatió la idea completa del proyecto.'], [/discusi[oó]n particular/i, 'Se revisó artículo por artículo.'],
+      [/promulgaci/i, 'El Presidente lo firmó como ley.'], [/publicaci/i, 'Se publicó: desde ahí es ley.'], [/veto|observaciones/i, 'El Presidente propuso cambios de última hora.'], [/oficio/i, 'Una cámara avisó lo que decidió.'], [/tribunal constitucional/i, 'Se revisó si respeta la Constitución.']];
     function congreso() {
       E.sitios['Cámara de Diputadas y Diputados'] = 0; E.sitios['Biblioteca del Congreso'] = 0; E.sitios['Registro de lobby'] = 0;
       function pieza(f, medio, url, grupo, que, cita, porque) { var n = E.docs.push({ titulo: que, url: url, medio: medio, clase: 'registro', porque: porque, fecha: f, confirmada: true, abierta: true, orden: 0 }) - 1; E.docs[n].n = n; return sumar({ n: n, grupo: grupo, visto: true, que: que, cita: cita || que, quien: '', tipo: 'hecho', ini: f, fin: f }); }
@@ -172,18 +182,29 @@
         mete(h[0]); mete(h[h.length - 1]); var hueco = 0, k = 0; for (var i = 1; i < h.length; i++) { var d = dias(h[i - 1].fecha, h[i].fecha); if (d > hueco) { hueco = d; k = i; } }
         if (hueco > 90) { mete(h[k - 1]); mete(h[k]); } var urg = h.filter(function (t) { return /urgencia/i.test(t.titulo); }); mete(urg[0]); mete(urg[urg.length - 1]); h.filter(function (t) { return /rechaz|veto|comisi[oó]n mixta|tribunal constitucional/i.test(t.titulo); }).slice(0, 2).forEach(mete);
         l.sort(function (a, b) { return a.fecha.localeCompare(b.fecha); });
-        var out = l.map(function (t) { var m = /^C[áa]mara/.test(t.origen) ? 'Cámara de Diputadas y Diputados' : /BCN/.test(t.origen) ? 'Biblioteca del Congreso' : 'Senado'; return pieza(t.fecha, m, t.fuente && t.fuente.humano || 'https://www.camara.cl', 'camino', (hueco > 90 && t === h[k] ? 'Después de ' + lapso(h[k - 1].fecha, h[k].fecha) + ' sin movimiento: ' : '') + t.titulo, t.titulo, P1); });
-        var v = (x.votaciones || []).slice(), pct = function (y) { return y.pct_favor === null ? 100 : y.pct_favor; }, elegidas = v.filter(function (y) { return /rechaz/i.test(y.resultado || ''); }).slice(0, 2).concat(v.slice().sort(function (a, b) { return Math.abs(pct(a) - 50) - Math.abs(pct(b) - 50); }).slice(0, 2)).filter(function (y, n, z) { return z.indexOf(y) === n; }).slice(0, 4);
-        elegidas.sort(function (a, b) { return a.fecha.localeCompare(b.fecha); }).forEach(function (y) { out.push(pieza(y.fecha, y.camara === 'Senado' ? 'Senado' : 'Cámara de Diputadas y Diputados', y.fuente && y.fuente.humano || 'https://www.camara.cl', 'votos', (y.camara || 'La Cámara') + ': ' + y.si + ' a favor, ' + y.no + ' en contra' + (y.abst ? ' y ' + y.abst + (y.abst === 1 ? ' abstención' : ' abstenciones') : '') + (y.resultado ? ' (' + String(y.resultado).toLowerCase() + ')' : ''), String(y.tema || y.tipo || 'Votación del proyecto').slice(0, 260), 'Registra cómo se votó en la sala.')); });
-        poner(out.filter(function (e) { return e && e.grupo === 'camino'; }).slice(0, 8), 8); poner(out.filter(function (e) { return e && e.grupo === 'votos'; }), 4);
-        var u = h[h.length - 1].fecha, centro = u > o.hoy(170) ? o.hoy(170) : u, temas = [E.ley.boletin, palabras(E.ley.titulo).slice(0, 4).join(' ')];
-        return corto(o.api('/lobby?temas=' + encodeURIComponent(temas.join(',')) + '&fecha=' + centro + '&dias=180'), 25000).catch(function () { E.noPude.push('lobby'); return null; }).then(function (y) {
-          var a = y && y.temas && y.temas.audiencias || [];
+        var out = l.map(function (t) { var m = /^C[áa]mara/.test(t.origen) ? 'Cámara de Diputadas y Diputados' : /BCN/.test(t.origen) ? 'Biblioteca del Congreso' : 'Senado'; return pieza(t.fecha, m, t.fuente && t.fuente.humano || 'https://www.camara.cl', 'camino', t.titulo + (t.camara && !new RegExp(t.camara, 'i').test(t.titulo) ? ' (' + t.camara + ')' : ''), t.titulo, P1); }).filter(Boolean);
+        out.forEach(function (e, n) { var d = DICE.filter(function (x) { return x[0].test(e.cita); })[0]; e.dice = d ? d[1] : ''; if (hueco > 90 && l[n] === h[k]) e.pausa = lapso(h[k - 1].fecha, h[k].fecha); });
+        poner(out.slice(0, 8), 8);
+        return corto(o.api('/votaciones-senado/' + encodeURIComponent(E.ley.boletin)), 45000).catch(function () { E.noPude.push('senado'); return null; }).then(function (sen) {
+        var v = (x.votaciones || []).concat((sen && sen.votaciones || []).map(function (y) { y.fuente = { humano: sen.url }; return y; })), pct = function (y) { return y.pct_favor === null ? 100 : y.pct_favor; }, elegidas = v.filter(function (y) { return /rechaz/i.test(y.resultado || ''); }).slice(0, 2).concat(v.slice().sort(function (a, b) { return Math.abs(pct(a) - 50) - Math.abs(pct(b) - 50); }).slice(0, 2)).filter(function (y, n, z) { return z.indexOf(y) === n; }).slice(0, 4);
+        if (!elegidas.length) elegidas = v.slice(0, 3);
+        elegidas.sort(function (a, b) { return a.fecha.localeCompare(b.fecha); }).forEach(function (y) { var w = pieza(y.fecha, y.camara === 'Senado' ? 'Senado' : 'Cámara de Diputadas y Diputados', y.fuente && y.fuente.humano || 'https://www.camara.cl', 'votos', (y.camara || 'La Cámara') + ': ' + y.si + ' a favor, ' + y.no + ' en contra' + (y.abst ? ' y ' + y.abst + (y.abst === 1 ? ' abstención' : ' abstenciones') : '') + (y.resultado ? ' (' + String(y.resultado).toLowerCase() + ')' : ''), String(y.tema || y.tipo || 'Votación del proyecto').slice(0, 260), 'Registra cómo se votó en la sala.'); if (!w) return; w.distintos = (y.nominal || []).filter(function (z) { return z.voto !== (y.si >= y.no ? 'Si' : 'No'); }).slice(0, 20).map(function (z) { return z.nombre + ' (' + (z.voto === 'Si' ? 'a favor' : z.voto === 'No' ? 'en contra' : z.voto.toLowerCase()) + ')'; }); out.push(w); });
+        poner(out.filter(function (e) { return e && e.grupo === 'votos'; }), 4);
+        // Una reunión es de este proyecto si nombra su boletín, o si habla de una ley junto a su tema: «glaciares» a secas también trae paseos en barco.
+        var P2 = palabras(E.ley.titulo + ' ' + (x.ficha && x.ficha.materias || []).join(' ')).filter(function (w, n, z) { return z.indexOf(w) === n && !/^(sobre|modifica|modificar|establece|proyecto|codigo|diversos|cuerpos|legales|materia|materias|normas|proteccion|protege|proteger|regula|nacional|chile|publico|publica|publicos|sistema|derecho|derechos|reforma|constitucional|crea|elimina|requisito|estar|general|nuevo|nueva)$/.test(w); }).slice(0, 4);
+        function delProyecto(t) { t = palabras.plano(t); return t.indexOf(E.ley.boletin) >= 0 || P2.some(function (w) { return new RegExp('(^|[^a-z])(ley|leyes|boletin|mocion|proyecto de ley|tramitacion)([^a-z]).{0,70}' + w + '|' + w + '.{0,50}[^a-z](ley|boletin|mocion|tramitacion)([^a-z]|$)').test(t); }); }
+        // El registro se pregunta por un año: el del final y, si el proyecto es largo, el de su primera votación o el de su mitad.
+        var u = h[h.length - 1].fecha, centros = [u > o.hoy(170) ? o.hoy(170) : u], otro = v.length ? v.map(function (y) { return y.fecha; }).sort()[0] : h[Math.floor(h.length / 2)].fecha; if (Math.abs(dias(otro, centros[0])) > 360) centros.push(otro);
+        return Promise.all(centros.map(function (f) { return corto(o.api('/lobby?temas=' + encodeURIComponent([E.ley.boletin].concat(P2).join(',')) + '&fecha=' + f + '&dias=180'), 25000).catch(function () { return null; }); })).then(function (ys) {
+          if (ys.every(function (y) { return !y; })) E.noPude.push('lobby');
+          var veces = {}, a = [].concat.apply([], ys.map(function (y) { return y && y.temas && y.temas.audiencias || []; })).filter(function (z) { return delProyecto(z.materia || ''); });
+          function cercania(z) { return Math.min.apply(null, h.map(function (t) { return Math.abs(dias(z.fecha, t.fecha)); })); }
+          a = a.sort(function (p, q) { return cercania(p) - cercania(q); }).filter(function (z) { var k = z.representados || z.id; veces[k] = (veces[k] || 0) + 1; return veces[k] <= 2; });
           return poner(a.slice(0, 5).map(function (z) {
             var c = h.slice().sort(function (p, q) { return Math.abs(dias(z.fecha, p.fecha)) - Math.abs(dias(z.fecha, q.fecha)); })[0], d = dias(z.fecha, c.fecha);
             return sumar({ n: docLobby(z, 'Reunión de lobby'), grupo: 'reuniones', visto: true, reunion: true, quienes: z.asistentes || '', cita: z.materia || 'Sin motivo escrito en el registro', que: (persona(z.representados) || persona(z.asistentes) || 'Una organización') + ' se reunió con ' + persona(z.autoridad) + (Math.abs(d) < 31 ? ', ' + (d === 0 ? 'el mismo día de un trámite' : Math.abs(d) + (Math.abs(d) === 1 ? ' día ' : ' días ') + (d > 0 ? 'antes' : 'después') + ' de un trámite') : ''), quien: '', tipo: 'hecho', ini: z.fecha, fin: z.fecha });
           }).filter(Boolean), 5);
-        });
+        }); });
       }).catch(function (e) { E.noPude.push('congreso'); E.ultimo = E.ultimo || e; });
     }
 
@@ -198,11 +219,11 @@
     function ronda(tipo, n, extra) { return corto(buscar(tipo, extra), 40000).then(function (l) { if (!l) { E.sinLeer = true; return null; } return leer(l.slice(0, n), tipo === 'cerca' ? senalados()[0] || E.caso : '').then(function (e) { return poner(e.concat(titulares(l))); }); }); }
     function masDias(f, n) { return new Date(dia(f) + n * 864e5).toISOString().slice(0, 10); }
     function segunda(viejas) {
-      var i = inicio(), N = { antes: 3, base: 4, base2: 3, responde: 3, cerca: 3, estudio: 2 }, prom = {};
+      var i = inicio(), N = { antes: 3, base: 4, base2: 3, responde: 3, cerca: 5, estudio: 2 }, prom = {};
       // Las búsquedas salen juntas; las lecturas hacen fila en ese orden.
       T.busca.forEach(function (b) {
         if (b === 'cerca' && !(i && senalados().length)) return;
-        prom[b] = ronda(b, N[b], b === 'antes' ? { hasta: i ? i.ini : viejas[0] || o.hoy(45) } : b === 'cerca' ? { desde: masDias(i.ini, -7), hasta: masDias(i.ini, 21) } : null);
+        prom[b] = ronda(b, N[b], b === 'antes' ? { hasta: i ? i.ini : viejas[0] || o.hoy(45) } : b === 'cerca' ? { desde: i.ini, hasta: o.hoy(0) } : null);
       });
       return Promise.all(Object.keys(prom).map(function (b) { return prom[b]; }).concat([pSanc, pLobby]));
     }
@@ -213,7 +234,7 @@
       var l = x[0], primeras = Mesa.elegir(l, tema, T.id === 'ley' ? 3 : 6), viejas = l.filter(function (d) { return d.confirmada; }).map(function (d) { return d.fecha; }).sort();
       return leer(primeras).then(function (e) {
         // Mientras se escriben las primeras ideas, se sacan los nombres para la segunda ronda.
-        return Promise.all([claves(primeras).then(registros), poner(e.concat(titulares(l)))]);
+        return Promise.all([claves(primeras).then(registros), poner(e.concat(titulares(l)), 0, true)]);
       }).then(function () { if (hay('paso')) cierra(['paso']); return sigue() ? segunda(viejas) : null; }).then(function () { return poner(alFinal.filter(Boolean)); }).then(pendientes);
     }).then(function () {
       if (!E.eventos.length && (corte || E.ultimo)) throw corte || E.ultimo;
@@ -260,7 +281,7 @@
     if (!ver) { if (otra) di('lados', otra, 'En tu puzzle falta la respuesta de la parte señalada, y está en la mesa.'); else if (E.fin && E.grupos.responde && E.grupos.responde.estado === 'nada') di('lados', null, 'No encontramos qué responde la parte señalada. Dilo cuando lo cuentes: falta escuchar un lado.'); }
     if (h.length > 1 && h.every(function (x) { return x.e.tipo === 'version'; })) di('lados', null, 'Todas tus piezas son la versión de una de las partes. Agrega una que la ponga a prueba.');
     var medios = {}; h.forEach(function (x) { medios[x.e.medio] = 1; }); if (h.length > 1 && Object.keys(medios).length === 1) di('lados', h[0].e, 'Todo tu puzzle viene de una sola fuente. Busca otra que lo confirme.');
-    else if (h.length > 1 && h.every(function (x) { return x.e.clase === 'prensa'; })) { var of = mesa.filter(function (e) { return e.clase === 'oficial' || e.clase === 'registro'; })[0]; if (of) di('lados', of, 'Tu hilo se apoya solo en la prensa. En la mesa hay un documento que podría confirmarlo.'); }
+    else if (h.length > 1 && h.every(function (x) { return x.e.clase === 'prensa'; })) { var of = mesa.filter(function (e) { return e.clase === 'oficial' || e.clase === 'registro'; })[0]; if (of) di('lados', of, 'Tu puzzle se apoya solo en la prensa. En la mesa hay un documento que podría confirmarlo.'); }
     // Palabras
     var m = veo.match(CERTEZA), citas = h.map(function (x) { return x.e.cita; }).join(' '); if (m && !new RegExp(m[2].slice(0, 6), 'i').test(citas)) di('palabra', (h.filter(function (x) { return DUDA.test(x.e.cita); })[0] || {}).e, 'Escribiste una palabra que tus piezas no dicen. Unos cargos o una denuncia no significan que alguien sea culpable.', m[2]);
     m = veo.match(CAUSA); if (m && !out.some(function (x) { return x.tipo === 'logica'; })) di('logica', null, 'Dices que una cosa causó la otra. ¿Cuál de tus piezas lo demuestra?', m[2]);

@@ -513,3 +513,6 @@ ul.cr-fu { display: flex; flex-wrap: wrap; gap: 4px 18px; font-size: 15px; }
 .pe-tablero b { font-size: 17px; }
 .pe-sin { margin-top: 8px; font-weight: 400; }
 .pe-sin summary { min-height: 44px; padding: 10px 0; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+.ca .pe-dice { margin: 8px 0; font-size: 17px; line-height: 1.5; }
+.pe-pronto { margin-top: 30px; padding-top: 16px; border-top: 1px solid var(--ld-border); }
+.md-main .document-content .pe-pronto ul, .pe-pronto ul { margin: 8px 0 0; padding-inline-start: 20px; display: grid; gap: 8px; color: var(--ld-muted); }

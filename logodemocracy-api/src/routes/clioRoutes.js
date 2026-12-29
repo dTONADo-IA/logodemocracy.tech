@@ -443,8 +443,11 @@ router.post('/rapida/plan', ...conCupo(b => require('../services/clio/rapida').p
 router.post('/rapida/pistas', ...conCupo(b => require('../services/clio/rapida').pistas(b)));
 router.post('/rapida/enfoque', ...conCupo(b => require('../services/clio/rapida').enfoque(b)));
 // El periodista: busca en prensa, organismos públicos y centros de estudio, y lee con una sola tarea para la IA en cada petición.
-const cupoPeriodista = limitar([{ nombre: 'clio_periodista_ip', ventanaSeg: 86400, max: num(process.env.CLIO_PERIODISTA_BUSQUEDAS_DIA, 60), clave: req => clientIp(req) }], 'Llegaste al límite de búsquedas por hoy. Mañana se renueva.');
-router.post('/periodista/buscar', dbOpcional, cupoPeriodista, async (req, res) => { try { res.set('Cache-Control', 'no-store'); res.json(await require('../services/clio/periodista').buscar(req.body || {}, { permitir: permitirTavily, hoy: hoyChile() })); } catch (e) { err(res, e); } });
+// Con cuenta, el cupo es de la persona; sin cuenta, de la conexión. Así una redacción o un colegio no comparten uno solo.
+const cupoPeriodista = limitar([{ nombre: 'clio_periodista_cuenta', ventanaSeg: 86400, max: num(process.env.CLIO_PERIODISTA_CUENTA_DIA, 100), clave: req => (req.user ? String(req.user._id || req.user.id) : null) },
+  { nombre: 'clio_periodista_ip', ventanaSeg: 86400, max: num(process.env.CLIO_PERIODISTA_BUSQUEDAS_DIA, 60), clave: req => (req.user ? null : clientIp(req)) }],
+req => (req.user ? 'Usaste todas tus búsquedas de Clío por hoy. No es tu crédito de inteligencia artificial: es un tope para que alcance para todos. Mañana se renueva.' : 'Desde esta conexión ya se usaron las búsquedas de hoy sin cuenta. Inicia sesión para seguir: es gratis.'), req => ({ conCuenta: !!req.user }));
+router.post('/periodista/buscar', dbOpcional, optionalAuth, cupoPeriodista, async (req, res) => { try { res.set('Cache-Control', 'no-store'); res.json(await require('../services/clio/periodista').buscar(req.body || {}, { permitir: permitirTavily, hoy: hoyChile() })); } catch (e) { err(res, e); } });
 router.post('/periodista/registros', dbOpcional, cupoSanciones, (req, res) => { try { res.json(require('../services/clio/periodista').registros(req.body || {})); } catch (e) { err(res, e); } });
 router.post('/periodista/paso', ...conCupo(b => require('../services/clio/periodista').paso(b)));
 // El hallazgo: una mesa de trabajo, con una sola tarea para la IA en cada petición.
