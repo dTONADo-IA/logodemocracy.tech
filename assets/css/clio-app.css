@@ -358,7 +358,7 @@ button.ca-item[disabled] { opacity: .6; cursor: default; }
 .cp-pais:not(:empty) { margin: 16px 0; }
 .cp-aviso p { margin: 6px 0 0; }
 /* El atributo hidden manda sobre el estilo del botón. */
-.ca .clio-btn[data-ch][hidden] { display: none; }
+.ca .clio-btn[hidden] { display: none; }
 
 /* Investigación rápida: hipótesis, enfoques y tutor */
 .ca h1.cr-q { overflow-wrap: anywhere; }
