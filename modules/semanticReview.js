@@ -169,7 +169,7 @@ ${Object.entries(CATEGORIAS).map(([k, v]) => `- ${k} → ${v.descripcion}`).join
 INSTRUCCIONES:
 1. Clasifica cada señal en EXACTAMENTE UNA categoría.
 2. Indica tu confianza con un número entre 0 y 1.
-3. Explica por qué en una o dos frases, apoyándote en el fragmento.
+3. Explica por qué en una o dos frases, apoyándote en el fragmento. Si citas palabras del texto, usa « », nunca comillas dobles.
 4. Responde por las ${lote.length} señales, con su número.
 
 Responde ÚNICAMENTE con este JSON:
@@ -179,7 +179,13 @@ Responde ÚNICAMENTE con este JSON:
 function leerLote(respuesta, lote) {
   const t = String(respuesta || ""), a = t.indexOf("{"), b = t.lastIndexOf("}");
   let datos;
-  try { datos = JSON.parse(t.slice(a, b + 1)); } catch (e) { throw Object.assign(new Error("La respuesta no es un JSON válido"), { motivo: "formato" }); }
+  try { datos = JSON.parse(t.slice(a, b + 1)); }
+  catch (e) {
+    // Una señal mal escrita no invalida las demás: se rescatan una por una.
+    const sueltas = (t.match(/\{[^{}]*\}/g) || []).map(x => { try { return JSON.parse(x); } catch (_) { return null; } }).filter(Boolean);
+    if (!sueltas.length) throw Object.assign(new Error("La respuesta no es un JSON válido"), { motivo: "formato" });
+    datos = { senales: sueltas };
+  }
   const por = new Map();
   for (const x of Array.isArray(datos.senales) ? datos.senales : []) {
     const n = Number(x && x.n);
@@ -204,11 +210,11 @@ async function procesarPenalizaciones(evidencias, documentoCompleto, hasta = Inf
   if (!evidencias || evidencias.length === 0) return [];
   const listo = new Array(evidencias.length).fill(null), falla = new Array(evidencias.length).fill(null);
 
-  async function pedir(indices) {
+  async function pedir(indices, temperature = 0) {
     const lote = indices.map(i => evidencias[i]), restante = hasta - Date.now();
     try {
       if (restante < 5000) throw Object.assign(new Error("no alcanzó el tiempo"), { motivo: "tiempo" });
-      const r = leerLote(await askVertex(instruccionesLote(lote, documentoCompleto), undefined, Math.min(50000, restante), { temperature: 0 }, "semantic_review"), lote);
+      const r = leerLote(await askVertex(instruccionesLote(lote, documentoCompleto), undefined, Math.min(50000, restante), { temperature, responseMimeType: "application/json" }, "semantic_review"), lote);
       r.forEach((x, k) => { listo[indices[k]] = x; if (!x) falla[indices[k]] = Object.assign(new Error("la IA no respondió por esta señal"), { motivo: "formato" }); });
     } catch (error) {
       console.error("Error en Revisor Semántico:", error.message);
@@ -217,10 +223,10 @@ async function procesarPenalizaciones(evidencias, documentoCompleto, hasta = Inf
   }
   const lotes = [];
   for (let i = 0; i < evidencias.length; i += SENALES_POR_CONSULTA) lotes.push(evidencias.map((_, k) => k).slice(i, i + SENALES_POR_CONSULTA));
-  for (let i = 0; i < lotes.length; i += 2) await Promise.all(lotes.slice(i, i + 2).map(pedir));
+  for (let i = 0; i < lotes.length; i += 2) await Promise.all(lotes.slice(i, i + 2).map(l => pedir(l)));
   // Solo se reintenta lo que llegó mal escrito: si falló el servicio, askVertex ya reintentó.
   const faltan = listo.map((x, i) => i).filter(i => !listo[i] && falla[i] && falla[i].motivo === "formato").slice(0, SENALES_POR_CONSULTA);
-  if (faltan.length && hasta - Date.now() > 8000) await pedir(faltan);
+  if (faltan.length && hasta - Date.now() > 8000) await pedir(faltan, 0.3); // con otra temperatura: repetir la misma consulta da la misma falla
   return evidencias.map((e, i) => ({ ...e, revision_semantica: listo[i] || sinRevisar(falla[i]) }));
 }
 

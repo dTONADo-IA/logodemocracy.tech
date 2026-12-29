@@ -61,3 +61,17 @@ test('una causa solo se marca si ningún dato trata su mismo tema', () => {
   const r = S.evaluate('La ley causa pobreza en nuestro gobierno. La pobreza subió 4%.');
   assert.ok(!r.evidencias.some(x => x.criterio === '2.2')); assert.ok(r.senales_descartadas.some(x => x.motivo === 'con_dato'));
 });
+test('una señal mal escrita no arrastra a las demás, y el reintento no repite la misma consulta', async () => {
+  let n = 0;
+  const r = await correr(T, () => ({ text: '{"estado":"verificado"}', sources: F }), () => (++n === 1
+    ? '{"senales":[{"n":1,"categoria":"uso_legitimo","confianza":0.9,"explicacion":"bien"},{"n":2,"categoria":"uso_legitimo","confianza":0.9,"explicacion":"dice "siempre" aquí"}]}' : bien()));
+  const p = pedidos.filter(x => x.etapa === 'semantic_review');
+  assert.equal(p.length, 2); assert.notEqual(p[0].config.temperature, p[1].config.temperature);
+  assert.equal(p[0].config.responseMimeType, 'application/json');
+  assert.ok(r.semantic_review.every(x => !x.revision_semantica.error_tecnico)); assert.equal(r.completitud.status, 'complete');
+  assert.equal(r.semantic_review[0].revision_semantica.razon, 'bien', 'la que llegó bien se conserva');
+});
+test('el mensaje interno del proveedor no sale en la respuesta', async () => {
+  const r = await correr(T, () => { throw new Error('detalle interno'); });
+  assert.doesNotMatch(JSON.stringify(r), /detalle interno/);
+});

@@ -20,7 +20,8 @@ const servicio = cargar('logodemocracy-api/src/services/userGroqKey.js');
 const { cupoIA, MENSAJE_CLAVE, MENSAJE_CUENTA } = cargar('logodemocracy-api/src/middlewares/cupoIA.js');
 const { askVertex, askVertexWithSearch } = cargar('modules/vertexClient.js');
 const propia = cargar('modules/clavePropia.js');
-const ok = { choices: [{ message: { content: 'ok' } }], usage: { prompt_tokens: 1, completion_tokens: 1, total_tokens: 2 } };
+let dice = 'ok';
+const ok = { choices: [{ message: { get content() { return dice; } } }], usage: { prompt_tokens: 1, completion_tokens: 1, total_tokens: 2 } };
 // estadoPropia: con qué responde Groq a la clave de la persona.
 async function conRed(fn, estadoModelos = 200, estadoPropia = 200) {
   const original = global.fetch, claves = []; const restaurar = silenciar();
@@ -71,9 +72,9 @@ test('si su cuenta de Groq llega al límite, la misma solicitud sigue con el cr�
   x = await conRed(() => pedir('ana', () => askVertex('cuatro', undefined, 20000)), 200, 401); assert.equal(x.r.cuerpo.clave.falla, 'clave');
 });
 test('Sophia verifica hechos igual: Tavily busca y la cuenta de la persona lee', async () => {
-  process.env.TAVILY_API_KEY = 't';
+  process.env.TAVILY_API_KEY = 't'; dice = '{"estado":"verificado","fuentes":[1]}';
   const { r, claves } = await conRed(() => pedir('ana', () => askVertexWithSearch('p', undefined, 20000)));
-  delete process.env.TAVILY_API_KEY; assert.equal(r.cuerpo.dato.text, 'ok'); assert.equal(r.cuerpo.dato.sources.length, 1); assert.deepEqual(claves, ['tavily', 'suya']);
+  delete process.env.TAVILY_API_KEY; dice = 'ok'; assert.match(r.cuerpo.dato.text, /verificado/); assert.equal(r.cuerpo.dato.sources.length, 1); assert.deepEqual(claves, ['tavily', 'suya']);
 });
 test('el límite dice qué pasó y si se puede seguir con una clave', async () => {
   await pedir('beto', async () => 1);
