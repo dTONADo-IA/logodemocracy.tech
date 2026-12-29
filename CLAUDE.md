@@ -21,9 +21,9 @@ Plataforma en español (Chile), con interfaz en otros 12 idiomas, para examinar 
 | **Argos** (apagado) | Muestra la asistencia y los votos de cada integrante de la Cámara, sin nota |
 | **Talento** (apagado) | Una persona resuelve un caso de trabajo con el algoritmo del cartero |
 
-## Estado al 28 de diciembre de 2026
+## Estado al 29 de diciembre de 2026
 
-Está publicado en `www.logodemocracy.tech` todo lo unido a `main` hasta el pull request 61:
+Está publicado en `www.logodemocracy.tech` todo lo unido a `main` hasta el pull request 62:
 
 | Pull request | Qué trajo |
 |---|---|
@@ -76,6 +76,9 @@ Está publicado en `www.logodemocracy.tech` todo lo unido a `main` hasta el pull
 | 58 | Sophia 4.3: avisa cuando algo falla, separa fortalezas y muestra 4 pantallas |
 | 59 y 60 | Sophia: respuestas en formato estricto y hechos que solo se refutan con fuentes del mismo lugar |
 | 61 | Sophia: si no queda claro el país de un dato, lo busca en Chile y lo avisa |
+| 62 | Cuentas: cada persona guarda lo suyo en un navegador compartido |
+
+Clío, versiones 5 a 13 (29 de diciembre de 2026), entró directo a `main`, sin pull request: puzzle, entrevista, autoguardado e investigación a fondo desde la portada.
 
 **Gemini no responde desde el 29 de diciembre de 2026** (visto ese día): Google contesta 403, «free tier is not available for this project». Por eso en Vercel están `IA_SIN_GEMINI=1` y `SOPHIA_TAVILY_DIA=10` (solo producción): atiende Groq y los hechos se buscan con Tavily, del mismo crédito que Clío. Cada análisis usa hasta 8 búsquedas. Al activar el pago de Gemini, borrar los dos y volver a publicar.
 
@@ -98,6 +101,7 @@ Está publicado en `www.logodemocracy.tech` todo lo unido a `main` hasta el pull
 - `assets/js/platform/ui/Espera.js` y `assets/css/espera.css`: espera y errores comunes (`LDEspera`). Toda espera nueva usa este componente. No muestra un avance inventado: solo qué se hace, el tiempo transcurrido y lo que tardó antes en ese equipo. Sus textos están en `common.json`.
 - `assets/js/platform/insignias.js` (`LDInsignias`): logros de todos los módulos. `avance(id)` devuelve lo registrado y la meta. La vista «Mi progreso» de Rey Filósofo no usa puntos, rachas ni comparaciones.
 - `i18n.js`, dentro de las frases con datos: traduce también cada dato que tenga clave, une las listas con la conjunción del idioma y escribe las fechas `dd-mm-aaaa` con el mes en palabras.
+- **Datos de cada cuenta en el navegador** (`assets/js/platform/datosCuenta.js`, `LDDatosCuenta`): los módulos usan siempre las mismas casillas; este archivo, que cada página carga antes que cualquier otro, guarda aparte lo de la cuenta anterior (`ld-de:<cuenta>:`) y trae lo de la actual. Quien empezó sin cuenta y entra se lleva lo suyo; al salir, la página se recarga. Un módulo que guarde algo nuevo en el navegador debe declarar su casilla (`tests/sitio/datos-cuenta.test.js` falla si falta). El autoguardado de Clío (`clio-guardado.js`) lleva su propio dueño y no pasa por aquí. Separa cuentas, no cifra.
 - `data-i18n-partes`: en un contenedor que mezcla rótulos y datos (expediente de Clío), el traductor traduce cada pieza y deja en español los datos oficiales. Los textos fijos del servidor de Clío necesitan su clave en `clio.json`.
 - Ágora, edad: `logodemocracy-api/src/services/agora/edad.js`. El mes y año de nacimiento se piden, pero no se guardan. `verif.adultoDesde` y `verif.mayorDesde` no se deben borrar. Todo texto que una persona pueda mostrar a otra pasa por `cuidado.revisar` o `filtrar`.
 - **Ágora, revisar antes de enviar** (`agora-revisar`, apagada; `revisar` en `services/agora/logosIA.js`, ruta `/api/agora/revisar/:id`): LOGOS marca partes del propio mensaje (`persona`, `grupo`, `intencion`, `dato`) y propone otra forma de decirlo. Es voluntaria, muestra el original junto a la propuesta y no se guarda. `comprobarRevision` descarta citas que la persona no escribió y propuestas con cifras nuevas. Criticar con dureza una idea no se marca. Antes de la IA pasa por `cuidado.revisar`: entre adolescentes, y siempre ante autolesión, rige lo mismo que al enviar (alerta incluida); entre adultos solo se explica el motivo. Gasta IA (límite `ia` de Ágora). Solo se ha probado con IA simulada.
@@ -133,6 +137,7 @@ Está publicado en `www.logodemocracy.tech` todo lo unido a `main` hasta el pull
 - Las etapas que esperan JSON lo piden en modo JSON (`responseMimeType`): sin él, una cita entre comillas rompe la respuesta. Para comprobar hechos no se aceptan redes sociales (`SIN_RESPALDO` en `busquedaRespaldo.js`) y solo se muestran las fuentes en que se apoyó la IA.
 - **Reglas fijas para comprobar hechos**, porque la IA real refutó un dato de Chile con cifras de México: cada afirmación lleva su `lugar`, y si las fuentes hablan de otro, queda «evidencia insuficiente» (`motivoLugar`). «Refutado» exige una segunda lectura con una frase que esté tal cual en la fuente (`contradice`). El lugar vale solo si está escrito en el texto (`lugarEscrito`; una sigla como «INE» no basta). Si no, se busca en Chile (`PAIS_SUPUESTO`), la pantalla lo avisa y nunca alcanza para «refutado». Las explicaciones que escribe el código (`FIJAS`) se traducen; las de la IA, no. En las señales, si la explicación y la categoría se contradicen, esa lectura no se usa (`incumple`).
 - Todavía no existe: corregir el tipo de texto ni guardar los análisis de cada persona.
+- Comprobado en producción con IA real el 29 de diciembre de 2026 (Groq y Tavily), con un solo texto inventado: análisis completo en 22 a 33 s. Cada análisis de ese texto gastó 2 búsquedas.
 
 **Segunda lectura** (`sophia-auditor`, apagada; `modules/auditorSophia.js`, ruta `/api/sophia/auditor`): a pedido, un modelo de otra familia juzga las mismas señales (hasta 12) sin conocer la primera lectura, y la pantalla muestra dónde coinciden. El servidor recalcula las señales con el motor; del navegador solo toma el texto y los modelos ya usados. `evitar` en `proveedores.js` compara familias de modelo, no empresas: Groq, Cerebras y Cloudflare pueden servir el mismo `gpt-oss`. Usa el cupo de Sophia. Solo se ha probado con IA simulada.
 

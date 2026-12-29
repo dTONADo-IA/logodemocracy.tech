@@ -18,7 +18,7 @@ const plano = t => String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, 
 const FIJAS = {
   sinLugar: "No quedó claro de qué lugar habla la afirmación.",
   otroLugar: "Las fuentes encontradas no hablan del mismo lugar.",
-  supuesto: "Las fuentes de Chile dicen otra cosa, pero no quedó claro de qué país habla el texto.",
+  supuesto: "Hay fuentes de Chile sobre el tema, pero no alcanzan para confirmar ni desmentir este dato.",
   noContradicen: "Las fuentes encontradas no contradicen directamente la afirmación.",
   sinResultados: "La búsqueda no entregó resultados."
 };
