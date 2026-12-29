@@ -12,6 +12,21 @@ const { askVertexWithSearch } = require("./vertexClient");
 
 const ESTADOS = ["verificado", "refutado", "evidencia_en_conflicto", "evidencia_insuficiente"];
 
+const plano = t => String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+
+/*
+ * Regla fija, sin IA: lo que pasa en un país no confirma ni desmiente lo que se dice de otro.
+ * Devuelve por qué no se puede concluir, o null. Al 29-12-2026 la IA refutó un dato de Chile con cifras de México.
+ */
+function motivoLugar(claim, evaluation) {
+  if (evaluation.estado === "evidencia_insuficiente") return null;
+  const suyo = plano(claim.lugar), hallado = plano(evaluation.lugar_fuentes);
+  if (suyo === "no aplica") return null;
+  if (suyo === "no dicho") return "El texto no dice de qué lugar habla, así que no se puede comprobar.";
+  if (!suyo) return evaluation.estado === "refutado" ? "No quedó claro de qué lugar habla la afirmación." : null;
+  return hallado && (hallado.includes(suyo) || suyo.includes(hallado)) ? null : "Las fuentes encontradas no hablan del mismo lugar.";
+}
+
 /**
  * Evalúa un claim usando búsqueda real de Google (vía Vertex grounding).
  * Gemini solo interpreta lo que la búsqueda real encontró — nunca decide
@@ -24,6 +39,7 @@ usando búsqueda de información actual y real, no tu conocimiento entrenado.
 
 Claim: "${claim.canonical_text}"
 Tipo: ${claim.tipo}
+Lugar del que habla: ${claim.lugar || "no dicho"}
 
 REGLAS ABSOLUTAS:
 - Basate únicamente en los resultados de búsqueda reales que obtengas en este momento.
@@ -32,12 +48,14 @@ REGLAS ABSOLUTAS:
 - Solo asigna "verificado" si encontraste fuentes concretas que respaldan el claim.
 - Solo asigna "refutado" si encontraste fuentes concretas que contradicen el claim.
 - Para verificar o refutar, la fuente debe hablar de lo mismo: el mismo lugar, el mismo período y la misma medida. Si habla de otro país, de otro período o de una parte del período, el estado es "evidencia_insuficiente" y lo explicas.
+- No encontrar la cifra NO la contradice: en ese caso el estado es "evidencia_insuficiente".
 - Asigna "evidencia_en_conflicto" si las fuentes encontradas se contradicen entre sí.
 
 Devuelve EXCLUSIVAMENTE un JSON, sin texto adicional, sin comillas de markdown:
 {
   "estado": "verificado|refutado|evidencia_en_conflicto|evidencia_insuficiente",
-  "justificacion": "breve explicación de por qué, basada en lo que encontraste en la búsqueda"
+  "justificacion": "breve explicación de por qué, basada en lo que encontraste en la búsqueda",
+  "lugar_fuentes": "país o lugar del que hablan las fuentes en que te apoyas"
 }`;
 
   const { text, sources } = await askVertexWithSearch(
@@ -45,7 +63,8 @@ Devuelve EXCLUSIVAMENTE un JSON, sin texto adicional, sin comillas de markdown:
     undefined,
     timeoutMs,
     "factual_verification",
-    claim.canonical_text
+    // La búsqueda lleva el lugar: «desempleo 2025» a secas trae noticias de cualquier país.
+    claim.lugar && !/^no (dicho|aplica)$/.test(plano(claim.lugar)) && !plano(claim.canonical_text).includes(plano(claim.lugar)) ? `${claim.canonical_text} ${claim.lugar}` : claim.canonical_text
   );
 
   // Tolera texto alrededor del JSON. Si no se entiende, es una falla técnica: nunca «evidencia insuficiente».
@@ -53,6 +72,8 @@ Devuelve EXCLUSIVAMENTE un JSON, sin texto adicional, sin comillas de markdown:
   let evaluation = null;
   try { evaluation = JSON.parse(crudo.slice(ini, fin + 1)); } catch (err) { /* se declara abajo */ }
   if (!evaluation || !ESTADOS.includes(evaluation.estado)) throw Object.assign(new Error("No se entendió la respuesta del evaluador"), { motivo: "formato" });
+  const porLugar = motivoLugar(claim, evaluation);
+  if (porLugar) return { estado: "evidencia_insuficiente", justificacion: porLugar, fuentes_relevantes: [] };
   // Sin fuentes a la vista no se puede decir que algo está verificado o refutado.
   if (evaluation.estado !== "evidencia_insuficiente" && !(sources && sources.length)) throw Object.assign(new Error("La búsqueda no entregó fuentes"), { motivo: "sin_fuentes" });
 

@@ -147,7 +147,7 @@ function instruccionesLote(lote, documento) {
 - Átomo: ${e.atomo || "No aplica"}
 - Fase: ${e.fase || "No especificado"}
 - Perfil: ${e.perfil || "No especificado"}
-- Indicador activado: ${e.indicador_activado || "No especificado"}${e.contraria ? " (frase contraria a la buena práctica que describe el átomo)" : ""}
+- Indicador activado: ${e.indicador_activado || "No especificado"}${e.contraria ? "\n- OJO: el motor cree que esta frase va EN CONTRA de la buena práctica que define el átomo. Si de verdad va en contra, es infraccion_confirmada; usa otra categoría solo si el autor cita, ironiza, critica o supone" : ""}
 - Severidad base: ${e.severidad_base || "No especificado"}
 - Fragmento: "${String(e.fragmento || "").slice(0, 600)}"
 ${completo ? "" : `- Contexto: """${extraerContexto(e.fragmento, documento, e.posicion_segmento && e.posicion_segmento.inicio)}"""\n`}${seccionDefinicion(e)}`).join("\n");
@@ -170,10 +170,11 @@ INSTRUCCIONES:
 1. Clasifica cada señal en EXACTAMENTE UNA categoría.
 2. Indica tu confianza con un número entre 0 y 1.
 3. Explica por qué en una o dos frases, apoyándote en el fragmento. Si citas palabras del texto, usa « », nunca comillas dobles.
-4. Responde por las ${lote.length} señales, con su número.
+4. En "incumple" pon true si el autor de verdad incurre en el problema, o false si no. Tiene que coincidir con tu explicación y con la categoría.
+5. Responde por las ${lote.length} señales, con su número.
 
 Responde ÚNICAMENTE con este JSON:
-{"senales":[{"n":1,"categoria":"infraccion_confirmada","confianza":0.85,"explicacion":"…"}]}`;
+{"senales":[{"n":1,"explicacion":"…","incumple":true,"categoria":"infraccion_confirmada","confianza":0.85}]}`;
 }
 
 function leerLote(respuesta, lote) {
@@ -190,6 +191,8 @@ function leerLote(respuesta, lote) {
   for (const x of Array.isArray(datos.senales) ? datos.senales : []) {
     const n = Number(x && x.n);
     if (!Number.isInteger(n) || n < 1 || n > lote.length || por.has(n) || !validarRespuestaLLM(x).valido) continue;
+    // Si dice que incumple y a la vez la da por buena (o al revés), se contradice: no sirve como lectura.
+    if (typeof x.incumple === "boolean" && x.categoria !== "ambiguo" && x.incumple === derivarFalsoPositivo(x.categoria)) continue;
     por.set(n, {
       schema: "SOPHIA.semanticReview.v3",
       categoria: x.categoria,
