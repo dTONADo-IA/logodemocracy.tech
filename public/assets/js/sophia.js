@@ -215,6 +215,12 @@ function normalizeSophiaResult(raw) {
       definiciones_aplicadas:
         local.definiciones_aplicadas || null,
 
+      fortalezas:
+        local.fortalezas || [],
+
+      completitud:
+        raw.completitud || null,
+
       senales_descartadas:
         local.senales_descartadas || [],
 
@@ -263,6 +269,12 @@ function normalizeSophiaResult(raw) {
 
     definiciones_aplicadas:
       raw.definiciones_aplicadas || null,
+
+    fortalezas:
+      raw.fortalezas || [],
+
+    completitud:
+      raw.completitud || null,
 
     senales_descartadas:
       raw.senales_descartadas || [],
@@ -1695,6 +1707,7 @@ if (text.length > 5000) {
           if (!data) {
             console.log("⚙️ Ejecutando fallback local (evaluateText)...");
             data = normalizeSophiaResult(evaluateWithBestAvailableEngine(text));
+            if (data) data.solo_motor = true; // la pantalla dice que faltan la IA y los hechos
           }
 
           // Guardar estado para el widget Rey Filósofo (Multiorigen)
@@ -1750,7 +1763,7 @@ if (text.length > 5000) {
       feedbackBtn.onclick = async () => {
         const comentario = feedbackInput.value.trim();
         if (!comentario) {
-          feedbackStatus.textContent = 'Escribí algo antes de enviar.';
+          feedbackStatus.textContent = 'Escribe algo antes de enviar.';
           feedbackStatus.style.color = '#ef4444';
           return;
         }

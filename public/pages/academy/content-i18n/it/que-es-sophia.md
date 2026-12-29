@@ -70,7 +70,7 @@ Non determina nemmeno se una persona ha ragione o si sbaglia.
 
 La sua funzione è orientare l'attenzione di chi legge verso determinate parti del ragionamento.
 
-Accanto al VPA, la schermata dei risultati mostra un **livello di rischio**: Normale, Attenzione, Alta fragilità o Rischio estremo. È una sintesi di quanti riscontri sono di gravità alta: due portano ad «Attenzione», tre ad «Alta fragilità» e quattro o più a «Rischio estremo». È un segnale sulla solidità del ragionamento così come è scritto. Non dice se ciò che si afferma è vero né giudica chi lo ha scritto.
+Accanto ai punti di attenzione, la schermata mostra i **punti di forza** del testo: buone pratiche che il motore riconosce dalle parole, come dare ragioni, dire da dove viene l'informazione o presentare la posizione contraria. Un punto di forza non aggiunge punti di attenzione né prova che l'argomento sia corretto. Non c'è nemmeno un voto o un livello di rischio.
 
 Quando SOPHIA individua un punto di attenzione, la domanda non è:
 

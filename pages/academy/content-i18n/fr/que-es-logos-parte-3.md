@@ -185,7 +185,7 @@ RECONSTRUCTION A                   RECONSTRUCTION B
 (confirmer / rejeter / préciser)
        └────────────────┬─────────────────┘
                         ▼
-       COMPRÉHENSION MUTUELLE ET STEELMAN
+                    STEELMAN
                         │
                         ▼
              ACCORDS ET DIFFÉRENCES

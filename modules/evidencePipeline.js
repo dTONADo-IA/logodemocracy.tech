@@ -10,6 +10,8 @@
 
 const { askVertexWithSearch } = require("./vertexClient");
 
+const ESTADOS = ["verificado", "refutado", "evidencia_en_conflicto", "evidencia_insuficiente"];
+
 /**
  * Evalúa un claim usando búsqueda real de Google (vía Vertex grounding).
  * Gemini solo interpreta lo que la búsqueda real encontró — nunca decide
@@ -45,14 +47,13 @@ Devuelve EXCLUSIVAMENTE un JSON, sin texto adicional, sin comillas de markdown:
     claim.canonical_text
   );
 
-  let cleaned = text.replace(/```json\s?/g, '').replace(/```\s?/g, '').trim();
-  let evaluation;
-  try {
-    evaluation = JSON.parse(cleaned);
-  } catch (err) {
-    console.error(`   ⚠️ No se pudo parsear la respuesta de evaluación como JSON. Se marca como evidencia insuficiente. Respuesta cruda: ${cleaned.substring(0, 200)}`);
-    evaluation = { estado: "evidencia_insuficiente", justificacion: "Error al interpretar la respuesta del evaluador." };
-  }
+  // Tolera texto alrededor del JSON. Si no se entiende, es una falla técnica: nunca «evidencia insuficiente».
+  const crudo = String(text || ""), ini = crudo.indexOf("{"), fin = crudo.lastIndexOf("}");
+  let evaluation = null;
+  try { evaluation = JSON.parse(crudo.slice(ini, fin + 1)); } catch (err) { /* se declara abajo */ }
+  if (!evaluation || !ESTADOS.includes(evaluation.estado)) throw Object.assign(new Error("No se entendió la respuesta del evaluador"), { motivo: "formato" });
+  // Sin fuentes a la vista no se puede decir que algo está verificado o refutado.
+  if (evaluation.estado !== "evidencia_insuficiente" && !(sources && sources.length)) throw Object.assign(new Error("La búsqueda no entregó fuentes"), { motivo: "sin_fuentes" });
 
   // Las fuentes son las reales que devolvió la búsqueda de Google — nunca
   // las inventa Gemini, y solo se adjuntan si efectivamente hubo búsqueda.
@@ -85,7 +86,8 @@ async function verifyClaims(claims, timeoutMs = 50000, hasta = Infinity) {
     claims_verificados: [],
     claims_refutados: [],
     claims_en_conflicto: [],
-    claims_evidencia_insuficiente: []
+    claims_evidencia_insuficiente: [],
+    claims_no_comprobados: [] // la comprobación falló: no dice nada sobre el hecho
   };
 
   // En paralelo, pero con tope (FACTUAL_CONCURRENCY) y conservando el orden.
@@ -105,7 +107,7 @@ async function verifyClaims(claims, timeoutMs = 50000, hasta = Infinity) {
         return {
           claim,
           evaluation: {
-            estado: "evidencia_insuficiente",
+            estado: "no_comprobado",
             fuentes_relevantes: [],
             error_tecnico: true,
             error_mensaje: err.message,
@@ -123,6 +125,7 @@ async function verifyClaims(claims, timeoutMs = 50000, hasta = Infinity) {
       original_texts: claim.original_texts,
       estado: evaluation.estado,
       fuentes: evaluation.fuentes_relevantes || [],
+      ...(evaluation.justificacion ? { justificacion: String(evaluation.justificacion).slice(0, 600) } : {}),
       ...(evaluation.error_tecnico === true
         ? {
             error_tecnico: true,
@@ -143,6 +146,9 @@ async function verifyClaims(claims, timeoutMs = 50000, hasta = Infinity) {
         break;
       case 'evidencia_en_conflicto':
         results.claims_en_conflicto.push(entry);
+        break;
+      case 'no_comprobado':
+        results.claims_no_comprobados.push(entry);
         break;
       default:
         results.claims_evidencia_insuficiente.push(entry);

@@ -185,7 +185,7 @@ RECONSTRUÇÃO A                RECONSTRUÇÃO B
       (confirmar / rejeitar / precisar)
        └──────────────┬──────────────┘
                       ▼
-        COMPREENSÃO MÚTUA E STEELMAN
+                  STEELMAN
                       │
                       ▼
             ACORDOS E DIFERENÇAS

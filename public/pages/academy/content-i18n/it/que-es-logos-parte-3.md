@@ -185,7 +185,7 @@ CONVALIDA A                       CONVALIDA B
 (confermare / rifiutare / precisare)
      └───────────────┬──────────────────┘
                      ▼
-     COMPRENSIONE RECIPROCA E STEELMAN
+                 STEELMAN
                      │
                      ▼
            ACCORDI E DIFFERENZE

@@ -70,7 +70,7 @@ Il ne détermine pas non plus si une personne a raison ou se trompe.
 
 Sa fonction est d'orienter l'attention du lecteur vers certaines parties du raisonnement.
 
-À côté du VPA, l'écran de résultats affiche un **niveau de risque** : Normal, Attention, Fragilité élevée ou Risque extrême. C'est un résumé du nombre de constats de gravité élevée : deux mènent à « Attention », trois à « Fragilité élevée » et quatre ou plus à « Risque extrême ». C'est un signal sur la solidité du raisonnement tel qu'il est écrit. Il ne dit pas si ce qui est affirmé est vrai et ne juge pas la personne qui l'a écrit.
+À côté des points d'attention, l'écran affiche les **points forts** du texte : de bonnes pratiques que le moteur reconnaît à leurs mots, comme donner des raisons, dire d'où vient l'information ou présenter la position contraire. Un point fort n'ajoute pas de points d'attention et ne prouve pas que l'argument soit juste. Il n'y a pas non plus de note ni de niveau de risque.
 
 Quand SOPHIA repère un point d'attention, la question n'est pas :
 

@@ -42,7 +42,7 @@ Diese Schicht liefert zusätzlichen Kontext, ändert aber nichts an den Aufmerks
 
 SOPHIA arbeitet in vier Schichten. Jede behält ihr eigenes Ergebnis, und keine kann das einer anderen verändern:
 
-1. **Deterministische Engine:** Sie wendet die Regeln an und erzeugt die Aufmerksamkeitspunkte, das VPA und das Risiko.
+1. **Deterministische Engine:** Sie wendet die Regeln an und erzeugt die Aufmerksamkeitspunkte, das VPA und die Stärken.
 2. **Semantische Prüfung:** Eine künstliche Intelligenz prüft jeden Befund in seinem Kontext.
 3. **Faktenprüfung:** Eine künstliche Intelligenz mit echter Suche gleicht die überprüfbaren Aussagen ab.
 4. **Gesamtprüfung:** Eine künstliche Intelligenz deutet das vollständige Dokument auf Grundlage des Vorherigen, ohne die Berechnung der Engine zu verändern.
@@ -54,7 +54,7 @@ Die Schichten 2 und 3 laufen parallel ab. Der Ablauf lässt sich so darstellen:
             │
             ▼
 1. DETERMINISTISCHE ENGINE
-(Aufmerksamkeitspunkte · VPA · Risiko)
+(Aufmerksamkeitspunkte · VPA · Stärken)
             │
      ┌──────┴───────┐
      ▼              ▼
@@ -159,7 +159,7 @@ Er ist es, das Denken **anzustoßen**.
 
 ## 22. Aktueller Stand und Grenzen
 
-SOPHIA arbeitet heute mit dem Protokoll 4.0 und seinen 20 Atomen. Sie kann einen von dir geschriebenen Text von bis zu 5.000 Zeichen analysieren oder die gespeicherte Analyse der Dokumente der Akademie anzeigen.
+SOPHIA arbeitet heute mit dem Protokoll 4.0 und seinen 20 Atomen; zwei davon werden überarbeitet und vorerst nicht gezählt. Sie kann einen von dir geschriebenen Text von bis zu 5.000 Zeichen analysieren oder die gespeicherte Analyse der Dokumente der Akademie anzeigen.
 
 Es ist gut, ihre Grenzen zu kennen:
 

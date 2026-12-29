@@ -1,6 +1,6 @@
 # LogoDemocracy: contexto del proyecto
 
-Última actualización: 28 de diciembre de 2026.
+Última actualización: 29 de diciembre de 2026.
 El repositorio es público: aquí no van claves, datos personales ni detalles explotables de seguridad.
 
 ## Qué es
@@ -121,6 +121,12 @@ Está publicado en `www.logodemocracy.tech` todo lo unido a `main` hasta el pull
 
 **Regla de diseño:** la IA nunca cambia el conteo del motor. Las dos lecturas se muestran por separado.
 
+**Sophia en 4 pantallas** (motor 4.3, 29 de diciembre de 2026): 1) de un vistazo, 2) fortalezas y puntos por revisar, 3) los hechos y 4) tu turno. Siempre son cuatro (`tests/auditoria/sophia-etapa1.test.js`).
+- **Una falla técnica nunca es un resultado.** `completitud` dice qué falló y la pantalla lo avisa primero. Lo que no se pudo buscar va en `claims_no_comprobados`, no en «evidencia insuficiente», y nada queda verificado, refutado o en conflicto sin fuentes. Si el servidor no responde, `solo_motor` dice que faltan la IA y los hechos.
+- **Fortalezas** (`FORTALEZA` en el motor): diez criterios reconocen buenas prácticas y no suman puntos. Una frase que las contradice sí es un punto por revisar (`contraria`). `1.1` y `3.3` están en rediseño y no se cuentan. «Porque» es una razón, no una causa sin dato, y un mismo hallazgo no se cuenta dos veces.
+- La IA revisa hasta 12 señales en una sola consulta (`semanticReview.js`). Solo se ha probado con IA simulada.
+- Todavía no existe: corregir el tipo de texto ni guardar los análisis de cada persona.
+
 **Segunda lectura** (`sophia-auditor`, apagada; `modules/auditorSophia.js`, ruta `/api/sophia/auditor`): a pedido, un modelo de otra familia juzga las mismas señales (hasta 12) sin conocer la primera lectura, y la pantalla muestra dónde coinciden. El servidor recalcula las señales con el motor; del navegador solo toma el texto y los modelos ya usados. `evitar` en `proveedores.js` compara familias de modelo, no empresas: Groq, Cerebras y Cloudflare pueden servir el mismo `gpt-oss`. Usa el cupo de Sophia. Solo se ha probado con IA simulada.
 
 ### Trazabilidad y correcciones
@@ -137,17 +143,15 @@ Está publicado en `www.logodemocracy.tech` todo lo unido a `main` hasta el pull
 
 - El motor busca palabras, no significado. No detecta contradicciones reales.
 - Solo reconoce español: en otro idioma da casi cero señales. La pantalla lo advierte.
-- Algunas buenas prácticas, como citar una fuente, suman puntos de atención.
 - Los textos informativos no tienen ninguna regla, y los normativos solo una.
 - Los hechos no se conectan con las conclusiones que dependen de ellos.
 - El código no implementa los estados del estándar (`assets/js/sophia/02-instrumento/ATOM_RESOLUTION.md`).
 
 ### Próximos pasos propuestos
 
-1. Separar virtudes de riesgos.
-2. Implementar los estados: satisfecho, parcial, no satisfecho y no evaluable.
-3. Crear un mapa del argumento: afirmación, razones, hechos y átomos.
-4. Comparar los resultados con textos evaluados por especialistas.
+1. Implementar los estados: satisfecho, parcial, no satisfecho y no evaluable.
+2. Crear un mapa del argumento: afirmación, razones, hechos y átomos.
+3. Comparar los resultados con textos evaluados por especialistas.
 
 ## Clío
 
@@ -187,14 +191,14 @@ Está publicado en `www.logodemocracy.tech` todo lo unido a `main` hasta el pull
 - **Rey Filósofo:** el tutor recibe el texto de los documentos públicos de la Academia (`services/rf/documentText.js`). El de la biblioteca personal no se envía a la IA. El lector de libros le entrega la parte que se está leyendo (`window.LDLector` en `lector-libros.js`), con un tope de 14.000 caracteres.
 - **Plan aprobado el 26 de diciembre de 2026:** terminar y publicar el rediseño; sumar a Clío las votaciones de la BCN (hecho y activo: `clio-votaciones`); investigación rápida mínima, apagada, donde la persona elige qué guardar; y Argos (hecho el 27 de diciembre, apagado).
 - **Clío:** revisión legal de qué se puede publicar como hecho; decidir si las personas que investigan algo parecido podrán contactarse (hoy solo ven lo publicado); traer sin pasos manuales los datos abiertos del Estado (`datos.gob.cl` pide en su `robots.txt` no usar su API con programas automáticos); probar el paso del Senado en un teléfono real.
-- **Academia:** los análisis de Sophia no se ven hasta volver a correr su auditoría con el motor 4.2, que gasta IA. Se corre con `POST /api/admin/audit-all` (solo administradores), que analiza un documento por llamada y dice cuántos quedan (`modules/auditoriaAcademia.js`). Son 78. Un informe incompleto no se guarda y sigue pendiente.
+- **Academia:** los análisis de Sophia no se ven hasta volver a correr su auditoría con el motor 4.3, que gasta IA. Se corre con `POST /api/admin/audit-all` (solo administradores), que analiza un documento por llamada y dice cuántos quedan (`modules/auditoriaAcademia.js`). Son 78. Un informe incompleto no se guarda y sigue pendiente.
 - **Encuentros y Municipal:** decidir el primer cliente, cómo se comprueba que alguien representa a su comunidad y cómo se vota una sola vez sin revelar la identidad. Revisión legal: si un encuentro con una autoridad cuenta como audiencia de lobby, datos de opinión política y edad mínima. Regla de independencia: quien paga no puede retirar, ocultar, retrasar ni modificar lo que plantea la ciudadanía.
 - **Vercel:** el proyecto está desde el 28 de diciembre de 2026 en la cuenta de Rig (equipo «Rig») y se publica solo al unir a `main`. Falta `BREVO_API_KEY`: sin ella no salen los correos.
 - **Dominio:** `logodemocracy.tech`, sin `www`, no respondió en las pruebas del 22 de diciembre de 2026; con `www` funciona. Falta probarlo desde otra red.
 - **Apoya** (`apoya`, apagada; `pages/apoya.html`): auspicio para empresas y donación de personas. No recibe pagos ni guarda datos. No activarla sin aprobar la regla de independencia y hablar con el contador.
 - **Idiomas:** el resultado de Sophia (`sophia-recorrido.js`) está en los 12: sus textos están en `tools/i18n/fuentes/sophia-recorrido.json`, lo que escriben la persona y la IA va con `data-no-i18n`, y `tests/sitio/sophia-textos.test.js` falla si falta uno. El resultado de Logos (`assets/js/logos-recorrido.js`) está en los 12 idiomas. Sus textos están en `tools/i18n/fuentes/logos-recorrido.json`, y lo que escribe la IA va dentro de `ia()`, que lo deja fuera del traductor. Faltan los documentos de la Academia en 7 idiomas, el contenido largo en 10, y la revisión de personas nativas en todos.
 - **Orden:** la raíz ya está limpia. `.github/workflows/pruebas.yml` corre las pruebas en cada pull request, sin claves ni instalación.
-- **Logos en 4 etapas** (28 de diciembre de 2026; `modules/logosRutas.js`, `modules/logosFirma.js`, `assets/js/logos-recorrido.js`): `/api/logos/reconstruir` → la persona confirma o corrige cada posición → `/api/logos/analizar`. El servidor exige las dos confirmaciones y comprueba con una firma (24 horas, a partir de `JWT_SECRET` o `LOGOS_FIRMA_SECRET`) que las reconstrucciones sean las que entregó; no guarda textos. Corregir rehace solo ese lado y borra el análisis. Todo el recorrido descuenta un uso del cupo; los topes son 3 correcciones por posición (`LOGOS_CORRECCIONES`) y 2 reintentos del análisis (`LOGOS_REINTENTOS`). El avance queda en la pestaña (`sessionStorage`) y la reflexión en el navegador, ambos separados por cuenta. Las etapas se llaman igual en el menú, las explicaciones y el recorrido (`ETAPAS`), y nunca son más de cuatro. `/api/logos/compare` responde 410. Los textos nuevos van también en `tools/i18n/fuentes/logos-recorrido.json`. Comprobado en producción con IA real el 28 de diciembre de 2026: reconstruir 21 s, corregir 2 s y analizar 5 s, con `openai/gpt-oss-120b`. El documento de la Academia sobre Logos todavía describe el acceso provisional.
+- **Logos en 4 etapas** (28 de diciembre de 2026; `modules/logosRutas.js`, `modules/logosFirma.js`, `assets/js/logos-recorrido.js`): `/api/logos/reconstruir` → la persona confirma o corrige cada posición → `/api/logos/analizar`. El servidor exige las dos confirmaciones y comprueba con una firma (24 horas, a partir de `JWT_SECRET` o `LOGOS_FIRMA_SECRET`) que las reconstrucciones sean las que entregó; no guarda textos. Corregir rehace solo ese lado y borra el análisis. Todo el recorrido descuenta un uso del cupo; los topes son 3 correcciones por posición (`LOGOS_CORRECCIONES`) y 2 reintentos del análisis (`LOGOS_REINTENTOS`). El avance queda en la pestaña (`sessionStorage`) y la reflexión en el navegador, ambos separados por cuenta. Las etapas se llaman igual en el menú, las explicaciones y el recorrido (`ETAPAS`), y nunca son más de cuatro. `/api/logos/compare` responde 410. Los textos nuevos van también en `tools/i18n/fuentes/logos-recorrido.json`. Comprobado en producción con IA real el 28 de diciembre de 2026: reconstruir 21 s, corregir 2 s y analizar 5 s, con `openai/gpt-oss-120b`.
 - **Funcionar sin Gemini:** `IA_SIN_GEMINI=1` lo apaga sin borrar su clave (`modules/geminiActivo.js`). La verificación de hechos pasa a Tavily solo si `SOPHIA_TAVILY_DIA` es mayor que 0 (`modules/busquedaRespaldo.js`); si no, queda sin verificar y el informe es parcial.
 - **Clío te pasa las piezas; el rompecabezas lo armas tú** (29 de diciembre de 2026; `assets/js/clio-puzzles.js`, `clio-periodista.js`, `clio-fichas.js`, `services/clio/periodista.js`; interruptor `clio-rapida`): es lo que abre la portada. **Regla de fondo, pedida por Rodrigo: lo que una persona razona mejor lo hace la persona; lo que la IA hace mejor lo hace la IA.** Clío busca, lee, resume y, cuando el puzzle está armado, mira si calza. Nunca elige qué importa, lo arma ni concluye: se probó y elegía mal.
   - **Un puzzle es una manera de investigar, no un tema.** No hay un puzzle de la luz ni del agua. Hay cinco definidos y **dos abiertos** (`control` y `ley`); `dinero`, `promesa` y `reuniones` llevan `pronto: true` hasta tener acceso directo a sus registros, porque sus búsquedas no traían piezas suficientes. Van en «Próximamente» y lo que los distingue son sus **fuentes preconfiguradas**: pocas y elegidas, para que ni la IA ni la persona se pierdan. Las preguntas están en `clio-puzzles.js` y los sitios en `PUZZLES` de `periodista.js`; una prueba revisa que calcen. Todos buscan al menos una fuente de estudios. En pantalla se dice dónde se buscó, aunque no haya nada.

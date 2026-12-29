@@ -51,24 +51,24 @@ Essas perguntas constituem o núcleo do pensamento coletivo.
 
 ## 14. Estado atual da ferramenta
 
-O LOGOS está em desenvolvimento ativo. Este documento descreve o protocolo e, ao mesmo tempo, o que a ferramenta faz hoje (versão 0.2.3 da interface).
+O LOGOS está em desenvolvimento ativo. Este documento descreve o protocolo e, ao mesmo tempo, o que a ferramenta faz hoje, em quatro etapas.
 
 **O que já funciona**
 
 - Comparar duas posições de até 5.000 caracteres cada uma.
 - Reconstruir cada posição marcando o explícito e o inferido.
 - A Prova de Reconstrução (confirmar, rejeitar ou precisar), com correção e nova confirmação.
-- Compreensão mútua, steelman, acordos, pressupostos compartilhados, desacordos classificados por tipo e convergências (encontradas ou possíveis).
+- Steelman, acordos, pressupostos compartilhados, desacordos classificados por tipo e convergências (encontradas ou possíveis).
 - Síntese relacional e generativa (de solução ou de problema), apresentadas como propostas, e perguntas deliberativas.
 - Um espaço para enviar comentários sobre a comparação.
 
 **O que ainda não existe**
 
-- **Validação da compreensão mútua e do steelman** por parte da pessoa cuja posição é descrita. Hoje só se valida a reconstrução inicial.
+- **Validação do steelman** por parte da pessoa cuja posição é descrita. Hoje só se valida a reconstrução inicial.
 - **Avaliação prévia de se há base suficiente para sintetizar.** O protocolo prevê que o LOGOS possa se abster de propor uma síntese quando o material não a sustenta, em vez de inventá-la. Essa função está construída em um motor mais novo, mas ainda não está conectada à ferramenta. Hoje o LOGOS sempre tenta propor uma síntese, e quem a lê deve julgar se o material a respalda.
 - **Um campo próprio para a condição** das convergências possíveis.
 - **A modalidade de deliberar**, em que várias pessoas trabalham sobre uma mesma posição. Hoje só existe a comparação.
-- **Memória entre sessões.** A ferramenta não conserva o histórico de uma comparação: o estado da validação vive na tela enquanto você a usa.
+- **Memória entre sessões.** O avanço de uma comparação é conservado na aba do navegador, mesmo que a página seja recarregada. Ao fechar a aba, ele se perde: o LOGOS não guarda um histórico.
 
 ---
 

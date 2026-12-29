@@ -50,18 +50,15 @@ La persona può:
 
 Se rifiuta o precisa, scrive una correzione e LOGOS elabora di nuovo il testo incorporandola. La ricostruzione corretta ha bisogno di una propria conferma.
 
-Questa convalida è fondamentale: la schermata non mostra l'analisi completa finché entrambe le persone non hanno confermato la propria ricostruzione.
+Questa convalida è fondamentale: l'analisi non comincia finché entrambe le ricostruzioni non sono confermate. Se poi una viene corretta, l'altra conserva la propria conferma e l'analisi viene rifatta.
 
 ---
 
-### 4.2. Comprensione reciproca e steelman
+### 4.2. Steelman
 
-Una volta ricostruite entrambe le posizioni, LOGOS genera due cose:
+Una volta confermate entrambe le ricostruzioni, LOGOS genera uno **steelman dialettico**: la migliore versione possibile di ogni posizione, costruita strettamente con quanto già ricostruito, senza aggiungere argomenti esterni. È il contrario di un uomo di paglia: presenta la posizione nella sua forma più solida prima di confrontarla.
 
-- **Comprensione reciproca:** come la Posizione A intende la Posizione B e viceversa. È un'interpretazione basata sulle ricostruzioni, non un accordo.
-- **Steelman dialettico:** la migliore versione possibile di ogni posizione, costruita strettamente con quanto già ricostruito, senza aggiungere argomenti esterni. È il contrario di un uomo di paglia: presenta la posizione nella sua forma più solida prima di confrontarla.
-
-Né la comprensione reciproca né lo steelman hanno oggi una convalida esplicita da parte della persona di cui descrivono la posizione. Sono uno strato interpretativo che si può leggere e valutare, e questa valutazione dipende da chi partecipa.
+Lo steelman non ha oggi una convalida esplicita da parte della persona di cui descrive la posizione. È uno strato interpretativo che si può leggere e valutare, e questa valutazione dipende da chi partecipa.
 
 ---
 

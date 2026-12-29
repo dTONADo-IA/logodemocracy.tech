@@ -92,6 +92,19 @@
 #viewContent .sr-frag { overflow-wrap: anywhere; }
 #viewContent .sr-ind { font-weight: 700; text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 4px; text-decoration-color: var(--ld-naranja); }
 #viewContent .sr .sr-aviso { margin: 16px 0 0; padding: 14px 16px; background: var(--ld-surface); }
+#viewContent .sr .sr-aviso { max-width: 68ch; margin-bottom: 22px; border: 2px solid var(--ld-text); }
+#viewContent .sr .sr-aviso p { margin: 6px 0 0; font-size: 16px; }
+#viewContent .sr h4 { font: 700 17px/1.3 var(--ld-ui); margin: 20px 0 6px; }
+#viewContent .sr .sr-punto > summary { min-height: 60px; font-size: 19px; }
+#viewContent .sr .sr-punto > summary small { flex-basis: 100%; font-weight: 400; }
+#viewContent .sr .sr-cita { padding: 14px 16px; margin-bottom: 14px; background: var(--ld-surface); font-size: 18px; }
+#viewContent .sr-text mark.f { background: transparent; color: inherit !important; border-bottom: 3px solid var(--ld-text); }
+#viewContent .sr-text mark.f:is(:hover, :focus-visible) { background: var(--ld-surface); }
+#viewContent .sr .sr-leyenda { display: flex; flex-wrap: wrap; gap: 6px 22px; font-size: 16px; }
+#viewContent .sr-leyenda span { display: inline-flex; align-items: center; gap: 8px; }
+#viewContent .sr-leyenda i { width: 22px; height: 16px; }
+#viewContent .sr-leyenda i.r { background: var(--ld-amarillo); }
+#viewContent .sr-leyenda i.f { border-bottom: 3px solid var(--ld-text); }
 @keyframes sr-in { from { opacity: 0; } to { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { #viewContent .sr-card.on { animation: none !important; } #viewContent :is(.sr-bar i, .sr-dot) { transition: none; } }
 @media (max-width: 640px) {

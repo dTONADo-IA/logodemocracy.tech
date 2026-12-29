@@ -184,7 +184,7 @@ VALIDACIÓN A                      VALIDACIÓN B
 (confirmar / rechazar / precisar)
      └───────────────┬──────────────────┘
                      ▼
-     COMPRENSIÓN MUTUA Y STEELMAN
+               STEELMAN
                      │
                      ▼
         ACUERDOS Y DIFERENCIAS

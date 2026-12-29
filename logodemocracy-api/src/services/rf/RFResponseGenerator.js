@@ -131,6 +131,10 @@ function buildSophiaPedagogicalContext(asset) {
       clean.claims_evidencia_insuficiente;
   }
 
+  // Lo que no se pudo comprobar no dice nada del hecho; las fortalezas no son problemas.
+  if (Array.isArray(clean.fortalezas)) pedagogical.fortalezas = clean.fortalezas;
+  if (clean.completitud) pedagogical.completitud = clean.completitud;
+
   if (clean.gemini_review !== undefined) {
     pedagogical.gemini_review = clean.gemini_review;
   }

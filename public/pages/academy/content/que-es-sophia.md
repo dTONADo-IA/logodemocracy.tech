@@ -69,7 +69,7 @@ Tampoco determina si una persona tiene razón o está equivocada.
 
 Su función es orientar la atención del lector hacia determinadas partes del razonamiento.
 
-Junto al VPA, la pantalla de resultados muestra un **nivel de riesgo**: Normal, Atención, Alta fragilidad o Riesgo extremo. Es un resumen de cuántos hallazgos son de severidad alta: dos llevan a «Atención», tres a «Alta fragilidad» y cuatro o más a «Riesgo extremo». Es una señal sobre la solidez del razonamiento tal como está escrito. No dice si lo afirmado es verdadero ni juzga a quien lo escribió.
+Junto a los puntos de atención, la pantalla muestra las **fortalezas** del texto: buenas prácticas que el motor reconoce por sus palabras, como dar razones, citar de dónde sale la información o presentar la postura contraria. Una fortaleza no suma puntos de atención ni prueba que el argumento sea correcto. Tampoco hay una nota ni un nivel de riesgo.
 
 Cuando SOPHIA identifica un punto de atención, la pregunta no es:
 

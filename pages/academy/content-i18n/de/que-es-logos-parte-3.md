@@ -185,7 +185,7 @@ BESTÄTIGUNG A                    BESTÄTIGUNG B
 (bestätigen / ablehnen / präzisieren)
      └───────────────┬──────────────────┘
                      ▼
-  GEGENSEITIGES VERSTÄNDNIS UND STEELMAN
+                 STEELMAN
                      │
                      ▼
     ÜBEREINSTIMMUNGEN UND UNTERSCHIEDE

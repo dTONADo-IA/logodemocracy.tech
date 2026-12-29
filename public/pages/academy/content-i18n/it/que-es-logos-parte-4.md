@@ -51,24 +51,24 @@ Queste domande costituiscono il nucleo del pensiero collettivo.
 
 ## 14. Stato attuale dello strumento
 
-LOGOS è in sviluppo attivo. Questo documento descrive il protocollo e, allo stesso tempo, ciò che lo strumento fa oggi (versione 0.2.3 dell'interfaccia).
+LOGOS è in sviluppo attivo. Questo documento descrive il protocollo e, allo stesso tempo, ciò che lo strumento fa oggi, in quattro tappe.
 
 **Ciò che funziona già**
 
 - Confrontare due posizioni fino a 5.000 caratteri ciascuna.
 - Ricostruire ogni posizione contrassegnando ciò che è esplicito e ciò che è inferito.
 - La Prova di ricostruzione (confermare, rifiutare o precisare), con correzione e nuova conferma.
-- Comprensione reciproca, steelman, accordi, presupposti condivisi, disaccordi classificati per tipo e convergenze (trovate o possibili).
+- Steelman, accordi, presupposti condivisi, disaccordi classificati per tipo e convergenze (trovate o possibili).
 - Sintesi relazionale e generativa (di soluzione o di problema), presentate come proposte, e domande deliberative.
 - Uno spazio per inviare commenti sul confronto.
 
 **Ciò che non esiste ancora**
 
-- **Convalida della comprensione reciproca e dello steelman** da parte della persona di cui si descrive la posizione. Oggi si convalida solo la ricostruzione iniziale.
+- **Convalida dello steelman** da parte della persona di cui si descrive la posizione. Oggi si convalida solo la ricostruzione iniziale.
 - **Valutazione preliminare se ci sia una base sufficiente per sintetizzare.** Il protocollo prevede che LOGOS possa astenersi dal proporre una sintesi quando il materiale non la sostiene, invece di inventarla. Questa funzione è costruita in un motore più nuovo, ma non è ancora collegata allo strumento. Oggi LOGOS cerca sempre di proporre una sintesi, e chi la legge deve giudicare se il materiale la sostiene.
 - **Un campo apposito per la condizione** delle convergenze possibili.
 - **La modalità di deliberazione**, in cui più persone lavorano su una stessa posizione. Oggi esiste solo il confronto.
-- **Memoria tra sessioni.** Lo strumento non conserva la cronologia di un confronto: lo stato della convalida vive nella schermata mentre la usi.
+- **Memoria tra sessioni.** L'avanzamento di un confronto resta nella scheda del browser, anche se la pagina viene ricaricata. Si perde chiudendo la scheda: LOGOS non conserva una cronologia.
 
 ---
 

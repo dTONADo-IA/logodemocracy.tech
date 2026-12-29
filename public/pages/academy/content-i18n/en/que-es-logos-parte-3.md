@@ -185,7 +185,7 @@ RECONSTRUCTION A                RECONSTRUCTION B
           (confirm / reject / clarify)
         └───────────────┬───────────────┘
                         ▼
-        MUTUAL UNDERSTANDING AND STEELMAN
+                    STEELMAN
                         │
                         ▼
            AGREEMENTS AND DIFFERENCES

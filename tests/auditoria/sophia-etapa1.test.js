@@ -1,0 +1,63 @@
+// Sophia 4.3: una falla nunca se presenta como resultado, y las buenas prácticas no suman puntos. Sin red ni créditos.
+'use strict';
+const test = require('node:test'), assert = require('node:assert/strict');
+const { inyectar, cargar, silenciar } = require('./_dobles');
+let buscar, revisar, pedidos;
+inyectar('modules/vertexClient.js', {
+  async askVertex(prompt, _m, _t, config, etapa) {
+    pedidos.push({ etapa, prompt, config });
+    if (etapa === 'claim_extraction') return '[{"claim_text":"El 10% de los hogares lee","tipo":"estadístico","verificable":true}]';
+    if (etapa === 'semantic_review') return revisar(prompt);
+    return 'Aquí va: {"interpretacion":"i","contexto":"c","observaciones":"o","preguntas_reflexivas":[]} Listo.';
+  },
+  async askVertexWithSearch() { return buscar(); }
+});
+const S = cargar('assets/js/sophiaEngineV4.js'), { evaluate } = cargar('modules/sophiaEvaluationPipeline.js');
+const F = [{ uri: 'https://ejemplo.cl/a', title: 'A' }];
+const bien = () => JSON.stringify({ senales: Array.from({ length: 12 }, (_, i) => ({ n: i + 1, categoria: 'uso_legitimo', confianza: 0.9, explicacion: 'ok' })) });
+async function correr(texto, b, r) { buscar = b; revisar = r || bien; pedidos = []; const s = silenciar(); try { return await evaluate({ text: texto }); } finally { s(); } }
+const T = 'Nuestro gobierno siempre cumple. La ley causa pobreza. El 10% de los hogares lee.';
+
+test('si la búsqueda falla, el hecho queda «no comprobado» y no como evidencia insuficiente', async () => {
+  for (const b of [() => { throw Object.assign(new Error('caída'), { motivo: 'cuota' }); }, () => ({ text: 'no sé', sources: F }), () => ({ text: '{"estado":"verificado"}', sources: [] })]) {
+    const r = await correr(T, b), c = r.confiabilidad_factual;
+    assert.equal(c.claims_no_comprobados.length, 1); assert.equal(c.claims_evidencia_insuficiente.length + c.claims_verificados.length, 0);
+    assert.equal(r.completitud.status, 'partial'); assert.equal(c.estado_verificacion, 'no_realizada');
+    const p = pedidos.find(x => x.etapa === 'gemini_review').prompt;
+    assert.match(p, /VERIFICACIÓN NO REALIZADA/, 'la lectura final se entera de la falla');
+  }
+});
+test('la respuesta con texto alrededor se entiende y conserva fuentes y justificación', async () => {
+  const c = (await correr(T, () => ({ text: 'Claro:\n{"estado":"refutado","justificacion":"Dice otra cosa."}\nFin', sources: F }))).confiabilidad_factual;
+  assert.equal(c.claims_refutados[0].justificacion, 'Dice otra cosa.'); assert.deepEqual(c.claims_refutados[0].fuentes, F);
+});
+test('todas las señales van en una consulta a temperatura cero, y solo se repite por las que faltan', async () => {
+  const uno = await correr(T, () => ({ text: '{"estado":"evidencia_insuficiente"}', sources: [] }));
+  const s = pedidos.filter(x => x.etapa === 'semantic_review'); assert.equal(s.length, 1); assert.equal(s[0].config.temperature, 0);
+  assert.equal(uno.completitud.status, 'complete');
+  let v = 0;
+  const r = await correr(T, () => ({ text: '{"estado":"evidencia_insuficiente"}', sources: [] }), () => v++ ? bien() : '{"senales":[{"n":1,"categoria":"uso_critico","confianza":0.9,"explicacion":"ok"},{"n":2,"categoria":"inventada","confianza":0.9,"explicacion":"x"}]}');
+  assert.equal(v, 2); assert.equal(r.semantic_review[0].revision_semantica.categoria, 'uso_critico');
+  assert.ok(r.semantic_review.every(x => !x.revision_semantica.error_tecnico));
+});
+test('citar una fuente, dar razones o proponer son fortalezas: no suman puntos', () => {
+  const r = S.evaluate('La participación en nuestro gobierno subió según informe del Servel. Propongo mantener el voto porque la participación ayuda.');
+  assert.deepEqual(r.fortalezas.map(x => x.criterio).sort(), ['1.4', '3.1', '5.2']);
+  assert.equal(r.evidencias.length, 0); assert.equal(r.fases.reduce((n, f) => n + f.infracciones.length, 0), 0);
+  for (const x of r.fortalezas) assert.ok(r.definiciones_aplicadas[x.atomo]);
+});
+test('la frase contraria a una buena práctica es un punto por revisar, aunque lleve su propio «no»', () => {
+  const r = S.evaluate('Es seguro que nuestro gobierno ganará. No tienen argumentos. Como era de esperar de esa gente.');
+  assert.deepEqual(r.evidencias.map(x => x.criterio), ['3.2', '4.1', '4.3']); assert.ok(r.evidencias.every(x => x.contraria));
+  assert.equal(S.evaluate('No es seguro que nuestro gobierno gane.').evidencias.length, 0);
+});
+test('«ellos» solo no es un ataque, y «pero» o «es» ya no marcan nada', () => {
+  const r = S.evaluate('Ellos quieren otra ley para nuestro gobierno. El presupuesto es del Estado, sin embargo falta.');
+  assert.equal(r.evidencias.length, 0);
+  for (const c of ['1.1', '3.3']) assert.equal(r.atomos_no_evaluados.find(x => x.criterio === c).motivo, 'criterio_en_rediseno');
+});
+test('una causa solo se marca si ningún dato trata su mismo tema', () => {
+  assert.ok(S.evaluate('La ley causa pobreza en nuestro gobierno.').evidencias.some(x => x.criterio === '2.2'));
+  const r = S.evaluate('La ley causa pobreza en nuestro gobierno. La pobreza subió 4%.');
+  assert.ok(!r.evidencias.some(x => x.criterio === '2.2')); assert.ok(r.senales_descartadas.some(x => x.motivo === 'con_dato'));
+});

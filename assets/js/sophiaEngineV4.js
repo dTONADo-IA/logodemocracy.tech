@@ -14,7 +14,15 @@
 })(typeof self !== 'undefined' ? self : this, function () {
   'use strict';
 
-  var VERSION = '4.2';
+  var VERSION = '4.3';
+
+  /* Qué significa que se active cada criterio. Los demás marcan un punto por revisar.
+     FORTALEZA: la frase muestra una buena práctica; su frase contraria es un punto por revisar.
+     EN_REDISENO: sus palabras son demasiado comunes («pero», «es»): no se usan hasta tener mejores reglas. */
+  var FORTALEZA = ['1.2', '1.4', '3.1', '3.2', '3.4', '4.1', '4.3', '5.2', '5.3', '5.4'];
+  var EN_REDISENO = ['1.1', '3.3'];
+  /* Frases contrarias que no bastan por sí solas para marcar algo. */
+  var CONTRARIA_NO_BASTA = ['ellos', 'ad hominem', 'redefinimos'];
 
   /* Busca una palabra o frase completa: «genera» no está en «general», ni «es» en «nuestro».
      Admite el plural y la tercera persona plural («datos», «generan») si la última palabra tiene 4 letras o más. */
@@ -761,16 +769,23 @@
    */
   function listUnevaluatedAtoms(perfilPrimario) {
     return Object.keys(ATOM_DICTIONARY).filter(function (atomId) {
-      var ind = getProfileForAtom(ATOM_DICTIONARY[atomId], perfilPrimario).indicadores;
-      return !ind || ind.length === 0;
+      if (EN_REDISENO.indexOf(ATOM_DICTIONARY[atomId].criterio) !== -1) return true;
+      var p = getProfileForAtom(ATOM_DICTIONARY[atomId], perfilPrimario);
+      return !(p.indicadores || []).length && !contrariasDe(ATOM_DICTIONARY[atomId], p).length;
     }).map(function (atomId) {
       return {
         atomo: atomId,
         criterio: ATOM_DICTIONARY[atomId].criterio,
         estado: 'no_evaluable',
-        motivo: 'sin_indicadores_para_este_tipo_de_texto'
+        motivo: EN_REDISENO.indexOf(ATOM_DICTIONARY[atomId].criterio) !== -1 ? 'criterio_en_rediseno' : 'sin_indicadores_para_este_tipo_de_texto'
       };
     });
+  }
+
+  /* Frases que contradicen una buena práctica («es seguro que», «se dice que»). */
+  function contrariasDe(atom, perfilData) {
+    if (FORTALEZA.indexOf(atom.criterio) === -1) return [];
+    return (perfilData.contraindicadores || []).filter(function (c) { return CONTRARIA_NO_BASTA.indexOf(c) === -1; });
   }
 
   function evaluateAtomsInContext(segments, perfilPrimario) {
@@ -780,7 +795,9 @@
     Object.keys(ATOM_DICTIONARY).forEach(function (atomId) {
       var atom = ATOM_DICTIONARY[atomId];
       var perfilData = getProfileForAtom(atom, perfilPrimario);
-      if (!perfilData.indicadores || perfilData.indicadores.length === 0) return;
+      if (EN_REDISENO.indexOf(atom.criterio) !== -1) return;
+      var esFortaleza = FORTALEZA.indexOf(atom.criterio) !== -1, contrarias = contrariasDe(atom, perfilData);
+      if (!(perfilData.indicadores || []).length && !contrarias.length) return;
 
       segments.forEach(function (seg) {
         // Obtener análisis contextual del segmento
@@ -789,7 +806,15 @@
         // Buscar indicadores que deban activarse según el contexto
         var indicadorActivado = null;
         var descartePorContexto = null;
-        for (var i = 0; i < perfilData.indicadores.length; i++) {
+        // Primero la frase contraria: si está, la buena práctica no se cumple en este segmento.
+        var contraria = null;
+        for (var k = 0; k < contrarias.length && !contraria; k++) {
+          // Un «no» o «sin» que es parte de la frase no la niega.
+          var propia = /(^|\s)(no|sin|nadie|ningún)(\s|$)/.test(contrarias[k]);
+          if (resolveIndicator(contrarias[k], seg, propia ? Object.assign({}, context, { negated: false }) : context, perfilData) === 'activa') contraria = contrarias[k];
+        }
+        if (contraria) indicadorActivado = contraria;
+        for (var i = 0; !contraria && i < perfilData.indicadores.length; i++) {
           var ind = perfilData.indicadores[i];
           var resolucion = resolveIndicator(ind, seg, context, perfilData);
           if (resolucion === 'activa') {
@@ -826,7 +851,7 @@
         // Verificar contraindicadores con el mismo criterio contextual
         var contraindicadorActivo = false;
         var contraindicador = null;
-        if (perfilData.contraindicadores && perfilData.contraindicadores.length > 0) {
+        if (!esFortaleza && perfilData.contraindicadores && perfilData.contraindicadores.length > 0) {
           for (var c = 0; c < perfilData.contraindicadores.length; c++) {
             var ci = perfilData.contraindicadores[c];
             // Para contraindicadores, también aplicamos filtro contextual
@@ -852,7 +877,18 @@
           });
         }
 
+        // Una causa solo se marca si ningún dato del texto trata su mismo tema.
+        if (atom.criterio === '2.2' && !contraindicadorActivo && segments.some(function (s) { return s.funciones.indexOf('dato') !== -1 && (s === seg || compartenTema(s, seg)); })) {
+          descartadas.push({
+            id_senal: atom.criterio + ':' + seg.indice, atomo: atomId, criterio: atom.criterio, segmento_indice: seg.indice, fragmento: seg.texto,
+            indicador: indicadorActivado, posicion: ubicar(indicadorActivado), posicion_segmento: { inicio: seg.inicio, fin: seg.fin }, motivo: 'con_dato'
+          });
+          return;
+        }
+
         observaciones.push({
+          clase: esFortaleza && !contraria ? 'fortaleza' : 'por_revisar',
+          contraria: !!contraria,
           id_senal: atom.criterio + ':' + seg.indice,
           atomo: atomId,
           criterio: atom.criterio,
@@ -903,7 +939,9 @@
     return Object.keys(ta).some(function (k) { return tb[k]; });
   }
 
-  function evaluateInferentialRoutes(segments) {
+  /* yaMarcados: criterios que ya marcaron un punto. El mismo hallazgo no se cuenta dos veces. */
+  function evaluateInferentialRoutes(segments, yaMarcados) {
+    yaMarcados = yaMarcados || {};
     var presentes = {};
     ROUTE_SEQUENCE.forEach(function (step) { presentes[step] = false; });
 
@@ -943,7 +981,7 @@
       penalizacion_ruta += 15;
     }
 
-    if (presentes.generalizacion && !presentes.dato) {
+    if (presentes.generalizacion && !presentes.dato && !yaMarcados['2.3']) {
       saltos.push({
         tipo: 'generalizacion_sin_dato',
         descripcion: 'Se detectó generalización sin segmentos de dato que la respalden.',
@@ -952,7 +990,10 @@
       penalizacion_ruta += 10;
     }
 
-    if (presentes.causal && !presentes.dato) {
+    // «Porque» da una razón (es una fortaleza): por sí solo no es una causa sin dato.
+    var causas = FUNCTION_MARKERS.causal.filter(function (m) { return m !== 'porque'; });
+    var hayCausa = segments.some(function (s) { return causas.some(function (m) { return donde(s.texto.toLowerCase(), m) !== -1; }); });
+    if (hayCausa && !presentes.dato && !yaMarcados['2.2']) {
       saltos.push({
         tipo: 'causalidad_sin_dato',
         descripcion: 'Se afirma causalidad sin segmentos de dato que la sustenten en el documento.',
@@ -992,8 +1033,15 @@
 
   function scoreEngine(observaciones, rutaEval) {
     var porCriterio = {};
+    var fortalezas = [];
     observaciones.forEach(function (obs) {
       if (obs.mitigado_por_contraindicador) return;
+      // Una fortaleza se informa aparte: nunca suma al conteo.
+      if (obs.clase === 'fortaleza') {
+        fortalezas.push({ id_senal: obs.id_senal, atomo: obs.atomo, criterio: obs.criterio, fase: obs.fase, perfil: obs.perfil, fragmento: obs.fragmento, segmento_indice: obs.segmento_indice,
+          posicion_segmento: obs.posicion_segmento, indicador_activado: obs.indicador_activado, posicion_indicador: obs.posicion_indicador });
+        return;
+      }
       porCriterio[obs.criterio] = porCriterio[obs.criterio] || [];
       porCriterio[obs.criterio].push(obs);
     });
@@ -1023,6 +1071,7 @@
           perfil: obs.perfil,
           fragmento: obs.fragmento,
           segmento_indice: obs.segmento_indice,
+          contraria: obs.contraria,
           posicion_segmento: obs.posicion_segmento,
           indicador_activado: obs.indicador_activado,
           posicion_indicador: obs.posicion_indicador,
@@ -1080,7 +1129,7 @@
     else if (nivel3Count >= 3) riesgo = 'Alta Fragilidad';
     else if (nivel3Count >= 2) riesgo = 'Atención';
 
-    return { fases: fases, evidencias: evidencias, riesgo: riesgo };
+    return { fases: fases, evidencias: evidencias, fortalezas: fortalezas, riesgo: riesgo };
   }
 
   /* ═══════════════════════════════════════════════════════════
@@ -1094,13 +1143,15 @@
     var segmentos = segmentText(text);
     var perfil = clasificacion.naturaleza_primaria;
     var deteccion = evaluateAtomsInContext(segmentos, perfil);
-    var rutaEval = evaluateInferentialRoutes(segmentos);
+    var yaMarcados = {};
+    deteccion.observaciones.forEach(function (o) { if (o.clase !== 'fortaleza' && !o.mitigado_por_contraindicador) yaMarcados[o.criterio] = true; });
+    var rutaEval = evaluateInferentialRoutes(segmentos, yaMarcados);
     var scoring = scoreEngine(deteccion.observaciones, rutaEval);
 
     // Definiciones realmente aplicadas: viajan con el informe para que siga
     // siendo interpretable aunque el diccionario cambie después.
     var definiciones = {};
-    scoring.evidencias.forEach(function (ev) {
+    scoring.evidencias.concat(scoring.fortalezas).forEach(function (ev) {
       if (!definiciones[ev.atomo]) definiciones[ev.atomo] = describeAtom(ev.atomo, perfil);
     });
 
@@ -1113,6 +1164,7 @@
       rutas_evaluadas: rutaEval,
       fases: scoring.fases,
       evidencias: scoring.evidencias,
+      fortalezas: scoring.fortalezas,
       riesgo: scoring.riesgo,
       // Trazabilidad: no interviene en el conteo ni en el riesgo.
       definiciones_aplicadas: definiciones,
