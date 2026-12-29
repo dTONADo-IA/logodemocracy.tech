@@ -41,7 +41,10 @@ const OFICIALES = {
   'cne.cl': ['Comisión Nacional de Energía', 'Calcula las tarifas de la luz.'], 'sec.cl': ['Superintendencia de Electricidad y Combustibles', 'Fiscaliza a las empresas de luz y de gas.'], 'energia.gob.cl': ['Ministerio de Energía', 'Dirige la política de energía.'],
   'sernac.cl': ['Sernac', 'Defiende a las personas como consumidoras.'], 'fne.gob.cl': ['Fiscalía Nacional Económica', 'Investiga acuerdos y abusos entre empresas.'], 'cmfchile.cl': ['Comisión para el Mercado Financiero', 'Fiscaliza bancos, seguros y empresas.'],
   'spensiones.cl': ['Superintendencia de Pensiones', 'Fiscaliza a las AFP.'], 'supereduc.cl': ['Superintendencia de Educación', 'Fiscaliza los colegios.'], 'dt.gob.cl': ['Dirección del Trabajo', 'Fiscaliza las condiciones de trabajo.'],
-  'minvu.gob.cl': ['Ministerio de Vivienda', 'Dirige la política de vivienda.'], 'dipres.gob.cl': ['Dirección de Presupuestos', 'Dice en qué se gasta la plata pública.'], 'consejotransparencia.cl': ['Consejo para la Transparencia', 'Obliga a los organismos a entregar información pública.']
+  'minvu.gob.cl': ['Ministerio de Vivienda', 'Dirige la política de vivienda.'], 'dipres.gob.cl': ['Dirección de Presupuestos', 'Dice en qué se gasta la plata pública.'], 'consejotransparencia.cl': ['Consejo para la Transparencia', 'Obliga a los organismos a entregar información pública.'],
+  'mercadopublico.cl': ['Mercado Público', 'Publica qué compra el Estado, a quién y a qué precio.'], 'chilecompra.cl': ['ChileCompra', 'Administra las compras del Estado.'], 'tdlc.cl': ['Tribunal de la Libre Competencia', 'Juzga los acuerdos y abusos entre empresas.'],
+  'sii.cl': ['Servicio de Impuestos Internos', 'Cobra y fiscaliza los impuestos.'], 'bcentral.cl': ['Banco Central', 'Publica los datos de la economía.'], 'servel.cl': ['Servicio Electoral', 'Publica quién aporta plata a las campañas.'], 'infoprobidad.cl': ['InfoProbidad', 'Publica los bienes e intereses que declaran las autoridades.'],
+  'diariooficial.interior.gob.cl': ['Diario Oficial', 'Publica las leyes, los decretos y los nombramientos.'], 'minsegpres.gob.cl': ['Ministerio Secretaría General de la Presidencia', 'Lleva la relación del Gobierno con el Congreso y fija las urgencias.'], 'presidencia.cl': ['Presidencia', 'Publica los anuncios del Presidente.'], 'gob.cl': ['Gobierno de Chile', 'Publica los anuncios y programas del Gobierno.']
 };
 const ESTUDIOS = {
   'cepal.org': ['CEPAL', 'Comisión de Naciones Unidas que estudia América Latina. Sirve para comparar a Chile con la región.'], 'uchile.cl': ['Universidad de Chile'], 'uc.cl': ['Universidad Católica'], 'usach.cl': ['Universidad de Santiago'], 'udec.cl': ['Universidad de Concepción'],
@@ -57,6 +60,8 @@ const POR_PRENSA = 'La prensa cuenta qué pasó y a quién nombrar. Es la pista,
 function fuenteDe(url) {
   let h = ''; try { h = new URL(url).hostname.replace(/^www\./, '').toLowerCase(); } catch (e) { return null; }
   const de = t => Object.keys(t).filter(d => h === d || h.endsWith('.' + d)).sort((a, b) => b.length - a.length)[0], o = de(OFICIALES), e = de(ESTUDIOS);
+  // La edición española de El País cuenta otro país: solo sirve su sección de Chile.
+  if (/(^|\.)elpais\.com$/.test(h) && !/^https?:\/\/(www\.)?elpais\.com\/(chile|noticias\/chile)\//.test(url)) return null;
   if (o) return { clase: 'oficial', medio: OFICIALES[o][0], porque: OFICIALES[o][1] };
   // Las noticias que publica una universidad también son una pista hacia el estudio: se dice de quién vienen.
   if (e) return { clase: 'estudio', medio: ESTUDIOS[e][0], porque: ESTUDIOS[e][1] || POR_ESTUDIO };
@@ -99,22 +104,39 @@ const PLAN = {
   // Antes de que estallara: quién avisó.
   antes: { arma: c => [c.empresa || c.caso, c.empresa && c.lugar, c.materias, 'informe denuncia advirtió'], atras: 1100, medios: 'prensa', n: 8, trata: true },
   responde: { arma: c => [c.empresa || c.caso, c.faena || c.lugar, 'empresa responde explica causa comunicado'], atras: 120, medios: 'prensa', n: 7, trata: true },
-  control: { arma: c => [c.organismo, c.empresa || c.caso, c.faena, 'formula cargos ordena medidas fiscalización'], medios: 'todo', n: 9, trata: true },
-  vigila: { arma: c => ['Contraloría investiga fiscalización', c.organismo, c.empresa || c.caso, c.empresa && c.lugar], medios: 'todo', n: 6, trata: true },
+  // Lo que hicieron las mismas personas en esos días, aunque no hable del caso.
+  cerca: { arma: c => [c.empresa || c.organismo, c.empresa ? 'ministra ministro reunión autoriza solicitud firma' : 'reunión resolución firma anuncia'], medios: 'prensa', n: 7, trata: true, rango: true, aparte: true },
   estudio: { arma: c => [c.lugar || c.caso, c.materias, 'estudio muestras resultados'], medios: 'estudio', n: 7, trata: true },
   pedido: { cola: '', medios: 'todo', n: 8 }
 };
+// Las fuentes propias de cada tipo de puzzle. Pocas y elegidas: con todas a la vez se pierden la IA y la persona.
+const PUZZLES = {
+  control: { base: { sitios: ['sma.gob.cl', 'dga.mop.gob.cl', 'sea.gob.cl', 'sernageomin.cl', 'siss.gob.cl', 'sec.cl', 'superdesalud.gob.cl', 'spensiones.cl', 'dt.gob.cl', 'sernac.cl'], arma: c => [c.organismo, c.empresa || c.caso, c.faena, 'formula cargos ordena medidas fiscalización'] },
+    base2: { sitios: ['contraloria.cl', 'camara.cl', 'senado.cl', 'consejotransparencia.cl'], arma: c => ['Contraloría investiga fiscalización', c.organismo, c.empresa || c.caso, c.empresa && c.lugar] } },
+  dinero: { base: { sitios: ['mercadopublico.cl', 'chilecompra.cl', 'dipres.gob.cl', 'cmfchile.cl', 'contraloria.cl', 'sii.cl'], arma: c => [c.empresa, c.caso, 'contrato licitación millones pagos ganancias'] },
+    base2: { sitios: ['cne.cl', 'fne.gob.cl', 'tdlc.cl', 'bcentral.cl', 'energia.gob.cl', 'dipres.gob.cl'], arma: c => [c.caso, c.organismo, 'decreto decidió quién paga'] } },
+  ley: { base2: { sitios: ['camara.cl', 'senado.cl', 'bcn.cl', 'minsegpres.gob.cl'], arma: c => [c.caso, 'proyecto de ley a favor en contra críticas gremio'] } },
+  promesa: { base: { sitios: ['presidencia.cl', 'gob.cl', 'minsal.cl', 'minvu.gob.cl', 'mop.gob.cl', 'dipres.gob.cl'], arma: c => [c.caso, 'anunció compromiso meta plazo'] },
+    base2: { sitios: ['dipres.gob.cl', 'contraloria.cl', 'consejotransparencia.cl', 'camara.cl', 'senado.cl'], arma: c => [c.caso, 'balance avance cumplimiento cifras'] } },
+  reuniones: { base: { sitios: ['sea.gob.cl', 'diariooficial.interior.gob.cl', 'mma.gob.cl', 'energia.gob.cl', 'infoprobidad.cl', 'contraloria.cl'], arma: c => [c.empresa || c.caso, c.organismo, 'resolución autoriza solicitud decreto'] },
+    base2: { sitios: ['camara.cl', 'senado.cl', 'infoprobidad.cl'], arma: c => [c.empresa || c.caso, 'reunión lobby audiencia ministro acta'] } }
+};
+// El plan de una búsqueda: las comunes a todos los puzzles, o las propias del tipo elegido.
+function planDe(b) {
+  const t = String(b && b.tipo); if (Object.hasOwn(PLAN, t)) return PLAN[t];
+  const z = Object.hasOwn(PUZZLES, String(b && b.puzzle)) && PUZZLES[b.puzzle]; return z && Object.hasOwn(z, t) ? { ...z[t], medios: 'propios', n: 9, trata: true } : null;
+}
 async function buscar(b, { permitir = async () => true, hoy = new Date().toISOString().slice(0, 10) } = {}) {
-  const P = Object.hasOwn(PLAN, String(b && b.tipo)) && PLAN[b.tipo]; if (!P) throw mal('Esa búsqueda no existe.');
+  const P = planDe(b); if (!P) throw mal('Esa búsqueda no existe.');
   const caso = limpio(b.caso, 90), pregunta = limpio(b.pregunta, 300), empresa = limpio((Array.isArray(b.empresas) ? b.empresas : [])[0], 60), pedido = limpio(b.pedido, 200); if (pregunta.length < 5) throw mal('Falta tu inquietud.');
   if (b.tipo === 'pedido' && pedido.length < 4) throw mal('Escribe qué quieres que busque.');
   if (!process.env.TAVILY_API_KEY) throw Object.assign(new Error('El buscador no está configurado.'), { status: 503 });
   if (!await permitir()) throw Object.assign(new Error('Se agotaron las búsquedas de este mes. Vuelven el día 1.'), { status: 429 });
   const nucleo = caso || pregunta, k = b.claves && typeof b.claves === 'object' ? b.claves : {}, c = { caso: nucleo, empresa: empresa || limpio(k.empresa, 60), faena: limpio(k.faena, 60), lugar: limpio(k.lugar, 60), organismo: limpio(k.organismo, 80), materias: (Array.isArray(k.materias) ? k.materias : []).slice(0, 3).map(x => limpio(x, 30)).join(' ') };
-  const q = palabras((P.arma ? P.arma(c) : [contiene(nucleo, empresa) ? '' : empresa, b.tipo === 'pedido' ? pedido : '', nucleo, P.cola]).filter(Boolean).join(' '), 18), tema = [pregunta, caso, c.empresa, c.faena, c.lugar, c.materias, pedido].join(' '), nombres = propios([c.lugar, c.faena, c.empresa, b.claves ? '' : caso]);
-  const hasta = b.tipo === 'antes' && real(String(b.hasta)) && b.hasta < hoy ? b.hasta : hoy, dominios = P.medios === 'prensa' ? prensa.MEDIOS_CL : P.medios === 'oficial' ? Object.keys(OFICIALES) : P.medios === 'estudio' ? Object.keys(ESTUDIOS) : [...new Set(prensa.MEDIOS_CL.concat(Object.keys(OFICIALES)))];
-  const crudos = await tavily({ q, dominios, n: P.n, ...(P.atras ? { desde: prensa.sumarDias(hoy, -P.atras), hasta } : {}) }), vistos = new Set();
-  const l = crudos.filter(a => a && a.title && /^https?:\/\//.test(a.url || '') && !vistos.has(a.url) && vistos.add(a.url)).map(a => ({ a, f: fuenteDe(a.url) })).filter(o => o.f && (P.medios === 'prensa' || P.medios === 'todo' || o.f.clase === P.medios)).slice(0, 7);
+  const q = palabras((P.arma ? P.arma(c) : [contiene(nucleo, empresa) ? '' : empresa, b.tipo === 'pedido' ? pedido : '', nucleo, P.cola]).filter(Boolean).join(' '), 18), tema = [pregunta, caso, c.empresa, c.faena, c.lugar, c.materias, pedido].join(' '), nombres = propios(P.aparte ? [c.empresa || c.organismo] : [c.lugar, c.faena, c.empresa, b.claves ? '' : caso.replace(/^\S+\s*/, '')]), raices = [...new Set(_tokens(pregunta + ' ' + caso))];
+  const hasta = b.tipo === 'antes' && real(String(b.hasta)) && b.hasta < hoy ? b.hasta : hoy, dominios = P.medios === 'prensa' ? prensa.MEDIOS_CL : P.medios === 'oficial' ? Object.keys(OFICIALES) : P.medios === 'estudio' ? Object.keys(ESTUDIOS) : P.medios === 'propios' ? P.sitios.concat(prensa.MEDIOS_CL) : [...new Set(prensa.MEDIOS_CL.concat(Object.keys(OFICIALES)))];
+  const crudos = await tavily({ q, dominios, n: P.n, ...(P.rango && real(String(b.desde)) && real(String(b.hasta)) && b.desde < b.hasta ? { desde: b.desde, hasta: b.hasta < hoy ? b.hasta : hoy } : P.atras ? { desde: prensa.sumarDias(hoy, -P.atras), hasta } : {}) }), vistos = new Set();
+  const l = crudos.filter(a => a && a.title && /^https?:\/\//.test(a.url || '') && !vistos.has(a.url) && vistos.add(a.url)).map(a => ({ a, f: fuenteDe(a.url) })).filter(o => o.f && (P.medios === 'prensa' || P.medios === 'todo' || P.medios === 'propios' || o.f.clase === P.medios)).slice(0, 7);
   // Se abre cada página: ahí están el texto completo y la fecha verdadera. El buscador a veces se equivoca de fecha hasta en un año.
   const docs = await Promise.all(l.map(async ({ a, f }, i) => {
     let pag = null; try { pag = await conPlazo(enlace.leer(a.url), 11000); } catch (e) { /* un PDF, un muro o un sitio lento: queda el texto del buscador */ }
@@ -124,11 +146,14 @@ async function buscar(b, { permitir = async () => true, hoy = new Date().toISOSt
     const enTexto = f.clase === 'prensa' ? null : fechaDeTexto(completo, hoy), propia = (pag && pag.fecha) || prensa._fechaDeEnlace(a.url) || enTexto;
     let fecha = propia || (real(delBuscador) && delBuscador <= hoy ? delBuscador : null), anio = false;
     if (!fecha && f.clase !== 'prensa') { const y = anioDeTexto(completo, hoy); if (y) { fecha = y + '-01-01'; anio = true; } }
-    const titulo = limpio((pag && pag.titulo) || a.title, 220), veces = nombres.reduce((n, x) => n + junto(texto).split(x).length - 1, 0), nombra = nombres.some(x => junto(titulo).includes(x));
-    if (P.trata && nombres.length && !nombra && veces < 2) return null;
+    const titulo = limpio((pag && pag.titulo) || a.title, 220), veces = nombres.reduce((n, x) => n + junto(texto).split(x).length - 1, 0), junta = t => { const w = new Set(_tokens(t)); return raices.filter(x => w.has(x)).length; }, nombra = nombres.length ? nombres.some(x => junto(titulo).includes(x)) : junta(titulo) >= Math.min(2, raices.length);
+    // Un estudio habla del problema y no siempre nombra el caso.
+    if (P.trata && !nombra && (nombres.length ? veces < 2 : junta(texto) < Math.min(3, raices.length)) && !(f.clase === 'estudio' && junta(titulo + ' ' + texto) >= Math.min(3, raices.length))) return null;
     return { titulo, nombra, url: a.url, ...f, fecha, anio, confirmada: !!propia || anio, abierta: !!pag, texto, orden: i };
   }));
-  return { q, docs: docs.filter(d => d && d.fecha && d.texto.length > 80 && d.fecha <= hoy) };
+  // Dónde se buscó, para decirlo en pantalla aunque no haya nada.
+  const sitios = P.medios === 'propios' ? P.sitios : P.medios === 'estudio' ? ['cepal.org', 'uchile.cl', 'uc.cl', 'scielo.cl', 'cepchile.cl', 'espaciopublico.cl'] : [];
+  return { q, sitios: [...new Set(sitios.map(d => (OFICIALES[d] || ESTUDIOS[d])[0]))], docs: docs.filter(d => d && d.fecha && d.texto.length > 80 && d.fecha <= hoy) };
 }
 
 /* ---------- Leer ---------- */
@@ -143,10 +168,25 @@ const PIDE = /(?<!\p{L})(solicit|pid[eióa]|pedir|exig|insta(?!l)|exhort|requier
 // Si alguien pide algo, la frase tiene que partir por quien lo pide.
 const empieza = (t, quien) => { const w = plano(quien).split(/[^a-z0-9ñ]+/).filter(x => x.length > 3 || (x.length > 2 && quien.includes(x.toUpperCase())))[0]; const m = t.match(PIDE); return !!w && !!m && plano(t.slice(0, m.index)).includes(w); };
 function cambia(t, cita, quien = '') { return (CUIDADO.test(cita) && !CUIDADO.test(t)) || NIEGA.test(cita) !== NIEGA.test(t) || (PIDE.test(cita) && !PIDE.test(t)) || (PIDE_A.test(cita) && !(PIDE.test(t) && quien && empieza(t, quien))) || (/denunci\p{L}* (a|al) /iu.test(t) && esAutoridad(t)); }
-function simple(t, suya, cita, quien) { return !cambia(t, cita === undefined ? suya : cita, quien) && t.length >= 15 && t.length <= 170 && !/[?¿]/.test(t) && limpia(t) && !PROHIBIDAS.test(t) && !deduce(t) && !acusa(t, suya) && !reparo(t, suya + ' ' + organismos()) && !cifraAjena(t, suya); }
+// Nadie puede aparecer en la idea si no está en la cita: ni una persona, ni un organismo, ni una empresa.
+const SIGLAS = { sma: 'superintendencia del medio ambiente', dga: 'dirección general de aguas', cne: 'comisión nacional de energía', sec: 'superintendencia de electricidad y combustibles', cgr: 'contraloría general de la república', mma: 'ministerio del medio ambiente', mop: 'ministerio de obras públicas', minsal: 'ministerio de salud', siss: 'superintendencia de servicios sanitarios', sea: 'servicio de evaluación ambiental', fne: 'fiscalía nacional económica', cmf: 'comisión para el mercado financiero', ges: 'garantías explícitas en salud', indh: 'instituto nacional de derechos humanos', utm: 'unidades tributarias mensuales', uta: 'unidades tributarias anuales' };
+function ajenos(t, cita) {
+  const c = ' ' + junto(cita) + Object.keys(SIGLAS).filter(k => junto(cita).includes(' ' + k + ' ')).map(k => junto(SIGLAS[k])).join('') + Object.keys(SIGLAS).filter(k => contiene(cita, SIGLAS[k])).map(k => ' ' + k + ' ').join('');
+  const w = String(t).split(/[^\p{L}\d]+/u).filter(Boolean), raro = x => x.length > 2 && !c.includes(' ' + plano(x)) && !(x.length > 5 && c.includes(' ' + plano(x).slice(0, 5)));
+  if (w.slice(1).some(x => /^\p{Lu}/u.test(x) && raro(x))) return true;
+  return esAutoridad(t) && !esAutoridad(cita) && !/(?<!\p{L})(gobierno|autoridad)/iu.test(cita);
+}
+function simple(t, suya, cita, quien) { return !ajenos(t, cita === undefined ? suya : cita) && !cambia(t, cita === undefined ? suya : cita, quien) && t.length >= 15 && t.length <= 170 && !/[?¿]/.test(t) && limpia(t) && !PROHIBIDAS.test(t) && !deduce(t) && !acusa(t, suya) && !reparo(t, suya + ' ' + organismos()) && !cifraAjena(t, suya); }
 function leer(b) {
   const tema = temaDe(b), docs = H._noticiasDe(b.docs, 3, 1800); if (!docs.length) return { eventos: [] };
-  return pedir('simple', 'clio_per_leer', `Eres periodista en Chile y quieres saber quién debía controlar un problema y qué hizo. Lees unos pocos textos y anotas hechos.
+  const aparte = limpio(b.aparte, 90);
+  return pedir('simple', 'clio_per_leer', aparte ? `Eres periodista en Chile. Buscas qué hicieron en esos días ${aparte} y las autoridades que se relacionan con ella, AUNQUE no tenga que ver con el tema: reuniones, permisos, firmas, resoluciones, nombramientos, anuncios.
+De cada texto anota hasta 3 hechos concretos, con quién y cuándo. Si el texto dice que un acta o un registro NO menciona algo, anótalo también.
+- "texto": su id.
+- "cita": la frase COPIADA letra por letra, de 25 a 280 letras, que se entienda sola.
+- "cuando": la fecha en que pasó, solo si está escrita en la cita: AAAA, AAAA-MM o AAAA-MM-DD. Si no, "".
+- "quien": quién lo hizo o lo dijo, copiado tal cual, o "".
+Responde SOLO con JSON: {"hechos":[{"texto":"N1","cita":"...","cuando":"2025-06-02","quien":"..."}]}` : `Eres periodista en Chile y quieres saber quién debía controlar un problema y qué hizo. Lees unos pocos textos y anotas hechos.
 De cada texto anota hasta 3 hechos que traten del tema. Busca sobre todo: cuándo empezó el problema; quién avisó antes y cuándo; qué hizo o decidió cada autoridad, y cuándo; qué responde o alega la empresa u organismo señalado, con sus palabras; qué se midió y qué resultado dio.
 No anotes cargos ni currículums de personas, reuniones, homenajes, llamados ni opiniones generales.
 - "texto": su id.
@@ -159,7 +199,7 @@ Responde SOLO con JSON: {"hechos":[{"texto":"N1","cita":"...","cuando":"2025-06-
 }
 const eventosDe = l => H._eventosDe(l, TIPOS, 60).map(e => { const o = l.find(x => x && x.id === e.id); return { ...e, que: limpio(o.que, 200), clase: ['oficial', 'estudio', 'prensa', 'registro'].includes(o.clase) ? o.clase : 'prensa', medio: limpio(o.medio, 80) }; });
 const lineas = l => l.map(e => `${e.id} [${H._base.cuando(e)}; ${e.medio}${e.quien ? '; ' + e.quien : ''}] ${corta(e.cita, 240)}`).join('\n');
-const HABLA = /(?<!\p{L})(se[ñn]al|asegur|expli|atribu|sostuv|sostien|indic|afirm|nieg|neg[óo]|respond|inform|aclar|dij|dice|plante|coment|recalc|reiter|detall|descart|argument|aleg)|[«"“]/iu;
+const HABLA = /(?<!\p{L})(se[ñn]al|asegur|expli|atribu|sostuv|sostien|indic|afirm|nieg|neg[óo]|respond|inform|aclar|dij|dice|plante|coment|recalc|reiter|detall|anunci|acat|reconoc|pidi[óo] disculpas|descart|argument|aleg)|[«"“]/iu;
 // Habla ella misma: un verbo de decir, o «según» seguido de su nombre. «Según los vecinos» es la voz de otros.
 const habla = e => { const m = e.cita.match(/(?<!\p{L})seg[uú]n (?!(se |lo |han? |hab[ií]an? |su |sus |un comunicado|el comunicado)|\p{L}+(ó|aron|ieron|a|an) )(.{3,70})/iu); return m ? contiene(m[m.length - 1], e.quien) || contiene(e.quien, m[m.length - 1].split(/[,.;]/)[0]) : HABLA.test(e.cita); };
 const MIDE = /(?<!\p{L})(estudio|investigaci[oó]n|muestra|muestreo|midi|medici|analiz|an[áa]lisis|concentraci|tesis|resultado|evidencia|registr|encontr|detect|conclu)/iu;
@@ -168,7 +208,9 @@ const curriculo = t => /(?<!\p{L})(m[eé]dic[ao]|doctora?|acad[eé]mic[ao]|profe
 function leerTipos(j, l, empresas = []) {
   const t = j.tipos && typeof j.tipos === 'object' ? j.tipos : null; if (!t || !l.some(e => TIPOS.includes(t[e.id]) || t[e.id] === 'ajeno')) return null;
   return { tipos: Object.fromEntries(l.map(e => { const x = t[e.id]; 
-    if (curriculo(e.cita)) return [e.id, 'ajeno'];
+    if (curriculo(e.cita)) return [e.id, 'nada'];
+    // Lo que hace o anuncia la parte señalada no es una acción de la autoridad, aunque responda a una.
+    if (x === 'accion' && empresas.some(m => !esAutoridad(m) && (esDe(e.quien, m) || plano(e.cita).trim().startsWith(plano(m).slice(0, 12))))) return [e.id, habla(e) ? 'version' : 'hecho'];
     // «Versión» es solo lo que declara la propia parte señalada. Lo que otros cuentan que hizo es un hecho.
     if (x === 'version' && esAutoridad(e.quien) && SOLO_AUTORIDAD.test(e.cita)) return [e.id, 'accion'];
     if (x === 'version' && !(e.quien && habla(e) && (!empresas.length || empresas.some(m => esDe(e.quien, m)) || esAutoridad(e.quien)))) return [e.id, 'hecho'];
@@ -199,44 +241,48 @@ function ideas(b) {
   const tema = temaDe(b), l = eventosDe(b.eventos).slice(0, 10); if (!l.length) return { ideas: {} };
   return pedir('principal', 'clio_per_ideas', `Escribes la idea fuerza de unas fichas para personas que no conocen el caso. Cada ficha tiene una cita. Escribe UNA frase de 6 a 16 palabras que se entienda sola: quién hizo, dijo o midió qué.
 - Con palabras que entienda tu vecina, y con el nombre del organismo en vez de su sigla.
-- Solo lo que dice la cita. No agregues datos, causas ni opiniones.
+- Solo lo que dice la cita. No agregues datos, causas ni opiniones. Si la cita no dice QUIÉN lo hizo, tu frase tampoco lo dice: «Se habría impedido la fiscalización».
+- Los números, los decretos y las leyes van tal como están escritos: 8T, 7,1%.
 - Conserva «presunto», «habría» y «podría», y los «no». Si alguien le PIDE algo a otro, parte por quien lo pide.
 Responde SOLO con JSON, con todos los ids: {"ideas":{"E1":"..."}}`, `Tema: ${tema}\nFichas:\n${lineas(l)}`, j => leerIdeas(j, l, tema), 1000);
 }
 
 /* ---------- La revisión del hilo que armó la persona ---------- */
-const OBS = ['contradiccion', 'logica', 'falta', 'fuerte'], sabida = e => `${H._base.cuando(e)} ${e.medio} ${e.quien} ${e.cita} ${e.que}`;
+const OBS = ['sospecha', 'contradiccion', 'logica', 'falta', 'fuerte'], sabida = e => `${H._base.cuando(e)} ${e.medio} ${e.quien} ${e.cita} ${e.que}`;
 function leerObservar(j, hilo, mesa, veo, tema) {
   if (!Array.isArray(j.observaciones)) return null;
   const enHilo = new Set(hilo.map(e => e.id)), enMesa = new Set(mesa.map(e => e.id)), todo = [tema, veo].concat(hilo.concat(mesa).map(sabida)).join(' ') + ' ' + organismos(), vistas = new Set(), out = [];
   for (const o of j.observaciones.slice(0, 7)) {
     const t = limpio(o && o.texto, 300), id = String(o && o.ficha), tipo = String(o && o.tipo);
     // «Falta» señala una ficha que quedó en la mesa; las demás, una del hilo.
+    if (/(?<!\p{L})[EN]\d{1,2}(?!\p{L})/u.test(t)) continue;   // un código interno no le dice nada a la persona
     if (!OBS.includes(tipo) || !(tipo === 'falta' ? enMesa : enHilo).has(id) || vistas.has(tipo + id) || t.length < 25 || t.length > 280) continue;
     // Puede repetir las palabras de la persona («dices que nadie…»); lo que no puede es poner absolutos o insinuaciones propias.
     const suyo = t.split(/\s+/).filter(w => !junto(veo).includes(' ' + plano(w).replace(/[^a-z0-9ñ]/g, '') + ' ')).join(' ');
     if (!limpia(suyo) || PROHIBIDAS.test(suyo) || acusa(t, todo) || reparo(t, todo) || cifraAjena(t, todo)) continue;
     vistas.add(tipo + id); out.push({ tipo, ficha: id, texto: t });
   }
-  return { observaciones: out.filter(o => o.tipo !== 'fuerte').slice(0, 4).concat(out.filter(o => o.tipo === 'fuerte').slice(0, 1)) };
+  return { observaciones: out.filter(o => o.tipo !== 'fuerte').slice(0, 5).concat(out.filter(o => o.tipo === 'fuerte').slice(0, 1)) };
 }
 const UNE = { despues: 'después', pero: 'pero', poreso: 'por eso', ala: 'al mismo tiempo' };
 function observar(b) {
   const tema = temaDe(b), veo = limpio(b.veo, 700), hilo = eventosDe(b.hilo).slice(0, 10), ya = new Set(hilo.map(e => e.id)), mesa = eventosDe(b.mesa).filter(e => !ya.has(e.id)).slice(0, 14);
-  if (hilo.length < 2) throw mal('Pon al menos dos fichas en tu hilo.'); if (veo.length < 10) throw mal('Escribe qué ves al juntarlas.');
+  if (hilo.length < 2) throw mal('Pon al menos dos piezas en tu puzzle.'); if (veo.length < 10) throw mal('Escribe qué imagen ves al juntarlas.');
+  const sosp = Object.fromEntries((Array.isArray(b.hilo) ? b.hilo : []).map(x => [String(x && x.id), limpio(x && x.sospecha, 240)]).filter(x => x[1]));
   // Se respeta el orden que eligió la persona.
   const orden = (Array.isArray(b.hilo) ? b.hilo : []).map(x => String(x && x.id)), une = Object.fromEntries((Array.isArray(b.hilo) ? b.hilo : []).map(x => [String(x && x.id), Object.hasOwn(UNE, String(x && x.une)) ? UNE[x.une] : ''])); hilo.sort((x, y) => orden.indexOf(x.id) - orden.indexOf(y.id));
-  return pedir('principal', 'clio_per_observar', `Eres editor de periodismo en Chile. Una persona eligió unas fichas, las ordenó y escribió qué ve. Tu trabajo es revisar, no hacer su trabajo: no reescribas su texto ni le des la conclusión.
+  return pedir('principal', 'clio_per_observar', `Eres editor de periodismo en Chile. Una persona armó un puzzle: eligió unas piezas, las ordenó y escribió qué ve. Tu trabajo es revisar, no hacer su trabajo: no reescribas su texto ni le des la conclusión.
 Haz de 1 a 4 observaciones útiles y concretas, solo si son ciertas:
-- "contradiccion": dos fichas del hilo no pueden ser ciertas a la vez, o su texto dice algo distinto de una ficha.
-- "logica": concluye algo que sus fichas no alcanzan a demostrar, o se salta un paso.
-- "falta": una ficha que quedó EN LA MESA cambia o pone a prueba lo que concluye.
-- "fuerte": lo mejor logrado del hilo. Una como máximo, y concreta: nada de halagos vacíos.
+- "sospecha": SOLO si anotó una sospecha junto a una pieza. Ayúdala a comprobarla: di una explicación inocente posible y qué dato concreto permitiría descartarla o confirmarla. No le des la razón ni se la quites.
+- "contradiccion": dos piezas de su puzzle no pueden ser ciertas a la vez, o su texto dice algo distinto de una pieza. Dos cifras o decisiones de fechas distintas NO se contradicen.
+- "logica": concluye algo que sus piezas no alcanzan a demostrar, o se salta un paso.
+- "falta": una pieza que quedó EN LA MESA cambia o pone a prueba lo que concluye.
+- "fuerte": lo mejor logrado del puzzle. Una como máximo, y concreta: nada de halagos vacíos.
 Cada una:
-- "ficha": el id de la ficha que tiene que mirar.
-- "texto": 10 a 35 palabras simples, hablándole de tú. Di qué revisar y por qué. No uses ids ni digas quién tiene la culpa.
+- "ficha": el id de la pieza que tiene que mirar.
+- "texto": 10 a 35 palabras simples, hablándole de tú. Di qué revisar y por qué. Llámalas «piezas». No uses ids ni digas quién tiene la culpa.
 Las fechas, las siglas y si falta un lado ya se revisaron: no las repitas.
-Responde SOLO con JSON: {"observaciones":[{"tipo":"logica","ficha":"E1","texto":"..."}]}`, `Tema: ${tema}\nHilo de la persona, en su orden:\n${hilo.map((e, i) => (i && une[e.id] ? '(' + une[e.id] + ') ' : '') + lineas([e])).join('\n')}\nLo que escribió: ${veo}\nFichas que dejó en la mesa:\n${mesa.length ? lineas(mesa) : 'ninguna'}`, j => leerObservar(j, hilo, mesa, veo, tema), 1200);
+Responde SOLO con JSON: {"observaciones":[{"tipo":"logica","ficha":"E1","texto":"..."}]}`, `Tema: ${tema}\nPuzzle de la persona, en su orden:\n${hilo.map((e, i) => (i && une[e.id] ? '(' + une[e.id] + ') ' : '') + lineas([e]) + (sosp[e.id] ? '\n   Sospecha que anotó: ' + sosp[e.id] : '')).join('\n')}\nLo que escribió: ${veo}\nPiezas que dejó en la mesa:\n${mesa.length ? lineas(mesa) : 'ninguna'}`, j => leerObservar(j, hilo, mesa, veo + ' ' + Object.values(sosp).join(' '), tema), 1300);
 }
 
 /* ---------- Los nombres para la segunda ronda ---------- */
@@ -273,4 +319,4 @@ function registros(b, fuente = require('./sanciones')) {
   const suya = s => (faena && contiene(s.unidad, faena) ? 1 : 0);
   return { sanciones: grupos.sort((a, c) => suya(c) - suya(a) || c.fecha.localeCompare(a.fecha)).map(({ mayor, ...s }) => ({ ...s, misma: !!suya(s) })).slice(0, 3) };
 }
-module.exports = { buscar, paso, registros, PASOS: Object.keys(PASOS), OFICIALES, ESTUDIOS, _fuenteDe: fuenteDe, _pasajes: pasajes, _fechaDeTexto: fechaDeTexto, _simple: simple, _cambia: cambia, _leerClaves: leerClaves, _esEstudio: esEstudio, _propios: propios, _leerTipos: leerTipos, _leerIdeas: leerIdeas, _leerObservar: leerObservar, _eventosDe: eventosDe };
+module.exports = { buscar, paso, registros, PASOS: Object.keys(PASOS), OFICIALES, ESTUDIOS, _fuenteDe: fuenteDe, _pasajes: pasajes, _fechaDeTexto: fechaDeTexto, _simple: simple, _cambia: cambia, _leerClaves: leerClaves, _esEstudio: esEstudio, _propios: propios, _leerTipos: leerTipos, _leerIdeas: leerIdeas, _ajenos: ajenos, PUZZLES, _leerObservar: leerObservar, _eventosDe: eventosDe };

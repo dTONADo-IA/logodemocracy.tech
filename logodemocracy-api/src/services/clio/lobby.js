@@ -76,7 +76,7 @@ async function consultar(q, tope = TOPE, temas = null) {
         materia: limpio(f.o, 420) || limpio(f.m, 260), url: 'https://www.infolobby.cl/Ficha/Audiencia/' + id });
     }
     const lista = temas ? ordenar(out, textos, temas) : tope === 200 ? out.reverse() : out;
-    return { ...(tope === 200 ? { reuniones: out.map(a => ({ id: a.id, fecha: a.fecha, con: a.autoridad, materia: a.materia.slice(0, 260) })) } : {}), audiencias: lista.slice(0, TOPE), total: out.length, hay_mas: out.length > TOPE || filas.length > tope };
+    return { ...(tope === 200 ? { reuniones: out.map(a => ({ id: a.id, fecha: a.fecha, con: a.autoridad, quienes: a.asistentes.slice(0, 160), materia: a.materia.slice(0, 260) })) } : {}), audiencias: lista.slice(0, TOPE), total: out.length, hay_mas: out.length > TOPE || filas.length > tope };
   } finally { clearTimeout(tm); }
 }
 function sumarDias(iso, n) { const d = new Date(iso + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); }

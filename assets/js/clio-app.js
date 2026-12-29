@@ -122,7 +122,7 @@
   function vPortada() {
     root.innerHTML = '<header class="cl-cab"><div class="cl-w">' +
         '<h1>¿Qué hay detrás de lo que te inquieta?</h1>' +
-        '<p class="ca-lead"><strong>Clío investiga contigo lo que te afecta.</strong> <span>Junta noticias, documentos oficiales, reuniones de lobby y estudios, y te muestra lo que no calza.</span> <span>Para que no tengas que creerle a nadie: puedes comprobarlo tú.</span></p>' +
+        '<p class="ca-lead"><strong>Clío te pasa las piezas. El rompecabezas lo armas tú.</strong> <span>Busca noticias, documentos oficiales, reuniones de lobby y estudios sobre lo que te afecta.</span> <span>Cuando lo armas, mira contigo si las piezas calzan.</span></p>' +
         '<form class="ca-search" id="caBuscarF" role="search">' + campoLibre('caQ', '', '¿Qué te inquieta?', '¿Qué te inquieta?', 400, 'search') + '<button class="clio-btn clio-btn--primary" type="submit">Investigar</button></form>' +
         '<div class="ca-ex" role="group" aria-label="Ideas para empezar">' + ['las pensiones', 'la cuenta de la luz', 'las listas de espera en salud', 'las crisis ambientales'].map(function (q) { return '<button class="ca-chip" data-q="' + q + '">' + q + '</button>'; }).join('') + '</div><div id="caPais" class="cp-pais"></div>' +
       '</div></header><div class="ca ca--portada">' +
