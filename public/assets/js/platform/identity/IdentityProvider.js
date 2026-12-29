@@ -93,6 +93,12 @@
     return CurrentUser.getName();
   }
 
+  // Cada cuenta tiene sus propios datos en el navegador (platform/datosCuenta.js).
+  function _datosDeLaCuenta() {
+    if (window.LDDatosCuenta) window.LDDatosCuenta.cambio();
+    _sessionId = IdentityStorage.getSessionId() || IdentityStorage.resetSession();
+  }
+
   function setAuthenticated(token, user) {
     if (!token || !user) {
       throw new Error('LDIdentityProvider.setAuthenticated: token y user son obligatorios');
@@ -103,6 +109,7 @@
 
     CurrentUser.set(user);
     IdentityStorage.saveUser(user);
+    _datosDeLaCuenta();
 
     EventBus.emit('auth:changed', {
       token: _token,
@@ -116,6 +123,7 @@
     IdentityStorage.clearToken();
     CurrentUser.clear();
     IdentityStorage.clearUser();
+    _datosDeLaCuenta();
 
     EventBus.emit('auth:changed', {
       token: null,
