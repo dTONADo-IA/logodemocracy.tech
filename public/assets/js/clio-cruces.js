@@ -93,6 +93,7 @@
     L.push(guion ? 'GUION: ' + d.tema : d.tema, ''); if (guion) L.push('Duración aproximada: 1 minuto', '', '[0:00] Gancho', punto(d.tema), '');
     L.push((guion ? '[0:08] ' : '') + 'Mi hipótesis', punto(d.hip), '');
     if (l.length) { L.push((guion ? '[0:15] ' : '') + 'Lo que encontré'); l.forEach(function (x) { L.push('• ' + con(x)); suma(x.u); }); L.push(''); }
+    if ((d.comp || []).length && !guion) { L.push('Qué puse a prueba'); d.comp.forEach(function (x) { L.push('• ' + punto(x.t) + ' ' + punto(x.v)); }); L.push(''); }
     if (dec) L.push((guion ? '[0:45] ' : '') + dec, '');
     L.push((guion ? '[0:50] ' : '') + 'Lo que no se sabe'); d.falta.forEach(function (x) { L.push('• ' + punto(x)); });
     L.push('', firma, '', 'Fuentes:'); return L.concat(fuentes).join('\n') + '\n';

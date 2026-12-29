@@ -53,7 +53,7 @@ test('la pantalla no guarda sola, no llama prueba a una coincidencia y respeta s
 });
 test('a la IA no van las personas que asistieron a una reunión', () => {
   const X = require('../../assets/js/clio-cruces.js'), c = js.slice(js.indexOf('  function paraIA('), js.indexOf('  function reunir('));
-  const paraIA = new Function('X', 'plano', c + 'return paraIA;')(X, X.plano);
+  const k = js.match(/  function clase[\s\S]*?congreso' };/)[0], paraIA = new Function('X', 'plano', k + c + 'return paraIA;')(X, X.plano);
   const x = { titulo: 'Subsecretario de Energía', sub: 'Juana Pérez Soto', rep: 'Juana Pérez Soto', resumen: 'Tarifas', fecha: '2026-05-01', nota: { texto: 'Asistió: Juana Pérez Soto', fuente: 'InfoLobby' } };
   assert.doesNotMatch(JSON.stringify(paraIA('lobby', x)), /Juana/);
   assert.match(paraIA('lobby', { ...x, rep: 'Eléctrica Ejemplo S.A.' }).texto, /En representación de: Eléctrica Ejemplo S\.A\./);
@@ -146,4 +146,55 @@ test('si ninguna conclusión queda en pie, lo pide una vez más; el tutor no da 
 test('sin cuenta hay un tope por conexión, y las rutas se cierran con el interruptor', () => {
   const h = rutas['post /rapida/enfoque']; assert.equal(h.length, 4); assert.ok(!h.includes(undefined));
   assert.equal(require('../../modules/modulosSitio').moduloDeRuta('/api/clio/rapida/partir'), 'clio-rapida');
+});
+
+/* ---------- Seguir el hilo ---------- */
+const conIA = async (cola, fn) => {
+  const f = global.fetch, antes = [process.env.GROQ_API_KEY, process.env.GEMINI_API_KEY], pedidos = []; process.env.GROQ_API_KEY = 'x'; delete process.env.GEMINI_API_KEY;
+  global.fetch = async (u, o) => { pedidos.push(JSON.parse(o.body).messages); const j = cola.shift(); return j ? { ok: true, status: 200, json: async () => ({ choices: [{ message: { content: JSON.stringify(j) } }], usage: {} }) } : { ok: false, status: 500, json: async () => ({}) }; };
+  try { return { r: await fn(), pedidos }; } finally { global.fetch = f; antes[0] === undefined ? delete process.env.GROQ_API_KEY : process.env.GROQ_API_KEY = antes[0]; if (antes[1] !== undefined) process.env.GEMINI_API_KEY = antes[1]; }
+};
+test('el plan son comprobaciones que se pueden buscar, y su propio ejemplo pasa los filtros', () => {
+  const [q, r] = G._EJEMPLO_PLAN, [preg, hip] = q.split('\n').map(x => x.replace(/^[^:]+: /, ''));
+  assert.deepEqual(G._leerPlan(r, preg, hip).comprobaciones.map(c => c.id), ['c1', 'c2', 'c3']);
+  const c = (texto, mas) => ({ texto, frase: 'alza luz', fuentes: ['lobby', 'contratos'], ...mas });
+  const p = G._leerPlan({ comprobaciones: [c('Las empresas eléctricas se reunieron con las autoridades antes del alza'), c('La empresa Enel pidió subir los precios'), c('La luz subió 25 veces más que los sueldos'), c('El Congreso habló del alza y no hizo nada', { fuentes: [] }), c(HIP)] }, Q, HIP).comprobaciones;
+  assert.deepEqual(p.map(x => x.fuentes), [['lobby'], ['lobby', 'leyes']]); assert.equal(G._leerPlan({ comprobaciones: [] }, Q, HIP), null);
+});
+test('las pistas salen de las noticias tal cual: nada que la IA agregue, ni medios ni organismos', () => {
+  const n = G._hechosDe([{ texto: 'Noticia: «Enel y CGE defienden el alza». Resumen: la Comisión Nacional de Energía anunció el alza de julio', fecha: '2026-06-10', fuente: 'latercera.com' }]);
+  const p = G._leerPistas({ empresas: ['Enel', 'CGE', 'Saesa', 'Comisión Nacional de Energía', 'La Tercera', 'En'], leyes: ['Ley inventada'], fecha: '2026-07-01', hecho: 'anunció el alza de julio' }, n);
+  assert.deepEqual(p, { empresas: ['Enel', 'CGE'], leyes: [], fecha: null, hecho: 'anunció el alza de julio' });
+  assert.equal(G._leerPistas({ empresas: [], fecha: '2026-06-10' }, n).fecha, '2026-06-10');
+});
+test('una cifra en palabras se revisa igual que en números', () => {
+  const b = 'El alza llega a 24,9 % y el promedio es de 10 % en 3 regiones';
+  for (const x of ['sube casi veinticinco por ciento', 'afecta a la mitad de los hogares', 'pagarán el doble', 'cinco millones de pesos', 'cuarenta y dos comunas', 'ciento veinte días']) assert.equal(G._cifraAjena(x, b), true, x);
+  for (const x of ['sube diez por ciento', 'en tres regiones', 'dos reuniones en cuatro noticias', 'uno de los cambios', 'veinticuatro por ciento']) assert.equal(G._cifraAjena(x, b), false, x);
+});
+test('una deducción se corta o no inclina la balanza', () => {
+  // Las dos que escribió la IA real el 28 de diciembre de 2026
+  assert.equal(G._sinDeduccion('El proyecto busca ordenar la deuda del sector eléctrico y financiarla, lo que sugiere que las distribuidoras recibirán recursos adicionales.'), 'El proyecto busca ordenar la deuda del sector eléctrico y financiarla.');
+  assert.equal(G._sinDeduccion('La Comisión Nacional de Energía anunció el aumento de la cuenta, por lo que es la autoridad que decide.'), 'La Comisión Nacional de Energía anunció el aumento de la cuenta.');
+  assert.equal(G._leerEnfoque(resp([{ texto: 'Eléctrica Ejemplo S.A. parece haber pedido el alza de tarifas', hechos: ['H1', 'H2'], sentido: 'favor' }]), H, Q, HIP).conclusiones[0].sentido, 'contexto');
+});
+test('para que algo se cumpla hacen falta dos tipos de fuente', () => {
+  const c = (sentido, ...tipos) => ({ sentido, tipos });
+  assert.equal(G._estado([c('favor', 'prensa', 'lobby')]), 'cumple'); assert.equal(G._estado([c('favor', 'prensa'), c('contexto', 'lobby')]), 'cumple_una');
+  assert.equal(G._estado([c('contra', 'prensa'), c('contra', 'congreso')]), 'no_cumple'); assert.equal(G._estado([c('favor', 'prensa'), c('contra', 'lobby')]), 'dividido'); assert.equal(G._estado([c('contexto', 'prensa', 'lobby')]), 'sin_info'); assert.equal(G._estado([]), 'sin_info');
+});
+test('una comprobación busca el cruce entre fuentes: si nadie lo hizo, lo pide otra vez y conserva lo anterior', async () => {
+  const h = [{ ...H[0], tipo: 'prensa' }, { ...H[1], tipo: 'lobby' }], si = { revision: [{ n: 1, respaldado: true, mismo_tema: true, inclina: 'favor' }] };
+  const solo = { texto: 'Las tarifas eléctricas suben y el alza regirá en enero', hechos: ['H1'], sentido: 'favor' }, cruza = { texto: 'Eléctrica Ejemplo S.A. tuvo una audiencia con Ana Rojas el 2026-05-20, antes de la noticia del alza', hechos: ['H1', 'H2'], sentido: 'favor' };
+  const b = { comprobacion: 'Las empresas se reunieron con las autoridades antes del alza', pregunta: Q, hipotesis: HIP, hechos: h };
+  let x = await conIA([resp([solo]), si, resp([cruza]), si], () => G.enfoque(b));
+  assert.deepEqual([x.r.conclusiones.map(c => c.tipos.length), x.r.estado, x.r.cruce], [[2, 1], 'cumple', true]);
+  assert.match(x.pedidos[0][0].content, /¿pasó esto\?/); assert.match(x.pedidos[2][1].content, /DISTINTO tipo/); assert.match(x.pedidos[1][1].content, /se pone a prueba: Las empresas se reunieron/);
+  x = await conIA([resp([solo]), si, resp([])], () => G.enfoque(b)); assert.deepEqual([x.r.conclusiones.length, x.r.estado, x.r.cruce], [1, 'cumple_una', false], 'si no hay relación, no se inventa');
+});
+test('lobby por empresa: si el registro no la encuentra entre las representadas, mira a quienes asistieron', async () => {
+  const L = require('../../logodemocracy-api/src/services/clio/lobby.js'), f = global.fetch, q = [];
+  const fila = (id, d) => ({ r: { value: 'x/' + id }, f: { value: d }, p: { value: 'Subsecretaría' }, e: { value: 'ENEL' } });
+  global.fetch = async u => { q.push(decodeURIComponent(u)); const l = /c:datosRepresentados \?x/.test(q.at(-1)) ? [] : [fila('a1', '2026-01-05'), fila('a2', '2026-03-05')]; return { ok: true, text: async () => JSON.stringify({ results: { bindings: l } }) }; };
+  try { const r = await L.buscarLobbyEmpresa({ nombre: "Enel' }", fecha: '2026-03-01', dias: 105 }); assert.equal(q.length, 2); assert.deepEqual(r.audiencias.map(a => a.id), ['a2', 'a1']); assert.equal(r.total, 2); assert.doesNotMatch(q[0], /Enel' \}/); } finally { global.fetch = f; }
 });

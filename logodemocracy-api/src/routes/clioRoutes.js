@@ -16,7 +16,7 @@ const analisis = require('../services/clio/analisis');
 const { ClioUsoIA, ClioPedido } = require('../models/ClioUsoIA');
 const { buscarLobby } = require('../services/clio/lobby');
 const { limitar, clientIp, num } = require('../middlewares/rateLimit');
-const LIMITE_DIARIO_IA = parseInt(process.env.CLIO_LIMITE_IA || '40', 10);
+const LIMITE_DIARIO_IA = parseInt(process.env.CLIO_LIMITE_IA || '80', 10);
 const hoyChile = () => new Date(Date.now() - 3 * 3600e3).toISOString().slice(0, 10);
 
 const db = [mongooseServerless, requireAuth];
@@ -75,7 +75,7 @@ router.post('/guia', db, async (req, res) => {
 /* ---------- Salud (solo sí/no; nunca muestra valores) ---------- */
 router.get('/salud', (req, res) => {
   res.set('Cache-Control', 'no-store');
-  res.json({ rapida: 3, groq: !!process.env.GROQ_API_KEY, tavily: !!process.env.TAVILY_API_KEY, mongo: !!(process.env.MONGODB_URI || process.env.MONGO_URI), indice: (() => { try { return require('../services/clio/data/indice-proyectos.json').proyectos.length; } catch (e) { return 0; } })() });
+  res.json({ rapida: 4, groq: !!process.env.GROQ_API_KEY, tavily: !!process.env.TAVILY_API_KEY, mongo: !!(process.env.MONGODB_URI || process.env.MONGO_URI), indice: (() => { try { return require('../services/clio/data/indice-proyectos.json').proyectos.length; } catch (e) { return 0; } })() });
 });
 
 /* ---------- Fuentes en vivo (sin base de datos) ---------- */
@@ -159,6 +159,16 @@ router.get('/lobby', dbOpcional, cupoLobby, async (req, res) => {
     res.set('Cache-Control', parcial ? 'no-store' : 'public, s-maxage=86400');
     res.json(r);
   } catch (e) { err(res, e); }
+});
+// Audiencias de una empresa o gremio en un período: el hilo que sigue la investigación rápida.
+router.get('/lobby/empresa', dbOpcional, cupoLobby, async (req, res) => {
+  try {
+    const fecha = String(req.query.fecha || ''), nombre = guia.limpio(req.query.nombre, 80);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(fecha) || !fuentes.fechaValida(...fecha.split('-'))) return res.status(400).json({ error: 'Fecha no válida' });
+    if (nombre.length < 3) return res.status(400).json({ error: 'Escribe el nombre de la organización.' });
+    const r = await require('../services/clio/lobby').buscarLobbyEmpresa({ nombre, fecha, dias: req.query.dias });
+    res.set('Cache-Control', 'public, s-maxage=86400'); res.json(r);
+  } catch (e) { res.set('Cache-Control', 'no-store'); err(res, e); }
 });
 // Sanciones ambientales firmes: busca en una copia con fecha del registro público, sin consultar su sitio.
 const cupoSanciones = limitar([{ nombre: 'clio_sanciones_ip', ventanaSeg: 3600, max: num(process.env.CLIO_SANCIONES_IP_HORA, 120), clave: req => clientIp(req) }], 'Demasiadas búsquedas seguidas. Espera unos minutos.');
@@ -408,7 +418,7 @@ router.post('/ia/titulares/:id', db, conIA(async (inv, b) => ({ titulares: await
 
 /* ---------- Investigación rápida (función `clio-rapida`) ----------
    Con cuenta usa el cupo diario de siempre. Sin cuenta alcanza para una investigación completa por conexión y con holgura. */
-const LIM_RAPIDA_INVITADO = num(process.env.CLIO_RAPIDA_INVITADO, 24);
+const LIM_RAPIDA_INVITADO = num(process.env.CLIO_RAPIDA_INVITADO, 40);
 const cupoInvitado = limitar([{ nombre: 'clio_rapida_ip', ventanaSeg: 86400, max: LIM_RAPIDA_INVITADO, clave: req => clientIp(req) }], 'Ya se usó la investigación sin cuenta desde esta conexión. Inicia sesión para seguir: es gratis.', () => ({ conCuenta: false }));
 const conCupo = fn => [dbOpcional, optionalAuth, (req, res, next) => (req.user ? next() : cupoInvitado(req, res, next)), async (req, res) => {
   res.set('Cache-Control', 'no-store');
@@ -423,6 +433,8 @@ const conCupo = fn => [dbOpcional, optionalAuth, (req, res, next) => (req.user ?
   } catch (e) { err(res, e); }
 }];
 router.post('/rapida/partir', ...conCupo(b => require('../services/clio/rapida').partir(b.pregunta)));
+router.post('/rapida/plan', ...conCupo(b => require('../services/clio/rapida').plan(b)));
+router.post('/rapida/pistas', ...conCupo(b => require('../services/clio/rapida').pistas(b)));
 router.post('/rapida/enfoque', ...conCupo(b => require('../services/clio/rapida').enfoque(b)));
 
 /* ---------- Revisión editorial ---------- */
