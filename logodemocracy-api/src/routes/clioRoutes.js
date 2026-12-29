@@ -449,6 +449,8 @@ const cupoPeriodista = limitar([{ nombre: 'clio_periodista_cuenta', ventanaSeg: 
 req => (req.user ? 'Usaste todas tus búsquedas de Clío por hoy. No es tu crédito de inteligencia artificial: es un tope para que alcance para todos. Mañana se renueva.' : 'Desde esta conexión ya se usaron las búsquedas de hoy sin cuenta. Inicia sesión para seguir: es gratis.'), req => ({ conCuenta: !!req.user }));
 router.post('/periodista/buscar', dbOpcional, optionalAuth, cupoPeriodista, async (req, res) => { try { res.set('Cache-Control', 'no-store'); res.json(await require('../services/clio/periodista').buscar(req.body || {}, { permitir: permitirTavily, hoy: hoyChile() })); } catch (e) { err(res, e); } });
 router.post('/periodista/registros', dbOpcional, cupoSanciones, (req, res) => { try { res.json(require('../services/clio/periodista').registros(req.body || {})); } catch (e) { err(res, e); } });
+// La plata del Estado: Presupuesto Abierto y, con ticket, ChileCompra. No usa IA ni buscador.
+router.post('/periodista/dinero', dbOpcional, cupoLobby, async (req, res) => { try { res.json(await require('../services/clio/dinero').dinero(req.body || {})); } catch (e) { if (!e.status) { e = Object.assign(new Error('Presupuesto Abierto no respondió. Intenta de nuevo en un rato.'), { status: 502 }); } err(res, e); } });
 router.post('/periodista/paso', ...conCupo(b => require('../services/clio/periodista').paso(b)));
 // El hallazgo: una mesa de trabajo, con una sola tarea para la IA en cada petición.
 router.post('/rapida/mesa', ...conCupo(b => require('../services/clio/hallazgo').mesa(b)));
