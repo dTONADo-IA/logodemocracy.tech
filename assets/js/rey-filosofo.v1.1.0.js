@@ -1886,8 +1886,6 @@ var views = {
 
             <section class="rf2-section" id="rf-progreso" hidden></section>
 
-            <section class="rf2-cta" id="rf-clave-sug" style="display:none"></section>
-
             <section class="rf2-section">
               <h2 class="rf2-h2">Cómo funciona</h2>
               <ol class="rf-flow">
@@ -1904,6 +1902,8 @@ var views = {
               <p><strong>Lo que no hace.</strong> No te pone notas, no te compara con nadie y no intenta retenerte. En una red social un algoritmo decide qué ves; aquí decides tú qué quieres comprender.</p>
               <p><strong>Lo que todavía no hace.</strong> Por ahora, decidir si tu explicación captó la idea lo hace el tutor (una IA), y así se indica cada vez. El siguiente paso es comprobarlo también contra las ideas clave de cada documento, con una regla fija que se pueda repetir.</p>
             </details>
+
+            <section class="rf2-cta" id="rf-clave-sug" style="display:none"></section>
 
             <section class="rf2-cta" id="rf-cta-crear-cuenta">
               <div>

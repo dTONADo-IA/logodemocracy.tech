@@ -32,27 +32,33 @@
       '@media(min-width:560px){.lk-fondo{align-items:center}}' +
       '.lk h2,.lk-t{font:800 24px/1.15 var(--ld-ti,system-ui,sans-serif);letter-spacing:-.015em;margin:0 0 10px;color:inherit}.lk p{margin:0 0 12px}.lk h2:focus{outline:none}' +
       '.lk-img{box-sizing:border-box;display:block;width:100%;height:auto;margin:0 0 14px;border:1px solid var(--ld-border,#ccc);background:#fff}' +
-      '.lk-l{margin:0;padding-left:22px}.lk-l li{margin:0 0 8px}.lk-l .lk-img{margin:8px 0 14px}.lk-l li::marker{font-weight:800}.lk .lk-pie{position:sticky;bottom:-24px;margin:0 -20px -24px;padding:12px 20px 20px;background:var(--ld-bg,#fff);border-top:1px solid var(--ld-border,#ccc)}.lk label{display:block;margin:0 0 6px;font-weight:600;font-size:16px}' +
+      '.lk-l{margin:0;padding-left:22px}.lk-l li{margin:0 0 8px}.lk-l li::marker{font-weight:800}.lk .lk-pie{position:sticky;bottom:-24px;margin:0 -20px -24px;padding:12px 20px 20px;background:var(--ld-bg,#fff);border-top:1px solid var(--ld-border,#ccc)}.lk label{display:block;margin:0 0 6px;font-weight:600;font-size:16px}' +
       '.lk-ac{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 0}' +
       '.lk-b{box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:10px 20px;border:2px solid var(--ld-text,#15161b);background:transparent;color:var(--ld-text,#15161b);font:600 17px/1.25 var(--ld-ui,system-ui,sans-serif);text-decoration:none;cursor:pointer}' +
-      '.lk-b--1{background:var(--ld-text,#15161b);color:var(--ld-bg,#fff)}.lk-b:focus-visible,.lk input:focus-visible{outline:3px solid var(--ld-focus,#2a5bd7);outline-offset:2px}.lk-b[disabled]{opacity:.55;cursor:default}' +
+      '.lk-b--1{background:var(--ld-accent,#15161b);border-color:var(--ld-accent,#15161b);color:var(--ld-on-accent,#fff)}.lk-b:focus-visible,.lk input:focus-visible{outline:3px solid var(--ld-focus,#2a5bd7);outline-offset:2px}.lk-b[disabled]{opacity:.55;cursor:default}' +
       '.lk-in{box-sizing:border-box;width:100%;min-height:48px;padding:10px 12px;border:2px solid var(--ld-text,#15161b);border-radius:0;background:var(--ld-bg,#fff);color:inherit;font:400 17px/1.3 var(--ld-ui,system-ui)}' +
-      '.lk .lk-m,.lk-panel .lk-m{min-height:1.5em;margin:12px 0;font-weight:600}.lk-ch{font-size:15px;color:var(--ld-muted,inherit)}' +
+      '.lk .lk-m,.lk-pest .lk-m{min-height:1.5em;margin:12px 0;font-weight:600}.lk-ch{font-size:15px;color:var(--ld-muted,inherit)}' +
       '.lk-aviso{position:fixed;z-index:9990;left:12px;right:88px;bottom:14px;max-width:440px;box-sizing:border-box;padding:14px 16px;border:2px solid var(--ld-text,#15161b);background:var(--ld-bg,#fff);color:var(--ld-text,#15161b);font:400 16px/1.45 var(--ld-ui,system-ui,sans-serif)}.lk-aviso p{margin:0 0 8px}.lk-aviso .lk-ac{margin:0}.lk-aviso .lk-b{min-height:44px;padding:8px 14px;font-size:16px}' +
-      '.lk-panel .lk-img{max-width:420px;margin:12px 0 4px}.lk-panel li .lk-ac{margin:14px 0 4px}.lk-panel .lk-m:empty{display:none}#viewContent .lk-panel .rf2-auth .rf2-small{margin:14px 0 0!important}#viewContent .lk-panel .rf-next :is(h2,p,span,strong){color:var(--ld-blanco,#fff)!important}';
+      '.lk-figs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:18px;margin:14px 0 6px}.lk-figs figure{display:flex;flex-direction:column;justify-content:flex-end;margin:0;max-width:340px}.lk-figs figcaption{margin:0 0 8px;font:500 16px/1.4 var(--ld-ui,system-ui)!important;color:var(--ld-text,#15161b)!important}.lk-figs .lk-img{margin:0}' +
+      '.lk-pest li .lk-ac{margin:16px 0 4px}.lk-pest .lk-m:empty{display:none}#viewContent .lk-pest .rf2-auth .rf2-small{margin:14px 0 0!important}#viewContent .lk-pest .rf-next :is(h2,p,span,strong){color:var(--ld-blanco,#fff)!important}';
     document.head.appendChild(e);
   }
 
   /* ---------- la guía ---------- */
-  // Capturas en /assets/clave/groq-N.webp. La 1 es de la página real; 2, 3 y 4 reproducen sus ventanas, sin ninguna clave.
+  // Dibujos propios de las ventanas de Groq y Google, con datos inventados: /assets/clave/groq-N.webp. Nunca subir una captura real.
+  // Cada paso: título, explicación y sus pantallas [número, qué hacer en ella, alto sobre 440 de ancho].
   var PASOS = [
-    ['Entra a Groq con tu cuenta de Google.', 'Se abre en otra pestaña y no pide tarjeta.', 'Entrada de Groq, con «Continue with Google» marcado'],
-    ['Toca «Create API Key».', '', 'Página de claves de Groq, con «Create API Key» marcado'],
-    ['Escribe un nombre y toca «Submit».', 'Cualquier nombre sirve.', 'Ventana que pide el nombre de la clave, con «Submit» marcado'],
-    ['Toca «Copy».', 'La clave empieza con gsk_. Groq la muestra una sola vez.', 'Ventana con la clave creada, con «Copy» marcado']
+    ['Entra a Groq con tu cuenta de Google.', 'Se abre en otra pestaña y no pide tarjeta.', [[1, 'Toca «Continue with Google».', 410], [2, 'Elige tu cuenta.', 410], [3, 'Toca «Continuar».', 410]]],
+    ['Toca «Create API Key».', '', [[4, '', 330]]],
+    ['Ponle un nombre a tu clave.', 'Cualquiera sirve.', [[5, 'Escríbelo y, si aparece, marca «Verifique que es un ser humano».', 466], [6, 'Toca «Submit».', 466]]],
+    ['Toca «Copy».', 'La clave empieza con gsk_. Groq la muestra una sola vez.', [[7, '', 330]]]
   ];
   function pasos(clase, primero, ultimo) {
-    return '<ol class="' + clase + '">' + PASOS.map(function (p, k) { return '<li><strong>' + p[0] + '</strong> ' + (p[1] ? '<span>' + p[1] + '</span>' : '') + '<img class="lk-img" src="/assets/clave/groq-' + (k + 1) + '.webp" alt="' + p[2] + '" loading="lazy">' + (k ? '' : primero) + '</li>'; }).join('') + ultimo + '</ol>';
+    return '<ol class="' + clase + '">' + PASOS.map(function (p, k) {
+      return '<li><strong>' + p[0] + '</strong> ' + (p[1] ? '<span>' + p[1] + '</span>' : '') + (k ? '' : primero) + '<div class="lk-figs">' + p[2].map(function (f) {
+        return '<figure>' + (f[1] ? '<figcaption>' + f[1] + '</figcaption>' : '') + '<img class="lk-img" src="/assets/clave/groq-' + f[0] + '.webp?v=2" width="440" height="' + f[2] + '" alt="' + (f[1] ? '' : p[0]) + '" loading="lazy"></figure>';
+      }).join('') + '</div></li>';
+    }).join('') + ultimo + '</ol>';
   }
   var PEGA = !!(navigator.clipboard && navigator.clipboard.readText);
   function campo(id) { return '<label for="' + id + '">Tu clave de Groq</label><input class="lk-in" id="' + id + '" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="gsk_…" data-no-i18n>'; }
@@ -183,7 +189,7 @@
 
   /* ---------- la pestaña de Rey Filósofo ---------- */
   function montar(caja, aviso) {
-    if (!caja) return; estilo(); caja.setAttribute('data-i18n-partes', ''); caja.classList.add('lk-panel');
+    if (!caja) return; estilo(); caja.setAttribute('data-i18n-partes', ''); caja.classList.add('lk-pest');
     var t = token(), t0 = 0;
     var forma = '<div class="rf2-auth" id="rfClaveForma"><div class="rf2-form"><div class="rf2-field">' + campo('rfClave') + '</div>' + boton('rf2-btn rf2-btn--primary rf2-btn--block') + '</div><p class="lk-m" role="status"></p><p class="rf2-small">Se guarda cifrada y la borras cuando quieras. Tus textos pasarán por tu cuenta de Groq.</p></div>';
     (t ? pedir('GET').catch(function () { return { disponible: false }; }) : Promise.resolve({ disponible: true })).then(function (e) {
