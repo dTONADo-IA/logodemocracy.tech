@@ -33,11 +33,13 @@ function expresion(lista) {
     .map(p => '(' + p.map(w => '(' + variantes(w).map(v => `'${v}'`).join(' OR ') + ')').join(' AND ') + ')');
   return partes.length ? partes.join(' OR ') : null;
 }
-function consulta(campo, expr, desde, hasta, tope = TOPE) {
-  return `PREFIX c: <${C}> SELECT DISTINCT ?r ?f ?p ?a ?e ?o ?m WHERE { ?r c:${campo} ?x ; c:fechaEvento ?f . ?x bif:contains "${expr}" .
+// Lo más reciente primero. Hasta el 29 de diciembre de 2026 se pedía al revés: con 40 reuniones de tope, un tema muy tratado se cortaba en marzo y nadie veía las nuevas.
+// «y» agrega otra condición: reuniones con un organismo que además traten de un tema.
+function consulta(campo, expr, desde, hasta, tope = TOPE, y = null) {
+  return `PREFIX c: <${C}> SELECT DISTINCT ?r ?f ?p ?a ?e ?o ?m WHERE { ?r c:${campo} ?x ; c:fechaEvento ?f . ?x bif:contains "${expr}" .${y ? ` ?r c:observaciones ?z . ?z bif:contains "${y}" .` : ''}
     FILTER(STR(?f) >= "${desde}" && STR(?f) < "${hasta}T99")
     OPTIONAL { ?r c:datosPasivos ?p } OPTIONAL { ?r c:datosActivos ?a } OPTIONAL { ?r c:datosRepresentados ?e }
-    OPTIONAL { ?r c:observaciones ?o } OPTIONAL { ?r c:datosMaterias ?m } } ORDER BY ?f LIMIT ${tope + 1}`;
+    OPTIONAL { ?r c:observaciones ?o } OPTIONAL { ?r c:datosMaterias ?m } } ORDER BY DESC(?f) LIMIT ${tope + 1}`;
 }
 const ENT = { quot: '"', amp: '&', lt: '<', gt: '>', apos: "'", nbsp: ' ' };
 function limpio(s, n) {
@@ -75,8 +77,9 @@ async function consultar(q, tope = TOPE, temas = null) {
       out.push({ id, fecha, autoridad: limpio(f.p, 260), asistentes: limpio(f.a, 260), representados: limpio(String(f.e || '').split(/\s-\s/).filter(x => !/^\s*S\/I\s*$/i.test(x)).join(' - '), 200).replace(/^S\/I$/i, ''),
         materia: limpio(f.o, 420) || limpio(f.m, 260), url: 'https://www.infolobby.cl/Ficha/Audiencia/' + id });
     }
-    const lista = temas ? ordenar(out, textos, temas) : tope === 200 ? out.reverse() : out;
-    return { ...(tope === 200 ? { reuniones: out.map(a => ({ id: a.id, fecha: a.fecha, con: a.autoridad, quienes: a.asistentes.slice(0, 160), materia: a.materia.slice(0, 260) })) } : {}), audiencias: lista.slice(0, TOPE), total: out.length, hay_mas: out.length > TOPE || filas.length > tope };
+    out.forEach((a, i) => { a._t = textos[i]; }); out.sort((a, b) => b.fecha.localeCompare(a.fecha)); const orden = out.map(a => a._t); out.forEach(a => { delete a._t; });
+    const lista = temas && temas.length > 1 ? ordenar(out, orden, temas) : out;
+    return { ...(tope === 200 ? { reuniones: out.slice().reverse().map(a => ({ id: a.id, fecha: a.fecha, con: a.autoridad, quienes: a.asistentes.slice(0, 160), materia: a.materia.slice(0, 260) })) } : {}), audiencias: lista.slice(0, TOPE), total: out.length, ...(filas.length > tope && out.length ? { muestra_desde: out[out.length - 1].fecha } : {}), hay_mas: out.length > TOPE || filas.length > tope };
   } finally { clearTimeout(tm); }
 }
 function sumarDias(iso, n) { const d = new Date(iso + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); }
@@ -109,10 +112,24 @@ async function buscarLobby({ personas = [], temas = [], fecha, dias = 45 }) {
   if (desde < REGISTRO_DESDE) desde = REGISTRO_DESDE;
   const eP = expresion(personas.slice(0, 12)), eT = expresion(temas.slice(0, 5));
   if (!eP && !eT) throw Object.assign(new Error('Escribe al menos un nombre o un tema para buscar.'), { status: 400 });
-  const ts = temas.slice(0, 5), varios = ts.filter(x => palabras(x).length).length > 1, tope = varios ? TOPE_TEMAS : TOPE;
-  const [p, t] = await Promise.allSettled([eP ? consultar(consulta('datosPasivos', eP, desde, hasta)) : null, eT ? consultar(consulta('observaciones', eT, desde, hasta, tope), tope, varios ? ts : null) : null]);
+  const ts = temas.slice(0, 5), tope = TOPE_TEMAS;
+  // El registro también se cae: la última respuesta buena de estos temas queda guardada, y se dice de qué día es.
+  const conT = () => consultar(consulta('observaciones', eT, desde, hasta, tope), tope, ts), clave = 'lobby-temas:' + ts.map(x => sinTilde(String(x).toLowerCase()).trim()).sort().join('|').slice(0, 200) + ':' + desde.slice(0, 7) + ':' + hasta.slice(0, 7);
+  const [p, t0] = await Promise.allSettled([eP ? consultar(consulta('datosPasivos', eP, desde, hasta)) : null, eT ? require('./respaldo').conCopia(clave, conT, { sirve: v => v && v.audiencias.length > 0 }) : null]);
+  const copia = t0.status === 'fulfilled' && t0.value ? t0.value.copia : null, t = t0.status === 'fulfilled' ? { status: 'fulfilled', value: t0.value && t0.value.v } : t0;
   const pedidas = [eP && p, eT && t].filter(Boolean);
   if (pedidas.every(x => x.status === 'rejected')) throw Object.assign(new Error('InfoLobby no respondió. Usa la búsqueda guiada o intenta de nuevo en un rato.'), { status: 502 });
-  return { desde, hasta, sin_registro: false, personas: p.status === 'fulfilled' ? p.value : { error: true }, temas: t.status === 'fulfilled' ? t.value : { error: true } };
+  return { desde, hasta, sin_registro: false, personas: p.status === 'fulfilled' ? p.value : { error: true }, temas: t.status === 'fulfilled' ? t.value : { error: true }, ...(copia ? { copia } : {}) };
 }
-module.exports = { buscarLobby, buscarLobbyEmpresa, _expresion: expresion, _palabras: palabras };
+// Reuniones con un organismo, cuando el caso no tiene una empresa: quién fue a hablar con Cenabast. Si es un ministerio, solo las que tratan del tema.
+const NOMBRES = { cenabast: 'central abastecimiento', junaeb: 'junta auxilio escolar becas', junji: 'junta jardines infantiles', fonasa: 'fondo nacional salud', minsal: 'ministerio salud', minvu: 'ministerio vivienda urbanismo', mop: 'ministerio obras publicas', sma: 'superintendencia medio ambiente', dga: 'direccion general aguas', cne: 'comision nacional energia' };
+async function buscarLobbyOrganismo({ nombre, temas = [], fecha, dias = 45 }) {
+  dias = Math.max(3, Math.min(180, parseInt(dias, 10) || 45)); let desde = sumarDias(fecha, -dias); const hasta = sumarDias(fecha, dias), n = String(nombre || '').slice(0, 90); if (hasta < REGISTRO_DESDE) return { desde, hasta, sin_registro: true, nombre: n, audiencias: [] }; if (desde < REGISTRO_DESDE) desde = REGISTRO_DESDE;
+  const sigla = palabras(n).map(sinTilde).find(w => Object.hasOwn(NOMBRES, w)), eO = expresion([sigla ? NOMBRES[sigla] : n]), eT = expresion(temas.slice(0, 5)); if (!eO) return { desde, hasta, nombre: n, audiencias: [] };
+  const grande = /minister|subsecretar|gobierno|municip/i.test(sigla ? NOMBRES[sigla] : n), r = await require('./respaldo').conCopia('lobby-org:' + sinTilde(n.toLowerCase()).trim() + ':' + desde.slice(0, 7) + ':' + temas.join('|').slice(0, 80), async () => {
+    let v = eT ? await consultar(consulta('datosPasivos', eO, desde, hasta, 200, eT), 201) : null; if ((!v || !v.audiencias.length) && !grande) v = { ...await consultar(consulta('datosPasivos', eO, desde, hasta, 200), 201), sin_tema: !!eT }; return v || { audiencias: [], total: 0, hay_mas: false };
+  }, { sirve: v => v && v.audiencias.length > 0 }).catch(() => { throw Object.assign(new Error('InfoLobby no respondió. Intenta de nuevo en un rato.'), { status: 502 }); });
+  return { desde, hasta, nombre: n, ...r.v, ...(r.copia ? { copia: r.copia } : {}) };
+}
+
+module.exports = { buscarLobby, buscarLobbyEmpresa, buscarLobbyOrganismo, _consulta: consulta, _expresion: expresion, _palabras: palabras };

@@ -33,10 +33,11 @@ const p = (texto, fuentes = ['prensa']) => ({ texto, fuentes });
 const BUENAS = [p('¿Qué está pasando con el agua del río Mapocho?'), p('¿Desde cuándo ocurre?', ['prensa', 'inventada']), p('¿Quién debe controlarlo?', ['transparencia'])];
 const G = { inquietud: INQ, terminos: ['río Mapocho'], preguntas: BUENAS };
 
+const GD = require('../../logodemocracy-api/src/services/clio/guia.js');
 test('la IA no puede nombrar a nadie nuevo, dar cifras ni imputar conductas', () => {
   const r = guia._leerPropuesta(JSON.stringify({ terminos: ['Mapocho, río'], preguntas: [...BUENAS, p('¿Por qué Aguas Ficticias bota residuos?'), p('¿Por qué hay 340 denuncias?'), p('¿Quién sobornó al organismo a cargo?')] }), INQ);
   assert.deepEqual(r.preguntas.map(x => x.texto), BUENAS.map(x => x.texto));
-  assert.deepEqual(r.preguntas[1].fuentes, ['prensa'], 'solo fuentes de la lista');
+  assert.ok(r.preguntas[1].fuentes.every(f => GD.DUREZA.includes(f)), 'solo fuentes de la lista'); assert.ok(GD.esDura(r.preguntas[1].fuentes[0]), 'parte por una fuente dura'); assert.equal(r.preguntas[1].fuentes.at(-1), 'prensa');
   assert.deepEqual(r.terminos, ['Mapocho río']);
   assert.equal(guia._leerPropuesta('no es json', INQ), null);
 });

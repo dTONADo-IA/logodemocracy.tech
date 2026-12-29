@@ -62,3 +62,44 @@ test('el examen se puede leer entero y sus casos no traen correos ni claves', ()
 test('la cifra oficial se ofrece cuando existe', () => {
   const G = require(S + 'guia.js'), j = JSON.stringify({ terminos: ['campamentos'], preguntas: ['¿Qué ocurre con los campamentos?', '¿Desde cuándo existen?', '¿Quién debe actuar?'].map(texto => ({ texto, fuentes: ['prensa'] })) }), r = G._leerPropuesta(j, 'los campamentos en Viña del Mar', 'CL'); assert.equal(r.preguntas[0].fuentes[0], 'cifras'); assert.ok(!G._leerPropuesta(j, 'el ruido del barrio', 'CL').preguntas[0].fuentes.includes('cifras'));
 });
+
+/* ---------- v15: lo que mostró el examen de las 20:17 ---------- */
+test('lo que falta no se pide si un hecho ya trae el número', () => {
+  assert.ok(U.yaEsta('No se menciona el número exacto de campamentos que están siendo titulados.', C.f2.hechos)); assert.equal(U.yaEsta('No hay información sobre el número actual de campamentos en Viña del Mar.', C.f2.hechos), null, 'cuatro son los que se titulan, no todos');
+});
+test('el segundo lector del análisis tiene que copiar la frase, y se comprueba que exista', async () => {
+  const inv = { guia: { inquietud: C.f2.tema, preguntas: [{ id: 'q1', texto: '¿Qué pasa?' }, { id: 'q2', texto: '¿Quién debe actuar?' }] }, conclusion: C.f2.conclusion, notas: C.f2.hechos.map((h, i) => ({ id: 'n' + i, capa: 'HECHO', texto: h.texto, url: 'https://ejemplo.cl/' + i, fuente: h.fuente, fecha_fuente: h.fecha, pregunta_id: 'q1' })).concat([{ id: 'h', capa: 'HIPOTESIS', texto: C.f2.hipotesis }]) };
+  const f = global.fetch, k = process.env.GROQ_API_KEY; process.env.GROQ_API_KEY = 'x';
+  global.fetch = async (u, o) => { const S0 = JSON.parse(o.body).messages[0].content, j = /entender lo que reunió/.test(S0) ? { coincidencias: [], contradicciones: [], vacios: [{ texto: 'No se indica si los campamentos siguen existiendo en la fecha actual.' }, { texto: 'Falta saber qué riesgo tiene cada campamento.' }], pasos: [{ texto: 'Pedir al ministerio el mapa de riesgo.' }] } : { copia: { 1: 'en la regularización de campamentos con estas primeras 255 firmas', 2: 'una frase que nadie escribió nunca', 3: '' } }; return { ok: true, status: 200, headers: { get: () => null }, json: async () => ({ choices: [{ message: { content: JSON.stringify(j) } }] }) }; };
+  try { const r = await A.analizar(inv), v = r.vacios.map(x => x.texto); assert.ok(!v.some(x => /siguen existiendo/.test(x))); assert.ok(v.includes('Falta saber qué riesgo tiene cada campamento.')); assert.ok(v.some(x => /«¿Quién debe actuar\?»/.test(x)), 'una pregunta sin hechos es un vacío seguro'); assert.ok(r.conclusion && r.hipotesis); assert.doesNotMatch(r.hipotesis.texto, /todavía no se puede decir/); }
+  finally { global.fetch = f; if (k === undefined) delete process.env.GROQ_API_KEY; else process.env.GROQ_API_KEY = k; }
+});
+test('ningún párrafo sale cortado, y lo que se copia se cuenta como lo diría una persona', async () => {
+  const l = V._leerRedactar({ parrafos: C.r2.hilo.map(e => ({ texto: 'corto', piezas: [e.id] })) }, C.r2.hilo.map(e => ({ ...e })), 't').parrafos.map(p => p.texto); assert.ok(l.every(t => !/…/.test(t))); assert.equal(l[1], 'En 2015, Libertad y Desarrollo publicó un documento sobre la diferencia de precios de Cenabast vs clientes de compra directa a laboratorios.'); assert.match(l[2], /publicó un informe de la comisión especial/);
+  const bueno = 'En 2012, un documento de la Dirección de Presupuestos indica que anualmente se consolida la demanda de los establecimientos de salud.', [r, v] = await conRed([{ parrafos: C.r2.hilo.map((e, i) => (i ? { texto: 'Una noticia del 3 de enero de 1999 dice algo que nadie dijo en ninguna parte.', piezas: [e.id] } : { texto: bueno, piezas: [e.id] })) }], () => V.paso({ paso: 'redactar', pregunta: C.r2.pregunta, caso: C.r2.caso, veo: C.r2.veo, hilo: C.r2.hilo }));
+  assert.equal(r.parrafos[0].texto, bueno); assert.ok(v.length > 1 && !v.at(-1).messages[1].content.includes(C.r2.hilo[0].id + ' ['), 'se vuelve a pedir solo lo que falló');
+});
+test('redacción: ni «del junio» ni dudas que la fuente no tiene', () => {
+  assert.equal(U.redaccion('Según una noticia del junio de 2025'), 'Según una noticia de junio de 2025'); assert.ok(U.dudaDeMas('un proyecto que presuntamente estabilizaría la tarifa', 'Ingreso del proyecto')); assert.ok(!U.dudaDeMas('presuntos incumplimientos', 'formuló cargos por presuntos incumplimientos'));
+  assert.match(V._completar({ fortalezas: [], debilidades: [], oportunidades: [], riesgos: [], resumen: '' }, C.r1.hilo, C.r1.veo, []).resumen, /una del Registro de lobby y dos de la Superintendencia/);
+});
+test('el lobby trae primero lo más reciente, guarda copia por tema y busca por organismo', async () => {
+  const B = require(S + 'lobby.js'), f = global.fetch, q = []; assert.match(B._consulta('observaciones', 'x', 'a', 'b'), /ORDER BY DESC/);
+  const fila = i => ({ r: { value: 'x/id' + i }, f: { value: new Date(Date.UTC(2026, 0, 1 + i)).toISOString().slice(0, 10) }, p: { value: 'Ana: Directora: CENTRAL DE ABASTECIMIENTO' }, e: { value: 'LABORATORIO EJEMPLO' }, o: { value: 'Medicamentos' } });
+  global.fetch = async u => { q.push(decodeURIComponent(u)); const n = +q.at(-1).match(/LIMIT (\d+)/)[1]; return { ok: true, text: async () => JSON.stringify({ results: { bindings: [...Array(n)].map((_, i) => fila(n - i)) } }) }; };
+  try { const r = await B.buscarLobby({ temas: ['medicamentos'], fecha: '2026-07-01', dias: 180 }), a = r.temas.audiencias; assert.equal(a.length, 40); assert.ok(a[0].fecha > a[39].fecha); assert.ok(r.temas.hay_mas && r.temas.muestra_desde);
+    q.length = 0; const o = await B.buscarLobbyOrganismo({ nombre: 'Cenabast', temas: ['medicamentos'], fecha: '2026-07-01', dias: 180 }); assert.match(q[0], /datosPasivos \?x/); assert.match(q[0], /abastecimiento/); assert.match(q[0], /observaciones \?z/); assert.ok(o.audiencias.length); } finally { global.fetch = f; }
+});
+test('en Cenabast, sin empresa, la rápida pregunta quién fue a hablar con el organismo', async () => {
+  const P = require(path.join(raiz, 'assets/js/clio-periodista.js')), rutas = [], api = async (r, o) => { rutas.push(r); if (/buscar/.test(r)) return { docs: o.body.tipo === 'prensa' ? [{ titulo: 'Cenabast suma hospitales a la compra de medicamentos', url: 'https://x.cl/1', medio: 'x.cl', clase: 'prensa', fecha: '2026-11-06', confirmada: true, texto: 'Cenabast suma hospitales a la compra de medicamentos.', frase: 'Cenabast suma hospitales.', orden: 0 }] : [] }; if (/paso/.test(r)) return o.body.paso === 'entender' ? { ficha: { temas: ['salud'], empresa: '', organismo: 'Cenabast', faena: '', lugar: '', materias: ['medicamentos'], otros: [] } } : { grupos: {} }; if (/organismo=1/.test(r)) return { copia: '2026-12-20', audiencias: [{ id: 'a1', fecha: '2026-10-02', autoridad: 'Ana Paz: Directora: CENTRAL DE ABASTECIMIENTO', representados: 'Laboratorio Ejemplo', asistentes: 'x', materia: 'Compra de medicamentos' }] }; return { empresas: [], sin: [], meses: [], datos: [] }; };
+  const E = await P.investigar({ api, pregunta: 'la compra de medicamentos de Cenabast', caso: { nombre: 'Compra de medicamentos', empresas: [] }, hoy: n => new Date(Date.UTC(2026, 11, 29) - (n || 0) * 864e5).toISOString().slice(0, 10), puzzle: 'dinero' }).listo;
+  assert.ok(rutas.some(r => /organismo=1&nombre=Cenabast/.test(r))); assert.ok(E.eventos.some(e => /Laboratorio Ejemplo se reunió con Ana Paz/.test(e.que))); assert.equal(E.copiaLobby, '2026-12-20');
+});
+test('las fuentes duras van primero en cada pregunta', () => {
+  const G = require(S + 'guia.js'), p = ['¿Qué ocurre?', '¿Quién debe controlarlo?', '¿Qué dicen las leyes?'].map(texto => ({ texto, fuentes: ['prensa', 'estudios'] })); for (const t of ['la contaminación del río Mapocho', 'la cesantía de los jóvenes', 'el maltrato animal']) for (const x of G._ordenarFuentes(p, t, 'CL')) { assert.ok(G.esDura(x.fuentes[0]), t); assert.equal(x.fuentes.at(-1), 'prensa'); }
+  assert.equal(G._ordenarFuentes(p, 'la cesantía de los jóvenes', 'CL')[1].fuentes.includes('estadisticas'), true); for (const x of G.preguntasBase('CL')) assert.ok(x.fuentes[0] !== 'prensa'); assert.ok(G.FUENTES.every(x => G.DUREZA.includes(x.id)));
+});
+test('si no hay pagos de un organismo, se dice por qué', async () => {
+  const f = global.fetch, L = [{ partida: 16, capitulo: 5, nombre_capitulo: 'CENTRAL DE ABASTECIMIENTO DEL SISTEMA NACIONAL DE SERVICIOS DE SALUD', sum: 1e10 }]; global.fetch = async u => ({ ok: true, text: async () => JSON.stringify(/%22beneficiario%22/.test(u) ? [] : L) });
+  try { const r = await D.dinero({ organismo: 'Cenabast' }, { indice: async () => ({ anio: 2026, copiado: 'x', l: [] }) }); assert.equal(r.organismo_estado, 'sin_proveedores'); assert.match(r.organismo_detalle.url, /16\/5$/); } finally { global.fetch = f; }
+});

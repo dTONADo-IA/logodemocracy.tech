@@ -34,6 +34,7 @@ window.ClioTema = function (c) {
     });
   }
   var ANTES = ['prensa', 'leyes', 'lobby', 'snifa'], SITIO = ['contraloria', 'compras', 'leychile', 'estadisticas', 'seia', 'aguas', 'consumo', 'salud', 'educacion', 'energia', 'finanzas', 'trabajo', 'presupuesto'];
+  // Las fuentes duras van adelante; la prensa, al final. El orden lo manda el servidor (guia.js).
   function deDocs(f) { return f === 'oficiales' || f === 'estudios' || SITIO.indexOf(f) >= 0; }
   function claves(txt) {
     var v = {};
@@ -239,7 +240,8 @@ window.ClioTema = function (c) {
     if (r.fallas && r.fallas.length) h += '<div class="ca-note ca-note--warn">Una de las cifras no respondió. Intenta de nuevo en un rato.</div>';
     if (r.aviso) h += '<div class="ca-note">' + esc(r.aviso) + '</div>';
     if (r.en_ninguno && r.en_ninguno.length && panel.items.length) h += '<div class="ca-note">Ningún título de proyecto de ley menciona: <b data-no-i18n>' + esc(r.en_ninguno.join(', ')) + '</b></div>';
-    if (r.temas && r.temas.hay_mas) h += '<div class="ca-note ca-note--warn">Hay más audiencias de las que muestro. Acorta el período o usa palabras más precisas.</div>';
+    if (r.copia) h += '<div class="ca-note ca-note--warn"><span>El registro de lobby no respondió ahora. Muestro la copia que Clío guardó el</span> <span data-no-i18n>' + c.fecha(r.copia) + '</span>.</div>';
+    if (r.temas && r.temas.hay_mas) h += '<div class="ca-note">Muestro las más recientes. Hay más: acorta el período o usa palabras más precisas.</div>';
     if (panel.f === 'snifa') h += '<p class="ca-help"><span>Copia del registro oficial hecha el</span> <span data-no-i18n>' + c.fecha(r.copiado) + '</span>. <span>No incluye procedimientos en curso ni cargos absueltos.</span> <a href="https://snifa.sma.gob.cl/Sancionatorio" target="_blank" rel="noopener">Ver procedimientos en el sitio oficial ↗</a></p><p class="ca-help">UTA es la unidad tributaria anual, la medida con que se fijan estas multas.</p>' +
       (r.hay_mas ? '<div class="ca-note ca-note--warn">Hay más sanciones de las que muestro. Usa palabras más precisas.</div>' : '');
     if (!panel.items.length) h += '<p>No encontré nada con esas palabras. Eso no prueba que no exista: prueba con otras palabras o con otro período.</p>';

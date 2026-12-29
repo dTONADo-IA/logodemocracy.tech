@@ -117,7 +117,7 @@
     }
     function pesa(e) {
       var d = doc(e), pal = palabras(o.pregunta + ' ' + E.caso + ' ' + (E.claves.lugar || '')), t = plano(e.que + ' ' + e.cita), n = pal.filter(function (w, i) { return pal.indexOf(w) === i && t.indexOf(w.slice(0, 7)) >= 0; }).length;
-      return n * .7 + (d.clase === 'oficial' || d.clase === 'registro' ? 1.5 : /estudio|ong/.test(d.clase) ? 1 : 0) + (d.confirmada ? .6 : 0) + (FUERTE.test(e.que) ? .8 : 0) + (e.tipo === 'version' ? 1 : 0) + (d.nombra ? .5 : 0) - (/se re[uú]ne con|particip[óo] en|visit[óo]|homenaje|invita a/i.test(e.que) ? 3 : 0) - (d.orden || 0) / 12 - Math.min(2.5, Math.max(0, dias(e.ini, o.hoy(0)) / 365.25 - 3) * .5);
+      return Math.min(n, 4) * .6 + (d.clase === 'registro' ? 3 : d.clase === 'oficial' ? 2.5 : d.clase === 'estudio' ? 1.5 : d.clase === 'ong' ? .6 : 0) + (d.confirmada ? .6 : 0) + (FUERTE.test(e.que) ? .8 : 0) + (e.tipo === 'version' ? 1 : 0) + (d.nombra ? .5 : 0) - (/se re[uú]ne con|particip[óo] en|visit[óo]|homenaje|invita a/i.test(e.que) ? 3 : 0) - (d.orden || 0) / 12 - Math.min(2.5, Math.max(0, dias(e.ini, o.hoy(0)) / 365.25 - 3) * .5);
     }
     function porPeso(a, b) { return pesa(b) - pesa(a); }
     var JUNTA = /reuni[oó]|reuniones|audiencia|encuentro con/i, AUTORIDAD = /ministr|subsecretari|seremi|superintendent|alcald|gobernador|diputad|senador/i;
@@ -169,12 +169,21 @@
     function persona(t) { return String(t || '').split(/\s[-|]\s|;/).map(function (x) { return x.trim(); }).filter(Boolean).slice(0, 2).join(', ').slice(0, 110); }
     function docLobby(r, titulo) { var n = E.docs.push({ titulo: titulo, url: 'https://www.infolobby.cl/Ficha/Audiencia/' + r.id, medio: 'Registro de lobby', clase: 'registro', porque: 'Las autoridades deben anotar con quién se reúnen y de qué hablan. Reunirse es legal.', fecha: r.fecha, confirmada: true, abierta: true, orden: 0 }) - 1; E.docs[n].n = n; return n; }
     // Regla fija: si la parte señalada se reunió con una autoridad cerca del comienzo, la reunión se ofrece siempre. La IA no la ve ni la puede sacar.
+    // Sin una empresa identificada, igual importa quién fue a hablar con el organismo: antes, con Cenabast, no se preguntaba nada.
+    function lobbyDe(org) {
+      var tem = palabras([o.pregunta, (E.claves.materias || []).join(' ')].join(' ')).filter(function (w, n, z) { return z.indexOf(w) === n && !/^(compra|compras|contaminacion|publico|publicos|publica|chile|problema)$/.test(w) && plano(org).indexOf(w) < 0; }).slice(0, 4);
+      return corto(conPaciencia(o.api, '/lobby/empresa?organismo=1&nombre=' + encodeURIComponent(org) + '&temas=' + encodeURIComponent(tem.join(',')) + '&fecha=' + o.hoy(180) + '&dias=180'), 45000).catch(function () { return null; }).then(function (x) {
+        if (!x) { E.noPude.push('lobby'); return; } if (x.copia) E.copiaLobby = x.copia; var v = {}, l = (x.audiencias || []).filter(function (y) { var k = y.representados || y.asistentes; if (y.fecha > o.hoy(0) || !k || v[k]) return false; v[k] = 1; return true; });
+        reservar(l.slice(0, 3).map(function (y) { var q = quienes(y); return sumar({ n: docLobby(y, 'Reunión con ' + org), grupo: hay('raro') || hay('reuniones') || hay('decide') || GRUPOS[0], visto: true, reunion: true, cita: y.materia || 'Sin motivo escrito en el registro', que: q[0] + (q[1] ? ' se reunieron con ' : ' se reunió con ') + autoridad(y.autoridad), dice: x.sin_tema ? 'El motivo escrito no menciona tu tema.' : '', quienes: y.asistentes || '', quien: '', tipo: 'hecho', ini: y.fecha, fin: y.fecha }); }), 2);
+      });
+    }
     function lobby() {
       if (T.directas.indexOf('lobby') < 0 || T.id === 'ley') return Promise.resolve(); if (!('Registro de lobby' in E.sitios)) E.sitios['Registro de lobby'] = 0;
+      if (!E.empresas.length) return E.claves.organismo ? lobbyDe(E.claves.organismo) : Promise.resolve();
       return Promise.all(E.empresas.slice(0, 2).map(function (nom) {
         var i = inicio(), centro = i && !i.aprox && dias(i.ini, o.hoy(0)) > 170 ? i.ini : o.hoy(180);
         return corto(conPaciencia(o.api, '/lobby/empresa?nombre=' + encodeURIComponent(nom) + '&fecha=' + centro + '&dias=180'), 45000).catch(function () { return null; }).then(function (x) {
-          if (!x) { E.noPude.push('lobby'); return []; } var l = (x.reuniones || []).filter(function (y) { return y.fecha <= o.hoy(0); }), out = [];
+          if (!x) { E.noPude.push('lobby'); return []; } if (x.copia) E.copiaLobby = x.copia; var l = (x.reuniones || []).filter(function (y) { return y.fecha <= o.hoy(0); }), out = [];
           function lejos(y) { return Math.abs(dias(i.ini, y.fecha)) + (dias(i.ini, y.fecha) < 0 ? 4 : 0); }   // a igual distancia, primero la posterior
           var cerca = i ? l.filter(function (y) { return Math.abs(dias(i.ini, y.fecha)) <= 21; }).sort(function (a, b) { return lejos(a) - lejos(b); }).slice(0, 3) : l.filter(function (y) { return menciona(y.materia); }).slice(-3);
           cerca.forEach(function (y) {
@@ -198,7 +207,7 @@
         function pago(p) { var n = E.docs.push({ titulo: p.que, url: p.url || x.url, medio: p.medio || 'Presupuesto Abierto', clase: 'registro', porque: p.porque || POR_PLATA, fecha: p.f, confirmada: true, abierta: true, orden: 0 }) - 1; E.docs[n].n = n; var e = sumar({ n: n, grupo: p.g, visto: true, que: p.que, cita: p.cita, dice: p.dice || '', pagos: p.pagos, quien: '', tipo: p.tipo || 'hecho', ini: p.f, fin: p.f }); if (e) out.push(e); }
         piezasPagos(x).forEach(pago);
         if ((x.sin || []).length && !(x.empresas || []).length) E.sinPagos = x.sin.join(', ');
-        if (x.organismo_estado) { E.pagosDe = { quien: x.organismo_buscado, falla: x.organismo_estado === 'no_respondio' }; if (E.pagosDe.falla) E.noPude.push('pagos'); }
+        if (x.organismo_estado) { E.pagosDe = { quien: x.organismo_buscado, falla: x.organismo_estado === 'no_respondio', url: (x.organismo_detalle || {}).url || '' }; if (E.pagosDe.falla) E.noPude.push('pagos'); }
         reservar(out, 4);
       }).catch(function (e) { E.noPude.push('pagos'); });
     }
@@ -264,7 +273,7 @@
         // El registro se pregunta por un año: el del final y, si el proyecto es largo, el de su primera votación o el de su mitad.
         var u = h[h.length - 1].fecha, centros = [u > o.hoy(170) ? o.hoy(170) : u], otro = v.length ? v.map(function (y) { return y.fecha; }).sort()[0] : h[Math.floor(h.length / 2)].fecha; if (Math.abs(dias(otro, centros[0])) > 360) centros.push(otro);
         return Promise.all(centros.map(function (f) { return corto(conPaciencia(o.api, '/lobby?temas=' + encodeURIComponent([E.ley.boletin].concat(P2).join(',')) + '&fecha=' + f + '&dias=180'), 45000).catch(function () { return null; }); })).then(function (ys) {
-          if (ys.every(function (y) { return !y; })) E.noPude.push('lobby');
+          if (ys.every(function (y) { return !y; })) E.noPude.push('lobby'); ys.forEach(function (y) { if (y && y.copia) E.copiaLobby = y.copia; });
           var veces = {}, a = [].concat.apply([], ys.map(function (y) { return y && y.temas && y.temas.audiencias || []; })).filter(function (z, i, y) { return cerca(z) && y.map(function (w) { return w.id; }).indexOf(z.id) === i; });
           function cerca(z) { var m = z.materia || ''; z.directa = plano(m).indexOf(E.ley.boletin) >= 0 || delProyecto(m) && /(^|[^a-z])(ley|boletin|proyecto de ley|mocion)/.test(plano(m)); if (z.directa) return true; if (nucleo().length < 3 || tocaTema(m) < 2) return false;
             // Que diga «energía» y «clientes» no basta: un vendedor de estufas también lo dice. Tiene que hablar de reglas o precios, con el Congreso o con el organismo del tema.

@@ -172,7 +172,7 @@ router.get('/lobby/empresa', dbOpcional, cupoLobby, async (req, res) => {
     const fecha = String(req.query.fecha || ''), nombre = guia.limpio(req.query.nombre, 80);
     if (!/^\d{4}-\d{2}-\d{2}$/.test(fecha) || !fuentes.fechaValida(...fecha.split('-'))) return res.status(400).json({ error: 'Fecha no válida' });
     if (nombre.length < 3) return res.status(400).json({ error: 'Escribe el nombre de la organización.' });
-    const r = await require('../services/clio/lobby').buscarLobbyEmpresa({ nombre, fecha, dias: req.query.dias });
+    const Lb = require('../services/clio/lobby'), r = req.query.organismo ? await Lb.buscarLobbyOrganismo({ nombre, temas: lista(req.query.temas, 5), fecha, dias: req.query.dias }) : await Lb.buscarLobbyEmpresa({ nombre, fecha, dias: req.query.dias });
     res.set('Cache-Control', r.copia ? 'no-store' : 'public, s-maxage=86400'); res.json(r);
   } catch (e) { res.set('Cache-Control', 'no-store'); err(res, e); }
 });

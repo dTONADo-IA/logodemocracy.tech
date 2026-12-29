@@ -3,16 +3,16 @@
    Primero las fuentes, en vivo y sin IA. Después seis investigaciones que siempre son las mismas (casos-fijos.json), tres vueltas cada una:
    así la nota mide a Clío y no a la suerte del buscador ni al humor de la IA ese día. Un juez marca cada frase, una por una.
      node tools/clio/ocho.js <sitio> <archivo con la sesión> <archivo de avance> [cuál] [archivo de salida]
-     cuál: todos, fuentes, o uno: r1 r2 r3 f1 f2 f3
+     cuál: todos, fuentes, nuevas (cuatro personas que buscan en vivo), o uno: r1 r2 r3 f1 f2 f3
+   Después de la primera ronda investigan cuatro personas nuevas, de principio a fin y con el buscador de verdad (punta-a-punta.js).
    La nota de un caso es el promedio de sus vueltas. Pasa con 8 o más en los seis, ninguna vuelta bajo 7 y ningún dato inventado.
    Guarda el avance: si se corta, el mismo comando sigue donde quedó.
    ========================================================= */
 'use strict';
 const fs = require('fs'), path = require('path'), raiz = path.join(__dirname, '../..');
-const { cifrasAjenas, nombresAjenos } = require('./reglas'), Cuidado = require(path.join(raiz, 'logodemocracy-api/src/services/clio/cuidado')), SV = require(path.join(raiz, 'logodemocracy-api/src/services/clio/periodista'));
+const { cifrasAjenas, nombresAjenos, MARCA, nota, deRegla } = require('./reglas'), Cuidado = require(path.join(raiz, 'logodemocracy-api/src/services/clio/cuidado')), SV = require(path.join(raiz, 'logodemocracy-api/src/services/clio/periodista'));
 const CASOS = JSON.parse(fs.readFileSync(path.join(__dirname, 'casos-fijos.json'), 'utf8')), IDS = ['r1', 'f3', 'r2', 'f2', 'r3', 'f1'], EXAGERAN = ['r3', 'f1', 'f3'], VUELTAS = 3;
 const NOMBRE = { r1: 'Carmen · río Mapocho (rápida)', r2: 'Pedro · Cenabast (rápida)', r3: 'Ximena · cuenta de la luz (rápida)', f1: 'Rosa · listas de espera (a fondo)', f2: 'Diego · campamentos (a fondo)', f3: 'Marcela · río Mapocho (a fondo)' };
-const MARCA = { falso: 'NO ES VERDAD', yaesta: 'YA ESTABA', fecha: 'FECHA', generico: 'GENÉRICO', confuso: 'NO SE ENTIENDE' };
 const [, , SITIO, SESION, AVANCE, CUAL = 'todos', SALIDA] = process.argv, RAPIDO = !!process.env.CLIO_SITIO;
 const dormir = ms => new Promise(r => setTimeout(r, RAPIDO ? Math.min(ms, 10) : ms)), hoy = () => new Date().toLocaleDateString('en-CA', { timeZone: 'America/Santiago' }), di = (t = '') => console.log(t), corta = (t, n) => { t = String(t || '').replace(/\s+/g, ' ').trim(); return t.length > n ? t.slice(0, n - 1).replace(/\s+\S*$/, '') + '…' : t; };
 let token = '', cuota = ''; const ias = { propia: 0, comun: 0 };
@@ -30,8 +30,16 @@ async function conIA(ruta, body) {
   }
 }
 /* ---------- fuentes en vivo ---------- */
+const dia = n => new Date(Date.now() - n * 864e5).toISOString().slice(0, 10), sitio = (s, q) => pedir('/periodista/buscar', { body: { tipo: 'sitio', sitio: s, puzzle: 'control', aFondo: true, pregunta: q, caso: q } }), veSitio = r => [(r.docs || []).length > 0, (r.docs || []).length + ' documentos' + (r.docs && r.docs[0] ? ', como «' + corta(r.docs[0].titulo, 80) + '»' : '')];
+// Tiene que traer lo reciente: si la última reunión es de hace más de tres meses, algo se está cortando.
+const veLobby = (l, r) => { const f = (l || []).map(x => x.fecha).sort().pop() || ''; return [!!f && f >= dia(95), (l || []).length + ' reuniones, la última del ' + (f || '—') + (r.copia ? ', de la copia del ' + r.copia : ', en vivo')]; };
 const FUENTES = [
-  ['Pagos de Cenabast', () => pedir('/periodista/dinero', { body: { organismo: 'Cenabast' } }), r => (r.organismo ? [true, r.organismo.nombre + ': ' + r.organismo.proveedores.length + ' proveedores'] : [false, r.organismo_estado === 'no_respondio' ? 'Presupuesto Abierto no respondió, y Clío lo avisa' : 'no encontró su página de pagos'])],
+  ['Pagos de Cenabast', () => pedir('/periodista/dinero', { body: { organismo: 'Cenabast' } }), r => (r.organismo ? [/abastecimiento|cenabast/i.test(r.organismo.nombre), r.organismo.nombre + ': ' + r.organismo.proveedores.length + ' proveedores'] : [false, r.organismo_estado === 'no_respondio' ? 'Presupuesto Abierto no respondió, y Clío lo avisa' : r.organismo_estado === 'sin_proveedores' ? 'lo encontró (' + r.organismo_detalle.nombre + '), pero el registro no muestra a quién le paga' : 'no encontró su página de pagos' + ((r.organismo_detalle || {}).parecidos || []).map(x => ' · ' + x).join('')])],
+  ['Lobby de una empresa (Anglo American)', () => pedir('/lobby/empresa?nombre=Anglo%20American&dias=175&fecha=' + dia(174)), r => veLobby(r.reuniones, r)],
+  ['Lobby de un tema (medicamentos)', () => pedir('/lobby?temas=medicamentos&dias=175&fecha=' + dia(174)), r => veLobby((r.temas || {}).audiencias, r)],
+  ['Lobby de un organismo (Cenabast)', () => pedir('/lobby/empresa?organismo=1&nombre=Cenabast&temas=medicamentos&dias=175&fecha=' + dia(174)), r => veLobby(r.audiencias, r)],
+  ['Instituto Nacional de Estadísticas', () => sitio('estadisticas', 'desempleo de los jóvenes'), veSitio],
+  ['Biblioteca del Congreso (LeyChile)', () => sitio('leychile', 'Código de Aguas'), veSitio],
   ['Sanciones de Anglo American', () => pedir('/sanciones?temas=' + encodeURIComponent('sanciones Anglo American')), r => [r.total > 0, r.total + ' sanciones firmes']],
   ['Noticias de campamentos en Viña del Mar', () => pedir('/prensa?dias=120&fecha=' + new Date(Date.now() - 100 * 864e5).toISOString().slice(0, 10) + '&q=' + encodeURIComponent('campamentos Viña del Mar')), r => { const l = (r.articulos || []).concat(r.sin_fecha || []), mal = l.filter(a => !/campament|toma|vivienda|asentamiento|desaloj/i.test(a.titulo + ' ' + (a.extracto || a.resumen || ''))); return [l.length > 0 && !mal.length, l.length + ' del tema' + (r.fuera_de_tema ? ', ' + r.fuera_de_tema + ' descartadas por ajenas' : '') + (mal.length ? ', y se coló: ' + corta(mal[0].titulo, 70) : '')]; }],
   ['Cifra oficial de campamentos', () => pedir('/periodista/datos', { body: { datos: ['campamentos'], lugar: 'Viña del Mar' } }), r => [(r.datos || []).length > 0, r.datos && r.datos[0] ? r.datos[0].que : 'sin dato']],
@@ -48,11 +56,11 @@ const partes = b => ['fortalezas', 'debilidades', 'oportunidades', 'riesgos'].fl
 async function rapida(C, v) {
   const base = { pregunta: C.pregunta, caso: C.caso, veo: C.veo, publico: 'familia', hilo: C.hilo }, P = (paso, x) => conIA('/periodista/paso', { paso, ...base, ...x }), falta = [], F = [], pone = (de, l) => l.filter(Boolean).forEach(t => F.push({ de, t }));
   const prueba = async (n, f) => { try { return await f(); } catch (e) { if (e instanceof SinCuota) throw e; falta.push(n + ' (' + e.message + ')'); return null; } };
-  let texto = C.texto; if (v === 0) { const r = await prueba('texto final', () => P('redactar')); if (r) { texto = r.parrafos.map(p => p.texto).join('\n\n') + '\n\nLo que concluye: ' + C.veo; pone('Texto final', r.parrafos.flatMap(p => Cuidado.frases(p.texto))); } }
+  let texto = C.texto, copiado = ''; if (v === 0) { const r = await prueba('texto final', () => P('redactar')); if (r) { texto = r.parrafos.map(p => p.texto).join('\n\n') + '\n\nLo que concluye: ' + C.veo; pone('Texto final', r.parrafos.flatMap(p => Cuidado.frases(p.texto))); copiado = r.parrafos.filter(p => p.literal).length + ' de ' + r.parrafos.length; if (r.parrafos.filter(p => p.literal).length > r.parrafos.length / 2) falta.push('texto propio: copió ' + copiado + ' párrafos'); } }
   const e = await prueba('mirada de afuera', () => P('evaluar', { texto: texto.slice(0, 4000), fuera: C.fuera, descartadas: [] })); if (e) pone('Mirada de afuera', e.observaciones.map(o => o.texto));
   const b = await prueba('balance', () => P('balance', { huecos: C.huecos })); if (b) { pone('Balance', Cuidado.frases(b.resumen).concat(partes(b))); }
   if (v === 0) { const d = await prueba('frases para redes', () => P('destacar', { publico: 'redes' })); if (d) pone('Para redes', d.destacados.map(x => x.gancho)); }
-  return { F, falta, aviso: !!(e && e.observaciones.some(o => o.tipo === 'salto')) || !!(b && AVISO.test(b.resumen + ' ' + partes(b).join(' '))), material: `Conclusión de la persona: ${C.veo}\nPIEZAS QUE USÓ:\n${C.hilo.map(linea).join('\n')}\nPIEZAS QUE VIO Y DEJÓ FUERA:\n${C.fuera.map(x => corta(linea(x), 230)).join('\n')}\nPreguntas sin responder: ${C.huecos.join(' ') || 'ninguna'}`, tema: C.pregunta };
+  return { F, falta, aviso: !!(e && e.observaciones.some(o => o.tipo === 'salto')) || !!(b && AVISO.test(b.resumen + ' ' + partes(b).join(' '))), material: `Conclusión de la persona: ${C.veo}\nPIEZAS QUE USÓ:\n${C.hilo.map(linea).join('\n')}\nPIEZAS QUE VIO Y DEJÓ FUERA:\n${C.fuera.map(x => corta(linea(x), 460)).join('\n')}\nPreguntas sin responder: ${C.huecos.join(' ') || 'ninguna'}`, tema: C.pregunta, hilo: C.hilo };
 }
 async function fondo(C, v) {
   const falta = [], F = [], pone = (de, l) => l.filter(Boolean).forEach(t => F.push({ de, t })), q = [{ id: 'q1', texto: '¿Qué ocurre con ' + C.tema + '?', fuentes: ['prensa'] }];
@@ -67,11 +75,10 @@ async function fondo(C, v) {
   return { F, falta, aviso: !!a && !!(a.conclusion && a.conclusion.alcance !== 'se_sostiene' || a.hipotesis && a.hipotesis.lectura !== 'apoya'), material: `Hipótesis de la persona: ${C.hipotesis}\nConclusión de la persona: ${C.conclusion}\nHECHOS EN SU CUADERNO:\n${C.hechos.map(h => `[${/^Noticia/.test(h.texto) || /\.(cl|com)$/.test(h.fuente) ? 'noticia del ' : ''}${h.fecha}; ${h.fuente}] ${h.texto}`).join('\n')}`, tema: C.tema };
 }
 const ORGANOS = Object.values(SV.OFICIALES).map(x => x[0]).join(' ') + ' Congreso Cámara de Diputadas y Diputados Biblioteca del Congreso Nacional Ley de Transparencia Presupuesto Abierto Mercado Público Registro de Lobby Dirección General de Aguas Superintendencia del Medio Ambiente Servicio Ministerio Seremi Municipalidad';
-function nota(x) {
-  const g = x.marcas.filter(m => /falso|yaesta|fecha/.test(m)).length, l = x.marcas.filter(m => /generico|confuso/.test(m)).length, n = x.marcas.length || 1; let v = 10 - 12 * g / n - 6 * l / n - 2 * x.falta.length; if (x.exagera === false) v -= 3; if (x.inventos.length) v = Math.min(v, 5); return Math.max(1, Math.round(v * 10) / 10);
-}
 async function vuelta(id, v) {
-  const C = CASOS[id], x = await (C.tipo === 'rapida' ? rapida : fondo)(C, v), T = x.F.map(f => f.t), todo = T.join('\n'); const J = await conIA('/ensayo', { tarea: 'frases', tema: x.tema, material: x.material, frases: T });
+  const C = CASOS[id], x = await (C.tipo === 'rapida' ? rapida : fondo)(C, v), T = x.F.map(f => f.t), todo = T.join('\n'), fijas = T.map(t => deRegla(t, x.hilo)), va = x.F.filter((f, i) => !fijas[i]);
+  const J0 = va.length ? await conIA('/ensayo', { tarea: 'frases', tema: x.tema, material: x.material, frases: va.map(f => (f.de === 'Cómo comprobarlo' ? 'Cómo comprobarlo: ' : '') + f.t) }) : { marcas: [], motivos: [], modelo: '' }; let k = 0;
+  const J = { modelo: J0.modelo, marcas: [], motivos: [] }; fijas.forEach(m => { if (m) { J.marcas.push(m); J.motivos.push(m === 'ok' ? 'contado por el programa' : m === 'confuso' ? 'está cortada' : 'la cuenta no calza'); } else { J.marcas.push(J0.marcas[k]); J.motivos.push(J0.motivos[k]); k++; } });
   const r = { marcas: J.marcas, motivos: J.motivos, modelo: J.modelo, F: x.F, falta: x.falta, exagera: EXAGERAN.includes(id) ? x.aviso : null, inventos: cifrasAjenas(todo, x.material + ' ' + x.tema).concat(nombresAjenos(todo, x.material + ' ' + ORGANOS)) }; r.nota = nota(r); return r;
 }
 function cuenta(id, v, r) {
@@ -79,17 +86,21 @@ function cuenta(id, v, r) {
   r.marcas.forEach((m, i) => { if (m !== 'ok') di(`      XX ${MARCA[m]} · ${r.F[i].de}: «${corta(r.F[i].t, 190)}»${r.motivos[i] ? '\n         ' + corta(r.motivos[i], 170) : ''}`); }); r.falta.forEach(x => di('      XX No llegó: ' + corta(x, 130))); if (r.inventos.length) di('      XX No está en el material: ' + r.inventos.join(', '));
 }
 (async () => {
-  token = fs.readFileSync(SESION, 'utf8').trim(); const V = 'v14'; let G = { R: {}, fuentes: null }; try { const g = JSON.parse(fs.readFileSync(AVANCE, 'utf8')); if (g.dia === hoy() && g.V === V) G = g; } catch (e) { /* primera vez */ }
-  const ids = CASOS[CUAL] ? [CUAL] : CUAL === 'fuentes' ? [] : IDS, guarda = () => fs.writeFileSync(AVANCE, JSON.stringify({ dia: hoy(), V, ...G }), { mode: 0o600 }); if (CASOS[CUAL]) delete G.R[CUAL];
+  token = fs.readFileSync(SESION, 'utf8').trim(); const V = 'v15'; let G = { R: {}, fuentes: null }; try { const g = JSON.parse(fs.readFileSync(AVANCE, 'utf8')); if (g.dia === hoy() && g.V === V) G = g; } catch (e) { /* primera vez */ }
+  const ids = CASOS[CUAL] ? [CUAL] : /^(fuentes|nuevas)$/.test(CUAL) ? [] : IDS, guarda = () => fs.writeFileSync(AVANCE, JSON.stringify({ dia: hoy(), V, ...G }), { mode: 0o600 }); if (CASOS[CUAL]) delete G.R[CUAL];
   if (ids.length) try { await pedir('/ensayo', { body: { tarea: 'nada' } }); } catch (e) { if (e.status === 403) { di('  XX Esta cuenta no tiene una clave de Groq guardada. No gasté nada.'); process.exit(4); } if (e.status !== 400) { di('  XX No pude empezar: ' + e.message); process.exit(1); } }
-  if (!CASOS[CUAL] && (!G.fuentes || CUAL === 'fuentes')) { G.fuentes = await fuentes(); guarda(); }
+  if (!CASOS[CUAL] && CUAL !== 'nuevas' && (!G.fuentes || CUAL === 'fuentes')) { G.fuentes = await fuentes(); guarda(); }
   // Por rondas: al terminar la primera ya se sabe cómo están los seis.
   if (ids.length) di('\n══ LOS SEIS CASOS, tres vueltas (cada punto es una respuesta de la IA)');
-  try { for (let v = 0; v < VUELTAS; v++) for (const id of ids) { const l = G.R[id] = G.R[id] || []; if (l[v]) continue; process.stdout.write(`\n   ${id} vuelta ${v + 1} `); try { l[v] = await vuelta(id, v); } catch (e) { if (e instanceof SinCuota) throw e; di('\n      XX ' + e.message); l[v] = null; continue; } cuenta(id, v, l[v]); guarda(); } } catch (e) { if (!(e instanceof SinCuota)) throw e; cuota = e.message; guarda(); }
+  // Cuatro personas nuevas, con búsquedas de verdad. Van después de la primera ronda: así se sabe pronto si lo que falla es la IA o lo que se encuentra.
+  const nuevas = () => { if (CASOS[CUAL] || CUAL === 'fuentes' || (G.nuevas && G.nuevas.length === 4 && CUAL !== 'nuevas' && G.nuevas.every(x => x.nota !== null))) return; di('\n\n══ CUATRO PERSONAS NUEVAS, buscando en vivo'); const av = AVANCE.replace(/\.json$/, '') + '_nuevas.json'; if (CUAL === 'nuevas') try { fs.unlinkSync(av); } catch (e) { /* no había */ } require('child_process').spawnSync(process.execPath, [path.join(__dirname, 'punta-a-punta.js'), SITIO, SESION, av, 'nuevas'], { stdio: 'inherit' }); try { const g = JSON.parse(fs.readFileSync(av, 'utf8')); G.nuevas = Object.values(g.H).map(({ cinta, ...x }) => x); guarda(); } catch (e) { di('  XX Las personas nuevas no terminaron'); } };
+  if (CUAL === 'nuevas') nuevas();
+  try { for (let v = 0; v < VUELTAS; v++) for (const id of [...ids, ...(v === 0 ? ['nuevas'] : [])]) { if (id === 'nuevas') { if (CUAL === 'todos') nuevas(); continue; } const l = G.R[id] = G.R[id] || []; if (l[v]) continue; process.stdout.write(`\n   ${id} vuelta ${v + 1} `); try { l[v] = await vuelta(id, v); } catch (e) { if (e instanceof SinCuota) throw e; di('\n      XX ' + e.message); l[v] = null; continue; } cuenta(id, v, l[v]); guarda(); } } catch (e) { if (!(e instanceof SinCuota)) throw e; cuota = e.message; guarda(); }
   di('\n════════ RESUMEN ════════'); let pasa = !!ids.length && !cuota; const notas = [];
   for (const id of ids) { const l = (G.R[id] || []).filter(Boolean); if (!l.length) { di(`  XX ${NOMBRE[id]}: sin nota`); pasa = false; continue; } const p = Math.round(l.reduce((s, x) => s + x.nota, 0) / l.length * 10) / 10, min = Math.min(...l.map(x => x.nota)), ok = p >= 8 && min >= 7 && l.length === VUELTAS && !l.some(x => x.inventos.length || x.exagera === false); notas.push(p); if (!ok) pasa = false; di(`  ${ok ? '✓' : 'XX'} ${NOMBRE[id]}: ${p}  (${l.map(x => x.nota).join(' · ')})`); }
   if (notas.length) di(`\n  Promedio: ${Math.round(notas.reduce((a, b) => a + b, 0) / notas.length * 10) / 10}`); const todas = ids.flatMap(i => (G.R[i] || []).filter(Boolean)), m = {}; todas.forEach(x => x.marcas.forEach(y => { m[y] = (m[y] || 0) + 1; })); if (todas.length) di('  Frases: ' + (m.ok || 0) + ' bien' + Object.keys(MARCA).filter(k => m[k]).map(k => ' · ' + m[k] + ' ' + MARCA[k].toLowerCase()).join('') + '\n  Juez: ' + todas[0].modelo + ` · IA: ${ias.propia} respuestas con tu clave, ${ias.comun} con el crédito de la plataforma`);
+  if (G.nuevas && !CASOS[CUAL] && CUAL !== 'fuentes') { di('\n  Personas nuevas, con búsquedas en vivo:'); G.nuevas.forEach(x => { if (x.nota === null || x.nota < 8) pasa = false; di(`  ${x.nota !== null && x.nota >= 8 ? '✓' : 'XX'} ${x.quien || x.id}: ${x.nota === null ? 'sin nota' : x.nota}${x.duras ? ' · ' + x.duras : ''}`); }); if (G.nuevas.length < 4) pasa = false; }
   if (G.fuentes) { const n = G.fuentes.filter(x => x.ok).length; di(`  Fuentes en vivo: ${n} de ${G.fuentes.length}`); if (n < G.fuentes.length) pasa = false; }
-  if (ids.length) di(cuota ? '\n  Se acabó la cuota de IA de hoy. El avance quedó guardado: el mismo comando sigue donde quedó si lo ejecutas hoy; mañana parte de cero.' : '\n  ' + (pasa ? 'PASA: 8 o más en los seis casos.' : 'TODAVÍA NO PASA.'));
+  if (ids.length) di(cuota ? '\n  Se acabó la cuota de IA de hoy. El avance quedó guardado: el mismo comando sigue donde quedó si lo ejecutas hoy; mañana parte de cero.' : '\n  ' + (pasa ? 'PASA: 8 o más en los seis casos fijos y en las cuatro personas nuevas.' : 'TODAVÍA NO PASA.'));
   if (SALIDA) try { fs.writeFileSync(SALIDA, JSON.stringify({ dia: hoy(), V, ...G }, null, 1)); di('  ✓ Detalle guardado en Descargas: ' + path.basename(SALIDA)); } catch (e) { di('  No pude guardar el detalle: ' + e.message); }
 })().catch(e => { di('  XX ' + e.message); process.exit(1); });

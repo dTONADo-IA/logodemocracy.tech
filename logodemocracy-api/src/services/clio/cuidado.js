@@ -37,9 +37,15 @@ const ASUNTOS = [
   [/(c[óo]mo votaron|acta de votaci[óo]n|resultado de la votaci[óo]n|votos? (?:a favor|en contra))/iu, /\d+ (?:votos )?a favor|\d+ en contra|votaron en contra/iu, 'la votación'],
   [/(montos?|cu[áa]nto (?:se )?(?:pag|gast)|a qui[ée]n(?:es)? (?:se )?(?:le )?pag)/iu, /\$ ?\d|\d[\d.]* millones/iu, 'montos']
 ];
+// «No se menciona el número exacto de campamentos que están siendo titulados», y una pieza dice «cuatro campamentos».
+const CUANTO = /(?:n[úu]mero|cantidad|cifra|total)(?: (?:exact[oa]|complet[oa]|precis[oa]|total))? de (\p{L}{5,})|cu[áa]nt[oa]s (\p{L}{5,})/iu, UN_NUMERO = '(?:\\d[\\d.]*|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|once|doce|quince|veinte)';
+function numeroQueEsta(t, piezas) {
+  const m = t.match(CUANTO); if (!m || /(?<!\p{L})(actual|vigentes?|en total|hoy|existiendo|existen|quedan|hay|en (?:el|todo el) pa[íi]s|en chile)(?!\p{L})/iu.test(t)) return null; const w = plano(m[1] || m[2]).slice(0, 7);
+  return piezas.find(p => new RegExp('(?<![\\p{L}\\d])' + UN_NUMERO + ' (?:\\p{L}+ )?' + w, 'iu').test(plano(textoDe(p)))) || null;
+}
 // Devuelve la pieza que ya trae lo que la frase dice que falta, o null.
 function yaEsta(t, piezas) {
-  if (!FALTA.test(t) && !PIDE.test(t)) return null; if (OTRA_COSA.test(t)) return null;
+  if (!FALTA.test(t) && !PIDE.test(t)) return null; if (OTRA_COSA.test(t)) return null; const nu = numeroQueEsta(t, piezas); if (nu) return nu;
   for (const [pide, trae] of ASUNTOS) if (pide.test(t)) { const e = piezas.find(p => trae.test(textoDe(p))); if (e) return e; }
   return null;
 }
@@ -69,4 +75,27 @@ function leyAjena(t, piezas) {
   piezas.forEach(e => num(textoDe(e)).forEach(n => (/otro proyecto/i.test(textoDe(e)) ? otras : suyas).add(n)));
   return frases(t).some(f => num(f).some(n => otras.has(n) && !suyas.has(n)) && !/otro proyecto|otro bolet[íi]n|naci[óo] de otro|no es la misma/i.test(f));
 }
-module.exports = { excesos, deExceso, yaEsta, fechasBien, leyAjena, frases };
+/* ---------- redacción ---------- */
+// «Del junio de 2025» no se dice.
+const redaccion = t => String(t || '').replace(new RegExp('(?<!\\p{L})del (' + MES + ')(?= (?:de(?:l)? )?(?:19|20)\\d\\d)', 'giu'), 'de $1');
+// Una duda que la fuente no tiene también es un error: «un proyecto que presuntamente estabilizaría la tarifa».
+const DUDOSA = /(?<!\p{L})(presunt\p{L}*|supuest\p{L}*|aparentemente|al parecer|habr[íi]an? \p{L}+[aio]do)/iu;
+const dudaDeMas = (t, base) => DUDOSA.test(t) && !/presunt|supuest|aparent|al parecer|habr[íi]a|podr[íi]a|posible|eventual|sospech|preliminar|susceptible|denunci|acus|querell|investig/iu.test(base);
+// Un título que el buscador cortó con «…» se cierra en una idea completa, o no se usa.
+const COLGADA = /[\s,;:]+(?:que|de|del|la|el|los|las|un|una|y|o|a|al|en|con|por|para|su|sus|se|como|sobre|decidan|considerando|respecto|entre|ya|es|son|es decir|as[ií]|tres|dos|clientes de)$/iu;
+function entera(t) {
+  t = String(t || '').trim(); if (!/…$/.test(t)) return t; t = t.replace(/\s*…$/, ''); const f = t.split(/(?<=[.!?])\s+(?=\p{Lu})/u); if (f.length > 1 && f.slice(0, -1).join(' ').length > 50) return f.slice(0, -1).join(' ');
+  // «SOBRE LA DIFERENCIA DE PRECIOS… Los laboratorios cuentan…»: el título termina donde terminan las mayúsculas.
+  const may = t.match(/^(?:[^\p{Ll}\s]+\s+){5,}(?=\p{Lu}?\p{Ll})/u); if (may) return may[0].trim();
+  const c = Math.max(t.lastIndexOf(','), t.lastIndexOf(';'), t.lastIndexOf(' que ')); if (c > 60) t = t.slice(0, c); for (let i = 0; i < 6 && COLGADA.test(t); i++) t = t.replace(COLGADA, ''); return t.replace(/[\s,;:]+$/, '');
+}
+
+/* ---------- qué parte de lo que dice la persona no tiene ningún hecho detrás ---------- */
+const NO_DICE = /^(chile\p{L}*|sobre|entre|desde|hasta|donde|cuando|mientras|aunque|porque|embargo|tambi[ée]n|adem[áa]s|seg[úu]n|muestran?|datos?|siguen?|est[áa]n?|tienen?|hacen?|puede\p{L}*|debe\p{L}*|todos?|todas?|otros?|otras?|mejor\p{L}*|condicion\p{L}*|especial\p{L}*|nivel\p{L}*|significativ\p{L}*|parte|casos?|hechos?|noticias?|personas?|mayor\p{L}*|fecha|a[ñn]os?|bajo|afectando|existiendo|implementando|avanza\p{L}*)$/iu;
+function sinRespaldo(texto, piezas) {
+  // Solo cosas (nombres), no verbos ni palabras de relleno: «ninguna pieza menciona "combinar"» no le sirve a nadie.
+  const VERBO = /(?:[óé]|aron|ieron|[aá]ndo|iendo|ad[oa]|id[oa]|ar|er|ir|[bcdglnrstv]an|[bcdglnrstv]en|mente)$/iu, VAGA = /^(informaci|acceso|largas?|p[úu]blic|respuesta|instituci|fuente|conclu|hip[óo]te|problema|situaci|proceso|cantidad|general|importan|respect|grandes?|autoridad|empresa|industria|tratamient|especializ|crisis|urgencia|provoca|medidas?|amenaza|largo|plata)/iu;
+  const hay = plano(piezas.map(p => textoDe(p) + ' ' + (p.fuente || p.medio || '')).join(' ')), v = new Set(); return (String(texto || '').match(/\p{L}{6,}/gu) || []).filter(w => { const r = plano(w).slice(0, 5); if (NO_DICE.test(w) || VERBO.test(w) || VAGA.test(w) || /^\p{Lu}/u.test(w) || v.has(r) || hay.includes(r)) return false; v.add(r); return true; }).slice(0, 3).map(w => w.toLowerCase());
+}
+const y = l => (l.length < 2 ? l.join('') : l.slice(0, -1).join(', ') + ' ni ' + l[l.length - 1]);
+module.exports = { redaccion, dudaDeMas, entera, sinRespaldo, ni: y, excesos, deExceso, yaEsta, fechasBien, leyAjena, frases };
