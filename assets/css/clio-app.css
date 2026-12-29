@@ -396,3 +396,25 @@ ul.cr-fu { display: flex; flex-wrap: wrap; gap: 4px 18px; font-size: 15px; }
 .cr-mas { margin-top: 24px; border-top: 1px solid var(--ld-border); }
 .cr-mas > summary { min-height: 56px; font-size: 18px; }
 .ca #crHz .cr-det { margin-top: 6px; font-weight: 400; font-size: 16px; line-height: 1.5; }
+
+/* ---------- investigación rápida en cinco pasos: una cosa por pantalla ---------- */
+.cr-guia { margin: 0 0 18px; }
+.cr-guia p { margin: 0 0 8px; font-size: 16px; color: var(--ld-muted); }
+.cr-guia b { color: var(--ld-text); }
+.cr-guia-b { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; max-width: 420px; }
+.cr-guia-b i { height: 4px; background: var(--ld-border); }
+.cr-guia-b i.ya { background: var(--ld-accent); }
+.ca .cr-casos { grid-template-columns: 1fr; margin: 16px 0 24px; }
+.cr-otras { margin-top: 24px; }
+.cr-otras .clio-btn { min-height: 48px; font-weight: 400; }
+.md-main .document-content ul.cr-hips, ul.cr-hips { list-style: none; margin: 18px 0 24px; padding: 0; display: grid; gap: 22px; }
+.cr-hips > li { margin: 0; min-width: 0; }
+.cr-hips .clio-btn { width: 100%; justify-content: flex-start; text-align: start; white-space: normal; padding: 16px; font-size: 18px; line-height: 1.4; font-weight: 600; overflow-wrap: anywhere; }
+.cr-hips .ci-k { margin: 0 0 6px; }
+.ca .cr-nace { margin: 8px 0 0; padding-inline-start: 16px; border-inline-start: 2px solid var(--ld-border); font-size: 16px; line-height: 1.5; color: var(--ld-muted); overflow-wrap: anywhere; }
+.cr-nace > span:first-child { font-weight: 600; }
+.cr-nace a { display: inline-block; padding: 6px 0; }
+.cr-sale { margin-top: 26px; }
+.cr-fuentes { margin-top: 28px; padding-top: 18px; border-top: 1px solid var(--ld-border); }
+.ca .cr-fuentes h2 { font-size: 20px; margin: 0 0 4px; }
+.cr-fuentes .cr-ajustes { margin: 0 0 6px; }

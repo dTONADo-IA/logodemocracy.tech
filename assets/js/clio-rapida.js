@@ -1,11 +1,13 @@
 /* =========================================================
    Clío · Investigación rápida (función «clio-rapida»)
      #rapida            elegir una pregunta preparada o escribir otra
-     #caminos/<pregunta> elegir o escribir la hipótesis; desde aquí también se va a la investigación completa
-     #rapida/<pregunta>  primero el hallazgo: lee las noticias, sigue los nombres en el lobby y muestra lo que aparece al juntarlos.
-                        Más abajo, para quien quiera seguir: tres comprobaciones, lo que tendría que pasar para que la hipótesis sea cierta, y seis enfoques para
-                        quien quiera mirar más. Cada clic sigue el hilo: saca de las noticias empresas, leyes y una fecha, las busca
-                        en los registros públicos y dice qué encontró. Todo se acumula.
+     Cinco pasos, uno por pantalla. Las noticias se leen una vez, entre el paso 1 y el 3:
+     #caminos/<pregunta>              1. el caso: qué está pasando ahora según la prensa, otro que escriba la persona, o el tema en general
+     #caminos/<pregunta>/~camino      2. el camino: desde dónde mirarlo (los seis enfoques). Mientras elige, Clío ya lee las noticias
+     #caminos/<pregunta>/~hipotesis   3. la hipótesis: nacen de los hechos leídos y muestran de cuál. También se escribe una propia
+     #rapida/<pregunta>               4. el hallazgo: lo que aparece al juntar las fuentes
+     #rapida/<pregunta>/~seguir          para quien quiera más: comprobaciones y enfoques, siguiendo el hilo en los registros públicos
+     #rapida/<pregunta>/~responder    5. la respuesta de la persona, y de ahí a compartir
      #opiniones         respuestas de quienes la usaron, solo para el equipo de revisión
    La IA propone hipótesis y redacta conclusiones en el servidor (services/clio/rapida.js), siempre citando lo que trajeron
    las fuentes. Si no responde, se ve lo encontrado y se puede reintentar. No guarda ni publica nada sola.
@@ -36,17 +38,25 @@ window.ClioRapida = function (c) {
   function guardarR() { try { sessionStorage.setItem(CLAVE, JSON.stringify(R)); } catch (e) {} }
   function limpia(q) { return String(q || '').replace(/\s+/g, ' ').trim().slice(0, 400); }
   function sinHilo() { return { empresas: [], leyes: [], fecha: '', hecho: '', leidas: [] }; }
-  function nueva(q) { return { q: q, hip: '', hips: null, origen: '', palabras: '', meses: '240', res: {}, comp: null, hz: null, hilo: sinHilo(), enf: {}, orden: [], abierto: '', marcas: {}, decision: '', vista: '', formato: 'breve', guardada: null, opino: false }; }
+  function nueva(q) { return { q: q, hip: '', hips: null, origen: '', palabras: '', meses: '240', gen: [], casos: null, caso: null, camino: '', lee: null, res: {}, comp: null, hz: null, hilo: sinHilo(), enf: {}, orden: [], abierto: '', marcas: {}, decision: '', vista: '', formato: 'breve', guardada: null, opino: false }; }
   function traer(q) {
     if (R && R.q === q) return true;
     try { R = JSON.parse(sessionStorage.getItem(CLAVE)); } catch (e) { R = null; }
-    if (!R || R.q !== q || !R.enf || !R.hilo) { R = null; return false; }
+    if (!R || R.q !== q || !R.enf || !R.hilo || !R.gen) { R = null; return false; }
     // Lo que quedó a medias al recargar no se retoma solo.
     Object.keys(R.enf).forEach(function (k) { if (R.enf[k].estado !== 'listo') delete R.enf[k]; }); if (R.hz && R.hz.estado !== 'listo') R.hz = null; vivos = {}; return true;
   }
   function palabras() { return R.palabras.split(/[,;]/).map(function (x) { return x.trim(); }).filter(Boolean).slice(0, 5); }
   // En las discusiones, una palabra suelta y común («espera») agota el tiempo de la BCN: las palabras sueltas se buscan juntas.
   function temaDisc() { var l = R.palabras.split(/[,;]/).map(function (x) { return x.trim(); }).filter(Boolean); return l.some(function (x) { return /\s/.test(x); }) ? palabras().join(', ') : l.slice(0, 3).join(' '); }
+  // Lo que se pregunta a la IA lleva el caso elegido: con él las respuestas son concretas.
+  function preg() { return (R.q + (R.caso && R.caso.nombre ? '. Caso: ' + R.caso.nombre : '')).slice(0, 400); }
+  function ruta(base, paso) { return '#' + base + '/' + encodeURIComponent(R.q) + (paso ? '/~' + paso : ''); }
+  function partes(a) { var m = String(a || '').match(/^([\s\S]*?)\/~([a-z]+)$/); return m ? { q: limpia(m[1]), p: m[2] } : { q: limpia(a), p: '' }; }
+  var PASOS = ['El caso', 'El camino', 'Tu hipótesis', 'Lo que aparece', 'Tu respuesta'];
+  function guia(n) { return '<div class="cr-guia"><p><span>Paso ' + n + ' de 5</span> · <b>' + PASOS[n - 1] + '</b></p><span class="cr-guia-b" aria-hidden="true">' + PASOS.map(function (x, k) { return '<i' + (k < n ? ' class="ya"' : '') + '></i>'; }).join('') + '</span></div>'; }
+  function volver(h, t) { return '<a class="ca-back" href="' + h + '">← ' + t + '</a>'; }
+  function contexto() { return '<div class="ca-read-q" data-no-i18n>' + esc(R.q) + (R.caso && R.caso.nombre ? '<br><b>' + esc(R.caso.nombre) + '</b>' : '') + '</div>'; }
   // La primera investigación es sin cuenta. Desde la segunda se pide sesión; el servidor tiene además su propio tope.
   function libre(q) { if (c.token()) return true; try { var u = localStorage.getItem(LIBRE); return !u || u === q; } catch (e) { return true; } }
   function usarLibre() { if (!c.token()) try { localStorage.setItem(LIBRE, R.q); } catch (e) {} }
@@ -58,32 +68,103 @@ window.ClioRapida = function (c) {
       '<div class="cr-temas">' + TEMAS.map(function (t, k) { return '<button class="clio-btn" type="button" data-cr-tema="' + k + '">' + t[0] + '</button>'; }).join('') + '</div></div>';
   }
 
-  /* ---------- 2. La hipótesis ---------- */
-  function caminos(q) {
-    q = limpia(q); if (q.length < 5) return c.go('#');
+  /* ---------- 2. El caso, el camino y la hipótesis ---------- */
+  function caminos(a) {
+    var u = partes(a), q = u.q; if (q.length < 5) return c.go('#');
     if (!LDModulos.activo('clio-rapida') || c.pais.actual() !== LDPaises.BASE) return location.replace('#tema/' + encodeURIComponent(q));
     if (!libre(q)) return pedirCuenta(q);
-    if (traer(q) && R.hips) return pintarHipotesis();
-    R = nueva(q); var mia = R, listo = TEMAS.filter(function (t) { return t[0] === q || T(t[0]) === q; })[0];
-    c.cargando('Pensando en posibles respuestas a tu pregunta…');
-    api('/rapida/partir', { method: 'POST', body: { pregunta: q } }).then(function (r) { mia.hips = r.hipotesis; mia.palabras = r.frases.join(', '); mia.origen = 'ia'; }, function (e) {
-      mia.hips = GENERALES.map(T); mia.palabras = listo ? listo[1] : c.claves(q).join(' '); mia.origen = 'base'; mia.motivo = e.status === 429 ? LDEspera.texto(e) : '';
-    }).then(function () { if (R !== mia) return; guardarR(); if (/^#caminos/.test(location.hash)) pintarHipotesis(); });
+    if (!traer(q)) { R = nueva(q); u.p = ''; }
+    if (u.p === 'hipotesis' && R.caso) return R.camino ? verHipotesis() : location.replace(ruta('caminos', 'camino'));
+    if (u.p === 'camino' && R.caso) return pintarCamino();
+    if (R.casos) return pintarCasos();
+    buscarCasos();
+  }
+  function enRuta(x) { return R && decodeURIComponent(location.hash) === decodeURIComponent(x); }
+  var ventana = null;
+  function abrir(o) { if (ventana) ventana.cerrar(false); var v = ventana = LDEspera.abrir(o); return { pasos: function (l) { if (ventana === v) v.pasos(l); }, cerrar: function (ok) { if (ventana === v) { v.cerrar(ok); ventana = null; } } }; }
+  function noticias() { return ((R.res.prensa || {}).items || []).filter(function (x) { return x.fecha; }).map(function (x) { return { titulo: x.titulo, texto: x.extracto || x.resumen || '', medio: x.sub, fecha: x.fecha, url: x.url, orden: x.orden }; }); }
+  function buscarCasos() {
+    var mia = R, q = R.q, listo = TEMAS.filter(function (t) { return t[0] === q || T(t[0]) === q; })[0], est = [{ t: 'Entender tu pregunta', s: 'va' }, { t: 'Buscar noticias en la prensa chilena', s: 'luego' }, { t: 'Ver qué casos cuentan', s: 'luego' }];
+    root.innerHTML = '<div class="ca">' + guia(1) + '<h1>¿De qué caso hablamos?</h1>' + contexto() + '</div>'; usarLibre();
+    var v = abrir({ id: 'clio-casos', tipo: 'buscar', titulo: 'Buscando qué está pasando', pasos: est.map(function (x) { return x.t; }), datos: MIENTRAS, cancelar: function () { ventana = null; if (R === mia) { R.casos = R.casos || []; c.go('#'); } } }), anda = function (n, d) { est.forEach(function (x, k) { x.s = k < n ? 'listo' : k === n ? 'va' : 'luego'; if (k === n - 1 && d) x.d = d; }); v.pasos(est); }; v.pasos(est);
+    api('/rapida/partir', { method: 'POST', body: { pregunta: q } }).then(function (r) { mia.gen = r.hipotesis; mia.palabras = r.frases.join(', '); }, function (e) {
+      mia.gen = GENERALES.map(T); mia.palabras = listo ? listo[1] : c.claves(q).join(' '); mia.motivo = e.status === 429 ? LDEspera.texto(e) : '';
+    }).then(function () { if (R !== mia) return; anda(1); return pedir('prensa'); }).then(function () {
+      if (R !== mia) return; var l = noticias(); anda(2, String(l.length)); if (mia.motivo) return [];
+      return ClioMesa.casos({ api: api, pregunta: q, noticias: l }).catch(function () { return []; });
+    }).then(function (l) { v.cerrar(!!l); if (R !== mia) return; R.casos = l || []; guardarR(); if (enRuta(ruta('caminos'))) pintarCasos(); });
+  }
+  function pintarCasos() {
+    var l = R.casos, hay = noticias().length;
+    root.innerHTML = '<div class="ca">' + volver('#', 'Clío') + guia(1) + '<h1>¿De qué caso hablamos?</h1><div class="ca-read-q" data-no-i18n>' + esc(R.q) + '</div>' +
+      (R.motivo ? '<div class="ca-note"><p>' + esc(R.motivo) + '</p></div>' : '') +
+      (l.length ? '<p class="ca-lead">Esto está pasando, según la prensa. Investigar un caso concreto da mejores respuestas.</p><div class="cr-temas cr-an cr-casos">' + l.map(function (x, k) { return '<button class="clio-btn" type="button" data-cr-caso="' + k + '"><span><b data-no-i18n>' + esc(x.nombre) + '</b><span class="cr-frase"><span>Noticias: ' + x.n + '</span>' + (x.nueva ? ' · <span>Última:</span> <span data-no-i18n>' + c.fecha(x.nueva.fecha) + ', ' + esc(x.nueva.medio) + '</span>' : '') + '</span></span></button>'; }).join('') + '</div>'
+        : '<p class="ca-lead">' + (hay ? 'Encontré noticias, pero no un caso que se repita. Escribe el tuyo o sigue con el tema en general.' : 'No encontré noticias con esas palabras. Escribe un caso o sigue sin prensa.') + '</p>') +
+      '<form id="crCasoF"><label class="ca-lab" for="crCaso">' + (l.length ? 'Otro caso que conozcas' : 'Un caso que conozcas') + '</label><input type="text" id="crCaso" minlength="8" maxlength="90" required placeholder="' + esc(T('Con el lugar, la empresa o la fecha')) + '" value="' + (R.caso && R.caso.escrito ? esc(R.caso.nombre) : '') + '"><div class="ca-actions"><button class="clio-btn' + (l.length ? '' : ' clio-btn--primary') + '" type="submit">Investigar este caso</button></div></form>' +
+      '<div class="cr-temas cr-otras">' + (hay ? '<button class="clio-btn" type="button" data-cr-caso="general">El tema en general</button>' : '') + '<button class="clio-btn" type="button" data-cr-caso="sinprensa">Es algo que no ha salido en la prensa</button></div>' +
+      '<p class="ca-help"><span>¿Tienes una hora o más?</span> <a href="#tema/' + encodeURIComponent(R.q) + '">Investigar paso a paso</a></p></div>';
+  }
+  function conCaso(x) {
+    var igual = R.caso && (R.caso.nombre || '') === (x.nombre || '') && !!R.caso.sinprensa === !!x.sinprensa;
+    if (!igual) { R.caso = x; R.lee = null; R.hips = null; R.hipsDe = ''; R.hip = ''; R.hz = null; R.enf = {}; R.orden = []; R.comp = null; R.hilo = sinHilo(); R.abierto = ''; R.decision = ''; R.guardada = R.creada = null; }
+    guardarR(); leyendo(); c.go(ruta('caminos', 'camino'));
+  }
+  // La lectura parte apenas se elige el caso, y sigue mientras la persona elige el camino.
+  var L = null;
+  function leyendo() {
+    if (R.caso.sinprensa) return null; if (R.lee) return { p: Promise.resolve(R.lee) };
+    if (L && L.r === R && L.c === R.caso && !L.corta) return L;
+    var mia = R, l = L = { r: R, c: R.caso, est: ClioMesa.LEER.map(function (p) { return { t: p[1], s: 'luego' }; }), oye: null };
+    l.p = ClioMesa.leer({ api: api, pregunta: R.q, caso: R.caso.nombre ? R.caso : null, palabras: palabras(), noticias: noticias(), hoy: c.hoy, sigue: function () { return R === mia && L === l && !l.corta; }, aviso: function (e, E) { l.est = e; l.parcial = E; if (l.oye) l.oye(); } })
+      .then(function (E) { if (R !== mia || R.caso !== l.c) return E; R.lee = E; E.empresas.forEach(function (n) { sumarHilo([n], 'empresas', 4); }); guardarR(); return E; });
+    l.p.catch(function () { if (L === l) L = null; });
+    return l;
+  }
+  function pintarCamino() {
+    leyendo();
+    root.innerHTML = '<div class="ca">' + volver(ruta('caminos'), 'Cambiar el caso') + guia(2) + '<h1>¿Por dónde quieres mirarlo?</h1>' + contexto() +
+      '<p class="ca-lead">Elige un camino. Después puedes volver y probar otro.</p><div class="cr-temas cr-an">' + X.ENFOQUES.map(function (e) { return '<button class="clio-btn" type="button" data-cr-camino="' + e.id + '"' + (R.camino === e.id ? ' aria-current="true"' : '') + '><span><b>' + e.nombre + '</b> <span class="cr-frase">' + e.frase + '</span></span></button>'; }).join('') + '</div>' +
+      (R.caso.sinprensa || R.lee ? '' : '<p class="ca-help">Mientras eliges, ya estoy leyendo las noticias.</p>') + '</div>';
+  }
+  function verHipotesis() {
+    if (R.hips && R.hipsDe === R.camino) return pintarHipotesis();
+    var mia = R, cam = R.camino, corta = false, l = leyendo(), pon = function (hs, porque) {
+      if (R !== mia || R.camino !== cam) return; R.hips = hs.length ? hs : R.gen.map(function (t) { return { texto: t, base: [], general: true }; }); R.sinHechos = hs.length ? '' : porque; R.hipsDe = cam; guardarR(); if (enRuta(ruta('caminos', 'hipotesis'))) pintarHipotesis();
+    };
+    if (!l) return pon([], 'sinprensa');
+    root.innerHTML = '<div class="ca">' + guia(3) + '<h1>¿Qué crees que está pasando?</h1>' + contexto() + '</div>';
+    var hip = { t: 'Buscar hipótesis que se puedan comprobar', s: 'luego' }, v = abrir({ id: 'clio-hipotesis', tipo: 'leer', titulo: 'Leyendo antes de opinar', demora: 'Puede tardar uno o dos minutos. Si cancelas, puedes escribir tu propia hipótesis.', pasos: ClioMesa.LEER.map(function (p) { return p[1]; }).concat(hip.t), datos: MIENTRAS, cancelar: function () { corta = true; if (l.est) { l.corta = true; } pon([], 'cancelada'); } });
+    var sigo = function () { v.pasos((l.est || ClioMesa.LEER.map(function (p) { return { t: p[1], s: 'listo' }; })).concat(hip)); }; l.oye = sigo; sigo();
+    l.p.then(function (E) {
+      if (corta || R !== mia) return null; hip.s = 'va'; sigo();
+      return ClioMesa.hipotesis({ api: api, pregunta: R.q, camino: cam }, E);
+    }).then(function (hs) { v.cerrar(!!hs); if (!corta && hs) pon(hs, 'nada'); }, function (e) { v.cerrar(false); if (corta || R !== mia) return; R.motivo2 = LDEspera.texto(e); pon([], 'falla'); });
   }
   function pedirCuenta(q) {
     root.innerHTML = '<div class="ca"><a class="ca-back" href="#">← Clío</a><h1>Ya hiciste tu primera investigación</h1><div class="ca-read-q" data-no-i18n>' + esc(q) + '</div>' +
       '<p class="ca-lead">Para empezar otra, inicia sesión. Es gratis, y así puedes guardar lo que encuentres.</p><div class="ca-actions"><button class="clio-btn clio-btn--primary" type="button" data-act="login">Iniciar sesión</button></div></div>';
   }
+  var SIN = { sinprensa: 'Como no ha salido en la prensa, no tengo hechos para proponerte algo concreto. La tuya, con el lugar y lo que viste, va a ser mejor que estas.', cancelada: 'Detuviste la lectura, así que estas sirven para cualquier caso. Escribe la tuya si quieres algo más preciso.', nada: 'Leí las noticias, pero no salió una hipótesis concreta. Estas sirven para cualquier caso: escribe la tuya si puedes.', falla: 'No pude leer las noticias, así que estas sirven para cualquier caso. Escribe la tuya o vuelve a intentar.' };
+  function hecho(id) { return ((R.lee || {}).eventos || []).filter(function (e) { return e.id === id; })[0]; }
   function pintarHipotesis() {
-    var propia = R.hip && R.hips.indexOf(R.hip) < 0 ? R.hip : '';
-    root.innerHTML = '<div class="ca"><a class="ca-back" href="#">← Clío</a><h1>¿Qué crees que está pasando?</h1><div class="ca-read-q" data-no-i18n>' + esc(R.q) + '</div>' +
-      '<p class="ca-lead">Elige la respuesta que te haga más sentido. Es tu hipótesis: vamos a ponerla a prueba, también a descartarla.</p>' +
-      (R.origen === 'base' ? '<div class="ca-note"><p>La IA no respondió, así que estas respuestas sirven para cualquier tema. Escribe la tuya si quieres algo más preciso.</p>' + (R.motivo ? '<p>' + esc(R.motivo) + '</p>' : '') + '</div>' : '') +
-      '<div class="cr-temas cr-an">' + R.hips.map(function (h, k) { return '<button class="clio-btn" type="button" data-cr-hip="' + k + '"><span data-no-i18n>' + esc(h) + '</span></button>'; }).join('') + '</div>' +
+    var propia = R.hip && !R.hips.some(function (h) { return h.texto === R.hip; }) ? R.hip : '', gen = R.hips.some(function (h) { return h.general; });
+    root.innerHTML = '<div class="ca">' + volver(ruta('caminos', 'camino'), 'Cambiar el camino') + guia(3) + '<h1>¿Qué crees que está pasando?</h1>' + contexto() +
+      '<p class="ca-lead">Elige la que más te interese comprobar. Son sospechas, no hechos: vamos a ponerla a prueba, también a descartarla.</p>' +
+      (gen ? '<div class="ca-note"><p>' + (SIN[R.sinHechos] || SIN.nada) + '</p>' + (R.sinHechos === 'falla' && R.motivo2 ? '<p>' + esc(R.motivo2) + '</p>' : '') + (R.caso.sinprensa ? '' : '<button class="clio-btn" type="button" data-cr-a="releer">Volver a intentar</button>') + '</div>' : '') +
+      '<ul class="cr-hips">' + R.hips.map(function (h, k) {
+        return '<li>' + (h.otra ? '<p class="ci-k">Para mirarlo al revés</p>' : '') + '<button class="clio-btn" type="button" data-cr-hip="' + k + '"><span data-no-i18n>' + esc(h.texto) + '</span></button>' +
+          (h.base.length ? '<p class="cr-nace"><span>Nace de esto:</span> ' + h.base.map(hecho).filter(Boolean).map(function (e) { var n = R.lee.noticias[e.n]; return '<span data-no-i18n lang="es">«' + esc(X.corta(e.cita, 170)) + '»</span> <a href="' + esc(n.url) + '" target="_blank" rel="noopener" data-no-i18n>' + esc(n.medio) + ', ' + c.fecha(n.fecha) + ' ↗</a>'; }).join(' <span>Y de esto:</span> ') + '</p>' : '') + '</li>';
+      }).join('') + '</ul>' +
       '<form id="crHipF"><label class="ca-lab" for="crHip">O escribe la tuya</label><textarea id="crHip" class="ca-cont-corto" rows="2" minlength="10" maxlength="600" required>' + esc(propia) + '</textarea>' +
-      '<details class="cr-ajustes"><summary>Palabras con que voy a buscar</summary><label class="ca-lab" for="crPal">Sepáralas con comas</label><input type="text" id="crPal" maxlength="200" value="' + esc(R.palabras) + '"></details>' +
-      '<div class="ca-actions"><button class="clio-btn clio-btn--primary" type="submit">Poner a prueba mi hipótesis</button></div></form>' +
-      '<p class="ca-help"><span>¿Tienes una hora o más?</span> <a href="#tema/' + encodeURIComponent(R.q) + '">Investigar paso a paso</a></p></div>';
+      '<p class="ca-help">Una buena hipótesis nombra algo concreto y podría resultar falsa.</p>' +
+      '<details class="cr-ajustes"><summary>Palabras con que busco en los registros públicos</summary><label class="ca-lab" for="crPal">Sepáralas con comas</label><input type="text" id="crPal" maxlength="200" value="' + esc(R.palabras) + '"></details>' +
+      '<div class="ca-actions"><button class="clio-btn clio-btn--primary" type="submit">Poner a prueba mi hipótesis</button></div></form>' + leidas(R.lee) + '</div>';
+  }
+  // Lo leído queda a la vista en cada paso: los hechos en orden y las noticias, con su enlace.
+  function leidas(E) {
+    if (!E || !E.noticias.length) return '';
+    return '<section class="cr-fuentes"><h2>Lo que leí</h2>' + (E.eventos.length ? '<details class="cr-ajustes" data-cr-det="linea"' + (R.verLinea ? ' open' : '') + '><summary><span>Los hechos, en orden: ' + E.eventos.length + '</span></summary>' + linea(E.eventos.map(function (e) { return e.id; }), (E.reu || []).map(function (x) { return x.id; }), null, E) + '</details>' : '') +
+      '<details class="cr-ajustes" data-cr-det="leidas"' + (R.leidas ? ' open' : '') + '><summary><span>Las noticias: ' + E.noticias.length + '</span></summary><ul class="ct-hechos">' + E.noticias.slice().sort(function (a, b) { return b.fecha.localeCompare(a.fecha); }).map(function (n) { return '<li><span class="ca-date">' + c.fecha(n.fecha) + '</span> <a href="' + esc(n.url) + '" target="_blank" rel="noopener" data-no-i18n lang="es">' + esc(n.titulo) + ' · ' + esc(n.medio) + ' ↗</a></li>'; }).join('') + '</ul></details></section>';
   }
   function conHipotesis(h) {
     h = String(h || '').replace(/\s+/g, ' ').trim(); var el = document.getElementById('crHip'), p = document.getElementById('crPal');
@@ -91,10 +172,10 @@ window.ClioRapida = function (c) {
     var pal = p && p.value.trim() || R.palabras;
     // Otra hipótesis u otras palabras cambian el sentido de lo concluido: se vuelve a mirar. Lo ya consultado con las mismas palabras se conserva.
     if (pal !== R.palabras) { R.res = {}; vivos = {}; R.palabras = pal; R.enf = {}; R.orden = []; R.hilo = sinHilo(); }
-    if (h !== R.hip || !Object.keys(R.res).length) R.hz = null;
+    if (h !== R.hip) R.hz = null;
     if (h !== R.hip) { R.enf = {}; R.orden = []; R.comp = null; R.hilo.leidas = R.hilo.leidas.filter(function (f) { return !/^pc/.test(f); }); Object.keys(R.res).forEach(function (f) { if (/^pc/.test(f)) delete R.res[f]; }); }
     if (!R.orden.length) { R.marcas = {}; R.abierto = ''; R.decision = ''; R.guardada = R.creada = null; R.vista = ''; }
-    R.hip = h; guardarR(); c.go('#rapida/' + encodeURIComponent(R.q));
+    R.hip = h; guardarR(); c.go(ruta('rapida', R.caso.sinprensa ? 'seguir' : ''));
   }
 
   /* ---------- 3. Las fuentes: cada una se consulta una vez ---------- */
@@ -139,7 +220,7 @@ window.ClioRapida = function (c) {
     var mia = R, fs = ['prensa', 'p' + id].filter(function (f) { return R.res[f] && (R.res[f].items || []).length && R.hilo.leidas.indexOf(f) < 0; }), n = [];
     fs.forEach(function (f) { R.res[f].items.slice(0, fs.length > 1 ? 6 : 10).forEach(function (x) { n.push(paraIA(f, x)); }); });
     if (!n.length) { sumarHilo(deLobby(), 'empresas', 4); return Promise.resolve(); }
-    return api('/rapida/pistas', { method: 'POST', body: { pregunta: R.q, hipotesis: R.hip, comprobacion: comp(id) ? enfoque(id).nombre : '', noticias: n } }).then(function (p) {
+    return api('/rapida/pistas', { method: 'POST', body: { pregunta: preg(), hipotesis: R.hip, comprobacion: comp(id) ? enfoque(id).nombre : '', noticias: n } }).then(function (p) {
       if (R !== mia) return; R.hilo.leidas = R.hilo.leidas.concat(fs);
       if (p.fecha && !R.hilo.fecha) { R.hilo.fecha = p.fecha; R.hilo.hecho = p.hecho; }
       sumarHilo(p.empresas, 'empresas', 4); sumarHilo(p.leyes, 'leyes', 2);
@@ -215,7 +296,7 @@ window.ClioRapida = function (c) {
   // Sin IA solo se usa lo que nombra el tema tal cual en su título.
   function seguro(k) { var f = clase(k.split(':')[0]), x = dato(k); return !!x.cuenta || f === 'leyes' ? !!x.exacta && calza(x.titulo) : f === 'prensa' ? !!x.fecha && calza(x.titulo) : f === 'votos' || f === 'plazos' ? true : f === 'lobby' ? calza(x.resumen) : false; }
   function mirar(id) {
-    var mia = R, E = R.enf[id] = { estado: 'buscando' }; R.abierto = id; R.vista = ''; usarLibre(); pintar(); alEnfoque();
+    var mia = R, E = R.enf[id] = { estado: 'buscando' }; R.abierto = id; R.vista = 'seguir'; usarLibre(); if (enRuta(ruta('rapida', 'seguir'))) { pintar(); alEnfoque(); } else c.go(ruta('rapida', 'seguir'));
     var plazo = function (l, ms) { return Promise.race([Promise.all(l.map(pedir)), new Promise(function (ok) { setTimeout(ok, ms); })]); }, sigue = function () { return R === mia && R.enf[id] === E; };
     var base = fuentesDe(id), prisa = base.filter(function (f) { return /^(prensa|pc\d|lobby|leyes)$/.test(f); }), resto = base.filter(function (f) { return prisa.indexOf(f) < 0; });
     resto.forEach(pedir);   // las lentas parten de inmediato, mientras se busca el hilo
@@ -226,7 +307,7 @@ window.ClioRapida = function (c) {
       E.claves = reunir(id);
       if (!E.claves.length) return { vacio: true };
       E.estado = 'pensando'; pintarEstado();
-      return api('/rapida/enfoque', { method: 'POST', body: { enfoque: comp(id) ? '' : id, comprobacion: comp(id) ? enfoque(id).nombre : '', pregunta: R.q, hipotesis: R.hip, temas: palabras(), empresas: R.hilo.empresas, hechos_enfoques: R.orden.filter(function (x) { return x !== id; }), hechos: E.claves.map(function (k) { return paraIA(k.split(':')[0], dato(k)); }) } })
+      return api('/rapida/enfoque', { method: 'POST', body: { enfoque: comp(id) ? '' : id, comprobacion: comp(id) ? enfoque(id).nombre : '', pregunta: preg(), hipotesis: R.hip, temas: palabras(), empresas: R.hilo.empresas, hechos_enfoques: R.orden.filter(function (x) { return x !== id; }), hechos: E.claves.map(function (k) { return paraIA(k.split(':')[0], dato(k)); }) } })
         .catch(function (e) { return { fallo: LDEspera.texto(e) }; });
     }).then(function (r) {
       if (!r || R !== mia || R.enf[id] !== E) return;
@@ -242,7 +323,7 @@ window.ClioRapida = function (c) {
       guardarR(); if (enTablero()) { pintar(); if (R.abierto === id) alEnfoque(); }
     });
   }
-  function enTablero() { return /^#rapida\//.test(location.hash) && R.vista !== 'resultado'; }
+  function enTablero() { return enRuta(ruta('rapida', R.vista)) && R.vista !== 'compartir'; }
   function alEnfoque() { var s = document.getElementById('crEnf'); if (!s) return; s.scrollIntoView({ block: 'start' }); var h = s.querySelector('h2'); if (h) h.focus({ preventScroll: true }); }
   // Al quitar un dato se van también las conclusiones que se apoyaban en él.
   function vivas(E) { return (E && E.concl || []).filter(function (x) { return x.k.every(function (k) { return R.marcas[k]; }); }); }
@@ -257,39 +338,31 @@ window.ClioRapida = function (c) {
   var MIENTRAS = ['Buscar lo que contradice tu hipótesis es lo que más la fortalece. Si sobrevive, vale el doble.', 'Que dos cosas pasen cerca no prueba que una causó la otra. Es una buena pregunta, no una respuesta.', 'Una noticia prueba que un medio lo publicó, no que sea cierto. Por eso conviene mirar más de una.',
     'Reunirse con una autoridad es legal. La Ley del Lobby pide que quede registrado con quién se reunió y de qué hablaron.', 'Las autoridades también deben registrar sus viajes y los regalos que reciben. Se pueden revisar en InfoLobby.', 'Puedes pedirle información a un organismo público por Ley de Transparencia. Tiene 20 días hábiles para responder, y puede sumar 10 más.', 'Si un organismo no te responde o te niega información, puedes reclamar ante el Consejo para la Transparencia.',
     'Un buen truco de periodista: anota quién dijo qué y en qué fecha. Muchas historias aparecen solo al ordenarlas en el tiempo.', 'Que Clío no encuentre algo no significa que no exista. Puede estar en papel, en otra palabra o en la memoria de tu barrio.', 'Antes de compartir, abre la fuente. Un minuto de lectura evita repetir un error.'];
-  var ventana = null;
   function hallar() {
-    var mia = R, Z = R.hz = { estado: 'mirando' }, corta = false, vale = function () { return R === mia && R.hz === Z; }; usarLibre();
-    if (ventana) ventana.cerrar(false);
-    var v = ventana = LDEspera.abrir({ id: 'clio-hallazgo', tipo: 'buscar', titulo: 'Siguiendo el hilo', demora: 'Puede tardar entre uno y cuatro minutos. Si cancelas, conservas lo encontrado.', pasos: ClioMesa.PASOS.map(function (p) { return p[1]; }), datos: MIENTRAS, cancelar: function () { corta = true; ventana = null; Z.corta && Z.corta(); } });
-    pintarHz();
-    var fin = function (ok) { if (ventana === v) { v.cerrar(ok); ventana = null; } }, cancelo = new Promise(function (ok) { Z.corta = function () { ok('cancelo'); }; }), parcial = null;
-    var trabajo = pedir('prensa').then(function () {
-      if (!vale() || corta) return null;
-      var r = R.res.prensa || {}, l = (r.items || []).filter(function (x) { return x.fecha; }); if (r.error) throw new Error(r.error);
-      if (!l.length) return { vacio: true };
-      return ClioMesa.trabajar({ api: api, pregunta: R.q, hipotesis: R.hip, palabras: palabras(), hoy: c.hoy, sigue: function () { return vale() && !corta && /^#rapida\//.test(location.hash); }, aviso: function (p, E) { parcial = E; if (ventana === v) v.pasos(p); },
-        noticias: l.map(function (x) { return { titulo: x.titulo, texto: x.extracto || x.resumen || '', medio: x.sub, fecha: x.fecha, url: x.url, orden: x.orden }; }) });
-    });
-    Promise.race([trabajo, cancelo]).then(function (E) {
-      if (!vale()) return fin(false);
-      // Al cancelar se muestra lo que ya se había encontrado.
-      if (E === 'cancelo') { E = parcial && parcial.eventos.length ? { noticias: parcial.noticias.map(function (n) { return { titulo: n.titulo, medio: n.medio, fecha: n.fecha, url: n.url }; }), eventos: parcial.eventos, caso: parcial.caso, empresas: parcial.empresas, cuenta: [], tratan: [], reu: [], otros: [], h: null, pista: parcial.eventos[parcial.eventos.length - 1].id } : { nada: true }; E.cortado = true; }
-      if (!E) { R.hz = null; return fin(false); }
-      E.estado = 'listo'; R.hz = E;
-      (E.empresas || []).forEach(function (n) { sumarHilo([n], 'empresas', 4); }); if (R.hilo.leidas.indexOf('prensa') < 0) R.hilo.leidas.push('prensa');
+    var mia = R, Z = R.hz = { estado: 'mirando' }, corta = false, vale = function () { return R === mia && R.hz === Z; }, l = leyendo();
+    if (!l) { R.hz = null; return location.replace(ruta('rapida', 'seguir')); }
+    var antes = R.lee ? [] : ClioMesa.LEER.map(function (p) { return { t: p[1], s: 'luego' }; }), est = ClioMesa.JUNTAR.map(function (p) { return { t: p[1], s: 'luego' }; });
+    var v = abrir({ id: 'clio-hallazgo', tipo: 'comparar', titulo: 'Siguiendo el hilo', demora: 'Puede tardar uno o dos minutos. Si cancelas, conservas lo que ya leí.', pasos: antes.concat(est).map(function (p) { return p.t; }), datos: MIENTRAS, cancelar: function () { corta = true; if (!vale()) return; R.hz = R.lee ? final(R.lee, true) : { estado: 'listo', nada: true, cortado: true }; guardarR(); if (enTablero()) pintar(); } });
+    var sigo = function () { v.pasos((antes.length ? l.est || antes : []).concat(est)); }; l.oye = sigo; sigo(); pintarHz();
+    l.p.then(function (E) {
+      if (!vale() || corta) return null; if (!E.eventos.length) return final(E, false);
+      return ClioMesa.juntar({ api: api, pregunta: R.q, hipotesis: R.hip, hoy: c.hoy, sigue: function () { return vale() && !corta; }, aviso: function (p) { est = p; sigo(); } }, E);
+    }).then(function (E) {
+      v.cerrar(!!E); if (!E || !vale() || corta) return;
+      E.estado = 'listo'; R.hz = E; if (R.hilo.leidas.indexOf('prensa') < 0) R.hilo.leidas.push('prensa');
       var ac = (E.eventos || []).filter(function (e) { return e.tipo === 'accion' && !e.anio; }).pop(); if (ac && !R.hilo.fecha) R.hilo.fecha = ac.ini;
-      guardarR(); fin(!E.cortado); if (enTablero()) pintar();
-    }).catch(function (e) { fin(false); if (!vale()) return; R.hz = { estado: 'listo', fallo: LDEspera.texto(e) }; guardarR(); if (enTablero()) pintar(); });
+      guardarR(); if (enTablero()) pintar();
+    }).catch(function (e) { v.cerrar(false); if (!vale() || corta) return; R.hz = R.lee ? final(R.lee, false) : { estado: 'listo' }; R.hz.fallo = LDEspera.texto(e); guardarR(); if (enTablero()) pintar(); });
   }
+  function final(E, cortado) { var Z = {}; Object.keys(E).forEach(function (k) { Z[k] = E[k]; }); Z.estado = 'listo'; Z.cuenta = Z.tratan = Z.reu = Z.otros = []; Z.h = null; Z.cortado = cortado; Z.vacio = !cortado && !E.noticias.length; Z.pista = E.eventos.length ? E.eventos[E.eventos.length - 1].id : null; return Z; }
   function pintarHz() { var s = document.getElementById('crHz'); if (s && R.hz) s.innerHTML = htmlHz(); }
-  function ev(id) { return (R.hz.eventos || []).filter(function (e) { return e.id === id; })[0]; }
+  function ev(id, E) { return ((E || R.hz).eventos || []).filter(function (e) { return e.id === id; })[0]; }
   function cuandoFue(e) { return e.anio ? '<span data-no-i18n>' + e.ini.slice(0, 4) + '</span>' : (e.publicada ? '<span>Publicado el</span> ' : '') + (e.mes ? '<span data-no-i18n>' + e.ini.slice(5, 7) + '/' + e.ini.slice(0, 4) + '</span>' : c.fecha(e.ini)); }
-  function punto(e) { var n = R.hz.noticias[e.n]; return { f: e.ini, h: '<li class="ct-pt ct-pt--prensa"><div class="ct-pt-m"><span class="ct-tipo">' + cuandoFue(e) + '</span></div><p data-no-i18n lang="es">«' + esc(e.cita) + '»</p><a href="' + esc(n.url) + '" target="_blank" rel="noopener" data-no-i18n>' + esc(n.medio) + ' ↗</a></li>' }; }
+  function punto(e, E) { var n = (E || R.hz).noticias[e.n]; return { f: e.ini, h: '<li class="ct-pt ct-pt--prensa"><div class="ct-pt-m"><span class="ct-tipo">' + cuandoFue(e) + '</span></div><p data-no-i18n lang="es">«' + esc(e.cita) + '»</p><a href="' + esc(n.url) + '" target="_blank" rel="noopener" data-no-i18n>' + esc(n.medio) + ' ↗</a></li>' }; }
   function reunion(x) { return { f: x.fecha, h: '<li class="ct-pt ct-pt--lobby"><div class="ct-pt-m"><span class="ct-tipo">' + c.fecha(x.fecha) + '</span> <span>Reunión de lobby</span></div><p data-no-i18n lang="es">' + esc(x.e) + ' · ' + esc(X.corta(x.con, 160)) + (x.materia ? '. «' + esc(X.corta(x.materia, 180)) + '»' : '') + '</p><a href="https://www.infolobby.cl/Ficha/Audiencia/' + esc(x.id) + '" target="_blank" rel="noopener">InfoLobby ↗</a></li>' }; }
   // Las reuniones que hubo entre el aviso y la acción van en su lugar de la línea.
-  function linea(ids, reus, entre) {
-    var l = (entre ? [{ f: entre.hasta + '-', h: '<li class="ct-pt ct-pt--lobby"><div class="ct-pt-m"><span class="ct-tipo">Entre medio</span></div><p><span data-no-i18n>' + esc(entre.empresa) + '</span>. <span>Reuniones de lobby con autoridades:</span> <b data-no-i18n>' + (entre.mas ? '+' : '') + entre.n + '</b></p><a href="https://www.infolobby.cl/" target="_blank" rel="noopener">InfoLobby ↗</a></li>' }] : []).concat(ids.map(ev).filter(Boolean).map(punto)).concat((R.hz.reu || []).filter(function (x) { return reus.indexOf(x.id) >= 0; }).map(reunion)); l.sort(function (a, b) { return a.f.slice(0, 10).localeCompare(b.f.slice(0, 10)) || b.f.length - a.f.length; });
+  function linea(ids, reus, entre, E) {
+    var l = (entre ? [{ f: entre.hasta + '-', h: '<li class="ct-pt ct-pt--lobby"><div class="ct-pt-m"><span class="ct-tipo">Entre medio</span></div><p><span data-no-i18n>' + esc(entre.empresa) + '</span>. <span>Reuniones de lobby con autoridades:</span> <b data-no-i18n>' + (entre.mas ? '+' : '') + entre.n + '</b></p><a href="https://www.infolobby.cl/" target="_blank" rel="noopener">InfoLobby ↗</a></li>' }] : []).concat(ids.map(function (i) { return ev(i, E); }).filter(Boolean).map(function (e) { return punto(e, E); })).concat(((E || R.hz).reu || []).filter(function (x) { return reus.indexOf(x.id) >= 0; }).map(reunion)); l.sort(function (a, b) { return a.f.slice(0, 10).localeCompare(b.f.slice(0, 10)) || b.f.length - a.f.length; });
     return l.length ? '<ul class="ct-tiempo">' + l.map(function (x) { return x.h; }).join('') + '</ul>' : '';
   }
   function num(n) { return '<b data-no-i18n>' + n + '</b>'; }
@@ -309,9 +382,9 @@ window.ClioRapida = function (c) {
   function htmlHz() {
     var Z = R.hz, k = '<p class="ci-k">Lo que aparece al juntar las fuentes</p>', h = Z && Z.h; if (!Z) return '';
     if (Z.estado !== 'listo') return k + '<p>Clío está trabajando…</p>';
-    if (Z.nada) return k + '<h2>Detuviste la investigación</h2><p>Todavía no había nada que mostrar.</p><div class="ca-actions"><button class="clio-btn clio-btn--primary" type="button" data-cr-a="hallar">Empezar de nuevo</button></div>';
-    if (Z.fallo) return k + '<div class="ca-note ca-note--warn"><p>' + esc(Z.fallo) + '</p></div><div class="ca-actions"><button class="clio-btn" type="button" data-cr-a="hallar">Volver a intentar</button></div>' + camino();
-    if (Z.vacio) return k + '<h2>No encontré noticias con fecha sobre esto</h2><p>Eso no prueba que no pase. Puede ser algo de tu barrio o de tu comuna que la prensa no ha contado. Cambia las palabras o ponla a prueba más abajo.</p>';
+    if (Z.nada) return k + '<h2 tabindex="-1">Detuviste la investigación</h2><p>Todavía no había nada que mostrar.</p><div class="ca-actions"><button class="clio-btn clio-btn--primary" type="button" data-cr-a="hallar">Empezar de nuevo</button></div>';
+    if (Z.fallo) return k + '<div class="ca-note ca-note--warn"><p>' + esc(Z.fallo) + '</p></div><div class="ca-actions"><button class="clio-btn" type="button" data-cr-a="hallar">Volver a intentar</button></div>';
+    if (Z.vacio) return k + '<h2>No encontré noticias con fecha sobre esto</h2><p>Eso no prueba que no pase. Puede ser algo de tu barrio o de tu comuna que la prensa no ha contado. Cambia las palabras o ponla a prueba en los registros públicos.</p>';
     var s;
     if (h) {
       s = k + '<h2 class="cr-hz" data-no-i18n tabindex="-1">' + esc(h.titular) + '</h2>' + (h.importa ? '<p data-no-i18n>' + esc(h.importa) + '</p>' : '') + linea(h.eventos, h.reuniones, h.entre) +
@@ -319,38 +392,53 @@ window.ClioRapida = function (c) {
         '<p class="ca-help">' + (h.reuniones.length || h.entre ? '<span>Reunirse con una autoridad es legal.</span> ' : '') + '<span>Que dos cosas pasen cerca no prueba que una causó la otra.</span></p>' +
         '<blockquote class="cr-tutor"><p data-no-i18n>' + esc(h.pregunta) + '</p></blockquote>';
     } else if (Z.cortado) {
-      s = k + '<h2>Detuviste la investigación</h2><p>Esto es lo que ya había encontrado. Todavía no lo comparé ni lo comprobé.</p>' + linea(Z.eventos.map(function (e) { return e.id; }), []) + '<div class="ca-actions"><button class="clio-btn" type="button" data-cr-a="hallar">Empezar de nuevo</button></div>';
+      s = k + '<h2>Detuviste la investigación</h2><p>Esto es lo que ya había encontrado. Todavía no lo comparé ni lo comprobé.</p>' + '<div class="ca-actions"><button class="clio-btn" type="button" data-cr-a="hallar">Empezar de nuevo</button></div>';
     } else {
       s = k + '<h2>No encontré un cruce que valga la pena</h2><p><span>Prefiero decírtelo antes que forzar uno.</span>' + (Z.pista ? ' <span>Esta es la mejor pista que vi:</span>' : '') + '</p>' + (Z.pista ? linea([Z.pista], []) : '');
     }
-    var sg = enfoque(SIGUE[h ? h.tipo : 'demora']); if (!R.enf[sg.id]) s += '<div class="ca-actions"><button class="clio-btn clio-btn--primary" type="button" data-cr-enf="' + sg.id + '"><span class="cr-sig"><span>Seguir el hilo:</span> <span>' + sg.nombre + '</span></span></button></div>';
-    s += '<h3>El hilo que seguí</h3>' + camino();
     if ((Z.otros || []).length) s += '<h3>También apareció esto</h3><ul class="cr-co">' + Z.otros.map(function (o) { return '<li><p data-no-i18n lang="es">' + esc(o.corto) + '</p><p class="cr-det" data-no-i18n lang="es">' + esc(o.texto) + '</p><p class="cr-enl">' + enlacesHz(o).map(function (x) { return '<a href="' + esc(x.u) + '" target="_blank" rel="noopener" data-no-i18n>' + esc(x.f) + ' ↗</a>'; }).join(' ') + '</p></li>'; }).join('') + '</ul>';
-    if ((Z.eventos || []).length > 1 && !Z.cortado) s += '<details class="cr-ajustes"><summary>Ver la línea de tiempo completa</summary>' + linea(Z.eventos.map(function (e) { return e.id; }), (Z.reu || []).map(function (x) { return x.id; })) + '</details>';
-    return s + '<details class="cr-ajustes" data-cr-det="leidas"' + (R.leidas ? ' open' : '') + '><summary>Las noticias que leí</summary><ul class="ct-hechos">' + Z.noticias.map(function (n) { return '<li><span class="ca-date">' + c.fecha(n.fecha) + '</span> <a href="' + esc(n.url) + '" target="_blank" rel="noopener" data-no-i18n lang="es">' + esc(n.titulo) + ' · ' + esc(n.medio) + ' ↗</a></li>'; }).join('') + '</ul></details>';
+    return s;
   }
-  function enlacesHz(o) { var v = {}; return o.eventos.map(ev).filter(Boolean).map(function (e) { var n = R.hz.noticias[e.n]; return { u: n.url, f: n.medio }; }).concat(o.reuniones.map(function (i) { return { u: 'https://www.infolobby.cl/Ficha/Audiencia/' + i, f: 'InfoLobby' }; })).filter(function (x) { return !v[x.u] && (v[x.u] = 1); }); }
+  function enlacesHz(o) { var v = {}; return o.eventos.map(function (i) { return ev(i); }).filter(Boolean).map(function (e) { var n = R.hz.noticias[e.n]; return { u: n.url, f: n.medio }; }).concat(o.reuniones.map(function (i) { return { u: 'https://www.infolobby.cl/Ficha/Audiencia/' + i, f: 'InfoLobby' }; })).filter(function (x) { return !v[x.u] && (v[x.u] = 1); }); }
 
-  /* ---------- 5. El tablero ---------- */
-  function ver(q) {
-    q = limpia(q);
+  /* ---------- 5. El hallazgo, seguir investigando y responder: una pantalla cada uno ---------- */
+  function ver(a) {
+    var u = partes(a), q = u.q;
     if (!LDModulos.activo('clio-rapida')) return c.go(q ? '#tema/' + encodeURIComponent(q) : '#');
     if (q.length < 5) return elegir();
-    if (!traer(q) || !R.hip) return location.replace('#caminos/' + encodeURIComponent(q));
-    pintar(); if (!R.hz) hallar();
+    if (!traer(q) || !R.hip || !R.caso) return location.replace('#caminos/' + encodeURIComponent(q));
+    R.vista = /^(seguir|responder|compartir)$/.test(u.p) ? u.p : ''; if (!R.vista && R.caso.sinprensa) return location.replace(ruta('rapida', 'seguir'));
+    guardarR(); pintar();
+    if (!R.vista && !R.hz) hallar();
+    if (R.vista === 'seguir') { planear(); if (R.abierto && R.enf[R.abierto] && R.enf[R.abierto].estado !== 'listo') alEnfoque(); }
+  }
+  function banda() {
+    var l = todas(), de = function (s) { return l.filter(function (x) { return x.s === s; }).length; };
+    return '<section class="ci-banda" aria-label="Tu hipótesis"><p class="ci-k">Tu hipótesis, todavía no probada</p><p class="ci-h" data-no-i18n>' + esc(R.hip) + '</p>' +
+      (R.orden.length ? '<p class="cr-saldo"><span class="cr-s cr-s--favor">A favor: ' + de('favor') + '</span> <span class="cr-s cr-s--contra">En contra: ' + de('contra') + '</span></p>' : '') + '</section>';
   }
   function pintar() {
-    if (R.vista === 'resultado' && hallazgos().length) return resultado();
-    var l = todas(), de = function (s) { return l.filter(function (x) { return x.s === s; }).length; }, n = R.orden.length;
-    var tablon = R.abierto && R.enf[R.abierto] ? '<section class="ct-p cr-enf" id="crEnf" aria-live="polite">' + htmlEnfoque(R.abierto) + '</section>' : '';
-    root.innerHTML = '<div class="ca"><a class="ca-back" href="#caminos/' + encodeURIComponent(R.q) + '">← Cambiar la hipótesis</a><h1 class="cr-q" data-no-i18n>' + esc(R.q) + '</h1>' +
-      '<section class="ci-banda" aria-label="Tu hipótesis"><p class="ci-k">Tu hipótesis, todavía no probada</p><p class="ci-h" data-no-i18n>' + esc(R.hip) + '</p>' +
-      (n ? '<p class="cr-saldo"><span class="cr-s cr-s--favor">A favor: ' + de('favor') + '</span> <span class="cr-s cr-s--contra">En contra: ' + de('contra') + '</span>' + ((R.comp || []).length ? ' <span class="ca-muted">Comprobaciones hechas: ' + R.comp.filter(function (x) { return R.orden.indexOf(x.id) >= 0; }).length + ' de ' + R.comp.length + '</span>' : '') + '</p>' : '') + '</section>' +
-      '<section class="ct-p cr-enf" id="crHz" aria-live="polite">' + htmlHz() + '</section>' + tablon +
-      '<details class="cr-ajustes cr-mas" data-cr-det="plan"' + (R.plan ? ' open' : '') + '><summary>Seguir investigando tu hipótesis</summary><section id="crPlan">' + htmlPlan() + '</section></details>' +
-      (n || R.hz && R.hz.h ? '<section class="ct-p" id="crFin"><h2>¿Cómo ves ahora tu hipótesis?</h2><div class="ca-ex" role="group" aria-label="Tu decisión">' + [['sostiene', 'Se sostiene'], ['cae', 'No se sostiene'], ['falta', 'Todavía no lo sé']].map(function (o) { return '<button class="ca-chip" type="button" data-cr-dec="' + o[0] + '" aria-pressed="' + (R.decision === o[0]) + '">' + o[1] + '</button>'; }).join('') + '</div>' +
-        '<div class="ca-actions"><button class="clio-btn clio-btn--primary" type="button" data-cr-a="armar"' + (hallazgos().length ? '' : ' disabled') + '>Armar mi resultado para compartir</button></div></section>' : '') + '</div>';
+    if (R.vista === 'compartir') return hallazgos().length ? resultado() : location.replace(ruta('rapida', 'responder'));
+    if (R.vista === 'seguir') return pintarSeguir(); if (R.vista === 'responder') return pintarResponder();
+    var Z = R.hz, ya = Z && Z.estado === 'listo', sg = enfoque(R.camino && !R.enf[R.camino] ? R.camino : SIGUE[Z && Z.h ? Z.h.tipo : 'demora']);
+    root.innerHTML = '<div class="ca">' + volver(ruta('caminos', 'hipotesis'), 'Cambiar la hipótesis') + guia(4) + banda() + '<section class="cr-enf" id="crHz" aria-live="polite">' + htmlHz() + '</section>' +
+      (!ya ? '' : '<div class="ca-actions cr-sale"><button class="clio-btn clio-btn--primary" type="button" data-cr-ir="responder">Responder mi hipótesis</button>' + (R.orden.length ? '<button class="clio-btn" type="button" data-cr-ir="seguir">Seguir investigando</button>' : '<button class="clio-btn" type="button" data-cr-enf="' + sg.id + '"><span class="cr-sig"><span>Seguir el hilo:</span> <span>' + sg.nombre + '</span></span></button>') + '</div>' +
+        (camino() ? '<details class="cr-ajustes" data-cr-det="hilo"' + (R.verHilo ? ' open' : '') + '><summary>El hilo que seguí</summary>' + camino() + '</details>' : '') + leidas(Z.noticias ? Z : R.lee)) + '</div>';
   }
+  function pintarSeguir() {
+    var tablon = R.abierto && R.enf[R.abierto] ? '<section class="ct-p cr-enf" id="crEnf" aria-live="polite">' + htmlEnfoque(R.abierto) + '</section>' : '';
+    root.innerHTML = '<div class="ca">' + (R.caso.sinprensa ? volver(ruta('caminos', 'hipotesis'), 'Cambiar la hipótesis') : volver(ruta('rapida'), 'Volver a lo que apareció')) + guia(4) + banda() + tablon +
+      '<section id="crPlan">' + htmlPlan() + '</section><div class="ca-actions cr-sale"><button class="clio-btn" type="button" data-cr-ir="responder">Responder mi hipótesis</button></div></div>';
+  }
+  function pintarResponder() {
+    var l = hallazgos(), n = {};
+    root.innerHTML = '<div class="ca">' + volver(ruta('rapida', R.caso.sinprensa ? 'seguir' : ''), 'Volver a lo que apareció') + guia(5) + '<h1>¿Qué respondes ahora?</h1><section class="ci-banda" aria-label="Tu hipótesis"><p class="ci-k">Tu hipótesis</p><p class="ci-h" data-no-i18n>' + esc(R.hip) + '</p></section>' +
+      '<div class="ca-ex" role="group" aria-label="Tu decisión">' + [['sostiene', 'Se sostiene'], ['cae', 'No se sostiene'], ['falta', 'Todavía no lo sé']].map(function (o) { return '<button class="ca-chip" type="button" data-cr-dec="' + o[0] + '" aria-pressed="' + (R.decision === o[0]) + '">' + o[1] + '</button>'; }).join('') + '</div>' +
+      (R.decision ? '<p class="cr-lec">' + CIERRE[R.decision] + '</p>' : '') +
+      (l.length ? '<h2>Lo que encontraste</h2><ul class="cr-co">' + l.slice(0, 6).map(function (x) { return '<li><p>' + etiqueta(x.s) + '<span data-no-i18n>' + esc(X.corta(x.t, 320)) + '</span></p><p class="cr-enl">' + x.u.filter(function (u) { return !n[u] && (n[u] = 1); }).slice(0, 4).map(function (u) { return '<a href="' + esc(u) + '" target="_blank" rel="noopener" data-no-i18n>' + esc(u.replace(/^https?:\/\/(www\.)?/, '').split('/')[0]) + ' ↗</a>'; }).join(' ') + '</p></li>'; }).join('') + '</ul>' : '<p>Todavía no hay un resultado que mostrar. «No lo sé» también es una respuesta honesta.</p>') +
+      '<div class="ca-actions cr-sale"><button class="clio-btn clio-btn--primary" type="button" data-cr-a="armar"' + (l.length ? '' : ' disabled') + '>Armar mi resultado para compartir</button><button class="clio-btn" type="button" data-cr-ir="seguir">Seguir investigando</button></div>' + leidas(R.lee) + '</div>';
+  }
+  var CIERRE = { sostiene: 'Por ahora resiste. Investigar bien es dejarla abierta: si aparece algo que la contradiga, vuelve.', cae: 'Descartar una idea también es avanzar. Hoy sabes algo que antes solo suponías.', falta: 'No saberlo todavía es una respuesta seria. Ya tienes hechos con fecha y fuente para seguir.' };
   /* Lo que tendría que pasar para que la hipótesis sea cierta. Los seis enfoques quedan para quien quiera mirar más. */
   var VEREDICTO = { cumple: 'Se cumple', no_cumple: 'No se cumple', cumple_una: 'Parece que sí, pero lo dice un solo tipo de fuente', no_cumple_una: 'Parece que no, pero lo dice un solo tipo de fuente', dividido: 'Hay datos en los dos sentidos', sin_info: 'No encontré información pública que lo responda' };
   // Si se quitó un dato, el veredicto se recalcula con lo que queda.
@@ -372,7 +460,7 @@ window.ClioRapida = function (c) {
   }
   function planear() {
     var mia = R, hip = R.hip; if (R.comp || planeando === hip) return; planeando = hip;
-    api('/rapida/plan', { method: 'POST', body: { pregunta: R.q, hipotesis: R.hip, frases: palabras() } }).then(function (r) { return r.comprobaciones; }, function () { return []; }).then(function (l) {
+    api('/rapida/plan', { method: 'POST', body: { pregunta: preg(), hipotesis: R.hip, frases: palabras() } }).then(function (r) { return r.comprobaciones; }, function () { return []; }).then(function (l) {
       if (planeando === hip) planeando = null; if (R !== mia || R.hip !== hip) return;
       R.comp = l; guardarR(); var s = document.getElementById('crPlan'); if (s) s.innerHTML = htmlPlan();
     });
@@ -447,11 +535,11 @@ window.ClioRapida = function (c) {
   }
   function datos() {
     var f = R.orden.map(function (id) { return R.enf[id].falta; }).filter(Boolean).filter(function (x, k, l) { return l.indexOf(x) === k; }).slice(-2);
-    return { tema: R.q, hip: R.hip, decision: R.decision, ia: !!todas().length || !!(R.hz && R.hz.h && R.hz.h.ia), comp: (R.comp || []).filter(function (x) { var E = R.enf[x.id]; return E && E.estado === 'listo' && !E.fallo; }).map(function (x) { return { t: x.texto, v: VEREDICTO[veredicto(R.enf[x.id])] }; }), hallazgos: hallazgos(), falta: f.concat(X.FALTA) };
+    return { tema: R.caso && R.caso.nombre ? R.caso.nombre : R.q, hip: R.hip, decision: R.decision, ia: !!todas().length || !!(R.hz && R.hz.h && R.hz.h.ia), comp: (R.comp || []).filter(function (x) { var E = R.enf[x.id]; return E && E.estado === 'listo' && !E.fallo; }).map(function (x) { return { t: x.texto, v: VEREDICTO[veredicto(R.enf[x.id])] }; }), hallazgos: hallazgos(), falta: f.concat(X.FALTA) };
   }
   function resultado() {
     var d = datos();
-    root.innerHTML = '<div class="ca"><button class="ca-back ca-more" type="button" data-cr-a="volver">← Volver a tu investigación</button><h1>Tu resultado para compartir</h1>' +
+    root.innerHTML = '<div class="ca">' + volver(ruta('rapida', 'responder'), 'Volver a tu respuesta') + '<h1>Tu resultado para compartir</h1>' +
       '<div class="ca-note ca-note--warn">Nadie del equipo lo revisó. Abre cada fuente y corrige el texto antes de publicarlo con tu nombre.</div>' +
       '<div class="ca-ex" role="group" aria-label="Formato">' + [['breve', 'Publicación breve'], ['hilo', 'Hilo'], ['video', 'Guion de video']].map(function (f) { return '<button class="ca-chip" type="button" data-cr-formato="' + f[0] + '" aria-pressed="' + (R.formato === f[0]) + '">' + f[1] + '</button>'; }).join('') + '</div>' +
       '<label class="ca-lab" for="crTxt">Tu borrador</label><textarea id="crTxt" class="ca-cont-txt" data-no-i18n>' + esc(X.texto(R.formato, d)) + '</textarea>' +
@@ -472,7 +560,7 @@ window.ClioRapida = function (c) {
     var postura = {}, dueno = {}; R.orden.forEach(function (id, n) { vivas(R.enf[id]).forEach(function (x) { x.k.forEach(function (k) { if (x.s !== 'contexto') postura[k] = postura[k] && postura[k] !== x.s ? 'mixta' : x.s; }); }); R.enf[id].usa.forEach(function (k) { if (dueno[k] === undefined) dueno[k] = n; }); });
     bt.disabled = true; m.textContent = 'Guardando…';
     // Si el segundo paso falló antes, se completa la misma investigación en vez de crear otra.
-    (R.creada ? Promise.resolve(R.creada) : api('/investigaciones', { method: 'POST', body: { hipotesis: R.hip, guia: { inquietud: R.q, terminos: palabras(), preguntas: R.orden.map(function (id, n) { var e = enfoque(id); return { id: 'q' + (n + 1), texto: e.comp ? e.nombre : e.nombre + ': ' + e.frase, fuentes: fuentesDe(id).map(function (f) { f = clase(f); return GUIA[f] || f; }).filter(function (f, k, l) { return l.indexOf(f) === k; }) }; }) } } })
+    (R.creada ? Promise.resolve(R.creada) : api('/investigaciones', { method: 'POST', body: { hipotesis: R.hip, guia: { inquietud: preg(), terminos: palabras(), preguntas: R.orden.map(function (id, n) { var e = enfoque(id); return { id: 'q' + (n + 1), texto: e.comp ? e.nombre : e.nombre + ': ' + e.frase, fuentes: fuentesDe(id).map(function (f) { f = clase(f); return GUIA[f] || f; }).filter(function (f, k, l) { return l.indexOf(f) === k; }) }; }) } } })
       .then(function (i) { return { id: i.id, p: i.guia.preguntas.map(function (p) { return p.id; }), hip: i.notas }; })).then(function (x) {
       creada = mia.creada = x; guardarR(); var concl = todas();
       return api('/investigaciones/' + x.id, { method: 'PUT', body: { notas: x.hip.concat(usados().map(function (k, n) {
@@ -504,6 +592,7 @@ window.ClioRapida = function (c) {
 
   root.addEventListener('submit', function (ev) {
     if (ev.target.id === 'crOtro') { ev.preventDefault(); return c.go('#caminos/' + encodeURIComponent(document.getElementById('crTema').value.trim())); }
+    if (ev.target.id === 'crCasoF') { ev.preventDefault(); var ca = limpia(document.getElementById('crCaso').value).slice(0, 90); return ca.length > 7 ? conCaso({ nombre: ca, urls: [], empresas: [], escrito: true }) : undefined; }
     if (ev.target.id === 'crHipF') { ev.preventDefault(); return conHipotesis(document.getElementById('crHip').value); }
     if (ev.target.id === 'crOpF') {
       ev.preventDefault();
@@ -517,18 +606,22 @@ window.ClioRapida = function (c) {
     var k = ev.target.getAttribute('data-cr'); if (!k) return;
     R.marcas[k] = ev.target.checked; R.det = true; guardarR(); sinMover(pintar, '[data-cr="' + k + '"]');
   });
-  root.addEventListener('toggle', function (ev) { var d = R && ev.target.getAttribute && ev.target.getAttribute('data-cr-det'); if (d) R[{ mas: 'mas', plan: 'plan', leidas: 'leidas' }[d] || 'det'] = ev.target.open; if (d === 'plan' && ev.target.open) planear(); }, true);
+  root.addEventListener('toggle', function (ev) { var d = R && ev.target.getAttribute && ev.target.getAttribute('data-cr-det'); if (d) R[{ mas: 'mas', leidas: 'leidas', linea: 'verLinea', hilo: 'verHilo' }[d] || 'det'] = ev.target.open; }, true);
   root.addEventListener('click', function (ev) {
     var t = ev.target.closest('button'); if (!t) return;
     if (t.hasAttribute('data-cr-tema')) return c.go('#caminos/' + encodeURIComponent(T(TEMAS[+t.getAttribute('data-cr-tema')][0])));
     if (!R) return;
-    if (t.hasAttribute('data-cr-hip')) return conHipotesis(R.hips[+t.getAttribute('data-cr-hip')]);
-    if (t.hasAttribute('data-cr-enf')) { var id = t.getAttribute('data-cr-enf'), E = R.enf[id]; if (!E) return mirar(id); R.abierto = id; guardarR(); pintar(); return alEnfoque(); }
+    if (t.hasAttribute('data-cr-hip')) return conHipotesis(R.hips[+t.getAttribute('data-cr-hip')].texto);
+    if (t.hasAttribute('data-cr-caso')) { var k = t.getAttribute('data-cr-caso'); return conCaso(k === 'general' ? { nombre: '' } : k === 'sinprensa' ? { nombre: '', sinprensa: true } : R.casos[+k]); }
+    if (t.hasAttribute('data-cr-camino')) { R.camino = t.getAttribute('data-cr-camino'); guardarR(); return c.go(ruta('caminos', 'hipotesis')); }
+    if (t.hasAttribute('data-cr-ir')) return c.go(ruta('rapida', t.getAttribute('data-cr-ir')));
+    if (t.hasAttribute('data-cr-enf')) { var id = t.getAttribute('data-cr-enf'), E = R.enf[id]; if (!E) return mirar(id); R.abierto = id; guardarR(); if (R.vista !== 'seguir') return c.go(ruta('rapida', 'seguir')); pintar(); return alEnfoque(); }
     if (t.hasAttribute('data-cr-otra')) return mirar(t.getAttribute('data-cr-otra'));
     if (t.hasAttribute('data-cr-dec')) { R.decision = t.getAttribute('data-cr-dec'); guardarR(); return sinMover(pintar, '[data-cr-dec="' + R.decision + '"]'); }
     var a = t.getAttribute('data-cr-a'), m = document.getElementById('crTxtM'), tx = document.getElementById('crTxt');
-    if (a === 'hallar') { if ((R.res.prensa || {}).error) delete R.res.prensa; return hallar(); }
-    if (a === 'armar' || a === 'volver') { R.vista = a === 'armar' ? 'resultado' : ''; guardarR(); pintar(); return window.scrollTo(0, 0); }
+    if (a === 'hallar') return hallar();
+    if (a === 'armar') return c.go(ruta('rapida', 'compartir'));
+    if (a === 'releer') { R.hips = null; R.hipsDe = ''; return verHipotesis(); }
     if (t.hasAttribute('data-cr-formato')) { R.formato = t.getAttribute('data-cr-formato'); guardarR(); return sinMover(resultado, '[data-cr-formato="' + R.formato + '"]'); }
     if (a === 'copiar') { return void navigator.clipboard.writeText(tx.value).then(function () { m.textContent = 'Texto copiado.'; }, function () { tx.select(); m.textContent = 'No se pudo copiar. El texto quedó seleccionado: cópialo con el teclado.'; }); }
     if (a === 'compartir') { return void navigator.share({ title: R.q, text: tx.value }).catch(function () {}); }

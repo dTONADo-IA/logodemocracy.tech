@@ -341,5 +341,11 @@
 "Clío: historia animada": "Clío：アニメーションストーリー",
 "Un video vertical de 10 a 20 segundos con los mismos datos de la imagen. Se crea en el equipo de la persona, no se sube y no usa IA. Aparece junto a la imagen, así que necesita activa la investigación rápida.": "画像と同じデータの、10〜20秒の縦型動画です。利用者の端末で作成し、アップロードもAIの使用もしません。画像の隣に表示されるため、クイック調査を有効にする必要があります。",
 "Clío: países": "Clío：国",
-"La persona elige el país que investiga, con Chile por defecto, y filtra por país las investigaciones publicadas. Fuera de Chile no hay fuentes conectadas: Clío lo dice y enlaza sitios internacionales.": "利用者が調べる国を選び（初期設定はチリ）、公開済みの調査を国で絞り込みます。チリ以外には接続された情報源がないため、Clío がその旨を伝え、国際的なサイトを案内します。"
+"La persona elige el país que investiga, con Chile por defecto, y filtra por país las investigaciones publicadas. Fuera de Chile no hay fuentes conectadas: Clío lo dice y enlaza sitios internacionales.": "利用者が調べる国を選び（初期設定はチリ）、公開済みの調査を国で絞り込みます。チリ以外には接続された情報源がないため、Clío がその旨を伝え、国際的なサイトを案内します。",
+"Ecosistema": "エコシステム",
+"Democracia aumentada · Pensamiento colectivo asistido": "拡張民主主義 · 支援される集合的思考",
+"Clío": "Clío",
+"Principia Matemática": "Principia Matemática",
+"¿En qué se parece?": "何が似ている？",
+"Desarrollado por": "開発："
 }

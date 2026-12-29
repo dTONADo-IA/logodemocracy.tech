@@ -423,7 +423,7 @@ router.post('/ia/titulares/:id', db, ...conIA(async (inv, b) => ({ titulares: aw
 
 /* ---------- Investigación rápida (función `clio-rapida`) ----------
    Con cuenta usa el cupo diario de siempre. Sin cuenta alcanza para una investigación completa por conexión y con holgura. */
-const LIM_RAPIDA_INVITADO = num(process.env.CLIO_RAPIDA_INVITADO, 60);
+const LIM_RAPIDA_INVITADO = num(process.env.CLIO_RAPIDA_INVITADO, 120);
 const cupoInvitado = limitar([{ nombre: 'clio_rapida_ip', ventanaSeg: 86400, max: LIM_RAPIDA_INVITADO, clave: req => clientIp(req) }], 'Ya se usó la investigación sin cuenta desde esta conexión. Inicia sesión para seguir: es gratis.', () => ({ conCuenta: false, ia: true }));
 const conCupo = fn => [dbOpcional, optionalAuth, conClave, (req, res, next) => (req.user ? next() : cupoInvitado(req, res, next)), async (req, res) => {
   res.set('Cache-Control', 'no-store');
