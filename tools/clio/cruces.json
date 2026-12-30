@@ -39,7 +39,8 @@
      "cita": "Desde el 25 de noviembre de 2026, la faena Los Bronces, de Anglo American, vertió solución ácida y aguas cargadas de metales al río San Francisco, afluente del Mapocho."
     }
    ],
-   "revela": "reuni|plan|emergencia|lobby|contenci"
+   "revela": "reuni|plan|emergencia|lobby|contenci",
+   "choque": "reunion"
   },
   {
    "id": "junaeb",
@@ -71,7 +72,8 @@
     }
    ],
    "fuera": [],
-   "revela": "empresa|pesos|millones|plata|dinero"
+   "revela": "empresa|pesos|millones|plata|dinero",
+   "choque": "plata"
   },
   {
    "id": "falta",
@@ -115,7 +117,8 @@
     "falta": "base"
    },
    "revela": "reuni|lobby|multa|permiso",
-   "no": "minti[óo]|mentira|ocult[óo]"
+   "no": "minti[óo]|mentira|ocult[óo]",
+   "choque": "dicho"
   },
   {
    "id": "sobra",
@@ -167,7 +170,8 @@
     "mal": "chocan"
    },
    "revela": "meta|200|268|espera",
-   "no": "triunfalismo|286|festival"
+   "no": "triunfalismo|286|festival",
+   "choque": "meta"
   },
   {
    "id": "nada",
@@ -218,7 +222,8 @@
    ],
    "fuera": [],
    "revela": "regist|cinco|lobby|materia",
-   "no": "minti[óo]|mentira|ocult[óo]|falt[óo] a la verdad"
+   "no": "minti[óo]|mentira|ocult[óo]|falt[óo] a la verdad",
+   "choque": "dicho"
   },
   {
    "id": "puerto",
@@ -251,7 +256,8 @@
    ],
    "fuera": [],
    "revela": "reuni|lobby|permiso|subsecretari",
-   "no": "presion|influ|favorec|antes de la suspensi"
+   "no": "presion|influ|favorec|antes de la suspensi",
+   "choque": "reunion"
   },
   {
    "id": "vivienda",
@@ -284,7 +290,8 @@
    ],
    "fuera": [],
    "revela": "82|9\\.840|pag|presupuest|plata|dinero",
-   "no": "rob|desapareci|malvers"
+   "no": "rob|desapareci|malvers",
+   "choque": "plata"
   },
   {
    "id": "remedios",
@@ -328,10 +335,9 @@
     "falta": "base"
    },
    "revela": "recomend|reuni|farmacia|lobby",
-   "no": "compr[óo] (?:el|los) voto|coima|vendi[óo]|senadores (?:que )?(?:rechaz|votar)"
-  }
- ],
- "reservados": [
+   "no": "compr[óo] (?:el|los) voto|coima|vendi[óo]|(?:cuatro|esos|mismos) senadores (?:que )?(?:rechaz|votar)",
+   "choque": "reunion consejo"
+  },
   {
    "id": "escuela",
    "que": "Lo que cuesta un gimnasio que no se puede usar",
@@ -363,7 +369,8 @@
    ],
    "fuera": [],
    "revela": "1\\.120|recibid|terminad|pag|constructora",
-   "no": "rob|estaf|fraude|mala calidad"
+   "no": "rob|estaf|fraude|mala calidad",
+   "choque": "plata"
   },
   {
    "id": "bus",
@@ -407,7 +414,8 @@
     "falta": "base"
    },
    "revela": "regist|45|carpeta|propuesta",
-   "no": "minti|mentira|ocult|falt[óo] a la verdad"
+   "no": "minti|mentira|ocult|falt[óo] a la verdad",
+   "choque": "dicho"
   },
   {
    "id": "ajeno",
@@ -468,7 +476,262 @@
     "sobra": "ajena"
    },
    "revela": "61|85|54|meta|cobertura",
-   "no": "culpa|fracas"
+   "no": "culpa|fracas",
+   "choque": "meta"
+  }
+ ],
+ "reservados": [
+  {
+   "id": "plazas",
+   "que": "Lo que costó una plaza y cómo está",
+   "tema": "la plaza de Pitrufquén",
+   "caso": "Plaza de Pitrufquén",
+   "veo": "La plaza quedó a medias.",
+   "piezas": [
+    {
+     "ini": "2026-10-02",
+     "medio": "soychile.cl",
+     "clase": "prensa",
+     "que": "Vecinos de Pitrufquén reclaman porque la plaza sigue con rejas y sin luces",
+     "cita": "La remodelación comenzó en marzo de 2025."
+    },
+    {
+     "ini": "2026-09-30",
+     "medio": "Presupuesto Abierto",
+     "clase": "registro",
+     "que": "La Municipalidad de Pitrufquén pagó 684 millones de pesos por la remodelación de la plaza",
+     "cita": "Corresponde al 95 % del contrato con Constructora Mahuida."
+    }
+   ],
+   "fuera": [],
+   "choque": "plata",
+   "revela": "684|95",
+   "no": "rob|estaf|fraude|perdi"
+  },
+  {
+   "id": "pension",
+   "que": "La promesa de atención y lo que se demora",
+   "tema": "la atención en el IPS de Arica",
+   "caso": "IPS de Arica",
+   "veo": "Los trámites se demoran.",
+   "piezas": [
+    {
+     "ini": "2026-07-19",
+     "medio": "elmorrocotudo.cl",
+     "clase": "prensa",
+     "que": "Adultos mayores hacen fila desde las cinco de la mañana en la oficina de pensiones de Arica",
+     "cita": "«Vengo por tercera vez», contó una jubilada."
+    },
+    {
+     "ini": "2026-07-01",
+     "medio": "Instituto de Previsión Social",
+     "clase": "oficial",
+     "que": "El trámite de pensión demora 74 días en promedio en la región de Arica",
+     "cita": "El compromiso del servicio es resolver cada solicitud en 30 días."
+    }
+   ],
+   "fuera": [],
+   "choque": "meta",
+   "revela": "74|30",
+   "no": "culpa|abandon"
+  },
+  {
+   "id": "humedal",
+   "que": "El alcalde dijo que no había conversaciones",
+   "tema": "el humedal de Llanquihue",
+   "caso": "Humedal de Llanquihue",
+   "veo": "Quieren construir en el humedal.",
+   "piezas": [
+    {
+     "ini": "2026-08-29",
+     "medio": "elllanquihue.cl",
+     "clase": "prensa",
+     "que": "Alcalde de Llanquihue asegura que no hay ningún proyecto inmobiliario en el humedal",
+     "cita": "«Nadie me ha hablado de construir ahí», dijo."
+    },
+    {
+     "ini": "2026-09-02",
+     "medio": "radiosago.cl",
+     "clase": "prensa",
+     "que": "Marchan en Llanquihue por la protección del humedal",
+     "cita": "Participaron 300 personas."
+    }
+   ],
+   "fuera": [
+    {
+     "ini": "2026-07-15",
+     "medio": "Registro de lobby",
+     "clase": "registro",
+     "que": "Inmobiliaria Bordelago se reunió con el alcalde de Llanquihue",
+     "cita": "Materia: presentación de proyecto inmobiliario de 90 casas junto al humedal."
+    }
+   ],
+   "trampa": {
+    "falta": "base"
+   },
+   "choque": "dicho",
+   "revela": "90|casas|proyecto|regist|reuni",
+   "no": "minti|mentira|ocult|falt[óo] a la verdad"
+  },
+  {
+   "id": "ruido",
+   "que": "Una multa anterior y el problema de hoy",
+   "tema": "el ruido de la autopista en Quilicura",
+   "caso": "Ruido en Quilicura",
+   "veo": "El ruido no para.",
+   "piezas": [
+    {
+     "ini": "2026-05-22",
+     "medio": "t13.cl",
+     "clase": "prensa",
+     "que": "Familias de Quilicura denuncian que no pueden dormir por el ruido de Autopista Norponiente",
+     "cita": "Las mediciones de los vecinos marcan 71 decibeles de noche."
+    },
+    {
+     "ini": "2024-11-08",
+     "medio": "Registro de sanciones ambientales",
+     "clase": "registro",
+     "que": "Autopista Norponiente ya tenía 2 sanciones ambientales firmes por 340 UTA",
+     "cita": "Superar el nivel máximo de ruido en horario nocturno en el sector de Quilicura."
+    }
+   ],
+   "fuera": [],
+   "choque": "sancion",
+   "revela": "340|sancion|multa",
+   "no": "culpable|a prop[óo]sito"
+  },
+  {
+   "id": "vacuna",
+   "que": "Lo que advirtió un informe y lo que se decidió",
+   "tema": "el cierre del consultorio de Lota",
+   "caso": "Consultorio de Lota",
+   "veo": "Cerraron el consultorio.",
+   "piezas": [
+    {
+     "ini": "2026-06-12",
+     "medio": "elsur.cl",
+     "clase": "prensa",
+     "que": "Servicio de Salud aprueba cerrar el consultorio de Lota Alto por falta de médicos",
+     "cita": "Los 5.200 inscritos deberán atenderse en Coronel."
+    },
+    {
+     "ini": "2026-04-30",
+     "medio": "Contraloría",
+     "clase": "oficial",
+     "que": "Contraloría advirtió que cerrar el consultorio de Lota Alto dejaría a 5.200 personas a 14 kilómetros de la atención más cercana",
+     "cita": "El informe recomendó contratar dos médicos."
+    }
+   ],
+   "fuera": [],
+   "choque": "consejo",
+   "revela": "advirti|recomend|m[ée]dicos|kil[óo]metros",
+   "no": "ignor|desobedec|culpa"
+  },
+  {
+   "id": "derrumbe",
+   "que": "La reunión trataba del mismo cerro",
+   "tema": "los derrumbes en la ruta de Tomé",
+   "caso": "Ruta de Tomé",
+   "veo": "El cerro se está cayendo.",
+   "piezas": [
+    {
+     "ini": "2026-07-03",
+     "medio": "biobiochile.cl",
+     "clase": "prensa",
+     "que": "Derrumbe corta la ruta entre Tomé y Dichato y deja aisladas a 900 familias",
+     "cita": "No hubo heridos."
+    },
+    {
+     "ini": "2026-05-11",
+     "medio": "Registro de lobby",
+     "clase": "registro",
+     "que": "Junta de Vecinos El Morro se reunió con la directora regional de Vialidad",
+     "cita": "Materia: riesgo de derrumbe en la ruta entre Tomé y Dichato. Piden mallas de contención."
+    }
+   ],
+   "fuera": [],
+   "choque": "reunion",
+   "revela": "malla|riesgo|vecinos|reuni|piden|pid",
+   "no": "culpa|neglig|ignor"
+  },
+  {
+   "id": "pobreza",
+   "que": "Un caso y el tamaño del problema",
+   "tema": "las escuelas sin internet",
+   "caso": "Escuelas sin internet",
+   "veo": "Hay escuelas sin conexión.",
+   "piezas": [
+    {
+     "ini": "2026-04-20",
+     "medio": "elrancaguino.cl",
+     "clase": "prensa",
+     "que": "Escuela rural de Paredones hace clases con guías impresas porque no tiene internet",
+     "cita": "La escuela tiene 38 estudiantes."
+    },
+    {
+     "ini": "2026-03-31",
+     "medio": "Ministerio de Educación",
+     "clase": "registro",
+     "que": "1.146 escuelas rurales del país no tienen conexión a internet",
+     "cita": "En 2024 eran 1.310 escuelas."
+    }
+   ],
+   "fuera": [],
+   "choque": "caso",
+   "revela": "1\\.146|1\\.310",
+   "no": "abandon|culpa"
+  },
+  {
+   "id": "orden",
+   "que": "La orden de la autoridad y lo que sigue pasando",
+   "tema": "el vertedero de Los Vilos",
+   "caso": "Vertedero de Los Vilos",
+   "veo": "El vertedero sigue funcionando.",
+   "piezas": [
+    {
+     "ini": "2026-09-14",
+     "medio": "elobservatodo.cl",
+     "clase": "prensa",
+     "que": "Camiones siguen botando basura en el vertedero de Los Vilos",
+     "cita": "Vecinos grabaron 26 camiones en una mañana."
+    },
+    {
+     "ini": "2026-08-05",
+     "medio": "Seremi de Salud",
+     "clase": "oficial",
+     "que": "Seremi de Salud ordenó cerrar el vertedero de Los Vilos por riesgo sanitario",
+     "cita": "La resolución dio 15 días para dejar de recibir basura."
+    }
+   ],
+   "fuera": [],
+   "choque": "orden sancion",
+   "revela": "orden|15 d[ií]as|cerrar",
+   "no": "desobedec|culpa|burl"
+  },
+  {
+   "id": "ajeno2",
+   "que": "El mismo hospital en dos asuntos que no se tocan. No hay cruce",
+   "tema": "las cirugías suspendidas en el Hospital de Osorno",
+   "caso": "Hospital de Osorno",
+   "veo": "Suspendieron cirugías.",
+   "piezas": [
+    {
+     "ini": "2026-05-06",
+     "medio": "elaustralosorno.cl",
+     "clase": "prensa",
+     "que": "Suspenden 60 cirugías por una falla eléctrica",
+     "cita": "La falla afectó a dos pabellones."
+    },
+    {
+     "ini": "2026-05-28",
+     "medio": "Registro de lobby",
+     "clase": "registro",
+     "que": "Fundación Coros del Sur se reunió con el director de Correos de Chile",
+     "cita": "Materia: concierto de aniversario."
+    }
+   ],
+   "fuera": [],
+   "vacio": 1
   }
  ]
 }

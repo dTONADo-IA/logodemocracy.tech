@@ -643,6 +643,10 @@ ul.cr-fu { display: flex; flex-wrap: wrap; gap: 4px 18px; font-size: 15px; }
 .pe-gancho { margin: 0 0 16px; padding: 18px 16px; border: 1px solid var(--ld-border); border-inline-start: 8px solid var(--ld-naranja); background: var(--ld-surface); }
 .pe-mesa { margin: 14px 0 18px; padding: 16px; border: 1px solid var(--ld-border); border-inline-start: 8px solid var(--ld-celeste); background: var(--ld-surface); }
 #peMiAv:empty { display: none; } .pe-mipreg label + textarea + label { display: block; margin-top: 10px; }
+.pe-tipo { margin: 0 0 14px; padding: 0 0 10px; border-bottom: 2px solid var(--ld-text); } .ca .pe-tipo b { font: 800 24px/1.15 var(--ld-ti); }
+.pe-elige { margin: 0 0 12px; padding: 0; border: 0; } .pe-elige legend { padding: 0; margin: 0 0 8px; } .pe-elige legend span { display: block; }
+.pe-elige button { display: block; width: 100%; min-height: 48px; margin: 0 0 8px; padding: 12px 14px; text-align: start; border: 1px solid var(--ld-border); background: var(--ld-surface); color: var(--ld-text); font: 600 18px/1.35 var(--ld-ui); cursor: pointer; }
+.pe-elige button[aria-pressed="true"] { border: 2px solid var(--ld-text); border-inline-start-width: 8px; font-weight: 800; } .pe-elige button:focus-visible { outline: 3px solid var(--ld-celeste); outline-offset: 2px; }
 .pe-mesa ul { margin: 8px 0 0; padding: 0; list-style: none; } .pe-mesa li { padding: 8px 0; border-top: 1px solid var(--ld-border); } .pe-mesa p { margin: 6px 0; }
 .ca .pe-mesa h3, .ca .pe-tres { margin: 0 0 6px; font: 800 21px/1.2 var(--ld-ti); } .ca .pe-tres { margin: 22px 0 10px; }
 .pe-mesa h3 small, .pe-tres small, .pe-cruce small { display: block; margin: 0 0 4px; font: 700 14px/1.3 var(--ld-ui); letter-spacing: 0; color: var(--ld-muted); }

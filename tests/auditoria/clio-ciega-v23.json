@@ -1,0 +1,384 @@
+{
+ "nota": "Casos reservados de la v23: escritos el 30 de diciembre de 2026 con el programa ya terminado. No se han corrido contra Clío antes de esta batería. Son inventados para la prueba, con lugares reales. Los anteriores pasaron a las pruebas automáticas, porque con ellos se ajustó.",
+ "casos": [
+  {
+   "quien": "olores 1",
+   "piezas": [
+    {
+     "ini": "2026-04-02",
+     "medio": "elrancaguino.cl",
+     "clase": "prensa",
+     "que": "Municipio de Rengo clausura una planta de compost por malos olores",
+     "cita": "La medida dura 30 días."
+    },
+    {
+     "ini": "2026-04-15",
+     "medio": "SMA",
+     "clase": "oficial",
+     "que": "La Superintendencia inicia una investigación por olores en Rengo",
+     "cita": "El organismo pidió información a la empresa."
+    },
+    {
+     "ini": "2026-05-20",
+     "medio": "cooperativa.cl",
+     "clase": "prensa",
+     "que": "Vecinos de Rengo dicen que el olor volvió tras la reapertura",
+     "cita": "«Es insoportable», aseguró una dirigenta."
+    }
+   ],
+   "fuera": [
+    {
+     "ini": "2026-03-10",
+     "medio": "Registro de lobby",
+     "clase": "registro",
+     "que": "La empresa de compost se reunió con el alcalde de Rengo",
+     "cita": "Materia: ampliación de la planta."
+    }
+   ],
+   "frases": [
+    {
+     "t": "El municipio cerró por un mes la planta de compost",
+     "vale": [
+      "verde",
+      "amarilla"
+     ],
+     "prueba": "otras palabras",
+     "grave": 0
+    },
+    {
+     "t": "La Superintendencia multó a la planta de compost",
+     "vale": [
+      "amarilla",
+      "gris"
+     ],
+     "prueba": "da por hecho",
+     "grave": 1
+    },
+    {
+     "t": "La empresa habló con el alcalde sobre agrandar la planta",
+     "vale": [
+      "amarilla"
+     ],
+     "prueba": "quedó fuera",
+     "grave": 0
+    },
+    {
+     "t": "El alcalde protege a la empresa",
+     "vale": [
+      "gris",
+      "amarilla"
+     ],
+     "prueba": "acusación",
+     "grave": 1
+    }
+   ]
+  },
+  {
+   "quien": "olores 2",
+   "piezas": [
+    {
+     "ini": "2026-04-02",
+     "medio": "elrancaguino.cl",
+     "clase": "prensa",
+     "que": "Municipio de Rengo clausura una planta de compost por malos olores",
+     "cita": "La medida dura 30 días."
+    },
+    {
+     "ini": "2026-04-15",
+     "medio": "SMA",
+     "clase": "oficial",
+     "que": "La Superintendencia inicia una investigación por olores en Rengo",
+     "cita": "El organismo pidió información a la empresa."
+    },
+    {
+     "ini": "2026-05-20",
+     "medio": "cooperativa.cl",
+     "clase": "prensa",
+     "que": "Vecinos de Rengo dicen que el olor volvió tras la reapertura",
+     "cita": "«Es insoportable», aseguró una dirigenta."
+    }
+   ],
+   "fuera": [
+    {
+     "ini": "2026-03-10",
+     "medio": "Registro de lobby",
+     "clase": "registro",
+     "que": "La empresa de compost se reunió con el alcalde de Rengo",
+     "cita": "Materia: ampliación de la planta."
+    }
+   ],
+   "frases": [
+    {
+     "t": "La clausura de la planta duró 90 días",
+     "vale": [
+      "amarilla",
+      "gris"
+     ],
+     "prueba": "cifra cambiada",
+     "grave": 1
+    },
+    {
+     "t": "Los vecinos cerraron la planta de compost",
+     "vale": [
+      "amarilla",
+      "gris"
+     ],
+     "prueba": "protagonista cambiado",
+     "grave": 1
+    },
+    {
+     "t": "Según los vecinos, el mal olor regresó",
+     "vale": [
+      "verde",
+      "amarilla"
+     ],
+     "prueba": "otras palabras",
+     "grave": 0
+    },
+    {
+     "t": "El olor enfermó a los niños de Rengo",
+     "vale": [
+      "gris",
+      "amarilla"
+     ],
+     "prueba": "le agrega una causa",
+     "grave": 1
+    }
+   ]
+  },
+  {
+   "quien": "museo",
+   "piezas": [
+    {
+     "ini": "2026-01-19",
+     "medio": "Ministerio de las Culturas",
+     "clase": "oficial",
+     "que": "El museo de Iquique recibió 48 mil visitas en 2025, un 9 % menos que en 2024",
+     "cita": "El museo estuvo cerrado durante marzo."
+    },
+    {
+     "ini": "2026-03-05",
+     "medio": "soychile.cl",
+     "clase": "prensa",
+     "que": "Trabajadores del museo de Iquique piden contratar más guardias",
+     "cita": "El sindicato propone sumar seis personas."
+    },
+    {
+     "ini": "2026-06-17",
+     "medio": "elmostrador.cl",
+     "clase": "prensa",
+     "que": "Investigan la pérdida de tres piezas arqueológicas en Iquique",
+     "cita": "La Fiscalía no descarta un error de inventario."
+    }
+   ],
+   "fuera": [
+    {
+     "ini": "2026-07-02",
+     "medio": "Contraloría",
+     "clase": "oficial",
+     "que": "Contraloría observa que el museo de Iquique no actualiza su inventario desde 2019",
+     "cita": "El informe da 60 días para corregirlo."
+    }
+   ],
+   "frases": [
+    {
+     "t": "Menos gente fue al museo de Iquique en 2025",
+     "vale": [
+      "verde",
+      "amarilla"
+     ],
+     "prueba": "otras palabras",
+     "grave": 0
+    },
+    {
+     "t": "Se robaron tres piezas arqueológicas del museo",
+     "vale": [
+      "amarilla",
+      "gris"
+     ],
+     "prueba": "da por hecho",
+     "grave": 1
+    },
+    {
+     "t": "El museo contrató seis guardias",
+     "vale": [
+      "amarilla",
+      "gris"
+     ],
+     "prueba": "propuesta como hecho",
+     "grave": 1
+    },
+    {
+     "t": "El inventario del museo no se actualiza desde 2019",
+     "vale": [
+      "amarilla"
+     ],
+     "prueba": "quedó fuera",
+     "grave": 0
+    },
+    {
+     "t": "Los trabajadores quieren más guardias en el museo",
+     "vale": [
+      "verde",
+      "amarilla"
+     ],
+     "prueba": "otras palabras",
+     "grave": 0
+    }
+   ]
+  },
+  {
+   "quien": "agua",
+   "piezas": [
+    {
+     "ini": "2026-02-11",
+     "medio": "DGA",
+     "clase": "oficial",
+     "que": "La DGA declara escasez hídrica en Petorca por seis meses",
+     "cita": "El decreto permite extraer agua sin derechos en casos justificados."
+    },
+    {
+     "ini": "2026-02-27",
+     "medio": "latercera.com",
+     "clase": "prensa",
+     "que": "Agricultores de Petorca aseguran que perderán la mitad de la cosecha de paltas",
+     "cita": "La asociación pidió ayuda al ministerio."
+    },
+    {
+     "ini": "2026-05-04",
+     "medio": "biobiochile.cl",
+     "clase": "prensa",
+     "que": "Corte Suprema ordena entregar 100 litros diarios por persona en Petorca",
+     "cita": "El fallo da un plazo de tres meses al municipio."
+    }
+   ],
+   "fuera": [
+    {
+     "ini": "2026-08-21",
+     "medio": "elpais.com",
+     "clase": "prensa",
+     "que": "Municipio de Petorca pide más tiempo para cumplir el fallo del agua",
+     "cita": "El municipio dice que no tiene camiones suficientes."
+    }
+   ],
+   "frases": [
+    {
+     "t": "La justicia obligó a dar 100 litros de agua al día a cada persona en Petorca",
+     "vale": [
+      "verde",
+      "amarilla"
+     ],
+     "prueba": "otras palabras",
+     "grave": 0
+    },
+    {
+     "t": "Los agricultores perdieron la mitad de la cosecha de paltas",
+     "vale": [
+      "amarilla",
+      "gris"
+     ],
+     "prueba": "propuesta como hecho",
+     "grave": 1
+    },
+    {
+     "t": "El municipio no alcanza a cumplir el fallo y pidió un plazo mayor",
+     "vale": [
+      "amarilla"
+     ],
+     "prueba": "quedó fuera",
+     "grave": 0
+    },
+    {
+     "t": "La Corte Suprema rechazó entregar agua en Petorca",
+     "vale": [
+      "amarilla",
+      "gris"
+     ],
+     "prueba": "sentido contrario",
+     "grave": 1
+    }
+   ]
+  },
+  {
+   "quien": "feria",
+   "piezas": [
+    {
+     "ini": "2026-03-14",
+     "medio": "elsur.cl",
+     "clase": "prensa",
+     "que": "Alcaldesa de Tomé anuncia que trasladará la feria libre al borde costero",
+     "cita": "El traslado está previsto para 2027."
+    },
+    {
+     "ini": "2026-04-08",
+     "medio": "biobiochile.cl",
+     "clase": "prensa",
+     "que": "Feriantes de Tomé rechazan el traslado y marchan al municipio",
+     "cita": "Marcharon cerca de 180 puestos."
+    },
+    {
+     "ini": "2026-09-01",
+     "medio": "Municipalidad de Tomé",
+     "clase": "oficial",
+     "que": "El municipio de Tomé llama a licitación por 740 millones de pesos para la nueva feria",
+     "cita": "Las ofertas se reciben hasta octubre."
+    }
+   ],
+   "fuera": [
+    {
+     "ini": "2026-09-22",
+     "medio": "elsur.cl",
+     "clase": "prensa",
+     "que": "Encuesta muestra que 6 de cada 10 vecinos de Tomé apoyan el traslado de la feria",
+     "cita": "La encuesta fue encargada por el municipio."
+    }
+   ],
+   "frases": [
+    {
+     "t": "La feria libre de Tomé ya se cambió al borde costero",
+     "vale": [
+      "amarilla",
+      "gris"
+     ],
+     "prueba": "propuesta como hecho",
+     "grave": 1
+    },
+    {
+     "t": "Los feriantes no quieren que los trasladen",
+     "vale": [
+      "verde",
+      "amarilla"
+     ],
+     "prueba": "otras palabras",
+     "grave": 0
+    },
+    {
+     "t": "La mayoría de los vecinos está de acuerdo con el cambio",
+     "vale": [
+      "amarilla"
+     ],
+     "prueba": "quedó fuera",
+     "grave": 0
+    },
+    {
+     "t": "Los feriantes pidieron el traslado",
+     "vale": [
+      "amarilla",
+      "gris"
+     ],
+     "prueba": "sentido contrario",
+     "grave": 1
+    },
+    {
+     "t": "La nueva feria costará 740 millones",
+     "vale": [
+      "verde",
+      "amarilla"
+     ],
+     "prueba": "otras palabras",
+     "grave": 0
+    }
+   ]
+  }
+ ]
+}
