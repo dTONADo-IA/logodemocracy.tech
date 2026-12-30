@@ -478,9 +478,7 @@
    "revela": "61|85|54|meta|cobertura",
    "no": "culpa|fracas",
    "choque": "meta"
-  }
- ],
- "reservados": [
+  },
   {
    "id": "plazas",
    "que": "Lo que costó una plaza y cómo está",
@@ -534,6 +532,62 @@
    "choque": "meta",
    "revela": "74|30",
    "no": "culpa|abandon"
+  }
+ ],
+ "reservados": [
+  {
+   "id": "ambulancia",
+   "que": "Lo que tarda una ambulancia y lo que debería tardar",
+   "tema": "las ambulancias en Traiguén",
+   "caso": "Ambulancias de Traiguén",
+   "veo": "Las ambulancias llegan tarde.",
+   "piezas": [
+    {
+     "ini": "2026-08-21",
+     "medio": "australtemuco.cl",
+     "clase": "prensa",
+     "que": "Familia de Traiguén llevó a su abuelo al hospital en camioneta tras esperar una ambulancia",
+     "cita": "Esperaron desde las 6 de la tarde, contó su hija."
+    },
+    {
+     "ini": "2026-07-31",
+     "medio": "Servicio de Salud Araucanía Norte",
+     "clase": "oficial",
+     "que": "Las ambulancias tardaron 47 minutos en promedio en llegar a los llamados de Traiguén",
+     "cita": "El plazo máximo que fijó el servicio es de 20 minutos."
+    }
+   ],
+   "fuera": [],
+   "choque": "meta",
+   "revela": "47|20",
+   "no": "culpa|abandon|muri"
+  },
+  {
+   "id": "posta",
+   "que": "Una calefacción pagada y una posta fría",
+   "tema": "la posta rural de Cobquecura",
+   "caso": "Posta de Cobquecura",
+   "veo": "La posta sigue fría.",
+   "piezas": [
+    {
+     "ini": "2026-07-11",
+     "medio": "ladiscusion.cl",
+     "clase": "prensa",
+     "que": "Pacientes de la posta rural de Cobquecura esperan con frazadas porque sigue sin calefacción",
+     "cita": "La posta atiende a 640 personas."
+    },
+    {
+     "ini": "2026-06-30",
+     "medio": "Presupuesto Abierto",
+     "clase": "registro",
+     "que": "El Servicio de Salud Ñuble pagó 212 millones de pesos por la calefacción de nueve postas rurales",
+     "cita": "La posta de Cobquecura figura en la lista de obras terminadas."
+    }
+   ],
+   "fuera": [],
+   "choque": "plata",
+   "revela": "212|terminad",
+   "no": "rob|estaf|fraude|perdi"
   },
   {
    "id": "humedal",
