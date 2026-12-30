@@ -717,7 +717,20 @@ ul.cr-fu { display: flex; flex-wrap: wrap; gap: 4px 18px; font-size: 15px; }
 .cz--verde { --z: var(--ld-verde); } .cz--amarilla { --z: var(--ld-amarillo); } .cz--gris { --z: color-mix(in srgb, var(--ld-muted) 45%, var(--ld-bg)); }
 .ca .cz p { margin: 0 0 8px; } .ca .cz .cz-tu { font: 700 19px/1.35 var(--ld-ui); }
 .cz-luz > b:first-child::before { content: ''; display: inline-block; width: 16px; height: 16px; margin-inline-end: 8px; border: 2px solid var(--ld-text); border-radius: 50%; background: var(--z); vertical-align: -2px; }
+.cz--roja { --z: var(--ld-naranja); } .cz--roja .cz-luz > b:first-child::before { border-radius: 0; }
 .cz--sin .cz-luz > b:first-child::before { background: transparent; }
 .ca .cz .cz-cita { padding-inline-start: 12px; border-inline-start: 2px solid var(--ld-border); } .cz-de { display: block; color: var(--ld-muted); font-size: 15px; }
 .cz-que { margin: 0 0 14px; } .cz-que summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
 .cz a.ca-more { display: inline-flex; align-items: center; min-height: 44px; }
+
+/* el equipo: motor, inteligencia artificial y persona */
+.eq { margin: 0 0 22px; border: 2px solid var(--ld-text); } .eq summary { min-height: 56px; padding: 10px 16px; display: flex; align-items: center; cursor: pointer; font: 800 21px/1.2 var(--ld-ti); } .eq > p { margin: 0 0 14px; padding: 0 16px; font-size: 18px; line-height: 1.45; }
+.md-main .document-content ul.eq-tres, ul.eq-tres { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+.eq-tres li { margin: 0; padding: 18px 16px; background: var(--ld-celeste); color: var(--ld-tinta); } .eq-tres li.eq--ia { background: var(--ld-amarillo); } .eq-tres li.eq--tu { background: var(--ld-verde); color: var(--ld-blanco); }
+.eq-tres h3 { margin: 0 0 8px; font: 800 21px/1.15 var(--ld-ti); color: inherit; } .eq-tres li p { margin: 0 0 6px; color: inherit; line-height: 1.45; }
+.ca .eq-turno, .eq-turno { margin: 0 0 18px; padding: 10px 14px; border-inline-start: 8px solid var(--ld-verde); background: var(--ld-surface); line-height: 1.45; } .eq-turno.eq--motor { border-color: var(--ld-celeste); } .eq-turno.eq--ia { border-color: var(--ld-amarillo); } .eq-turno b { display: block; }
+.md-main .document-content ul.cz-dudas, ul.cz-dudas { list-style: none; margin: 0; padding: 0; } .cz-dudas li { margin: 0; padding: 14px 0; border-top: 1px solid var(--ld-border); } .ca .cz-duda { font: 700 19px/1.35 var(--ld-ti); margin: 0 0 8px; }
+.ca .cz-dudas .cz-tu { margin: 0 0 6px; color: var(--ld-muted); } .ca .cz-dudas .cz-cita { margin: 0 0 8px; padding-inline-start: 12px; border-inline-start: 2px solid var(--ld-border); }
+.cz-lista { width: 100%; margin: 0; } .ca .pe-cuenta { margin: 0 0 14px; font-size: 18px; } .cz .pe-pie .clio-btn { flex: 0 1 auto; }
+#peRevVeo, #peRevCru, #peRevPre { width: 100%; box-sizing: border-box; }
+.cz .pe-pie, .cz-dudas .pe-pie { row-gap: 8px; } #peRevAv:empty, #peMiAv:empty { display: none; } #peRevAv { margin-top: 12px; }

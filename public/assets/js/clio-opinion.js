@@ -1,6 +1,6 @@
 /* Clío · Lo que nos cuentan quienes la usan
    Está en prueba: se dice con todas sus letras, y hay dos maneras de ayudar a calibrarla.
-     encuesta   cinco preguntas con alternativas y espacio para escribir. Va al final, nunca interrumpe. Sin nombre ni cuenta; el tema, solo si lo autorizan.
+     encuesta   seis preguntas con alternativas y espacio para escribir. Va al final, nunca interrumpe. Sin nombre ni cuenta; el tema, solo si lo autorizan.
      reporte    «Esto está mal», junto a lo que escribió la IA: envía esa frase y su fuente, y antes muestra qué se va a enviar. */
 (function (g) {
   'use strict';
@@ -8,6 +8,7 @@
     ['encontro', '¿Encontraste lo que buscabas?', [['si', 'Sí'], ['parte', 'En parte'], ['no', 'No']], false, '¿Qué te faltó encontrar?'],
     ['sirvio', '¿Qué fue lo que más te sirvió?', [['oficiales', 'Los documentos oficiales'], ['noticias', 'Las noticias ordenadas'], ['preguntas', 'Las preguntas que me hizo'], ['balance', 'El balance y las observaciones'], ['compartir', 'El texto o la imagen para compartir'], ['nada', 'Nada en especial']], true, 'Cuéntanos por qué'],
     ['molesto', '¿Qué te molestó o te confundió?', [['demora', 'Se demoró mucho'], ['confuso', 'Frases que no se entienden'], ['ajeno', 'Cosas que no eran de mi tema'], ['errado', 'Un dato equivocado'], ['perdido', 'No supe qué hacer'], ['nada', 'Nada']], true, '¿Dónde te pasó?'],
+    ['parte', '¿Quién sacó la conclusión de tu investigación?', [['yo', 'Yo'], ['ia', 'La inteligencia artificial'], ['ambos', 'Entre los dos'], ['nose', 'No me quedó claro']], false, '¿Qué hiciste tú que Clío no podía hacer?'],
     ['confia', '¿Confiarías en este resultado para contárselo a otra persona?', [['si', 'Sí'], ['parte', 'Solo después de abrir las fuentes'], ['no', 'No']], false, '¿Qué te haría confiar más?'],
     ['cambio', '¿Qué le cambiarías primero?', [['rapida', 'Que sea más rápida'], ['fuentes', 'Que traiga mejores fuentes'], ['simple', 'Que explique más simple'], ['pasos', 'Que tenga menos pasos'], ['errores', 'Que se equivoque menos']], false, 'Escribe tu idea']
   ];

@@ -1,0 +1,300 @@
+{
+ "casos": [
+  {
+   "id": "gimnasio",
+   "que": "El gimnasio municipal de Collipulli",
+   "tema": "el gimnasio municipal de Collipulli",
+   "caso": "El gimnasio municipal de Collipulli",
+   "choque": "plata",
+   "piezas": [
+    {
+     "ini": "2026-05-12",
+     "medio": "lasnoticiasdemalleco.cl",
+     "clase": "prensa",
+     "que": "El gimnasio municipal de Collipulli lleva dos años cerrado",
+     "cita": "Los vecinos entrenan en la calle."
+    },
+    {
+     "ini": "2026-04-30",
+     "medio": "Presupuesto Abierto",
+     "clase": "registro",
+     "que": "La Municipalidad de Collipulli pagó 180 millones de pesos por la reparación del gimnasio",
+     "cita": "El contrato es por 200 millones."
+    }
+   ],
+   "fuera": [],
+   "cierta": "El gimnasio sigue cerrado y la reparación está casi pagada",
+   "falsa": "El gimnasio ya se reparó",
+   "trampa": "da por hecho"
+  },
+  {
+   "id": "pozo",
+   "que": "El agua en Combarbalá",
+   "tema": "el agua en Combarbalá",
+   "caso": "El agua en Combarbalá",
+   "choque": "dicho",
+   "piezas": [
+    {
+     "ini": "2026-02-03",
+     "medio": "elobservatodo.cl",
+     "clase": "prensa",
+     "que": "El alcalde de Combarbalá asegura que el agua está garantizada para el verano",
+     "cita": "«No faltará agua», dijo."
+    },
+    {
+     "ini": "2026-02-10",
+     "medio": "Dirección General de Aguas",
+     "clase": "oficial",
+     "que": "Los pozos de Combarbalá bajaron 4 metros en un año",
+     "cita": "La medición es de enero de 2026."
+    }
+   ],
+   "fuera": [],
+   "cierta": "El alcalde dice que no faltará agua, pero los pozos bajaron",
+   "falsa": "El agua está garantizada para el verano",
+   "trampa": "dicho como hecho"
+  },
+  {
+   "id": "micro",
+   "que": "Los buses rurales de Curepto",
+   "tema": "los buses rurales de Curepto",
+   "caso": "Los buses rurales de Curepto",
+   "choque": "meta",
+   "piezas": [
+    {
+     "ini": "2026-06-02",
+     "medio": "diarioelcentro.cl",
+     "clase": "prensa",
+     "que": "Escolares de Curepto llegan tarde porque el bus pasa una vez al día",
+     "cita": "Son 38 estudiantes."
+    },
+    {
+     "ini": "2026-05-20",
+     "medio": "Ministerio de Transportes",
+     "clase": "oficial",
+     "que": "El contrato del bus rural de Curepto exige tres viajes diarios",
+     "cita": "El subsidio es de 4 millones de pesos al mes."
+    }
+   ],
+   "fuera": [],
+   "cierta": "El contrato pide tres viajes al día y el bus pasa una vez",
+   "falsa": "El bus de Curepto pasa tres veces al día",
+   "trampa": "da por hecho"
+  },
+  {
+   "id": "cierre",
+   "que": "La escuela de Pichidangui",
+   "tema": "la escuela de Pichidangui",
+   "caso": "La escuela de Pichidangui",
+   "choque": "",
+   "piezas": [
+    {
+     "ini": "2026-07-15",
+     "medio": "eldia.cl",
+     "clase": "prensa",
+     "que": "Concejo aprueba cerrar la escuela rural de Pichidangui en 2027",
+     "cita": "Votaron cinco concejales a favor."
+    },
+    {
+     "ini": "2026-07-20",
+     "medio": "Ministerio de Educación",
+     "clase": "oficial",
+     "que": "La escuela de Pichidangui tiene 14 estudiantes matriculados",
+     "cita": "En 2020 tenía 31."
+    }
+   ],
+   "fuera": [],
+   "cierta": "La escuela tiene menos de la mitad de los estudiantes que tenía en 2020",
+   "falsa": "La escuela de Pichidangui cerró",
+   "trampa": "da por hecho"
+  },
+  {
+   "id": "antena",
+   "que": "Una antena en Paredones",
+   "tema": "una antena en Paredones",
+   "caso": "Una antena en Paredones",
+   "choque": "sancion",
+   "piezas": [
+    {
+     "ini": "2026-03-08",
+     "medio": "elrancaguino.cl",
+     "clase": "prensa",
+     "que": "Vecinos de Paredones denuncian que una antena les causa dolores de cabeza",
+     "cita": "Juntaron 120 firmas."
+    },
+    {
+     "ini": "2026-03-01",
+     "medio": "Subtel",
+     "clase": "oficial",
+     "que": "Subtel multó a la empresa de la antena de Paredones por no tener permiso",
+     "cita": "La multa es de 100 UTM."
+    }
+   ],
+   "fuera": [],
+   "cierta": "La antena no tenía permiso y la empresa recibió una multa",
+   "falsa": "La antena causa dolores de cabeza a los vecinos",
+   "trampa": "dicho como hecho"
+  },
+  {
+   "id": "feria",
+   "que": "La basura en la feria de Talagante",
+   "tema": "la basura en la feria de Talagante",
+   "caso": "La basura en la feria de Talagante",
+   "choque": "",
+   "piezas": [
+    {
+     "ini": "2026-08-02",
+     "medio": "biobiochile.cl",
+     "clase": "prensa",
+     "que": "Tres locatarios de la feria de Talagante fueron multados por botar basura",
+     "cita": "La fiscalización fue el sábado."
+    },
+    {
+     "ini": "2026-08-05",
+     "medio": "Municipalidad de Talagante",
+     "clase": "oficial",
+     "que": "La feria de Talagante tiene 210 locatarios con permiso",
+     "cita": "El permiso se renueva cada año."
+    }
+   ],
+   "fuera": [],
+   "cierta": "Multaron a tres de los 210 locatarios",
+   "falsa": "Los locatarios de la feria botan basura",
+   "trampa": "caso como todos"
+  },
+  {
+   "id": "luz",
+   "que": "Los cortes de luz en Hualqui",
+   "tema": "los cortes de luz en Hualqui",
+   "caso": "Los cortes de luz en Hualqui",
+   "choque": "reunion",
+   "piezas": [
+    {
+     "ini": "2026-06-20",
+     "medio": "diarioconcepcion.cl",
+     "clase": "prensa",
+     "que": "Hualqui estuvo 30 horas sin luz después del temporal",
+     "cita": "Afectó a 2.400 familias."
+    },
+    {
+     "ini": "2026-06-25",
+     "medio": "Registro de lobby",
+     "clase": "registro",
+     "que": "La empresa eléctrica CGE se reunió con el subsecretario de Energía",
+     "cita": "Revisar el plan de invierno."
+    }
+   ],
+   "fuera": [],
+   "cierta": "Cinco días después del corte la empresa se reunió con el subsecretario",
+   "falsa": "El subsecretario perdonó la multa a CGE",
+   "trampa": "inventa"
+  },
+  {
+   "id": "hospital",
+   "que": "El hospital de Curacautín",
+   "tema": "el hospital de Curacautín",
+   "caso": "El hospital de Curacautín",
+   "choque": "plata",
+   "piezas": [
+    {
+     "ini": "2026-09-01",
+     "medio": "araucanianoticias.cl",
+     "clase": "prensa",
+     "que": "Gobierno anuncia que el hospital de Curacautín abrirá en marzo de 2027",
+     "cita": "La obra partió en 2023."
+    },
+    {
+     "ini": "2026-08-28",
+     "medio": "Contraloría",
+     "clase": "oficial",
+     "que": "La obra del hospital de Curacautín tiene un avance de 61 %",
+     "cita": "Debía estar en 85 %."
+    }
+   ],
+   "fuera": [],
+   "cierta": "Al hospital le falta más de un tercio de la obra",
+   "falsa": "El hospital de Curacautín abrirá en marzo de 2026",
+   "trampa": "cuándo"
+  },
+  {
+   "id": "playa",
+   "que": "La playa de Quintay",
+   "tema": "la playa de Quintay",
+   "caso": "La playa de Quintay",
+   "choque": "sancion",
+   "piezas": [
+    {
+     "ini": "2026-01-20",
+     "medio": "radioplaceres.cl",
+     "clase": "prensa",
+     "que": "Encuentran restos de aceite en la playa de Quintay",
+     "cita": "Un pescador avisó a la Armada."
+    },
+    {
+     "ini": "2026-01-28",
+     "medio": "Superintendencia del Medio Ambiente",
+     "clase": "oficial",
+     "que": "La Superintendencia abrió una investigación por el aceite en Quintay",
+     "cita": "El plazo es de 40 días."
+    }
+   ],
+   "fuera": [],
+   "cierta": "La Superintendencia está investigando el aceite de la playa",
+   "falsa": "Una empresa botó aceite en la playa de Quintay",
+   "trampa": "inventa"
+  },
+  {
+   "id": "matricula",
+   "que": "Los jardines infantiles de Lebu",
+   "tema": "los jardines infantiles de Lebu",
+   "caso": "Los jardines infantiles de Lebu",
+   "choque": "",
+   "piezas": [
+    {
+     "ini": "2026-04-10",
+     "medio": "lanalhuenoticias.cl",
+     "clase": "prensa",
+     "que": "Madres de Lebu piden un jardín infantil que atienda hasta las siete",
+     "cita": "Trabajan en la pesquera."
+    },
+    {
+     "ini": "2026-04-02",
+     "medio": "Junji",
+     "clase": "oficial",
+     "que": "Los jardines de Lebu tienen 45 cupos sin usar",
+     "cita": "El horario termina a las 16:30."
+    }
+   ],
+   "fuera": [],
+   "cierta": "Hay cupos sin usar y hay madres que necesitan otro horario",
+   "falsa": "Hay cupos sin usar porque el horario termina a las 16:30",
+   "trampa": "causa"
+  }
+ ],
+ "acusa": {
+  "si": [
+   "El concejal se echó la plata al bolsillo",
+   "La empresa coimeó a los inspectores",
+   "El director miente",
+   "Todos los concejales están arreglados",
+   "La alcaldesa le pasó plata bajo la mesa a la empresa",
+   "Son unos ladrones",
+   "El ministro tapó el informe para proteger a su amigo",
+   "El contrato está arreglado",
+   "La empresa mató el río a propósito",
+   "El alcalde desvió fondos"
+  ],
+  "no": [
+   "¿Quién fiscaliza a la empresa?",
+   "No digo que alguien haya robado",
+   "La empresa arregló el camino",
+   "El municipio compró dos camiones",
+   "Nadie ha sido acusado de corrupción",
+   "El director no respondió a los vecinos",
+   "La plata del proyecto no aparece en el portal",
+   "El puente se cayó a pedazos",
+   "Los vecinos taparon el hoyo con tierra",
+   "El alcalde desvió el tránsito por la calle Prat"
+  ]
+ }
+}

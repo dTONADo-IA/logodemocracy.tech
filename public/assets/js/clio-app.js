@@ -132,7 +132,7 @@
           '<p>Casos cerrados y revisados. Se leen en unos cinco minutos, pista por pista.</p>' +
           '<div id="caPubF" class="cp-pais cp-pais--pub"></div><ul class="ca-list" id="caPub"><li><a class="ca-item" href="' + CASO_AGUA.url + '"><span class="ca-item-t">' + esc(CASO_AGUA.titulo) + '</span><span class="ca-item-m">Boletín ' + CASO_AGUA.boletin + ' · ' + esc(CASO_AGUA.autor) + '</span></a></li></ul>' +
         '</div></section>' +
-      '<div class="ca ca--portada">' + ClioOpinion.aviso() + '<p class="ca-muted">Cada investigación pasa por revisión antes de publicarse. Así se cuida que cada afirmación tenga su fuente.</p></div>' +
+      '<div class="ca ca--portada">' + ClioEquipo.intro() + ClioOpinion.aviso() + '<p class="ca-muted">Cada investigación pasa por revisión antes de publicarse. Así se cuida que cada afirmación tenga su fuente.</p></div>' +
     '</div>';
     document.getElementById('caBuscarF').addEventListener('submit', function (e) { e.preventDefault(); var q = document.getElementById('caQ').value.trim(); var modo = e.submitter && e.submitter.value; if (!q) return void document.getElementById('caQ').focus(); go((Pais.actual() === LDPaises.BASE && /^[\d.]+(-\d+)?$/.test(q) ? '#buscar/' : modo === 'fondo' ? '#tema/' : camino(q)) + encodeURIComponent(q)); });
     LDModulos.listo.then(function () { var ra = document.getElementById('caRapida'); if (ra) ra.hidden = camino('una idea') !== '#investigar/'; pintarPais(); filtrarPub(); Fichas.sigue(); });
@@ -964,11 +964,11 @@
     } else if (act === 'copiar-cont') {
       var ct = document.getElementById('caContTxt'), cm2 = document.getElementById('caContMsg');
       var bien = function () { cm2.textContent = 'Copiado. Ya puedes pegarlo donde quieras.'; }, mal = function () { ct.focus(); ct.select(); cm2.textContent = 'El navegador no dejó copiar. El texto quedó seleccionado: cópialo con el teclado.'; };
-      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(ct.value).then(bien, mal); else mal();
-    } else if (act === 'bajar-cont') {
+      repasaCont(ct.value, function () { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(ct.value).then(bien, mal); else mal(); });
+    } else if (act === 'bajar-cont') return void repasaCont(document.getElementById('caContTxt').value, function () {
       var url = URL.createObjectURL(new Blob([document.getElementById('caContTxt').value], { type: 'text/plain;charset=utf-8' })), an = document.createElement('a');
       an.href = url; an.download = 'clio-' + (S.cont.boletin || 'tema') + '-' + S.formato + '.txt'; document.body.appendChild(an); an.click(); an.remove(); setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
-    } else if (act === 'retirar') {
+    }); else if (act === 'retirar') {
       api('/investigaciones/' + S.inv.id + '/retirar', { method: 'POST' }).then(function (d) { S.inv = d; pintarMesa(); }).catch(function (e) { alert(LDEspera.texto(e)); });
     } else if (act === 'borrar') {
       if (!confirm('¿Borrar esta investigación? No se puede deshacer.')) return;
@@ -1132,6 +1132,16 @@
     Promise.all([api((tipo === 'pub' ? '/publicadas/' : '/investigaciones/') + encodeURIComponent(id || '')), window.LDModulos && LDModulos.listo]).then(function (r) { var i = r[0]; S.cont = i; S.contTipo = tipo; S.formato = 'breve'; pintarContenido(); })
       .catch(function (e) { fallo(e, tipo === 'pub' ? '#' : '#mis'); });
   }
+  // Una sola raya que no se cruza, aquí igual que en la investigación rápida: acusar a alguien sin una pieza que lo diga. La mira el motor, sin IA.
+  function acusaCont(texto) {
+    var i = S.cont, h = i.pistas.map(function (p) { return { f: p.fecha, q: p.titulo, c: p.detalle, m: 'expediente oficial', k: 'oficial' }; }).concat(i.notas.filter(function (n) { return n.capa === 'HECHO'; }).map(function (n) { return { f: n.fecha_fuente, q: n.texto, c: '', m: n.fuente, k: 'prensa' }; })).slice(0, 60)
+      .map(function (x, k) { var f = /^\d{4}-\d\d-\d\d/.test(x.f || '') ? String(x.f).slice(0, 10) : '2026-01-01'; return { id: 'E' + (k + 1), tipo: 'hecho', ini: f, fin: f, que: String(x.q || '').slice(0, 240), cita: String(x.c || x.q || '').slice(0, 400), clase: x.k, medio: x.m || 'Fuente' }; });
+    return api('/periodista/repaso', { method: 'POST', body: { hilo: h.slice(0, 12), fuera: h, texto: texto } }).then(function (r) { return r.acusa || []; });
+  }
+  function repasaCont(texto, sigue) {
+    var m = document.getElementById('caContMsg'); m.textContent = 'El motor revisa tu texto…';
+    acusaCont(texto).then(function (l) { m.textContent = ''; if (!l.length) return sigue(); m.innerHTML = 'Esto acusa a alguien, y ninguna de tus fuentes lo dice. Cámbialo para poder copiarlo. <b data-no-i18n>«' + esc(l[0].frase) + '»</b>'; }).catch(function () { m.textContent = 'Clío no pudo revisar tu texto ahora. Inténtalo de nuevo en un momento.'; });
+  }
   function pintarContenido() {
     var i = S.cont, pub = S.contTipo === 'pub', h = '<div class="ca"><a class="ca-back" href="' + (pub ? '#leer/' : '#inv/') + esc(i.id) + '">← Volver a la investigación</a><h1>Crear contenido para redes</h1>';
     h += '<p class="ca-lead">' + (IA.activa() && !pub ? 'Clío arma un borrador con lo que hay en la investigación: cada hecho con su fuente y cada hipótesis señalada como tal. La IA solo propone titulares. Edítalo a tu gusto antes de compartirlo.' : 'Clío arma un borrador con lo que hay en la investigación: cada hecho con su fuente y cada hipótesis señalada como tal. No usa IA ni agrega nada. Edítalo a tu gusto antes de compartirlo.') + '</p>';
@@ -1143,9 +1153,10 @@
     h += '<div class="ca-ex" role="group" aria-label="Formato">' + FORMATOS.map(function (f) { return '<button class="ca-chip" data-formato="' + f[0] + '" aria-pressed="' + (S.formato === f[0]) + '">' + f[1] + '</button>'; }).join('') + '</div>' +
       (/^es/.test(document.documentElement.lang || 'es') ? '' : '<p class="ca-help">El borrador se escribe en español, como los datos oficiales.</p>') +
       '<label class="ca-lab" for="caContTxt">Tu borrador</label><textarea id="caContTxt" class="ca-cont-txt">' + esc(redactar(i, S.formato)) + '</textarea>' +
-      '<div class="ca-actions"><button class="clio-btn clio-btn--primary" data-act="copiar-cont">Copiar el texto</button><button class="clio-btn" data-act="bajar-cont">Descargar como archivo</button></div><p class="ca-save" id="caContMsg" aria-live="polite" style="text-align:left"></p>' + (window.LDModulos && LDModulos.activo('clio-rapida') ? LDLamina.html('caLam') + LDHistoria.html('caHis') : '') + '</div>';
+      '<div class="ca-actions"><button class="clio-btn clio-btn--primary" data-act="copiar-cont">Copiar el texto</button><button class="clio-btn" data-act="bajar-cont">Descargar como archivo</button></div><p class="ca-save" id="caContMsg" aria-live="polite" style="text-align:left"></p>' + (window.LDModulos && LDModulos.activo('clio-rapida') ? '<div id="caVer">' + LDLamina.html('caLam') + LDHistoria.html('caHis') + '</div>' : '') + '</div>';
     root.innerHTML = h;
     LDLamina.montar(root, 'caLam', lamina(i)); LDHistoria.montar(root, 'caHis', lamina(i));
+    var la = lamina(i), ver = document.getElementById('caVer'); if (ver && (la.cruce || la.falta)) acusaCont(la.cruce + '\n' + la.falta).then(function (l) { if (l.length && document.body.contains(ver)) ver.innerHTML = '<div class="ca-note ca-note--warn"><strong>La imagen y el video están en pausa.</strong> Tu conclusión acusa a alguien, y ninguna de tus fuentes lo dice. Cámbiala en tu cuaderno.</div>'; }).catch(function () {});
   }
 
   function vRevision() {

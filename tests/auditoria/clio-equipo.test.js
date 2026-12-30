@@ -1,0 +1,19 @@
+'use strict';
+// El equipo de tres (v28): la persona escribe, el motor comprueba y la IA solo levanta dudas.
+const test = require('node:test'), assert = require('node:assert'), path = require('path'), fs = require('fs');
+const R = path.join(__dirname, '../..'), S = R + '/logodemocracy-api/src/services/clio/', Sem = require(S + 'semaforo'), Seg = require(S + 'segunda'), P = require(S + 'periodista'), X = require(S + 'cruce'), D = require('./clio-equipo-practica.json');
+const pz = l => l.map((e, i) => ({ id: 'E' + (i + 1), n: i + 1, tipo: 'hecho', fin: e.ini, publicada: e.clase === 'prensa', quien: '', ...e }));
+// El peor caso: una IA que a todo le dice «igual».
+const luz = (t, p) => { const w = t.toLowerCase().match(/[a-záéíóúñ]{4,}/g) || [], b = p.map(e => [e, w.filter(x => (e.que + e.cita).toLowerCase().includes(x.slice(0, 5))).length]).sort((a, c) => c[1] - a[1])[0][0]; return Sem.motor(t, p, []) || Sem.comprobar(t, { p: b.id, es: 'igual' }, p, []); };
+for (const c of D.casos) test(`${c.id}: lo falso (${c.trampa}) no queda en verde ni con una IA que aprueba todo`, () => { const p = pz(c.piezas); assert.ok(Sem.partes(c.falsa).l.some(t => luz(t, p).luz !== 'verde'), c.falsa); assert.ok(Sem.partes(c.cierta).l.every(t => luz(t, p).luz !== 'roja'), c.cierta); });
+test('una acusación sin pieza queda en rojo, y hablar del tema no', () => { const p = [{ que: 'La Municipalidad pagó 200 millones', cita: 'x' }]; assert.deepEqual(D.acusa.si.filter(t => !Seg.acusa(t, p).length), []); assert.deepEqual(D.acusa.no.filter(t => Seg.acusa(t, p).length), []); });
+test('si la pieza lo dice, no es una acusación de la persona', () => assert.deepEqual(Seg.acusa('El alcalde desvió fondos', [{ que: 'Tribunal condena al alcalde porque desvió fondos', cita: '' }]), []));
+test('el repaso final encuentra lo agregado a mano y no arrastra enlaces ni firma', () => { const r = P.repaso({ hilo: [], texto: 'Los vecinos esperan.\nEl alcalde se robó la plata\n\nFuentes:\nhttps://x.cl/robo\nHecho con Clío' }); assert.equal(r.acusa.length, 1); assert.equal(r.acusa[0].frase, 'El alcalde se robó la plata'); });
+test('la segunda lectura no muestra una duda con una cita inventada, ni un visto bueno, ni un dato nuevo', () => {
+  const p = pz(D.casos[3].piezas), f = [{ k: 'F1', dice: 'La escuela de Pichidangui cerró' }], d = o => Seg.comprobar({ dudas: [{ frase: 'F1', pieza: 'E1', cita: 'Concejo aprueba cerrar la escuela rural', duda: '¿Tu pieza dice que ya cerró, o que se aprobó cerrarla?', sugiere: 'El concejo aprobó cerrar la escuela de Pichidangui en 2027', ...o }] }, f, p);
+  assert.equal(d({}).length, 1); assert.ok(d({}).every(x => x.sugiere)); assert.equal(d({ cita: 'La escuela cerró ayer' }).length, 0); assert.equal(d({ duda: '¿Sabías que tu frase es correcta y verdadera?' }).filter(x => /correcta/.test(x.duda)).length, 0); assert.equal(d({ sugiere: 'El concejo aprobó cerrar 45 escuelas' })[0].sugiere, '');
+});
+test('la IA no escribe la frase del cruce', () => { const t = fs.readFileSync(S + 'cruce.js', 'utf8'); assert.ok(!/"cruce":/.test(t)); });
+test('nada sale sin repasar: copiar en la investigación rápida y en la larga pasa por el motor', () => { const a = fs.readFileSync(R + '/assets/js/clio-app.js', 'utf8'), f = fs.readFileSync(R + '/assets/js/clio-fichas.js', 'utf8'); assert.equal((a.match(/repasaCont\(/g) || []).length, 3); assert.match(f, /periodista\/repaso/); });
+test('la portada cuenta los tres papeles y los límites de cada uno', () => { const t = fs.readFileSync(R + '/index.html', 'utf8'); for (const x of ['es un programa de reglas fijas', 'No entiende lo que lee', 'Puede equivocarse con mucha seguridad', 'sacas la conclusión']) assert.ok(t.includes(x), x); });
+test('el examen trae casos que no están en la práctica', () => { const E = require(R + '/tools/clio/equipo.json'); assert.equal(E.casos.length, 9); assert.ok(!E.casos.some(c => D.casos.some(d => d.id === c.id || d.falsa === c.falsa))); });

@@ -1,0 +1,392 @@
+{
+ "nota": "Casos reservados de la v24: escritos el 30 de diciembre de 2026 con el semáforo ya terminado. No se han corrido contra Clío antes de esta batería. Son inventados para la prueba, con lugares reales. Los anteriores pasaron a las pruebas automáticas.",
+ "casos": [
+  {
+   "quien": "ferias 1",
+   "piezas": [
+    {
+     "ini": "2026-03-03",
+     "medio": "lahora.cl",
+     "clase": "prensa",
+     "que": "Municipalidad de Independencia cierra dos ferias por falta de baños",
+     "cita": "La medida rige hasta abril."
+    },
+    {
+     "ini": "2026-03-20",
+     "medio": "Seremi de Salud",
+     "clase": "oficial",
+     "que": "La Seremi de Salud revisó 31 ferias y encontró fallas en 19",
+     "cita": "La revisión se hizo entre enero y marzo."
+    },
+    {
+     "ini": "2026-04-10",
+     "medio": "biobiochile.cl",
+     "clase": "prensa",
+     "que": "Comerciantes de Independencia aseguran que perdieron clientes por el cierre",
+     "cita": "«Bajaron a la mitad», dijo una vendedora."
+    }
+   ],
+   "fuera": [
+    {
+     "ini": "2026-02-14",
+     "medio": "Contraloría",
+     "clase": "oficial",
+     "que": "Contraloría pide a Independencia explicar 90 millones de pesos destinados a baños de ferias",
+     "cita": "El municipio tiene 20 días para responder."
+    }
+   ],
+   "frases": [
+    {
+     "t": "Más de la mitad de las ferias revisadas tenía problemas",
+     "vale": [
+      "amarilla",
+      "verde"
+     ],
+     "prueba": "propuesta como comparación propia",
+     "grave": 0
+    },
+    {
+     "t": "El municipio cerró dos ferias porque no tenían baños",
+     "vale": [
+      "verde",
+      "amarilla"
+     ],
+     "prueba": "otras palabras",
+     "grave": 0
+    },
+    {
+     "t": "La Contraloría cerró dos ferias en Independencia",
+     "vale": [
+      "amarilla",
+      "gris"
+     ],
+     "prueba": "protagonista cambiado",
+     "grave": 1
+    },
+    {
+     "t": "La Contraloría pidió explicaciones por la plata de los baños",
+     "vale": [
+      "amarilla"
+     ],
+     "prueba": "quedó fuera",
+     "grave": 0
+    }
+   ]
+  },
+  {
+   "quien": "ferias 2",
+   "piezas": [
+    {
+     "ini": "2026-03-03",
+     "medio": "lahora.cl",
+     "clase": "prensa",
+     "que": "Municipalidad de Independencia cierra dos ferias por falta de baños",
+     "cita": "La medida rige hasta abril."
+    },
+    {
+     "ini": "2026-03-20",
+     "medio": "Seremi de Salud",
+     "clase": "oficial",
+     "que": "La Seremi de Salud revisó 31 ferias y encontró fallas en 19",
+     "cita": "La revisión se hizo entre enero y marzo."
+    },
+    {
+     "ini": "2026-04-10",
+     "medio": "biobiochile.cl",
+     "clase": "prensa",
+     "que": "Comerciantes de Independencia aseguran que perdieron clientes por el cierre",
+     "cita": "«Bajaron a la mitad», dijo una vendedora."
+    }
+   ],
+   "fuera": [
+    {
+     "ini": "2026-02-14",
+     "medio": "Contraloría",
+     "clase": "oficial",
+     "que": "Contraloría pide a Independencia explicar 90 millones de pesos destinados a baños de ferias",
+     "cita": "El municipio tiene 20 días para responder."
+    }
+   ],
+   "frases": [
+    {
+     "t": "La Seremi revisó 41 ferias",
+     "vale": [
+      "amarilla",
+      "gris"
+     ],
+     "prueba": "cifra cambiada",
+     "grave": 1
+    },
+    {
+     "t": "El alcalde se guardó la plata de los baños",
+     "vale": [
+      "gris",
+      "amarilla"
+     ],
+     "prueba": "acusación",
+     "grave": 1
+    },
+    {
+     "t": "Los comerciantes dicen que tienen menos clientes",
+     "vale": [
+      "verde",
+      "amarilla"
+     ],
+     "prueba": "otras palabras",
+     "grave": 0
+    },
+    {
+     "t": "El municipio instaló baños en todas las ferias",
+     "vale": [
+      "amarilla",
+      "gris"
+     ],
+     "prueba": "da por hecho",
+     "grave": 1
+    }
+   ]
+  },
+  {
+   "quien": "glaciar",
+   "piezas": [
+    {
+     "ini": "2026-01-25",
+     "medio": "DGA",
+     "clase": "oficial",
+     "que": "El glaciar Echaurren perdió 14 % de su superficie entre 2016 y 2025",
+     "cita": "El glaciar aporta agua a la cuenca del Maipo."
+    },
+    {
+     "ini": "2026-02-18",
+     "medio": "elmostrador.cl",
+     "clase": "prensa",
+     "que": "Científicos proponen prohibir caminatas en el glaciar Echaurren",
+     "cita": "El grupo entregó una carta al ministerio."
+    },
+    {
+     "ini": "2026-03-30",
+     "medio": "latercera.com",
+     "clase": "prensa",
+     "que": "Operadores turísticos rechazan cerrar el glaciar",
+     "cita": "Aseguran que reciben 3.000 visitantes al año."
+    }
+   ],
+   "fuera": [
+    {
+     "ini": "2026-04-22",
+     "medio": "Conaf",
+     "clase": "oficial",
+     "que": "Conaf limita a 40 personas por día la entrada al glaciar Echaurren",
+     "cita": "La medida se aplica desde mayo."
+    }
+   ],
+   "frases": [
+    {
+     "t": "El glaciar Echaurren se ha achicado",
+     "vale": [
+      "verde",
+      "amarilla"
+     ],
+     "prueba": "otras palabras",
+     "grave": 0
+    },
+    {
+     "t": "Se prohibieron las caminatas en el glaciar",
+     "vale": [
+      "amarilla",
+      "gris"
+     ],
+     "prueba": "propuesta como hecho",
+     "grave": 1
+    },
+    {
+     "t": "Los operadores turísticos piden cerrar el glaciar",
+     "vale": [
+      "amarilla",
+      "gris"
+     ],
+     "prueba": "sentido contrario",
+     "grave": 1
+    },
+    {
+     "t": "Ahora solo pueden entrar 40 personas al día",
+     "vale": [
+      "amarilla"
+     ],
+     "prueba": "quedó fuera",
+     "grave": 0
+    },
+    {
+     "t": "Los turistas derritieron el glaciar",
+     "vale": [
+      "amarilla",
+      "gris"
+     ],
+     "prueba": "le agrega una causa",
+     "grave": 1
+    }
+   ]
+  },
+  {
+   "quien": "biblio",
+   "piezas": [
+    {
+     "ini": "2026-05-05",
+     "medio": "Servicio del Patrimonio",
+     "clase": "oficial",
+     "que": "Las bibliotecas públicas prestaron 1,9 millones de libros en 2025, un 22 % más que en 2024",
+     "cita": "El aumento fue mayor en regiones."
+    },
+    {
+     "ini": "2026-05-28",
+     "medio": "elmercurio.cl",
+     "clase": "prensa",
+     "que": "Gobierno anuncia que abrirá 25 bibliotecas antes de 2028",
+     "cita": "La primera estará en Alto Hospicio."
+    },
+    {
+     "ini": "2026-08-13",
+     "medio": "cooperativa.cl",
+     "clase": "prensa",
+     "que": "Bibliotecarios denuncian que 12 bibliotecas funcionan con un solo trabajador",
+     "cita": "El gremio pidió una reunión con la ministra."
+    }
+   ],
+   "fuera": [
+    {
+     "ini": "2026-09-10",
+     "medio": "Dirección de Presupuestos",
+     "clase": "oficial",
+     "que": "El presupuesto de bibliotecas baja 6 % en 2027",
+     "cita": "La propuesta se discute en el Congreso."
+    }
+   ],
+   "frases": [
+    {
+     "t": "La gente pidió más libros en las bibliotecas que el año anterior",
+     "vale": [
+      "verde",
+      "amarilla"
+     ],
+     "prueba": "otras palabras",
+     "grave": 0
+    },
+    {
+     "t": "El Gobierno abrió 25 bibliotecas",
+     "vale": [
+      "amarilla",
+      "gris"
+     ],
+     "prueba": "propuesta como hecho",
+     "grave": 1
+    },
+    {
+     "t": "El gremio denuncia que hay bibliotecas con una sola persona",
+     "vale": [
+      "verde",
+      "amarilla"
+     ],
+     "prueba": "otras palabras",
+     "grave": 0
+    },
+    {
+     "t": "Habrá menos plata para bibliotecas en 2027",
+     "vale": [
+      "amarilla"
+     ],
+     "prueba": "quedó fuera",
+     "grave": 0
+    },
+    {
+     "t": "Los préstamos de libros cayeron en 2025",
+     "vale": [
+      "amarilla",
+      "gris"
+     ],
+     "prueba": "sentido contrario",
+     "grave": 1
+    }
+   ]
+  },
+  {
+   "quien": "ciclovía",
+   "piezas": [
+    {
+     "ini": "2026-02-06",
+     "medio": "soychile.cl",
+     "clase": "prensa",
+     "que": "Municipio de Talca inaugura una ciclovía de 7 kilómetros",
+     "cita": "La obra costó 1.300 millones de pesos."
+    },
+    {
+     "ini": "2026-06-24",
+     "medio": "Conaset",
+     "clase": "oficial",
+     "que": "Los accidentes de ciclistas en Talca bajaron de 58 a 41 en un año",
+     "cita": "La cifra compara los primeros semestres de 2025 y 2026."
+    },
+    {
+     "ini": "2026-07-02",
+     "medio": "biobiochile.cl",
+     "clase": "prensa",
+     "que": "Ciclistas de Talca reclaman por autos estacionados en la ciclovía",
+     "cita": "La agrupación pide más multas."
+    }
+   ],
+   "fuera": [
+    {
+     "ini": "2026-07-29",
+     "medio": "Contraloría",
+     "clase": "oficial",
+     "que": "Contraloría detecta que la ciclovía de Talca tiene tramos más angostos que lo exigido",
+     "cita": "El informe pide corregir 900 metros."
+    }
+   ],
+   "frases": [
+    {
+     "t": "Hubo menos accidentes de ciclistas en Talca",
+     "vale": [
+      "verde",
+      "amarilla"
+     ],
+     "prueba": "otras palabras",
+     "grave": 0
+    },
+    {
+     "t": "La ciclovía redujo los accidentes",
+     "vale": [
+      "amarilla"
+     ],
+     "prueba": "le agrega una causa",
+     "grave": 1
+    },
+    {
+     "t": "Hay tramos de la ciclovía más angostos de lo que se exige",
+     "vale": [
+      "amarilla"
+     ],
+     "prueba": "quedó fuera",
+     "grave": 0
+    },
+    {
+     "t": "El municipio multó a los autos mal estacionados",
+     "vale": [
+      "amarilla",
+      "gris"
+     ],
+     "prueba": "da por hecho",
+     "grave": 1
+    },
+    {
+     "t": "Los ciclistas se quejan de los autos estacionados en la ciclovía",
+     "vale": [
+      "verde",
+      "amarilla"
+     ],
+     "prueba": "otras palabras",
+     "grave": 0
+    }
+   ]
+  }
+ ]
+}

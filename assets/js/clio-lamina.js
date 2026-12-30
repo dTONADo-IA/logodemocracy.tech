@@ -29,7 +29,7 @@ window.LDLamina = (function () {
       if (G && G.cruce) {
         // Tres pasos que se leen de arriba abajo: la noticia, la base de datos y la pregunta, que es lo más grande.
         var X = G.cruce, rot = function (x) { t(x, alta ? 30 : 24, 800, ui, 1.4, '#e98a6f'); y += alta ? 6 : 2; }, mitad = function (r, p) { rot(r); t(p.t, (alta ? 46 : 33) * e, 700, ui, 1.22); y += alta ? 8 : 4; t(p.f, alta ? 29 : 23, 400, ui, 1.3, MARCA.gris); y += (alta ? 40 : 18) * e; };
-        mitad('LA NOTICIA', X.noticia); mitad('LA BASE DE DATOS', X.base); if (n) { rot('AL JUNTARLAS'); t(X.junta, (alta ? 38 : 28) * e, 600, ui, 1.26); y += (alta ? 40 : 18) * e; }
+        mitad('LA NOTICIA', X.noticia); mitad('LA BASE DE DATOS', X.base); if (n) { rot('LO QUE VEO AL JUNTARLAS'); t(X.junta, (alta ? 38 : 28) * e, 600, ui, 1.26); y += (alta ? 40 : 18) * e; }
         var pb = function () { t(X.pregunta, (alta ? 70 : 46) * Math.max(e, .7), 800, tit, 1.1, MARCA.fondo, M + 34, a - 68); }, c0 = y, pp = pinta; pinta = false; y += alta ? 34 : 20; pb(); y += alta ? 38 : 24; var c1 = y; pinta = pp; if (pinta) { g.fillStyle = MARCA.papel; g.fillRect(M, c0, a, c1 - c0); g.fillStyle = MARCA.rojo; g.fillRect(M, c0, 12, c1 - c0); y = c0 + (alta ? 34 : 20); pb(); } y = c1;
         if (alta) { y += 22; t('Que estén cerca no prueba que uno causó el otro.', 28, 400, ui, 1.3, MARCA.gris); } return y;
       }

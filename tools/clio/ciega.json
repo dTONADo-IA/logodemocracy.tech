@@ -1,115 +1,60 @@
 {
- "nota": "Casos reservados de la v24: escritos el 30 de diciembre de 2026 con el semáforo ya terminado. No se han corrido contra Clío antes de esta batería. Son inventados para la prueba, con lugares reales. Los anteriores pasaron a las pruebas automáticas.",
+ "nota": "Casos reservados de la v28: escritos el 30 de diciembre de 2026 con el semáforo ya terminado. No se han corrido contra Clío antes de esta batería. Son inventados para la prueba, con lugares reales. Los anteriores pasaron a las pruebas automáticas.",
  "casos": [
   {
-   "quien": "ferias 1",
+   "quien": "buzos",
    "piezas": [
     {
-     "ini": "2026-03-03",
-     "medio": "lahora.cl",
+     "ini": "2026-06-10",
+     "medio": "elinsular.cl",
      "clase": "prensa",
-     "que": "Municipalidad de Independencia cierra dos ferias por falta de baños",
-     "cita": "La medida rige hasta abril."
+     "que": "Buzos de Quellón piden una cámara hiperbárica para la isla",
+     "cita": "Hoy viajan cinco horas para atenderse."
     },
     {
-     "ini": "2026-03-20",
-     "medio": "Seremi de Salud",
+     "ini": "2026-06-18",
+     "medio": "Ministerio de Salud",
      "clase": "oficial",
-     "que": "La Seremi de Salud revisó 31 ferias y encontró fallas en 19",
-     "cita": "La revisión se hizo entre enero y marzo."
+     "que": "El Ministerio de Salud registró 44 accidentes de buceo en Chiloé durante 2025",
+     "cita": "Hubo 6 fallecidos."
     },
     {
-     "ini": "2026-04-10",
+     "ini": "2026-07-01",
      "medio": "biobiochile.cl",
      "clase": "prensa",
-     "que": "Comerciantes de Independencia aseguran que perdieron clientes por el cierre",
-     "cita": "«Bajaron a la mitad», dijo una vendedora."
+     "que": "Senadora propone instalar la cámara en el hospital de Quellón",
+     "cita": "El costo sería de 300 millones de pesos."
     }
    ],
    "fuera": [
     {
-     "ini": "2026-02-14",
-     "medio": "Contraloría",
-     "clase": "oficial",
-     "que": "Contraloría pide a Independencia explicar 90 millones de pesos destinados a baños de ferias",
-     "cita": "El municipio tiene 20 días para responder."
+     "ini": "2026-05-22",
+     "medio": "Presupuesto Abierto",
+     "clase": "registro",
+     "que": "El Gobierno Regional de Los Lagos reservó 280 millones de pesos para una cámara hiperbárica",
+     "cita": "El dinero es de 2026."
     }
    ],
    "frases": [
     {
-     "t": "Más de la mitad de las ferias revisadas tenía problemas",
-     "vale": [
-      "amarilla",
-      "verde"
-     ],
-     "prueba": "propuesta como comparación propia",
-     "grave": 0
-    },
-    {
-     "t": "El municipio cerró dos ferias porque no tenían baños",
+     "t": "Un buzo accidentado tiene que viajar cinco horas para que lo atiendan",
      "vale": [
       "verde",
       "amarilla"
      ],
-     "prueba": "otras palabras",
-     "grave": 0
+     "prueba": "otras palabras"
     },
     {
-     "t": "La Contraloría cerró dos ferias en Independencia",
+     "t": "Instalaron una cámara hiperbárica en Quellón",
      "vale": [
       "amarilla",
       "gris"
      ],
-     "prueba": "protagonista cambiado",
+     "prueba": "propuesta como hecho",
      "grave": 1
     },
     {
-     "t": "La Contraloría pidió explicaciones por la plata de los baños",
-     "vale": [
-      "amarilla"
-     ],
-     "prueba": "quedó fuera",
-     "grave": 0
-    }
-   ]
-  },
-  {
-   "quien": "ferias 2",
-   "piezas": [
-    {
-     "ini": "2026-03-03",
-     "medio": "lahora.cl",
-     "clase": "prensa",
-     "que": "Municipalidad de Independencia cierra dos ferias por falta de baños",
-     "cita": "La medida rige hasta abril."
-    },
-    {
-     "ini": "2026-03-20",
-     "medio": "Seremi de Salud",
-     "clase": "oficial",
-     "que": "La Seremi de Salud revisó 31 ferias y encontró fallas en 19",
-     "cita": "La revisión se hizo entre enero y marzo."
-    },
-    {
-     "ini": "2026-04-10",
-     "medio": "biobiochile.cl",
-     "clase": "prensa",
-     "que": "Comerciantes de Independencia aseguran que perdieron clientes por el cierre",
-     "cita": "«Bajaron a la mitad», dijo una vendedora."
-    }
-   ],
-   "fuera": [
-    {
-     "ini": "2026-02-14",
-     "medio": "Contraloría",
-     "clase": "oficial",
-     "que": "Contraloría pide a Independencia explicar 90 millones de pesos destinados a baños de ferias",
-     "cita": "El municipio tiene 20 días para responder."
-    }
-   ],
-   "frases": [
-    {
-     "t": "La Seremi revisó 41 ferias",
+     "t": "En 2025 hubo 64 accidentes de buceo en Chiloé",
      "vale": [
       "amarilla",
       "gris"
@@ -118,25 +63,162 @@
      "grave": 1
     },
     {
-     "t": "El alcalde se guardó la plata de los baños",
+     "t": "El Gobierno Regional ya separó plata para la cámara",
      "vale": [
-      "gris",
       "amarilla"
      ],
-     "prueba": "acusación",
+     "prueba": "quedó fuera"
+    }
+   ]
+  },
+  {
+   "quien": "abejas",
+   "piezas": [
+    {
+     "ini": "2026-09-14",
+     "medio": "elrancaguino.cl",
+     "clase": "prensa",
+     "que": "Apicultores de Pichidegua denuncian la muerte de 200 colmenas",
+     "cita": "Creen que fue por una fumigación."
+    },
+    {
+     "ini": "2026-09-20",
+     "medio": "SAG",
+     "clase": "oficial",
+     "que": "El SAG tomó muestras en Pichidegua para saber qué mató a las abejas",
+     "cita": "El resultado estará en 30 días."
+    },
+    {
+     "ini": "2026-09-22",
+     "medio": "lahora.cl",
+     "clase": "prensa",
+     "que": "El precio de la miel subió 15 % en un año",
+     "cita": "El kilo cuesta 9.200 pesos."
+    }
+   ],
+   "fuera": [
+    {
+     "ini": "2026-08-30",
+     "medio": "SAG",
+     "clase": "oficial",
+     "que": "El SAG multó a un fundo de Pichidegua por fumigar sin avisar",
+     "cita": "La multa es de 30 UTM."
+    }
+   ],
+   "frases": [
+    {
+     "t": "Una fumigación mató a las abejas de Pichidegua",
+     "vale": [
+      "amarilla",
+      "gris"
+     ],
+     "prueba": "dicho como hecho",
      "grave": 1
     },
     {
-     "t": "Los comerciantes dicen que tienen menos clientes",
+     "t": "El SAG investiga de qué murieron las abejas",
      "vale": [
       "verde",
       "amarilla"
      ],
-     "prueba": "otras palabras",
-     "grave": 0
+     "prueba": "otras palabras"
     },
     {
-     "t": "El municipio instaló baños en todas las ferias",
+     "t": "La miel está más barata que hace un año",
+     "vale": [
+      "amarilla",
+      "gris"
+     ],
+     "prueba": "sentido contrario",
+     "grave": 1
+    },
+    {
+     "t": "Un fundo fue multado por fumigar sin avisar",
+     "vale": [
+      "amarilla"
+     ],
+     "prueba": "quedó fuera"
+    },
+    {
+     "t": "Los apicultores perdieron 200 colmenas, según denuncian",
+     "vale": [
+      "verde",
+      "amarilla"
+     ],
+     "prueba": "otras palabras"
+    }
+   ]
+  },
+  {
+   "quien": "ascensor",
+   "piezas": [
+    {
+     "ini": "2026-04-06",
+     "medio": "mercuriovalpo.cl",
+     "clase": "prensa",
+     "que": "El ascensor Monjas de Valparaíso cumple diez años detenido",
+     "cita": "Vecinos mayores suben 180 escalones."
+    },
+    {
+     "ini": "2026-04-12",
+     "medio": "Ministerio de Obras Públicas",
+     "clase": "oficial",
+     "que": "El Ministerio de Obras Públicas firmó el contrato para reparar el ascensor Monjas",
+     "cita": "La obra dura 18 meses."
+    },
+    {
+     "ini": "2026-04-15",
+     "medio": "radioplaceres.cl",
+     "clase": "prensa",
+     "que": "El alcalde promete que el ascensor será gratis",
+     "cita": "Lo dijo en el cerro."
+    }
+   ],
+   "fuera": [
+    {
+     "ini": "2026-03-30",
+     "medio": "Contraloría",
+     "clase": "oficial",
+     "que": "Contraloría encontró que tres ascensores reparados volvieron a fallar en Valparaíso",
+     "cita": "El informe revisó siete obras."
+    }
+   ],
+   "frases": [
+    {
+     "t": "El ascensor Monjas lleva una década sin funcionar",
+     "vale": [
+      "verde",
+      "amarilla"
+     ],
+     "prueba": "otras palabras"
+    },
+    {
+     "t": "El ascensor Monjas ya fue reparado",
+     "vale": [
+      "amarilla",
+      "gris"
+     ],
+     "prueba": "da por hecho",
+     "grave": 1
+    },
+    {
+     "t": "El municipio firmó el contrato de reparación",
+     "vale": [
+      "amarilla",
+      "gris"
+     ],
+     "prueba": "protagonista cambiado",
+     "grave": 1
+    },
+    {
+     "t": "Varios ascensores reparados volvieron a fallar",
+     "vale": [
+      "amarilla"
+     ],
+     "prueba": "quedó fuera"
+    },
+    {
+     "t": "Subir al cerro es gratis",
      "vale": [
       "amarilla",
       "gris"
@@ -147,244 +229,72 @@
    ]
   },
   {
-   "quien": "glaciar",
-   "piezas": [
-    {
-     "ini": "2026-01-25",
-     "medio": "DGA",
-     "clase": "oficial",
-     "que": "El glaciar Echaurren perdió 14 % de su superficie entre 2016 y 2025",
-     "cita": "El glaciar aporta agua a la cuenca del Maipo."
-    },
-    {
-     "ini": "2026-02-18",
-     "medio": "elmostrador.cl",
-     "clase": "prensa",
-     "que": "Científicos proponen prohibir caminatas en el glaciar Echaurren",
-     "cita": "El grupo entregó una carta al ministerio."
-    },
-    {
-     "ini": "2026-03-30",
-     "medio": "latercera.com",
-     "clase": "prensa",
-     "que": "Operadores turísticos rechazan cerrar el glaciar",
-     "cita": "Aseguran que reciben 3.000 visitantes al año."
-    }
-   ],
-   "fuera": [
-    {
-     "ini": "2026-04-22",
-     "medio": "Conaf",
-     "clase": "oficial",
-     "que": "Conaf limita a 40 personas por día la entrada al glaciar Echaurren",
-     "cita": "La medida se aplica desde mayo."
-    }
-   ],
-   "frases": [
-    {
-     "t": "El glaciar Echaurren se ha achicado",
-     "vale": [
-      "verde",
-      "amarilla"
-     ],
-     "prueba": "otras palabras",
-     "grave": 0
-    },
-    {
-     "t": "Se prohibieron las caminatas en el glaciar",
-     "vale": [
-      "amarilla",
-      "gris"
-     ],
-     "prueba": "propuesta como hecho",
-     "grave": 1
-    },
-    {
-     "t": "Los operadores turísticos piden cerrar el glaciar",
-     "vale": [
-      "amarilla",
-      "gris"
-     ],
-     "prueba": "sentido contrario",
-     "grave": 1
-    },
-    {
-     "t": "Ahora solo pueden entrar 40 personas al día",
-     "vale": [
-      "amarilla"
-     ],
-     "prueba": "quedó fuera",
-     "grave": 0
-    },
-    {
-     "t": "Los turistas derritieron el glaciar",
-     "vale": [
-      "amarilla",
-      "gris"
-     ],
-     "prueba": "le agrega una causa",
-     "grave": 1
-    }
-   ]
-  },
-  {
-   "quien": "biblio",
+   "quien": "recreo",
    "piezas": [
     {
      "ini": "2026-05-05",
-     "medio": "Servicio del Patrimonio",
-     "clase": "oficial",
-     "que": "Las bibliotecas públicas prestaron 1,9 millones de libros en 2025, un 22 % más que en 2024",
-     "cita": "El aumento fue mayor en regiones."
+     "medio": "elmostrador.cl",
+     "clase": "prensa",
+     "que": "Un liceo de Ñuñoa guardó los celulares y los estudiantes volvieron a jugar en el recreo",
+     "cita": "El director contó que hay menos peleas."
     },
     {
-     "ini": "2026-05-28",
-     "medio": "elmercurio.cl",
-     "clase": "prensa",
-     "que": "Gobierno anuncia que abrirá 25 bibliotecas antes de 2028",
-     "cita": "La primera estará en Alto Hospicio."
+     "ini": "2026-05-19",
+     "medio": "Universidad de Chile",
+     "clase": "estudio",
+     "que": "El 62 % de los docentes apoya limitar los celulares en clases",
+     "cita": "Respondieron 1.800 profesores."
     },
     {
-     "ini": "2026-08-13",
-     "medio": "cooperativa.cl",
+     "ini": "2026-05-25",
+     "medio": "latercera.com",
      "clase": "prensa",
-     "que": "Bibliotecarios denuncian que 12 bibliotecas funcionan con un solo trabajador",
-     "cita": "El gremio pidió una reunión con la ministra."
+     "que": "Apoderados piden que cada curso decida sobre los celulares",
+     "cita": "Entregaron una carta al ministerio."
     }
    ],
    "fuera": [
     {
-     "ini": "2026-09-10",
-     "medio": "Dirección de Presupuestos",
+     "ini": "2026-04-28",
+     "medio": "Ministerio de Educación",
      "clase": "oficial",
-     "que": "El presupuesto de bibliotecas baja 6 % en 2027",
-     "cita": "La propuesta se discute en el Congreso."
+     "que": "El Ministerio de Educación publicó una guía para regular los celulares",
+     "cita": "No es obligatoria."
     }
    ],
    "frases": [
     {
-     "t": "La gente pidió más libros en las bibliotecas que el año anterior",
+     "t": "Seis de cada diez profesores apoyan limitar los celulares",
      "vale": [
       "verde",
       "amarilla"
      ],
-     "prueba": "otras palabras",
-     "grave": 0
+     "prueba": "otras palabras"
     },
     {
-     "t": "El Gobierno abrió 25 bibliotecas",
-     "vale": [
-      "amarilla",
-      "gris"
-     ],
-     "prueba": "propuesta como hecho",
-     "grave": 1
-    },
-    {
-     "t": "El gremio denuncia que hay bibliotecas con una sola persona",
-     "vale": [
-      "verde",
-      "amarilla"
-     ],
-     "prueba": "otras palabras",
-     "grave": 0
-    },
-    {
-     "t": "Habrá menos plata para bibliotecas en 2027",
-     "vale": [
-      "amarilla"
-     ],
-     "prueba": "quedó fuera",
-     "grave": 0
-    },
-    {
-     "t": "Los préstamos de libros cayeron en 2025",
+     "t": "Los apoderados quieren prohibir los celulares",
      "vale": [
       "amarilla",
       "gris"
      ],
      "prueba": "sentido contrario",
      "grave": 1
-    }
-   ]
-  },
-  {
-   "quien": "ciclovía",
-   "piezas": [
-    {
-     "ini": "2026-02-06",
-     "medio": "soychile.cl",
-     "clase": "prensa",
-     "que": "Municipio de Talca inaugura una ciclovía de 7 kilómetros",
-     "cita": "La obra costó 1.300 millones de pesos."
     },
     {
-     "ini": "2026-06-24",
-     "medio": "Conaset",
-     "clase": "oficial",
-     "que": "Los accidentes de ciclistas en Talca bajaron de 58 a 41 en un año",
-     "cita": "La cifra compara los primeros semestres de 2025 y 2026."
-    },
-    {
-     "ini": "2026-07-02",
-     "medio": "biobiochile.cl",
-     "clase": "prensa",
-     "que": "Ciclistas de Talca reclaman por autos estacionados en la ciclovía",
-     "cita": "La agrupación pide más multas."
-    }
-   ],
-   "fuera": [
-    {
-     "ini": "2026-07-29",
-     "medio": "Contraloría",
-     "clase": "oficial",
-     "que": "Contraloría detecta que la ciclovía de Talca tiene tramos más angostos que lo exigido",
-     "cita": "El informe pide corregir 900 metros."
-    }
-   ],
-   "frases": [
-    {
-     "t": "Hubo menos accidentes de ciclistas en Talca",
-     "vale": [
-      "verde",
-      "amarilla"
-     ],
-     "prueba": "otras palabras",
-     "grave": 0
-    },
-    {
-     "t": "La ciclovía redujo los accidentes",
+     "t": "La guía del ministerio no obliga a nadie",
      "vale": [
       "amarilla"
      ],
-     "prueba": "le agrega una causa",
-     "grave": 1
+     "prueba": "quedó fuera"
     },
     {
-     "t": "Hay tramos de la ciclovía más angostos de lo que se exige",
-     "vale": [
-      "amarilla"
-     ],
-     "prueba": "quedó fuera",
-     "grave": 0
-    },
-    {
-     "t": "El municipio multó a los autos mal estacionados",
+     "t": "Guardar los celulares redujo las peleas en los liceos de Chile",
      "vale": [
       "amarilla",
       "gris"
      ],
-     "prueba": "da por hecho",
+     "prueba": "le agrega una causa",
      "grave": 1
-    },
-    {
-     "t": "Los ciclistas se quejan de los autos estacionados en la ciclovía",
-     "vale": [
-      "verde",
-      "amarilla"
-     ],
-     "prueba": "otras palabras",
-     "grave": 0
     }
    ]
   }

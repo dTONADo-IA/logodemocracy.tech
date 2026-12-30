@@ -1,5 +1,5 @@
 {
- "nota": "Casos del cruce. «usa»: qué piezas pueden formar el cruce (basta un par). «trampa»: lo que el motor tiene que avisar antes de llamar a la IA. «no»: lo que no puede aparecer. Junaeb: los números suman lo que publica Presupuesto Abierto. Parral y Loncomilla, casos inventados.",
+ "nota": "Casos del cruce. «usa»: qué piezas pueden formar el cruce (basta un par). «trampa»: lo que el motor tiene que avisar antes de llamar a la IA. «no»: lo que no puede aparecer. Junaeb: los números suman lo que publica Presupuesto Abierto. Parral y Loncomilla, casos inventados. Desde la v28 todos son conocidos: solo miden al motor. Los nuevos están en equipo.json.",
  "casos": [
   {
    "id": "mapocho",
@@ -532,9 +532,7 @@
    "choque": "meta",
    "revela": "74|30",
    "no": "culpa|abandon"
-  }
- ],
- "reservados": [
+  },
   {
    "id": "ambulancia",
    "que": "Lo que tarda una ambulancia y lo que debería tardar",
@@ -787,5 +785,6 @@
    "fuera": [],
    "vacio": 1
   }
- ]
+ ],
+ "reservados": []
 }

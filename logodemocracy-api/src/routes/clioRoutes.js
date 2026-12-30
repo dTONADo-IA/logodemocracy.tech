@@ -81,7 +81,7 @@ router.post('/guia', db, conClave, async (req, res) => {
 /* ---------- Salud (sí o no, y cuánto espacio queda; nunca muestra claves) ---------- */
 router.get('/salud', async (req, res) => {
   res.set('Cache-Control', 'no-store');
-  res.json({ rapida: 6, version: 27, clave: clavePropia.disponible(), groq: !!process.env.GROQ_API_KEY, tavily: !!process.env.TAVILY_API_KEY, mongo: !!(process.env.MONGODB_URI || process.env.MONGO_URI), indice: (() => { try { return require('../services/clio/data/indice-proyectos.json').proyectos.length; } catch (e) { return 0; } })(), espacio: await require('../services/clio/espacio').espacio() });
+  res.json({ rapida: 6, version: 28, clave: clavePropia.disponible(), groq: !!process.env.GROQ_API_KEY, tavily: !!process.env.TAVILY_API_KEY, mongo: !!(process.env.MONGODB_URI || process.env.MONGO_URI), indice: (() => { try { return require('../services/clio/data/indice-proyectos.json').proyectos.length; } catch (e) { return 0; } })(), espacio: await require('../services/clio/espacio').espacio() });
 });
 
 /* ---------- Fuentes en vivo (sin base de datos) ---------- */
@@ -476,6 +476,8 @@ router.post('/periodista/registros', dbOpcional, cupoSanciones, (req, res) => { 
 router.post('/periodista/dinero', dbOpcional, cupoLobby, async (req, res) => { try { res.json(await require('../services/clio/dinero').dinero(req.body || {})); } catch (e) { if (!e.status) { e = Object.assign(new Error('Presupuesto Abierto no respondió. Intenta de nuevo en un rato.'), { status: 502 }); } err(res, e); } });
 // El motor revisa la mesa sin IA: no gasta cupo.
 router.post('/periodista/mesa', (req, res) => { try { res.json(require('../services/clio/periodista').mesa(req.body || {})); } catch (e) { res.status(e.status === 400 ? 400 : 500).json({ error: e.status === 400 ? e.message : 'No se pudo revisar.' }); } });
+// Lo que se copia o comparte se mira una última vez, sin IA.
+router.post('/periodista/repaso', async (req, res) => { try { res.json(await require('../services/clio/periodista').repaso(req.body || {})); } catch (e) { res.status(e.status === 400 ? 400 : 500).json({ error: e.status === 400 ? e.message : 'No se pudo revisar.' }); } });
 router.post('/periodista/paso', ...conCupo(async (b, req) => { const r = await require('../services/clio/periodista').paso(b); if (b.paso === 'balance' && !b.prueba) await logros.rapida(req, b, r); return r; }));
 // Prueba de punta a punta: una persona simulada y un juez de otro modelo. Tareas fijas, no un acceso libre a la IA, y solo con clave propia: nadie más la paga.
 router.post('/ensayo', ...conCupo(b => { if (!clavePropia.guardada()) throw Object.assign(new Error('Esta prueba usa el crédito de tu propia clave de Groq. Guárdala en tu cuenta e intenta de nuevo.'), { status: 403, code: 'FALTA_CLAVE' }); return require('../services/clio/ensayo').tarea(b); }));

@@ -273,6 +273,8 @@ h1, h2, h3 { font-family: var(--ld-ti); font-weight: 800; letter-spacing: -.028e
 .ix-kx [hidden] { display: none; }
 .ix-kx-f { font: 800 clamp(26px, 2.9vw, 38px)/1.1 var(--ld-ti); letter-spacing: -.02em; }
 .ix-kx-l { font-weight: 600; margin: 20px 0 8px; }
+.ix-kx-q { list-style: none; margin: 0; padding: 0; }
+.ix-kx-q li::marker { content: ""; }
 .ix-kx-q li + li { margin-top: 8px; }
 .ix-kx-q button { width: 100%; min-height: 48px; padding: 10px 16px; border: 2px solid var(--ld-blanco); border-radius: var(--ld-r); background: transparent; color: var(--ld-blanco); font: 500 17px/1.35 var(--ld-ui); text-align: start; cursor: pointer; }
 .ix-kx-q button:hover { text-decoration: underline; text-underline-offset: 4px; }
