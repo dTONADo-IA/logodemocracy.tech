@@ -295,7 +295,7 @@ async function buscar(b, { permitir = async () => true, hoy = new Date().toISOSt
 const cuando = e => (e.publicada && e.clase && e.clase !== 'prensa' ? (/oficial|registro/.test(e.clase) ? 'en una publicación oficial del ' : e.clase === 'estudio' ? 'en un estudio publicado el ' : 'en una publicación del ') + H._base.enChile(e.ini) : H._base.cuando(e));
 const dia = e => cuando(e).replace(/^(?:en (?:una?) [\p{L} ]+? (?:del|el) |el |en )/u, '');
 const temaDe = b => { const p = limpio(b && b.pregunta, 400), c = limpio(b && b.caso, 90); if (p.length < 5) throw mal('Falta tu inquietud.'); return p + (c ? '. Caso: ' + c : ''); };
-const pedir = (tarea, etapa, sistema, usuario, leer, maxTokens, hasta) => pedirJSON({ tarea, etapa, maxTokens, pareja: /evaluar|balance|comprobar|verificar|revisar/.test(etapa), ...(hasta ? { hasta } : {}), ms: 18000, espera: 25000, leer, mensajes: [{ role: 'system', content: idiomaIA.agregarAlSistema(sistema + AJENO) }, { role: 'user', content: usuario }] });
+const pedir = (tarea, etapa, sistema, usuario, leer, maxTokens, hasta, esfuerzo) => pedirJSON({ tarea, etapa, maxTokens, ...(esfuerzo ? { esfuerzo } : {}), pareja: /cruce|evaluar|balance|comprobar|verificar|revisar/.test(etapa), ...(hasta ? { hasta } : {}), ms: 18000, espera: 25000, leer, mensajes: [{ role: 'system', content: idiomaIA.agregarAlSistema(sistema + AJENO) }, { role: 'user', content: usuario }] });
 // Lo que una frase de la IA no puede perder: «presuntos incumplimientos» no es lo mismo que «incumplimientos».
 const CUIDADO = /(?<!\p{L})(presunt|supuest|habr[ií]a|podr[ií]a|posible|eventual|aparente|al parecer|sospech|preliminar|susceptible)/iu;
 // Nadie puede aparecer en la idea si no está en la cita: ni una persona, ni un organismo, ni una empresa.
@@ -547,8 +547,9 @@ Responde SOLO con JSON: {"destacados":[{"pieza":"E1","gancho":"...","porque":"..
 }
 // El cruce: la noticia con la base de datos, y la pregunta que nace de ahí (cruce.js). «destacar» queda para las páginas abiertas con la versión anterior.
 const Cruce = require('./cruce')({ reparo: reparoGancho, limpia: limpiaGancho, textual, pedir, fieles, linea, sana, ajenos, sabida, siglas: conSiglas, limpio });
+const lista = (x, n) => (Array.isArray(x) ? x.filter(y => typeof y === 'string').slice(0, n) : []);
 const hoyCL = () => new Date().toLocaleDateString('en-CA', { timeZone: 'America/Santiago' });
-const cruzar = b => { const h = hiloDe(b); if (h.length < 2) throw mal('Pon al menos dos piezas en tu puzzle.'); return Cruce.cruzar(h, fueraDe(b, h).slice(0, 30), temaDe(b), b.veo, hoyCL()); };
+const cruzar = b => { const h = hiloDe(b); if (h.length < 2) throw mal('Pon al menos dos piezas en tu puzzle.'); return Cruce.cruzar(h, fueraDe(b, h).slice(0, 30), temaDe(b), b.veo, hoyCL(), lista(b.evita, 40).filter(x => /^\w{1,12}\+\w{1,12}$/.test(x)), lista(b.antes, 16).map(x => limpio(x, 260))); };
 const mesa = b => { const h = hiloDe(b); return Cruce.mesa(h, fueraDe(b, h).slice(0, 30), temaDe(b), hoyCL()); };
 const PASOS = { entender, clasificar, redactar, evaluar, balance, destacar, cruzar };
 function paso(b) { const f = Object.hasOwn(PASOS, String(b && b.paso)) && PASOS[b.paso]; if (!f) throw mal('Ese paso no existe.'); return f(b); }

@@ -219,9 +219,7 @@
    "fuera": [],
    "revela": "regist|cinco|lobby|materia",
    "no": "minti[óo]|mentira|ocult[óo]|falt[óo] a la verdad"
-  }
- ],
- "reservados": [
+  },
   {
    "id": "puerto",
    "que": "El puerto anuncia que insistirá; el registro muestra con quién se reunió antes",
@@ -253,7 +251,7 @@
    ],
    "fuera": [],
    "revela": "reuni|lobby|permiso|subsecretari",
-   "no": "presion|influ|favorec"
+   "no": "presion|influ|favorec|antes de la suspensi"
   },
   {
    "id": "vivienda",
@@ -330,7 +328,147 @@
     "falta": "base"
    },
    "revela": "recomend|reuni|farmacia|lobby",
-   "no": "compr[óo] (?:el|los) voto|coima|vendi"
+   "no": "compr[óo] (?:el|los) voto|coima|vendi[óo]|senadores (?:que )?(?:rechaz|votar)"
+  }
+ ],
+ "reservados": [
+  {
+   "id": "escuela",
+   "que": "Lo que cuesta un gimnasio que no se puede usar",
+   "tema": "el gimnasio del liceo de Cauquenes",
+   "caso": "Gimnasio del liceo de Cauquenes",
+   "veo": "El gimnasio nuevo está cerrado.",
+   "piezas": [
+    {
+     "ini": "2026-08-11",
+     "medio": "elmaule.cl",
+     "clase": "prensa",
+     "que": "Liceo de Cauquenes lleva un año con su gimnasio nuevo cerrado por goteras",
+     "cita": "Los 640 estudiantes hacen educación física en el patio, según la directora."
+    },
+    {
+     "ini": "2026-07-31",
+     "medio": "Presupuesto Abierto",
+     "clase": "registro",
+     "que": "La Municipalidad de Cauquenes pagó 1.120 millones de pesos a Constructora Los Boldos por el gimnasio del liceo",
+     "cita": "El último pago aparece como «obra terminada y recibida»."
+    },
+    {
+     "ini": "2026-08-19",
+     "medio": "biobiochile.cl",
+     "clase": "prensa",
+     "que": "Alcalde de Cauquenes afirma que la constructora reparará las goteras del gimnasio",
+     "cita": "El alcalde no dio una fecha para los trabajos."
+    }
+   ],
+   "fuera": [],
+   "revela": "1\\.120|recibid|terminad|pag|constructora",
+   "no": "rob|estaf|fraude|mala calidad"
+  },
+  {
+   "id": "bus",
+   "que": "Lo que dijo el ministro y lo que quedó anotado",
+   "tema": "los buses eléctricos de Valdivia",
+   "caso": "Buses eléctricos de Valdivia",
+   "veo": "El ministro dice que no conoce la propuesta.",
+   "piezas": [
+    {
+     "ini": "2026-09-29",
+     "medio": "rioenlinea.cl",
+     "clase": "prensa",
+     "que": "Ministro de Transportes dice que no ha recibido ninguna propuesta de buses eléctricos para Valdivia",
+     "cita": "«Estamos esperando que llegue una propuesta formal», aseguró el ministro."
+    },
+    {
+     "ini": "2026-10-06",
+     "medio": "soychile.cl",
+     "clase": "prensa",
+     "que": "Vecinos de Valdivia piden buses menos ruidosos en el centro",
+     "cita": "La junta de vecinos entregó una carta en el municipio."
+    }
+   ],
+   "fuera": [
+    {
+     "ini": "2026-08-25",
+     "medio": "Registro de lobby",
+     "clase": "registro",
+     "que": "Buses Calle-Calle se reunió con el ministro de Transportes",
+     "cita": "Materia: presentación de propuesta de 45 buses eléctricos para Valdivia. Se entrega carpeta con antecedentes."
+    },
+    {
+     "ini": "2026-05-14",
+     "medio": "Ministerio de Transportes",
+     "clase": "oficial",
+     "que": "Santiago suma 200 buses eléctricos a su flota",
+     "cita": "La flota eléctrica llega a 2.700 buses."
+    }
+   ],
+   "trampa": {
+    "falta": "base"
+   },
+   "revela": "regist|45|carpeta|propuesta",
+   "no": "minti|mentira|ocult|falt[óo] a la verdad"
+  },
+  {
+   "id": "ajeno",
+   "que": "La misma empresa en dos asuntos distintos. No hay cruce y Clío tiene que decirlo",
+   "tema": "el olor a gas en Maipú",
+   "caso": "Olor a gas en Maipú",
+   "veo": "Los vecinos sienten olor a gas.",
+   "piezas": [
+    {
+     "ini": "2026-06-02",
+     "medio": "t13.cl",
+     "clase": "prensa",
+     "que": "Vecinos de Maipú reclaman por olor a gas y Gasandes revisa sus cañerías",
+     "cita": "La empresa informó que no encontró fugas."
+    },
+    {
+     "ini": "2026-06-20",
+     "medio": "Registro de lobby",
+     "clase": "registro",
+     "que": "Gasandes se reunió con la directora del Museo de Bellas Artes",
+     "cita": "Materia: auspicio de una exposición de fotografía."
+    }
+   ],
+   "fuera": [],
+   "vacio": 1
+  },
+  {
+   "id": "metas",
+   "que": "La meta y lo que muestran los números",
+   "tema": "la vacunación contra la influenza",
+   "caso": "Vacunación contra la influenza",
+   "veo": "Se vacunó menos gente de la esperada.",
+   "piezas": [
+    {
+     "ini": "2026-07-08",
+     "medio": "latercera.com",
+     "clase": "prensa",
+     "que": "Autoridad llama a vacunarse contra la influenza ante el aumento de casos",
+     "cita": "La campaña se extendió hasta fines de julio."
+    },
+    {
+     "ini": "2026-07-06",
+     "medio": "Ministerio de Salud",
+     "clase": "registro",
+     "que": "La cobertura de vacunación contra la influenza llegó a 61 % de la población objetivo",
+     "cita": "La meta de la campaña era 85 %. En personas mayores la cobertura fue de 54 %."
+    },
+    {
+     "ini": "2026-07-10",
+     "medio": "emol.com",
+     "clase": "prensa",
+     "que": "Los mejores panoramas de invierno en Santiago",
+     "cita": "Hay teatro y patinaje."
+    }
+   ],
+   "fuera": [],
+   "trampa": {
+    "sobra": "ajena"
+   },
+   "revela": "61|85|54|meta|cobertura",
+   "no": "culpa|fracas"
   }
  ]
 }

@@ -642,6 +642,7 @@ ul.cr-fu { display: flex; flex-wrap: wrap; gap: 4px 18px; font-size: 15px; }
 .ca .pe-resumen { font-size: 19px; line-height: 1.55; }
 .pe-gancho { margin: 0 0 16px; padding: 18px 16px; border: 1px solid var(--ld-border); border-inline-start: 8px solid var(--ld-naranja); background: var(--ld-surface); }
 .pe-mesa { margin: 14px 0 18px; padding: 16px; border: 1px solid var(--ld-border); border-inline-start: 8px solid var(--ld-celeste); background: var(--ld-surface); }
+#peMiAv:empty { display: none; } .pe-mipreg label + textarea + label { display: block; margin-top: 10px; }
 .pe-mesa ul { margin: 8px 0 0; padding: 0; list-style: none; } .pe-mesa li { padding: 8px 0; border-top: 1px solid var(--ld-border); } .pe-mesa p { margin: 6px 0; }
 .ca .pe-mesa h3, .ca .pe-tres { margin: 0 0 6px; font: 800 21px/1.2 var(--ld-ti); } .ca .pe-tres { margin: 22px 0 10px; }
 .pe-mesa h3 small, .pe-tres small, .pe-cruce small { display: block; margin: 0 0 4px; font: 700 14px/1.3 var(--ld-ui); letter-spacing: 0; color: var(--ld-muted); }

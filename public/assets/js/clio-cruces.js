@@ -81,15 +81,15 @@
   // Textos para compartir, en español. d: { tema, hip, decision, ia, hallazgos: [{ t, s, u: [] }], falta: [] }. Cada hallazgo lleva sus enlaces.
   // El cruce: abre la pregunta, siguen la noticia y la base de datos, y después lo que aparece al juntarlas. Lo mismo en los tres formatos.
   function conCruce(formato, d, K, firma, rot) {
-    var sinPunto = function (t) { return String(t).replace(/[.\s]+$/, ''); }, N = sinPunto(K.noticia.t) + ' (' + K.noticia.f + ').', B = sinPunto(K.base.t) + ' (' + K.base.f + ').', p = String(K.pregunta || '').trim(), F = [], suma = function (u) { if (u && F.indexOf(u) < 0) F.push(u); }, quien = K.quien ? 'Podría responderla: ' + punto(K.quien) : '', hip = punto(d.hip), falta = d.falta.map(punto);
+    var sinPunto = function (t) { return String(t).replace(/[.\s]+$/, ''); }, N = sinPunto(K.noticia.t) + ' (' + K.noticia.f + ').', B = sinPunto(K.base.t) + ' (' + K.base.f + ').', p = String(K.pregunta || '').trim(), F = [], suma = function (u) { if (u && F.indexOf(u) < 0) F.push(u); }, junta = punto(K.junta) + (K.cuando ? ' ' + punto(K.cuando) : ''), quien = K.quien ? 'Podría responderla: ' + punto(K.quien) : '', hip = punto(d.hip), falta = d.falta.map(punto);
     [K.noticia.u, K.base.u].forEach(suma);
     if (formato === 'hilo') {
-      var ps = [p + ' Abro hilo.', 'La noticia: ' + N + (K.noticia.u ? ' ' + K.noticia.u : ''), 'La base de datos: ' + B + (K.base.u ? ' ' + K.base.u : ''), 'Lo que aparece al juntarlas: ' + punto(K.junta) + ' ' + DOS, rot + ': ' + punto(corta(d.hip, 230)), 'Lo que no se sabe: ' + falta.join(' '), [p, quien].filter(Boolean).join(' '), firma];
+      var ps = [p + ' Abro hilo.', 'La noticia: ' + N + (K.noticia.u ? ' ' + K.noticia.u : ''), 'La base de datos: ' + B + (K.base.u ? ' ' + K.base.u : ''), 'Lo que aparece al juntarlas: ' + junta + ' ' + DOS, rot + ': ' + punto(corta(d.hip, 230)), 'Lo que no se sabe: ' + falta.join(' '), [p, quien].filter(Boolean).join(' '), firma];
       return ps.map(function (x, k) { return (k + 1) + '/' + ps.length + ' ' + x; }).join('\n\n') + '\n';
     }
     var L = formato === 'video'
-      ? ['GUION: ' + d.tema, '', 'Duración aproximada: 1 minuto', '', '[0:00] Gancho', p, '', '[0:06] La noticia', N, '', '[0:18] La base de datos', B, '', '[0:30] Lo que aparece al juntarlas', punto(K.junta), DOS, '', '[0:42] ' + rot, hip, '', '[0:52] Cierre', [p, quien].filter(Boolean).join(' ')]
-      : [p, '', 'LA NOTICIA', N, '', 'LA BASE DE DATOS', B, '', 'LO QUE APARECE AL JUNTARLAS', punto(K.junta), DOS, '', rot, hip].concat(quien ? ['', quien] : []);
+      ? ['GUION: ' + d.tema, '', 'Duración aproximada: 1 minuto', '', '[0:00] Gancho', p, '', '[0:06] La noticia', N, '', '[0:18] La base de datos', B, '', '[0:30] Lo que aparece al juntarlas', junta, DOS, '', '[0:42] ' + rot, hip, '', '[0:52] Cierre', [p, quien].filter(Boolean).join(' ')]
+      : [p, '', 'LA NOTICIA', N, '', 'LA BASE DE DATOS', B, '', 'LO QUE APARECE AL JUNTARLAS', junta, DOS, '', rot, hip].concat(quien ? ['', quien] : []);
     L.push('', 'Lo que no se sabe'); falta.forEach(function (x) { L.push('• ' + x); }); (d.hallazgos || []).forEach(function (x) { (x.u || []).forEach(suma); });
     return L.concat('', firma, '', 'Fuentes:', F).join('\n') + '\n';
   }

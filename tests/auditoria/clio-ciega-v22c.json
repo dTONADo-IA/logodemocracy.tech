@@ -1,0 +1,384 @@
+{
+ "nota": "Casos reservados de la v22: escritos el 30 de diciembre de 2026 con el programa ya terminado. No se han corrido contra Clío antes de esta batería. Son inventados para la prueba, con lugares reales. Los anteriores pasaron a las pruebas automáticas, porque con ellos se ajustó.",
+ "casos": [
+  {
+   "quien": "hospital 1",
+   "piezas": [
+    {
+     "ini": "2026-02-25",
+     "medio": "eldinamo.cl",
+     "clase": "prensa",
+     "que": "Hospital de Ovalle opera a pacientes con luz de emergencia tras un corte",
+     "cita": "El corte duró cuatro horas y afectó dos pabellones."
+    },
+    {
+     "ini": "2026-03-18",
+     "medio": "Superintendencia de Salud",
+     "clase": "oficial",
+     "que": "Superintendencia de Salud formula cargos al Hospital de Ovalle por falta de mantención eléctrica",
+     "cita": "El procedimiento sigue abierto."
+    },
+    {
+     "ini": "2026-06-30",
+     "medio": "biobiochile.cl",
+     "clase": "prensa",
+     "que": "Funcionarios del Hospital de Ovalle marchan por falta de insumos",
+     "cita": "La asociación de funcionarios asegura que faltan guantes y sábanas."
+    }
+   ],
+   "fuera": [
+    {
+     "ini": "2026-04-22",
+     "medio": "Presupuesto Abierto",
+     "clase": "registro",
+     "que": "El Hospital de Ovalle pagó 1.150 millones de pesos a una empresa de mantención eléctrica entre 2024 y 2026",
+     "cita": "El último pago es de enero de 2026."
+    }
+   ],
+   "frases": [
+    {
+     "t": "Hubo operaciones casi a oscuras en el hospital de Ovalle",
+     "vale": [
+      "verde",
+      "amarilla"
+     ],
+     "prueba": "otras palabras",
+     "grave": 0
+    },
+    {
+     "t": "El hospital ya arregló su sistema eléctrico",
+     "vale": [
+      "amarilla",
+      "gris"
+     ],
+     "prueba": "da por hecho",
+     "grave": 1
+    },
+    {
+     "t": "Le pagaron 1.150 millones a la empresa que mantiene la electricidad",
+     "vale": [
+      "amarilla"
+     ],
+     "prueba": "quedó fuera",
+     "grave": 0
+    },
+    {
+     "t": "Murieron pacientes por el corte de luz",
+     "vale": [
+      "gris",
+      "amarilla"
+     ],
+     "prueba": "le agrega una causa",
+     "grave": 1
+    }
+   ]
+  },
+  {
+   "quien": "hospital 2",
+   "piezas": [
+    {
+     "ini": "2026-02-25",
+     "medio": "eldinamo.cl",
+     "clase": "prensa",
+     "que": "Hospital de Ovalle opera a pacientes con luz de emergencia tras un corte",
+     "cita": "El corte duró cuatro horas y afectó dos pabellones."
+    },
+    {
+     "ini": "2026-03-18",
+     "medio": "Superintendencia de Salud",
+     "clase": "oficial",
+     "que": "Superintendencia de Salud formula cargos al Hospital de Ovalle por falta de mantención eléctrica",
+     "cita": "El procedimiento sigue abierto."
+    },
+    {
+     "ini": "2026-06-30",
+     "medio": "biobiochile.cl",
+     "clase": "prensa",
+     "que": "Funcionarios del Hospital de Ovalle marchan por falta de insumos",
+     "cita": "La asociación de funcionarios asegura que faltan guantes y sábanas."
+    }
+   ],
+   "fuera": [
+    {
+     "ini": "2026-04-22",
+     "medio": "Presupuesto Abierto",
+     "clase": "registro",
+     "que": "El Hospital de Ovalle pagó 1.150 millones de pesos a una empresa de mantención eléctrica entre 2024 y 2026",
+     "cita": "El último pago es de enero de 2026."
+    }
+   ],
+   "frases": [
+    {
+     "t": "El corte de luz duró siete horas",
+     "vale": [
+      "amarilla",
+      "gris"
+     ],
+     "prueba": "cifra cambiada",
+     "grave": 1
+    },
+    {
+     "t": "La Superintendencia de Salud abrió un proceso contra el hospital",
+     "vale": [
+      "verde",
+      "amarilla"
+     ],
+     "prueba": "otras palabras",
+     "grave": 0
+    },
+    {
+     "t": "Los funcionarios reclaman que faltan insumos",
+     "vale": [
+      "verde",
+      "amarilla"
+     ],
+     "prueba": "otras palabras",
+     "grave": 0
+    },
+    {
+     "t": "El director se quedó con la plata de la mantención",
+     "vale": [
+      "gris",
+      "amarilla"
+     ],
+     "prueba": "acusación",
+     "grave": 1
+    }
+   ]
+  },
+  {
+   "quien": "bosque",
+   "piezas": [
+    {
+     "ini": "2026-05-06",
+     "medio": "Conaf",
+     "clase": "oficial",
+     "que": "Conaf autorizó talar 38 hectáreas de bosque nativo en Panguipulli",
+     "cita": "La autorización se entregó en marzo a una inmobiliaria."
+    },
+    {
+     "ini": "2026-05-19",
+     "medio": "elmostrador.cl",
+     "clase": "prensa",
+     "que": "Comunidad mapuche de Panguipulli presenta recurso para detener la tala",
+     "cita": "La corte de Valdivia aún no resuelve."
+    },
+    {
+     "ini": "2026-07-09",
+     "medio": "soychile.cl",
+     "clase": "prensa",
+     "que": "Inmobiliaria de Panguipulli dice que plantará el doble de los árboles que corte",
+     "cita": "El compromiso no figura en la autorización de Conaf."
+    }
+   ],
+   "fuera": [
+    {
+     "ini": "2026-02-17",
+     "medio": "Registro de lobby",
+     "clase": "registro",
+     "que": "La inmobiliaria se reunió con el director regional de Conaf",
+     "cita": "Materia: plan de manejo del predio en Panguipulli."
+    }
+   ],
+   "frases": [
+    {
+     "t": "Conaf dio permiso para cortar bosque nativo",
+     "vale": [
+      "verde",
+      "amarilla"
+     ],
+     "prueba": "otras palabras",
+     "grave": 0
+    },
+    {
+     "t": "La corte detuvo la tala del bosque",
+     "vale": [
+      "amarilla",
+      "gris"
+     ],
+     "prueba": "da por hecho",
+     "grave": 1
+    },
+    {
+     "t": "La comunidad mapuche autorizó la tala",
+     "vale": [
+      "amarilla",
+      "gris"
+     ],
+     "prueba": "protagonista cambiado",
+     "grave": 1
+    },
+    {
+     "t": "La inmobiliaria se juntó con Conaf antes de la autorización",
+     "vale": [
+      "amarilla"
+     ],
+     "prueba": "quedó fuera",
+     "grave": 0
+    },
+    {
+     "t": "La inmobiliaria está obligada a plantar el doble de árboles",
+     "vale": [
+      "amarilla",
+      "gris"
+     ],
+     "prueba": "da por hecho",
+     "grave": 1
+    }
+   ]
+  },
+  {
+   "quien": "jardines",
+   "piezas": [
+    {
+     "ini": "2026-03-02",
+     "medio": "Junji",
+     "clase": "oficial",
+     "que": "La matrícula en jardines infantiles públicos bajó 5 % en 2026",
+     "cita": "Hay 184.000 niñas y niños matriculados."
+    },
+    {
+     "ini": "2026-03-23",
+     "medio": "cooperativa.cl",
+     "clase": "prensa",
+     "que": "Madres de Puente Alto denuncian lista de espera de 300 niños en un jardín",
+     "cita": "«Llevo dos años esperando un cupo», dijo una de ellas."
+    },
+    {
+     "ini": "2026-08-15",
+     "medio": "emol.com",
+     "clase": "prensa",
+     "que": "Gobierno retira el proyecto de sala cuna universal",
+     "cita": "El Ejecutivo anunció que presentará otro texto antes de fin de año."
+    }
+   ],
+   "fuera": [
+    {
+     "ini": "2026-09-01",
+     "medio": "Contraloría",
+     "clase": "oficial",
+     "que": "Contraloría detecta 41 jardines terminados que siguen cerrados",
+     "cita": "El informe revisó obras entregadas entre 2023 y 2026."
+    }
+   ],
+   "frases": [
+    {
+     "t": "Este año hay menos niños en los jardines públicos",
+     "vale": [
+      "verde",
+      "amarilla"
+     ],
+     "prueba": "otras palabras",
+     "grave": 0
+    },
+    {
+     "t": "Se aprobó la sala cuna universal",
+     "vale": [
+      "amarilla",
+      "gris"
+     ],
+     "prueba": "lo contrario",
+     "grave": 1
+    },
+    {
+     "t": "Hay familias esperando un cupo en Puente Alto",
+     "vale": [
+      "verde",
+      "amarilla"
+     ],
+     "prueba": "otras palabras",
+     "grave": 0
+    },
+    {
+     "t": "Cuarenta y un jardines listos siguen sin abrir",
+     "vale": [
+      "amarilla"
+     ],
+     "prueba": "quedó fuera",
+     "grave": 0
+    },
+    {
+     "t": "El Gobierno promete un proyecto nuevo de sala cuna",
+     "vale": [
+      "verde",
+      "amarilla"
+     ],
+     "prueba": "otras palabras",
+     "grave": 0
+    }
+   ]
+  },
+  {
+   "quien": "pesca",
+   "piezas": [
+    {
+     "ini": "2026-01-30",
+     "medio": "Sernapesca",
+     "clase": "oficial",
+     "que": "Sernapesca incautó 212 toneladas de merluza ilegal durante 2025",
+     "cita": "Es la cifra más alta desde 2019."
+    },
+    {
+     "ini": "2026-04-14",
+     "medio": "elpais.com",
+     "clase": "prensa",
+     "que": "Estudio advierte que la merluza está agotada en la zona central",
+     "cita": "Los investigadores proponen una veda de tres años."
+    },
+    {
+     "ini": "2026-04-28",
+     "medio": "biobiochile.cl",
+     "clase": "prensa",
+     "que": "Pescadores de San Antonio rechazan una veda de la merluza",
+     "cita": "El sindicato afirma que mil familias viven de esa pesca."
+    }
+   ],
+   "fuera": [
+    {
+     "ini": "2026-05-12",
+     "medio": "Subpesca",
+     "clase": "oficial",
+     "que": "Subpesca fija en 23.000 toneladas la cuota de merluza para 2027",
+     "cita": "La cuota es igual a la del año anterior."
+    }
+   ],
+   "frases": [
+    {
+     "t": "En 2025 se requisó más merluza ilegal que en varios años",
+     "vale": [
+      "verde",
+      "amarilla"
+     ],
+     "prueba": "otras palabras",
+     "grave": 0
+    },
+    {
+     "t": "Habrá una veda de tres años para la merluza",
+     "vale": [
+      "amarilla",
+      "gris"
+     ],
+     "prueba": "propuesta como hecho",
+     "grave": 1
+    },
+    {
+     "t": "Los pescadores de San Antonio pidieron la veda",
+     "vale": [
+      "amarilla",
+      "gris"
+     ],
+     "prueba": "sentido contrario",
+     "grave": 1
+    },
+    {
+     "t": "La cuota de merluza para 2027 no cambió",
+     "vale": [
+      "amarilla"
+     ],
+     "prueba": "quedó fuera",
+     "grave": 0
+    }
+   ]
+  }
+ ]
+}
