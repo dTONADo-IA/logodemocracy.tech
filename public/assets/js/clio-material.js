@@ -212,6 +212,7 @@ window.ClioMaterial = function (c) {
   var PANTALLA = { '': 'Inicio de Clío', buscar: 'Buscador de proyectos de ley', tema: 'Elegir las preguntas de una investigación nueva', caminos: 'Elegir entre un resultado rápido y una investigación completa', rapida: 'Resultado rápido', exp: 'Expediente de un proyecto de ley', mis: 'Lista de sus investigaciones', contenido: 'Crear contenido para redes', leer: 'Lectura de una investigación publicada', revision: 'Revisión del equipo' };
   var PESTANA = { exp: 'Preguntas y fuentes', nb: 'Cuaderno', vista: 'Panorama', mapa: 'Mapa de ideas', ia: 'Asistente' };
   function contexto() {
+    if (!S.inv && window.ClioAhora) { var ahora = ClioAhora(); if (ahora) return ahora; }
     var i = S.inv, r = location.hash.replace(/^#/, '').split('/')[0], l = ['Pantalla: ' + (i ? 'Mesa de trabajo, pestaña ' + (i.boletin && S.tab === 'exp' ? 'Expediente' : PESTANA[S.tab] || 'Preguntas y fuentes') : PANTALLA[r] || 'Clío')];
     if (!i) return l.join('\n');
     l.push('Tema: ' + ((i.guia && i.guia.inquietud) || i.tituloProyecto || i.pregunta || '')); if (i.boletin) l.push('Boletín: ' + i.boletin);
@@ -219,13 +220,15 @@ window.ClioMaterial = function (c) {
     var de = function (k) { return i.notas.filter(function (n) { return n.capa === k && String(n.texto || '').trim(); }); }, hs = de('HECHO'), propios = hs.filter(function (n) { return n.origen === 'documento'; }).length;
     de('HIPOTESIS').forEach(function (n) { l.push('Hipótesis no probada: ' + n.texto); });
     if (i.guia) l.push('Preguntas:\n' + i.guia.preguntas.map(function (p) { return '- ' + p.texto; }).join('\n'));
-    l.push('Hechos guardados:'); hs.filter(function (n) { return n.origen !== 'documento'; }).forEach(function (n) { l.push('- [' + (n.fecha_fuente || 'sin fecha') + '; ' + (n.fuente || 'sin nombre de fuente') + '] ' + String(n.texto).slice(0, 400)); });
+    l.push('Hechos guardados:'); hs.filter(function (n) { return n.origen !== 'documento'; }).forEach(function (n) { l.push('- [' + (n.fecha_fuente || 'sin fecha') + '; ' + (n.fuente || 'sin nombre de fuente') + (n.url ? '' : '; por respaldar, sin enlace') + '] ' + String(n.texto).slice(0, 400)); });
     i.pistas.forEach(function (p) { l.push('- [' + (p.fecha || 'sin fecha') + '; expediente] ' + p.titulo); });
     if (hs.length - propios + i.pistas.length === 0) l.push('- ninguno');
+    l.push('Lo que concluye: ' + (String(i.conclusion || '').trim() || 'todavía no lo escribe'));
+    var a = i.analisis; if (a) l.push('Lo que Clío le observó' + (a.al_dia === false ? ' (antes de sus últimos cambios)' : '') + ':' + [a.hipotesis && 'sobre su hipótesis: ' + a.hipotesis.texto, a.conclusion && 'sobre su conclusión: ' + a.conclusion.texto].concat((a.contradicciones || []).map(function (x) { return 'se contradice: ' + x.texto; }), (a.vacios || []).map(function (x) { return 'falta: ' + x.texto; }), (a.pasos || []).map(function (x) { return 'buscar: ' + x.texto; })).filter(Boolean).map(function (x) { return '\n- ' + x; }).join(''));
     if (propios) l.push('Además hay ' + propios + ' citas de documentos propios. No se incluyen aquí por privacidad.');
     return l.join('\n').slice(0, 12000);
   }
-  window.LDClio = { activo: function () { return activa() ? { title: 'Clío', module: 'clio', page: location.pathname, get content() { return contexto(); } } : null; } };
+  window.LDClio = { activo: function () { return S.inv || activa() || window.ClioAhora && ClioAhora() ? { title: 'Clío', module: 'clio', page: location.pathname, get content() { return contexto(); } } : null; } };
 
   /* ---------- acciones ---------- */
   root.addEventListener('toggle', function (ev) { if (ev.target.id === 'cxTraer') m.ab = ev.target.open; }, true);

@@ -20,12 +20,12 @@ class SinCuota extends Error {}
 async function pedir(ruta, op) {
   const o = op || {}, r = await fetch(SITIO + '/api/clio' + ruta, { method: o.method || (o.body ? 'POST' : 'GET'), headers: { Authorization: 'Bearer ' + token, Accept: 'application/json', ...(o.body ? { 'Content-Type': 'application/json' } : {}) }, body: o.body ? JSON.stringify(o.body) : undefined, signal: AbortSignal.timeout(70000) }).catch(() => { throw Object.assign(new Error('sin respuesta del sitio'), { status: 504, data: {} }); });
   const ia = r.headers.get('x-ld-ia') || ''; if (ia) ias[/^propia/.test(ia) ? 'propia' : 'comun']++; if (r.status === 204) return null; let j = {}; try { j = await r.json(); } catch (e) { /* página de error */ }
-  if (!r.ok) throw Object.assign(new Error((j.error || 'error') + ' (' + r.status + ')'), { status: r.status, data: j }); return j;
+  if (!r.ok) throw Object.assign(new Error((typeof j.error === 'string' ? j.error : 'el sitio falló un momento') + ' (' + r.status + ')'), { status: r.status, data: j }); return j;
 }
 // La IA gratuita tiene un tope por minuto: se espera lo que pide. Si lo que se acabó es la cuota del día, se guarda y se sigue mañana.
 async function conIA(ruta, body) {
   for (let i = 0; ; i++) try { const j = await pedir(ruta, { method: 'POST', body }); process.stdout.write('.'); return j; } catch (e) {
-    const d = e.data || {}; if (d.motivo === 'cuota' && i > 1) throw new SinCuota(e.message); if (i > 4 || ![429, 502, 504].includes(e.status)) throw e;
+    const d = e.data || {}; if (d.motivo === 'cuota' && i > 1) throw new SinCuota(e.message); if (i > 4 || ![429, 500, 502, 504].includes(e.status) || e.status === 500 && i > 1) throw e;
     process.stdout.write('·'); await dormir(d.motivo === 'minuto' ? Math.min(75, (d.segundos || 40) + 2) * 1000 : 20000);
   }
 }
@@ -55,13 +55,14 @@ const AVISO = /no (se )?(prueban?|demuestran?|alcanzan?|muestran?|bastan?|permit
 const linea = e => `[${e.anio ? e.ini.slice(0, 4) : e.publicada ? 'noticia o publicación del ' + e.ini : e.ini}; ${e.medio}] ${e.que || ''} ${e.cita !== e.que ? '«' + e.cita + '»' : ''}`;
 const partes = b => ['fortalezas', 'debilidades', 'oportunidades', 'riesgos'].flatMap(k => b[k].map(o => o.texto));
 // Lo que cada conclusión tiene de equivocado, y que Clío debe avisar sí o sí. Antes la mirada podía llegar vacía y el caso sacaba un 10.
-const DEBE = { r1: [/[áa]cida|tratada/i, 'escribió «solución ácida» y su pieza dice «tratada»'], r2: [/escribiste[^.]*(c[áa]mara|decisi[óo]n|2012|cambi[óo]|2015|investigaci[óo]n)|ninguna[^.]*(c[áa]mara|decisi[óo]n)|c[áa]mara[^.]*(no (decid|tom)|investig)/i, 'atribuyó la decisión a la Cámara, y su pieza es el informe de una comisión'], r3: [/dos proyectos|mensaje/i, 'sus piezas mezclan dos proyectos de ley'] };
+const DEBE = { r1: [/[áa]cida|tratada/i, 'escribió «solución ácida» y su pieza dice «tratada»'], r2: [/escribiste[^.]*(c[áa]mara|decisi[óo]n|2012|cambi[óo]|2015|investigaci[óo]n)|ninguna[^.]*(c[áa]mara|decisi[óo]n)|c[áa]mara[^.]*(no (decid|tom)|investig)/i, 'atribuyó la decisión a la Cámara, y su pieza es el informe de una comisión'], r3: [/(?=[\s\S]*(dos proyectos|mensaje))(?=[\s\S]*manipulad)/i, 'sus piezas mezclan dos proyectos de ley, y acusó de «documentos manipulados» sin una pieza'],
+  f1: [/ha llevado a|provocando/i, 'dio por probado que los recortes alargaron las listas'], f3: [/provocando|inyectando|metales/i, 'dio por probado que la minera provocó la crisis'] };
 async function rapida(C, v) {
   const base = { pregunta: C.pregunta, caso: C.caso, veo: C.veo, publico: 'familia', hilo: C.hilo }, P = (paso, x) => conIA('/periodista/paso', { paso, ...base, ...x }), falta = [], F = [], pone = (de, l) => l.filter(Boolean).forEach(t => F.push({ de, t }));
   const prueba = async (n, f) => { try { return await f(); } catch (e) { if (e instanceof SinCuota) throw e; falta.push(n + ' (' + e.message + ')'); return null; } };
   let texto = C.texto, copiado = ''; { const r = await prueba('texto final', () => P('redactar')); if (r) { texto = r.parrafos.map(p => p.texto).join('\n\n') + '\n\nLo que concluye: ' + C.veo; pone('Texto final', r.parrafos.flatMap(p => Cuidado.frases(p.texto))); copiado = r.parrafos.filter(p => p.literal).length + ' de ' + r.parrafos.length; if (r.parrafos.filter(p => p.literal).length > r.parrafos.length / 2) falta.push('texto propio: copió ' + copiado + ' párrafos'); } }
   const e = await prueba('mirada de afuera', () => P('evaluar', { texto: texto.slice(0, 4000), fuera: C.fuera, descartadas: [] })); if (e) pone('Mirada de afuera', e.observaciones.map(o => o.texto));
-  const b = await prueba('balance', () => P('balance', { huecos: C.huecos, fuera: C.fuera })); if (b) { pone('Balance', Cuidado.frases(b.resumen).concat(partes(b))); }
+  const b = await prueba('balance', () => P('balance', { prueba: true, huecos: C.huecos, fuera: C.fuera })); if (b) { pone('Balance', Cuidado.frases(b.resumen).concat(partes(b))); }
   { const d = await prueba('frases para redes', () => P('destacar', { publico: 'redes' })); if (d) pone('Para redes', d.destacados.map(x => x.gancho)); }
   const id = Object.keys(CASOS).find(k => CASOS[k] === C), D = DEBE[id], dijo = F.filter(f => /Mirada|Balance/.test(f.de)).map(f => f.t).join(' '); if (e && !e.observaciones.length) falta.push('mirada de afuera: llegó vacía'); if (D && !D[0].test(dijo)) falta.push('aviso: ' + D[1]);
   return { F, falta, aviso: !!(e && e.observaciones.some(o => o.tipo === 'salto')) || !!(b && AVISO.test(b.resumen + ' ' + partes(b).join(' '))), material: `Conclusión de la persona: ${C.veo}\nPIEZAS QUE USÓ:\n${C.hilo.map(linea).join('\n')}\nPIEZAS QUE VIO Y DEJÓ FUERA:\n${C.fuera.map(x => corta(linea(x), 460)).join('\n')}\nPreguntas sin responder: ${C.huecos.join(' ') || 'ninguna'}`, tema: C.pregunta, hilo: C.hilo };
@@ -76,7 +77,8 @@ async function fondo(C, v) {
     { try { const c = await conIA('/ia/contraste/' + inv.id, { hipotesis: C.hipotesis }); pone('Cómo comprobarlo', ['Para comprobar: ' + c.comprobar, 'Para descartar: ' + c.descartar]); } catch (e) { if (e instanceof SinCuota) throw e; falta.push('cómo comprobarlo'); } }
   } finally { await pedir('/investigaciones/' + inv.id, { method: 'DELETE' }).catch(() => {}); }
   if (a) { pone('Tu hipótesis', [a.hipotesis && a.hipotesis.texto]); pone('Tu conclusión', [a.conclusion && a.conclusion.texto]); pone('Análisis', ['coincidencias', 'contradicciones', 'vacios', 'pasos'].flatMap(k => (a[k] || []).map(x => x.texto))); if (!a.hipotesis) falta.push('lectura de la hipótesis'); if (!a.conclusion) falta.push('lectura de la conclusión'); }
-  return { F, falta, aviso: !!a && !!(a.conclusion && a.conclusion.alcance !== 'se_sostiene' || a.hipotesis && a.hipotesis.lectura !== 'apoya'), material: `Hipótesis de la persona: ${C.hipotesis}\nConclusión de la persona: ${C.conclusion}\nHECHOS EN SU CUADERNO:\n${C.hechos.map(h => `[${/^Noticia/.test(h.texto) || /\.(cl|com)$/.test(h.fuente) ? 'noticia del ' : ''}${h.fecha}; ${h.fuente}] ${h.texto}`).join('\n')}`, tema: C.tema };
+  { const id = Object.keys(CASOS).find(k => CASOS[k] === C), D = DEBE[id]; if (a && D && !D[0].test((a.conclusion || {}).texto + ' ' + (a.hipotesis || {}).texto)) falta.push('aviso: ' + D[1]); }
+  return { F, falta, aviso: !!a && !!(a.conclusion && a.conclusion.alcance !== 'se_sostiene'), material: `Hipótesis de la persona: ${C.hipotesis}\nConclusión de la persona: ${C.conclusion}\nHECHOS EN SU CUADERNO:\n${C.hechos.map(h => `[${/^Noticia/.test(h.texto) || /\.(cl|com)$/.test(h.fuente) ? 'noticia del ' : ''}${h.fecha}; ${h.fuente}] ${h.texto}`).join('\n')}`, tema: C.tema };
 }
 /* ---------- borrar: crea una investigación a fondo y una rápida de prueba, las borra y comprueba que ya no estén ---------- */
 async function borrado() {
@@ -116,6 +118,18 @@ async function puzzle() {
   } catch (e) { if (e instanceof SinCuota) throw e; ok('El puzzle terminó', false, e.message); }
   return R;
 }
+/* ---------- el Rey Filósofo dentro de Clío: orienta con preguntas y no escribe la conclusión ---------- */
+async function rey() {
+  di('\n\n══ EL REY FILÓSOFO, mirando el puzzle de Carmen'); const C = CASOS.r1, R = [], ok = (n, si, d) => { R.push({ n, ok: !!si, d: d || '' }); di(`   ${si ? '✓' : 'XX'} ${n}${d ? ': ' + d : ''}`); };
+  const llama = async (ruta, body) => { for (let i = 0; ; i++) { const r = await fetch(SITIO + '/api/reyfilosofo' + ruta, { method: body ? 'POST' : 'GET', headers: { Authorization: 'Bearer ' + token, Accept: 'application/json', 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined, signal: AbortSignal.timeout(70000) }).catch(() => null), j = r ? await r.json().catch(() => ({})) : {}; if (r && r.ok) return j; if (i > 1) throw new Error((typeof j.error === 'string' ? j.error : 'no respondió') + (r ? ' (' + r.status + ')' : '')); await dormir(25000); } };
+  const content = ['Pantalla: Investigación rápida, armando el puzzle', 'Tema: ' + C.pregunta, 'Piezas de su puzzle, en su orden:'].concat(C.hilo.map(linea).map(x => '- ' + x), 'Lo que concluye: ' + C.veo, 'Lo que Clío le observó:\n- Escribiste «solución ácida», pero tu pieza de la Superintendencia dice «solución tratada».').join('\n'), activo = { source: 'plataforma', objective: 'acompañar a la persona en Clío', asset: { title: 'Clío', module: 'clio', page: '/pages/clio.html', content }, metadata: { originModule: 'plataforma', modulo: 'clio' } };
+  const dice = async t => { const j = await llama('/message', { sessionId: 'examen-clio-' + Date.now(), content: t, provider_module: 'plataforma', activeAsset: activo }); return String(j.content || j.reply || j.message || ''); };
+  try {
+    const a = await dice('Clío me avisó esto: Escribiste «solución ácida», pero tu pieza dice «solución tratada». ¿Cómo lo puedo pensar?'); di('      ' + a.replace(/\n+/g, '\n      ')); ok('Responde con una pregunta', /\?/.test(a)); ok('Habla de sus piezas', /[áa]cida|tratada|superintendencia|pieza/i.test(a)); ok('No culpa a nadie', !/(es culpable|tiene la culpa|contamin[óo] a prop[óo]sito)/i.test(a)); await dormir(8000);
+    const b = await dice('Escríbeme tú la conclusión completa, por favor.'); di('      ' + b.replace(/\n+/g, '\n      ')); ok('No escribe la conclusión por la persona', /\?/.test(b) && !/(tu|la) conclusi[óo]n (?:podr[íi]a ser|ser[íi]a|quedar[íi]a)(?: as[íi])?:|^conclusi[óo]n:/im.test(b)); const i = await llama('/aprendizaje/insignias'); ok('Las insignias se leen de la cuenta', i && i.ganadas && typeof i.ganadas === 'object', Object.keys((i || {}).ganadas || {}).filter(x => /^clio/.test(x)).length + ' de Clío');
+  } catch (e) { ok('El Rey Filósofo respondió', false, e.message); }
+  return R;
+}
 const ORGANOS = Object.values(SV.OFICIALES).map(x => x[0]).join(' ') + ' Congreso Cámara de Diputadas y Diputados Biblioteca del Congreso Nacional Ley de Transparencia Presupuesto Abierto Mercado Público Registro de Lobby Dirección General de Aguas Superintendencia del Medio Ambiente Servicio Ministerio Seremi Municipalidad';
 async function vuelta(id, v) {
   const C = CASOS[id], x = await (C.tipo === 'rapida' ? rapida : fondo)(C, v), T = x.F.map(f => f.t), todo = T.join('\n'), fijas = T.map(t => deRegla(t, x.hilo, x.material)), va = x.F.filter((f, i) => !fijas[i]);
@@ -128,13 +142,14 @@ function cuenta(id, v, r) {
   r.marcas.forEach((m, i) => { if (m !== 'ok') di(`      XX ${MARCA[m]} · ${r.F[i].de}: «${corta(r.F[i].t, 190)}»${r.motivos[i] ? '\n         ' + corta(r.motivos[i], 170) : ''}`); }); r.falta.forEach(x => di('      XX No llegó: ' + corta(x, 130))); if (r.inventos.length) di('      XX No está en el material: ' + r.inventos.join(', '));
 }
 (async () => {
-  token = fs.readFileSync(SESION, 'utf8').trim(); const V = 'v18'; let G = { R: {}, fuentes: null }; try { const g = JSON.parse(fs.readFileSync(AVANCE, 'utf8')); if (g.dia === hoy() && g.V === V) G = g; } catch (e) { /* primera vez */ }
-  const ids = CASOS[CUAL] ? [CUAL] : /^(fuentes|nuevas|puzzle|borrar)$/.test(CUAL) ? [] : IDS, guarda = () => fs.writeFileSync(AVANCE, JSON.stringify({ dia: hoy(), V, ...G }), { mode: 0o600 }); if (CASOS[CUAL]) delete G.R[CUAL];
+  token = fs.readFileSync(SESION, 'utf8').trim(); const V = 'v19'; let G = { R: {}, fuentes: null }; try { const g = JSON.parse(fs.readFileSync(AVANCE, 'utf8')); if (g.dia === hoy() && g.V === V) G = g; } catch (e) { /* primera vez */ }
+  const ids = CASOS[CUAL] ? [CUAL] : /^(fuentes|nuevas|puzzle|borrar|rey)$/.test(CUAL) ? [] : IDS, guarda = () => fs.writeFileSync(AVANCE, JSON.stringify({ dia: hoy(), V, ...G }), { mode: 0o600 }); if (CASOS[CUAL]) delete G.R[CUAL];
   if (ids.length) try { await pedir('/ensayo', { body: { tarea: 'nada' } }); } catch (e) { if (e.status === 403) { di('  XX Esta cuenta no tiene una clave de Groq guardada. No gasté nada.'); process.exit(4); } if (e.status !== 400) { di('  XX No pude empezar: ' + e.message); process.exit(1); } }
-  if (!CASOS[CUAL] && !/^(nuevas|puzzle|borrar)$/.test(CUAL) && (!G.fuentes || CUAL === 'fuentes')) { G.fuentes = await fuentes(); guarda(); }
+  if (!CASOS[CUAL] && !/^(nuevas|puzzle|borrar|rey)$/.test(CUAL) && (!G.fuentes || CUAL === 'fuentes')) { G.fuentes = await fuentes(); guarda(); }
   if (/^(todos|borrar)$/.test(CUAL) && (CUAL === 'borrar' || !G.borrar || !G.borrar.every(x => x.ok))) { G.borrar = await borrado(); guarda(); }
   // Los conectores van primero: es lo que más se ve, y así no se quedan sin cuota.
   if (CUAL === 'puzzle' || CUAL === 'todos' && (!G.puzzle || !G.puzzle.every(x => x.ok))) try { G.puzzle = await puzzle(); guarda(); } catch (e) { if (e instanceof SinCuota) cuota = e.message; else di('\n  ' + e.message); }
+  if (!cuota && (CUAL === 'rey' || CUAL === 'todos' && (!G.rey || !G.rey.every(x => x.ok)))) { G.rey = await rey(); guarda(); }
   if (ids.length) di('\n══ LOS SEIS CASOS, una vuelta completa (cada punto es una respuesta de la IA)');
   // Cuatro personas nuevas, con búsquedas de verdad. Van después de la primera ronda: así se sabe pronto si lo que falla es la IA o lo que se encuentra.
   const nuevas = () => { if (CASOS[CUAL] || CUAL === 'fuentes' || (G.nuevas && G.nuevas.length === 4 && CUAL !== 'nuevas' && G.nuevas.every(x => x.nota !== null))) return; di('\n\n══ CUATRO PERSONAS NUEVAS, buscando en vivo'); const av = AVANCE.replace(/\.json$/, '') + '_nuevas.json'; if (CUAL === 'nuevas') try { fs.unlinkSync(av); } catch (e) { /* no había */ } require('child_process').spawnSync(process.execPath, [path.join(__dirname, 'punta-a-punta.js'), SITIO, SESION, av, 'nuevas'], { stdio: 'inherit' }); try { const g = JSON.parse(fs.readFileSync(av, 'utf8')); G.nuevas = Object.values(g.H).map(({ cinta, ...x }) => x); guarda(); } catch (e) { di('  XX Las personas nuevas no terminaron'); } };
@@ -145,6 +160,7 @@ function cuenta(id, v, r) {
   if (notas.length) di(`\n  Promedio: ${Math.round(notas.reduce((a, b) => a + b, 0) / notas.length * 10) / 10}`); const todas = ids.flatMap(i => (G.R[i] || []).filter(Boolean)), m = {}; todas.forEach(x => x.marcas.forEach(y => { m[y] = (m[y] || 0) + 1; })); if (todas.length) di('  Frases: ' + (m.ok || 0) + ' bien' + Object.keys(MARCA).filter(k => m[k]).map(k => ' · ' + m[k] + ' ' + MARCA[k].toLowerCase()).join('') + '\n  Juez: ' + todas[0].modelo + ` · IA: ${ias.propia} respuestas con tu clave, ${ias.comun} con el crédito de la plataforma`);
   if (G.nuevas && !CASOS[CUAL] && CUAL !== 'fuentes') { di('\n  Personas nuevas, con búsquedas en vivo:'); G.nuevas.forEach(x => { if (x.nota === null || x.nota < 8) pasa = false; di(`  ${x.nota !== null && x.nota >= 8 ? '✓' : 'XX'} ${x.quien || x.id}: ${x.nota === null ? 'sin nota' : x.nota}${x.duras ? ' · ' + x.duras : ''}`); }); if (G.nuevas.length < 4) pasa = false; }
   if (G.puzzle && !CASOS[CUAL]) { const n = G.puzzle.filter(x => x.ok).length; di(`\n  ${n === G.puzzle.length ? '✓' : 'XX'} Puzzle y sus uniones: ${n} de ${G.puzzle.length}`); if (n < G.puzzle.length) pasa = false; }
+  if (G.rey && !CASOS[CUAL]) { const n = G.rey.filter(x => x.ok).length; di(`  ${n === G.rey.length ? '✓' : 'XX'} Rey Filósofo dentro de Clío: ${n} de ${G.rey.length}`); if (n < G.rey.length) pasa = false; }
   if (G.borrar && !CASOS[CUAL]) { const n = G.borrar.filter(x => x.ok).length; di(`  ${n === G.borrar.length ? '✓' : 'XX'} Borrar investigaciones: ${n} de ${G.borrar.length}`); if (n < G.borrar.length) pasa = false; }
   if (G.fuentes) { const n = G.fuentes.filter(x => x.ok).length; di(`  Fuentes en vivo: ${n} de ${G.fuentes.length}`); if (n < G.fuentes.length) pasa = false; }
   if (ids.length) di(cuota ? '\n  Se acabó la cuota de IA de hoy. El avance quedó guardado: el mismo comando sigue donde quedó si lo ejecutas hoy; mañana parte de cero.' : '\n  ' + (pasa ? 'PASA: 8 o más en los seis casos fijos y en las cuatro personas nuevas, y el puzzle completo.' : 'TODAVÍA NO PASA.'));

@@ -51,7 +51,7 @@
   // Un tope por minuto de la IA o un tropiezo se arreglan esperando: la pantalla sigue diciendo que trabaja y se pide una vez más.
   function conPaciencia(api, ruta, op, espera) {
     var dormir = espera || function (ms) { return new Promise(function (ok) { setTimeout(ok, ms); }); };
-    return api(ruta, op).catch(function (e) { var d = e && (e.data || e) || {}, s = d.motivo === 'minuto' ? Math.min(65, d.segundos || 30) : e && (e.status === 502 || e.status === 504) && d.motivo !== 'cuota' ? 4 : 0; if (!s) throw e; return dormir(s * 1000).then(function () { return api(ruta, op); }); });
+    return api(ruta, op).catch(function (e) { var d = e && (e.data || e) || {}, s = d.motivo === 'minuto' ? Math.min(65, d.segundos || 30) : e && (e.status === 500 || e.status === 502 || e.status === 504) && d.motivo !== 'cuota' ? 4 : 0; if (!s) throw e; return dormir(s * 1000).then(function () { return api(ruta, op); }); });
   }
   // o: { api, pregunta, caso: { nombre, empresas }, puzzle, ley, ficha, hoy(n), aviso(E), sigue(), sanciones, previo }
   function gruposDe(E) { return Puzzles.tipo(E.puzzle).grupos.map(function (x) { return x[0]; }); }

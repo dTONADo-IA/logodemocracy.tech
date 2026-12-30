@@ -92,6 +92,24 @@
     estado(false);
   }
 
+  // Desde un aviso de Clío: se abre el tutor con esa pregunta ya hecha. La persona la ve escrita, como si la hubiera mandado ella.
+  function preguntar(aviso) {
+    aviso = String(aviso || '').replace(/\s+/g, ' ').trim(); var texto = aviso ? tr('Clío me avisó esto:') + ' ' + aviso.slice(0, 420).replace(/([^.!?])$/, '$1.') + ' ' + tr('¿Cómo lo puedo pensar?') : tr('Este es el balance de mi investigación. ¿Por dónde me conviene seguir?');
+    return chat().then(function (rf) {
+      if (!rf) return; var st = rf._getState ? rf._getState() : {}, mio = st.activeAsset && st.activeAsset.metadata && st.activeAsset.metadata.modulo === modulo.id; if (st.isSending) { rf.show(); return; }
+      if (!(mio && rf.show())) rf.open(activo()); estado(true); return rf.sendMessage(texto);
+    }).catch(function () { alert(tr('El Rey Filósofo no está disponible en este momento. Intenta de nuevo.')); });
+  }
+  function activo() {
+    var clio = window.LDClio && window.LDClio.activo();
+    return {
+      source: 'plataforma',
+      objective: 'acompañar a la persona en ' + modulo.nombre,
+      asset: (window.LDLector && window.LDLector.activo()) || clio || { title: document.title, module: modulo.id, page: location.pathname },
+      metadata: { originModule: 'plataforma', modulo: modulo.id, emptyText: clio ? 'Pregúntame por lo que tienes en pantalla. Recibo tus piezas, tu conclusión y lo que Clío te avisó, pero no tus documentos.' : modulo.vacio }
+    };
+  }
+
   function abrir() {
     // Academia con un documento abierto: primero la pregunta sobre el texto.
     var c = cartero();
@@ -101,13 +119,7 @@
     chat().then(function (rf) {
       if (!rf) return;
       if (rf.show && rf.show()) return;
-      var clio = window.LDClio && window.LDClio.activo();
-      rf.open({
-        source: 'plataforma',
-        objective: 'acompañar a la persona en ' + modulo.nombre,
-        asset: (window.LDLector && window.LDLector.activo()) || clio || { title: document.title, module: modulo.id, page: location.pathname },
-        metadata: { originModule: 'plataforma', modulo: modulo.id, emptyText: clio ? 'Pregúntame por lo que tienes en pantalla. Recibo tu hipótesis y los hechos que guardaste, pero no tus documentos.' : modulo.vacio }
-      });
+      rf.open(activo());
     }).catch(function () { alert('El Rey Filósofo no está disponible en este momento. Intenta de nuevo.'); });
   }
 
@@ -171,12 +183,13 @@
     }
     if (c0) observar(); else window.addEventListener('load', function () { setTimeout(observar, 300); });
 
-    if (!window.LDInsignias) cargar('/assets/js/platform/insignias.js?v=' + V).catch(function () { /* sin insignias */ });
+    if (!window.LDInsignias) cargar('/assets/js/platform/insignias.js?v=20261231').catch(function () { /* sin insignias */ });
     if (window.LDAvatar) { avatar = window.LDAvatar.actual(); pintar(); window.LDAvatar.refrescar(); }
     else cargar('/assets/js/platform/identity/SidebarAvatar.js?v=' + V).catch(function () { /* sin foto */ });
   }
 
-  window.RFTutorDock = { abrir: abrir, cerrar: cerrar };
+  window.RFTutorDock = { abrir: abrir, cerrar: cerrar, preguntar: preguntar };
+  document.addEventListener('click', function (ev) { var b = ev.target.closest && ev.target.closest('[data-rf-pide]'); if (b) { ev.preventDefault(); preguntar(b.getAttribute('data-rf-pide')); } });
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', crear);
   else crear();
 })();

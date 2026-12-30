@@ -16,5 +16,5 @@ function contarBien(t, hilo) {
 // Lo que no necesita juez: una cuenta y una frase cortada.
 const diaInventado = (t, hilo) => (hilo || []).some(e => e.anio && new RegExp('(?<!\\d)1 de enero de(?:l)? ' + e.ini.slice(0, 4)).test(t));
 const Cuidado = require('../../logodemocracy-api/src/services/clio/cuidado');
-const deRegla = (t, hilo, material = '') => { if (diaInventado(t, hilo)) return 'fecha'; if (material && Cuidado.cargoAjeno(t, material)) return 'falso'; if (hilo && Cuidado.documentoBien(t, hilo) !== t) return 'fecha'; const c = hilo ? contarBien(t, hilo) : null; return c !== null ? (c ? 'ok' : 'falso') : /…/.test(t) ? 'confuso' : ''; };
+const deRegla = (t, hilo, material = '') => { if (diaInventado(t, hilo)) return 'fecha'; if (material && (Cuidado.cargoAjeno(t, material) || /integrante|miembro/i.test(t) && Cuidado.agrega(t, material))) return 'falso'; if (hilo && Cuidado.documentoBien(t, hilo) !== t) return 'fecha'; const c = hilo ? contarBien(t, hilo) : null; return c !== null ? (c ? 'ok' : 'falso') : /…/.test(t) ? 'confuso' : ''; };
 module.exports = { MARCA, nota, contarBien, deRegla, plano, MES, numeros, cifrasAjenas, nombresAjenos };

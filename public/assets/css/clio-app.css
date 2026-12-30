@@ -688,3 +688,13 @@ ul.cr-fu { display: flex; flex-wrap: wrap; gap: 4px 18px; font-size: 15px; }
 .cm-reglas li b { font-weight: 700; } .cm-foda section { padding: 20px 18px 24px; } .cf .cm-foda h3 { margin: 0 0 8px; font: 800 25px/1.15 var(--ld-ti); letter-spacing: -.02em; color: var(--kt); } .cf .cm-foda p { margin: 0; color: var(--kt); font-size: 17px; line-height: 1.45; }
 .cl-portada .cf .cl-w > .clio-btn, .cl-portada .cf .cl-w > p > .clio-btn { border-color: var(--kt); color: var(--kt); background: transparent; }
 .cf.ca-pub .ca-list > li:first-child .ca-item { border-top-color: var(--kt); } .cf.pe-sigue .cl-w > .ca-muted { margin-top: 14px; }
+
+/* Cuaderno: pegar lo que se encontró a mano, y preguntarle al Rey Filósofo */
+#ctPegaM { text-align: start; }
+.ct-pego { margin: 6px 0 12px; }
+.ct-pega textarea { width: 100%; min-height: 150px; margin-top: 8px; }
+.ct-modo { margin: 14px 0 6px; padding: 0; border: 0; min-width: 0; }
+.ct-modo legend { padding: 0; font: 600 16px var(--ld-ui); }
+.ct-modo label { display: flex; gap: 12px; align-items: center; min-height: 44px; cursor: pointer; }
+.ct-modo input { flex: none; width: 22px; height: 22px; accent-color: var(--ld-accent); }
+.rf-pide { display: inline-flex; align-items: center; min-height: 44px; gap: 8px; }

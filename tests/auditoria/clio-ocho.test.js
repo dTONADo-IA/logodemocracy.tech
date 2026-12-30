@@ -20,7 +20,7 @@ test('la ley de otro proyecto no es la que se investiga', () => { assert.ok(U.le
 test('una conclusión que exagera siempre recibe un aviso, y una cuidadosa no', () => {
   assert.deepEqual(U.excesos(C.r3.veo, C.r3.hilo).map(x => x.clase), ['culpa', 'interes']); assert.deepEqual(U.excesos(C.r1.veo, C.r1.hilo), []); for (const k of ['f1', 'f3']) assert.equal(U.excesos(C[k].conclusion, C[k].hechos)[0].clase, 'causa');
   assert.deepEqual(U.excesos('No está probado que la empresa causó el daño. Mientras tanto, falta saber si lo ocultaron.', []), []);
-  const s = V._saltos(C.r3.veo, C.r3.hilo); assert.equal(s[0].tipo, 'salto'); assert.match(s[0].texto, /«arrastrado», y ninguna de tus piezas lo dice/);
+  const s = V._saltos(C.r3.veo, C.r3.hilo); assert.equal(s[0].tipo, 'salto'); assert.match(s[0].texto, /«manipulados» y «arrastrado», y ninguna de tus piezas lo dice/);
 });
 test('el balance nunca llega incompleto, y el segundo lector saca lo que no es cierto', async () => {
   const vacio = () => ({ fortalezas: [], debilidades: [], oportunidades: [], riesgos: [], resumen: '' }), r = V._completar(vacio(), C.r3.hilo, C.r3.veo, C.r3.huecos);

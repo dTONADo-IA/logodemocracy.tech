@@ -144,18 +144,24 @@ const comoFrase = t => {
   return t.replace(/[.,;:\s]+$/, '');
 };
 function asegurar(r, hechos, hip, conc, preguntas = [], calce = []) {
-  const L = hechos.map(h => ({ que: h.texto, fuente: h.fuente })), sh = Cuidado.sinRespaldo(hip, L), sc = Cuidado.sinRespaldo(conc, L), rh = Cuidado.alReves(hip, L), rc = Cuidado.alReves(conc, L), tocan = h => { const t = plano(h.texto); return raicesDe(hip || conc).filter(w => t.includes(w)).length + (/\d ?%/.test(h.texto) ? 1 : 0); }, oficiales = hechos.filter(h => /oficial|ministerio|superint|contralor|direcci|biblioteca|registro|instituto|banco mundial|banco central/i.test(h.fuente)).sort((a, b) => tocan(b) - tocan(a)), fuerte = oficiales.find(h => !/\p{Lu}{4,} \p{Lu}{4,}|…/u.test(h.texto.split('». Dice')[0])) || oficiales[0] || hechos[0], eh = hip ? Cuidado.excesos(hip, L)[0] : null, ec = conc ? Cuidado.excesos(conc, L)[0] : null, H = 'hechos';
+  const L = hechos.map(h => ({ que: h.texto, fuente: h.fuente })), rh = Cuidado.alReves(hip, L), rc = Cuidado.alReves(conc, L), tocan = h => { const t = plano(h.texto); return raicesDe(hip || conc).filter(w => t.includes(w)).length + (/\d ?%/.test(h.texto) ? 1 : 0); }, oficiales = hechos.filter(h => /oficial|ministerio|superint|contralor|direcci|biblioteca|registro|instituto|banco mundial|banco central/i.test(h.fuente)).sort((a, b) => tocan(b) - tocan(a)), fuerte = oficiales.find(h => !/\p{Lu}{4,} \p{Lu}{4,}|…/u.test(h.texto.split('». Dice')[0])) || oficiales[0] || hechos[0], eh = hip ? Cuidado.excesos(hip, L)[0] : null, H = 'hechos';
   // Una cifra leída al revés va antes que todo lo demás.
   if (rh) r.hipotesis = { lectura: 'no_alcanza', texto: rh, hechos: [], fija: true }; if (rc) r.conclusion = { alcance: 'mas_alla', texto: rc, hechos: [], fija: true };
+  // Que nadie haya encontrado un problema no significa que esté bien. Una persona culpó al Estado sin pruebas, y Clío le dijo «se sostiene» (29 de diciembre de 2026).
+  const firme = calce.revisado && !calce.dudas && calce.cubre >= .5 && calce.apoya.length > 0; if (conc && r.conclusion && r.conclusion.alcance === 'se_sostiene' && !firme) r.conclusion = null;
   const ch = calce.filter(x => x.clase === 'choca'), fa = calce.filter(x => x.clase === 'falta'), une = l => l.slice(0, 2).map(x => x.texto).join(' ');
-  if (conc && !rc && ch.length) r.conclusion = { alcance: 'mas_alla', texto: une(ch), hechos: [], fija: true };
-  else if (conc && !rc && fa.length && !ec && (!r.conclusion || r.conclusion.alcance === 'se_sostiene')) r.conclusion = { alcance: 'en_parte', texto: une(fa), hechos: [], fija: true };
+  const avisos = ch.map(x => x.texto).concat(conc ? Cuidado.excesos(conc, L).map(x => Cuidado.deExceso(x, H)) : []).slice(0, 2);
+  if (conc && !rc && avisos.length) r.conclusion = { alcance: 'mas_alla', texto: avisos.join(' '), hechos: [], fija: true };
+  else if (conc && !rc && fa.length && (!r.conclusion || r.conclusion.alcance === 'se_sostiene')) r.conclusion = { alcance: 'en_parte', texto: une(fa), hechos: [], fija: true };
   if (hip && !rh && eh && (!r.hipotesis || r.hipotesis.lectura === 'apoya')) r.hipotesis = { lectura: 'no_alcanza', texto: Cuidado.deExceso(eh, H), hechos: [], fija: true };
-  if (hip && !r.hipotesis) r.hipotesis = { lectura: 'no_alcanza', texto: sh.length ? `Ninguno de tus ${hechos.length} hechos menciona «${sh.join('» ni «')}», y ${sh.length > 1 ? 'son' : 'es'} parte de tu hipótesis. Eso es lo que falta comprobar.` : `El hecho más firme que tienes es de ${fuerte.fuente || 'tu cuaderno'}: «${comoFrase(fuerte.texto)}». Busca otra fuente que lo confirme y una que lo contradiga.`, hechos: [], fija: true };
-  if (conc && !rc && !ch.length && ec && (!r.conclusion || r.conclusion.alcance === 'se_sostiene')) r.conclusion = { alcance: 'mas_alla', texto: Cuidado.deExceso(ec, H), hechos: [], fija: true };
-  if (conc && !r.conclusion) r.conclusion = sc.length ? { alcance: 'en_parte', texto: `Ninguno de tus hechos menciona «${sc.join('» ni «')}», y ${sc.length > 1 ? 'están' : 'está'} en tu conclusión. Busca una fuente para esa parte, o dila como opinión tuya.`, hechos: [], fija: true } : { alcance: 'se_sostiene', texto: `Tu conclusión habla de lo mismo que tus ${hechos.length} hechos y no agrega nada que ellos no digan. Eso no prueba la causa.`, hechos: [], fija: true };
+  if (hip && !r.hipotesis) r.hipotesis = { lectura: 'no_alcanza', texto: `El hecho más firme que tienes es de ${fuerte.fuente || 'tu cuaderno'}: «${comoFrase(fuerte.texto)}». Busca otra fuente que lo confirme y una que lo contradiga.`, hechos: [], fija: true };
+  if (conc && !r.conclusion) { const con = (calce.apoya || []).find(x => x.copia), ej = con ? `«${con.dice}» se apoya en ${con.medio}, que dice «${con.copia}»` : '';
+    r.conclusion = firme && con ? { alcance: 'se_sostiene', texto: `Comparé tu conclusión con tus hechos y cada parte que revisé tiene uno detrás. Por ejemplo, ${ej}. Eso no prueba la causa.`, hechos: [], fija: true }
+      : { alcance: 'en_parte', texto: con ? `Una parte de tu conclusión tiene respaldo: ${ej}. El resto no lo pude confirmar con tus hechos: revísalo antes de publicar.` : 'No pude confirmar que cada parte de tu conclusión tenga un hecho detrás. Antes de publicarla, busca para cada frase el hecho que la respalda; si no hay, dila como opinión tuya.', hechos: [], fija: true }; }
   // Un análisis sin un paso siguiente deja a la persona donde estaba.
-  if (!r.pasos.length) r.pasos = [{ texto: sc.length ? `Busca en ${fuerte.fuente || 'la fuente de tu hecho más firme'} un documento que hable de «${sc[0]}»: es la parte de tu conclusión que todavía no tiene fuente.` : `Abre el documento original de ${fuerte.fuente || 'tu hecho más firme'} y anota qué dice de tu tema que no esté en el titular.`, fija: true }];
+  // La tasa oficial está a un toque: si solo hay noticias, se le dice dónde.
+  const paro = /desemple|cesant|desocup/i.test(L.map(x => x.que).join(' ') + hip + conc), hayTasa = hechos.some(h => /estad[ií]stica|banco mundial|banco central|mindicador|\bINE\b/i.test(h.fuente)); if (paro && !hayTasa) r.pasos = [{ texto: 'Abre «Instituto Nacional de Estadísticas» en una de tus preguntas: Clío trae la tasa oficial de desempleo, y así compruebas la cifra de la noticia.', fija: true }].concat(r.pasos).slice(0, 4);
+  if (!r.pasos.length) r.pasos = [{ texto: fa.length || ch.length ? `Busca un documento que diga «${(fa[0] || ch[0]).dice || 'lo que concluyes'}», o cambia esa parte de tu conclusión.` : `Abre el documento original de ${fuerte.fuente || 'tu hecho más firme'} y anota qué dice de tu tema que no esté en el titular.`, fija: true }];
   // Las preguntas que nadie ha respondido son un vacío seguro, y no hay que adivinarlo.
   if (r.vacios.length < 2) r.vacios = r.vacios.concat(preguntas.slice(0, 2 - r.vacios.length).map(p => ({ texto: `Todavía no tienes ningún hecho que responda «${p}»`, fija: true }))); return r;
 }
@@ -174,7 +180,7 @@ ${COMUN}
 - Antes de escribir que falta un dato, búscalo en los hechos: si ya está, no lo pidas. No mandes a abrir una fuente que ya está en los hechos para saber algo que ese hecho ya dice.
 - "vacios" y "pasos": nombra el dato exacto y el organismo que lo tiene. Si la frase serviría para cualquier investigación, no la escribas.
 - La fecha de una noticia no es la fecha de lo que cuenta.
-- Si varios hechos nombran la mina, la planta o el lugar, no digas que no se sabe de dónde viene el problema: di qué falta para probarlo.
+- Si los hechos nombran la mina, la planta o la empresa de donde viene algo, no digas que no se sabe ni que «no se demuestra» de dónde viene. Di qué otra cosa falta.
 - Un dato antiguo o de otro país se nombra con su año y su lugar.
 Responde SOLO con JSON: {"coincidencias":[{"texto":"...","hechos":["H1","H2"]}],"contradicciones":[{"texto":"...","hechos":["H1","H3"]}],"vacios":[{"texto":"..."}],"pasos":[{"texto":"..."}],"hipotesis":{"lectura":"...","texto":"...","hechos":["H1"]},"conclusion":{"alcance":"...","texto":"...","hechos":["H1"]}}`;
   // Si la primera respuesta calla la lectura de la hipótesis o de la conclusión, se pide una vez más y se guarda la mejor.
@@ -184,7 +190,7 @@ Responde SOLO con JSON: {"coincidencias":[{"texto":"...","hechos":["H1","H2"]}],
   const con = new Set((inv.notas || []).filter(n => n.capa === 'HECHO').map(n => n.pregunta_id)), abiertas = (inv.guia && inv.guia.preguntas || []).filter(q => !con.has(q.id)).map(q => limpio(q.texto, 200));
   const [a, v, calce] = await Promise.all([revisarRelaciones(p, hechos, hasta), revisarVacios(p, hechos, hasta), conc ? Calce.calzar(conc, hechos, hasta) : []]);
   const r = asegurar({ ...a, vacios: v.vacios, pasos: v.pasos, hipotesis: a.hipotesis && v.hipotesis, conclusion: a.conclusion && v.conclusion }, hechos, hip, conc, abiertas, calce);
-  return { ...r, fecha: new Date().toISOString(), huella: huella(inv, conDocs), ...(conDocs ? { con_documentos: true } : {}), usados: hechos.length };
+  return { ...r, revisado: !!calce.revisado, avisos: calce.length + (conc ? Cuidado.excesos(conc, hechos.map(h => ({ que: h.texto }))).length : 0), fecha: new Date().toISOString(), huella: huella(inv, conDocs), ...(conDocs ? { con_documentos: true } : {}), usados: hechos.length };
 }
 
 /* ---------- titulares: siempre en español, como el borrador, y sin conocer la hipótesis ---------- */
@@ -265,4 +271,4 @@ Responde SOLO con JSON: {"titulares":[{"texto":"...","hechos":["H1"]}]}`;
   return buenos.slice(0, 5);
 }
 
-module.exports = { _derecho: derecho, _conContexto: conContexto, _comoFrase: comoFrase, contraste, analizar, titulares, huella, MIN_HECHOS, _leerContraste: leerContraste, _leerAnalisis: leerAnalisis, _leerTitulares: leerTitulares, _leerRevision: leerRevision, _hechosDe: hechosDe, _reparo: reparo, _organismos: organismos, _repite: repite };
+module.exports = { _asegurar: asegurar, _derecho: derecho, _conContexto: conContexto, _comoFrase: comoFrase, contraste, analizar, titulares, huella, MIN_HECHOS, _leerContraste: leerContraste, _leerAnalisis: leerAnalisis, _leerTitulares: leerTitulares, _leerRevision: leerRevision, _hechosDe: hechosDe, _reparo: reparo, _organismos: organismos, _repite: repite };

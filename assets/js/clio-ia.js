@@ -48,7 +48,7 @@ window.ClioIA = function (c) {
       (a.hipotesis ? '<h3>' + LECTURA[a.hipotesis.lectura] + '</h3><p data-no-i18n>' + esc(a.hipotesis.texto) + '</p>' + cita(i, a.hipotesis.hechos) + (a.hipotesis.fija ? '' : ClioOpinion.boton('hipotesis', a.hipotesis.texto)) : '') +
       (a.conclusion ? '<h3>' + ALCANCE[a.conclusion.alcance] + '</h3><p data-no-i18n>' + esc(a.conclusion.texto) + '</p>' + cita(i, a.conclusion.hechos) + (a.conclusion.fija ? '' : ClioOpinion.boton('conclusion', a.conclusion.texto)) : '') +
       (a.coincidencias.length + a.contradicciones.length ? '' : '<p>Por ahora no hay una relación clara entre tus hechos.</p>') + parte(i, 'Lo que coincide', a.coincidencias) + parte(i, 'Lo que se contradice', a.contradicciones) + parte(i, 'Lo que falta saber', a.vacios) + parte(i, 'Qué buscar ahora', a.pasos) +
-      '<p class="ca-help">Lo escribió una IA a partir de tus hechos y puede equivocarse. Abre las fuentes antes de sacar conclusiones.</p></details>';
+      '<p class="ca-help">Lo escribió una IA a partir de tus hechos y puede equivocarse. Abre las fuentes antes de sacar conclusiones.</p><button type="button" class="ca-more rf-pide" data-rf-pide="' + esc(a.conclusion ? a.conclusion.texto : a.hipotesis ? a.hipotesis.texto : '') + '">Conversarlo con el Rey Filósofo</button></details>';
   }
 
   /* ---------- ayuda para poner a prueba una hipótesis ---------- */
@@ -87,7 +87,7 @@ window.ClioIA = function (c) {
       document.getElementById('ciEspera').innerHTML = LDEspera.html('comparar', 'Buscando relaciones entre tus hechos…', 'Clío comprueba que cada punto cite hechos de tu cuaderno.');
       // Primero se guarda lo que estuviera a medio escribir: el análisis lee lo guardado.
       c.guardarYa().then(function () { return api('/ia/analisis/' + encodeURIComponent(i.id), { method: 'POST', body: { documentos: conDocs && propios(i) > 0 } }); }).then(function (r) {
-        i.analisis = r.analisis; abierto = true; if (S.inv !== i || !document.getElementById('ciEspera')) return;
+        i.analisis = r.analisis; abierto = true; if (window.LDInsignias) LDInsignias.revisar(); if (S.inv !== i || !document.getElementById('ciEspera')) return;
         c.pintarMesa(); var d = document.getElementById('ciAnalisis'); if (d) { d.scrollIntoView({ block: 'start' }); d.querySelector('summary').focus({ preventScroll: true }); }
       }).catch(function (e) {
         if (S.inv !== i) return; var m = document.getElementById('ciEspera'); if (m) m.innerHTML = '<div class="ca-note ca-note--warn">' + esc(LDEspera.texto(e)) + '</div>';

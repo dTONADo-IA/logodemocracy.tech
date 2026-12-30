@@ -3,8 +3,8 @@
 // Insignias que se calculan desde la evidencia de aprendizaje guardada en el
 // servidor (Academia, Rey Filósofo, Principia Matemática, ¿En qué se parece?).
 // Función pura y determinista: misma evidencia → mismas insignias.
-// Las insignias de módulos que aún no guardan evidencia (Logos, Sophia, Clío,
-// Ágora) y las de cada capítulo de Principia se otorgan en el navegador
+// Las insignias de módulos que aún no guardan evidencia (Logos, Sophia, Ágora),
+// las dos primeras de Clío y las de cada capítulo de Principia se otorgan en el navegador
 // (assets/js/platform/insignias.js), con el mismo catálogo.
 
 'use strict';
@@ -90,6 +90,18 @@ var REGLAS = {
     }), 5);
   },
   'principia-en-voz-alta': function (e) { return enesimo(e.of('matematica_autoexplicacion'), 3); },
+
+  // Clío: se premia cómo se investiga, no cuánto. Cada revisión guarda solo cuentas, nunca lo escrito (services/clio/logros.js).
+  'clio-fuente-dura': function (e) { return enesimo(e.of('clio_revision').filter(function (ev) { return ev.observation.oficiales >= 2; }), 1); },
+  'clio-otra-version': function (e) { return enesimo(e.of('clio_revision').filter(function (ev) { return ev.observation.version === true; }), 1); },
+  'clio-no-se': function (e) { return enesimo(e.of('clio_revision').filter(function (ev) { return ev.observation.duda === true; }), 1); },
+  'clio-completa': function (e) { return enesimo(e.of('clio_revision').filter(function (ev) { var o = ev.observation; return o.revisado && o.avisos === 0 && o.huecos === 0 && o.piezas >= 4; }), 1); },
+  // Tenía un aviso, reescribió la conclusión del mismo tema y ya calza, sin quitar piezas para lograrlo.
+  'clio-cambie': function (e) {
+    var antes = {}, l = e.of('clio_revision');
+    for (var i = 0; i < l.length; i++) { var o = l[i].observation, a = antes[o.tema]; if (o.avisos > 0) antes[o.tema] = o; else if (a && o.revisado && o.veo !== a.veo && o.piezas >= a.piezas) return t(l[i]); }
+    return 0;
+  },
 
   // ¿En qué se parece?
   'parecido-primera': function (e) { return enesimo(e.of('parecido_comparacion'), 1); },

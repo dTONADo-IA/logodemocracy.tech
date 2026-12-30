@@ -27,7 +27,10 @@
   /* ---------- frases y fechas ---------- */
   var MENU = /(lunes|martes|mi[ée]rcoles|jueves|viernes|s[áa]bado|domingo) \d{1,2} (de )?[a-z]+,? \d{4}|streaming|tu cuenta|\{\{|doctype|haga check|resumen generado|ver resumen|suscr[ií]b|newsletter|lee tambi[ée]n|te puede interesar|derechos reservados|# /i;
   function oraciones(t) {
-    return String(t || '').replace(/([^A-ZÁÉÍÓÚÑ][.!?…]["”»)]?)\s+(?=[¿¡"“«(]?[A-ZÁÉÍÓÚÑ0-9])/g, '$1\n').split('\n').map(function (x) { return x.trim(); })
+    return String(t || '').replace(/([^A-ZÁÉÍÓÚÑ][.!?…]["”»)]?)\s+(?=[¿¡"“«(]?[A-ZÁÉÍÓÚÑ0-9])/g, '$1\n').split('\n').map(function (x) {
+      // «…y Puchuncaví. general de la ENAP desde el 6 de agosto…» son dos trozos pegados: el segundo es el resto de otra frase, y su fecha también.
+      var c = x.match(/^(.{45,}?[a-záéíóúñ]{4,}[.])\s+(?=[a-záéíóúñ]{4,}\s)/); return (c && !/(aprox|incl|ej)[.]$/i.test(c[1]) ? c[1] : x).trim();
+    })
       .filter(function (x) { return x.length > 45 && x.length < 480 && /^[¿¡"“«(]?[A-ZÁÉÍÓÚÑ0-9]/.test(x) && /[.!?…"”»)]$/.test(x) && !/\.\.\.$/.test(x) && !MENU.test(x); });
   }
   // Las fechas escritas en una frase. Sin año, es la última vez que hubo ese día antes de publicarse.

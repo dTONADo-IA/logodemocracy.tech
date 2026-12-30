@@ -26,6 +26,7 @@ const err = (res, e) => res.status(e.status || 500).json({ error: e.message || '
 const sumarUso = id => ClioUsoIA.findOneAndUpdate({ userId: id, dia: hoyChile() }, { $inc: { n: 1 } }, { upsert: true, new: true });
 const contarUso = async req => (clavePropia.guardada() ? { n: 0, _id: null } : sumarUso(req.user._id));
 const conClave = require('../middlewares/cupoIA').conClaveO(null, async req => (await sumarUso(req.user._id)).n <= LIMITE_DIARIO_IA);
+const logros = { rapida: (...a) => require('../services/clio/logros').rapida(...a), fondo: (...a) => require('../services/clio/logros').fondo(...a) };
 const corto = (s, n) => String(s == null ? '' : s).slice(0, n);
 function limpiarSenado(x) {
   if (!x || typeof x !== 'object') return null;
@@ -429,7 +430,7 @@ router.post('/ia/analisis/:id', db, ...conIA(async (inv, b) => {
   if (!['borrador', 'devuelta'].includes(inv.estado)) throw Object.assign(new Error('Solo se puede analizar una investigación que estés editando.'), { status: 409 });
   const r = await analisis.analizar(inv.toObject(), b.documentos === true);
   // Se guarda aparte: si la persona siguió escribiendo mientras tanto, sus cambios no se pisan.
-  await Inv.updateOne({ _id: inv._id, userId: inv.userId }, { $set: { analisis: r } });
+  await Inv.updateOne({ _id: inv._id, userId: inv.userId }, { $set: { analisis: r } }); await logros.fondo({ user: { _id: inv.userId } }, inv.toObject(), r);
   return { analisis: { ...r, al_dia: true } };
 }));
 router.post('/ia/titulares/:id', db, ...conIA(async (inv, b) => ({ titulares: await analisis.titulares(inv.toObject(), b.evitar) })));
@@ -447,7 +448,7 @@ const conCupo = fn => [dbOpcional, optionalAuth, conClave, (req, res, next) => (
       devolver = () => ClioUsoIA.updateOne({ _id: u._id }, { $inc: { n: -1 } });
       if (u.n > LIMITE_DIARIO_IA) { await devolver(); return res.status(429).json({ error: 'Llegaste al límite diario de ayuda con IA en Clío. Mañana se renueva.', limite: true, ia: true }); }
     }
-    try { res.json(await fn(req.body || {})); } catch (e) { await devolver(); throw e; }
+    try { res.json(await fn(req.body || {}, req)); } catch (e) { await devolver(); throw e; }
   } catch (e) { err(res, e); }
 }];
 router.post('/rapida/partir', ...conCupo(b => require('../services/clio/rapida').partir(b.pregunta)));
@@ -473,7 +474,7 @@ router.post('/periodista/datos', dbOpcional, cupoLobby, async (req, res) => { tr
 router.post('/periodista/registros', dbOpcional, cupoSanciones, (req, res) => { try { res.json(require('../services/clio/periodista').registros(req.body || {})); } catch (e) { err(res, e); } });
 // La plata del Estado: Presupuesto Abierto y, con ticket, ChileCompra. No usa IA ni buscador.
 router.post('/periodista/dinero', dbOpcional, cupoLobby, async (req, res) => { try { res.json(await require('../services/clio/dinero').dinero(req.body || {})); } catch (e) { if (!e.status) { e = Object.assign(new Error('Presupuesto Abierto no respondió. Intenta de nuevo en un rato.'), { status: 502 }); } err(res, e); } });
-router.post('/periodista/paso', ...conCupo(b => require('../services/clio/periodista').paso(b)));
+router.post('/periodista/paso', ...conCupo(async (b, req) => { const r = await require('../services/clio/periodista').paso(b); if (b.paso === 'balance' && !b.prueba) await logros.rapida(req, b, r); return r; }));
 // Prueba de punta a punta: una persona simulada y un juez de otro modelo. Tareas fijas, no un acceso libre a la IA, y solo con clave propia: nadie más la paga.
 router.post('/ensayo', ...conCupo(b => { if (!clavePropia.guardada()) throw Object.assign(new Error('Esta prueba usa el crédito de tu propia clave de Groq. Guárdala en tu cuenta e intenta de nuevo.'), { status: 403, code: 'FALTA_CLAVE' }); return require('../services/clio/ensayo').tarea(b); }));
 // El hallazgo: una mesa de trabajo, con una sola tarea para la IA en cada petición.

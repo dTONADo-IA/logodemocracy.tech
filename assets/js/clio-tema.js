@@ -21,7 +21,7 @@ window.ClioTema = function (c) {
     return esChile(pais) ? '' : '<div class="ca-note cp-aviso"><span>País:</span> <b data-no-i18n>' + esc(c.pais.nombre(pais)) + '</b><p>Clío todavía no busca sola en este país. Te lleva a sitios internacionales y tú guardas lo que encuentres. No verás datos de Chile.</p></div>';
   }
   function direccion(f, pal) { return f.url.replace('{iso}', S.inv.pais || P.BASE).replace('{pais}', encodeURIComponent(c.pais.nombre(S.inv.pais))).replace('{q}', encodeURIComponent(String(pal || '').replace(/[,;]+/g, ' ').trim())); }
-  function fuente(id) { return (fuentes || []).concat(mundo).filter(function (f) { return f.id === id; })[0] || null; }
+  function fuente(id) { if (id === 'pegar') return PEGAR; return (fuentes || []).concat(mundo).filter(function (f) { return f.id === id; })[0] || null; }
   // Las sanciones se buscan solas si esa función está activa en el panel de control; si no, se abre el sitio oficial.
   function cargarFuentes() {
     if (fuentes) return Promise.resolve();
@@ -119,11 +119,11 @@ window.ClioTema = function (c) {
       '<div class="ca-fin"><a class="clio-btn" href="#contenido/inv/' + esc(i.id) + '">Crear contenido para redes</a>' + (editable() ? '<button class="clio-btn clio-btn--ghost" data-act="cerrar">Cerrar investigación</button>' : i.estado === 'cerrada' ? '<button class="clio-btn" data-act="reabrir">Reabrir para editar</button>' : '') + '</div>' + c.htmlParecidas() +
       '<div class="ca-tabs" role="tablist">' + b('exp', 'Preguntas') + b('vista', 'Panorama') + (M.activa() ? b('mapa', 'Mapa') : '') + b('nb', 'Cuaderno' + (n ? '<small>' + n + '</small>' : '')) + '</div>' + c.banda() + (tab === 'exp' || tab === 'nb' ? M.traer() : '') +
       '<div id="caPanel">' + (tab === 'nb' ? c.htmlCuaderno() : tab === 'vista' ? htmlPanorama(i) : tab === 'mapa' ? M.mapa(i) : htmlPreguntas(i)) + '</div>' + (tab === 'nb' ? '' : '<p class="ca-save" id="caSave" aria-live="polite"></p>') + '</div>';
-    ajustar();
+    ajustar(); Pega.avisar();
   }
   function hechoHtml(n, quitar) {
     return '<li><span class="ca-date">' + (n.fecha_fuente ? c.fecha(n.fecha_fuente) : 'sin fecha') + '</span><span data-no-i18n>' + esc(n.texto || '—') + '</span>' +
-      (n.url ? ' <a href="' + esc(/^https?:\/\//i.test(n.url) ? n.url : '#') + '" target="_blank" rel="noopener" data-no-i18n>' + esc(n.fuente || 'Fuente') + ' ↗</a>' : n.origen === 'documento' ? ' <strong>De un documento tuyo</strong>' : ' <strong>Falta el enlace</strong>') +
+      (n.url ? ' <a href="' + esc(/^https?:\/\//i.test(n.url) ? n.url : '#') + '" target="_blank" rel="noopener" data-no-i18n>' + esc(n.fuente || 'Fuente') + ' ↗</a>' : n.origen === 'documento' ? ' <strong>De un documento tuyo</strong>' : ' <span data-no-i18n>' + esc(n.fuente || '') + '</span> <strong>Por respaldar: falta el enlace</strong>') +
       (quitar && editable() ? ' <button class="ca-more" data-ct-quitar="' + esc(n.id) + '" aria-label="Quitar este hecho">Quitar</button>' : '') + '</li>';
   }
   var abiertos = {};   // preguntas cuyos hechos guardados están a la vista
@@ -138,23 +138,21 @@ window.ClioTema = function (c) {
         ? '<textarea class="ct-libre" rows="1" maxlength="240" data-ct-gq="' + k + '" aria-label="Pregunta">' + esc(p.texto) + '</textarea><div class="ca-actions"><button class="clio-btn" data-ct="listo">Listo</button>' + (i.guia.preguntas.length > 1 ? '<button class="clio-btn clio-btn--ghost" data-ct-borrar="' + esc(p.id) + '">Quitar la pregunta</button>' : '') + '</div>'
         : '<div class="ct-p-t"><h2 data-no-i18n>' + esc(p.texto) + '</h2>' + (ed ? '<button class="ca-more" data-ct-editar="' + esc(p.id) + '">Corregir</button>' : '') + '</div>') +
         (hs.length ? '<details class="ct-guardados" data-ct-g="' + esc(p.id) + '"' + (abiertos[p.id] ? ' open' : '') + '><summary class="ca-more">Guardados en tu cuaderno: ' + hs.length + '</summary><ul class="ct-hechos">' + hs.map(function (n) { return hechoHtml(n, true); }).join('') + '</ul></details>' : '<p class="ca-muted">Todavía sin hechos guardados.</p>');
-      if (ed) h += c.material().activa() ? c.material().chips(p, disp, chip, ab) + (ab ? htmlPanel(p) : '') : '<div class="ca-ex" role="group" aria-label="Dónde buscar">' + p.fuentes.map(function (id) { return chip(fuente(id)); }).join('') + '</div>' +
-        '<details class="ct-mas"' + (ab && p.fuentes.indexOf(ab) < 0 ? ' open' : '') + '><summary class="ca-more">Buscar en otra fuente</summary><div class="ca-ex">' + otras.map(chip).join('') + '</div></details>' +
-        (ab ? htmlPanel(p) : '');
+      if (ed) h += '<p class="ct-pego"><button class="clio-btn" type="button" data-ct-fuente="' + esc(p.id) + ':pegar" aria-expanded="' + (ab === 'pegar') + '">Pegar lo que encontré</button></p>' + (ab === 'pegar' ? htmlPanel(p) : '');
+      if (ed) h += c.material().activa() ? c.material().chips(p, disp, chip, ab) + (ab && ab !== 'pegar' ? htmlPanel(p) : '') : '<div class="ca-ex" role="group" aria-label="Dónde buscar">' + p.fuentes.map(function (id) { return chip(fuente(id)); }).join('') + '</div>' +
+        '<details class="ct-mas"' + (ab && ab !== 'pegar' && p.fuentes.indexOf(ab) < 0 ? ' open' : '') + '><summary class="ca-more">Buscar en otra fuente</summary><div class="ca-ex">' + otras.map(chip).join('') + '</div></details>' +
+        (ab && ab !== 'pegar' ? htmlPanel(p) : '');
       h += '</section>';
     });
     if (ed && i.guia.preguntas.length < 12) h += '<div class="ca-actions"><button class="clio-btn" data-ct="mas-pregunta">+ Agregar una pregunta</button></div>';
     return h;
   }
   var PERIODOS = [['90', 'Los últimos 3 meses'], ['240', 'Los últimos 8 meses'], ['fecha', 'Cerca de una fecha']];
-  // Abrir el sitio y anotar: es el camino cuando Clío no puede consultarlo sola, y una segunda vía cuando sí puede.
-  function aMano(f) {
-    return '<ol class="ct-pasos"><li><a class="clio-btn" href="' + esc(direccion(f, panel.palabras)) + '" target="_blank" rel="noopener">' + (esChile(S.inv.pais) ? 'Abrir el sitio oficial ↗' : 'Abrir el sitio ↗') + '</a></li><li>Busca ahí y vuelve a anotar lo que encontraste.</li></ol>' + (c.material().activa() ? '<p class="ca-help">Si es una página pública, también puedes pegar su enlace arriba, en «Agregar un enlace o un documento».</p>' : '') +
-        '<form id="ctAnotar"><label class="ca-lab" for="ctTx">Qué dice la fuente, con tus palabras</label><textarea id="ctTx" maxlength="2000" required></textarea>' +
-        '<label class="ca-lab" for="ctUrl">Enlace al documento o a la página</label><input type="url" id="ctUrl" maxlength="600" placeholder="https://…" required>' +
-        '<label class="ca-lab" for="ctFe">Fecha del documento (si la tiene)</label><input type="date" id="ctFe">' +
-        '<div class="ca-actions"><button class="clio-btn clio-btn--primary" type="submit">Guardar como hecho</button><button class="clio-btn clio-btn--ghost" type="button" data-ct="cerrar-panel">Cancelar</button></div></form>';
-  }
+  // Lo que la persona trae a mano (clio-pegar.js): el camino cuando Clío no puede consultar la fuente sola, y una segunda vía cuando sí puede.
+  var PEGAR = { id: 'pegar', nombre: 'Pegar lo que encontré', para: 'De cualquier página, documento o registro.' };
+  var Pega = window.ClioPegar({ esc: esc, root: root, inv: function () { return S.inv; }, panel: function () { return panel && panel.f ? panel : null; }, esChile: function () { return esChile(S.inv.pais); }, direccion: function (f) { return direccion(f, panel.palabras); }, fuentes: function () { return (fuentes || []).concat(mundo); }, fuente: fuente,
+    cerrar: function () { panel = null; repintar(); }, guardar: function (l) { var p = panel.p; l.forEach(sumarHecho); panel = null; abiertos[p] = true; repintar(); var d = document.getElementById('ct-' + p); if (d) d.scrollIntoView({ block: 'start' }); } });
+  function aMano(f) { return Pega.html(panel, f); }
   function htmlPanel(p) {
     var f = fuente(panel.f), h = '<div class="ca-nb-block" id="ctPanel"><h3>' + esc(f.nombre) + '</h3><p class="ca-muted">' + esc(f.para) + '</p>';
     if (!f.auto) {
@@ -355,11 +353,6 @@ window.ClioTema = function (c) {
   });
   root.addEventListener('click', function (ev) { var t = ev.target.closest('[data-ct-nombre]'), i = document.getElementById('ctPal'); if (!t || !i) return; i.value = t.getAttribute('data-ct-nombre'); i.form.querySelector('[type=submit]').click(); });
   root.addEventListener('submit', function (ev) {
-    if (ev.target.id === 'ctAnotar') {
-      ev.preventDefault();
-      var url = document.getElementById('ctUrl').value.trim(), tx = document.getElementById('ctTx').value.trim(); if (!tx || !/^https?:\/\//i.test(url)) return;
-      sumarHecho({ texto: tx, url: url, fuente: fuente(panel.f).nombre, fecha: document.getElementById('ctFe').value }); panel = null; repintar(); return;
-    }
     if (ev.target.id !== 'ctBuscar') return;
     ev.preventDefault();
     var p = panel, pal = document.getElementById('ctPal').value.trim(), fe = '', dias = 45; if (!pal && p.f !== 'cifras') return;
@@ -419,5 +412,5 @@ window.ClioTema = function (c) {
     }
   });
 
-  return { fuente: fuente, claves: claves, hoy: hoy, aItems: aItems, consulta: consulta, notaDe: notaDe, discItems: discItems, LIMITE: LIMITE, vTema: vTema, recibir: recibir, idioma: idioma, mesa: mesa, camposNota: camposNota, lectura: lectura, preparar: function () { panel = null; return cargarFuentes(); } };
+  return { fuente: fuente, claves: claves, hoy: hoy, aItems: aItems, consulta: consulta, notaDe: notaDe, discItems: discItems, LIMITE: LIMITE, vTema: vTema, recibir: recibir, idioma: idioma, mesa: mesa, camposNota: camposNota, lectura: lectura, preparar: function () { panel = null; return cargarFuentes().then(function () { var x = editable() && S.inv.guia && Pega.pendiente(); if (x && S.inv.guia.preguntas.some(function (p) { return p.id === x.p; }) && fuente(x.f)) panel = { p: x.p, f: x.f, palabras: x.f === 'pagos' || x.f === 'cifras' ? '' : claves(S.inv.guia.inquietud).join(', '), periodo: '240', fecha: '' }; }); } };
 };

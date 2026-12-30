@@ -65,7 +65,12 @@
       ins('sophia-tres', 'Tres razonamientos', 'Examinar tres textos con Sophia.', 'local')
     ] },
     { id: 'clio', nombre: 'Clío', url: '/pages/clio.html', insignias: [
-      ins('clio-primera', 'Primera investigación', 'Empezar una investigación sobre una ley.', 'local'),
+      ins('clio-primera', 'Primera investigación', 'Empezar una investigación, rápida o a fondo.', 'local'),
+      ins('clio-fuente-dura', 'Fuente dura', 'Apoyar una investigación en dos o más documentos oficiales.'),
+      ins('clio-otra-version', 'La otra versión', 'Incluir lo que responde la parte señalada, o un hecho en contra de tu hipótesis.'),
+      ins('clio-cambie', 'Cambié de opinión', 'Corregir tu conclusión después de un aviso de Clío, hasta que calce con tus piezas.'),
+      ins('clio-no-se', 'Dije lo que no sé', 'Escribir en tu conclusión qué falta por saber.'),
+      ins('clio-completa', 'Puzzle completo', 'Responder todas las preguntas, sin nada en tu conclusión que tus piezas no digan.'),
       ins('clio-enviada', 'Investigación compartida', 'Enviar una investigación a revisión para publicarla.', 'local')
     ] },
     { id: 'agora', nombre: 'Ágora', url: '/pages/agora.html', insignias: [
@@ -108,6 +113,8 @@
       '.ld-ins-toast p{margin:0}.ld-ins-n{font-size:15px;font-weight:700}.ld-ins-s{font-size:12.5px;color:var(--ld-muted,#666)}' +
       '.ld-ins-toast a{color:var(--ld-accent,#1f7a3f);font-weight:600;text-decoration:none}' +
       '@keyframes ld-ins-in{from{transform:translateY(16px);opacity:0}to{transform:none;opacity:1}}' +
+      // En el teléfono va arriba: abajo tapaba el botón de guardar.
+      '@media (max-width:700px){.ld-ins-toast{top:calc(10px + env(safe-area-inset-top));bottom:auto;left:10px;right:10px;max-width:none}}' +
       '@media (prefers-reduced-motion:reduce){.ld-ins-toast{animation:none}}';
     document.head.appendChild(s);
   }
@@ -132,7 +139,7 @@
     el.innerHTML = medalla(true) + '<div><p class="ld-ins-s">Nueva insignia</p><p class="ld-ins-n">' + i.nombre + '</p>' +
       '<a href="/pages/rey-filosofo.html#insignias">Ver mi progreso</a></div>';
     document.body.appendChild(el);
-    setTimeout(function () { el.remove(); siguiente(); }, 5200);
+    var listo = false, fin = function () { if (listo) return; listo = true; el.remove(); siguiente(); }; el.onclick = fin; setTimeout(fin, 5200);
   }
 
   // ───────── Otorgar en el navegador ─────────
@@ -235,7 +242,7 @@
     return null;
   }
 
-  window.LDInsignias = { avance: avance, catalogo: CATALOGO, porId: POR_ID, otorgar: otorgar, ganadas: ganadas, medalla: medalla, recargar: function () { cacheServidor = null; return ganadas(); } };
+  window.LDInsignias = { avance: avance, catalogo: CATALOGO, porId: POR_ID, otorgar: otorgar, ganadas: ganadas, medalla: medalla, recargar: function () { cacheServidor = null; return ganadas(); }, revisar: function () { cacheServidor = null; revisarNuevas(); } };
 
   observarFetch();
   function arrancar() { sincronizarPrincipia(); setTimeout(revisarNuevas, 1500); }

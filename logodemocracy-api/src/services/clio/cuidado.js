@@ -9,23 +9,27 @@ const textoDe = e => [e.que, e.cita, e.quien, e.texto].filter(Boolean).join(' ')
 
 /* ---------- palabras que la persona escribió y sus piezas no sostienen ---------- */
 const FUERTES = [
-  ['causa', /(?<!\p{L})(caus(?:ad[oa]s?|a|an|ó|aron|ando)|provoc(?:ad[oa]s?|a|an|ó|aron|ando)|por culpa de|debido a|gracias a|a ra[ií]z de|gener(?:a|an|ó|aron|ando)|ha(?:n)? llevado a|llev(?:ó|aron) a|desat(?:ó|aron|ando)|inyect(?:a|an|ó|ando))(?!\p{L})/iu],
-  ['culpa', /(?<!\p{L})(culpab\p{L}*|culpa(?! de)|manipul\p{L}*|corrup\p{L}*|ocult\p{L}*|encubr\p{L}*|esconde?\p{L}*|minti\p{L}*|mient(?:e|en|a|an)|enga[ñn]\p{L}*|c[óo]mplice\p{L}*|a prop[óo]sito|a sabiendas|estrat[ée]gic\p{L}*|arrastrad[oa]s?|envenen\p{L}*|negligen\p{L}*|fraude|coludid\p{L}*|abandon\p{L}*)(?!\p{L})/iu],
+  ['causa', /(?<!\p{L})(caus(?:ad[oa]s?|a|an|ó|aron|ando)|provoc(?:ad[oa]s?|a|an|ó|aron|ando)|por culpa de|debido a|gracias a|a ra[ií]z de|gener(?:a|an|ó|aron|ando)|ha(?:n)? llevado a|llev(?:ó|aron) a|consecuencias? (?:directas? )?de|se deben? a(?! (?:que se|m[áa]s tardar))|a causa de|desat(?:ó|aron|ando)|inyect(?:a|an|ó|ando))(?!\p{L})/iu],
+  ['culpa', /(?<!\p{L})(culpab\p{L}*|culpa(?! de)|manipul\p{L}*|corrup\p{L}*|ocult\p{L}*|encubr\p{L}*|esconde?\p{L}*|minti\p{L}*|mient(?:e|en|a|an)|enga[ñn]\p{L}*|c[óo]mplice\p{L}*|a prop[óo]sito|a sabiendas|estrat[ée]gic\p{L}*|arrastrad[oa]s?|envenen\p{L}*|negligen\p{L}*|inacci[óo]n|mal[ao] (?:gesti[óo]n|manejo|administraci[óo]n)|desidia|irresponsab\p{L}*|indolen\p{L}*|indiferen\p{L}*|(?:lo sab[ií]an?(?: todo)?|sab[ií]an? (?:todo|perfectamente)|no quiso|no quisieron|no les import\p{L}*)|robo|robar\p{L}*|desfalc\p{L}*|fraude|coludid\p{L}*|abandon\p{L}*)(?!\p{L})/iu],
   ['interes', /(?<!\p{L})(benefici(?:a|an|ó|aron|ando|ar)|favorec(?:e|en|ió|ieron|iendo|er)|a favor de las? (?:grandes )?empresas?)(?!\p{L})/iu],
   ['absoluto', /(?<!\p{L})(siempre|nunca|jam[áa]s|nadie|obviamente|claramente|est[áa] claro|sin duda|demuestran?|prueban|est[áa] probado|qued[óo] demostrado)(?!\p{L})/iu]
 ];
+// Entre dos acusaciones va primero la más dura: «documentos manipulados» importa más que «arrastrado».
+const DURA = /^(manipul|corrup|ocult|encubr|minti|mient|engan|fraude|rob|desfalc|coludid|complice|a sabiendas|a proposito|lo sabia|sabian? |negligen|inaccion|mal[ao] )/;
 const raizDe = w => plano(w).split(' ').sort((a, b) => b.length - a.length)[0].slice(0, 6);
 function excesos(texto, piezas) {
   const hay = plano(piezas.map(textoDe).join(' ')), out = [];
-  for (const [clase, r] of FUERTES) for (const m of String(texto || '').matchAll(new RegExp(r.source, 'giu'))) {
+  for (const [clase, r] of FUERTES) { const v = []; for (const m of String(texto || '').matchAll(new RegExp(r.source, 'giu'))) {
     // «No está probado que lo causara» es cuidado, no exageración.
     const antes = plano(String(texto).slice(Math.max(0, m.index - 45), m.index)); if (/(^|\s)(no|ni|sin) $/.test(antes) || /(neg(o|ando|aron|ar)|niega|niegan|descart[a-z]*|rechaz[a-z]*|desmint[a-z]*|desmient[a-z]*)( [a-z]+){0,3} $/.test(antes) || /(no (se sabe|esta probad|prueba|puedo|queda claro)|falta (saber|probar)|podria|habria|quizas|tal vez|sospecho|sospecha|si |creo que)[^.]*$/.test(antes)) continue;
-    if (!hay.includes(raizDe(m[1]))) { out.push({ clase, palabra: m[1].toLowerCase() }); break; }
+    const w = m[1].toLowerCase(), esta = clase === 'culpa' && w.includes(' ') ? hay.includes(plano(w)) : hay.includes(raizDe(w)); if (!esta && !v.some(x => raizDe(x) === raizDe(w))) v.push(w);
+    }
+    if (!v.length) continue; const peso = w => (clase === 'culpa' ? (DURA.test(plano(w)) ? 0 : 1) : clase === 'causa' && /^inyect/.test(w) ? 1 : 0); v.sort((a, b) => peso(a) - peso(b)); out.push({ clase, palabra: v[0], ...(clase === 'culpa' && v[1] ? { otra: v[1] } : {}) });
   }
   return out;
 }
 const PREGUNTA = { causa: '¿Qué pieza muestra que una cosa llevó a la otra? Que pasen cerca no lo prueba.', culpa: 'Es una acusación: si es tu sospecha, dilo así, o busca la pieza que la pruebe.', interes: '¿Qué pieza muestra quién ganó y cuánto?', absoluto: '¿Alcanzan tus piezas para decirlo con tanta seguridad?' };
-const deExceso = (x, que = 'piezas') => `Escribiste «${x.palabra}», y ninguna de tus ${que} lo dice. ${PREGUNTA[x.clase]}`.replace('ninguna de tus hechos', 'ninguno de tus hechos');
+const deExceso = (x, que = 'piezas') => `Escribiste «${x.palabra}»${x.otra ? ` y «${x.otra}»` : ''}, y ninguna de tus ${que} lo dice. ${PREGUNTA[x.clase]}`.replace('ninguna de tus hechos', 'ninguno de tus hechos');
 
 /* ---------- «falta un dato» que ya está ---------- */
 const FALTA = /(?<!\p{L})(falta\p{L}*|no (?:hay|se (?:presenta|indica|menciona|incluye|sabe|entrega|muestra|especifica|precisa|detalla|aclara|establece)n?|incluyes?|tienes|consta|existe|aparecen?|cuentas?)|sin (?:datos?|informaci[óo]n|evidencia|mediciones|cifras)|ausencia de|carece)(?!\p{L})/iu;
@@ -173,7 +177,29 @@ function soloAnio(t, piezas) {
 const noticiaBien = (t, piezas) => (piezas.length && piezas.every(e => /oficial|registro|estudio/.test(e.clase || '')) ? t.replace(/(?<!\p{L})(una) noticia(?! (?:de|publicada en|en) (?:prensa|\p{Ll}+\.(?:cl|com)))/giu, '$1 publicación') : t);
 /* ---------- decir que no se sabe de dónde viene algo que varias piezas nombran ---------- */
 function niegaLoNombrado(t, piezas) {
-  return String(t || '').split(/(?<=[.;!?])\s+|,? (?:pero|aunque) /).some(f => /(?<!\p{L})(?:no se (?:indica|confirma|menciona|sabe|especifica|precisa|aclara|establece|detalla)\p{L}*|sin (?:especificar|indicar|precisar|aclarar|detallar)|falta (?:indicar|especificar|aclarar))/iu.test(f) && /(?<!\p{L})(fuente|origen|prov(?:en|ien)\p{L}*|viene de|v[ií]ncul\p{L}*|relaci[oó]n\p{L}*|conexi[oó]n|responsab\p{L}*)(?!\p{L})/iu.test(f) && (f.match(/\p{Lu}\p{Ll}+(?: \p{Lu}\p{Ll}+)+/gu) || []).some(n => piezas.filter(p => textoDe(p).includes(n)).length > 1));
+  return String(t || '').split(/(?<=[.;!?])\s+|,? (?:pero|aunque) /).some(f => /(?<!\p{L})(?:no se (?:indica|confirma|menciona|sabe|especifica|precisa|aclara|establece|detalla|demuestra|prueba|muestra|acredita|presenta evidencia|dispone de|cuenta con|tiene evidencia)\p{L}*|no (?:hay|existen?|tienes|demuestran?|prueban?|confirman?|muestran?|consta)(?!\p{L})|sin (?:especificar|indicar|precisar|aclarar|detallar)|falta (?:indicar|especificar|aclarar))/iu.test(f) && /(?<!\p{L})(fuente|origen|prov(?:en|ien)\p{L}*|viene de|v[ií]ncul\p{L}*|relaci[oó]n\p{L}*|conexi[oó]n|responsab\p{L}*)(?!\p{L})/iu.test(f) && (f.match(/\p{Lu}\p{Ll}+(?: \p{Lu}\p{Ll}+)+/gu) || []).some(n => piezas.filter(p => textoDe(p).includes(n)).length > 1));
 }
+/* ---------- lo que el texto agrega sin que la pieza lo diga ---------- */
+// «El director de Junaeb, integrante de la comisión que lo investiga» y «según indicó el general de la ENAP»: ninguna pieza lo decía (29 de diciembre de 2026).
+const PAPEL = '(?:integrante|miembro|vocer[oa]|representante|due[ñn][oa]|fundador|fundadora|testigo|abogad[oa]|soci[oa]|funcionari[oa]|expert[oa]|autor|autora|responsable|encargad[oa]|parte)', INDICA = '(?:indic[óo]|se[ñn]al[óo]|inform[óo]|explic[óo]|dijo|afirm[óo]|sostuvo|declar[óo]|asegur[óo]|coment[óo]|advirti[óo])';
+const HABLA_BASE = /(?<!\p{L})(indic|se[ñn]al|inform[óo]|informan|explic|dij|dice|afirm|sost|declar|asegur|coment|advirt|critic|respond|recalc|plante|expres|manifest|:\s*[«"“])/iu;
+function sinAgregados(t, base, medios = '') {
+  const b = plano(base), m = plano(medios);
+  t = String(t).replace(new RegExp(`, (${PAPEL}) (?:de|del|en) [^,.;]{3,110}(,|(?=[.;]))`, 'giu'), (todo, p, fin) => (b.includes(plano(p).slice(0, 6)) ? todo : ''));
+  if (!HABLA_BASE.test(base)) t = t.replace(new RegExp(`,? seg[úu]n (?:lo )?${INDICA} ([^,.;]{3,90})(?=[,.;]|$)`, 'giu'), (todo, q) => ((plano(q).match(/[a-zñ]{5,}/g) || []).some(w => m.includes(w.slice(0, 6))) ? todo : ''));
+  return t.replace(new RegExp('(?<!\\p{L})(p)asado el (?=\\d{1,2} de (?:' + MES + '))', 'giu'), 'el ').replace(/,\s*,/g, ',').replace(/ {2,}/g, ' ').trim();
+}
+const agrega = (t, base, medios) => sinAgregados(t, base, medios) !== String(t).replace(/ {2,}/g, ' ').trim();
+/* ---------- lo que quedó fuera y pesa ---------- */
+// Teresa armó seis piezas sobre ENAP y dejó fuera los cargos gravísimos de la Superintendencia. Clío no le dijo nada.
+const PESA = /(?<!\p{L})(formul\p{L}* (?:\p{L}+ ){0,2}cargos|sanci[oó]n\p{L}*|mult(?:a|as|[oó]|aron)|clausur\p{L}*|paraliz\p{L}*|conden[oó]\p{L}*|formaliz\p{L}*)(?!\p{L})/iu, COMUN = /^(chile|santiago|ministerio|superintendencia|camara|senado|medio|ambiente|gobierno|estado|universidad|direccion|registro|comision|nacional|publico|publica|salud|documento|segun|noticia|estudio|desde|sobre|region|regional|congreso|programa|servicio|sistema|central|general|diputad\p{L}*|sma|uta|utm)$/u;
+const actores = t => [...new Set((String(t).match(/(?<![.«"“]\s?)(?:\p{Lu}{3,}|\p{Lu}\p{Ll}{3,})(?!\p{L})/gu) || []).map(plano).filter(w => !COMUN.test(w)))];
+function fueraQuePesa(hilo, fuera, veo = '') {
+  const n = {}; hilo.forEach(e => actores(textoDe(e)).forEach(w => { n[w] = (n[w] || 0) + 1; })); const mios = Object.keys(n).filter(w => n[w] > 1), v = plano(veo + ' ' + hilo.map(textoDe).join(' '));
+  return fuera.filter(e => /oficial|registro/.test(e.clase || '') && !/reuni[oó]/i.test(e.que || '') && PESA.test(textoDe(e)) && mios.some(w => plano(textoDe(e)).includes(w))).filter(e => { const p = plano(textoDe(e).match(PESA)[0]).split(' ').pop().slice(0, 5); return !hilo.some(h => plano(textoDe(h)).includes(p)); }).sort((a, b) => String(b.ini).localeCompare(String(a.ini)))[0] || null;
+}
+/* ---------- una frase para redes tiene que contar algo ---------- */
+// «Medidas Quintero, Puchuncaví y Concón» es un título de carpeta, no una frase.
+const cuentaAlgo = t => (String(t).replace(/^[¿¡«"“]*\p{Lu}\p{Ll}+/u, w => w.toLowerCase()).match(/(?<!\p{L})\p{Ll}{4,}(?!\p{L})/gu) || []).filter(w => !/^(sobre|para|entre|desde|hasta|este|esta|como)$/.test(w)).length > 2;
 const y = l => (l.length < 2 ? l.join('') : l.slice(0, -1).join(', ') + ' ni ' + l[l.length - 1]);
-module.exports = { cargosBien, cargoAjeno, documentoBien, sinMarcas, alReves, compartido, UNION, CAUSA, unir, cercanas, cabal, soloAnio, noticiaBien, niegaLoNombrado, redaccion, dudaDeMas, entera, sinRespaldo, ni: y, excesos, deExceso, yaEsta, fechasBien, leyAjena, frases };
+module.exports = { sinAgregados, agrega, fueraQuePesa, cuentaAlgo, PESA, cargosBien, cargoAjeno, documentoBien, sinMarcas, alReves, compartido, UNION, CAUSA, unir, cercanas, cabal, soloAnio, noticiaBien, niegaLoNombrado, redaccion, dudaDeMas, entera, sinRespaldo, ni: y, excesos, deExceso, yaEsta, fechasBien, leyAjena, frases };
