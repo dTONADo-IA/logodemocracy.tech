@@ -128,6 +128,7 @@ async function buscarPrensa({ terminos, fecha, dias = 45, permitirTavily = async
       const vistos = new Set();
       const hallados = (await buscarTavily(terminos, desde, hasta))
         .filter(a => a.titulo && /^https?:\/\//.test(a.url || '') && deMedioChileno(a.medio))                 // solo medios de la lista
+        .filter(a => !/elpais\.com$/.test(a.medio) || a.medio === 'elpais.com' && (/\/chile\//.test(a.url) || /chile/i.test(a.titulo + ' ' + a.extracto)))   // El País de España: solo lo que trata de Chile
         .filter(a => !vistos.has(a.url) && vistos.add(a.url));
       await fecharArticulos(hallados);
       const articulos = hallados.filter(a => !a.fecha || (a.fecha >= desde && a.fecha <= hasta))               // fecha dentro del período

@@ -311,8 +311,9 @@ const ORIGEN = /(?<!\p{L})((tiene|tuvo|tienen|tuvieron) (como|su) origen|se orig
 function origen(e) { if (e.publicada) return false; const m = e.cita.match(ORIGEN), y = e.cita.indexOf(e.ini.slice(0, 4)); return !!m && y > m.index; }
 const TIPOS = ['inicio', 'aviso', 'accion', 'version', 'estudio', 'dicho', 'hecho'];
 const CLASES = { oficial: 'documento oficial', registro: 'registro público', estudio: 'estudio', ong: 'organización social', prensa: 'prensa' };
-const eventosDe = l => H._eventosDe(l, TIPOS, 400, 60).map(e => { const o = l.find(x => x && x.id === e.id); return { ...e, que: limpio(o.que, 240), clase: Object.hasOwn(CLASES, String(o.clase)) ? o.clase : 'prensa', medio: limpio(o.medio, 80) }; });
-const linea = (e, n = 260) => `${e.id} [${e.publicada || e.anio || e.mes || /registro/.test(e.clase) ? '' : 'fecha del hecho: '}${e.publicada || e.anio || e.mes || /registro/.test(e.clase) ? cuando(e) : cuando(e).replace(/^el /, '')}; ${e.medio}; ${CLASES[e.clase]}] ${e.que ? corta(e.que, 220) + (junto(e.cita) === junto(e.que) ? '' : '. «' + corta(e.cita, n) + '»') : corta(e.cita, n)}`;
+const Fiel = require('./fiel');
+const eventosDe = l => H._eventosDe(l, TIPOS, 400, 60).map(e => { const o = l.find(x => x && x.id === e.id); return { ...e, que: limpio(o.que, 240), clase: Object.hasOwn(CLASES, String(o.clase)) ? o.clase : 'prensa', medio: limpio(o.medio, 80), op: !!o.op || Fiel.esOpinion({ que: o.que }) }; });
+const linea = (e, n = 260) => `${e.id} [${e.publicada || e.anio || e.mes || /registro/.test(e.clase) ? '' : 'fecha del hecho: '}${e.publicada || e.anio || e.mes || /registro/.test(e.clase) ? cuando(e) : cuando(e).replace(/^el /, '')}; ${e.medio}; ${e.op ? 'COLUMNA DE OPINIÓN' : CLASES[e.clase]}] ${e.que ? corta(e.que, 220) + (junto(e.cita) === junto(e.que) ? '' : '. «' + corta(e.cita, n) + '»') : corta(e.cita, n)}`;
 const HABLA = /(?<!\p{L})(se[ñn]al|asegur|expli|atribu|sostuv|sostien|indic|afirm|nieg|neg[óo]|respond|respuesta|inform|aclar|dij|dice|plante|coment|recalc|reiter|detall|anunci|acat|reconoc|disculp|descart|argument|aleg|defiend|respald|desmient|justific|admit|pid)|:\s*[«"“]/iu;
 
 const COMPRA = /^(cenabast|central (nacional )?de abastecimiento|junaeb|junji|fonasa|minsal|minvu|mop|serviu|sence|indap|gendarmer[ií]a|chilecompra)/i;
@@ -387,12 +388,12 @@ function literal(e) {
 function leerRedactar(j, hilo, tema) {
   if (!j || !Array.isArray(j.parrafos)) return null; const por = Object.fromEntries(hilo.map(e => [e.id, e])), usadas = new Set(), out = [], dos = Calce.dosProyectos(hilo);
   for (const p of j.parrafos.slice(0, 12)) {
-    const crudo = Cuidado.cabal(Cuidado.sinMarcas(p && p.texto), 900), ids = [...new Set((Array.isArray(p && p.piezas) ? p.piezas : []).map(String))].filter(i => por[i]); if (!ids.length) continue; const suyas = ids.map(i => por[i]), dePiezas = suyas.map(e => [e.que, e.cita, e.quien].join(' ')).join(' '); let t = Cuidado.cargosBien(Cuidado.documentoBien(Cuidado.redaccion(Cuidado.noticiaBien(Cuidado.soloAnio(Cuidado.fechasBien(crudo, suyas) || '', suyas), suyas)), suyas), dePiezas); t = Cuidado.conAnio(Cuidado.sinAgregados(t, dePiezas, suyas.map(e => e.medio).join(' ')), String(suyas[0].ini).slice(0, 4));
+    const crudo = Cuidado.cabal(Cuidado.sinMarcas(p && p.texto), 900), ids = [...new Set((Array.isArray(p && p.piezas) ? p.piezas : []).map(String))].filter(i => por[i]); if (!ids.length) continue; const suyas = ids.map(i => por[i]), dePiezas = suyas.map(e => [e.que, e.cita, e.quien].join(' ')).join(' '); let t = Cuidado.cargosBien(Cuidado.documentoBien(Cuidado.redaccion(Cuidado.noticiaBien(Cuidado.soloAnio(Cuidado.fechasBien(crudo, suyas) || '', suyas), suyas)), suyas), dePiezas); t = Cuidado.conAnio(Cuidado.sinAgregados(t, dePiezas, suyas.map(e => e.medio).join(' ')), String(suyas[0].ini).slice(0, 4)); t = Fiel.nombreEntero(Fiel.lugarBien(t, dePiezas), dePiezas);
     // Dos proyectos distintos no se cuentan como uno.
     if (dos && ids.includes(dos.mensaje.id) && !/otro proyecto|mensaje/i.test(t)) t = t.replace(/(?<!\p{L})(?:el|un|este|ese) proyecto(?: de ley)?(?!\p{L})/iu, 'otro proyecto de ley, enviado por el Presidente,');
     // Se revisa contra las piezas que dice citar: ni un número, ni un nombre, ni una acusación de más.
     const base = [tema].concat(ids.map(i => { const e = por[i]; return [e.que, e.cita, e.quien, e.medio].concat(e.anio ? e.ini.slice(0, 4) : [enChile(e.ini), e.ini.replace(/-/g, ' ')]).join(' '); })).join(' '), citas = ids.map(i => por[i].cita + ' ' + por[i].que).join(' ');
-    const bien = t.length > 40 && !/…/.test(t) && !Cuidado.dudaDeMas(t, citas) && !/(?<!\p{L})E\d{1,3}(?!\p{L})/u.test(t) && !ajenos(t, base) && !cifraAjena(t, base) && !reparo(t, conSiglas(base)) && !culpa(t, base) && !PROHIBIDAS.test(t) && !acusa(t, base) && !deduce(t) && !Cuidado.cargoAjeno(t, dePiezas) && !(Cuidado.CAUSA.test(t) && !Cuidado.CAUSA.test(citas)) && !ids.slice(1).some(i => /^(pero|al mismo tiempo)$/.test(por[i].une)) && !Cuidado.leyAjena(t, ids.map(i => por[i])) && !(CUIDADO.test(citas) && !CUIDADO.test(t));
+    const bien = t.length > 40 && !/…/.test(t) && !Cuidado.dudaDeMas(t, citas) && !/(?<!\p{L})E\d{1,3}(?!\p{L})/u.test(t) && !ajenos(t, base) && !cifraAjena(t, base) && !reparo(t, conSiglas(base)) && !culpa(t, base) && !PROHIBIDAS.test(t) && !acusa(t, base) && !deduce(t) && !Cuidado.cargoAjeno(t, dePiezas) && !(Cuidado.CAUSA.test(t) && !Cuidado.CAUSA.test(citas)) && !ids.slice(1).some(i => /^(pero|al mismo tiempo)$/.test(por[i].une)) && !Cuidado.leyAjena(t, ids.map(i => por[i])) && !(CUIDADO.test(citas) && !CUIDADO.test(t)) && !Cuidado.frases(t).some(f => Fiel.pierdeVoz(f, citas) || Fiel.alReves(f, citas)) && !(suyas.some(e => e.op) && !/opin|columna/i.test(t));
     const nuevas = ids.filter(i => !usadas.has(i)); if (!bien && !nuevas.length) continue; ids.forEach(i => usadas.add(i));
     out.push(bien ? { texto: punto(t), piezas: ids } : { texto: nuevas.map(i => literal(por[i])).join(' '), piezas: nuevas, literal: true });
   }
@@ -424,7 +425,9 @@ ${solo ? '- Escribe un párrafo por cada pieza, con palabras propias. Un intento
 - «fecha del hecho» es el día en que ocurrió, no la fecha del documento. No escribas esa etiqueta.
 - No agregues qué papel tiene alguien ni quién lo dijo si la pieza no lo dice: que alguien hable ante una comisión no significa que la integre.
 - No empieces los párrafos con «Después»: la fecha ya lo muestra.
-- Usa «presunto», «habría» o «podría» solo si la pieza lo dice.
+- Usa «presunto», «habría» o «podría» solo si la pieza lo dice. Si la pieza dice que alguien «aseguró», «denunció», «busca» o «propone» algo, mantenlo: no lo cuentes como un hecho.
+- Una COLUMNA DE OPINIÓN es lo que piensa su autor: escribe «en una columna de opinión de…».
+- Presenta a cada persona con su nombre completo y su cargo, si la pieza los trae.
 - Di quién lo dice y cuándo. Si dice «en una noticia del…» o «en una publicación oficial del…», esa es la fecha en que se publicó, no la del hecho: escribe «según una noticia del…» o «según una publicación del…». Un organismo público no publica noticias: publica documentos. Si la pieza solo trae el año, escribe solo el año. Nunca escribas que el hecho ocurrió ese día. Los números, nombres y fechas van tal como están. Conserva «presunto», «habría» y «podría».
 - Al final te digo cómo unió la persona cada pieza con la anterior. Esas marcas son para ti: no las copies ni uses paréntesis. «pero»: cuéntalas como un contraste («sin embargo», «en cambio»). «al mismo tiempo»: di que coinciden. «después»: sigue el orden. «por eso»: cuenta una y después la otra, sin escribir que una causó la otra.
 - No incluyas lo que ella piensa: eso va aparte, con sus palabras. No uses ids en el texto.
@@ -489,33 +492,58 @@ const ABRE = /^(una?|el|la|los|las|lo|en|por|qu[eé]|qui[eé]n(es)?|c[oó]mo|cu[
 const abreBien = (t, base) => { const w = (t.match(/[\p{L}\d]+/u) || [''])[0]; return ABRE.test(w) || contiene(base, w) || !/^\p{Lu}/u.test(w); };
 // Sin el nombre del portal al final ni paréntesis dobles: «… - Pontificia Universidad Católica de Chile», «(Comisión Nacional de Energía (Cne))».
 const Mayuscula = t => String(t || '').replace(/\s+[|–-]\s+(?=[^|–-]{4,60}$)(?:Pontificia|Universidad|Diario|Radio|Ministerio|Noticias|Nacional|CNN|EL PA[IÍ]S|La Tercera|BioBio|Emol|T13)[^|–-]*$/u, '').replace(/ \([A-Z][A-Za-z]{1,6}\)\)/g, ')').replace(/Camara de Diputados/g, 'Cámara de Diputados').replace(/^([¿¡«"“]*)(\p{Ll})/u, (m, a, l) => a + l.toUpperCase());
+// Por qué una frase no puede ir a redes, o vacío si puede. Se revisa contra SU pieza: sin cifras, nombres ni certezas que ella no traiga.
+function reparoGancho(t, e, tema, largo = 141) {
+  const base = conSiglas([tema, sabida(e), enChile(e.ini)].join(' ')), cita = e.cita + ' ' + e.que;
+  return t.length < 19 || t.length >= largo || /…/.test(t) ? 'largo' : Cuidado.fechasBien(t, [e]) !== t ? 'fecha' : Cuidado.dudaDeMas(t, e.que + ' ' + e.cita) ? 'duda' : Cuidado.leyAjena(t, [e]) ? 'ley' : !sana(t, base) ? 'dato' : !abreBien(t, base) || ajenos(t, base) ? 'nombre' : deduce(t) ? 'deduce' : CUIDADO.test(cita) && !CUIDADO.test(t) && !/\?$/.test(t) ? 'cuidado'
+    : Fiel.pierdeVoz(t, cita) ? 'dicho' : Fiel.alReves(t, cita) ? 'quien' : Fiel.hueca(t) ? 'hueca' : e.op && !/opin|columna|seg[úu]n/i.test(t) ? 'opinion' : /(incre[ií]ble|esc[áa]ndalo|impactante|no vas a creer|urgente)/i.test(t) ? 'exagera' : '';
+}
+const limpiaGancho = (x, e) => Mayuscula(Fiel.nombreEntero(Fiel.lugarBien(Cuidado.soloAnio(limpio(x, 190).replace(/#\S+/g, '').trim(), [e]), e.que + ' ' + e.cita), e.que + ' ' + e.cita));
+// La frase de la pieza, tal cual, cuando la de la IA no sirve. Se prefiere la que trae el dato.
+function textual(e) {
+  if (e.op) return '';   // la frase de una columna, sola en una imagen, se lee como un hecho
+  const l = [e.que, Fiel.potencia(e).frase].concat(Cuidado.frases(e.cita)).map(t => Cuidado.entera(String(t || '').replace(/^Documento de [^:]{3,70}: /, '').replace(/^[#\s«]+|[»\s]+$/g, '')).replace(/[.\s]+$/, '')), bien = t => t.length > 24 && t.length < 171 && !/…|#|^Documento de |^Ingreso del proyecto|^Bolet[ií]n/.test(t) && t !== t.toUpperCase() && Cuidado.cuentaAlgo(t) && !Fiel.hueca(t);
+  const v = l.filter(bien).map(t => ({ t, n: Fiel.potencia({ que: t, cita: '' }).n })).sort((a, b) => b.n - a.n)[0]; return v ? Mayuscula(v.t) : '';
+}
 function leerDestacar(j, hilo, tema) {
-  if (!j || !Array.isArray(j.destacados)) return null; const por = Object.fromEntries(hilo.map(e => [e.id, e])), usadas = new Set(), out = [];
+  if (!j || !Array.isArray(j.destacados)) return null; const por = Object.fromEntries(hilo.map(e => [e.id, e])), usadas = new Set(), out = [], motivo = (x, base) => { const p = limpio(x, 180); return p.length > 14 && sana(p, base) ? p : ''; };
   for (const d of j.destacados.slice(0, 6)) {
-    const e = por[String(d && d.pieza)]; if (!e || usadas.has(e.id)) continue; const base = conSiglas([tema, sabida(e), enChile(e.ini)].join(' ')), t = Mayuscula(Cuidado.soloAnio(limpio(d.gancho, 150).replace(/#\S+/g, '').trim(), [e])), por_ = limpio(d.porque, 180);
-    // El gancho se revisa contra SU pieza: sin cifras, nombres ni certezas que ella no traiga.
-    const bien = t.length > 18 && t.length < 141 && Cuidado.fechasBien(t, [e]) === t && !Cuidado.dudaDeMas(t, e.que + ' ' + e.cita) && !/…/.test(t) && !Cuidado.leyAjena(t, [e]) && sana(t, base) && abreBien(t, base) && !ajenos(t, base) && !deduce(t) && !(CUIDADO.test(e.cita + ' ' + e.que) && !CUIDADO.test(t) && !/\?$/.test(t)) && !/(incre[ií]ble|esc[áa]ndalo|impactante|no vas a creer|urgente)/i.test(t);
-    usadas.add(e.id); out.push({ ficha: e.id, gancho: bien ? t : Mayuscula(corta(e.que || e.cita, 130)), literal: !bien, porque: por_.length > 14 && sana(por_, base) ? por_ : '' }); if (out.length > 2) break;
+    // Dos piezas: cada mitad se revisa contra la suya, y el programa las une con sus fechas. Nadie dice que una causó la otra.
+    if (d && Array.isArray(d.dos)) {
+      const m = d.dos.slice(0, 2).map(x => ({ e: por[String(x && x.pieza)], x })).filter(x => x.e).map(x => ({ e: x.e, t: limpiaGancho(x.x.dice, x.e) })); if (m.length < 2 || m[0].e.id === m[1].e.id || out.some(o => o.fichas) || !Fiel.comparten(m[0].e, m[1].e) || m.some(x => reparoGancho(x.t, x.e, tema, 111) || Cuidado.CAUSA.test(x.t) || /\?/.test(x.t))) continue;
+      const u = Fiel.juntar(...m); if (u.texto.length > 260) continue; out.push({ ficha: u.fichas[0], fichas: u.fichas, partes: m.map(x => ({ ficha: x.e.id, t: x.t })), gancho: u.texto, literal: false, porque: motivo(d.porque, conSiglas([tema].concat(m.map(x => sabida(x.e))).join(' '))) }); continue;
+    }
+    const e = por[String(d && d.pieza)]; if (!e || usadas.has(e.id)) continue; const t = limpiaGancho(d.gancho, e), bien = !reparoGancho(t, e, tema), tx = bien ? t : textual(e); if (!tx) continue;
+    usadas.add(e.id); out.push({ ficha: e.id, gancho: tx, literal: !bien, porque: motivo(d.porque, conSiglas([tema, sabida(e)].join(' '))) });
   }
-  return out.length ? { destacados: out } : null;
+  return out.length ? { destacados: out.slice(0, 5) } : null;
 }
 async function destacar(b) {
-  const fin = Date.now() + 54000, r = await destacarUna(b, fin - 14000), hilo = hiloDe(b), por = Object.fromEntries(hilo.map(e => [e.id, e])), D = r.destacados, L = D.filter(d => !d.literal);
-  const ok = await fieles(L.map(d => ({ base: sabida(por[d.ficha]), t: d.gancho })), fin); L.forEach((d, i) => { if (!ok || !ok[i]) { d.gancho = Mayuscula(corta(Cuidado.entera(String(por[d.ficha].que || por[d.ficha].cita).replace(/^Documento de [^:]{3,70}: /, '')), 130)); d.literal = true; d.porque = ''; } });
-  // Una frase cortada a la mitad no va en una imagen, si hay otra mejor.
-  const enteros = D.filter(d => !/…$|^Documento de |^Ingreso del proyecto/.test(d.gancho) && Cuidado.cuentaAlgo(d.gancho));
-  // Si quedaron menos de tres, se completa con titulares de sus piezas, tal como están.
-  hilo.forEach(e => { const t = String(e.que || ''); if (enteros.length < 3 && !enteros.some(d => d.ficha === e.id) && t.length > 25 && t.length < 131 && !/…|^Documento de |^Ingreso del proyecto|^Bolet[ií]n/.test(t) && t !== t.toUpperCase() && Cuidado.cuentaAlgo(t)) enteros.push({ ficha: e.id, gancho: Mayuscula(t), literal: true, porque: '' }); });
-  return { destacados: (enteros.length ? enteros : D.slice(0, 1)).sort((x, y) => x.literal - y.literal) };
+  const fin = Date.now() + 54000, hilo = hiloDe(b); if (!hilo.length) throw mal('Pon al menos una pieza en tu puzzle.');
+  const r = await destacarUna(b, fin - 14000).catch(e => { if (e.data && e.data.motivo || [429, 403].includes(e.status)) throw e; return { destacados: [] }; }), por = Object.fromEntries(hilo.map(e => [e.id, e])); let D = r.destacados;
+  // Un segundo lector revisa cada frase, y cada mitad por separado. Lo que no pasa vuelve a la frase original de la pieza, o no sale.
+  const L = D.filter(d => !d.literal).flatMap(d => (d.partes || [{ ficha: d.ficha, t: d.gancho }]).map(p => ({ d, ...p }))), ok = await fieles(L.map(x => ({ base: sabida(por[x.ficha]), t: x.t })), fin), mal_ = new Set(L.filter((x, i) => !ok || !ok[i]).map(x => x.d));
+  D = D.filter(d => !(mal_.has(d) && d.partes)).map(d => { if (!mal_.has(d)) return d; const t = textual(por[d.ficha]); return t ? { ...d, gancho: t, literal: true, porque: '' } : null; }).filter(Boolean);
+  // La joya no se pierde: si la pieza con el dato más potente quedó fuera de la elección, entra con sus propias palabras.
+  const F = hilo.map(e => ({ e, n: Fiel.potencia(e).n })).sort((x, y) => y.n - x.n), esta = id => D.some(d => d.ficha === id || (d.fichas || []).includes(id)), top = F[0];
+  if (top && top.n >= 4 && !esta(top.e.id)) { const t = textual(top.e); if (t) D.unshift({ ficha: top.e.id, gancho: t, literal: true, porque: '' }); }
+  F.forEach(({ e }) => { if (D.length < 3 && !esta(e.id) && !e.op) { const t = textual(e); if (t) D.push({ ficha: e.id, gancho: t, literal: true, porque: '' }); } });
+  // Primero lo que más pesa. Entre iguales, el orden de la IA. La de dos piezas vale lo que su mejor mitad y un poco más.
+  const pesa = d => (d.fichas ? Math.max(...d.fichas.map(i => Fiel.potencia(por[i]).n)) + 1.5 : Fiel.potencia(por[d.ficha]).n) - (d.literal ? .5 : 0); D = D.map((d, i) => ({ d, i, n: pesa(d) })).sort((x, y) => (y.n + (y.i ? 0 : .4)) - (x.n + (x.i ? 0 : .4)) || x.i - y.i).map(x => x.d);
+  if (!D.length) { const t = hilo.map(e => ({ e, t: textual(e) })).find(x => x.t) || { e: hilo[0], t: Mayuscula(corta(hilo[0].que || hilo[0].cita, 130)) }; D = [{ ficha: t.e.id, gancho: t.t, literal: true, porque: '' }]; }
+  const dos = D.find(d => d.fichas), tres = D.slice(0, 3); if (dos && !tres.includes(dos)) tres[tres.length - 1] = dos;
+  return { destacados: tres.map(({ partes, ...d }) => d) };
 }
 function destacarUna(b, hasta) {
   const tema = temaDe(b), hilo = hiloDe(b); if (!hilo.length) throw mal('Pon al menos una pieza en tu puzzle.');
-  return pedir('escribir', 'clio_destacar', `Eres editor de redes sociales de un medio serio en Chile. De una investigación ciudadana ya terminada, eliges las 3 piezas que más harían detenerse a una persona común, y escribes un gancho para cada una.
-- Elige por cercanía con la vida diaria, sorpresa, contraste de fechas o cifras concretas. La primera es la más potente.
-- "gancho": de 6 a 18 palabras, claro y directo. Puede ser una pregunta honesta. Solo usa lo que dice ESA pieza: ni cifras, ni nombres, ni causas de más. Usa «presunto», «habría» o «podría» solo si la pieza lo dice. Tiene que entenderse sola: di qué pasó y con qué. Si lo que se publicó fue un informe, di que fue un informe.
+  return pedir('escribir', 'clio_destacar', `Eres editor de redes sociales de un medio serio en Chile. De una investigación ciudadana ya terminada, eliges lo que más haría detenerse a una persona común, y escribes una frase para cada hallazgo.
+- Elige 3 piezas. Gana la que trae un dato concreto que sorprende: una cifra comparada con algo conocido, un récord, un contraste entre dos momentos, o algo que toca la vida diaria. La primera es la más potente. Un titular que no cuenta el dato no sirve.
+- "gancho": de 6 a 18 palabras, claro y directo, CON el dato. Tiene que entenderse sola: quién, qué pasó y con qué. Una cifra va con su unidad y su comparación completas («94 veces sobre el límite para riego», «$100 mil al mes por embarcación»).
+- Solo usa lo que dice ESA pieza: ni cifras, ni nombres, ni causas de más. Si la pieza dice que alguien «aseguró», «denunció», «busca» o «habría», mantenlo. Si es una columna de opinión, di que es la opinión de su autor o no la elijas. Si lo que se publicó fue un informe, di que fue un informe.
 - Nada de alarmas ni exageraciones, sin emojis y sin hashtags. No acuses.
+- Además, si dos piezas sobre lo mismo dicen más juntas que por separado (dos fechas cercanas, un antes y un después, lo que se dijo y lo que se registró), agrega UNA frase de dos piezas en "dos": cada mitad cuenta solo su pieza, de 5 a 14 palabras, sin fecha y sin decir que una causó la otra. El programa pone las fechas. Si no hay dos así, no la agregues.
 - "porque": de 6 a 18 palabras, por qué le va a interesar a la gente.
-Responde SOLO con JSON: {"destacados":[{"pieza":"E1","gancho":"...","porque":"..."}]}`, `Tema: ${tema}\nPúblico: ${PARA[Object.hasOwn(PARA, String(b.publico)) ? b.publico : 'redes']}\nPiezas:\n${hilo.map(e => linea(e, 280)).join('\n')}`, j => leerDestacar(j, hilo, tema), 900, hasta);
+Responde SOLO con JSON: {"destacados":[{"pieza":"E1","gancho":"...","porque":"..."},{"dos":[{"pieza":"E2","dice":"..."},{"pieza":"E5","dice":"..."}],"porque":"..."}]}`, `Tema: ${tema}\nPúblico: ${PARA[Object.hasOwn(PARA, String(b.publico)) ? b.publico : 'redes']}\nPiezas:\n${hilo.map(e => linea(e, 280)).join('\n')}`, j => leerDestacar(j, hilo, tema), 1100, hasta);
 }
 const PASOS = { entender, clasificar, redactar, evaluar, balance, destacar };
 function paso(b) { const f = Object.hasOwn(PASOS, String(b && b.paso)) && PASOS[b.paso]; if (!f) throw mal('Ese paso no existe.'); return f(b); }

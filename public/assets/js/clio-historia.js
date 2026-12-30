@@ -20,7 +20,9 @@ window.LDHistoria = (function () {
     var corta = function (t, n) { return LDCruces.corta(String(t || ''), n); }, leer = function (t) { return Math.max(2.8, t.length / 22 + 0.8); };
     var ini = { tipo: 'titulo', sobre: d.sub || '', texto: corta(d.titulo, 110), seg: 3 }, fin = { tipo: 'fin', texto: corta(d.falta, 120), pie: d.pie, seg: 3.4 }, queda = MAX - ini.seg - fin.seg, medio = [], cruce = null;
     if (d.cruce) { cruce = { tipo: 'cruce', texto: corta(d.cruce, 130) }; cruce.seg = leer(cruce.texto); queda -= cruce.seg; }
-    (d.ganchos && d.ganchos.length ? d.ganchos : d.puntos).forEach(function (x) { var e = { tipo: 'hecho', texto: corta(x.t, 120), sobre: x.f ? 'Fuente: ' + x.f : '' }; e.seg = leer(e.texto); if (e.seg <= queda + 0.001) { medio.push(e); queda -= e.seg; } });
+    // El hallazgo elegido va primero: es lo que decide si alguien sigue mirando.
+    var gs = (d.ganchos || []).slice(), pri = gs.splice(d.elegido || 0, 1); gs = pri.concat(gs);
+    (gs.length ? gs : d.puntos).forEach(function (x) { var e = { tipo: 'hecho', texto: corta(x.t, x.dos ? 240 : 170), sobre: x.f ? 'Fuente: ' + x.f : '' }; e.seg = leer(e.texto); if (e.seg <= queda + 0.001) { medio.push(e); queda -= e.seg; } });
     var l = [ini].concat(medio, cruce || [], fin), total = l.reduce(function (a, e) { return a + e.seg; }, 0), k = total < MIN ? MIN / total : 1, t = 0;
     l.forEach(function (e) { e.seg *= k; e.de = t; t += e.seg; });
     return { lista: l, total: t };

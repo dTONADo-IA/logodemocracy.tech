@@ -10,7 +10,7 @@ const persona = inv => (afuera(inv) ? `una persona que investiga un tema de este
 const { PROHIBIDAS, esUrl } = require('./rigor');
 const { pedirJSON } = require('./iaClio');
 const { _tokens } = require('./buscador');
-const Cuidado = require('./cuidado'), Semaforo = require('./semaforo');
+const Cuidado = require('./cuidado'), Semaforo = require('./semaforo'), Fiel = require('./fiel');
 
 const MIN_HECHOS = 2, MAX_HECHOS = 40;
 
@@ -135,7 +135,7 @@ const casiIgual = (x, y) => x.ids.join() === y.ids.join() && (() => { const a = 
 function leerTitulares(j, hechos, tema, evitar) {
   const por = Object.fromEntries(hechos.map(h => [h.id, h])), vistos = new Set((evitar || []).map(plano));
   const l = (Array.isArray(j.titulares) ? j.titulares : []).map(x => ({ texto: limpio(x && x.texto, 140).replace(/^["«“]|["»”.]$/g, ''), ids: [...new Set((Array.isArray(x && x.hechos) ? x.hechos : []).map(String))] }))
-    .filter(x => { const k = plano(x.texto); if (vistos.has(k) || x.texto.length > 110 || !x.ids.length || !x.ids.every(id => por[id])) return false; vistos.add(k); const citados = x.ids.map(id => `${por[id].texto} ${por[id].fecha || ''} ${por[id].fuente}`).join(' '); return !ajeno(x.texto, citados, tema) && !abulta(x.texto, citados) && !(/(?<!\p{L})[úu]ltim[oa]s?(?!\p{L})/iu.test(x.texto) && !/(?<!\p{L})[úu]ltim[oa]s?(?!\p{L})/iu.test(citados)) && !malAtribuido(x.texto, x.ids.map(id => por[id].fuente)) && sinInventos(x.texto, citados); })
+    .filter(x => { const k = plano(x.texto); if (vistos.has(k) || x.texto.length > 110 || !x.ids.length || !x.ids.every(id => por[id])) return false; vistos.add(k); const citados = x.ids.map(id => `${por[id].texto} ${por[id].fecha || ''} ${por[id].fuente}`).join(' '); return !ajeno(x.texto, citados, tema) && !abulta(x.texto, citados) && !(/(?<!\p{L})[úu]ltim[oa]s?(?!\p{L})/iu.test(x.texto) && !/(?<!\p{L})[úu]ltim[oa]s?(?!\p{L})/iu.test(citados)) && !Fiel.pierdeVoz(x.texto, x.ids.map(id => por[id].texto).join(' ')) && !Fiel.alReves(x.texto, x.ids.map(id => por[id].texto).join(' ')) && !malAtribuido(x.texto, x.ids.map(id => por[id].fuente)) && sinInventos(x.texto, citados); })
     .filter((x, i, z) => !z.slice(0, i).some(y => casiIgual(y, x)))
     .slice(0, 12).map(x => ({ texto: conContexto(x.texto, x.ids.map(id => por[id])), hechos: x.ids.map(id => por[id].ref) }));
   return l;
@@ -175,7 +175,8 @@ Responde SOLO con JSON: {"titulares":[{"texto":"...","hechos":["H1"]}]}`;
     } catch (e) { if (!buenos.length) throw e; }
   }
   if (!buenos.length) throw Object.assign(new Error('Con estos hechos no salió ningún titular con respaldo. Guarda más hechos e intenta de nuevo.'), { status: 502 });
-  return buenos.slice(0, 5);
+  // Primero los que cuentan el dato más potente; los que prometen y no cuentan, al final.
+  const peso = t => Fiel.potencia({ que: t.texto, cita: '' }).n - (Fiel.hueca(t.texto) ? 3 : 0); return buenos.map((t, i) => ({ t, i, n: peso(t) })).sort((a, b) => b.n - a.n || a.i - b.i).slice(0, 5).map(x => x.t);
 }
 
 module.exports = { _derecho: derecho, _conContexto: conContexto, contraste, analizar, titulares, huella, MIN_HECHOS, _leerContraste: leerContraste, _leerTitulares: leerTitulares, _leerRevision: leerRevision, _hechosDe: hechosDe, _reparo: reparo, _organismos: organismos, _repite: repite };

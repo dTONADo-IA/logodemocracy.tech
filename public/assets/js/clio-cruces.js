@@ -79,18 +79,20 @@
   var SENTIDO = { favor: 'A favor', contra: 'En contra' }, DECISION = { sostiene: 'Con lo que encontré, mi hipótesis se sostiene por ahora.', cae: 'Con lo que encontré, mi hipótesis no se sostiene.', falta: 'Con lo que encontré, todavía no puedo decidir si mi hipótesis es correcta.' };
   function punto(s) { return /[.!?…]$/.test(s) ? s : s + '.'; }
   // Textos para compartir, en español. d: { tema, hip, decision, ia, hallazgos: [{ t, s, u: [] }], falta: [] }. Cada hallazgo lleva sus enlaces.
+  var DOS = 'Son dos hechos con su fecha: que estén cerca no prueba que uno causó el otro.';
+  // Lo primero que se lee es el hallazgo que eligió la persona, no el nombre del tema.
   function texto(formato, d) {
     var L = [], fuentes = [], suma = function (u) { u.forEach(function (x) { if (x && fuentes.indexOf(x) < 0) fuentes.push(x); }); };
     var firma = d.firma || (d.ia ? FIRMA_IA : FIRMA), rot = d.rotulo || 'Mi hipótesis', dec = DECISION[d.decision] || '', con = function (x) { return (SENTIDO[x.s] ? SENTIDO[x.s] + ': ' : '') + punto(x.t); };
     if (formato === 'hilo') {
-      var ps = [punto(d.tema), rot + ': ' + punto(corta(d.hip, 230))];
+      var ps = [d.gancho ? punto(d.gancho.t) + ' (Fuente: ' + d.gancho.f + ')' + (d.gancho.dos ? ' ' + DOS : '') + ' Abro hilo.' : punto(d.tema), rot + ': ' + punto(corta(d.hip, 230))];
       d.hallazgos.slice(0, 8).forEach(function (x) { ps.push(con({ t: corta(x.t, 240), s: x.s }) + ' ' + x.u.slice(0, 2).join(' ')); });
       if (dec) ps.push(dec);
       ps.push('Lo que no se sabe: ' + d.falta.map(punto).join(' ')); ps.push(firma);
       return ps.map(function (x, k) { return (k + 1) + '/' + ps.length + ' ' + x; }).join('\n\n') + '\n';
     }
     var guion = formato === 'video', l = d.hallazgos.slice(0, guion ? 4 : 5);
-    L.push(guion ? 'GUION: ' + d.tema : d.tema, ''); if (guion) L.push('Duración aproximada: 1 minuto', '', '[0:00] Gancho', punto(d.tema), '');
+    L.push(guion ? 'GUION: ' + d.tema : d.tema, ''); if (guion) L.push('Duración aproximada: 1 minuto', '', '[0:00] Gancho', d.gancho ? punto(d.gancho.t) + ' (' + d.gancho.f + ')' : punto(d.tema), ''); else if (d.gancho) { L.shift(); L.shift(); L.push(punto(d.gancho.t), 'Fuente: ' + d.gancho.f, '', 'Tema: ' + d.tema, ''); } if (d.gancho && d.gancho.dos) L.push(DOS, ''); if (d.gancho) suma(d.gancho.u);
     L.push((guion ? '[0:08] ' : '') + rot, punto(d.hip), '');
     if (l.length) { L.push((guion ? '[0:15] ' : '') + 'Lo que encontré'); l.forEach(function (x) { L.push('• ' + con(x)); suma(x.u); }); L.push(''); }
     if ((d.comp || []).length && !guion) { L.push('Qué puse a prueba'); d.comp.forEach(function (x) { L.push('• ' + punto(x.t) + ' ' + punto(x.v)); }); L.push(''); }

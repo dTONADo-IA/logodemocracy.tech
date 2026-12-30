@@ -27,7 +27,7 @@ window.LDLamina = (function () {
     function armar(e, n, pinta) {
       var y = arriba, t = function (x, tam, peso, fam, alto, color, m, ancho) { g.fillStyle = color || MARCA.papel; lineas(g, x, tam, peso, fam, ancho || a).forEach(function (l) { y += tam * alto; if (pinta) g.fillText(l, m || M, y - tam * (alto - 1) - tam * 0.08); }); };
       if (G) {
-        t(G.t, (alta ? 112 : 74) * e, 800, tit, 1.1); y += 26; if (pinta) { g.fillStyle = MARCA.rojo; g.fillRect(M, y, 150, 10); } y += 34; t('Fuente: ' + G.f, alta ? 38 : 32, 600, ui, 1.3, MARCA.gris);
+        t(G.t, (alta ? 112 : 74) * (G.t.length > 150 ? .8 : 1) * e, 800, tit, 1.1); y += 26; if (pinta) { g.fillStyle = MARCA.rojo; g.fillRect(M, y, 150, 10); } y += 34; t((G.f.indexOf(' · ') > 0 ? 'Fuentes: ' : 'Fuente: ') + G.f, alta ? 38 : 32, 600, ui, 1.3, MARCA.gris); if (G.dos) { y += 8; t('Que estén cerca no prueba que uno causó el otro.', alta ? 32 : 26, 400, ui, 1.3, MARCA.gris); }
         if (d.veo && n) { y += alta ? 60 : 34; var y0 = y, p = pinta; pinta = false; y += 28; t('Lo que veo yo', alta ? 34 : 28, 700, ui, 1.3, MARCA.rojo, M + 32, a - 64); t(d.veo, (alta ? 46 : 36) * Math.max(e, .85), 600, ui, 1.32, MARCA.fondo, M + 32, a - 64); y += 30; var y1 = y; pinta = p; if (pinta) { g.fillStyle = MARCA.papel; g.fillRect(M, y0, a, y1 - y0); } y = y0 + 28; t('Lo que veo yo', alta ? 34 : 28, 700, ui, 1.3, '#b53a20', M + 32, a - 64); t(d.veo, (alta ? 46 : 36) * Math.max(e, .85), 600, ui, 1.32, MARCA.fondo, M + 32, a - 64); y = y1; }
         return y;
       }

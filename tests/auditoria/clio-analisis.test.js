@@ -64,7 +64,7 @@ test('al decir dónde buscar se puede nombrar a un organismo público, no a una 
 });
 test('los titulares se revisan, se piden otra vez si faltan y no se rellenan', async () => {
   const f = global.fetch, k = process.env.GROQ_API_KEY; process.env.GROQ_API_KEY = 'x';
-  const tandas = [['Vecinos denuncian residuos', 'Denuncian residuos en el Mapocho', '¿Qué residuos hay en el río?'], ['Vecinos denuncian residuos', 'Residuos en el Mapocho preocupan a vecinos', '¿Quién responde por los residuos?', 'El río Mapocho, con denuncias de residuos']];
+  const tandas = [['Vecinos denuncian residuos', 'Denuncian residuos en el Mapocho', '¿Qué residuos hay en el río?'], ['Vecinos denuncian residuos', 'La denuncia de vecinos por residuos en el Mapocho', '¿Quién responde por los residuos?', 'El río Mapocho, con denuncias de residuos']];
   const pedir = async falla => {
     actual = doc(inv()); let v = 0, rev = 0;
     global.fetch = async (u, o) => { const c = JSON.parse(o.body), r = /Revisas afirmaciones/.test(c.messages[0].content);

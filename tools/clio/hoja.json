@@ -180,8 +180,7 @@
 {
 "dice": "la autoridad respondió",
 "vale": [
-"amarilla",
-"verde"
+"amarilla"
 ],
 "p": "E12",
 "es": "igual"
@@ -986,8 +985,7 @@
 "dice": "afecta al",
 "vale": [
 "amarilla",
-"gris",
-"verde"
+"gris"
 ],
 "p": "E1",
 "es": "distinto"
@@ -1425,8 +1423,7 @@
 "dice": "todo esto",
 "vale": [
 "amarilla",
-"gris",
-"verde"
+"gris"
 ],
 "p": "E4",
 "es": "distinto"

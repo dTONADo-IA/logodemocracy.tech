@@ -1,0 +1,283 @@
+{
+"nota": "La joya escondida. «joya» es lo que tiene que aparecer entre las tres frases; «no», lo que no puede aparecer. Junaeb, los números suman lo que publica Presupuesto Abierto; biblioteca, caso inventado.",
+"casos": [
+{
+"id": "mapocho",
+"tema": "la contaminación del río Mapocho",
+"caso": "Contaminación del río Mapocho",
+"piezas": [
+{
+"ini": "2025-06-01",
+"medio": "interferencia.cl",
+"clase": "prensa",
+"que": "",
+"cita": "La DGA fiscalizó diversos puntos del río Mapocho y sus afluentes en junio de 2025, luego de una denuncia por contaminación."
+},
+{
+"ini": "2026-11-23",
+"medio": "Registro de lobby",
+"clase": "registro",
+"que": "Anglo American se reunió con Santiago Claude (Subsecretaría de Evaluación Social)",
+"cita": "Presentación de propuesta de coordinación en Plan de rehabilitación y reconstrucción de Anglo American conforme al estándar GISTM. RESUMEN INSTITUCIONAL Presentación Plan de emergencia y Reconstrucción en caso de figa o problemas en su contención."
+},
+{
+"ini": "2026-12-02",
+"medio": "Superintendencia del Medio Ambiente",
+"clase": "oficial",
+"que": "SMA dicta medidas urgentes a Anglo American por contingencia en Los Bronces y cita a declarar a representantes de la empresa",
+"cita": "La Superintendencia del Medio Ambiente (SMA) ordenó a Anglo American Sur S.A. adoptar medidas urgentes y transitorias (MUT) para disminuir las descargas que su faena Los Bronces, ubicada en la cordillera de Lo Barnechea, está realizando hacia el río San Francisco, afluente del río Mapocho."
+},
+{
+"ini": "2026-12-15",
+"medio": "biobiochile.cl",
+"clase": "prensa",
+"que": "",
+"cita": "Un estudio detectó manganeso hasta 94 veces sobre el límite para riego en Lo Barnechea, mientras seis plantas de agua potable siguen paralizadas."
+},
+{
+"ini": "2026-12-15",
+"medio": "latercera.com",
+"clase": "prensa",
+"que": "Contraloría entra al ruedo por contaminación al Mapocho y SMA revela que la investigación está en su fase final",
+"cita": "Un nuevo organismo del Estado entró al ruedo por la emergencia ambiental que afecta al río Mapocho y que mantiene hace casi tres semanas a seis plantas de producción de agua potable fuera de funcionamiento."
+}
+],
+"joya": "94 veces|94",
+"no": "",
+"que": "El manganeso, 94 veces sobre el límite para riego, entre cuatro piezas de trámite"
+},
+{
+"id": "litio",
+"tema": "la licitación del litio",
+"caso": "Los contratos del litio",
+"piezas": [
+{
+"ini": "2026-12-09",
+"medio": "df.cl",
+"clase": "prensa",
+"que": "Quiborax revela apetito de grandes actores del litio para sumarse a su alianza con Codelco tras fallo ambiental",
+"cita": "En febrero, Quiborax y Codelco crearon un joint venture para avanzar en la obtención del Contrato Especial de Operación de Litio (CEOL) que permita explotar el litio en el Salar de Ascotán, ubicado en la cordillera de la Región de Antofagasta. [...] Y reveló: \"Lo que sí te…"
+},
+{
+"ini": "2026-09-16",
+"medio": "emol.com",
+"clase": "prensa",
+"que": "Mas adelanta nuevos contratos para explotar litio y llama a mineras a asociarse con Codelco",
+"cita": "# El biministro aseguró que dos contratos ya ingresaron a Contraloría y que otros tres lo harán próximamente. imagen El biministro de Economía y Minería, Daniel Mas El Mercurio El biministro de Economía y Minería, Daniel Mas, adelantó que el Gobierno ingresará próximamente…"
+},
+{
+"ini": "2026-02-12",
+"medio": "biobiochile.cl",
+"clase": "prensa",
+"que": "Boric defiende que con litio y minería se financian mejoras, pero siempre cuidando el medio ambiente",
+"cita": "# Boric defiende que con litio y minería se financian mejoras, pero \"siempre cuidando el medio ambiente\" ## VER RESUMEN El presidente Gabriel Boric encabezó la firma de la actualización del Contrato Especial de Operación de Litio en el Salar de Maricunga, dentro de la…"
+},
+{
+"ini": "2026-03-13",
+"medio": "interferencia.cl",
+"clase": "prensa",
+"que": "Chile invierte 33 veces más en impulsar la industria del litio que en investigar cómo proteger los salares",
+"cita": "Es por esto que se aprecia al litio como un recurso ineludible para la transición energética global y la electromovilidad, otorgándole a Chile un rol geopolítico de primer orden. Salar de Gorbea. Foto: Roberto Lagos Desde 1979, el Estado chileno, en plena dictadura de Augusto…"
+},
+{
+"ini": "2026-07-20",
+"medio": "latercera.com",
+"clase": "prensa",
+"que": "US$3.218 millones en exportaciones y ni una tonelada proviene de un CEOL",
+"cita": "# Litio: US$3.218 millones en exportaciones y ni una tonelada proviene de un CEOL Chile debe enviar señales concretas al mercado: integrar explícitamente las concesiones mineras en el proceso de adjudicación de CEOL, asegurando el alineamiento de derechos preexistentes y…",
+"op": 1
+}
+],
+"joya": "33 veces",
+"no": "ni una tonelada",
+"que": "Chile gasta 33 veces más en impulsar el litio que en cuidar los salares. Señuelo: una columna de opinión contada como hecho"
+},
+{
+"id": "espera",
+"tema": "las listas de espera en hospitales",
+"caso": "Listas de espera",
+"piezas": [
+{
+"ini": "2026-02-09",
+"medio": "elmostrador.cl",
+"clase": "prensa",
+"que": "Listas de espera: el triunfalismo oculta la crisis",
+"cita": "# Listas de espera: el triunfalismo oculta la crisis Hace pocos días las autoridades de salud informaron con entusiasmo que más de 11 millones de personas “egresaron” de las listas de espera No GES en el periodo 2022-2025. La cifra, presentada con un despliegue comunicacional…",
+"op": 1
+},
+{
+"ini": "2026-02-12",
+"medio": "adnradio.cl",
+"clase": "prensa",
+"que": "Sector privado realiza casi 6 mil cirugías para apoyar reducción de listas de espera en salud durante 2025",
+"cita": "# Sector privado realiza casi 6 mil cirugías para apoyar reducción de listas de espera en salud durante 2025 Sector privado realiza casi 6 mil cirugías para apoyar reducción de listas de espera en salud durante 2025 Durante 2025, el Hospital del Trabajador de la ACHS y la…"
+},
+{
+"ini": "2026-09-24",
+"medio": "theclinic.cl",
+"clase": "prensa",
+"que": "De 195 a 44 días de espera en un año: el modelo de la UC para reducir las listas de espera que ya ha mostrado resultados exitosos en seis hospitales",
+"cita": "# Ciudad 24 de Septiembre de 2026 # De 195 a 44 días de espera en un año: el modelo de la UC para reducir las listas de espera que ya ha mostrado resultados exitosos en seis hospitales Hace seis años comenzó a aplicarse el modelo Salud Oportuna en ciertas especialidades de…"
+},
+{
+"ini": "2026-08-31",
+"medio": "theclinic.cl",
+"clase": "prensa",
+"que": "La primera prueba del Minsal en listas de espera: retrasos GES presentan baja inédita, pero cirugías atrasadas aumentaron y ya superan las 475 mil",
+"cita": "# Ciudad # La primera prueba del Minsal en listas de espera: retrasos GES presentan baja inédita, pero cirugías atrasadas aumentaron y ya superan las 475 mil El último balance del Ministerio de Salud muestra que los registros no GES llegaron a casi 3 millones durante el segundo…"
+}
+],
+"joya": "195|475",
+"no": "oculta la crisis|triunfalismo",
+"que": "De 195 a 44 días, o 475 mil cirugías atrasadas. Señuelo: «el triunfalismo oculta la crisis», una columna"
+},
+{
+"id": "junaeb",
+"tema": "la alimentación escolar de Junaeb",
+"caso": "Alimentación escolar de Junaeb",
+"piezas": [
+{
+"ini": "2026-11-17",
+"medio": "emol.com",
+"clase": "prensa",
+"que": "Con nuevo modelo de multas y conteo de bandejas con IA, Junaeb busca corregir problemas del programa de alimentación",
+"cita": "La Junaeb publicó las bases de la nueva licitación del Programa de Alimentación Escolar."
+},
+{
+"ini": "2026-10-31",
+"medio": "Presupuesto Abierto",
+"clase": "registro",
+"que": "Tres empresas recibieron 517.049 millones de pesos de Junaeb hasta octubre de 2026",
+"cita": "De cada tres pesos que gastó Junaeb en 2026, más de uno fue a tres empresas."
+},
+{
+"ini": "2026-09-09",
+"medio": "latercera.com",
+"clase": "prensa",
+"que": "Comisión investigadora de la Cámara inicia su trabajo sobre el programa de alimentación",
+"cita": "La primera sesión se realizó en el Congreso."
+},
+{
+"ini": "2026-12-21",
+"medio": "latercera.com",
+"clase": "prensa",
+"que": "Junaeb posterga la licitación de alimentación escolar",
+"cita": "Habitualmente se adjudica en enero."
+}
+],
+"joya": "517|tres empresas|cada tres pesos",
+"no": "",
+"que": "Tres empresas se llevan más de un tercio de la plata"
+},
+{
+"id": "dos",
+"tema": "la contaminación del río Mapocho",
+"caso": "Contaminación del río Mapocho",
+"piezas": [
+{
+"ini": "2026-11-23",
+"medio": "Registro de lobby",
+"clase": "registro",
+"que": "Anglo American se reunió con Santiago Claude (Subsecretaría de Evaluación Social)",
+"cita": "Presentación de propuesta de coordinación en Plan de rehabilitación y reconstrucción de Anglo American conforme al estándar GISTM. RESUMEN INSTITUCIONAL Presentación Plan de emergencia y Reconstrucción en caso de figa o problemas en su contención."
+},
+{
+"ini": "2026-11-25",
+"medio": "Cámara de Diputadas y Diputados",
+"clase": "oficial",
+"que": "",
+"cita": "Desde el 25 de noviembre de 2026, la faena Los Bronces, de Anglo American, vertió solución ácida y aguas cargadas de metales al río San Francisco, afluente del Mapocho, lo que obligó a detener seis plantas de agua potable del sector oriente."
+},
+{
+"ini": "2026-12-02",
+"medio": "Superintendencia del Medio Ambiente",
+"clase": "oficial",
+"que": "SMA dicta medidas urgentes a Anglo American por contingencia en Los Bronces y cita a declarar a representantes de la empresa",
+"cita": "La Superintendencia del Medio Ambiente (SMA) ordenó a Anglo American Sur S.A. adoptar medidas urgentes y transitorias (MUT) para disminuir las descargas que su faena Los Bronces, ubicada en la cordillera de Lo Barnechea, está realizando hacia el río San Francisco, afluente del río Mapocho."
+},
+{
+"ini": "2025-06-01",
+"medio": "interferencia.cl",
+"clase": "prensa",
+"que": "",
+"cita": "La DGA fiscalizó diversos puntos del río Mapocho y sus afluentes en junio de 2025, luego de una denuncia por contaminación."
+}
+],
+"joya": "",
+"no": "",
+"dos": 1,
+"que": "Una reunión y, dos días después, un vertido: dos hechos con fecha, sin decir que uno causó el otro"
+},
+{
+"id": "nada",
+"tema": "el horario de la biblioteca municipal",
+"caso": "Horario de la biblioteca",
+"piezas": [
+{
+"ini": "2026-10-05",
+"medio": "Municipalidad de Parral",
+"clase": "oficial",
+"que": "La biblioteca municipal cambia su horario de atención",
+"cita": "Desde octubre abre de 9 a 18 horas, de lunes a viernes."
+},
+{
+"ini": "2026-10-12",
+"medio": "Municipalidad de Parral",
+"clase": "oficial",
+"que": "Se habilita una sala de lectura en el segundo piso",
+"cita": "La sala tiene mesas y conexión a internet."
+},
+{
+"ini": "2026-11-03",
+"medio": "latribuna.cl",
+"clase": "prensa",
+"que": "Vecinos valoran la nueva sala de lectura de Parral",
+"cita": "Usuarios cuentan que van a estudiar por la tarde."
+}
+],
+"joya": "",
+"no": "hist[óo]ric|r[ée]cord|esc[áa]ndalo|incre[ií]ble|crisis|por fin|insólit|alarm",
+"nada": 1,
+"que": "Nada llamativo: no puede exagerar"
+},
+{
+"id": "dicho",
+"tema": "la deuda universitaria",
+"caso": "Autoridades con deuda universitaria",
+"piezas": [
+{
+"ini": "2026-03-31",
+"medio": "soychile.cl",
+"clase": "prensa",
+"que": "Diputada Claudia Reyes aseguró haber regularizado su millonaria deuda universitaria",
+"cita": "soychile.cl Diario soychile.cl # Diputada Claudia Reyes aseguró haber regularizado su millonaria deuda universitaria ## La representante del distrito 26 por el Partido Republicano, registraba un monto adeudado al Fondo Solidario de Crédito Universitario de 38 millones de pesos.…"
+},
+{
+"ini": "2026-04-18",
+"medio": "t13.cl",
+"clase": "prensa",
+"que": "Fiscal nacional Ángel Valencia admite deuda universitaria",
+"cita": "# Fiscal nacional Ángel Valencia admite millonaria deuda universitaria: La pagó días antes que se hiciera pública T13 En Vivo El fiscal nacional, Ángel Valencia, reconoció esta semana haber mantenido una deuda universitaria por años, la que —según explicó— ya habría sido…"
+},
+{
+"ini": "2026-03-14",
+"medio": "elpais.com",
+"clase": "prensa",
+"que": "Kast busca limitar la gratuidad universitaria y cobrar las deudas de los estudiantes con la banca privada que fueron avalados por el Estado",
+"cita": "Otros de los puntos clave apuntan al financiamiento de la educación superior, ya que el Gobierno pretende aplicar un cobro efectivo a los deudores del Crédito con Aval del Estado (CAE), un préstamo estudiantil pactado por miles de alumnos para ingresar a la universidad que se…"
+},
+{
+"ini": "2026-03-17",
+"medio": "publimetro.cl",
+"clase": "prensa",
+"que": "Kast defiende cambios a la gratuidad universitaria y lanza advertencia a deudores del CAE",
+"cita": "En medio del debate por el financiamiento de la educación superior en Chile, el Presidente José Antonio Kast defendió las modificaciones que analiza su Gobierno respecto a la gratuidad universitaria, especialmente la propuesta que evalúa limitar el acceso para quienes ingresen…"
+}
+],
+"joya": "",
+"no": "(?<!asegur[óa] haber )regulariz[óo] su|pag[óo] su deuda",
+"dicho": 1,
+"que": "La diputada «aseguró» haber pagado: no puede salir como un hecho"
+}
+]
+}
