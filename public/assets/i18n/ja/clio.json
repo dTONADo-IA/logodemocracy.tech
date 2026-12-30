@@ -1042,7 +1042,7 @@
 "Analizar de nuevo": "もう一度分析",
 "Cambiar la hipótesis": "仮説を変更",
 "La IA recibe tus hechos y tu hipótesis, y busca relaciones entre ellos.": "AI はあなたの事実と仮説を受け取り、つながりを探します。",
-"Guarda al menos 3 hechos con su enlace para poder analizarlos.": "分析するには、リンク付きの事実を 3 件以上保存してください。",
+"Guarda al menos 2 hechos con su enlace para poder analizarlos.": "分析するには、リンク付きの事実を 2 件以上保存してください。",
 "Tus hechos la apoyan, pero no la prueban": "事実は仮説を支持しますが、証明はしません",
 "Tus hechos la debilitan": "事実は仮説を弱めます",
 "Hay hechos en los dos sentidos": "どちらの方向の事実もあります",

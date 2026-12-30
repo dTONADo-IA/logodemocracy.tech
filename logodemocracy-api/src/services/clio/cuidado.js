@@ -28,7 +28,7 @@ const PREGUNTA = { causa: '¿Qué pieza muestra que una cosa llevó a la otra? Q
 const deExceso = (x, que = 'piezas') => `Escribiste «${x.palabra}», y ninguna de tus ${que} lo dice. ${PREGUNTA[x.clase]}`.replace('ninguna de tus hechos', 'ninguno de tus hechos');
 
 /* ---------- «falta un dato» que ya está ---------- */
-const FALTA = /(?<!\p{L})(falta\p{L}*|no (?:hay|se (?:presenta|indica|menciona|incluye|sabe|entrega|muestra)n?|incluyes?|tienes|consta|existe|aparecen?|cuentas?)|sin (?:datos?|informaci[óo]n|evidencia|mediciones|cifras)|ausencia de|carece)(?!\p{L})/iu;
+const FALTA = /(?<!\p{L})(falta\p{L}*|no (?:hay|se (?:presenta|indica|menciona|incluye|sabe|entrega|muestra|especifica|precisa|detalla|aclara|establece)n?|incluyes?|tienes|consta|existe|aparecen?|cuentas?)|sin (?:datos?|informaci[óo]n|evidencia|mediciones|cifras)|ausencia de|carece)(?!\p{L})/iu;
 const PIDE = /(?<!\p{L})(solicit\p{L}*|pid[ea]\p{L}*|pedir|busc\p{L}*|consegu\p{L}*|revis\p{L}*|obt[eé]n\p{L}*|consult\p{L}*|averigu\p{L}*)(?!\p{L})/iu;
 const OTRA_COSA = /antes y despu[ée]s|(periodo|per[íi]odo|datos?|mediciones|monitoreos?) (previo|anterior)|previos? y posteriores?|independiente|a lo largo|en el tiempo|otro (estudio|laboratorio)|segund[oa] (estudio|medici)|evoluci[óo]n|hist[óo]ric|actualiz|m[áa]s reciente|otras? (?:\p{L}+ )?(fuentes?|empresas?|causas?|actividad)/iu;
 const ASUNTOS = [
@@ -43,9 +43,15 @@ function numeroQueEsta(t, piezas) {
   const m = t.match(CUANTO); if (!m || /(?<!\p{L})(actual|vigentes?|en total|hoy|existiendo|existen|quedan|hay|en (?:el|todo el) pa[íi]s|en chile)(?!\p{L})/iu.test(t)) return null; const w = plano(m[1] || m[2]).slice(0, 7);
   return piezas.find(p => new RegExp('(?<![\\p{L}\\d])' + UN_NUMERO + ' (?:\\p{L}+ )?' + w, 'iu').test(plano(textoDe(p)))) || null;
 }
+// «No se especifica el número total de familias que recibirán títulos», y una pieza dice «255 firmas, de un total de 1.008 documentos, que benefician a familias».
+const PIDE_TOTAL = /(?<!\p{L})(n[úu]mero|cantidad|cifra|total|cu[áa]nt[oa]s|magnitud)(?!\p{L})/iu, RUIDO = /^(numero|cantidad|cifra|total|cuant|especif|indica|menciona|exact|hecho|recib|segun|sobre|datos?|falta|actual|sabe)/;
+function totalQueEsta(t, piezas) {
+  if (!PIDE_TOTAL.test(t) || /antes y despu[ée]s|(?<!\p{L})(actual|vigentes?|hoy|existiendo|existen|quedan)(?!\p{L})/iu.test(t)) return null; const w = [...new Set((plano(t).match(/[a-zñ]{5,}/g) || []).filter(x => !RUIDO.test(x)).map(x => x.slice(0, 6)))]; if (w.length < 2) return null;
+  return piezas.find(p => frases(textoDe(p)).some(f => { const g = plano(f), v = w.filter(x => g.includes(x)).length; return v >= 1 && /(?<![\d.,])(?!(?:19|20)\d\d(?!\d))(?:\d{1,3}(?:\.\d{3})+|\d{2,})(?![\d%])/.test(g) && /(total|cantidad|suma|en todo)/.test(g); }) && w.filter(x => plano(textoDe(p)).includes(x)).length >= 2) || null;
+}
 // Devuelve la pieza que ya trae lo que la frase dice que falta, o null.
 function yaEsta(t, piezas) {
-  if (!FALTA.test(t) && !PIDE.test(t)) return null; if (OTRA_COSA.test(t)) return null; const nu = numeroQueEsta(t, piezas); if (nu) return nu;
+  if (!FALTA.test(t) && !PIDE.test(t)) return null; if (OTRA_COSA.test(t)) return null; const nu = numeroQueEsta(t, piezas) || totalQueEsta(t, piezas); if (nu) return nu;
   for (const [pide, trae] of ASUNTOS) if (pide.test(t)) { const e = piezas.find(p => trae.test(textoDe(p))); if (e) return e; }
   return null;
 }
@@ -90,9 +96,25 @@ function entera(t) {
   const c = Math.max(t.lastIndexOf(','), t.lastIndexOf(';'), t.lastIndexOf(' que ')); if (c > 60) t = t.slice(0, c); for (let i = 0; i < 6 && COLGADA.test(t); i++) t = t.replace(COLGADA, ''); return t.replace(/[\s,;:]+$/, '');
 }
 
+/* ---------- menos jóvenes con trabajo no es menos cesantía ---------- */
+const BAJA = '(?:baj\\p{L}*|dismin\\p{L}*|reduc\\p{L}*|ca[ií]\\p{L}*|cae\\p{L}*|descen\\p{L}*|menor)', PARO = '(?:cesant[ií]a|desempleo|desocupaci[oó]n)', OCUPA = '(?:poblaci[oó]n ocupada|ocupad[oa]s|ocupaci[oó]n|empleo)';
+const PARO_BAJA = new RegExp(`(?<!\\p{L})(?:${PARO}[^.;]{0,70}?(?<!\\p{L})${BAJA}|${BAJA}[^.;]{0,25}?(?<!\\p{L})${PARO})(?!\\p{L})`, 'iu'), OCUPA_BAJA = new RegExp(`(?<!\\p{L})(?:${OCUPA}[^.;]{0,160}?(?:${BAJA}|\\(?-\\d)|${BAJA}[^.;]{0,40}?(?<!\\p{L})${OCUPA})`, 'iu');
+// Devuelve el aviso, o '' si no hay confusión. El 29 de diciembre de 2026 una persona simulada leyó «ocupados: -6,2 %» como una mejora, y Clío no dijo nada.
+function alReves(texto, piezas = []) {
+  const t = String(texto || ''), hay = piezas.map(textoDe).join(' . '); const m = t.match(PARO_BAJA); if (!m || /(?<!\p{L})(sub|aument|crec|alza|elev)/iu.test(m[0]) || !OCUPA_BAJA.test(t + ' . ' + hay)) return ''; if (frases(hay).some(f => PARO_BAJA.test(f))) return '';
+  return 'Ojo: que baje la población ocupada significa que hay menos personas con trabajo. Eso no muestra que baje la cesantía; suele indicar lo contrario. Para saberlo, mira la tasa de desocupación.';
+}
+/* ---------- «ambos hechos hablan de X»: X tiene que estar en los dos ---------- */
+function compartido(t, textos) {
+  const m = String(t || '').match(/(?<!\p{L})(?:amb[oa]s|(?:l[oa]s )?(?:dos|tres|cuatro|varios|varias)|tod[oa]s)(?: (?:l[oa]s )?(?:hechos|noticias|piezas|documentos|textos|fuentes))?[^.;]{0,20}? (?:se refieren?|hablan?|tratan?|mencionan?|abordan?|coinciden?|se[ñn]alan?|describen?)(?: (?:a|de|sobre|en))? (.+)/iu); if (!m) return true;
+  const raiz = x => (plano(x).match(/[a-zñ]{5,}/g) || []).filter(w => !/^(hecho|sobre|percep|afect|public|chile|hospit|atenc|relac|situa|tema|probl)/.test(w)).map(w => w.slice(0, 6)), partes = m[1].split(/ y (?:a |de |en |que |sobre )?|, /).map(raiz).filter(w => w.length);
+  return partes.every(w => textos.every(x => { const p = plano(x); return w.some(r => p.includes(r)); }));
+}
 /* ---------- qué parte de lo que dice la persona no tiene ningún hecho detrás ---------- */
 const NO_DICE = /^(chile\p{L}*|sobre|entre|desde|hasta|donde|cuando|mientras|aunque|porque|embargo|tambi[ée]n|adem[áa]s|seg[úu]n|muestran?|datos?|siguen?|est[áa]n?|tienen?|hacen?|puede\p{L}*|debe\p{L}*|todos?|todas?|otros?|otras?|mejor\p{L}*|condicion\p{L}*|especial\p{L}*|nivel\p{L}*|significativ\p{L}*|parte|casos?|hechos?|noticias?|personas?|mayor\p{L}*|fecha|a[ñn]os?|bajo|afectando|existiendo|implementando|avanza\p{L}*)$/iu;
 function sinRespaldo(texto, piezas) {
+  // Lo que la propia persona dice que falta no es algo que afirme.
+  texto = frases(texto).filter(f => !/(?<!\p{L})(faltan?|no (?:se )?(?:sab|conoc|hay|tengo)\p{L}*|desconoc\p{L}*|se necesita\p{L}*)(?!\p{L})/iu.test(f)).join(' ');
   // Solo cosas (nombres), no verbos ni palabras de relleno: «ninguna pieza menciona "combinar"» no le sirve a nadie.
   const VERBO = /(?:[óé]|aron|ieron|[aá]ndo|iendo|ad[oa]|id[oa]|ar|er|ir|[bcdglnrstv]an|[bcdglnrstv]en|mente)$/iu, VAGA = /^(informaci|acceso|largas?|p[úu]blic|respuesta|instituci|fuente|conclu|hip[óo]te|problema|situaci|proceso|cantidad|general|importan|respect|grandes?|autoridad|empresa|industria|tratamient|especializ|crisis|urgencia|provoca|medidas?|amenaza|largo|plata)/iu;
   const hay = plano(piezas.map(p => textoDe(p) + ' ' + (p.fuente || p.medio || '')).join(' ')), v = new Set(); return (String(texto || '').match(/\p{L}{6,}/gu) || []).filter(w => { const r = plano(w).slice(0, 5); if (NO_DICE.test(w) || VERBO.test(w) || VAGA.test(w) || /^\p{Lu}/u.test(w) || v.has(r) || hay.includes(r)) return false; v.add(r); return true; }).slice(0, 3).map(w => w.toLowerCase());
@@ -103,10 +125,15 @@ const UNION = { pero: /(?<!\p{L})(pero|sin embargo|en cambio|aunque|no obstante|
 const CAUSA = /(?<!\p{L})(por eso|por (?:lo|esto) tanto|por lo tanto|como (?:consecuencia|resultado)|en consecuencia|debido a|a ra[ií]z de|a causa de|gracias a (?:esto|ello)|lo que (?:provoc|caus|gener|llev)\p{L}*)(?!\p{L})/iu;
 const minuscula = t => (/^(El|La|Los|Las|En|Seg[úu]n|Una?|Con|Est[eao]s?|Es[ea]s?|Por|De|Durante|Entre|Desde|Dos|Tres|Cuatro|Cinco)(?!\p{L})/u.test(t) ? t[0].toLowerCase() + t.slice(1) : t);
 const cercanas = (a, b) => { const d = (x, y) => (Date.parse(x) - Date.parse(y)) / 864e5; return d(b.ini, a.fin || a.ini) <= 45 && d(a.ini, b.fin || b.ini) <= 45; };
+const mayuscula = t => t.replace(/^\p{Ll}/u, l => l.toUpperCase());
+// Las marcas con que se le explica a la IA cómo unió la persona no son parte del texto: el 29 de diciembre de 2026 salió «(por eso)» en medio de un párrafo.
+const sinMarcas = t => String(t || '').replace(/\s*[([]\s*(?:unid[oa] [^)\]]*|por eso|al mismo tiempo|pero|despu[ée]s)\s*[)\]]\s*/giu, ' ').replace(/\s+([.,;])/g, '$1').trim();
 function unir(parrafos, hilo) {
   const pos = i => hilo.findIndex(e => e.id === i), por = Object.fromEntries(hilo.map(e => [e.id, e])), l = parrafos.slice().sort((a, b) => Math.min(...a.piezas.map(pos)) - Math.min(...b.piezas.map(pos)));
   return l.map((p, k) => {
     const i = Math.min(...p.piezas.map(pos)), e = hilo[i]; if (!k || !e || !i) return p; const t = p.texto;
+    // Con meses de distancia no es «al mismo tiempo», aunque la persona haya tocado ese botón: la pantalla ya se lo avisa.
+    if (/^al mismo tiempo,? /iu.test(t) && !cercanas(hilo[i - 1], e)) return { ...p, texto: mayuscula(t.replace(/^al mismo tiempo,? /iu, '')) };
     if (e.une === 'pero' && !UNION.pero.test(t)) return { ...p, texto: 'Sin embargo, ' + minuscula(t) };
     if (e.une === 'al mismo tiempo' && !UNION.ala.test(t) && cercanas(hilo[i - 1], e)) return { ...p, texto: 'Al mismo tiempo, ' + minuscula(t) };
     return p;
@@ -123,7 +150,7 @@ function soloAnio(t, piezas) {
 const noticiaBien = (t, piezas) => (piezas.length && piezas.every(e => /oficial|registro|estudio/.test(e.clase || '')) ? t.replace(/(?<!\p{L})(una) noticia(?! (?:de|publicada en|en) (?:prensa|\p{Ll}+\.(?:cl|com)))/giu, '$1 publicación') : t);
 /* ---------- decir que no se sabe de dónde viene algo que varias piezas nombran ---------- */
 function niegaLoNombrado(t, piezas) {
-  return String(t || '').split(/(?<=[.;!?])\s+|,? (?:pero|aunque) /).some(f => /(?<!\p{L})no se (?:indica|confirma|menciona|sabe|especifica|precisa|aclara)\p{L}*/iu.test(f) && /(?<!\p{L})(fuente|origen|prov(?:en|ien)\p{L}*|viene de|vincul\p{L}*|relacion\p{L}*)(?!\p{L})/iu.test(f) && (f.match(/\p{Lu}\p{Ll}+(?: \p{Lu}\p{Ll}+)+/gu) || []).some(n => piezas.filter(p => textoDe(p).includes(n)).length > 1));
+  return String(t || '').split(/(?<=[.;!?])\s+|,? (?:pero|aunque) /).some(f => /(?<!\p{L})(?:no se (?:indica|confirma|menciona|sabe|especifica|precisa|aclara|establece|detalla)\p{L}*|sin (?:especificar|indicar|precisar|aclarar|detallar)|falta (?:indicar|especificar|aclarar))/iu.test(f) && /(?<!\p{L})(fuente|origen|prov(?:en|ien)\p{L}*|viene de|v[ií]ncul\p{L}*|relaci[oó]n\p{L}*|conexi[oó]n|responsab\p{L}*)(?!\p{L})/iu.test(f) && (f.match(/\p{Lu}\p{Ll}+(?: \p{Lu}\p{Ll}+)+/gu) || []).some(n => piezas.filter(p => textoDe(p).includes(n)).length > 1));
 }
 const y = l => (l.length < 2 ? l.join('') : l.slice(0, -1).join(', ') + ' ni ' + l[l.length - 1]);
-module.exports = { UNION, CAUSA, unir, cercanas, cabal, soloAnio, noticiaBien, niegaLoNombrado, redaccion, dudaDeMas, entera, sinRespaldo, ni: y, excesos, deExceso, yaEsta, fechasBien, leyAjena, frases };
+module.exports = { sinMarcas, alReves, compartido, UNION, CAUSA, unir, cercanas, cabal, soloAnio, noticiaBien, niegaLoNombrado, redaccion, dudaDeMas, entera, sinRespaldo, ni: y, excesos, deExceso, yaEsta, fechasBien, leyAjena, frases };

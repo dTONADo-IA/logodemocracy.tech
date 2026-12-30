@@ -183,7 +183,7 @@ window.ClioTema = function (c) {
         nota: { texto: 'Sanción ambiental firme a «' + a.unidad + '» (expediente ' + a.expediente + '), por: «' + h + '»' + (a.multa_uta ? '. Multa total del expediente: ' + uta(a.multa_uta) : ''), fuente: 'Superintendencia del Medio Ambiente' } };
     });
     if (deDocs(f)) return (r.docs || []).map(function (x) {
-      return { titulo: x.titulo, sub: x.medio, resumen: x.frase || '', anio: x.anio, porque: x.porque, fecha: x.fecha, url: x.url, nota: { texto: (x.clase === 'estudio' ? 'Estudio' : 'Documento') + ': «' + x.titulo + '»' + (x.frase && x.frase !== x.titulo ? '. Dice: «' + x.frase.replace(/\.$/, '') + '»' : '') + (x.anio ? ' (' + x.fecha.slice(0, 4) + ')' : ''), fuente: x.medio } };
+      return { titulo: x.titulo, sub: x.medio, resumen: (x.frase || '') + (x.aclara ? ' ' + x.aclara : ''), anio: x.anio, porque: x.porque, fecha: x.fecha, url: x.url, nota: { texto: (x.clase === 'estudio' ? 'Estudio' : 'Documento') + ': «' + x.titulo + '»' + (x.frase && x.frase !== x.titulo ? '. Dice: «' + x.frase.replace(/\.$/, '') + '»' : '') + (x.aclara ? '. ' + x.aclara : '') + (x.anio ? ' (' + x.fecha.slice(0, 4) + ')' : ''), fuente: x.medio } };
     });
     if (f === 'pagos') return ClioPeriodista.piezasPagos(r).map(function (p) { return { titulo: p.que, sub: p.cita, resumen: p.dice, pagos: p.pagos, fecha: p.f, url: p.url || r.url, nota: { texto: p.que + '. ' + p.cita, fuente: p.medio || 'Presupuesto Abierto' } }; });
     if (f === 'cifras') return (r.datos || []).map(function (x) { return { titulo: x.que, sub: x.cita, resumen: x.porque + ' ' + x.dice, anio: x.anio, fecha: x.fecha, url: x.url, nota: { texto: x.que + '. ' + x.cita, fuente: x.medio } }; });

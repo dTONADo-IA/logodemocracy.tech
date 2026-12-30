@@ -147,3 +147,23 @@ test('todas las investigaciones se pueden borrar desde la portada y desde «Mis 
 test('el hecho más firme se cita entero y legible', () => {
   for (const k of ['f1', 'f2', 'f3']) for (const h of C[k].hechos) { const t = A._comoFrase(h.texto); assert.ok(t.length > 20 && !/…|«|»|\p{Ll}-(dio|zando)/u.test(t), t); } assert.match(A._comoFrase(C.f2.hechos.find(h => /MINVU inicia/.test(h.texto)).texto), /campamentos históricos de Viña del Mar$/);
 });
+/* ---------- v17: lo que mostró el examen del 29 de diciembre a las 21:40 ---------- */
+test('los conectores: ni marcas a la vista, ni coincidencias con meses de distancia', async () => {
+  assert.equal(U.sinMarcas('desde 2026. (por eso) En una publicación (al mismo tiempo), y (Los Bronces) sigue.'), 'desde 2026. En una publicación, y (Los Bronces) sigue.');
+  const lejos = [{ id: 'E1', ini: '2022-05-16', une: '' }, { id: 'E2', ini: '2022-10-18', une: 'al mismo tiempo' }]; assert.equal(U.unir([{ piezas: ['E1'], texto: 'Hubo olor a gas.' }, { piezas: ['E2'], texto: 'Al mismo tiempo, la comunidad conoció los detalles.' }], lejos)[1].texto, 'La comunidad conoció los detalles.');
+  const H = C.r1.hilo, h = [H[2], H[3], H[0]].map((e, i) => ({ ...e, une: ['', 'poreso', 'ala'][i] })), t = h.map(e => ({ texto: '(por eso) ' + (e.que || e.cita), piezas: [e.id] })), [r, v] = await conRed([{ parrafos: t }], () => V.paso({ paso: 'redactar', pregunta: C.r1.pregunta, caso: C.r1.caso, veo: C.r1.veo, publico: 'familia', hilo: h }));
+  assert.ok(!/\(por eso\)|al mismo tiempo/i.test(r.parrafos.map(p => p.texto).join(' '))); const pide = v[0].messages[1].content; assert.match(pide, new RegExp(`${H[3].id} viene después de ${H[2].id}: «por eso»`)); assert.match(pide, new RegExp(`${H[0].id} viene después de ${H[3].id}: «después»`)); assert.ok(!/\n\((por eso|al mismo tiempo)\)/.test(pide));
+});
+test('las frases falsas que el juez encontró ya no pasan', () => {
+  assert.ok(U.yaEsta('No se especifica el número total de familias que recibirán títulos de dominio.', C.f2.hechos)); assert.equal(U.yaEsta('No se indica la magnitud de las listas de espera ni la cantidad exacta de recortes presupuestarios.', C.f1.hechos), null);
+  assert.ok(U.niegaLoNombrado('La SMA ha tomado medidas, pero no se especifica la relación directa con la mina Los Bronces.', C.f3.hechos));
+  assert.equal(U.compartido('Ambos hechos se refieren a listas de espera en hospitales públicos y a los recortes presupuestarios.', C.f1.hechos.slice(0, 2).map(h => h.texto)), false); assert.ok(U.compartido('Ambos hechos hablan de la contaminación del río Mapocho.', [C.f3.hechos[8].texto, C.f3.hechos[6].texto]));
+  assert.deepEqual(U.sinRespaldo(C.r1.veo, C.r1.hilo.concat(C.r1.fuera)), []); const b = V._completar({ fortalezas: [], debilidades: [], oportunidades: [], riesgos: [], resumen: '' }, C.r1.hilo, C.r1.veo, [], C.r1.fuera); assert.match(b.debilidades[0].texto, /«cargos».*una que dejaste fuera/);
+});
+test('menos jóvenes con trabajo no es menos cesantía', () => {
+  const t = 'La población ocupada de jóvenes ha caído entre -0,4% y -3,1%, sugiriendo una reducción de la cesantía juvenil.'; assert.match(U.alReves(t), /menos personas con trabajo/); assert.equal(U.alReves('El desempleo subió y bajó la población ocupada.'), ''); assert.equal(U.alReves('El desempleo bajó a 8 %.', [{ texto: 'La tasa de desocupación disminuyó a 8 %' }]), '');
+  assert.equal(A.MIN_HECHOS, 2);
+});
+test('Rey Filósofo: se entera de la sesión abierta en la barra de arriba, y no borra lo que se está escribiendo', () => {
+  const f = leer('assets/js/rey-filosofo.v1.1.0.js'); assert.match(f, /EventBus\.on\('auth:changed'/); assert.match(f, /if \(!aMedioResponder\(\)\) navigateTo\(currentView\)/); assert.equal(f, leer('public/assets/js/rey-filosofo.v1.1.0.js'));
+});

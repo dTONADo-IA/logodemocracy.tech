@@ -64,7 +64,7 @@ test('el análisis se guarda aparte, solo lo ve su autor, y una falla no gasta c
   await conIA(BUENO, async () => { const r = await llamar('post /ia/analisis/:id'); assert.deepEqual([r.codigo, r.cuerpo.analisis.al_dia, Object.keys(guardados[0]).join(), usos.n], [200, true, 'analisis', 1]); });
   await conIA(null, async () => { const r = await llamar('post /ia/analisis/:id'); assert.deepEqual([r.codigo, usos.n], [502, 1]); });
   await conIA({ ...BUENO, coincidencias: [], vacios: [], pasos: [] }, async () => assert.equal((await llamar('post /ia/analisis/:id')).codigo, 502, 'sin respaldo no se muestra nada'));
-  actual = doc(inv({ notas: inv().notas.slice(0, 2) })); await conIA(BUENO, async p => { assert.equal((await llamar('post /ia/analisis/:id')).codigo, 400); assert.equal(p.length, 0); });
+  actual = doc(inv({ notas: inv().notas.slice(0, 1) })); await conIA(BUENO, async p => { assert.equal((await llamar('post /ia/analisis/:id')).codigo, 400); assert.equal(p.length, 0); });
   actual = doc(inv({ estado: 'en_revision' })); await conIA(BUENO, async () => assert.equal((await llamar('post /ia/analisis/:id')).codigo, 409));
   actual = doc(inv({ estado: 'publicada', analisis: { huella: 'x' } })); assert.equal((await llamar('get /publicadas/:id')).cuerpo.analisis, undefined);
   usos.n = 1000; actual = doc(inv()); await conIA(BUENO, async () => { assert.equal((await llamar('post /ia/analisis/:id')).codigo, 429); assert.equal(usos.n, 1000); }); usos.n = 0;

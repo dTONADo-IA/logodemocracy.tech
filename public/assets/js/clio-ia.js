@@ -22,10 +22,10 @@ window.ClioIA = function (c) {
       (h ? '<p class="ci-k">Tu hipótesis, todavía no probada</p><p class="ci-h" data-no-i18n>' + esc(h.texto) + '</p>' + (de('favor') + de('contra') ? '<p class="ca-muted"><span>Hechos a favor: ' + de('favor') + '</span> · <span>Hechos en contra: ' + de('contra') + '</span></p>' : '')
         : ed ? '<label class="ci-k" for="ciHip">¿Qué crees que está pasando?</label><textarea id="ciHip" maxlength="600" placeholder="Una explicación posible, no probada"></textarea>' : '') +
       (ed ? '<div class="ca-actions">' + (h ? '' : '<button class="clio-btn" type="button" data-ci="hipotesis">Guardar como hipótesis</button>') +
-        '<button class="clio-btn clio-btn--primary" type="button" data-ci="analizar"' + (n >= 3 ? '' : ' disabled') + '>' + (i.analisis ? 'Analizar de nuevo' : 'Analizar lo reunido') + '</button>' +
+        '<button class="clio-btn clio-btn--primary" type="button" data-ci="analizar"' + (n >= 2 ? '' : ' disabled') + '>' + (i.analisis ? 'Analizar de nuevo' : 'Analizar lo reunido') + '</button>' +
         (h ? '<button class="ca-more" type="button" data-ci="ver-hipotesis">Cambiar la hipótesis</button>' : '') + '</div>' +
         (pr ? '<label class="cx-si"><input type="checkbox" data-ci-docs' + (conDocs ? ' checked' : '') + '><span>Incluir también las citas de mis documentos: se enviarán a la IA</span></label>' : '') +
-        (n >= 3 ? '<p class="ca-help">La IA recibe tus hechos y tu hipótesis, y busca relaciones entre ellos.</p>' : '<p class="ca-help">Guarda al menos 3 hechos con su enlace para poder analizarlos.</p>') : '') +
+        (n >= 2 ? '<p class="ca-help">La IA recibe tus hechos y tu hipótesis, y busca relaciones entre ellos.</p>' : '<p class="ca-help">Guarda al menos 2 hechos con su enlace para poder analizarlos.</p>') : '') +
       '<div id="ciEspera" aria-live="polite"></div>' + htmlAnalisis(i) + '</section>';
   }
 

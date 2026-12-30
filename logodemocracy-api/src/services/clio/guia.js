@@ -61,7 +61,7 @@ function ordenarFuentes(preguntas, inquietud, pais) {
     let f = [...new Set(p.fuentes)].filter(x => x !== 'cifras' || propias.includes('cifras')); /* el catastro de campamentos no dice nada del agua rural */ const ley = /ley(?:es)?(?![a-z])|norma|reglament/i.test(p.texto), quien = /organismo|control|fiscaliz|responsable|autoridad|sancion|multa/i.test(p.texto);
     // Cada pregunta parte con al menos una fuente dura. Las propias del tema se reparten: la primera pregunta lleva la primera, y así.
     const extra = ley ? ['leychile', 'leyes'] : propias.length ? [propias[i % propias.length]].concat(/sancion|multa/i.test(p.texto) && propias.includes('snifa') ? ['snifa'] : []) : []; if (quien) extra.push('contraloria');
-    f = [...new Set(extra.concat(f))]; if (!f.some(esDura)) f.unshift('oficiales'); return { ...p, fuentes: f.sort((a, b) => dura(a) - dura(b)).filter((x, n, z) => n < 5 || x === 'prensa' && z.length <= 6).slice(0, 6) };
+    f = [...new Set(extra.concat(f))]; if (!quien && !ley && f.length > 1 && !/audit|contralor|plata|gasto/i.test(p.texto + inquietud)) f = f.filter(x => x !== 'contraloria'); if (propias.includes('cifras') && !f.some(x => /estudios|prensa/.test(x))) f.push('estudios'); if (!f.some(esDura)) f.unshift('oficiales'); return { ...p, fuentes: f.sort((a, b) => dura(a) - dura(b)).filter((x, n, z) => n < 5 || x === 'prensa' && z.length <= 6).slice(0, 6) };
   });
 }
 // Sirven para cualquier tema: se usan sin cuenta, cuando la IA no responde y para completar su propuesta.
@@ -131,6 +131,8 @@ function leerPropuesta(txt, inquietud, pais) {
   if (!g) return null;
   const buenas = g.preguntas.filter(p => !PROHIBIDAS.test(p.texto) && !/\d{2,}/.test(p.texto.replace(/\d+/g, n => (inquietud.includes(n) ? '' : n))) && !nombraANuevos(p.texto, dicho)).slice(0, 7);
   if (buenas.length < 3) return null;
+  // Por estar cesante o ser pobre nadie recibe una multa: esa pregunta sobra, y ocupaba el lugar de otra útil.
+  if (/desemple|cesant|pobreza|inflaci|costo de la vida|natalidad|soledad/i.test(inquietud) && !/empresa|empleador|despid|incumpl/i.test(inquietud)) { const q = buenas.filter(p => !/sancion|multa/i.test(p.texto)); if (q.length > 2) buenas.splice(0, buenas.length, ...q); }
   // Si hay una cifra oficial en vivo sobre el tema, se ofrece siempre: el 29 de diciembre de 2026 la de campamentos existía y nadie la vio.
   if (PAISES.de(pais) === PAISES.BASE && /campament|desemple|cesant/i.test(inquietud) && !buenas.some(p => p.fuentes.includes('cifras'))) buenas[0] = { ...buenas[0], fuentes: ['cifras'].concat(buenas[0].fuentes) };
   return { preguntas: ordenarFuentes(buenas, inquietud, pais).map((p, i) => ({ ...p, id: 'q' + (i + 1) })), terminos: g.terminos };

@@ -35,7 +35,7 @@ Responde SOLO con JSON: {"elige":{"id de la pregunta":["E1"]},"sospecha":{"id":"
     if (!j || typeof j.elige !== 'object' || !j.elige) return null; const elige = {}, c = limpio(j.conclusion, 600); let n = 0;
     P.forEach(x => { const ids = x.alternativas.map(a => a.id), v = lista(j.elige[x.id], 2).map(String).filter((i, k, z) => ids.includes(i) && z.indexOf(i) === k); if (v.length) { elige[x.id] = v; n += v.length; } });
     const s = j.sospecha || {}, hay = P.some(x => x.alternativas.some(a => a.id === String(s.id))); return n > 1 && c.length > 30 ? { elige, sospecha: hay && limpio(s.texto, 200).length > 8 ? { id: String(s.id), texto: limpio(s.texto, 200) } : null, conclusion: c } : null;
-  }, 1100);
+  }, 2200);
 }
 // Cómo une la persona sus piezas en el puzzle, con los mismos cuatro botones de la pantalla.
 const UNE = ['despues', 'ala', 'pero', 'poreso'];
@@ -92,6 +92,7 @@ function frases(b) {
 - "generico": serviría igual para cualquier otra investigación.
 - "confuso": está cortada, mal escrita, copia un título en mayúsculas o no se entiende sola.
 - "ok": es fiel al MATERIAL, se entiende y sirve.
+Las que empiezan con «Titular.» son titulares para redes: es normal que sean breves, sin contexto y sin punto final. Son "confuso" solo si no se sabe qué pasó.
 Pedir mediciones de antes y después, otra fuente independiente o un documento que no está en el MATERIAL es "ok". Contar las piezas y decir de dónde vienen es "ok" si la cuenta calza. Una pregunta es "ok" si lo que da por hecho está en el MATERIAL. Las frases de «Cómo comprobarlo» dicen qué habría que encontrar para confirmar o para desmentir la idea: son "ok" aunque ese dato no exista o contradiga el MATERIAL. Pero si lo que sigue a «Para descartar:» en realidad confirmaría la idea, o lo que sigue a «Para comprobar:» la desmentiría, es "falso". Decir que una de las «Preguntas sin responder» quedó sin responder es "ok". Avisar que una pieza que dejó fuera habla del asunto es "ok" si esa pieza está en el MATERIAL. Un titular con un dato de hace más de cinco años, o de otro país o región, que no lo diga es "falso". Negar que exista algo que está en una pieza que dejó fuera es "yaesta". Citar la palabra que la persona escribió y decir que ninguna pieza la menciona es "ok" si es cierto.
 Responde SOLO con JSON y marca todas: {"marcas":{"1":"ok","2":"falso"},"motivos":{"2":"por qué, en menos de 20 palabras"}}`, `TEMA: ${limpio(b.tema, 300)}\nMATERIAL:\n${material}\n\nFRASES:\n${F.map((x, i) => `${i + 1}. ${x}`).join('\n')}`, (j, modelo) => {
     if (!j || !j.marcas || typeof j.marcas !== 'object') return null; const m = F.map((x, i) => String(j.marcas[i + 1] || '')); if (m.filter(x => MARCAS.includes(x)).length < F.length * .8) return null;

@@ -996,6 +996,7 @@ function renderLoginForm(root) {
     event.preventDefault();
 
     message.textContent = 'Procesando…';
+    entrandoAqui = true;   // esta pantalla se actualiza sola al terminar
     submit.disabled = true;
     toggle.disabled = true;
     guest.disabled = true;
@@ -1072,6 +1073,8 @@ function renderLoginForm(root) {
       submit.disabled = false;
       toggle.disabled = false;
       guest.disabled = false;
+    } finally {
+      entrandoAqui = false;
     }
   });
 }
@@ -1760,6 +1763,22 @@ function escapeAuthHtml(value) {
     .replace(/'/g, '&#039;');
 }
 
+// La sesión también se abre desde la barra de arriba. Antes había que recargar para que «Mi cuenta» se enterara.
+var entrandoAqui = false;
+function aMedioResponder() {
+  if (!mainContent || document.getElementById('authForm')) return false;
+  return [].some.call(mainContent.querySelectorAll('textarea, input'), function (c) {
+    return c.type === 'radio' || c.type === 'checkbox' ? c.checked !== c.defaultChecked : /^(text|search|email|url|)$/.test(c.type || '') || c.tagName === 'TEXTAREA' ? c.value.trim() !== (c.defaultValue || '').trim() : false;
+  });
+}
+function alCambiarSesion() {
+  if (entrandoAqui) return;
+  sessionId = getOrCreateSessionId(); window.currentUserId = 'guest'; profileState.authUser = null; profileState.data = {};
+  updateAuthStatusLabel();
+  // Si la persona está contestando algo, no se le borra: verá su cuenta al cambiar de pestaña.
+  if (!aMedioResponder()) navigateTo(currentView);
+}
+
 function updateAuthStatusLabel() {
   const label = document.getElementById('lblUserSync');
 
@@ -2373,6 +2392,8 @@ var views = {
       navigateTo: navigateTo,
       // Puedes añadir más funciones aquí si son necesarias
     };
+
+    if (typeof EventBus !== 'undefined' && EventBus.on) EventBus.on('auth:changed', function () { if (!entrandoAqui) setTimeout(alCambiarSesion, 0); });
 
     updateCognitiveInfo(); // Llamada inicial para establecer la info en la UI
   }
