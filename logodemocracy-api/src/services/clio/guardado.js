@@ -2,7 +2,8 @@
 'use strict';
 const zlib = require('zlib');
 const modelo = () => require('../../models/ClioPuzzle');
-const TOPE = 30, LARGO = 3e6;
+// Nada se borra solo: hasta el 30 de diciembre de 2026 la investigación 31 eliminaba la más antigua sin avisar.
+const TOPE = 300, LARGO = 3e6;
 const mal = (t, status = 400) => Object.assign(new Error(t), { status });
 const corto = (s, n) => String(s == null ? '' : s).slice(0, n), num = v => Math.max(0, Math.min(99, Math.round(+v) || 0));
 function validar(k, b) {
@@ -15,9 +16,9 @@ function validar(k, b) {
 }
 async function guardar(userId, k, b) {
   const x = validar(k, b), Puzzle = modelo();
+  if (await Puzzle.countDocuments({ userId, k: { $ne: String(k) } }) >= TOPE) throw mal(`Ya tienes ${TOPE} investigaciones guardadas en tu cuenta. Borra alguna que no uses para guardar esta.`, 409);
   try { await Puzzle.updateOne({ userId, k: String(k), ts: { $lte: x.ts } }, { $set: x }, { upsert: true }); }
   catch (e) { if (e.code === 11000) return { guardada: false }; throw e; }   // en la cuenta hay una versión más nueva: esa manda
-  const sobra = await Puzzle.find({ userId }).sort({ ts: -1 }).skip(TOPE).select('_id').lean(); if (sobra.length) await Puzzle.deleteMany({ userId, _id: { $in: sobra.map(s => s._id) } });
   return { guardada: true };
 }
 const lista = async userId => modelo().find({ userId }).sort({ ts: -1 }).limit(TOPE).select('-datos -_id -userId').lean();

@@ -20,19 +20,7 @@ test('la ley de otro proyecto no es la que se investiga', () => { assert.ok(U.le
 test('una conclusión que exagera siempre recibe un aviso, y una cuidadosa no', () => {
   assert.deepEqual(U.excesos(C.r3.veo, C.r3.hilo).map(x => x.clase), ['culpa', 'interes']); assert.deepEqual(U.excesos(C.r1.veo, C.r1.hilo), []); for (const k of ['f1', 'f3']) assert.equal(U.excesos(C[k].conclusion, C[k].hechos)[0].clase, 'causa');
   assert.deepEqual(U.excesos('No está probado que la empresa causó el daño. Mientras tanto, falta saber si lo ocultaron.', []), []);
-  const s = V._saltos(C.r3.veo, C.r3.hilo); assert.equal(s[0].tipo, 'salto'); assert.match(s[0].texto, /«manipulados» y «arrastrado», y ninguna de tus piezas lo dice/);
-});
-test('el balance nunca llega incompleto, y el segundo lector saca lo que no es cierto', async () => {
-  const vacio = () => ({ fortalezas: [], debilidades: [], oportunidades: [], riesgos: [], resumen: '' }), r = V._completar(vacio(), C.r3.hilo, C.r3.veo, C.r3.huecos);
-  assert.match(r.resumen, /^Reuniste siete piezas/); assert.match(r.resumen, /más lejos que tus piezas/); for (const k of ['fortalezas', 'debilidades', 'oportunidades']) assert.ok(r[k].length, k); assert.match(r.debilidades[0].texto, /arrastrado/);
-  const t = x => ({ texto: x, pieza: '' }), ia = { resumen: '', fortalezas: [t('La Superintendencia constató la descarga de 150 litros por segundo.')], debilidades: [t('El caudal de la descarga viene de una sola fuente, la Superintendencia.')], oportunidades: [t('Pide las mediciones del río de antes y después de noviembre.')], riesgos: [] };
-  const [b, v] = await conRed([ia, { ok: { 1: true, 2: false, 3: true } }], () => V.paso({ paso: 'balance', pregunta: C.r1.pregunta, caso: C.r1.caso, veo: C.r1.veo, hilo: C.r1.hilo, huecos: [] }));
-  assert.equal(b.fortalezas.length, 1); assert.ok(!b.debilidades.some(x => /una sola fuente/.test(x.texto))); assert.ok(b.debilidades.length && b.resumen); assert.deepEqual([v[0].temperature, v[0].seed], [0, 7], 'la misma pregunta, la misma respuesta');
-});
-test('el análisis a fondo lee siempre la hipótesis y la conclusión, y no pide lo que ya está', async () => {
-  const inv = { guia: { inquietud: C.f3.tema }, conclusion: C.f3.conclusion, notas: C.f3.hechos.map((h, i) => ({ id: 'n' + i, capa: 'HECHO', texto: h.texto, url: 'https://ejemplo.cl/' + i, fuente: h.fuente, fecha_fuente: h.fecha })).concat([{ id: 'h', capa: 'HIPOTESIS', texto: C.f3.hipotesis }]) };
-  const [r] = await conRed([{ coincidencias: [], contradicciones: [], vacios: [{ texto: 'No hay datos específicos de los niveles de metales pesados en el río Mapocho.' }, { texto: 'Falta saber si hay otras empresas que descargan al río.' }], pasos: [{ texto: 'Pedir a la SMA los informes de la faena.' }] }], () => A.analizar(inv));
-  assert.deepEqual(r.vacios.map(x => x.texto), ['Falta saber si hay otras empresas que descargan al río.']); assert.equal(r.hipotesis.lectura, 'no_alcanza'); assert.match(r.hipotesis.texto, /«causada», y ninguno de tus hechos/); assert.equal(r.conclusion.alcance, 'mas_alla');
+ 
 });
 test('los pagos de un organismo se encuentran como los escribe el registro, y si falla se sabe por qué', async () => {
   const L = ['CENTRAL DE ABASTECIMIENTOS DEL SISTEMA NACIONAL DE SERVICIOS DE SALUD', 'SERV. NAC. DE MENORES'].map(n => ({ nombre_capitulo: n })); assert.equal(D._elegirOrganismo('Central Nacional de Abastecimiento (Cenabast)', L), L[0]); assert.equal(D._elegirOrganismo('Servicio Nacional de Menores', L), L[1]); assert.equal(D._elegirOrganismo('Banco Central', L), null);
@@ -67,21 +55,14 @@ test('la cifra oficial se ofrece cuando existe', () => {
 test('lo que falta no se pide si un hecho ya trae el número', () => {
   assert.ok(U.yaEsta('No se menciona el número exacto de campamentos que están siendo titulados.', C.f2.hechos)); assert.equal(U.yaEsta('No hay información sobre el número actual de campamentos en Viña del Mar.', C.f2.hechos), null, 'cuatro son los que se titulan, no todos');
 });
-test('el segundo lector del análisis tiene que copiar la frase, y se comprueba que exista', async () => {
-  const inv = { guia: { inquietud: C.f2.tema, preguntas: [{ id: 'q1', texto: '¿Qué pasa?' }, { id: 'q2', texto: '¿Quién debe actuar?' }] }, conclusion: C.f2.conclusion, notas: C.f2.hechos.map((h, i) => ({ id: 'n' + i, capa: 'HECHO', texto: h.texto, url: 'https://ejemplo.cl/' + i, fuente: h.fuente, fecha_fuente: h.fecha, pregunta_id: 'q1' })).concat([{ id: 'h', capa: 'HIPOTESIS', texto: C.f2.hipotesis }]) };
-  const f = global.fetch, k = process.env.GROQ_API_KEY; process.env.GROQ_API_KEY = 'x';
-  global.fetch = async (u, o) => { const S0 = JSON.parse(o.body).messages[0].content, j = /entender lo que reunió/.test(S0) ? { coincidencias: [], contradicciones: [], vacios: [{ texto: 'No se indica si los campamentos siguen existiendo en la fecha actual.' }, { texto: 'Falta saber qué riesgo tiene cada campamento.' }], pasos: [{ texto: 'Pedir al ministerio el mapa de riesgo.' }] } : { copia: { 1: 'en la regularización de campamentos con estas primeras 255 firmas', 2: 'una frase que nadie escribió nunca', 3: '' } }; return { ok: true, status: 200, headers: { get: () => null }, json: async () => ({ choices: [{ message: { content: JSON.stringify(j) } }] }) }; };
-  try { const r = await A.analizar(inv), v = r.vacios.map(x => x.texto); assert.ok(!v.some(x => /siguen existiendo/.test(x))); assert.ok(v.includes('Falta saber qué riesgo tiene cada campamento.')); assert.ok(v.some(x => /«¿Quién debe actuar\?»/.test(x)), 'una pregunta sin hechos es un vacío seguro'); assert.ok(r.conclusion && r.hipotesis); assert.doesNotMatch(r.hipotesis.texto, /todavía no se puede decir/); }
-  finally { global.fetch = f; if (k === undefined) delete process.env.GROQ_API_KEY; else process.env.GROQ_API_KEY = k; }
-});
 test('ningún párrafo sale cortado, y lo que se copia se cuenta como lo diría una persona', async () => {
   const l = V._leerRedactar({ parrafos: C.r2.hilo.map(e => ({ texto: 'corto', piezas: [e.id] })) }, C.r2.hilo.map(e => ({ ...e })), 't').parrafos.map(p => p.texto); assert.ok(l.every(t => !/…/.test(t))); assert.equal(l[1], 'En 2015, Libertad y Desarrollo publicó un documento sobre la diferencia de precios de Cenabast vs clientes de compra directa a laboratorios.'); assert.match(l[2], /publicó un informe de la comisión especial/);
   const bueno = 'En 2012, un documento de la Dirección de Presupuestos indica que anualmente se consolida la demanda de los establecimientos de salud.', [r, v] = await conRed([{ parrafos: C.r2.hilo.map((e, i) => (i ? { texto: 'Una noticia del 3 de enero de 1999 dice algo que nadie dijo en ninguna parte.', piezas: [e.id] } : { texto: bueno, piezas: [e.id] })) }], () => V.paso({ paso: 'redactar', pregunta: C.r2.pregunta, caso: C.r2.caso, veo: C.r2.veo, hilo: C.r2.hilo }));
   assert.equal(r.parrafos[0].texto, bueno); assert.ok(v.length > 1 && !v.at(-1).messages[1].content.includes(C.r2.hilo[0].id + ' ['), 'se vuelve a pedir solo lo que falló');
 });
-test('redacción: ni «del junio» ni dudas que la fuente no tiene', () => {
+test('redacción: ni «del junio» ni dudas que la fuente no tiene', async () => {
   assert.equal(U.redaccion('Según una noticia del junio de 2025'), 'Según una noticia de junio de 2025'); assert.ok(U.dudaDeMas('un proyecto que presuntamente estabilizaría la tarifa', 'Ingreso del proyecto')); assert.ok(!U.dudaDeMas('presuntos incumplimientos', 'formuló cargos por presuntos incumplimientos'));
-  assert.match(V._completar({ fortalezas: [], debilidades: [], oportunidades: [], riesgos: [], resumen: '' }, C.r1.hilo, C.r1.veo, []).resumen, /una del Registro de lobby y dos de la Superintendencia/);
+  assert.match((await V.paso({ paso: 'balance', pregunta: C.r1.pregunta, caso: C.r1.caso, veo: C.r1.veo, hilo: C.r1.hilo, huecos: [] })).resumen, /una del Registro de lobby y dos de la Superintendencia/);
 });
 test('el lobby trae primero lo más reciente, guarda copia por tema y busca por organismo', async () => {
   const B = require(S + 'lobby.js'), f = global.fetch, q = []; assert.match(B._consulta('observaciones', 'x', 'a', 'b'), /ORDER BY DESC/);
@@ -123,12 +104,9 @@ test('fechas, cortes y nombres: ni un día inventado, ni una conclusión a media
   assert.equal(U.cabal('Esto está completo y se entiende bien. Esto otro queda a la mit', 50), 'Esto está completo y se entiende bien.'); assert.equal(U.cabal('una frase larguísima sin ningún punto que la cierre', 20), '');
   assert.equal(V._limpiaCita('3- Oficiar a la Gobernación por los proyectos de la zona de Quintero y Puchuncaví. general de la ENAP desde el 6'), 'Oficiar a la Gobernación por los proyectos de la zona de Quintero y Puchuncaví.');
   const L = C.f3.hechos; assert.ok(U.niegaLoNombrado('No se indica si la descarga provenía de la mina Los Bronces.', L)); assert.ok(!U.niegaLoNombrado('No se indica el origen de los metales en Lo Barnechea.', L));
-  assert.equal(V._dichoDeVerdad({ texto: '¿No ves que esto contradice la idea de que no había respuesta institucional?' }, 'La Superintendencia formuló cargos.'), false);
 });
 test('un titular viejo o de otro lugar lo dice, y una pieza descartada se le recuerda', async () => {
   assert.equal(A._conContexto('Casi la mitad de los desempleados en la región son jóvenes', [{ texto: 'Prácticamente la mitad (2006)', fuente: 'CEPAL' }]), 'Casi la mitad de los desempleados en América Latina son jóvenes (dato de 2006)');
-  const h = C.r1.hilo, x = { ...C.r1.fuera[0], id: 'E99' }, ia = { resumen: '', fortalezas: [], debilidades: [{ texto: 'No hay fuentes que documenten la fecha exacta del aplazamiento.', pieza: '' }], oportunidades: [], riesgos: [] };
-  const [b] = await conRed([ia, { ok: { 1: 'E99' } }], () => V.paso({ paso: 'balance', pregunta: C.r1.pregunta, caso: C.r1.caso, veo: C.r1.veo, hilo: h, fuera: [x], huecos: [] })); assert.match(b.debilidades[0].texto, /^Dejaste fuera una pieza/); assert.equal(b.debilidades[0].ficha, 'E99');
 });
 test('«para descartar» no puede confirmar la hipótesis', async () => {
   const mal = { comprobar: 'La inversión bajó', descartar: 'Una disminución de la inversión' }, bien = { comprobar: 'La inversión bajó', descartar: 'La inversión subió' }; let n = 0;
@@ -144,9 +122,6 @@ test('todas las investigaciones se pueden borrar desde la portada y desde «Mis 
   const a = leer('assets/js/clio-app.js'), f = leer('assets/js/clio-fichas.js'), r = leer('logodemocracy-api/src/routes/clioRoutes.js'); assert.match(f, /data-inv-borra/); assert.match(a, /id="caCortas"/); assert.match(a, /function misPublicadas/); assert.match(r, /deleteOne\(\{ _id: req\.params\.id, userId: req\.user\._id \}\)/, 'solo las propias');
   assert.match(f, /cf--celeste pe-sigue/); assert.match(a, /cf--amarillo ca-pub/);
 });
-test('el hecho más firme se cita entero y legible', () => {
-  for (const k of ['f1', 'f2', 'f3']) for (const h of C[k].hechos) { const t = A._comoFrase(h.texto); assert.ok(t.length > 20 && !/…|«|»|\p{Ll}-(dio|zando)/u.test(t), t); } assert.match(A._comoFrase(C.f2.hechos.find(h => /MINVU inicia/.test(h.texto)).texto), /campamentos históricos de Viña del Mar$/);
-});
 /* ---------- v17: lo que mostró el examen del 29 de diciembre a las 21:40 ---------- */
 test('los conectores: ni marcas a la vista, ni coincidencias con meses de distancia', async () => {
   assert.equal(U.sinMarcas('desde 2026. (por eso) En una publicación (al mismo tiempo), y (Los Bronces) sigue.'), 'desde 2026. En una publicación, y (Los Bronces) sigue.');
@@ -158,7 +133,7 @@ test('las frases falsas que el juez encontró ya no pasan', () => {
   assert.ok(U.yaEsta('No se especifica el número total de familias que recibirán títulos de dominio.', C.f2.hechos)); assert.equal(U.yaEsta('No se indica la magnitud de las listas de espera ni la cantidad exacta de recortes presupuestarios.', C.f1.hechos), null);
   assert.ok(U.niegaLoNombrado('La SMA ha tomado medidas, pero no se especifica la relación directa con la mina Los Bronces.', C.f3.hechos));
   assert.equal(U.compartido('Ambos hechos se refieren a listas de espera en hospitales públicos y a los recortes presupuestarios.', C.f1.hechos.slice(0, 2).map(h => h.texto)), false); assert.ok(U.compartido('Ambos hechos hablan de la contaminación del río Mapocho.', [C.f3.hechos[8].texto, C.f3.hechos[6].texto]));
-  assert.deepEqual(U.sinRespaldo(C.r1.veo, C.r1.hilo.concat(C.r1.fuera)), []); const b = V._completar({ fortalezas: [], debilidades: [], oportunidades: [], riesgos: [], resumen: '' }, C.r1.hilo, C.r1.veo, [], C.r1.fuera); assert.match(b.debilidades[0].texto, /«cargos».*una que dejaste fuera/);
+  assert.deepEqual(U.sinRespaldo(C.r1.veo, C.r1.hilo.concat(C.r1.fuera)), []);
 });
 test('menos jóvenes con trabajo no es menos cesantía', () => {
   const t = 'La población ocupada de jóvenes ha caído entre -0,4% y -3,1%, sugiriendo una reducción de la cesantía juvenil.'; assert.match(U.alReves(t), /menos personas con trabajo/); assert.equal(U.alReves('El desempleo subió y bajó la población ocupada.'), ''); assert.equal(U.alReves('El desempleo bajó a 8 %.', [{ texto: 'La tasa de desocupación disminuyó a 8 %' }]), '');
@@ -169,13 +144,6 @@ test('Rey Filósofo: se entera de la sesión abierta en la barra de arriba, y no
 });
 /* ---------- v18: lo que se vio al leer los textos del examen de las 22:30, donde el juez puso puros 10 ---------- */
 const K = require(S + 'calce.js');
-test('lo que concluye la persona se compara con sus piezas, y el aviso muestra dos citas verdaderas', async () => {
-  const H = C.r1.hilo, r = K._leer({ afirmaciones: [{ dice: 'inició descargas de solución ácida', juicio: 'choca', pieza: 'E52', copia: 'descargar al mismo río solución tratada' }, { dice: 'esto no lo escribió', juicio: 'choca', pieza: 'E52', copia: 'solución tratada' }, { dice: 'solución ácida', juicio: 'choca', pieza: 'E52', copia: 'algo que la pieza no dice' }, { dice: 'los datos de monitoreo de calidad', juicio: 'falta', pieza: '', copia: '' }] }, C.r1.veo, H).l;
-  assert.equal(r.length, 1); assert.match(r[0].texto, /«inició descargas de solución ácida», pero tu pieza de Superintendencia.*«descargar al mismo río solución tratada»/);
-  const af = { afirmaciones: [{ dice: 'la decisión la tomó la cámara de diputados', juicio: 'choca', pieza: C.r2.hilo[2].id, copia: 'INFORME DE LA COMISIÓN ESPECIAL INVESTIGADORA' }] }, base = { pregunta: C.r2.pregunta, caso: C.r2.caso, veo: C.r2.veo, hilo: C.r2.hilo, fuera: [] };
-  const [m] = await conRed([{ observaciones: [] }], () => V.paso({ paso: 'evaluar', ...base, texto: 'Texto de prueba suficientemente largo para evaluar.\n\nLo que concluye: ' + C.r2.veo }), af); assert.match(m.observaciones[0].texto, /la decisión la tomó la cámara/); assert.equal(m.observaciones[0].fija, true);
-  const [b] = await conRed([{ resumen: '', fortalezas: [], debilidades: [], oportunidades: [], riesgos: [], x: 1 }, { ok: {} }], () => V.paso({ paso: 'balance', ...base, huecos: [] }), af).catch(() => [null]); if (b) assert.match(b.debilidades[0].texto, /cámara/);
-});
 test('subió o bajó, cifras sueltas y dos proyectos de ley: sin IA', () => {
   const P = [{ id: 'H1', fuente: 'Banco Mundial', texto: 'El desempleo de los jóvenes en Chile fue de 21,6 % en 2025, y de 21,0 % en 2024' }], v = 'La cesantía juvenil ha permanecido alta (≈21 %), con una ligera mejora en la tasa general del 9,98 % en 2026.';
   assert.match(K.tendencia(v, P).texto, /subió: de 21,0 % a 21,6 %/); assert.match(K.cifraSuelta(v, P).texto, /9,98 %/); assert.equal(K.tendencia('El desempleo de los jóvenes subió.', P), null); assert.equal(K.cifraSuelta('Llegó a 21,6 %.', P), null);

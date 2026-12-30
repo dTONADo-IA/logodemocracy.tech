@@ -17,4 +17,6 @@ function contarBien(t, hilo) {
 const diaInventado = (t, hilo) => (hilo || []).some(e => e.anio && new RegExp('(?<!\\d)1 de enero de(?:l)? ' + e.ini.slice(0, 4)).test(t));
 const Cuidado = require('../../logodemocracy-api/src/services/clio/cuidado');
 const deRegla = (t, hilo, material = '') => { if (diaInventado(t, hilo)) return 'fecha'; if (material && (Cuidado.cargoAjeno(t, material) || /integrante|miembro/i.test(t) && Cuidado.agrega(t, material))) return 'falso'; if (hilo && Cuidado.documentoBien(t, hilo) !== t) return 'fecha'; const c = hilo ? contarBien(t, hilo) : null; return c !== null ? (c ? 'ok' : 'falso') : /…/.test(t) ? 'confuso' : ''; };
-module.exports = { MARCA, nota, contarBien, deRegla, plano, MES, numeros, cifrasAjenas, nombresAjenos };
+// Las luces de la conclusión, como se leen en pantalla. Van aparte: son citas y etiquetas fijas, no frases que un juez deba calificar.
+const deLuces = l => (l || []).map(x => `${x.luz.toUpperCase()} «${x.dice}» ${x.tipo}${x.cuida ? ': ' + x.cuida.join(', ') : ''}${x.copia ? ' · ' + x.medio + ': «' + x.copia + '»' : ''}${x.contra ? ' · escribió «' + x.contra.mia + '» y dice «' + x.contra.suya + '»' : ''}${x.ademas ? ' · «' + x.ademas.palabra + '» está en una que dejó fuera' : ''}`), hayAviso = l => (l || []).some(x => /gris|amarilla/.test(x.luz));
+module.exports = { deLuces, hayAviso, MARCA, nota, contarBien, deRegla, plano, MES, numeros, cifrasAjenas, nombresAjenos };

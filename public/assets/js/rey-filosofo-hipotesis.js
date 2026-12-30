@@ -212,7 +212,7 @@
     { id: 'parecido', nombre: '¿En qué se parece?', que: 'Comparar con la mirada de Bateson', url: '/pages/en-que-se-parece.html' },
     { id: 'logos', nombre: 'Logos', que: 'Entender un desacuerdo', url: '/pages/logos.html' },
     { id: 'sophia', nombre: 'Sophia', que: 'Examinar tu razonamiento', url: '/pages/sophia.html' },
-    { id: 'clio', nombre: 'Clío', que: 'Investigar el origen de una ley', url: '/pages/clio.html' },
+    { id: 'clio', nombre: 'Clío', que: '¿Qué hay detrás de lo que te inquieta?', url: '/pages/clio.html' },
     { id: 'agora', nombre: 'Ágora', que: 'Conversar entre distintos', url: '/pages/agora.html' }
   ];
 

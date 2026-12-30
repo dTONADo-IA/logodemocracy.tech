@@ -32,6 +32,5 @@ test('los pagos se cuentan igual en las dos investigaciones', () => {
 });
 test('el balance no puede contar mal las piezas ni llamar oficial a una noticia', () => {
   const I = P._inventario([{ clase: 'prensa', medio: 'ciperchile.cl' }, { clase: 'prensa', medio: 'df.cl' }, { clase: 'oficial', medio: 'SMA' }]);
-  assert.equal(P._calzaInventario('Tienes cinco fuentes periodísticas y un documento oficial.', I), false); assert.equal(P._calzaInventario('Tienes dos noticias y un documento de la SMA.', I), true);
-  assert.equal(P._calzaInventario('Usas fuentes oficiales de la DGA.', I), false);
+  assert.deepEqual([I.oficial, I.noticia, I.medios], [1, 2, ['SMA']]);
 });

@@ -61,10 +61,13 @@ function documentInfo(externalContext) {
   };
 }
 
-function normalizeRf(rawRf, academia) {
+function normalizeRf(rawRf, academia, clio) {
   const rf = rawRf && typeof rawRf === 'object' ? rawRf : {};
   let mode = MODES.indexOf(rf.mode) !== -1 ? rf.mode : null;
   const episodeId = rf.episode_id ? String(rf.episode_id).slice(0, 100) : null;
+
+  // En Clío no hay escalera: el tutor responde siempre. La persona solo puede pedir la forma (un ejemplo, una comparación…).
+  if (clio) return { mode: 'clio', help_type: HELP_TYPES.indexOf(rf.help_type) !== -1 ? rf.help_type : null, episode_id: null };
 
   if (!academia) return { mode: null, help_type: null, episode_id: null };
 
@@ -140,7 +143,7 @@ const RFKernel = {
 
     // 2. Dueño de la evidencia y modo de la escalera de ayuda.
     const academia = isAcademia(externalContext);
-    const rf = normalizeRf(metadata && metadata.rf, academia);
+    const rf = normalizeRf(metadata && metadata.rf, academia, ctx.enClio);
     const doc = documentInfo(externalContext);
 
     const owner = evidenceRecorder.resolveOwner(req, identitySessionId || sessionId);
@@ -150,7 +153,7 @@ const RFKernel = {
 
     // 3. Hipótesis vigente → pedagogía para esta respuesta.
     let pedagogy = hypothesisEngine.pedagogyFor(null, null);
-    if (academia && owner) {
+    if ((academia || ctx.enClio) && owner) {
       try {
         const evidence = await evidenceRecorder.load(owner);
         pedagogy = hypothesisEngine.pedagogyFor(hypothesisEngine.build(evidence), doc.documentId);
@@ -222,6 +225,11 @@ const RFKernel = {
       }
     }
 
+    // En Clío se anota solo la forma que pidió: si después su conclusión mejora, esa forma le sirvió (hypothesisEngine).
+    if (ctx.enClio && owner && rf.help_type) {
+      await evidenceRecorder.record(owner, { source: 'clio', kind: 'clio_forma', judge: 'regla', context: { module: 'clio' }, help_type: rf.help_type, observation: {} });
+    }
+
     // 7. Persistencia de la sesión.
     await ContextAssembler.persist(ctx);
 
@@ -230,7 +238,7 @@ const RFKernel = {
       reply: reply,
       adapted_content: reply,
       fsm_state: ctx.session.fsm_state,
-      rf: rf.mode ? {
+      rf: rf.mode === 'clio' ? { mode: 'clio', adaptacion: explainAdaptation(rf, pedagogy) } : rf.mode ? {
         mode: rf.mode,
         episode_id: rf.episode_id,
         help_level: LEVEL_BY_MODE[rf.mode],

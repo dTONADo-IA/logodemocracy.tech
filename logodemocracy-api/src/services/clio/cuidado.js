@@ -183,10 +183,14 @@ function niegaLoNombrado(t, piezas) {
 // «El director de Junaeb, integrante de la comisión que lo investiga» y «según indicó el general de la ENAP»: ninguna pieza lo decía (29 de diciembre de 2026).
 const PAPEL = '(?:integrante|miembro|vocer[oa]|representante|due[ñn][oa]|fundador|fundadora|testigo|abogad[oa]|soci[oa]|funcionari[oa]|expert[oa]|autor|autora|responsable|encargad[oa]|parte)', INDICA = '(?:indic[óo]|se[ñn]al[óo]|inform[óo]|explic[óo]|dijo|afirm[óo]|sostuvo|declar[óo]|asegur[óo]|coment[óo]|advirti[óo])';
 const HABLA_BASE = /(?<!\p{L})(indic|se[ñn]al|inform[óo]|informan|explic|dij|dice|afirm|sost|declar|asegur|coment|advirt|critic|respond|recalc|plante|expres|manifest|:\s*[«"“])/iu;
+// «En el mismo año», sin que el párrafo haya dicho cuál: se pone el año.
+const conAnio = (t, anio) => { const i = String(t).search(/(?<!\p{L})en (?:el|ese) mismo a[ñn]o(?!\p{L})/iu); return i < 0 || !/^(19|20)\d\d$/.test(anio) || /(19|20)\d\d/.test(t.slice(0, i)) ? t : t.replace(/(?<!\p{L})(e)n (?:el|ese) mismo a[ñn]o(?!\p{L})/iu, (m, e) => e + 'n ' + anio); };
 function sinAgregados(t, base, medios = '') {
   const b = plano(base), m = plano(medios);
   t = String(t).replace(new RegExp(`, (${PAPEL}) (?:de|del|en) [^,.;]{3,110}(,|(?=[.;]))`, 'giu'), (todo, p, fin) => (b.includes(plano(p).slice(0, 6)) ? todo : ''));
   if (!HABLA_BASE.test(base)) t = t.replace(new RegExp(`,? seg[úu]n (?:lo )?${INDICA} ([^,.;]{3,90})(?=[,.;]|$)`, 'giu'), (todo, q) => ((plano(q).match(/[a-zñ]{5,}/g) || []).some(w => m.includes(w.slice(0, 6))) ? todo : ''));
+  // «Dirección de Presupuestos del Ministerio de Educación»: la pieza no nombra ese ministerio, así que esa parte sobra.
+  t = t.replace(/(?<=\p{L}) del (Ministerio de(?:l| la)? (\p{Lu}\p{L}+)(?: (?:y|e) \p{Lu}\p{L}+)?)/gu, (todo, q, w) => (b.includes(plano(w)) ? todo : ''));
   return t.replace(new RegExp('(?<!\\p{L})(p)asado el (?=\\d{1,2} de (?:' + MES + '))', 'giu'), 'el ').replace(/,\s*,/g, ',').replace(/ {2,}/g, ' ').trim();
 }
 const agrega = (t, base, medios) => sinAgregados(t, base, medios) !== String(t).replace(/ {2,}/g, ' ').trim();
@@ -202,4 +206,4 @@ function fueraQuePesa(hilo, fuera, veo = '') {
 // «Medidas Quintero, Puchuncaví y Concón» es un título de carpeta, no una frase.
 const cuentaAlgo = t => (String(t).replace(/^[¿¡«"“]*\p{Lu}\p{Ll}+/u, w => w.toLowerCase()).match(/(?<!\p{L})\p{Ll}{4,}(?!\p{L})/gu) || []).filter(w => !/^(sobre|para|entre|desde|hasta|este|esta|como)$/.test(w)).length > 2;
 const y = l => (l.length < 2 ? l.join('') : l.slice(0, -1).join(', ') + ' ni ' + l[l.length - 1]);
-module.exports = { sinAgregados, agrega, fueraQuePesa, cuentaAlgo, PESA, cargosBien, cargoAjeno, documentoBien, sinMarcas, alReves, compartido, UNION, CAUSA, unir, cercanas, cabal, soloAnio, noticiaBien, niegaLoNombrado, redaccion, dudaDeMas, entera, sinRespaldo, ni: y, excesos, deExceso, yaEsta, fechasBien, leyAjena, frases };
+module.exports = { conAnio, sinAgregados, agrega, fueraQuePesa, cuentaAlgo, PESA, cargosBien, cargoAjeno, documentoBien, sinMarcas, alReves, compartido, UNION, CAUSA, unir, cercanas, cabal, soloAnio, noticiaBien, niegaLoNombrado, redaccion, dudaDeMas, entera, sinRespaldo, ni: y, excesos, deExceso, yaEsta, fechasBien, leyAjena, frases };

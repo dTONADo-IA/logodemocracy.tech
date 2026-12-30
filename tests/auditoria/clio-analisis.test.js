@@ -25,20 +25,8 @@ const A = cargar('logodemocracy-api/src/services/clio/analisis.js');
 const nota = (id, texto, x) => ({ id, capa: 'HECHO', texto, url: 'https://medio.cl/' + id, fuente: 'Medio', fecha_fuente: '2026-03-04', ...x });
 const inv = x => ({ _id: '1', userId: 'u', boletin: null, estado: 'borrador', titulo: '', pregunta: '', conclusion: '', pistas: [], guia: { inquietud: 'la contaminación del río Mapocho', terminos: [], preguntas: [{ id: 'q1', texto: '¿Qué pasa?', fuentes: ['prensa'] }] },
   notas: [nota('a', 'Vecinos denuncian residuos en el río Mapocho'), nota('b', 'Un informe registró 12 descargas al río'), nota('c', 'La autoridad anunció más controles'), { id: 'h', capa: 'HIPOTESIS', texto: 'Faltan controles en verano', contraste: '' }], ...x });
-const BUENO = { coincidencias: [{ texto: 'Las denuncias y el informe hablan de residuos en el río.', hechos: ['H1', 'H2'] }], contradicciones: [], vacios: [{ texto: 'No se sabe quién hizo las descargas.' }], pasos: [{ texto: 'Buscar sanciones por descargas.' }], hipotesis: { lectura: 'no_alcanza', texto: 'Los hechos no dicen en qué meses hubo controles.', hechos: ['H3'] } };
-const analizar = x => { const i = inv(); return A._leerAnalisis({ ...BUENO, ...x }, A._hechosDe(i), 'Faltan controles en verano', i.guia.inquietud); };
+const BUENO = { F1: { p: 'c', es: 'distinto' } };   // la IA solo apunta a un hecho
 
-test('cada punto queda unido a los hechos reales del cuaderno', () => {
-  const r = analizar();
-  assert.deepEqual(r.coincidencias[0].hechos, ['a', 'b']);
-  assert.deepEqual([r.hipotesis.lectura, r.hipotesis.hechos], ['no_alcanza', ['c']]);
-});
-test('se descarta lo que cita hechos inexistentes, uno solo, cifras o nombres nuevos, o culpa a alguien', () => {
-  const malos = [['Hay residuos en el río.', ['H1', 'H9']], ['Hay residuos en el río.', ['H1']], ['Hubo 340 denuncias en el río.', ['H1', 'H2']], ['Las descargas son de Aguas Ficticias.', ['H1', 'H2']], ['Alguien sobornó a quien controla el río.', ['H1', 'H2']], ['Hubo 12 descargas al río.', ['H1', 'H3']]];
-  assert.deepEqual(analizar({ coincidencias: malos.map(([texto, hechos]) => ({ texto, hechos })) }).coincidencias, []);
-  assert.equal(analizar({ coincidencias: [{ texto: 'El informe registró 12 descargas y hay denuncias.', hechos: ['H1', 'H2'] }] }).coincidencias.length, 1, 'una cifra citada sí vale');
-  assert.equal(analizar({ hipotesis: { lectura: 'probada', texto: 'Está probada.', hechos: ['H1'] } }).hipotesis, null);
-});
 test('un hecho sin enlace no se analiza y el cuaderno que cambia deja atrás el análisis', () => {
   assert.equal(A._hechosDe(inv({ notas: [nota('a', 'Con enlace'), nota('b', 'Sin enlace', { url: '' })] })).length, 1);
   assert.equal(A.huella(inv()), A.huella(inv({ titulo: 'Otro' })));
@@ -62,20 +50,12 @@ const conIA = async (respuesta, fn) => {
 test('el análisis se guarda aparte, solo lo ve su autor, y una falla no gasta cupo', async () => {
   actual = doc(inv()); usos.n = 0;
   await conIA(BUENO, async () => { const r = await llamar('post /ia/analisis/:id'); assert.deepEqual([r.codigo, r.cuerpo.analisis.al_dia, Object.keys(guardados[0]).join(), usos.n], [200, true, 'analisis', 1]); });
-  await conIA(null, async () => { const r = await llamar('post /ia/analisis/:id'); assert.deepEqual([r.codigo, usos.n], [502, 1]); });
-  await conIA({ ...BUENO, coincidencias: [], vacios: [], pasos: [] }, async () => assert.equal((await llamar('post /ia/analisis/:id')).codigo, 502, 'sin respaldo no se muestra nada'));
+  actual = doc(inv({ conclusion: 'El río trae metales desde la cordillera.' })); await conIA(null, async () => { const r = await llamar('post /ia/analisis/:id'); assert.deepEqual([r.codigo, usos.n], [502, 1]); });
+  await conIA({ otra: 'cosa' }, async () => assert.equal((await llamar('post /ia/analisis/:id')).codigo, 502, 'si no contesta lo que se le pide, no se muestra nada'));
   actual = doc(inv({ notas: inv().notas.slice(0, 1) })); await conIA(BUENO, async p => { assert.equal((await llamar('post /ia/analisis/:id')).codigo, 400); assert.equal(p.length, 0); });
   actual = doc(inv({ estado: 'en_revision' })); await conIA(BUENO, async () => assert.equal((await llamar('post /ia/analisis/:id')).codigo, 409));
   actual = doc(inv({ estado: 'publicada', analisis: { huella: 'x' } })); assert.equal((await llamar('get /publicadas/:id')).cuerpo.analisis, undefined);
   usos.n = 1000; actual = doc(inv()); await conIA(BUENO, async () => { assert.equal((await llamar('post /ia/analisis/:id')).codigo, 429); assert.equal(usos.n, 1000); }); usos.n = 0;
-});
-test('una relación con hechos reales pero de asuntos distintos no se muestra', async () => {
-  actual = doc(inv()); usos.n = 0;
-  await conIA({ ...BUENO, revision: { revision: [{ n: 1, respaldado: true, mismo_asunto: false }, { n: 2, respaldado: true, mismo_asunto: true }] } }, async () => { const a = (await llamar('post /ia/analisis/:id')).cuerpo.analisis; assert.deepEqual([a.coincidencias.length, a.hipotesis.lectura, a.pasos.length], [0, 'no_alcanza', 1]); });
-  await conIA({ ...BUENO, revision: { revision: [{ n: 1, respaldado: true, mismo_asunto: true }] } }, async () => assert.equal((await llamar('post /ia/analisis/:id')).codigo, 502, 'una revisión incompleta no vale'));
-});
-test('la lectura de la hipótesis no puede ser la misma hipótesis', () => {
-  assert.equal(analizar({ hipotesis: { lectura: 'no_alcanza', texto: 'Faltan controles en verano', hechos: ['H3'] } }).hipotesis, null);
 });
 test('al decir dónde buscar se puede nombrar a un organismo público, no a una empresa', () => {
   const l = d => A._leerContraste({ comprobar: 'Buscar fiscalizaciones de la Dirección General de Aguas o la DGA.', descartar: d, fuentes: [] }, 'Faltan controles');

@@ -11,7 +11,7 @@
   'use strict';
   if (window.RFTutorDock) return;
 
-  var V = '20261228';
+  var V = '20270101';
   var MODULOS = {
     'archive-template': { id: 'academia', nombre: 'la Academia', vacio: 'Pregúntame qué leer, cómo funciona la Academia o cualquier idea que te ronde. Si abres un documento, conversamos sobre ese texto.' },
     'lector-libros': { id: 'lectura', nombre: 'el lector de libros', vacio: 'Pregúntame por el libro que estás leyendo: una palabra, un personaje, una idea o el contexto de la época.' },
@@ -94,7 +94,7 @@
 
   // Desde un aviso de Clío: se abre el tutor con esa pregunta ya hecha. La persona la ve escrita, como si la hubiera mandado ella.
   function preguntar(aviso) {
-    aviso = String(aviso || '').replace(/\s+/g, ' ').trim(); var texto = aviso ? tr('Clío me avisó esto:') + ' ' + aviso.slice(0, 420).replace(/([^.!?])$/, '$1.') + ' ' + tr('¿Cómo lo puedo pensar?') : tr('Este es el balance de mi investigación. ¿Por dónde me conviene seguir?');
+    aviso = String(aviso || '').replace(/\s+/g, ' ').trim(); var texto = aviso ? tr('Clío me avisó esto:') + ' ' + aviso.slice(0, 420).replace(/([^.!?])$/, '$1.') + ' ' + tr('¿Qué significa y cómo lo mejoro?') : tr('Este es el balance de mi investigación. ¿Por dónde me conviene seguir?');
     return chat().then(function (rf) {
       if (!rf) return; var st = rf._getState ? rf._getState() : {}, mio = st.activeAsset && st.activeAsset.metadata && st.activeAsset.metadata.modulo === modulo.id; if (st.isSending) { rf.show(); return; }
       if (!(mio && rf.show())) rf.open(activo()); estado(true); return rf.sendMessage(texto);

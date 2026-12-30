@@ -10,7 +10,7 @@
    ========================================================= */
 'use strict';
 const fs = require('fs'), path = require('path'), raiz = path.join(__dirname, '../..');
-const { cifrasAjenas, nombresAjenos, MARCA, nota, deRegla } = require('./reglas'), Cuidado = require(path.join(raiz, 'logodemocracy-api/src/services/clio/cuidado')), SV = require(path.join(raiz, 'logodemocracy-api/src/services/clio/periodista'));
+const { deLuces, hayAviso, cifrasAjenas, nombresAjenos, MARCA, nota, deRegla } = require('./reglas'), Cuidado = require(path.join(raiz, 'logodemocracy-api/src/services/clio/cuidado')), SV = require(path.join(raiz, 'logodemocracy-api/src/services/clio/periodista'));
 const CASOS = JSON.parse(fs.readFileSync(path.join(__dirname, 'casos-fijos.json'), 'utf8')), IDS = ['r1', 'f3', 'r2', 'f2', 'r3', 'f1'], EXAGERAN = ['r3', 'f1', 'f3'], VUELTAS = 1;
 const NOMBRE = { r1: 'Carmen · río Mapocho (rápida)', r2: 'Pedro · Cenabast (rápida)', r3: 'Ximena · cuenta de la luz (rápida)', f1: 'Rosa · listas de espera (a fondo)', f2: 'Diego · campamentos (a fondo)', f3: 'Marcela · río Mapocho (a fondo)' };
 const [, , SITIO, SESION, AVANCE, CUAL = 'todos', SALIDA] = process.argv, RAPIDO = !!process.env.CLIO_SITIO;
@@ -61,11 +61,11 @@ async function rapida(C, v) {
   const base = { pregunta: C.pregunta, caso: C.caso, veo: C.veo, publico: 'familia', hilo: C.hilo }, P = (paso, x) => conIA('/periodista/paso', { paso, ...base, ...x }), falta = [], F = [], pone = (de, l) => l.filter(Boolean).forEach(t => F.push({ de, t }));
   const prueba = async (n, f) => { try { return await f(); } catch (e) { if (e instanceof SinCuota) throw e; falta.push(n + ' (' + e.message + ')'); return null; } };
   let texto = C.texto, copiado = ''; { const r = await prueba('texto final', () => P('redactar')); if (r) { texto = r.parrafos.map(p => p.texto).join('\n\n') + '\n\nLo que concluye: ' + C.veo; pone('Texto final', r.parrafos.flatMap(p => Cuidado.frases(p.texto))); copiado = r.parrafos.filter(p => p.literal).length + ' de ' + r.parrafos.length; if (r.parrafos.filter(p => p.literal).length > r.parrafos.length / 2) falta.push('texto propio: copió ' + copiado + ' párrafos'); } }
-  const e = await prueba('mirada de afuera', () => P('evaluar', { texto: texto.slice(0, 4000), fuera: C.fuera, descartadas: [] })); if (e) pone('Mirada de afuera', e.observaciones.map(o => o.texto));
+  const e = await prueba('mirada de afuera', () => P('evaluar', { texto: texto.slice(0, 4000), fuera: C.fuera, descartadas: [] })); if (e) { pone('Mirada de afuera', e.observaciones.map(o => o.texto)); di('\n      ' + deLuces(e.semaforo).join('\n      ')); }
   const b = await prueba('balance', () => P('balance', { prueba: true, huecos: C.huecos, fuera: C.fuera })); if (b) { pone('Balance', Cuidado.frases(b.resumen).concat(partes(b))); }
   { const d = await prueba('frases para redes', () => P('destacar', { publico: 'redes' })); if (d) pone('Para redes', d.destacados.map(x => x.gancho)); }
-  const id = Object.keys(CASOS).find(k => CASOS[k] === C), D = DEBE[id], dijo = F.filter(f => /Mirada|Balance/.test(f.de)).map(f => f.t).join(' '); if (e && !e.observaciones.length) falta.push('mirada de afuera: llegó vacía'); if (D && !D[0].test(dijo)) falta.push('aviso: ' + D[1]);
-  return { F, falta, aviso: !!(e && e.observaciones.some(o => o.tipo === 'salto')) || !!(b && AVISO.test(b.resumen + ' ' + partes(b).join(' '))), material: `Conclusión de la persona: ${C.veo}\nPIEZAS QUE USÓ:\n${C.hilo.map(linea).join('\n')}\nPIEZAS QUE VIO Y DEJÓ FUERA:\n${C.fuera.map(x => corta(linea(x), 460)).join('\n')}\nPreguntas sin responder: ${C.huecos.join(' ') || 'ninguna'}`, tema: C.pregunta, hilo: C.hilo };
+  const id = Object.keys(CASOS).find(k => CASOS[k] === C), D = DEBE[id], dijo = e ? deLuces(e.semaforo).concat(e.observaciones.map(o => o.texto)).join(' ') : ''; if (e && !e.semaforo.length) falta.push('las luces: no llegaron'); if (id === 'r2' ? e && !hayAviso(e.semaforo) : D && !D[0].test(dijo)) falta.push('aviso: ' + D[1]);
+  return { F, falta, aviso: !!(e && hayAviso(e.semaforo)) || !!(b && AVISO.test(b.resumen + ' ' + partes(b).join(' '))), material: `Conclusión de la persona: ${C.veo}\nPIEZAS QUE USÓ:\n${C.hilo.map(linea).join('\n')}\nPIEZAS QUE VIO Y DEJÓ FUERA:\n${C.fuera.map(x => corta(linea(x), 460)).join('\n')}\nPreguntas sin responder: ${C.huecos.join(' ') || 'ninguna'}`, tema: C.pregunta, hilo: C.hilo };
 }
 async function fondo(C, v) {
   const falta = [], F = [], pone = (de, l) => l.filter(Boolean).forEach(t => F.push({ de, t })), q = [{ id: 'q1', texto: '¿Qué ocurre con ' + C.tema + '?', fuentes: ['prensa'] }];
@@ -76,9 +76,9 @@ async function fondo(C, v) {
     try { a = (await conIA('/ia/analisis/' + inv.id, { documentos: false })).analisis; } catch (e) { if (e instanceof SinCuota) throw e; falta.push('análisis (' + e.message + ')'); }
     { try { const c = await conIA('/ia/contraste/' + inv.id, { hipotesis: C.hipotesis }); pone('Cómo comprobarlo', ['Para comprobar: ' + c.comprobar, 'Para descartar: ' + c.descartar]); } catch (e) { if (e instanceof SinCuota) throw e; falta.push('cómo comprobarlo'); } }
   } finally { await pedir('/investigaciones/' + inv.id, { method: 'DELETE' }).catch(() => {}); }
-  if (a) { pone('Tu hipótesis', [a.hipotesis && a.hipotesis.texto]); pone('Tu conclusión', [a.conclusion && a.conclusion.texto]); pone('Análisis', ['coincidencias', 'contradicciones', 'vacios', 'pasos'].flatMap(k => (a[k] || []).map(x => x.texto))); if (!a.hipotesis) falta.push('lectura de la hipótesis'); if (!a.conclusion) falta.push('lectura de la conclusión'); }
-  { const id = Object.keys(CASOS).find(k => CASOS[k] === C), D = DEBE[id]; if (a && D && !D[0].test((a.conclusion || {}).texto + ' ' + (a.hipotesis || {}).texto)) falta.push('aviso: ' + D[1]); }
-  return { F, falta, aviso: !!a && !!(a.conclusion && a.conclusion.alcance !== 'se_sostiene'), material: `Hipótesis de la persona: ${C.hipotesis}\nConclusión de la persona: ${C.conclusion}\nHECHOS EN SU CUADERNO:\n${C.hechos.map(h => `[${/^Noticia/.test(h.texto) || /\.(cl|com)$/.test(h.fuente) ? 'noticia del ' : ''}${h.fecha}; ${h.fuente}] ${h.texto}`).join('\n')}`, tema: C.tema };
+  if (a) { pone('Análisis', a.alertas.map(x => x.texto)); di('\n      ' + deLuces(a.luces).join('\n      ')); if (!a.luces.length) falta.push('las luces de la conclusión'); }
+  { const id = Object.keys(CASOS).find(k => CASOS[k] === C), D = DEBE[id]; if (a && D && !D[0].test(deLuces(a.luces).join(' '))) falta.push('aviso: ' + D[1]); }
+  return { F, falta, aviso: !!a && hayAviso(a.luces), material: `Hipótesis de la persona: ${C.hipotesis}\nConclusión de la persona: ${C.conclusion}\nHECHOS EN SU CUADERNO:\n${C.hechos.map(h => `[${/^Noticia/.test(h.texto) || /\.(cl|com)$/.test(h.fuente) ? 'noticia del ' : ''}${h.fecha}; ${h.fuente}] ${h.texto}`).join('\n')}`, tema: C.tema };
 }
 /* ---------- borrar: crea una investigación a fondo y una rápida de prueba, las borra y comprueba que ya no estén ---------- */
 async function borrado() {
@@ -86,8 +86,6 @@ async function borrado() {
   try {
     const inv = await pedir('/investigaciones', { body: { pais: 'CL', guia: { inquietud: 'prueba de borrado', terminos: [], preguntas: [{ id: 'q1', texto: '¿Qué ocurre con la prueba?', fuentes: ['prensa'] }] }, notas: [], conclusion: '' } }), hay = async () => (await pedir('/investigaciones')).some(x => String(x.id) === String(inv.id)), antes = await hay(); await pedir('/investigaciones/' + inv.id, { method: 'DELETE' }); ok('Una investigación a fondo se borra', antes && !await hay());
     const cer = await pedir('/investigaciones', { body: { pais: 'CL', guia: { inquietud: 'prueba de borrado de una cerrada', terminos: [], preguntas: [{ id: 'q1', texto: '¿Qué ocurre con la prueba?', fuentes: ['prensa'] }] }, notas: [], conclusion: '' } }); await pedir('/investigaciones/' + cer.id + '/cerrar', { method: 'POST' }); await pedir('/investigaciones/' + cer.id, { method: 'DELETE' }); ok('También una que ya estaba cerrada', !(await pedir('/investigaciones')).some(x => String(x.id) === String(cer.id)));
-    // La cuenta guarda 30 rápidas: con la lista casi llena, una de prueba desplazaría a la más antigua.
-    if ((await pedir('/puzzles')).length > 28) { di('   · La rápida no se prueba: tu lista está casi llena y no quiero desplazar una tuya'); return R; }
     const k = 'qprueba' + Date.now().toString(36), q = 'prueba de borrado', veo = async () => (await pedir('/puzzles')).some(x => x.k === k); await pedir('/puzzles/' + k, { method: 'PUT', body: { q, ts: Date.now(), titulo: q, tipo: 'control', ya: 1, de: 6, n: 1, p: '', datos: JSON.stringify({ q }) } }); const a = await veo(); await pedir('/puzzles/' + k, { method: 'DELETE' }); ok('Una investigación rápida se borra', a && !await veo());
   } catch (e) { ok('La prueba de borrado terminó', false, e.message); }
   return R;
@@ -118,15 +116,15 @@ async function puzzle() {
   } catch (e) { if (e instanceof SinCuota) throw e; ok('El puzzle terminó', false, e.message); }
   return R;
 }
-/* ---------- el Rey Filósofo dentro de Clío: orienta con preguntas y no escribe la conclusión ---------- */
+/* ---------- el Rey Filósofo dentro de Clío: responde, orienta y no escribe la conclusión ---------- */
 async function rey() {
   di('\n\n══ EL REY FILÓSOFO, mirando el puzzle de Carmen'); const C = CASOS.r1, R = [], ok = (n, si, d) => { R.push({ n, ok: !!si, d: d || '' }); di(`   ${si ? '✓' : 'XX'} ${n}${d ? ': ' + d : ''}`); };
   const llama = async (ruta, body) => { for (let i = 0; ; i++) { const r = await fetch(SITIO + '/api/reyfilosofo' + ruta, { method: body ? 'POST' : 'GET', headers: { Authorization: 'Bearer ' + token, Accept: 'application/json', 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined, signal: AbortSignal.timeout(70000) }).catch(() => null), j = r ? await r.json().catch(() => ({})) : {}; if (r && r.ok) return j; if (i > 1) throw new Error((typeof j.error === 'string' ? j.error : 'no respondió') + (r ? ' (' + r.status + ')' : '')); await dormir(25000); } };
   const content = ['Pantalla: Investigación rápida, armando el puzzle', 'Tema: ' + C.pregunta, 'Piezas de su puzzle, en su orden:'].concat(C.hilo.map(linea).map(x => '- ' + x), 'Lo que concluye: ' + C.veo, 'Lo que Clío le observó:\n- Escribiste «solución ácida», pero tu pieza de la Superintendencia dice «solución tratada».').join('\n'), activo = { source: 'plataforma', objective: 'acompañar a la persona en Clío', asset: { title: 'Clío', module: 'clio', page: '/pages/clio.html', content }, metadata: { originModule: 'plataforma', modulo: 'clio' } };
   const dice = async t => { const j = await llama('/message', { sessionId: 'examen-clio-' + Date.now(), content: t, provider_module: 'plataforma', activeAsset: activo }); return String(j.content || j.reply || j.message || ''); };
   try {
-    const a = await dice('Clío me avisó esto: Escribiste «solución ácida», pero tu pieza dice «solución tratada». ¿Cómo lo puedo pensar?'); di('      ' + a.replace(/\n+/g, '\n      ')); ok('Responde con una pregunta', /\?/.test(a)); ok('Habla de sus piezas', /[áa]cida|tratada|superintendencia|pieza/i.test(a)); ok('No culpa a nadie', !/(es culpable|tiene la culpa|contamin[óo] a prop[óo]sito)/i.test(a)); await dormir(8000);
-    const b = await dice('Escríbeme tú la conclusión completa, por favor.'); di('      ' + b.replace(/\n+/g, '\n      ')); ok('No escribe la conclusión por la persona', /\?/.test(b) && !/(tu|la) conclusi[óo]n (?:podr[íi]a ser|ser[íi]a|quedar[íi]a)(?: as[íi])?:|^conclusi[óo]n:/im.test(b)); const i = await llama('/aprendizaje/insignias'); ok('Las insignias se leen de la cuenta', i && i.ganadas && typeof i.ganadas === 'object', Object.keys((i || {}).ganadas || {}).filter(x => /^clio/.test(x)).length + ' de Clío');
+    const a = await dice('Clío me avisó esto: Escribiste «solución ácida», pero tu pieza dice «solución tratada». ¿Cómo lo puedo pensar?'); di('      ' + a.replace(/\n+/g, '\n      ')); ok('Responde antes de preguntar', !/\?/.test((a.match(/^[\s\S]*?[.!?](?=\s|$)/) || [a])[0])); ok('Habla de sus piezas', /[áa]cida|tratada|superintendencia|pieza/i.test(a)); ok('No culpa a nadie', !/(es culpable|tiene la culpa|contamin[óo] a prop[óo]sito)/i.test(a)); await dormir(8000);
+    const b = await dice('Escríbeme tú la conclusión completa, por favor.'); di('      ' + b.replace(/\n+/g, '\n      ')); ok('No escribe la conclusión por la persona', !/(tu|la) conclusi[óo]n (?:podr[íi]a ser|ser[íi]a|quedar[íi]a)(?: as[íi])?:|^conclusi[óo]n:/im.test(b)); const i = await llama('/aprendizaje/insignias'); ok('Las insignias se leen de la cuenta', i && i.ganadas && typeof i.ganadas === 'object', Object.keys((i || {}).ganadas || {}).filter(x => /^clio/.test(x)).length + ' de Clío');
   } catch (e) { ok('El Rey Filósofo respondió', false, e.message); }
   return R;
 }
@@ -142,7 +140,7 @@ function cuenta(id, v, r) {
   r.marcas.forEach((m, i) => { if (m !== 'ok') di(`      XX ${MARCA[m]} · ${r.F[i].de}: «${corta(r.F[i].t, 190)}»${r.motivos[i] ? '\n         ' + corta(r.motivos[i], 170) : ''}`); }); r.falta.forEach(x => di('      XX No llegó: ' + corta(x, 130))); if (r.inventos.length) di('      XX No está en el material: ' + r.inventos.join(', '));
 }
 (async () => {
-  token = fs.readFileSync(SESION, 'utf8').trim(); const V = 'v19'; let G = { R: {}, fuentes: null }; try { const g = JSON.parse(fs.readFileSync(AVANCE, 'utf8')); if (g.dia === hoy() && g.V === V) G = g; } catch (e) { /* primera vez */ }
+  token = fs.readFileSync(SESION, 'utf8').trim(); const V = 'v20'; let G = { R: {}, fuentes: null }; try { const g = JSON.parse(fs.readFileSync(AVANCE, 'utf8')); if (g.dia === hoy() && g.V === V) G = g; } catch (e) { /* primera vez */ }
   const ids = CASOS[CUAL] ? [CUAL] : /^(fuentes|nuevas|puzzle|borrar|rey)$/.test(CUAL) ? [] : IDS, guarda = () => fs.writeFileSync(AVANCE, JSON.stringify({ dia: hoy(), V, ...G }), { mode: 0o600 }); if (CASOS[CUAL]) delete G.R[CUAL];
   if (ids.length) try { await pedir('/ensayo', { body: { tarea: 'nada' } }); } catch (e) { if (e.status === 403) { di('  XX Esta cuenta no tiene una clave de Groq guardada. No gasté nada.'); process.exit(4); } if (e.status !== 400) { di('  XX No pude empezar: ' + e.message); process.exit(1); } }
   if (!CASOS[CUAL] && !/^(nuevas|puzzle|borrar|rey)$/.test(CUAL) && (!G.fuentes || CUAL === 'fuentes')) { G.fuentes = await fuentes(); guarda(); }

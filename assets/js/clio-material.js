@@ -224,7 +224,7 @@ window.ClioMaterial = function (c) {
     i.pistas.forEach(function (p) { l.push('- [' + (p.fecha || 'sin fecha') + '; expediente] ' + p.titulo); });
     if (hs.length - propios + i.pistas.length === 0) l.push('- ninguno');
     l.push('Lo que concluye: ' + (String(i.conclusion || '').trim() || 'todavía no lo escribe'));
-    var a = i.analisis; if (a) l.push('Lo que Clío le observó' + (a.al_dia === false ? ' (antes de sus últimos cambios)' : '') + ':' + [a.hipotesis && 'sobre su hipótesis: ' + a.hipotesis.texto, a.conclusion && 'sobre su conclusión: ' + a.conclusion.texto].concat((a.contradicciones || []).map(function (x) { return 'se contradice: ' + x.texto; }), (a.vacios || []).map(function (x) { return 'falta: ' + x.texto; }), (a.pasos || []).map(function (x) { return 'buscar: ' + x.texto; })).filter(Boolean).map(function (x) { return '\n- ' + x; }).join(''));
+    var a = i.analisis; if (a && a.luces) l.push('Luces que Clío puso a cada frase de su ' + (a.sobre === 'conclusion' ? 'conclusión' : 'hipótesis') + (a.al_dia === false ? ' (antes de sus últimos cambios)' : '') + ' (verde: un hecho lo dice; amarilla: hay que mirar; gris: ningún hecho lo dice):' + a.luces.map(function (x) { return '\n- ' + ClioLuces.paraRey(x); }).concat(a.alertas.map(function (x) { return '\n- ' + x.texto; }), a.vacios.map(function (x) { return '\n- pregunta sin responder: ' + x.texto; })).join(''));
     if (propios) l.push('Además hay ' + propios + ' citas de documentos propios. No se incluyen aquí por privacidad.');
     return l.join('\n').slice(0, 12000);
   }

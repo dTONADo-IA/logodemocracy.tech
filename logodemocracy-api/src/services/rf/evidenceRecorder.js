@@ -173,6 +173,8 @@ function describe(ev) {
       return 'Escribiste qué te quedó de «' + (o.titulo || '') + '»' + (o.seccion ? ' (' + o.seccion + ')' : '') + '.';
     case 'clio_revision':
       return 'Revisaste una investigación en Clío: ' + (o.piezas || 0) + ' piezas, ' + (o.oficiales || 0) + ' de fuentes oficiales' + (o.avisos ? ', con avisos por corregir.' : '.');
+    case 'clio_forma':
+      return 'En Clío le pediste al Rey Filósofo que te lo explicara ' + (TYPES[ev.help_type] || 'de otra forma') + '.';
     case 'cuestionamiento':
       return 'Marcaste una hipótesis como «esto no me representa».';
     case 'cuestionamiento_retirado':

@@ -88,6 +88,8 @@
     return s.indexOf('academia') !== -1 || s.indexOf('academy') !== -1;
   }
 
+  function isClio(asset) { return !!(asset && asset.metadata && asset.metadata.modulo === 'clio'); }
+
   function currentDocKey() {
     const a = state.activeAsset && state.activeAsset.asset;
     return a ? String(a.file || a.title || '') : '';
@@ -100,6 +102,8 @@
   }
 
   function buildRfMeta(override) {
+    // En Clío solo se pide la forma de la explicación.
+    if (isClio(state.activeAsset)) return override && override.help_type ? { help_type: override.help_type } : null;
     if (!isAcademiaAsset(state.activeAsset)) return null;
 
     const docKey = currentDocKey();
@@ -1001,12 +1005,13 @@ function renderSpeechText(content, messageIndex) {
 
   // ─── Escalera de ayuda: chips bajo la conversación ──
   function renderLadder() {
-    if (!isAcademiaAsset(state.activeAsset) || state.isSending) return '';
+    const clio = isClio(state.activeAsset);
+    if (!(clio || isAcademiaAsset(state.activeAsset)) || state.isSending) return '';
 
     const chip = function (id, label, strong) {
       return '<button type="button" data-rf-ladder="' + id + '" style="' +
-        'flex:0 0 auto;white-space:nowrap;cursor:pointer;font-size:.72rem;' +
-        'padding:5px 9px;border-radius:999px;' +
+        'flex:0 0 auto;white-space:nowrap;cursor:pointer;font-size:.85rem;min-height:40px;' +
+        'padding:5px 13px;border-radius:999px;' +
         'border:1px solid var(--rf-accent-border, rgba(59,130,246,.35));' +
         'background:' + (strong ? 'var(--rf-accent, #1d4ed8)' : 'transparent') + ';' +
         'color:' + (strong ? 'var(--rf-user-text, #fff)' : 'var(--rf-text, #e5e7eb)') + ';' +
@@ -1019,6 +1024,11 @@ function renderSpeechText(content, messageIndex) {
         (inner ? '<div style="display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;">' + inner + '</div>' : '') +
       '</div>';
     };
+
+    if (clio) {
+      const ultimo = state.conversation[state.conversation.length - 1];
+      return ultimo && ultimo.role === 'assistant' && !ultimo.isError ? wrap('¿Te lo explico de otra forma?', LADDER.filter(function (x) { return x.help_type; }).map(function (x) { return chip(x.id, x.label); }).join('')) : '';
+    }
 
     if (state.pendingMode === 'reformulacion') {
       return wrap(

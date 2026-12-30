@@ -25,13 +25,11 @@ window.ClioIA = function (c) {
         '<button class="clio-btn clio-btn--primary" type="button" data-ci="analizar"' + (n >= 2 ? '' : ' disabled') + '>' + (i.analisis ? 'Analizar de nuevo' : 'Analizar lo reunido') + '</button>' +
         (h ? '<button class="ca-more" type="button" data-ci="ver-hipotesis">Cambiar la hipótesis</button>' : '') + '</div>' +
         (pr ? '<label class="cx-si"><input type="checkbox" data-ci-docs' + (conDocs ? ' checked' : '') + '><span>Incluir también las citas de mis documentos: se enviarán a la IA</span></label>' : '') +
-        (n >= 2 ? '<p class="ca-help">La IA recibe tus hechos y tu hipótesis, y busca relaciones entre ellos.</p>' : '<p class="ca-help">Guarda al menos 2 hechos con su enlace para poder analizarlos.</p>') : '') +
+        (n >= 2 ? '<p class="ca-help">Clío compara cada frase de tu conclusión (o de tu hipótesis, si aún no concluyes) con tus hechos.</p>' : '<p class="ca-help">Guarda al menos 2 hechos con su enlace para poder analizarlos.</p>') : '') +
       '<div id="ciEspera" aria-live="polite"></div>' + htmlAnalisis(i) + '</section>';
   }
 
   /* ---------- el análisis ---------- */
-  var LECTURA = { apoya: 'Tus hechos la apoyan, pero no la prueban', debilita: 'Tus hechos la debilitan', mixto: 'Hay hechos en los dos sentidos', no_alcanza: 'Todavía no alcanza para decir algo' };
-  var ALCANCE = { se_sostiene: 'Tu conclusión se sostiene con tus hechos', en_parte: 'Tus hechos sostienen una parte de tu conclusión', mas_alla: 'Tu conclusión va más lejos que tus hechos' };
   function cita(i, refs) {
     var l = (refs || []).map(function (r) { return i.notas.filter(function (n) { return n.id === r; })[0] || i.pistas.filter(function (p) { return p.ref === r; })[0]; }).filter(Boolean);
     if (!l.length) return refs && refs.length ? '<p class="ca-muted">Ya no están en tu cuaderno los hechos que citaba.</p>' : '';
@@ -40,15 +38,15 @@ window.ClioIA = function (c) {
       return '<li><span data-no-i18n>' + esc(x.texto || x.titulo) + '</span>' + (u ? ' <a href="' + esc(u) + '" target="_blank" rel="noopener" data-no-i18n>' + esc(x.fuente || 'Fuente') + ' ↗</a>' : '') + '</li>';
     }).join('') + '</ul></details>';
   }
-  function parte(i, titulo, lista) { return lista && lista.length ? '<h3>' + titulo + '</h3><ul class="ci-lista">' + lista.map(function (x) { return '<li><p data-no-i18n>' + esc(x.texto) + '</p>' + cita(i, x.hechos) + ClioOpinion.boton('analisis', x.texto) + '</li>'; }).join('') + '</ul>' : ''; }
+  function enlace(i) { return function (x) { var h = i.notas.filter(function (n) { return n.id === x.ficha; })[0] || i.pistas.filter(function (p) { return p.ref === x.ficha; })[0]; return h && /^https?:\/\//i.test(h.url || '') ? '<a class="ca-more" href="' + esc(h.url) + '" target="_blank" rel="noopener">Abrir la fuente ↗</a>' : ''; }; }
   function htmlAnalisis(i) {
-    var a = i.analisis; if (!a) return '';
-    return '<details class="ci-analisis" id="ciAnalisis"' + (abierto ? ' open' : '') + '><summary><span>Análisis de lo reunido</span> <span class="ca-muted">' + c.fecha(a.fecha) + '</span></summary>' +
-      (a.al_dia === false ? '<div class="ca-note">Tu cuaderno cambió después de este análisis. Puedes pedirlo de nuevo.</div>' : '') +
-      (a.hipotesis ? '<h3>' + LECTURA[a.hipotesis.lectura] + '</h3><p data-no-i18n>' + esc(a.hipotesis.texto) + '</p>' + cita(i, a.hipotesis.hechos) + (a.hipotesis.fija ? '' : ClioOpinion.boton('hipotesis', a.hipotesis.texto)) : '') +
-      (a.conclusion ? '<h3>' + ALCANCE[a.conclusion.alcance] + '</h3><p data-no-i18n>' + esc(a.conclusion.texto) + '</p>' + cita(i, a.conclusion.hechos) + (a.conclusion.fija ? '' : ClioOpinion.boton('conclusion', a.conclusion.texto)) : '') +
-      (a.coincidencias.length + a.contradicciones.length ? '' : '<p>Por ahora no hay una relación clara entre tus hechos.</p>') + parte(i, 'Lo que coincide', a.coincidencias) + parte(i, 'Lo que se contradice', a.contradicciones) + parte(i, 'Lo que falta saber', a.vacios) + parte(i, 'Qué buscar ahora', a.pasos) +
-      '<p class="ca-help">Lo escribió una IA a partir de tus hechos y puede equivocarse. Abre las fuentes antes de sacar conclusiones.</p><button type="button" class="ca-more rf-pide" data-rf-pide="' + esc(a.conclusion ? a.conclusion.texto : a.hipotesis ? a.hipotesis.texto : '') + '">Conversarlo con el Rey Filósofo</button></details>';
+    var a = i.analisis; if (!a) return ''; var cab = '<details class="ci-analisis" id="ciAnalisis"' + (abierto ? ' open' : '') + '><summary><span>Análisis de lo reunido</span> <span class="ca-muted">' + c.fecha(a.fecha) + '</span></summary>';
+    if (!a.luces) return cab + '<div class="ca-note">Este análisis es de una versión anterior de Clío. Pídelo de nuevo y verás cada frase con su luz.</div></details>';
+    return cab + (a.al_dia === false ? '<div class="ca-note">Tu cuaderno cambió después de este análisis. Puedes pedirlo de nuevo.</div>' : '') +
+      (a.sobre ? '<h3>' + (a.sobre === 'conclusion' ? 'Tu conclusión, frase por frase' : 'Tu hipótesis, frase por frase') + '</h3>' + ClioLuces.lista(a.luces, a.dudas, enlace(i)) : '<p>Escribe tu hipótesis o tu conclusión, y Clío comparará cada frase con tus hechos.</p>') +
+      (a.alertas.length ? '<h3>Además, mira esto</h3><ul class="ci-lista">' + a.alertas.map(function (x) { return '<li><p data-no-i18n>' + esc(x.texto) + '</p></li>'; }).join('') + '</ul>' : '') +
+      (a.vacios.length || a.tasa ? '<h3>Lo que falta responder</h3><ul class="ci-lista">' + a.vacios.map(function (x) { return '<li><p data-no-i18n>' + esc(x.texto) + '</p></li>'; }).join('') + (a.tasa ? '<li><p>Abre «Instituto Nacional de Estadísticas» en una de tus preguntas: Clío trae la tasa oficial de desempleo.</p></li>' : '') + '</ul>' : '') +
+      '<p class="ca-help">El programa compara y la IA solo apunta a qué hecho mirar. Puede equivocarse: abre la fuente antes de decidir.</p></details>';
   }
 
   /* ---------- ayuda para poner a prueba una hipótesis ---------- */
@@ -84,7 +82,7 @@ window.ClioIA = function (c) {
       var h = principal(i); S.notaAb[h.id] = true; S.tab = 'nb'; c.pintarMesa(); c.enfocarNota(i.notas.indexOf(h));
     } else if (a === 'analizar') {
       root.querySelectorAll('[data-ci=analizar]').forEach(function (b) { b.disabled = true; });
-      document.getElementById('ciEspera').innerHTML = LDEspera.html('comparar', 'Buscando relaciones entre tus hechos…', 'Clío comprueba que cada punto cite hechos de tu cuaderno.');
+      document.getElementById('ciEspera').innerHTML = LDEspera.html('comparar', 'Comparando cada frase con tus hechos…', 'Cada luz llega con la cita de donde sale.');
       // Primero se guarda lo que estuviera a medio escribir: el análisis lee lo guardado.
       c.guardarYa().then(function () { return api('/ia/analisis/' + encodeURIComponent(i.id), { method: 'POST', body: { documentos: conDocs && propios(i) > 0 } }); }).then(function (r) {
         i.analisis = r.analisis; abierto = true; if (window.LDInsignias) LDInsignias.revisar(); if (S.inv !== i || !document.getElementById('ciEspera')) return;

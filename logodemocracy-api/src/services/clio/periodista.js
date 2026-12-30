@@ -387,7 +387,7 @@ function literal(e) {
 function leerRedactar(j, hilo, tema) {
   if (!j || !Array.isArray(j.parrafos)) return null; const por = Object.fromEntries(hilo.map(e => [e.id, e])), usadas = new Set(), out = [], dos = Calce.dosProyectos(hilo);
   for (const p of j.parrafos.slice(0, 12)) {
-    const crudo = Cuidado.cabal(Cuidado.sinMarcas(p && p.texto), 900), ids = [...new Set((Array.isArray(p && p.piezas) ? p.piezas : []).map(String))].filter(i => por[i]); if (!ids.length) continue; const suyas = ids.map(i => por[i]), dePiezas = suyas.map(e => [e.que, e.cita, e.quien].join(' ')).join(' '); let t = Cuidado.cargosBien(Cuidado.documentoBien(Cuidado.redaccion(Cuidado.noticiaBien(Cuidado.soloAnio(Cuidado.fechasBien(crudo, suyas) || '', suyas), suyas)), suyas), dePiezas); t = Cuidado.sinAgregados(t, dePiezas, suyas.map(e => e.medio).join(' '));
+    const crudo = Cuidado.cabal(Cuidado.sinMarcas(p && p.texto), 900), ids = [...new Set((Array.isArray(p && p.piezas) ? p.piezas : []).map(String))].filter(i => por[i]); if (!ids.length) continue; const suyas = ids.map(i => por[i]), dePiezas = suyas.map(e => [e.que, e.cita, e.quien].join(' ')).join(' '); let t = Cuidado.cargosBien(Cuidado.documentoBien(Cuidado.redaccion(Cuidado.noticiaBien(Cuidado.soloAnio(Cuidado.fechasBien(crudo, suyas) || '', suyas), suyas)), suyas), dePiezas); t = Cuidado.conAnio(Cuidado.sinAgregados(t, dePiezas, suyas.map(e => e.medio).join(' ')), String(suyas[0].ini).slice(0, 4));
     // Dos proyectos distintos no se cuentan como uno.
     if (dos && ids.includes(dos.mensaje.id) && !/otro proyecto|mensaje/i.test(t)) t = t.replace(/(?<!\p{L})(?:el|un|este|ese) proyecto(?: de ley)?(?!\p{L})/iu, 'otro proyecto de ley, enviado por el Presidente,');
     // Se revisa contra las piezas que dice citar: ni un número, ni un nombre, ni una acusación de más.
@@ -432,64 +432,20 @@ ${solo ? '- Escribe un párrafo por cada pieza, con palabras propias. Un intento
 Responde SOLO con JSON: {"parrafos":[{"texto":"...","piezas":["E1"]}]}`, `Tema: ${tema}\nPiezas, en su orden:\n${hilo.map(e => linea(e, 300)).join('\n')}${comoUne(todo, hilo)}\nLo que ve la persona (solo para que entiendas el hilo, no lo escribas): ${veo}${pide ? '\nIndicaciones de la persona sobre el tono, el orden o el largo. Síguelas si no obligan a agregar datos: ' + pide : ''}`, j => leerRedactar(j, hilo, tema), 2400);
 }
 
-/* ---------- Evaluar (IA): una mirada de afuera ---------- */
-const OBS = ['contradiccion', 'salto', 'sesgo', 'error', 'falta'], sabida = e => `${cuando(e)} ${e.medio} ${e.quien} ${e.cita} ${e.que}`;
-function leerEvaluar(j, hilo, fuera, texto, tema) {
-  if (!j || !Array.isArray(j.observaciones)) return null;
-  const dentro = new Set(hilo.map(e => e.id)), afuera = new Set(fuera.map(e => e.id)), todo = [tema, texto].concat(hilo.concat(fuera).map(sabida)).join(' ') + ' ' + organismos(), vistas = new Set(), out = [];
-  for (const o of j.observaciones.slice(0, 8)) {
-    const t = Cuidado.redaccion(Cuidado.cabal(Cuidado.sinMarcas(o && o.texto), 320)), id = String(o && o.pieza), tipo = String(o && o.tipo);
-    if (/(?<!\p{L})[EN]\d{1,3}(?!\p{L})/u.test(t)) continue;   // un código interno no le dice nada a la persona
-    // «Sesgo» y «falta» señalan algo que quedó fuera; lo demás, una pieza usada.
-    if (!OBS.includes(tipo) || !(/sesgo|falta/.test(tipo) ? afuera : dentro).has(id) || vistas.has(id) || t.length < 25 || t.length > 300) continue;
-    // Puede repetir las palabras del texto («dice que nadie…»); lo que no puede es poner absolutos o insinuaciones propias.
-    const suyo = t.split(/\s+/).filter(w => !junto(texto).includes(' ' + plano(w).replace(/[^a-z0-9ñ]/g, '') + ' ')).join(' ');
-    if (!limpia(suyo) || PROHIBIDAS.test(suyo) || acusa(t, todo) || culpa(t, todo) || reparo(t, todo) || cifraAjena(t, todo) || Cuidado.cargoAjeno(t, todo) || Cuidado.leyAjena(t, hilo.concat(fuera)) || (tipo !== 'falta' && Cuidado.yaEsta(t, hilo))) continue;
-    // Un alza de julio y una baja de enero no se contradicen: para chocar, dos piezas tienen que ser de fechas cercanas.
-    if (tipo === 'contradiccion') { const a = hilo.find(e => e.id === id), z = hilo.concat(fuera).find(e => e.id === String(o.con)); if (!a || !z || a === z || Math.abs(H._base.dias(a.ini, z.ini)) > 45) continue; }
-    vistas.add(id); out.push({ tipo, ficha: id, texto: t });
-  }
-  return { observaciones: out.slice(0, 5) };
-}
-// El 29 de diciembre de 2026 un comentario acusó al texto de decir «solución ácida», y el texto no lo decía: cada uno se comprueba antes de mostrarlo.
-const PALABRA_VACIA = /^(que|una?|el|la|los|las|de|del|en|con|por|para|como|sobre|este|esta|algo|menciona|dice)$/;
-function dichoDeVerdad(o, texto) { const id = o.texto.match(/(?:contradice|contradecir|contradir[íi]a|desmiente|desmentir|va contra|choca con|chocar con|cuestiona|cuestionar|poner en duda|pone en duda) (?:la idea|tu idea|lo que dices|tu conclusi[oó]n|la visi[oó]n|la impresi[oó]n) de que (.{4,90}?)(?=[,.;?]|$)/iu); if (id) { const Z = new Set(_tokens(texto)), w = _tokens(id[1]).filter(x => !PALABRA_VACIA.test(x)); if (w.filter(x => Z.has(x)).length < w.length * .7) return false; } const m = o.texto.match(/(?:el|tu) texto (?:\p{L}+ )?(?:menciona|dice|habla de|afirma|se[ñn]ala|asegura)(?: que)? (.{4,90}?)(?=[,.;?]|$)/iu); if (!m) return true; const T = new Set(_tokens(texto)); return _tokens(m[1]).filter(w => !PALABRA_VACIA.test(w)).every(w => T.has(w)); }
-async function ciertas(l, hilo, fuera, texto, hasta) {
-  l = l.filter(o => dichoDeVerdad(o, texto)); if (!l.length) return []; const por = Object.fromEntries(hilo.concat(fuera).map(e => [e.id, e]));
-  const r = await pedir('simple', 'clio_comprobar', `Compruebas los comentarios que otro editor hizo a un TEXTO. De cada uno recibes la PIEZA a la que apunta y el COMENTARIO. Responde false si pasa cualquiera de estas cosas:
-- Dice que el TEXTO afirma algo que no afirma, o que la PIEZA muestra algo que no muestra.
-- Confunde lo que hizo una empresa con lo que hizo la autoridad, o lo que ocurrió con lo que alguien hizo al respecto.
-- Pide algo que el TEXTO ya incluye, o no se entiende.
-Si el comentario es cierto y ayuda, true. Ante la duda, false.
-Responde SOLO con JSON: {"ok":{"1":true,"2":false}}`, `TEXTO: ${corta(texto, 3800)}\n\n${l.map((o, i) => `${i + 1}. PIEZA: ${corta(sabida(por[o.ficha]), 420)}\n   COMENTARIO (${o.tipo}): ${o.texto}`).join('\n')}`, j => (j && j.ok && typeof j.ok === 'object' ? { ok: l.map((o, i) => j.ok[i + 1] === true) } : null), 500, hasta).catch(() => null);
-  // Si no se pudo comprobar, no se muestran los que acusan al texto de un error: son los que más daño hacen si son falsos.
-  return r ? l.filter((o, i) => r.ok[i]) : l.filter(o => !/error|contradiccion/.test(o.tipo));
-}
-// Lo que la persona afirma de más se le dice siempre, aunque la IA ese día no lo note. Es una regla: mira sus palabras y las de sus piezas.
-function saltos(veo, hilo) { const re = Cuidado.alReves(veo, hilo); return (re ? [{ tipo: 'error', ficha: hilo[hilo.length - 1].id, texto: re, palabra: 'ocupada', fija: true }] : []).concat(Cuidado.excesos(veo, hilo).slice(0, 2).map(x => ({ tipo: 'salto', ficha: hilo[hilo.length - 1].id, texto: Cuidado.deExceso(x), palabra: x.palabra, fija: true }))); }
+
+/* ---------- La conclusión, frase por frase ---------- */
+const sabida = e => `${cuando(e)} ${e.medio} ${e.quien} ${e.cita} ${e.que}`;
 const enteraHasta = (t, n) => Cuidado.entera(corta(Cuidado.entera(t), n));   // nunca termina en «…»
 const pesaDice = e => `Dejaste fuera una pieza oficial que pesa en esta historia: «${enteraHasta(e.que || e.cita, 230)}» (${e.medio}, ${dia(e)}). ¿Cambia algo de lo que concluyes?`;
 const concluye = b => limpio(b.veo, 700) || limpio((String(b.texto || '').split(/Lo que concluye:/)[1] || ''), 700);
-function evaluar(b) {
-  // Lo que no calza con sus piezas se le dice siempre: no depende de que el editor lo note ese día.
-  const fin = Date.now() + 54000, deLaPersona = concluye(b), H0 = hiloDe(b), FU = eventosDe(b.fuera).filter(e => !H0.some(h => h.id === e.id)), calce = Calce.calzar(deLaPersona, H0, fin - 6000, FU); return evaluarUna(b, fin - 14000).catch(async e => { const c = await calce; if (!c.length && !saltos(deLaPersona, H0).length && !Cuidado.fueraQuePesa(H0, FU, deLaPersona)) throw e; return { observaciones: [], _de: { hilo: H0, fuera: [], texto: limpio(b.texto, 4000) } }; }).then(async r => { const v = await ciertas(r.observaciones, r._de.hilo, r._de.fuera, r._de.texto, fin), ex = saltos(deLaPersona, r._de.hilo), ca = (await calce).filter(x => !ex.some(y => x.dice && plano(x.dice).includes(plano(y.palabra).slice(0, 6)))).map(x => ({ tipo: x.clase === 'choca' ? 'error' : 'salto', ficha: x.ficha || r._de.hilo[r._de.hilo.length - 1].id, texto: x.texto, palabra: x.dice || 'proyectos', fija: true })), pe = Cuidado.fueraQuePesa(H0, FU, deLaPersona), s = ca.concat(ex, pe ? [{ tipo: 'falta', ficha: pe.id, texto: pesaDice(pe), palabra: '', fija: true }] : []); return { observaciones: s.concat(s.length ? v.filter(o => o.tipo !== 'salto' || !s.some(x => x.palabra && plano(o.texto).includes(plano(x.palabra).slice(0, 6)))).filter(o => !pe || o.ficha !== pe.id) : v).slice(0, 5) }; });
-}
-function evaluarUna(b, hasta) {
-  const tema = temaDe(b), hilo = hiloDe(b), texto = limpio(b.texto, 4000), ya = new Set(hilo.map(e => e.id)), D = new Set((Array.isArray(b.descartadas) ? b.descartadas : []).map(String)), fuera = eventosDe(b.fuera).filter(e => !ya.has(e.id)).sort((x, y) => D.has(y.id) - D.has(x.id)).slice(0, 18);
-  if (hilo.length < 2) throw mal('Pon al menos dos piezas en tu puzzle.'); if (texto.length < 40) throw mal('Falta el texto por evaluar.');
-  return pedir('principal', 'clio_evaluar', `Eres un editor externo en Chile. Recibes un texto que no escribiste, las fuentes que usó y las que su autor vio y dejó fuera. Evalúas si el resultado se sostiene. No lo reescribas ni entregues otra conclusión.
-Haz de 1 a 5 observaciones, solo si son ciertas y sirven. Empieza por la más importante:
-- "sesgo": una fuente que quedó FUERA apunta en otra dirección que el texto, o lo pone a prueba.
-- "contradiccion": dos fuentes de fechas cercanas no pueden ser ciertas a la vez. "con" es el id de la otra.
-- "salto": el texto concluye algo que sus fuentes no alcanzan a demostrar. Que dos cosas pasen cerca no prueba que una causó la otra.
-- Mira cómo unió las piezas. Si unió dos con «por eso» y ninguna pieza dice que una causó la otra, es un "salto". Si unió con «pero» dos piezas que no se contradicen ni se ponen en duda, también. «pieza» es la segunda de las dos.
-- "error": el texto dice algo distinto de lo que dice su fuente. Antes de usarlo, busca las palabras exactas en el texto: si no están, no es un error.
-- Al hablar de una fuente, di de quién es («el estudio de SciELO sobre Vicuña»), no solo el año.
-- "falta": una fuente que quedó FUERA completa un hueco importante. Di qué cuenta esa fuente, no solo que existe.
-Cada una: "pieza" es el id de la fuente que hay que mirar y "texto" son 10 a 38 palabras simples, hablándole de tú, mejor como pregunta. Llámalas «piezas». No uses ids, no acuses y no digas quién tiene la culpa.
-Que un registro no mencione algo es un dato, no una prueba de que se ocultó.
-Si el texto se sostiene, responde con la lista vacía.
-Responde SOLO con JSON: {"observaciones":[{"tipo":"sesgo","pieza":"E1","con":"","texto":"..."}]}`, `Tema: ${tema}\nTexto por evaluar:\n${texto}\nFuentes que usó:\n${hilo.map((e, i) => (i && e.une ? '(unida a la anterior con «' + e.une + '») ' : '') + linea(e) + (e.sospecha ? '\n   Sospecha que anotó: ' + e.sospecha : '')).join('\n')}\nFuentes que vio y quedaron fuera:\n${fuera.length ? fuera.map(e => linea(e, 180) + (D.has(e.id) ? ' [la descartó]' : '')).join('\n') : 'ninguna'}`, j => { const x = leerEvaluar(j, hilo, fuera, texto, tema); return x && { ...x, _de: { hilo, fuera, texto } }; }, 1500, hasta);
+// Ya nadie escribe opiniones aquí. Cada frase de la conclusión recibe una luz (semaforo.js), y aparte van tres avisos que calcula el programa.
+const Semaforo = require('./semaforo');
+const fueraDe = (b, H) => { const ya = new Set(H.map(e => e.id)), D = new Set((Array.isArray(b.descartadas) ? b.descartadas : []).map(String)); return eventosDe(b.fuera).filter(e => !ya.has(e.id)).sort((x, y) => D.has(y.id) - D.has(x.id)); };
+async function evaluar(b) {
+  const fin = Date.now() + 50000, H = hiloDe(b), F = fueraDe(b, H), veo = concluye(b); if (H.length < 2) throw mal('Pon al menos dos piezas en tu puzzle.'); if (veo.length < 10) throw mal('Escribe qué imagen ves al juntarlas.');
+  const s = await Semaforo.mirar(veo, H, F, fin), dos = Calce.dosProyectos(H), re = Cuidado.alReves(veo, H), pe = Cuidado.fueraQuePesa(H, F, veo);
+  if (Semaforo.nada(s)) throw Semaforo.FALLA();
+  return { semaforo: s.luces, dudas: s.dudas, revisado: s.revisado, observaciones: [re && { tipo: 'error', ficha: H[H.length - 1].id, texto: re, fija: true }, dos && { tipo: 'error', ficha: dos.ficha, texto: dos.texto, fija: true }, pe && !s.luces.some(x => x.ficha === pe.id || x.ademas && x.ademas.ficha === pe.id) && { tipo: 'falta', ficha: pe.id, texto: pesaDice(pe), fija: true }].filter(Boolean) };
 }
 /* ---------- Un segundo lector (IA): no escribe, solo dice si una frase se entiende y es fiel ----------
    El 29 de diciembre de 2026 un gancho decía que «la distribución eléctrica de tu vivienda se publicó el 23 de diciembre»: lo publicado era un informe. Ninguna regla de palabras lo nota. */
@@ -503,80 +459,28 @@ Responde SOLO con JSON: {"ok":{"1":true,"2":false}}`, frases.map((f, i) => `${i 
   return r ? r.ok : null;   // null: no se pudo revisar
 }
 // Qué hay en el puzzle, contado por el programa: la IA no cuenta bien ni distingue un dato oficial de una noticia que lo cita.
-const NUMEROS = { dos: 2, tres: 3, cuatro: 4, cinco: 5, seis: 6, siete: 7, ocho: 8, nueve: 9, diez: 10 };
 function inventario(hilo) { const of = hilo.filter(e => /oficial|registro/.test(e.clase)), es = hilo.filter(e => e.clase === 'estudio'), no = hilo.filter(e => !of.includes(e) && !es.includes(e)), m = l => [...new Set(l.map(e => e.medio))]; return { total: hilo.length, oficial: of.length, estudio: es.length, noticia: no.length, medios: m(of), dice: `${hilo.length} piezas: ${of.length} de fuentes oficiales${of.length ? ' (' + m(of).join(', ') + ')' : ''}, ${es.length} estudios${es.length ? ' (' + m(es).join(', ') + ')' : ''} y ${no.length} noticias o textos de organizaciones${no.length ? ' (' + m(no).join(', ') + ')' : ''}` }; }
-function calzaInventario(t, I) {
-  for (const m of String(t).matchAll(/(?<!\p{L})(\d{1,2}|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez) (fuentes?|piezas?|noticias?|documentos?|estudios?|art[ií]culos?|registros?)( oficiales| period[ií]sticas| de prensa)?/giu)) {
-    const n = +m[1] || NUMEROS[m[1].toLowerCase()], q = plano(m[2] + (m[3] || '')), real = /noticia|articulo|periodis|prensa/.test(q) ? I.noticia : /estudio/.test(q) ? I.estudio : /oficial|documento|registro/.test(q) ? I.oficial : I.total; if (n !== real) return false;
-  }
-  // «Fuentes oficiales de la DGA» exige una pieza de la DGA, no una noticia que la nombre.
-  for (const f of String(t).split(/(?<=[.;])\s+/)) if (/(fuentes?|documentos?|registros?|datos) oficial/i.test(f)) { if (!I.oficial) return false; const of = conSiglas(I.medios.join(' . ')); if (Object.keys(SIGLAS).some(k => (contiene(f, k) || contiene(f, SIGLAS[k])) && !contiene(of, k) && !contiene(of, SIGLAS[k]))) return false; }
-  if (/(ausencia|falta|carencia) de fuentes (independientes|acad[eé]micas|diversas)|sin fuentes independientes/i.test(t) && (I.estudio || I.oficial && I.noticia)) return false;
-  return !(/(alg[uú]n|un|usas|incluyes|citas) estudios?/i.test(t) && !I.estudio);
-}
-/* ---------- Balance (IA): fortalezas, debilidades, oportunidades y riesgos de la investigación, no del caso ---------- */
+/* ---------- Balance: lo que está firme, débil o por averiguar de la investigación, no del caso ---------- */
 const lapsoDe = (a, z) => { const x = dia(a), y = dia(z), d = t => /^\d{1,2} de/.test(t); return x === y ? (d(x) ? 'del ' : 'de ') + x : `${d(x) ? 'del' : 'de'} ${x} ${d(y) ? 'al' : 'a'} ${y}`; };
-const FODA = ['fortalezas', 'debilidades', 'oportunidades', 'riesgos'];
 // La IA no puede nombrar a nadie nuevo, culpar, agregar cifras ni dar por probado lo que la persona solo sospecha.
 const sana = (t, todo) => !Cuidado.cargoAjeno(t, todo) && !/(?<!\p{L})[EN]\d{1,3}(?!\p{L})/u.test(t) && !PROHIBIDAS.test(t) && !acusa(t, todo) && !culpa(t, todo) && !reparo(t, todo) && !cifraAjena(t, todo);
-// Avisos legales y consejos que servirían para cualquier investigación no ayudan a mejorar esta.
-const VACIA = /demanda|difamaci|querell|entrevistar a (funcionarios|expertos)|(m[aá]s|otras) fuentes confiables|es importante (investigar|verificar)/i;
-function leerBalance(j, hilo, texto, tema) {
-  if (!j || typeof j !== 'object') return null; const por = new Set(hilo.map(e => e.id)), sinCaso = String(tema).split('. Caso: ')[0], todo = conSiglas([sinCaso, texto].concat(hilo.map(sabida)).join(' ') + ' ' + organismos()), out = {}, vistos = new Set(), I = inventario(hilo);
-  FODA.forEach(k => { out[k] = (Array.isArray(j[k]) ? j[k] : []).slice(0, 4).map(o => ({ texto: Cuidado.soloAnio(Cuidado.redaccion(Cuidado.cabal(Cuidado.sinMarcas(o && o.texto), 260)), hilo), ficha: por.has(String(o && o.pieza)) ? String(o.pieza) : '' })).filter(o => o.texto.length > 24 && o.texto.length < 250 && sana(o.texto, todo) && calzaInventario(o.texto, I) && !VACIA.test(o.texto) && !Cuidado.leyAjena(o.texto, hilo) && !(k !== 'fortalezas' && Cuidado.yaEsta(o.texto, hilo)) && Cuidado.fechasBien(o.texto, hilo) === o.texto && !vistos.has(plano(o.texto)) && vistos.add(plano(o.texto))).slice(0, 3); });
-  const r = Cuidado.soloAnio(Cuidado.redaccion(Cuidado.fechasBien(Cuidado.cabal(j.resumen, 900), hilo) || ''), hilo); out.resumen = r.length > 60 && !Cuidado.leyAjena(r, hilo) && sana(r, todo) && calzaInventario(r, I) && r.split(/(?<=[.!?:])\s+/).every(x => !ajenos(x, todo)) && !(CUIDADO.test(hilo.map(e => e.cita).join(' ')) && /(?<!\p{L})(est[áa] probado|qued[óo] demostrado|demuestra que)/iu.test(r)) ? r : '';
-  return FODA.some(k => out[k].length) || out.resumen ? out : null;
+// El balance lo hace el programa, contando. Antes lo escribía la IA, y ahí inventó siete de los dieciséis errores del 30 de diciembre de 2026.
+const LUCES = [['verde', 'tiene una pieza que la respalda', 'tienen una pieza que las respalda'], ['amarilla', 'pide que la mires', 'piden que las mires'], ['gris', 'no tiene ninguna pieza', 'no tienen ninguna pieza'], ['sin', 'no se pudo revisar ahora', 'no se pudieron revisar ahora']];
+function completar(hilo, veo, huecos, fuera, s) {
+  const I = inventario(hilo), dice = (t, ficha = '') => ({ texto: t, ficha, fija: true }), cuenta = n => (n === 1 ? 'una' : ['', '', 'dos', 'tres', 'cuatro', 'cinco', 'seis', 'siete', 'ocho', 'nueve', 'diez', 'once', 'doce'][n] || n), n = Semaforo.contar(s);
+  const of = hilo.filter(e => /oficial|registro/.test(e.clase)), porMedio = I.medios.map(m => `${I.medios.length > 1 ? cuenta(of.filter(e => e.medio === m).length) + ' ' : ''}de ${conArticulo(m)}`.replace('de el ', 'del ')), lista = porMedio.length > 1 ? porMedio.slice(0, -1).join(', ') + ' y ' + porMedio[porMedio.length - 1] : porMedio.join('');
+  const partes = LUCES.filter(x => n[x[0]]).map(x => `${cuenta(n[x[0]])} ${n[x[0]] === 1 ? x[1] : x[2]}`), r = { resumen_fijo: true, fortalezas: [], debilidades: [], oportunidades: [], riesgos: [] };
+  r.resumen = `Reuniste ${cuenta(hilo.length)} piezas, ${lapsoDe(hilo[0], hilo[hilo.length - 1])}: ${I.oficial ? `${cuenta(I.oficial)} ${I.oficial === 1 ? 'viene' : 'vienen'} de fuentes oficiales (${lista})` : 'ninguna es de una fuente oficial'}.` + (n.de ? ` De ${n.de === 1 ? 'la única frase' : 'las ' + cuenta(n.de) + ' frases'} de tu conclusión que se pueden comprobar, ${partes.length > 1 ? partes.slice(0, -1).join(', ') + ' y ' + partes[partes.length - 1] : partes[0]}.` : '') + (huecos.length ? ` ${huecos.length === 1 ? 'Quedó una pregunta' : 'Quedaron ' + cuenta(huecos.length) + ' preguntas'} sin responder.` : '');
+  const m = new Set(hilo.map(e => e.medio)).size; r.fortalezas.push(dice(I.oficial ? `Te apoyas en ${cuenta(I.oficial)} ${I.oficial === 1 ? 'pieza oficial' : 'piezas oficiales'}${porMedio.length > 1 ? ':' : ','} ${lista}. Cualquiera puede ${I.oficial === 1 ? 'abrirla y comprobarla' : 'abrirlas y comprobarlas'}.` : m > 1 ? `Usaste ${cuenta(m)} fuentes distintas, y cada pieza tiene su enlace para comprobarla.` : 'Cada pieza tiene su enlace: cualquiera puede comprobarla.'));
+  const re = Cuidado.alReves(veo, hilo), dos = Calce.dosProyectos(hilo); if (re) r.debilidades.push(dice(re)); if (dos) r.debilidades.push(dice(dos.texto, dos.ficha));
+  s.luces.filter(x => x.luz === 'gris').slice(0, 2).forEach(x => r.debilidades.push(dice(`Sin pieza que la respalde: «${x.dice}».`))); r.debilidades = r.debilidades.slice(0, 3);
+  if (!r.debilidades.length && I.noticia > I.total / 2) r.debilidades.push(dice(`${cuenta(I.noticia)[0].toUpperCase() + cuenta(I.noticia).slice(1)} de tus ${cuenta(I.total)} piezas son noticias. Busca el documento oficial que confirme la más importante.`));
+  const pe = Cuidado.fueraQuePesa(hilo, fuera, veo); if (pe) r.oportunidades.push(dice(pesaDice(pe), pe.id)); huecos.slice(0, 2).forEach(h => r.oportunidades.push(dice(`Puedes seguir por esta pregunta: ${h}`)));
+  return { ...r, avisos: n.amarilla + n.gris, revisado: s.revisado, luces: n };
 }
-// Un segundo lector revisa cada punto contra las piezas. Pedir lo que ya está, o confundir una ley con otra, le hace perder el tiempo a la persona.
-// Si lo que «falta» está en una pieza que dejó fuera, se le dice cuál es: el 29 de diciembre de 2026 el balance negó que hubiera fuentes sobre un aplazamiento, y la noticia estaba entre las descartadas.
-async function balanceCierto(r, hilo, veo, hasta, fuera = []) {
-  const l = FODA.flatMap(k => r[k].map(o => ({ k, o }))); if (!l.length) return r;
-  const v = await pedir('simple', 'clio_revisar_balance', `Revisas los comentarios que un editor hizo a la investigación de otra persona. Recibes sus PIEZAS, su CONCLUSIÓN y los COMENTARIOS. Responde false si pasa cualquiera de estas cosas:
-- Dice que falta un dato, o manda a buscarlo, y ese dato YA ESTÁ en una pieza.
-- Afirma algo que las piezas no dicen, o cambia quién hizo algo, qué hizo o cuándo.
-- Trata la fecha de una noticia como si fuera la fecha del hecho.
-- Confunde un proyecto de ley con otro, o una ley con otra.
-- No se entiende sola.
-Si es cierto y sirve, true. Pedir mediciones de antes y después, o una segunda fuente independiente, es útil si no está en las piezas.${fuera.length ? '\n- Si dice que algo falta, no existe o hay que buscarlo, y eso está en una de las PIEZAS QUE DEJÓ FUERA, en vez de true o false responde el id de esa pieza, por ejemplo "E7".' : ''}
-Responde SOLO con JSON: {"ok":{"1":true,"2":false}}`, `CONCLUSIÓN: ${veo}\nPIEZAS:\n${hilo.map(e => linea(e, 200)).join('\n')}${fuera.length ? '\nPIEZAS QUE DEJÓ FUERA:\n' + fuera.map(e => linea(e, 130)).join('\n') : ''}\nCOMENTARIOS:\n${l.map((x, i) => `${i + 1}. (${x.k}) ${x.o.texto}`).join('\n')}`, j => (j && j.ok && typeof j.ok === 'object' ? { ok: l.map((x, i) => (/^E\d{1,3}$/.test(String(j.ok[i + 1])) ? String(j.ok[i + 1]) : j.ok[i + 1] !== false)) } : null), 600, hasta).catch(() => null);
-  const dichas = new Set(); if (v) l.forEach((x, i) => { const e = typeof v.ok[i] === 'string' && fuera.find(y => y.id === v.ok[i]); if (e && x.k !== 'fortalezas' && !dichas.has(e.id)) { dichas.add(e.id); x.o.texto = `Dejaste fuera una pieza que habla de esto: «${corta(e.que || e.cita, 130)}» (${e.medio}, ${dia(e)}). Léela antes de publicar.`; x.o.ficha = e.id; } else if (!v.ok[i] || typeof v.ok[i] === 'string') r[x.k] = r[x.k].filter(o => o !== x.o); }); return r;
-}
-const raizes = t => [...new Set((plano(t).match(/[a-zñ]{5,}/g) || []).map(w => w.slice(0, 6)))];
-// Lo que nunca puede faltar en un balance, contado por el programa: cuántas piezas y de dónde, qué se afirma de más y qué quedó sin responder.
-function completar(r, hilo, veo, huecos, fuera = [], calce = []) {
-  // El resumen no puede dar por mostrado lo que ninguna pieza dice.
-  if (r.resumen && calce.some(x => x.dice && raizes(x.dice).filter(w => plano(r.resumen).includes(w)).length >= Math.max(2, raizes(x.dice).length * .7)) && /(?<!\p{L})(mostrando|muestran?|documentan?|evidencian?|confirman?|prueban?)(?!\p{L})/iu.test(r.resumen) && !/(m[áa]s lejos|supera|no (?:lo )?(?:prueban?|muestran?|alcanzan?))/i.test(r.resumen)) r.resumen = '';
-  const I = inventario(hilo), ex = Cuidado.excesos(veo, hilo), cuenta = n => (n === 1 ? 'una' : ['', '', 'dos', 'tres', 'cuatro', 'cinco', 'seis', 'siete', 'ocho', 'nueve', 'diez'][n] || n), dice = t => ({ texto: t, ficha: '', fija: true });
-  // Se cuentan una por una y se dice cuántas de cada fuente: «tres piezas oficiales: A y B» parecía una cuenta mal hecha.
-  const of = hilo.filter(e => /oficial|registro/.test(e.clase)), porMedio = I.medios.map(m => { const n = of.filter(e => e.medio === m).length; return `${I.medios.length > 1 ? cuenta(n) + ' ' : ''}de ${conArticulo(m)}`.replace('de el ', 'del '); }), lista = porMedio.length > 1 ? porMedio.slice(0, -1).join(', ') + ' y ' + porMedio[porMedio.length - 1] : porMedio.join('');
-  const donde = I.oficial ? `${cuenta(I.oficial)} ${I.oficial === 1 ? 'viene' : 'vienen'} de fuentes oficiales (${lista})` : 'ninguna es de una fuente oficial', avisa = t => /no (est[áa]|alcanza|prueba|demuestra|muestra|hay)|m[áa]s all[áa]|m[áa]s lejos|supera|sin (pruebas|evidencia)|no .{0,30}(sustenta|respalda)/i.test(t);
-  const sinPieza = Cuidado.sinRespaldo(veo, hilo), sinHecho = fuera.length ? Cuidado.sinRespaldo(veo, hilo.concat(fuera)) : sinPieza, afuera = sinPieza.filter(w => !sinHecho.includes(w)), re = Cuidado.alReves(veo, hilo), trae = w => fuera.find(e => plano(sabida(e)).includes(plano(w).slice(0, 5)));
-  if (re && !r.debilidades.some(o => o.texto === re)) r.debilidades = [dice(re)].concat(r.debilidades).slice(0, 3);
-  if (!r.resumen) { r.resumen = `Reuniste ${cuenta(hilo.length)} piezas, ${lapsoDe(hilo[0], hilo[hilo.length - 1])}: ${donde}.` + (ex.length ? ' Tu conclusión va más lejos que tus piezas en un punto.' : '') + (huecos.length ? ` ${huecos.length === 1 ? 'Quedó una pregunta' : 'Quedaron ' + cuenta(huecos.length) + ' preguntas'} sin responder.` : ''); r.resumen_fijo = true; }
-  if (!r.fortalezas.length) { const m = new Set(hilo.map(e => e.medio)).size; r.fortalezas.push(dice(I.oficial ? `Te apoyas en ${cuenta(I.oficial)} ${I.oficial === 1 ? 'pieza oficial' : 'piezas oficiales'}${porMedio.length > 1 ? ':' : ','} ${lista}. Cualquiera puede ${I.oficial === 1 ? 'abrirla y comprobarla' : 'abrirlas y comprobarlas'}.` : m > 1 ? `Usaste ${cuenta(m)} fuentes distintas, y cada pieza tiene su enlace para comprobarla.` : 'Cada pieza tiene su enlace: cualquiera puede comprobarla.')); }
-  if (ex.length && (r.resumen_fijo || !avisa(r.resumen + ' ' + r.debilidades.map(o => o.texto).join(' ')))) r.debilidades = [dice(Cuidado.deExceso(ex[0]))].concat(r.debilidades).slice(0, 3);
-  // Primero lo que no calza: es lo más importante que puede saber antes de publicar.
-  if (calce.length) { const l = calce.slice(0, 2).map(x => ({ texto: x.texto, ficha: x.ficha || '', fija: true })); r.debilidades = l.concat(r.debilidades.filter(o => !l.some(y => y.texto === o.texto))).slice(0, 3); if (r.resumen_fijo && !/m[áa]s lejos/.test(r.resumen)) r.resumen += calce.length === 1 ? ' Una parte de tu conclusión no calza con ellas.' : ' Hay partes de tu conclusión que no calzan con ellas.'; }
-  if (!r.debilidades.length) r.debilidades.push(dice(huecos.length ? `Quedó sin responder: ${huecos[0]}` : afuera.length && trae(afuera[0]) ? `Tu conclusión habla de «${afuera[0]}». Eso no está en las piezas que usaste, pero sí en una que dejaste fuera, de ${trae(afuera[0]).medio}. Agrégala a tu puzzle.` : I.noticia > I.total / 2 ? `${cuenta(I.noticia)[0].toUpperCase() + cuenta(I.noticia).slice(1)} de tus ${cuenta(I.total)} piezas son noticias. Busca el documento oficial que confirme la más importante.` : `Tus piezas cuentan qué pasó entre ${dia(hilo[0])} y ${dia(hilo[hilo.length - 1])}. Ninguna dice por qué pasó.`));
-  { const pe = Cuidado.fueraQuePesa(hilo, fuera, veo); if (pe && !FODA.some(k => r[k].some(o => o.ficha === pe.id))) r.oportunidades = [{ texto: pesaDice(pe), ficha: pe.id, fija: true }].concat(r.oportunidades).slice(0, 3); }
-  if (!r.oportunidades.length) r.oportunidades.push(dice(huecos.length ? `Puedes seguir por esta pregunta: ${huecos[huecos.length - 1]}` : 'Pide por la Ley de Transparencia el documento completo que cita tu pieza más importante.'));
-  return r;
-}
-function balance(b) {
-  const fin = Date.now() + 54000;
-  const enHilo = new Set(hiloDe(b).map(e => e.id)), fuera = eventosDe(b.fuera).filter(e => !enHilo.has(e.id)).slice(0, 12), tema = temaDe(b), hilo = hiloDe(b), veo = limpio(b.veo, 700), huecos = (Array.isArray(b.huecos) ? b.huecos : []).slice(0, 7).map(x => limpio(x, 90)).filter(Boolean); if (hilo.length < 2) throw mal('Pon al menos dos piezas en tu puzzle.'); if (veo.length < 10) throw mal('Escribe qué imagen ves al juntarlas.');
-  const calce = Calce.calzar(veo, hilo, fin - 5000, fuera);
-  return pedir('principal', 'clio_balance', `Eres editor de investigación en Chile. Revisas la investigación de una persona que no es periodista y le haces un balance honesto. Evalúas su INVESTIGACIÓN, no el caso ni a los involucrados.
-- "resumen": de 40 a 80 palabras. Qué investigó, qué muestran sus piezas y qué tan lejos llegan. Si su conclusión va más allá de sus piezas, dilo con claridad y respeto.
-- "fortalezas": lo que está bien apoyado. "debilidades": lo que no está probado, falta o se apoya en una sola fuente. "oportunidades": qué puede averiguar ahora, y dónde. "riesgos": qué le podrían rebatir, o qué podría entenderse mal al publicarlo.
-- Sé específico: cada texto nombra el hecho, la fecha o la fuente a la que se refiere. Si la frase serviría para cualquier investigación, no la escribas. No des consejos legales.
-- Antes de escribir que falta un dato, búscalo en las piezas: si una ya lo trae, no lo pidas. Si solo hay una medición, di que es una sola, con su fecha.
-- «En una noticia del…» es la fecha de la noticia, no la del hecho. Una pieza que dice «Otro proyecto» trata de OTRA ley: no la confundas con la que se investiga.
-- El nombre del caso es solo una etiqueta: no saques cifras ni datos de ahí.
-- Usa el inventario tal cual: no cuentes las piezas por tu cuenta. Una noticia que cita a un organismo es una noticia, no una fuente oficial.
-- De 1 a 3 en cada una. Cada "texto" tiene de 8 a 30 palabras simples, hablándole de tú. "pieza" es el id de la pieza a la que se refiere, o "".
-- No agregues datos, cifras ni nombres que no estén en el material. No acuses ni digas quién tiene la culpa. Que dos cosas pasen cerca no prueba que una causó la otra.
-Responde SOLO con JSON: {"resumen":"...","fortalezas":[{"texto":"...","pieza":"E1"}],"debilidades":[],"oportunidades":[],"riesgos":[]}`, `Tema: ${tema}\nInventario: ${inventario(hilo).dice}\nLo que concluye la persona: ${veo}\nSus piezas, en orden:\n${hilo.map((e, i) => (i && e.une ? '(' + e.une + ') ' : '') + linea(e, 240) + (e.sospecha ? '\n   Sospecha que anotó: ' + e.sospecha : '')).join('\n')}\nPreguntas que quedaron sin responder: ${huecos.join(' ') || 'ninguna'}`, j => leerBalance(j, hilo, veo, tema), 1500, fin - 13000).then(r => balanceCierto(r, hilo, veo, fin, fuera)).then(async r => completar(r, hilo, veo, huecos, fuera, await calce)).then(async r => { const c = await calce; return { ...r, avisos: c.length + Cuidado.excesos(veo, hilo).length, revisado: !!c.revisado }; });
+async function balance(b) {
+  const hilo = hiloDe(b), veo = limpio(b.veo, 900), fuera = fueraDe(b, hilo), huecos = (Array.isArray(b.huecos) ? b.huecos : []).slice(0, 7).map(x => limpio(x, 90)).filter(Boolean); if (hilo.length < 2) throw mal('Pon al menos dos piezas en tu puzzle.'); if (veo.length < 10) throw mal('Escribe qué imagen ves al juntarlas.');
+  return completar(hilo, veo, huecos, fuera, await Semaforo.mirar(veo, hilo, fuera, Date.now() + 50000));
 }
 
 /* ---------- Destacar (IA): lo que más puede interesar en redes. Elige entre las piezas de la persona; no inventa ---------- */
@@ -641,4 +545,4 @@ function registros(b, fuente = require('./sanciones')) {
   const suya = s => (faena && contiene(s.unidad, faena) ? 1 : 0);
   return { sanciones: grupos.sort((a, c) => suya(c) - suya(a) || c.fecha.localeCompare(a.fecha)).map(({ mayor, ...s }) => ({ ...s, misma: !!suya(s) })).slice(0, 3) };
 }
-module.exports = { _boletinINE: boletinINE, _alINE: alINE, _delINE: delINE, _fraseINE: fraseINE, _otroPais: otroPais, _limpiaCita: limpiaCita, _cuando: cuando, _dia: dia, _dichoDeVerdad: dichoDeVerdad,  buscar, noticias, paso, registros, PASOS: Object.keys(PASOS), OFICIALES, ESTUDIOS, PUZZLES, _fuenteDe: fuenteDe, _pasajes: pasajes, _fechaDeTexto: fechaDeTexto, _anioDeTexto: anioDeTexto, _fraseDe: fraseDe, _esEstudio: esEstudio, _propios: propios, _ajenos: ajenos, _origen: origen, _eventosDe: eventosDe, _claveDe: claveDe, _tituloDe: tituloDe, _toca: toca, _leerEntender: leerEntender, _leerClasificar: leerClasificar, _leerRedactar: leerRedactar, _leerEvaluar: leerEvaluar, _leerBalance: leerBalance, _leerDestacar: leerDestacar, _otroLugar: otroLugar, _calzaInventario: calzaInventario, _inventario: inventario, SITIOS, _ajustarFecha: ajustarFecha, _pulir: pulir, _deLaCamara: deLaCamara, _dichoDeVerdad: dichoDeVerdad, _ciertas: ciertas, _comunaDe: comunaDe, _completar: completar, _saltos: saltos };
+module.exports = { _boletinINE: boletinINE, _alINE: alINE, _delINE: delINE, _fraseINE: fraseINE, _otroPais: otroPais, _limpiaCita: limpiaCita, _cuando: cuando, _dia: dia,  buscar, noticias, paso, registros, PASOS: Object.keys(PASOS), OFICIALES, ESTUDIOS, PUZZLES, _fuenteDe: fuenteDe, _pasajes: pasajes, _fechaDeTexto: fechaDeTexto, _anioDeTexto: anioDeTexto, _fraseDe: fraseDe, _esEstudio: esEstudio, _propios: propios, _ajenos: ajenos, _origen: origen, _eventosDe: eventosDe, _claveDe: claveDe, _tituloDe: tituloDe, _toca: toca, _leerEntender: leerEntender, _leerClasificar: leerClasificar, _leerRedactar: leerRedactar, _leerDestacar: leerDestacar, _otroLugar: otroLugar, _inventario: inventario, SITIOS, _ajustarFecha: ajustarFecha, _pulir: pulir, _deLaCamara: deLaCamara, _comunaDe: comunaDe,  };

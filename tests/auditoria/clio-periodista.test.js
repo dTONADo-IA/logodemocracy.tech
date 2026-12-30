@@ -41,13 +41,6 @@ test('al redactar, un párrafo con algo de más se cambia por la fuente, y ningu
   assert.ok(!r[0].literal); assert.equal(r[1].literal, true); assert.match(r[1].texto, /deshielo/); assert.doesNotMatch(r[1].texto, /900/); assert.deepEqual(r[2].piezas, ['E3']);
   const bien = t => !V._leerRedactar({ parrafos: [{ texto: t, piezas: ['E1'] }] }, l, T).parrafos[0].literal; assert.ok(bien('En septiembre de 2025, un informe de la Dirección General de Aguas (DGA) advirtió metales en el río Claro.')); assert.ok(!bien('Un informe de la Contraloría advirtió metales en niveles récord en el río Claro.')); assert.ok(!bien('La DGA ocultó un informe sobre metales en niveles récord en el río Claro.'));
 });
-test('la mirada de afuera distingue lo usado de lo que quedó fuera, y no acusa', () => {
-  const l = V._eventosDe(H), o = (tipo, pieza, texto) => ({ tipo, pieza, texto }), t = 'La autoridad no hizo nada con el informe de la DGA sobre el río Claro';
-  const r = V._leerEvaluar({ observaciones: [o('salto', 'E1', '¿Qué documento muestra que no se hizo nada con ese informe? Revisa ese paso.'), o('sesgo', 'E3', '¿Cambia tu conclusión si miras esta pieza? Muestra que la autoridad formuló cargos.'), o('falta', 'E1', 'Esta pieza ya está en el puzzle y no puede faltar.'), o('error', 'E9', 'Esta pieza no existe y no debería mostrarse nunca.'), o('sesgo', 'E2', 'La empresa es culpable de todo y lo sabía perfectamente.')] }, l.slice(0, 1), l.slice(1), t, T).observaciones;
-  assert.deepEqual(r.map(x => x.tipo + x.ficha), ['saltoE1', 'sesgoE3']);
-  for (const k of ['redactar', 'evaluar']) assert.throws(() => V.paso({ paso: k, pregunta: 'la contaminación de un río', hilo: H.slice(0, 1), veo: 'esto es lo que veo yo', texto: t }), /dos piezas/);
-  assert.throws(() => V.paso({ paso: 'constructor', pregunta: 'x' }), /no existe/);
-});
 
 // La investigación completa, con el servidor simulado.
 const D0 = {
@@ -183,9 +176,7 @@ test('una reunión anterior al problema no «calla» el problema, y un registro 
   const f = l => investigar({ lobby: l }).then(r => r.E), antes = await f([{ id: 'q', fecha: '2026-11-17', con: 'Subsecretario', materia: 'Plan minero' }]), despues = await f([{ id: 'q', fecha: '2026-11-30', con: 'Ministra', materia: 'Calidad del aire' }]);
   assert.equal(antes.eventos.find(e => e.reunion).silencio, false); assert.equal(antes.lobbyAtrasado, true); assert.equal(despues.eventos.find(e => e.reunion).silencio, true); assert.ok(!despues.lobbyAtrasado);
 });
-test('dos cifras de fechas lejanas no se contradicen, y el cupo es de la persona cuando tiene cuenta', () => {
-  const o = f => V._leerEvaluar({ observaciones: [{ tipo: 'contradiccion', pieza: 'E1', con: 'E2', texto: '¿Cuál de estas dos piezas es la correcta? Dicen cosas distintas sobre lo mismo.' }] }, [{ ...V._eventosDe(H)[0], ini: f }, { ...V._eventosDe(H)[1], ini: '2026-12-29' }], [], 'algo que concluye la persona', T).observaciones.length;
-  assert.equal(o('2026-07-01'), 0); assert.equal(o('2026-12-20'), 1);
+test('el cupo es de la persona cuando tiene cuenta', () => {
   for (const r of ['buscar', 'noticias']) assert.match(leer('logodemocracy-api/src/routes/clioRoutes.js'), new RegExp("periodista\\/" + r + "', dbOpcional, optionalAuth, cupoPeriodista"));
 });
 test('cada tema tiene fuentes que existen, dice qué dato falta y se reconoce por palabras completas', () => {

@@ -29,7 +29,7 @@ MODULOS = [
     ("/pages/logos.html", "Logos", "Entender un desacuerdo"),
     ("/pages/sophia.html", "Sophia", "Examinar tu razonamiento"),
     ("/pages/rey-filosofo.html", "Rey Fil&oacute;sofo", "Tu perfil y tu progreso"),
-    ("/pages/clio.html", "Cl&iacute;o", "Investigar el origen de una ley"),
+    ("/pages/clio.html", "Cl&iacute;o", "&iquest;Qu&eacute; hay detr&aacute;s de lo que te inquieta?"),
     ("/pages/principia.html", "Principia Matem&aacute;tica", "La matem&aacute;tica como lenguaje"),
     ("/pages/en-que-se-parece.html", "&iquest;En qu&eacute; se parece?", "Comparar con la mirada de Bateson"),
     None,

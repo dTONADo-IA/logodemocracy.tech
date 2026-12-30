@@ -698,3 +698,14 @@ ul.cr-fu { display: flex; flex-wrap: wrap; gap: 4px 18px; font-size: 15px; }
 .ct-modo label { display: flex; gap: 12px; align-items: center; min-height: 44px; cursor: pointer; }
 .ct-modo input { flex: none; width: 22px; height: 22px; accent-color: var(--ld-accent); }
 .rf-pide { display: inline-flex; align-items: center; min-height: 44px; gap: 8px; }
+
+/* Las luces de la conclusión: el color acompaña, la palabra manda. */
+.cz-l { margin: 0; padding: 0; list-style: none; }
+.cz { --z: var(--ld-border); margin: 0 0 14px; padding: 16px; border: 1px solid var(--ld-border); border-inline-start: 10px solid var(--z); background: var(--ld-surface); overflow-wrap: anywhere; }
+.cz--verde { --z: var(--ld-verde); } .cz--amarilla { --z: var(--ld-amarillo); } .cz--gris { --z: color-mix(in srgb, var(--ld-muted) 45%, var(--ld-bg)); }
+.ca .cz p { margin: 0 0 8px; } .ca .cz .cz-tu { font: 700 19px/1.35 var(--ld-ui); }
+.cz-luz > b:first-child::before { content: ''; display: inline-block; width: 16px; height: 16px; margin-inline-end: 8px; border: 2px solid var(--ld-text); border-radius: 50%; background: var(--z); vertical-align: -2px; }
+.cz--sin .cz-luz > b:first-child::before { background: transparent; }
+.ca .cz .cz-cita { padding-inline-start: 12px; border-inline-start: 2px solid var(--ld-border); } .cz-de { display: block; color: var(--ld-muted); font-size: 15px; }
+.cz-que { margin: 0 0 14px; } .cz-que summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+.cz a.ca-more { display: inline-flex; align-items: center; min-height: 44px; }

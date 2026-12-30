@@ -18,7 +18,7 @@
 
 'use strict';
 
-var RULE_VERSION = 'hipotesis-1.2.0';
+var RULE_VERSION = 'hipotesis-1.3.0';
 var mathHypothesis = require('./mathHypothesis');
 var comparisonHypothesis = require('./comparisonHypothesis');
 var readingHypothesis = require('./readingHypothesis');
@@ -302,6 +302,25 @@ function describeOutcome(o, withDoc) {
 // Hipótesis de forma (cómo abordas un contenido)
 // ─────────────────────────────────────────────────────────────
 
+function practicaClio(evs) {
+  var counts = {}, ids = [], ultima = {}, pedidas = [];
+  evs.forEach(function (ev) {
+    if (ev.kind === 'clio_forma' && ev.help_type) { pedidas.push(ev); return; }
+    if (ev.kind !== 'clio_revision') return;
+    var tema = ev.observation.tema, antes = ultima[tema];
+    if (antes && ev.observation.revisado && ev.observation.avisos < antes.observation.avisos) {
+      var vistas = {};
+      pedidas.filter(function (p) { return p.t >= antes.t; }).forEach(function (p) {
+        if (vistas[p.help_type]) return;
+        vistas[p.help_type] = true; counts[p.help_type] = (counts[p.help_type] || 0) + 1; ids.push(p.id, ev.id);
+      });
+      pedidas = [];
+    }
+    ultima[tema] = ev;
+  });
+  return { counts: counts, ids: ids };
+}
+
 function buildFormaHypotheses(evs, episodes) {
   // Último intento de cada Microtest.
   var latestByTest = {};
@@ -322,8 +341,13 @@ function buildFormaHypotheses(evs, episodes) {
     });
     if (ep.types.length) practiceIds = practiceIds.concat(ep.outcome.ids);
   });
-  var practiceTotal = Object.keys(practiceCounts)
-    .reduce(function (s, k) { return s + practiceCounts[k]; }, 0);
+  var academiaCounts = Object.assign({}, practiceCounts);
+  // En Clío: pidió una forma de explicación y, en la revisión siguiente de la misma investigación, quedaron menos avisos.
+  var clio = practicaClio(evs);
+  Object.keys(clio.counts).forEach(function (k) { practiceCounts[k] = (practiceCounts[k] || 0) + clio.counts[k]; });
+  practiceIds = practiceIds.concat(clio.ids);
+  var suma = function (c) { return Object.keys(c).reduce(function (s, k) { return s + c[k]; }, 0); };
+  var practiceTotal = suma(practiceCounts), academiaTotal = suma(academiaCounts), clioTotal = suma(clio.counts);
 
   var result = [];
 
@@ -368,21 +392,23 @@ function buildFormaHypotheses(evs, episodes) {
     var alternativa = null;
 
     if (usesPractice && practiceTotal > 0) {
-      var practiceText =
-        'En la Academia, de ' + practiceTotal + ' ' +
-        (practiceTotal === 1 ? 'vez' : 'veces') +
+      var veces = function (n) { return n + ' ' + (n === 1 ? 'vez' : 'veces'); };
+      var mejor = function (c) { return joinY(topSet(c).map(function (k) { return dim.indicadores[k]; })); };
+      if (clioTotal) porque.push('En Clío, de ' + veces(clioTotal) + ' que tu conclusión mejoró después de pedir un tipo de explicación, lo que más te sirvió fue entrar ' + mejor(clio.counts) + '.');
+      var practiceText = !academiaTotal ? '' :
+        'En la Academia, de ' + veces(academiaTotal) +
         ' que lograste explicar una idea con tus palabras después de pedir un tipo de ayuda, ' +
         'lo que más te sirvió fue entrar ' +
-        joinY(practiceTop.map(function (k) { return dim.indicadores[k]; })) + '.';
+        mejor(academiaCounts) + '.';
 
       if (practiceTotal < MIN_PRACTICE_FOR_FORMA) {
-        porque.push(practiceText + ' Todavía es poca práctica para confirmar o corregir.');
+        porque.push((practiceText + ' Todavía es poca práctica para confirmar o corregir.').trim());
       } else if (!microTop.length) {
-        porque.push(practiceText);
+        if (practiceText) porque.push(practiceText);
         estado = 'inicial';
       } else {
         var agree = practiceTop.some(function (k) { return microTop.indexOf(k) !== -1; });
-        porque.push(practiceText);
+        if (practiceText) porque.push(practiceText);
         if (agree) {
           estado = 'sostenida';
         } else {

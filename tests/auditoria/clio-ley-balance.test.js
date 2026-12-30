@@ -47,10 +47,8 @@ test('nadie genérico queda señalado, y un dictamen no es la respuesta de la pa
   const l = [e('E1', 'Dictamen: Cenabast, contrato, compra pública', 'oficial', 'Contraloría'), e('E2', 'Anglo American suma un frente penal: Fiscalía abre investigación', 'prensa', 'a.cl'), e('E3', 'Anglo American admite que no logra contener la descarga', 'prensa', 'a.cl')];
   assert.deepEqual(Object.keys(V._leerClasificar({ grupos: { E1: 'responde', E2: 'responde', E3: 'responde' } }, l, g, ['Anglo American', 'Cenabast']).grupos), ['E3']);
 });
-test('el balance y los ganchos no agregan cifras, nombres, culpas ni exageraciones', () => {
+test('los ganchos no agregan cifras, nombres, culpas ni exageraciones', () => {
   const h = [{ id: 'E1', que: 'El Senado aprobó el proyecto', cita: 'El Senado aprobó el proyecto por 39 votos a favor.', medio: 'Biblioteca del Congreso', ini: '2019-10-29', fin: '2019-10-29', quien: '', clase: 'registro' }];
-  const b = V._leerBalance({ resumen: 'Reuniste una pieza oficial sobre la votación del Senado. Muestra qué se aprobó, pero no prueba por qué.', fortalezas: [{ texto: 'Tu punto de partida es un registro oficial que cualquiera puede abrir.', pieza: 'E1' }], debilidades: [{ texto: 'No sabes que 77 empresas pagaron por esta ley.', pieza: '' }], riesgos: [{ texto: 'La empresa Enel es culpable y lo ocultó a sabiendas.', pieza: '' }] }, h, 'Creo que hubo lobby', 'la cuenta de la luz');
-  assert.ok(b.resumen); assert.equal(b.fortalezas[0].ficha, 'E1'); assert.deepEqual([b.debilidades, b.riesgos], [[], []]);
   const d = g => V._leerDestacar({ destacados: [{ pieza: 'E1', gancho: g, porque: 'Afecta la cuenta de todos los meses.' }] }, h, 'la cuenta de la luz').destacados[0];
   assert.equal(d('El Senado aprobó el proyecto con 39 votos').literal, false); for (const x of ['¡Escándalo! El Senado aprobó el proyecto', 'El Senado aprobó el proyecto con 88 votos', 'Enel logró que el Senado aprobara el proyecto']) assert.equal(d(x).literal, true, x);
 });

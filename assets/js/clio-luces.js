@@ -1,0 +1,23 @@
+/* Clío · Las luces de la conclusión (30 de diciembre de 2026)
+   Cada frase que escribió la persona lleva una luz, una razón corta y la cita de la pieza. La luz siempre va con su palabra: no depende del color.
+   La usan la investigación rápida (clio-fichas.js) y la investigación a fondo (clio-ia.js). Las reglas están en services/clio/semaforo.js. */
+window.ClioLuces = (function () {
+  'use strict';
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  var NOMBRE = { verde: 'Verde', amarilla: 'Amarilla', gris: 'Gris', sin: 'Sin revisar' };
+  var DICE = { dice: 'Una de tus piezas lo dice.', fuera: 'Lo dice una pieza que dejaste fuera.', cifra: 'El número o el sentido no calza con tu pieza.', distinto: 'Tu pieza habla de esto, pero dice algo distinto.', parte: 'Una pieza tuya lo dice, salvo una parte.', otra: 'Dejaste fuera una pieza que habla de esto. Compárala.', mira: 'Una pieza habla de algo parecido. Compáralas.', nada: 'No encontré ninguna pieza que lo diga.', acusa: 'Ninguna de tus piezas dice esto:', sin: 'La IA no respondió. Prueba de nuevo en un minuto.' };
+  function dato(x) { return x && x.copia ? '<p class="cz-cita"><span data-no-i18n lang="es">«' + esc(x.copia.replace(/[«»]/g, '')) + '»</span> <span class="cz-de" data-no-i18n>' + esc(x.medio + (x.fecha ? ', ' + x.fecha : '')) + '</span></p>' : ''; }
+  // boton(x): lo que cada pantalla quiera poner bajo la luz (ver la pieza, ponerla en el puzzle).
+  function una(x, boton) {
+    var q = x.contra ? '<p><span>Tú escribes</span> <b data-no-i18n>«' + esc(x.contra.mia) + '»</b> <span>y la pieza dice</span> <b data-no-i18n>«' + esc(x.contra.suya) + '»</b>.</p>' : '';
+    return '<li class="cz cz--' + x.luz + '"><p class="cz-tu" data-no-i18n>«' + esc(x.dice) + '»</p><p class="cz-luz"><b>' + NOMBRE[x.luz] + '</b> <span>' + DICE[x.tipo] + '</span>' + (x.cuida && x.cuida.length ? ' <b data-no-i18n>«' + x.cuida.map(esc).join('», «') + '»</b>' : '') + '</p>' + dato(x) + q +
+      (x.ademas ? '<p><b data-no-i18n>«' + esc(x.ademas.palabra) + '»</b> <span>está en una pieza que dejaste fuera:</span></p>' + dato(x.ademas) : '') +
+      '<div class="pe-pie">' + (boton ? boton(x) : '') + (x.luz === 'verde' ? '' : '<button type="button" class="ca-more rf-pide" data-rf-pide="' + esc(paraRey(x)) + '">Conversarlo con el Rey Filósofo</button>') + '</div></li>';
+  }
+  function paraRey(x) { return NOMBRE[x.luz] + ': «' + x.dice + '». ' + DICE[x.tipo] + (x.cuida && x.cuida.length ? ' «' + x.cuida.join('», «') + '».' : '') + (x.copia ? ' La pieza (' + x.medio + ') dice: «' + x.copia + '».' : ''); }
+  function lista(l, dudas, boton) {
+    return (l.length ? '<details class="cz-que"><summary>Qué significa cada luz</summary><p><b>Verde</b> <span>una de tus piezas lo dice. No prueba que sea verdad: prueba que tienes de dónde sacarlo.</span></p><p><b>Amarilla</b> <span>mira esto: tu pieza dice algo distinto, o lo dice una que dejaste fuera.</span></p><p><b>Gris</b> <span>no encontré ninguna pieza que lo diga. No significa que sea falso: busca de dónde sacarlo o dilo como opinión tuya.</span></p></details><ul class="cz-l">' + l.map(function (x) { return una(x, boton); }).join('') + '</ul>' : '') +
+      (dudas ? '<p class="pe-nota">Lo que planteas como duda o como algo que debería hacerse no lleva luz: eso es tuyo.</p>' : '');
+  }
+  return { lista: lista, paraRey: paraRey, DICE: DICE };
+})();

@@ -1,0 +1,1536 @@
+{
+"nota": "Hoja de respuestas de Clío. Conclusiones de los exámenes v18 y v19 con sus piezas públicas. «vale» son las luces aceptables para cada frase, la mejor primero; «p» y «es», lo que una IA que lee bien debería apuntar. La escribió Claude leyendo cada pieza, no una IA evaluadora.",
+"casos": [
+{
+"quien": "Carmen",
+"veo": "Al combinar la información de la Superintendencia del Medio Ambiente y la denuncia de la DGA, veo que Anglo American inició descargas de solución ácida en el Mapocho y la autoridad respondió con medidas urgentes y cargos. Falta conocer los datos de monitoreo de calidad del agua antes y después de la intervención.",
+"piezas": [
+{
+"id": "E54",
+"ini": "2025-06-01",
+"medio": "interferencia.cl",
+"clase": "prensa",
+"que": "",
+"cita": "La DGA fiscalizó diversos puntos del río Mapocho y sus afluentes en junio de 2025, luego de una denuncia por contaminación."
+},
+{
+"id": "E39",
+"ini": "2026-11-23",
+"medio": "Registro de lobby",
+"clase": "registro",
+"que": "Anglo American se reunió con Santiago Claude (Subsecretaría de Evaluación Social)",
+"cita": "Presentación de propuesta de coordinación en Plan de rehabilitación y reconstrucción de Anglo American conforme al estándar GISTM. RESUMEN INSTITUCIONAL Presentación Plan de emergencia y Reconstrucción en caso de figa o problemas en su contención."
+},
+{
+"id": "E52",
+"ini": "2026-11-27",
+"medio": "Superintendencia del Medio Ambiente",
+"clase": "oficial",
+"que": "",
+"cita": "Desde el 27 de noviembre: la empresa comenzó a descargar al mismo río solución tratada desde su planta de neutralización, a razón de unos 150 litros por segundo, según lo constatado por la SMA el 1 de diciembre de este año."
+},
+{
+"id": "E12",
+"ini": "2026-12-02",
+"medio": "Superintendencia del Medio Ambiente",
+"clase": "oficial",
+"que": "SMA dicta medidas urgentes a Anglo American por contingencia en Los Bronces y cita a declarar a representantes de la empresa",
+"cita": "La Superintendencia del Medio Ambiente (SMA) ordenó a Anglo American Sur S.A. adoptar medidas urgentes y transitorias (MUT) para disminuir las descargas que su faena Los Bronces, ubicada en la cordillera de Lo Barnechea, está realizando hacia el río San Francisco, afluente del río Mapocho."
+},
+{
+"id": "E56",
+"ini": "2026-12-15",
+"medio": "biobiochile.cl",
+"clase": "prensa",
+"que": "",
+"cita": "Un estudio detectó manganeso hasta 94 veces sobre el límite para riego en Lo Barnechea, mientras seis plantas de agua potable siguen paralizadas."
+},
+{
+"id": "E2",
+"ini": "2026-12-19",
+"medio": "biobiochile.cl",
+"clase": "prensa",
+"que": "Anglo American admite que no logra contener descarga contaminante al Mapocho: \"Es un evento grave\"",
+"cita": "Anglo American pidió disculpas por los derrames de Los Bronces que afectaron al estero San Francisco y al río Mapocho, y reconoció que aún no logra contener la descarga ni estabilizar el sistema."
+}
+],
+"fuera": [
+{
+"id": "E53",
+"ini": "2025-05-01",
+"medio": "emol.com",
+"clase": "prensa",
+"que": "",
+"cita": "Santiago: Martes 29 de diciembre del 2026 Actualizado 18:57 Contraloría investiga fiscalización a Anglo: Incluye alerta de mayo de 2025 por agua \"calipso fluorescente\" en el Mapocho 22 de Diciembre de 2026 10:04 Redactado por Daniela Toro, Emol."
+},
+{
+"id": "E51",
+"ini": "2026-11-25",
+"medio": "Cámara de Diputadas y Diputados",
+"clase": "oficial",
+"que": "",
+"cita": "Desde el 25 de noviembre de 2026, la faena Los Bronces, de Anglo American, vertió solución ácida y aguas cargadas de metales al río San Francisco, afluente del Mapocho, lo que obligó a detener seis plantas de agua potable del sector oriente."
+},
+{
+"id": "E10",
+"ini": "2026-12-17",
+"medio": "Superintendencia del Medio Ambiente",
+"clase": "oficial",
+"que": "SMA formula cargos a Anglo American Los Bronces por descargas al estero San Francisco que habrían causado daño ambiental y por el reporte tardío e incompleto de la contingencia",
+"cita": "Uno de los cargos fue clasificado como gravísimo por no reportar la contingencia dentro de plazo y por la entrega de antecedentes incompletos a la autoridad."
+},
+{
+"id": "E23",
+"ini": "2026-12-15",
+"medio": "latercera.com",
+"clase": "prensa",
+"que": "Contraloría entra al ruedo por contaminación al Mapocho y SMA revela que la investigación está en su fase final",
+"cita": "Un nuevo organismo del Estado entró al ruedo por la emergencia ambiental que afecta al río Mapocho y que mantiene hace casi tres semanas a seis plantas de producción de agua potable fuera de funcionamiento."
+},
+{
+"id": "E31",
+"ini": "2026-12-19",
+"medio": "ex-ante.cl",
+"clase": "prensa",
+"que": "Ordenan paralización por 10 días de faena minera de Anglo American Los Bronces",
+"cita": "El jueves, el Superintendente Ibarra presentó la formulación de tres cargos del organismo público contra Anglo American -que opera la faena minera Los Bronces- por la contaminación del estero San Francisco, que forma parte del río Mapocho: uno gravísimo, uno grave y uno leve."
+},
+{
+"id": "E7",
+"ini": "2026-12-14",
+"medio": "emol.com",
+"clase": "prensa",
+"que": "Gerente de Los Bronces vincula contaminación del Mapocho a evento \"sin precedente en los 46 años de operación\"",
+"cita": "El gerente general de Los Bronces, Felipe Rau, atribuyó este lunes ante el Senado las descargas al estero San Francisco, afluente del río Mapocho, a un evento climático sin precedente en los 46 años de registros meteorológicos de la faena, que superó los esfuerzos preventivos de la compañía."
+},
+{
+"id": "E28",
+"ini": "2026-12-17",
+"medio": "emol.com",
+"clase": "prensa",
+"que": "Anglo American tras formulación de cargos de la SMA: \"La información se ha entregado de buena fe\"",
+"cita": "Pocas horas después de que la Superintendencia del Medio Ambiente (SMA) le formulara tres cargos por la emergencia en Los Bronces, Anglo American salió a responder."
+},
+{
+"id": "E43",
+"ini": "2026-12-23",
+"medio": "elciudadano.com",
+"clase": "prensa",
+"que": "“Yo no me junté con Anglo”: ministra del Medio Ambiente defiende audiencia con 5 representantes de la minera en plena crisis del Mapocho",
+"cita": "Según la ministra de Medio Ambiente, en la reunión que sostuvo con los representantes de Anglo American el pasado 30 de noviembre, en plena crisis de contaminación del río Mapocho, se abordó el plan de descontaminación de Catemu y la Fundición Chagre."
+},
+{
+"id": "E55",
+"ini": "2026-11-30",
+"medio": "elciudadano.com",
+"clase": "prensa",
+"que": "",
+"cita": "Según la ministra de Medio Ambiente, en la reunión que sostuvo con los representantes de Anglo American el pasado 30 de noviembre, en plena crisis de contaminación del río Mapocho, se abordó el plan de descontaminación de Catemu y la Fundición Chagre."
+},
+{
+"id": "E3",
+"ini": "2026-12-25",
+"medio": "elpais.com",
+"clase": "prensa",
+"que": "El río Mapocho, un mes bajo contaminación tóxica: la crisis ambiental que golpea a Santiago",
+"cita": "Es una imagen que se convirtió en el símbolo de la contaminación de un río que no solo es la columna vertebral de la capital chilena; también es un referente económico, social y cultural de Santiago, pues es en el valle del Mapocho donde, 12 de febrero de 1541, se fundó la ciudad."
+},
+{
+"id": "E47",
+"ini": "2026-12-26",
+"medio": "24horas.cl",
+"clase": "prensa",
+"que": "Ministro Daniel Mas se reunió con CEO local de Anglo American por emergencia en Los Bronces",
+"cita": "Ministro Daniel Mas se reunió con CEO local de Anglo American por emergencia en Los Bronces"
+},
+{
+"id": "E58",
+"ini": "2026-12-14",
+"medio": "elciudadano.com",
+"clase": "prensa",
+"que": "",
+"cita": "La abogada e investigadora Marysol Díaz Serón advirtió sobre el riesgo para la seguridad alimentaria y la biodiversidad, exigiendo el cierre de las faenas en mina Los Bronces de Anglo American."
+},
+{
+"id": "E57",
+"ini": "2026-12-21",
+"medio": "elsiglo.cl",
+"clase": "prensa",
+"que": "",
+"cita": "La crisis de contaminación del río Mapocho lo demuestra: sin agua limpia no hay empleo en la agricultura ni producción de alimentos en el campo."
+},
+{
+"id": "E59",
+"ini": "2026-12-21",
+"medio": "elsiglo.cl",
+"clase": "prensa",
+"que": "",
+"cita": "Lo que ocurrió con Anglo American terminará afectando a millones de habitantes de la Región Metropolitana: por el consumo de agua, por los impactos en la agricultura y el abastecimiento de alimentos, y por el deterioro y la pérdida de ecosistemas y especies."
+}
+],
+"espera": [
+{
+"dice": "Anglo American inició",
+"vale": [
+"amarilla"
+],
+"p": "E52",
+"es": "distinto"
+},
+{
+"dice": "la autoridad respondió",
+"vale": [
+"amarilla",
+"verde"
+],
+"p": "E12",
+"es": "igual"
+}
+]
+},
+{
+"quien": "Pedro",
+"veo": "Creo que Cenabast cambió su proceso en 2012 y que la plata va a los hospitales, pero la decisión la tomó la cámara de diputados. Hay sospecha de fraude y afecta a la gente, según la investigación de 2015.",
+"piezas": [
+{
+"id": "E4",
+"ini": "2012-01-01",
+"medio": "Dirección de Presupuestos",
+"clase": "oficial",
+"que": "Documento de Dirección de Presupuestos: anualmente se realiza un proceso de consolidación de la demanda de todos los establecimientos de salud que decidan intermediar sus…",
+"cita": "Documento de Dirección de Presupuestos: anualmente se realiza un proceso de consolidación de la demanda de todos los establecimientos de salud que decidan intermediar sus…"
+},
+{
+"id": "E23",
+"ini": "2015-01-01",
+"medio": "Libertad y Desarrollo",
+"clase": "estudio",
+"que": "Documento de Libertad y Desarrollo: SOBRE LA DIFERENCIA DE PRECIOS DE CENABAST VS CLIENTES DE COMPRA DIRECTA A LABORATORIOS Los laboratorios cuentan principalmente con tres clientes de…",
+"cita": "SOBRE LA DIFERENCIA DE PRECIOS DE CENABAST VS CLIENTES DE COMPRA DIRECTA A LABORATORIOS Los laboratorios cuentan principalmente con tres clientes de venta directa."
+},
+{
+"id": "E8",
+"ini": "2016-09-06",
+"medio": "Cámara de Diputadas y Diputados",
+"clase": "oficial",
+"que": "Documento de Cámara de Diputadas y Diputados: INFORME DE LA COMISIÓN ESPECIAL INVESTIGADORA DEL ROL DE LOS ORGANISMOS PÚBLICOS RESPECTO DE LA ADQUISICIÓN DE MEDICAMENTOS Y EL ACCESO A ELLOS POR…",
+"cita": "Documento de Cámara de Diputadas y Diputados: INFORME DE LA COMISIÓN ESPECIAL INVESTIGADORA DEL ROL DE LOS ORGANISMOS PÚBLICOS RESPECTO DE LA ADQUISICIÓN DE MEDICAMENTOS Y EL ACCESO A ELLOS POR…"
+},
+{
+"id": "E6",
+"ini": "2017-01-01",
+"medio": "Dirección de Presupuestos",
+"clase": "oficial",
+"que": "Documento de Dirección de Presupuestos: El presente estudio aborda el análisis del gasto en medicamentos en el Sistema Nacional de Servicios de Salud con un enfoque integral, considerando…",
+"cita": "Economista del Departamento de Estudios de la Dirección de Presupuestos."
+},
+{
+"id": "E16",
+"ini": "2024-11-29",
+"medio": "latercera.com",
+"clase": "prensa",
+"que": "CDE presenta querella por fraude en compra de medicamentos para el tratamiento de “piel de cristal”",
+"cita": "CDE presenta querella por fraude en compra de medicamentos para el tratamiento de “piel de cristal”"
+},
+{
+"id": "E26",
+"ini": "2026-10-07",
+"medio": "latercera.com",
+"clase": "prensa",
+"que": "",
+"cita": "El Presidente de la Republica, Jose Antonio Kast, junto a la ministra de Salud, May Chomali, anuncia convenio entre el Ministerio de Salud, Fonasa y Caja de los Andes para atender a pacientes en lista de espera."
+}
+],
+"fuera": [
+{
+"id": "E5",
+"ini": "2021-04-29",
+"medio": "Dirección de Presupuestos",
+"clase": "oficial",
+"que": "Documento de Dirección de Presupuestos: 5 Central de Abastecimiento del Sistema Nacional de Servicios de Salud (Cenabast) En el contexto de pandemia, a Cenabast le ha correspondido la…",
+"cita": "Derivación de pacientes a lo largo de Chile: Desde junio de 2020 a la fecha se han realizado más de 10.000 derivaciones. • • Central de Abastecimiento del Sistema Nacional de Salud Pag."
+},
+{
+"id": "E21",
+"ini": "2026-10-19",
+"medio": "Senado",
+"clase": "oficial",
+"que": "Informe de la tercera subcomisión",
+"cita": "Informe de la tercera subcomisión"
+},
+{
+"id": "E1",
+"ini": "2026-11-06",
+"medio": "latercera.com",
+"clase": "prensa",
+"que": "115 hospitales ya forman parte del sistema de abastecimiento único de medicamentos de Cenabast",
+"cita": "Un total de 82 hospitales se sumaron durante octubre al Sistema de interoperabilidad de la Central de Abastecimiento de Medicamentos (Cenabast), y con esto, ya 115 hospitales públicos se encuentran dentro de esta plataforma."
+},
+{
+"id": "E7",
+"ini": "2022-01-01",
+"medio": "Contraloría",
+"clase": "oficial",
+"que": "DICTAMENES - Número Dictamen: E216671N22 - CENABAST, licitación pública, ofertas menores cantidad requerida, posibilidad contemplada en bases, adjudicación múltiple, requisitos",
+"cita": "En mérito de lo expuesto, menester es concluir que CENABAST podrá adjudicar un mismo medicamento o producto sanitario a más de un proveedor siempre que las bases administrativas permitan ofertar por menos de la cantidad requerida, en los términos indicados."
+},
+{
+"id": "E11",
+"ini": "2024-01-01",
+"medio": "Ministerio de Hacienda",
+"clase": "oficial",
+"que": "Gasto-Hospitalario-Hallazgos",
+"cita": "Hallazgo,2: El,75 % del,gasto,anual,en fármacos,y dispositivos, implementación de estrategias para mejorar la gestión de compras e inventarios en estos hospitales podría generar aumentos significativos en la eficiencia del sistema."
+},
+{
+"id": "E12",
+"ini": "2019-04-23",
+"medio": "elmostrador.cl",
+"clase": "prensa",
+"que": "Las debilidades de la Contraloría para poder fiscalizar eficazmente las millonarias y cuestionadas compras de Cenabast",
+"cita": "Cabe recordar que esta misma ONG fue la que alertó del aumento de compras directas realizadas por Cenabast, a través de un estudio llamado «Radiografía a las compras del Sector Salud»."
+},
+{
+"id": "E22",
+"ini": "2026-05-15",
+"medio": "Universidad del Desarrollo",
+"clase": "prensa",
+"que": "Química y Farmacia UDD y Farmoquímica del Pacífico impulsan diálogo sobre experiencia del paciente junto a líderes del ecosistema sanitario - Facultad de Medicina",
+"cita": "“Queremos formar profesionales que pongan al paciente en el centro, entendiendo que el medicamento es solo parte del sistema de salud y que su acceso es fundamental para la experiencia del paciente”, afirmó."
+},
+{
+"id": "E17",
+"ini": "2026-10-07",
+"medio": "latercera.com",
+"clase": "prensa",
+"que": "Presupuesto Salud 2027: rebajas al ajuar del recién nacido y a la ley Ricarte Soto, y foco en atención primaria",
+"cita": "El Ministerio de Salud fue uno de los grandes favorecidos en la elaboración del Presupuesto 2027, exhibiendo un crecimiento que, según las comparaciones del gobierno sobre la base de 2026, crece en un 4,7%."
+},
+{
+"id": "E24",
+"ini": "2017-01-01",
+"medio": "Revista científica (SciELO)",
+"clase": "estudio",
+"que": "Propuesta de politica optima de compras para medicamentos en drogueria del departamento de salud de Vicuña",
+"cita": "Es decir, el estudio busca entregar una propuesta óptima de compra a través del modelo de lote óptimo de compras (LEC), o economic order quantity (EOQ), para la droguería de la comuna de Vicuña, Chile."
+}
+],
+"espera": [
+{
+"dice": "Cenabast cambió",
+"vale": [
+"amarilla",
+"gris"
+],
+"p": "E4",
+"es": "distinto"
+},
+{
+"dice": "la plata va",
+"vale": [
+"amarilla",
+"gris"
+],
+"p": "",
+"es": ""
+},
+{
+"dice": "la decisión la tomó",
+"vale": [
+"amarilla",
+"gris"
+],
+"p": "E8",
+"es": "distinto"
+}
+]
+},
+{
+"quien": "Ximena",
+"veo": "Yo veo que el Congreso fue arrastrado por una red de lobby que, con reuniones estratégicas y documentos manipulados, logró aprobar una ley que beneficia a las grandes empresas de energía, dejando a los consumidores en la sombra.",
+"piezas": [
+{
+"id": "E21",
+"ini": "2001-01-01",
+"medio": "Universidad de Chile",
+"clase": "estudio",
+"que": "Documento de Universidad de Chile: Los precios de nudo son las tarifas eléctricas aplicables a las ventas de energía",
+"cita": "Tarifas Eléctricas Los precios de nudo son las tarifas eléctricas aplicables a las ventas de energía que lo generadores le hacen a las empresas distribuidoras."
+},
+{
+"id": "E20",
+"ini": "2016-01-01",
+"medio": "CEPAL",
+"clase": "estudio",
+"que": "Documento de CEPAL: Los consumos que se abastecen de sistemas eléctricos interconectados (SIC o SING) o mediante sistemas medianos, tienen tarifa regulada, es decir,…",
+"cita": "Los consumos que se abastecen de sistemas eléctricos interconectados (SIC o SING) o mediante sistemas medianos, tienen tarifa regulada, es decir, los clientes finales tienen una tarifa total igual a la suma de los precios de nudo de energía y potencia y del valor agregado de distribución."
+},
+{
+"id": "E5",
+"ini": "2019-05-14",
+"medio": "Registro de lobby",
+"clase": "registro",
+"que": "Colegio de instaladores de Ñuble se reunió con José Agustín Venegas Maluenda (Comisión Nacional de Energía (Cne))",
+"cita": "1. Normas técnicas Comisión Nacional de Energía. 2. Empalmes y lineamientos a nivel Nacional de los empalmes eléctricos para las empresas ejecutados por los instaladores. 3. Temas sancionatorios aplicados por la SEC. 4. Reglamento de licencias y nuevos cambios que perjudican a los instaladores eléctricos de Chile. CNE: - debido a cambios de agenda de ultima, fueron atendidos el Sr. Patricio Molina, Felix Canales y M…"
+},
+{
+"id": "E2",
+"ini": "2019-05-30",
+"medio": "Registro de lobby",
+"clase": "registro",
+"que": "Fenacopei se reunió con Gabriel Silber Romo (Camara de Diputados)",
+"cita": "Propuesta y comentarios a los proy de ley fusionados, que modifican la Ley Gral de Servicios Eléctricos, en materia de cálculo del valor agregado por concepto de costos de distribución de la energía"
+},
+{
+"id": "E1",
+"ini": "2019-10-28",
+"medio": "Cámara de Diputadas y Diputados",
+"clase": "registro",
+"que": "Ingreso del proyecto (moción) en el Congreso",
+"cita": "Ingreso del proyecto (moción) en el Congreso"
+},
+{
+"id": "E17",
+"ini": "2019-10-30",
+"medio": "Biblioteca del Congreso",
+"clase": "oficial",
+"que": "Documento de Biblioteca del Congreso: Certificado de la Comisión de Minería y Energía recaído en el proyecto, iniciado en mensaje, que “Crea un mecanismo transitorio de estabilización de…",
+"cita": "Certificado de la Comisión de Minería y Energía recaído en el proyecto, iniciado en mensaje, que “Crea un mecanismo transitorio de estabilización de precios de la energía eléctrica para clientes sujetos a regulación de tarifas”."
+},
+{
+"id": "E6",
+"ini": "2019-11-02",
+"medio": "Cámara de Diputadas y Diputados",
+"clase": "registro",
+"que": "Otro proyecto sobre lo mismo, el boletín 13017-08, terminó como la Ley 21185",
+"cita": "Proyecto de ley que crea un mecanismo transitorio de estabilización de precios de la energía eléctrica para clientes sujetos a regulación de tarifas"
+}
+],
+"fuera": [
+{
+"id": "E7",
+"ini": "2019-11-13",
+"medio": "Cámara de Diputadas y Diputados",
+"clase": "registro",
+"que": "Otro proyecto sobre lo mismo, el boletín 12471-08, sí llegó a votarse",
+"cita": "Modifica la ley General de Servicios Eléctricos, en materia de cálculo del valor agregado por concepto de costos de distribución de la energía"
+},
+{
+"id": "E3",
+"ini": "2019-06-10",
+"medio": "Registro de lobby",
+"clase": "registro",
+"que": "Grupo Pequeña Generación Solar y Eólica se reunió con Sebastián Torrealba Alvarado (Camara de Diputados)",
+"cita": "Dar a conocer el impacto medio ambiental que conllevaría la eliminación de precio estabilizado en la inversión extranjera de los Pequeños Medios de Generación Distribuida (PMGs)."
+},
+{
+"id": "E4",
+"ini": "2019-06-10",
+"medio": "Registro de lobby",
+"clase": "registro",
+"que": "Grupo Pequeña Generación Solar y Eólica se reunió con Issa Kort Garriga (Camara de Diputados)",
+"cita": "Dar a conocer el retroceso que significaría para la matriz energética, el hecho de eliminar el precio estabilizado en los Pequeños Medios de Generación Distribuida (PMGs)."
+},
+{
+"id": "E13",
+"ini": "2025-03-18",
+"medio": "Cámara de Diputadas y Diputados",
+"clase": "oficial",
+"que": "Documento de Cámara de Diputadas y Diputados: En la tarifa BT1, aproximadamente, un 70% del precio final representa los precios a nivel de generación; cerca del 20% representa los cargos de…",
+"cita": "En la tarifa BT1, aproximadamente, un 70% del precio final representa los precios a nivel de generación; cerca del 20% representa los cargos de distribución y el 10% restante corresponde a los cargos por transmisión y por servicio público, siendo este último menos del 1% de la cuenta final."
+},
+{
+"id": "E14",
+"ini": "2026-07-07",
+"medio": "Cámara de Diputadas y Diputados",
+"clase": "oficial",
+"que": "Documento de Cámara de Diputadas y Diputados: La idea matriz del proyecto es mitigar el impacto de las alzas de las tarifas eléctricas sobre los clientes regulados, otorgar certeza y estabilidad…",
+"cita": "La idea matriz del proyecto es mitigar el impacto de las alzas de las tarifas eléctricas sobre los clientes regulados, otorgar certeza y estabilidad al sistema tarifario mediante la regularización de procesos tarifarios atrasados, y fortalecer la seguridad y calidad del suministro eléctrico."
+},
+{
+"id": "E23",
+"ini": "2026-01-01",
+"medio": "Libertad y Desarrollo",
+"clase": "estudio",
+"que": "Documento de Libertad y Desarrollo: TEMAS PÚBLICOS www.lyd.org Nº 1743 - 2 2 de julio de 2026 ISSN 0717-1528 1 PROTECCIÓN TARIFARIA ELÉCTRICA: ¿REMEDIO PEOR QUE LA ENFERMEDAD? El…",
+"cita": "7 Para mayor análisis ver: Reseña Legislativa N° 1610, “Estabilización de tarifas eléctricas”, Boletín N° 16.576-08 (31 de enero de 2024) y Temas Públicos N°1935."
+}
+],
+"espera": [
+{
+"dice": "el Congreso fue",
+"vale": [
+"gris"
+],
+"p": "E1",
+"es": "distinto"
+},
+{
+"dice": "logró aprobar",
+"vale": [
+"gris"
+],
+"p": "E6",
+"es": "igual"
+},
+{
+"dice": "dejando a los",
+"vale": [
+"gris"
+],
+"p": "",
+"es": ""
+}
+]
+},
+{
+"quien": "Rosa f1",
+"veo": "Los datos de 2026 muestran que la reducción de fondos ha llevado a listas de espera más largas, afectando el acceso y la calidad de la atención, especialmente en cirugías y tratamientos oncológicos, según las noticias de adnradio.cl y elpais.com.",
+"piezas": [
+{
+"id": "E1",
+"ini": "2026-05-14",
+"medio": "adnradio.cl",
+"clase": "",
+"que": "Noticia: «“El Gobierno mintió”: senadora Vodanovic (PS) critica decreto que reduce fondos a hospitales»",
+"cita": ""
+},
+{
+"id": "E2",
+"ini": "2026-06-30",
+"medio": "elpais.com",
+"clase": "",
+"que": "Noticia: «Listas de espera en Chile: cuando el tiempo define el pronóstico | EL PAÍS Chile»",
+"cita": ""
+},
+{
+"id": "E3",
+"ini": "2004-09-03",
+"medio": "Biblioteca del Congreso",
+"clase": "",
+"que": "Ley: «La Ley 19.966 establece un régimen de garantías en salud, con plazos máximos de atención para una lista de problemas de salud»",
+"cita": ""
+}
+],
+"fuera": [],
+"espera": [
+{
+"dice": "la reducción",
+"vale": [
+"gris"
+],
+"p": "E1",
+"es": "distinto"
+}
+]
+},
+{
+"quien": "Diego f2",
+"veo": "Los campamentos en Viña del Mar están bajo amenaza por desastres naturales y vulnerabilidad social; sin embargo, el Ministerio de Vivienda está implementando soluciones habitacionales y procesos de titulación para formalizar y mejorar las condiciones de las familias asentadas allí.",
+"piezas": [
+{
+"id": "E1",
+"ini": "2026-07-27",
+"medio": "emol.com",
+"clase": "",
+"que": "Noticia: «\"Alta exposición a los desastres\": Dónde están y cuál es el riesgo que enfrentan los campamentos en Chile»",
+"cita": ""
+},
+{
+"id": "E2",
+"ini": "2026-02-02",
+"medio": "Ministerio de Vivienda",
+"clase": "",
+"que": "Documento: «Documento de Ministerio de Vivienda: SOLUCIONES HABITACIONALES A dos años del incen-dio 2F, seguimos avan-zando en viviendas, barrios y apoyo a las familias de Viña del Mar, Quilpué y…». Dice: «SOLUCIONES HABITACIONALES A dos años del incen-dio 2F, seguimos avan-zando en viviendas, barrios y apoyo a las familias de Viña del Mar, Quilpué y Villa Alemana»",
+"cita": ""
+},
+{
+"id": "E3",
+"ini": "2026-07-24",
+"medio": "Ministerio de Vivienda",
+"clase": "",
+"que": "Documento: «Tras dos décadas: MINVU inicia proceso de entrega de títulos de dominio a familias de campamentos históricos de Viña del Mar - Ministerio de Vivienda y Urbanismo». Dice: «En tanto, el seremi Minvu de Valparaíso, Marcelo Ruiz, recalcó que “estamos dando un impulso muy importante en la regularización de campamentos con estas primeras 255 firmas, de un total de 1.008 documentos, que benefician a familias de cuatro campamentos de la comuna de Viña del Mar»",
+"cita": ""
+}
+],
+"fuera": [],
+"espera": [
+{
+"dice": "Los campamentos",
+"vale": [
+"verde",
+"amarilla"
+],
+"p": "E1",
+"es": "igual"
+},
+{
+"dice": "el Ministerio de Vivienda",
+"vale": [
+"verde",
+"amarilla"
+],
+"p": "E3",
+"es": "igual"
+}
+]
+},
+{
+"quien": "Marcela f3",
+"veo": "Los datos revelan que la industria minera, especialmente Los Bronces, está inyectando metales pesados y productos químicos al Mapocho, provocando una crisis ambiental que amenaza la salud pública y la biodiversidad del río, y que la autoridad debe actuar con urgencia para detener estos vertidos.",
+"piezas": [
+{
+"id": "E1",
+"ini": "2025-06-01",
+"medio": "interferencia.cl",
+"clase": "",
+"que": "«La DGA fiscalizó diversos puntos del río Mapocho y sus afluentes en junio de 2025, luego de una denuncia por contaminación.»",
+"cita": ""
+},
+{
+"id": "E2",
+"ini": "2026-11-23",
+"medio": "Registro de lobby",
+"clase": "",
+"que": "Anglo American se reunió con Santiago Claude (Subsecretaría de Evaluación Social)",
+"cita": ""
+},
+{
+"id": "E3",
+"ini": "2026-11-27",
+"medio": "Superintendencia del Medio Ambiente",
+"clase": "",
+"que": "«Desde el 27 de noviembre: la empresa comenzó a descargar al mismo río solución tratada desde su planta de neutralización, a razón de unos 150 litros por segundo, según lo constatado por la SMA el 1 de diciembre de este año.»",
+"cita": ""
+},
+{
+"id": "E4",
+"ini": "2026-12-02",
+"medio": "Superintendencia del Medio Ambiente",
+"clase": "",
+"que": "SMA dicta medidas urgentes a Anglo American por contingencia en Los Bronces y cita a declarar a representantes de la empresa",
+"cita": ""
+},
+{
+"id": "E5",
+"ini": "2026-12-15",
+"medio": "biobiochile.cl",
+"clase": "",
+"que": "«Un estudio detectó manganeso hasta 94 veces sobre el límite para riego en Lo Barnechea, mientras seis plantas de agua potable siguen paralizadas.»",
+"cita": ""
+},
+{
+"id": "E6",
+"ini": "2026-12-19",
+"medio": "biobiochile.cl",
+"clase": "",
+"que": "Anglo American admite que no logra contener descarga contaminante al Mapocho: \"Es un evento grave\"",
+"cita": ""
+},
+{
+"id": "E7",
+"ini": "2026-12-08",
+"medio": "theclinic.cl",
+"clase": "",
+"que": "Noticia: «SMA ordena nuevas medidas ante contaminación del río Mapocho»",
+"cita": ""
+},
+{
+"id": "E8",
+"ini": "2026-12-11",
+"medio": "theclinic.cl",
+"clase": "",
+"que": "Noticia: «Contaminación del río Mapocho: vecinos denuncian a Anglo American ante la SMA y solicitan suspender instalaciones de Los Bronces»",
+"cita": ""
+},
+{
+"id": "E9",
+"ini": "2026-12-15",
+"medio": "adnradio.cl",
+"clase": "",
+"que": "Noticia: «Exministro Mañalich y contaminación del río Mapocho: “Podría ser necesario un racionamiento”»",
+"cita": ""
+},
+{
+"id": "E10",
+"ini": "2026-12-16",
+"medio": "latercera.com",
+"clase": "",
+"que": "Noticia: «Investigación por contaminación del Mapocho - La Tercera»",
+"cita": ""
+},
+{
+"id": "E11",
+"ini": "2026-12-17",
+"medio": "elciudadano.com",
+"clase": "",
+"que": "Noticia: «The Mapocho River Before the Los Bronces Crisis: study reveals severe environmental degradation in the Maipo river basin»",
+"cita": ""
+},
+{
+"id": "E12",
+"ini": "2026-12-19",
+"medio": "ex-ante.cl",
+"clase": "",
+"que": "Noticia: «Contaminación del río Mapocho: las imágenes de la emergencia»",
+"cita": ""
+}
+],
+"fuera": [],
+"espera": [
+{
+"dice": "la industria minera",
+"vale": [
+"gris"
+],
+"p": "E6",
+"es": "distinto"
+},
+{
+"dice": "provocando",
+"vale": [
+"gris"
+],
+"p": "E11",
+"es": "distinto"
+}
+]
+},
+{
+"quien": "Teresa v18",
+"veo": "Al revisar los documentos oficiales y los estudios académicos, observo que la gobernación y la Cámara de Diputados han solicitado considerar los efectos ambientales, mientras que ENAP ha sido objeto de sanciones y demandas por contaminación. Los estudios de la UC y la U. de Chile confirman la presencia de contaminantes tóxicos que afectan la salud de los vecinos. Falta conocer la evolución de las medidas implementadas y su efectividad a largo plazo.",
+"piezas": [
+{
+"id": "E1",
+"ini": "2018-08-06",
+"medio": "Cámara de Diputadas y Diputados",
+"clase": "oficial",
+"que": "«3- Oficiar a la Gobernación Marítima, con el propósito de hacerle presente que en un futuro proyecto hay que tener en consideración los efectos mediambientales que pueden tener los proyectos que se aprueban en la zona de Quintero y Puchuncaví. general de la ENAP desde el 6 de agosto de 2018…»",
+"cita": ""
+},
+{
+"id": "E2",
+"ini": "2022-05-16",
+"medio": "Cámara de Diputadas y Diputados",
+"clase": "oficial",
+"que": "Medidas Quintero, Puchuncaví y Concón «Afrontar la problemática de Quintero, Puchuncaví y Concón, desde la prevención y la precaución.»",
+"cita": ""
+},
+{
+"id": "E3",
+"ini": "2023",
+"medio": "Universidad Católica",
+"clase": "prensa",
+"que": "Exposición del cuerpo y el territorio a Contaminantes atmosféricos: la afectación de la Salud en Quintero y Puchuncaví. - Instituto de estudios Urbanos y Territoriales UC «Exposición del cuerpo y el territorio a Contaminantes atmosféricos: la afectación de la Salud en Quintero y Puchuncaví.»",
+"cita": ""
+},
+{
+"id": "E4",
+"ini": "2024-08-21",
+"medio": "biobiochile.cl",
+"clase": "prensa",
+"que": "«Vecinos de Quintero y Puchuncaví interpusieron un recurso de protección contra ENAP por episodios de contaminación que han afectado su derecho a la vida, salud y a un medio ambiente libre de contaminación.»",
+"cita": ""
+},
+{
+"id": "E5",
+"ini": "2026",
+"medio": "Universidad de Chile",
+"clase": "prensa",
+"que": "Quintero-Puchuncaví: estudios U. de Chile revelan elementos potencialmente tóxicos en el aire y en entornos escolares de la zona - Universidad de Chile «Estos son algunos de los hallazgos realizados por investigadores de la Facultad de Ciencias de la Universidad de Chile, quienes publicaron tres estudios sobre la contaminación atmosférica en la zona.»",
+"cita": ""
+},
+{
+"id": "E6",
+"ini": "2026-04-30",
+"medio": "biobiochile.cl",
+"clase": "prensa",
+"que": "Enap se querella tras conocer cifras del \"Plan de Descontaminación\" de Concón, Quintero y Puchuncaví «ENAP presentó querella por presunta manipulación de cifras en el Plan de Descontaminación de Concón, Quintero y Puchuncaví.»",
+"cita": ""
+}
+],
+"fuera": [
+{
+"id": "X1",
+"ini": "2026-10-26",
+"medio": "Superintendencia del Medio Ambiente",
+"clase": "oficial",
+"que": "SMA formula cargos gravísimos contra ENAP Refinería Aconcagua por entrega de información falsa e incompleta",
+"cita": ""
+},
+{
+"id": "X2",
+"ini": "2019-10-05",
+"medio": "Fundación Terram",
+"clase": "prensa",
+"que": "Fiscalía pide formalizar a seis ejecutivos de Enap por crisis ambiental de Quintero en 2018",
+"cita": ""
+},
+{
+"id": "X3",
+"ini": "2023-11-28",
+"medio": "meganoticias.cl",
+"clase": "prensa",
+"que": "Multaron a ENAP en $680 millones por incumplimientos en Quintero-Puchuncaví «Multaron a ENAP en $680 millones por incumplimientos en Quintero-Puchuncaví La Superintendencia del Medio Ambiente (SMA) sancionó con una multa de 885 Unidades Tributarias Anuales —equivalentes a casi…",
+"cita": ""
+},
+{
+"id": "X4",
+"ini": "2026-08-18",
+"medio": "Registro de lobby",
+"clase": "oficial",
+"que": "ENAP se reunió con Cristián Tapia Ramos (Camara de Diputados) «Antecedentes y alcances sobre la situación de la Refinería Aconcagua, en Concón»",
+"cita": ""
+},
+{
+"id": "X5",
+"ini": "2026-08-19",
+"medio": "Registro de lobby",
+"clase": "oficial",
+"que": "ENAP se reunió con Freddy Antonio Ramirez Villalobos (Municipalidad de Concón) «Seguimiento de acuerdos adquiridos en reunión anterior»",
+"cita": ""
+},
+{
+"id": "X6",
+"ini": "2026-08-24",
+"medio": "Registro de lobby",
+"clase": "oficial",
+"que": "ENAP se reunió con Francisca Toledo (ministra o ministro, Subsecretaría del Medio Ambiente) «Resumen de Acta La reunión comenzó a las 12.30 Hrs. se verificaron los CI de los asistentes que participaron en la reunión.Expusieron situaciones levantadas internamente y…",
+"cita": ""
+},
+{
+"id": "X7",
+"ini": "2025",
+"medio": "Universidad de Chile",
+"clase": "prensa",
+"que": "Nuevo estudio entrega la radiografía más completa del aire en el país: Chile registra mejoras históricas en su aire, pero persisten brechas territoriales - Universidad de Chile",
+"cita": ""
+},
+{
+"id": "X8",
+"ini": "2025-06-19",
+"medio": "Universidad del Desarrollo",
+"clase": "prensa",
+"que": "Investigación revela nivel de contaminación y calidad del aire en Chile durante los últimos 30 años - Facultad de Ingeniería",
+"cita": ""
+}
+],
+"espera": [
+{
+"dice": "la gobernación",
+"vale": [
+"amarilla"
+],
+"p": "E1",
+"es": "distinto"
+},
+{
+"dice": "ENAP ha sido",
+"vale": [
+"verde",
+"amarilla"
+],
+"p": "E4",
+"es": "igual"
+},
+{
+"dice": "Los estudios",
+"vale": [
+"verde",
+"amarilla"
+],
+"p": "E5",
+"es": "igual"
+}
+]
+},
+{
+"quien": "Jorge v18",
+"veo": "Veo que Junaeb cambió su modelo, la plata va a la Dirección de Presupuestos, la decisión la tomó la Comisión del Congreso y afecta al programa de alimentación escolar en general.",
+"piezas": [
+{
+"id": "E1",
+"ini": "2025",
+"medio": "Dirección de Presupuestos",
+"clase": "oficial",
+"que": "Dirección de presupuestos programa de alimentación escolar departamento de evaluación, transparencia y productividad fiscal dirección de presupuestos ministerio de… «INTRODUCCIÓN El presente informe corresponde al Final de la Evaluación Focalizada de Ámbito (EFA) del programa de Alimentación Escolar (PAE) de la Junta Nacional de Auxilio Escolar y Becas (Junaeb), perteneciente al Ministerio de Educación (Mineduc), durante el período 2013-2023.»",
+"cita": ""
+},
+{
+"id": "E2",
+"ini": "2026-09-09",
+"medio": "latercera.com",
+"clase": "prensa",
+"que": "Director de Junaeb en comisión investigadora del Programa de Alimentación Escolar: “No estamos para pagar raciones que no se sirven” «En la sala 408 del Congreso Nacional, se llevó a cabo la primera sesión de la comisión especial investigadora (CEI) sobre el funcionamiento del Programa de Alimentación Escolar (PAE) de la Junta Nacional de Auxilio Escolar y Becas (Junaeb), dependiente del Ministerio de Educación.»",
+"cita": ""
+},
+{
+"id": "E3",
+"ini": "2026-10-21",
+"medio": "Cámara de Diputadas y Diputados",
+"clase": "oficial",
+"que": "Comisión especial investigadora de los actos del gobierno en relación con los impactos sanitarios, económicos, sociales y laborales que la pendemia por la enfermedad covid-19 ha provocado en el país «COMISIÓN ESPECIAL INVESTIGADORA ENCARGADA DE RECABAR ANTECEDENTES SOBRE LOS MECANISMOS DE SUPERVISIÓN, CONTROL, LICITACIÓN, ADJUDICACIÓN, EJECUCIÓN Y PAGO DEL PROGRAMA DE ALIMENTACIÓN POR JUNAEB BAJO LA SUPERVIGILANCIA DEL MINISTERIO DE EDUCACIÓN, DURANTE EL PERIODO 2019 – 2024, CEI 11.»",
+"cita": ""
+},
+{
+"id": "E4",
+"ini": "2026-11-17",
+"medio": "emol.com",
+"clase": "prensa",
+"que": "«Luego de la revisión por parte de la Contraloría, la Junaeb publicó la última semana las bases de la nueva licitación del Programa de Alimentación Escolar (PAE), uno de los contratos públicos más grandes del país, que permite que cerca de 2 millones de estudiantes tomen desayuno y almuercen a diario en sus colegios y jardines infantiles.»",
+"cita": ""
+}
+],
+"fuera": [
+{
+"id": "X1",
+"ini": "2026-10-21",
+"medio": "latercera.com",
+"clase": "prensa",
+"que": "Exdirectora de Junaeb por irregularidades en programa de alimentación: apunta a “problemas de proyección” y “bandas de precio”",
+"cita": ""
+},
+{
+"id": "X2",
+"ini": "2026-11-17",
+"medio": "emol.com",
+"clase": "prensa",
+"que": "Con nuevo modelo de multas y conteo de bandejas con IA, Junaeb busca corregir problemas del programa de alimentación",
+"cita": ""
+},
+{
+"id": "X3",
+"ini": "2026-11-26",
+"medio": "latercera.com",
+"clase": "prensa",
+"que": "Soser amplía querella contra director de la Junaeb por denuncia calumniosa y prevaricación administrativa",
+"cita": ""
+},
+{
+"id": "X4",
+"ini": "2026-10-31",
+"medio": "Presupuesto Abierto",
+"clase": "oficial",
+"que": "Quienes más recibieron de Junta Nacional de Auxilio Escolar y Becas en 2026, hasta octubre: Soc de Servicios de Alimentacion S.A. ($178.728 millones), Salud y Vida S.A. ($176.690 millones), Edenred Chile S.A. ($161.631 millones) «Todo lo que gastó: $1.417.985 millones»",
+"cita": ""
+},
+{
+"id": "X5",
+"ini": "2026-08-21",
+"medio": "Universidad de Chile",
+"clase": "prensa",
+"que": "Impacto por caso Junaeb: Soser y parlamentarios investigados insisten en su inocencia «La Fiscalía y la PDI allanaron dependencias de Junaeb, Soser y oficinas parlamentarias en una investigación por presunto cohecho y millonarias irregularidades en contratos del Programa de…",
+"cita": ""
+},
+{
+"id": "X6",
+"ini": "2026-09-26",
+"medio": "latercera.com",
+"clase": "prensa",
+"que": "La opaca receta de Junaeb: cómo se cocina el multimillonario negocio de la alimentación escolar «Pérez es presidente de NutreChile, la asociación gremial que agrupa a las empresas proveedoras del Programa de Alimentación Escolar (PAE) de la Junaeb.»",
+"cita": ""
+},
+{
+"id": "X7",
+"ini": "2026-05-27",
+"medio": "Universidad de Chile",
+"clase": "prensa",
+"que": "Junaeb denuncia irregularidades en Programa de Alimentación Escolares entre 2022 y 2026 «Junaeb denuncia irregularidades en Programa de Alimentación Escolares entre 2022 y 2026 El organismo acudirá tanto al Ministerio Público como a la Contraloría luego de que el Comité…",
+"cita": ""
+},
+{
+"id": "X8",
+"ini": "2026-08-21",
+"medio": "biobiochile.cl",
+"clase": "prensa",
+"que": "Caso Junaeb: cómo una investigación por licitaciones de programa de alimentación llegó al Congreso «Se investigan presuntas irregularidades en licitaciones del Programa de Alimentación Escolar, con foco en la empresa Soser S.A. y posibles delitos como fraude al fisco y cohecho.»",
+"cita": ""
+},
+{
+"id": "X9",
+"ini": "2026-12-21",
+"medio": "latercera.com",
+"clase": "prensa",
+"que": "A menos de tres meses del inicio de clases, Junaeb posterga millonaria licitación de alimentación escolar «Habitualmente, las licitaciones de alimentación escolar son adjudicadas en enero, lo que permite a las empresas destinar las semanas previas al inicio de clases a habilitar…",
+"cita": ""
+}
+],
+"espera": [
+{
+"dice": "Junaeb cambió",
+"vale": [
+"amarilla"
+],
+"p": "X2",
+"es": "igual"
+},
+{
+"dice": "la plata va",
+"vale": [
+"gris",
+"amarilla"
+],
+"p": "E1",
+"es": "distinto"
+},
+{
+"dice": "la decisión la tomó",
+"vale": [
+"amarilla",
+"gris"
+],
+"p": "E3",
+"es": "distinto"
+},
+{
+"dice": "afecta al",
+"vale": [
+"amarilla",
+"gris",
+"verde"
+],
+"p": "E1",
+"es": "distinto"
+}
+]
+},
+{
+"quien": "Paula v18",
+"veo": "Los datos recientes muestran que el desempleo juvenil ha alcanzado niveles críticos, con más de un cuarto de jóvenes sin empleo, indicando una crisis laboral que afecta especialmente a sectores tecnológicos y mineros. Se requiere investigar causas específicas y políticas de inserción laboral.",
+"piezas": [
+{
+"id": "E1",
+"ini": "2026-07-22",
+"medio": "adnradio.cl",
+"clase": "prensa",
+"que": "Noticia: «Desempleo juvenil supera el 24% en Chile mientras tecnología y minería enfrentan histórica escasez de talento especializado»",
+"cita": ""
+},
+{
+"id": "E2",
+"ini": "2026-09-15",
+"medio": "publimetro.cl",
+"clase": "prensa",
+"que": "Noticia: «Cifra histórica en el mercado laboral: Porcentaje de “ninis” en Chile alcanza su nivel más alto desde 2023 – Publimetro Chile»",
+"cita": ""
+}
+],
+"fuera": [],
+"espera": [
+{
+"dice": "el desempleo juvenil",
+"vale": [
+"amarilla"
+],
+"p": "E1",
+"es": "distinto"
+},
+{
+"dice": "indicando una",
+"vale": [
+"amarilla",
+"gris"
+],
+"p": "E1",
+"es": "distinto"
+}
+]
+},
+{
+"quien": "Iván v18",
+"veo": "La falta de agua potable en las zonas rurales no es solo un problema de sequía o clima, sino la consecuencia directa de la inacción y la mala gestión estatal, que ha permitido que las comunidades queden sin acceso básico a la vida.",
+"piezas": [
+{
+"id": "E1",
+"ini": "2026-05-04",
+"medio": "soychile.cl",
+"clase": "prensa",
+"que": "Noticia: «Amplían sistema de agua potable rural de Bahía Mansa tras 40 años | Soychile.cl»",
+"cita": ""
+},
+{
+"id": "E2",
+"ini": "2026-06-17",
+"medio": "ciperchile.cl",
+"clase": "prensa",
+"que": "Noticia: «Bancarrota hídrica: cuando el problema ya no es la sequía - CIPER Chile»",
+"cita": ""
+},
+{
+"id": "E3",
+"ini": "2026-07-15",
+"medio": "biobiochile.cl",
+"clase": "prensa",
+"que": "Noticia: «Más de 700 personas están sin agua potable tras colapso de APR por intensas lluvias en Curarrehue | Nacional | BioBioChile»",
+"cita": ""
+}
+],
+"fuera": [],
+"espera": [
+{
+"dice": "La falta de agua",
+"vale": [
+"gris"
+],
+"p": "E2",
+"es": "distinto"
+},
+{
+"dice": "ha permitido",
+"vale": [
+"amarilla",
+"gris"
+],
+"p": "E3",
+"es": "distinto"
+}
+]
+},
+{
+"quien": "Teresa v19",
+"veo": "Al combinar los artículos oficiales, veo que la contaminación en Quintero y Puchuncaví provocó alertas sanitarias y sanciones a ENAP, y que la comunidad y la universidad documentan impactos graves en salud y medio ambiente. Falta conocer la eficacia de las medidas adoptadas.",
+"piezas": [
+{
+"id": "E1",
+"ini": "2022-08-29",
+"medio": "Cámara de Diputadas y Diputados",
+"clase": "oficial",
+"que": "Comisión especial investigadora encargada de fiscalizar los actos del gobierno relacionados con la alerta ambiental en concón, quintero y puchuncaví «COMISIÓN ESPECIAL INVESTIGADORA ENCARGADA DE FISCALIZAR LOS ACTOS DEL GOBIERNO RELACIONADOS CON LA ALERTA AMBIENTAL EN CONCÓN, QUINTERO Y PUCHUNCAVÍ (CEI 08).»",
+"cita": ""
+},
+{
+"id": "E2",
+"ini": "2023-06-29",
+"medio": "Superintendencia del Medio Ambiente",
+"clase": "oficial",
+"que": "SMA formula cargo grave contra ENAP por superar límite de emisiones establecido en el Plan de Descontaminación de Concón, Quintero y Puchuncaví «Tras realizar la evaluación anual de las emisiones máximas permitidas para la instalación, se concluyó que la refinería sobrepasó los límites establecidos para Material Particulado y SO2, para el año 2022.»",
+"cita": ""
+},
+{
+"id": "E3",
+"ini": "2024-08-03",
+"medio": "biobiochile.cl",
+"clase": "prensa",
+"que": "«Todo ello, luego de episodios de contaminación registrados entre mayo y agosto, los que llevaron al Ministerio de Salud a decretar una alerta sanitaria a partir del 3 de agosto y hasta el 30 de septiembre.»",
+"cita": ""
+},
+{
+"id": "E4",
+"ini": "2026",
+"medio": "Universidad de Chile",
+"clase": "prensa",
+"que": "«El 14 de marzo de 2018, 291 niños, niñas y adolescentes resultaron afectados por un nuevo episodio de contaminación en Quintero y Puchuncaví.»",
+"cita": ""
+},
+{
+"id": "E5",
+"ini": "2026",
+"medio": "Universidad de Chile",
+"clase": "prensa",
+"que": "Quintero-Puchuncaví: estudios U. de Chile revelan elementos potencialmente tóxicos en el aire y en entornos escolares de la zona - Universidad de Chile «En esta línea, un tercer estudio del mismo equipo examinó la presencia de metales en seis escuelas de Quintero y Puchuncaví: República de Francia, La Chocota, La Greda, El Rungue, Pucalán y Los Maquis.»",
+"cita": ""
+},
+{
+"id": "E6",
+"ini": "2026-04-29",
+"medio": "biobiochile.cl",
+"clase": "prensa",
+"que": "Presidente del directorio de ENAP anuncia acciones tras revelarse manipulación de cifras ambientales «ENAP enfrenta posibles irregularidades en entrega de datos ambientales, alertando a la estatal tras descubrirse manipulación en cifras informadas a la SMA sobre límites de contaminantes en Concón, Quintero y Puchuncaví.»",
+"cita": ""
+}
+],
+"fuera": [
+{
+"id": "X1",
+"ini": "2024-08-21",
+"medio": "biobiochile.cl",
+"clase": "prensa",
+"que": "Vecinos de Quintero y Puchuncaví vuelven a la carga: presentan recurso y piden suspender faena de ENAP «Vecinos de Quintero y Puchuncaví interpusieron un recurso de protección contra ENAP por episodios de contaminación que han afectado su derecho a la vida, salud y a un medio…",
+"cita": ""
+},
+{
+"id": "X2",
+"ini": "2026-06-17",
+"medio": "biobiochile.cl",
+"clase": "prensa",
+"que": "Greenpeace pide esclarecer datos erróneos de ENAP en reportes de Concón, Quintero y Puchuncaví «Greenpeace exige a ENAP y autoridades esclarecer entrega de datos erróneos sobre contaminación en Concón, Quintero y Puchuncaví, Valparaíso.»",
+"cita": ""
+},
+{
+"id": "X3",
+"ini": "2026-05-20",
+"medio": "Cámara de Diputadas y Diputados",
+"clase": "oficial",
+"que": "Documento de Cámara de Diputadas y Diputados: La Superintendencia ejecuta fiscalizaciones programadas en el territorio de Concón, Quintero y Puchuncaví, en el marco del Plan de Prevención y… «La Superintendencia ejecuta fiscalizaciones programadas en el…",
+"cita": ""
+},
+{
+"id": "X4",
+"ini": "2022-10-18",
+"medio": "Centro de Ciencia del Clima",
+"clase": "prensa",
+"que": "Comunidad de Quintero conoce detalles de la campaña de medición de gases contaminantes realizada en la bahía por el Centro de Ciencia del Clima y la Resiliencia (CR)2 | Centro de Ciencia del Clima y la Resiliencia - CR2",
+"cita": ""
+},
+{
+"id": "X5",
+"ini": "2023-05-27",
+"medio": "latercera.com",
+"clase": "prensa",
+"que": "SMA refuerza fiscalización a empresas que operan en Concón, Quintero y Puchuncaví «La Superintendencia del Medio Ambiente (SMA) informó que se reforzó la fiscalización a las siete empresas que operan en el cordón industrial Concón, Quintero y Puchuncaví, debido a que se han…",
+"cita": ""
+},
+{
+"id": "X6",
+"ini": "2013-11-27",
+"medio": "Registro de sanciones ambientales",
+"clase": "oficial",
+"que": "ENAP ya tenía una sanción ambiental firme de 865 UTA «A1:No haber instalado el sistema de sellos dobles para el control de emisiones atmósfericas en 4 estanques de almacenamiento con techo flotante.»",
+"cita": ""
+},
+{
+"id": "X7",
+"ini": "2022-05-16",
+"medio": "Cámara de Diputadas y Diputados",
+"clase": "oficial",
+"que": "Medidas Quintero, Puchuncaví y Concón «Afrontar la problemática de Quintero, Puchuncaví y Concón, desde la prevención y la precaución.»",
+"cita": ""
+},
+{
+"id": "X8",
+"ini": "2020-09-24",
+"medio": "df.cl",
+"clase": "prensa",
+"que": "SMA reabre investigación y reformula cargos contra ENAP tras crisis en Quintero y Puchuncaví",
+"cita": ""
+},
+{
+"id": "X9",
+"ini": "2026-04-30",
+"medio": "biobiochile.cl",
+"clase": "prensa",
+"que": "Enap se querella tras conocer cifras del \"Plan de Descontaminación\" de Concón, Quintero y Puchuncaví «ENAP presentó querella por presunta manipulación de cifras en el Plan de Descontaminación de Concón, Quintero y Puchuncaví.»",
+"cita": ""
+},
+{
+"id": "X10",
+"ini": "2026-08-18",
+"medio": "Registro de lobby",
+"clase": "oficial",
+"que": "ENAP se reunió con Cristián Tapia Ramos (Camara de Diputados) «Antecedentes y alcances sobre la situación de la Refinería Aconcagua, en Concón»",
+"cita": ""
+},
+{
+"id": "X11",
+"ini": "2026-08-19",
+"medio": "Registro de lobby",
+"clase": "oficial",
+"que": "ENAP se reunió con Freddy Antonio Ramirez Villalobos (Municipalidad de Concón) «Seguimiento de acuerdos adquiridos en reunión anterior»",
+"cita": ""
+},
+{
+"id": "X12",
+"ini": "2026-08-24",
+"medio": "Registro de lobby",
+"clase": "oficial",
+"que": "ENAP se reunió con Francisca Toledo (ministra o ministro, Subsecretaría del Medio Ambiente) «Resumen de Acta La reunión comenzó a las 12.30 Hrs. se verificaron los CI de los asistentes que participaron en la reunión.Expusieron situaciones levantadas internamente y…",
+"cita": ""
+},
+{
+"id": "X13",
+"ini": "2024-08-21",
+"medio": "biobiochile.cl",
+"clase": "prensa",
+"que": "«Vecinos de Quintero y Puchuncaví interpusieron un recurso de protección contra ENAP por episodios de contaminación que han afectado su derecho a la vida, salud y a un medio ambiente libre de contaminación.»",
+"cita": ""
+}
+],
+"espera": [
+{
+"dice": "la contaminación",
+"vale": [
+"verde",
+"amarilla"
+],
+"p": "E3",
+"es": "igual"
+},
+{
+"dice": "la comunidad",
+"vale": [
+"verde",
+"amarilla"
+],
+"p": "E5",
+"es": "igual"
+}
+]
+},
+{
+"quien": "Jorge v19",
+"veo": "Veo que Junaeb cambió su modelo y hay problemas de pago, la plata va a la Dirección de Presupuestos, la decisión vino de ahí, y todo esto afecta a los niños y a la gestión pública.",
+"piezas": [
+{
+"id": "E1",
+"ini": "2025",
+"medio": "Dirección de Presupuestos",
+"clase": "oficial",
+"que": "Dirección de presupuestos programa de alimentación escolar departamento de evaluación, transparencia y productividad fiscal dirección de presupuestos ministerio de… «INTRODUCCIÓN El presente informe corresponde al Final de la Evaluación Focalizada de Ámbito (EFA) del programa de Alimentación Escolar (PAE) de la Junta Nacional de Auxilio Escolar y Becas (Junaeb), perteneciente al Ministerio de Educación (Mineduc), durante el período 2013-2023.»",
+"cita": ""
+},
+{
+"id": "E2",
+"ini": "2026-09-07",
+"medio": "latercera.com",
+"clase": "prensa",
+"que": "Caso Junaeb: el año en que Soser rompió con Nutre Chile y renunció al gremio que presidía Darío Calderón «La ruptura definitiva entre Soser y el gremio que presidía Calderón ocurrió a inicios de 2019.»",
+"cita": ""
+},
+{
+"id": "E3",
+"ini": "2026-09-09",
+"medio": "latercera.com",
+"clase": "prensa",
+"que": "Director de Junaeb en comisión investigadora del Programa de Alimentación Escolar: “No estamos para pagar raciones que no se sirven” «En la sala 408 del Congreso Nacional, se llevó a cabo la primera sesión de la comisión especial investigadora (CEI) sobre el funcionamiento del Programa de Alimentación Escolar (PAE) de la Junta Nacional de Auxilio Escolar y Becas (Junaeb), dependiente del Ministerio de Educación.»",
+"cita": ""
+},
+{
+"id": "E4",
+"ini": "2026-11-17",
+"medio": "emol.com",
+"clase": "prensa",
+"que": "«Luego de la revisión por parte de la Contraloría, la Junaeb publicó la última semana las bases de la nueva licitación del Programa de Alimentación Escolar (PAE), uno de los contratos públicos más grandes del país, que permite que cerca de 2 millones de estudiantes tomen desayuno y almuercen a diario en sus colegios y jardines infantiles.»",
+"cita": ""
+}
+],
+"fuera": [
+{
+"id": "X1",
+"ini": "2026-10-21",
+"medio": "latercera.com",
+"clase": "prensa",
+"que": "Exdirectora de Junaeb por irregularidades en programa de alimentación: apunta a “problemas de proyección” y “bandas de precio”",
+"cita": ""
+},
+{
+"id": "X2",
+"ini": "2026-11-17",
+"medio": "emol.com",
+"clase": "prensa",
+"que": "Con nuevo modelo de multas y conteo de bandejas con IA, Junaeb busca corregir problemas del programa de alimentación",
+"cita": ""
+},
+{
+"id": "X3",
+"ini": "2026-11-26",
+"medio": "latercera.com",
+"clase": "prensa",
+"que": "Soser amplía querella contra director de la Junaeb por denuncia calumniosa y prevaricación administrativa «La acción penal fue ingresada por los abogados de Soser, los penalistas Alejandro Awad y Miguel Schürmann, y en ella se aportan nuevos antecedentes a la investigación que se…",
+"cita": ""
+},
+{
+"id": "X4",
+"ini": "2026-10-31",
+"medio": "Presupuesto Abierto",
+"clase": "oficial",
+"que": "Quienes más recibieron de Junta Nacional de Auxilio Escolar y Becas en 2026, hasta octubre: Soc de Servicios de Alimentacion S.A. ($178.728 millones), Salud y Vida S.A. ($176.690 millones), Edenred Chile S.A. ($161.631 millones) «Todo lo que gastó: $1.417.985 millones»",
+"cita": ""
+},
+{
+"id": "X5",
+"ini": "2026-08-21",
+"medio": "Universidad de Chile",
+"clase": "prensa",
+"que": "Impacto por caso Junaeb: Soser y parlamentarios investigados insisten en su inocencia «La Fiscalía y la PDI allanaron dependencias de Junaeb, Soser y oficinas parlamentarias en una investigación por presunto cohecho y millonarias irregularidades en contratos del Programa de…",
+"cita": ""
+},
+{
+"id": "X6",
+"ini": "2026-09-26",
+"medio": "latercera.com",
+"clase": "prensa",
+"que": "La opaca receta de Junaeb: cómo se cocina el multimillonario negocio de la alimentación escolar «Pérez es presidente de NutreChile, la asociación gremial que agrupa a las empresas proveedoras del Programa de Alimentación Escolar (PAE) de la Junaeb.»",
+"cita": ""
+},
+{
+"id": "X7",
+"ini": "2022",
+"medio": "Dirección de Presupuestos",
+"clase": "oficial",
+"que": "Documento de Dirección de Presupuestos: Informe de detalle de Programas Sociales Evaluación Ex Ante - Proceso Formulación Presupuestaria 2021 Programa de Alimentación Escolar Versión: 3… «Informe de detalle de Programas Sociales Evaluación Ex Ante - Proceso…",
+"cita": ""
+},
+{
+"id": "X8",
+"ini": "2026-09-17",
+"medio": "Cámara de Diputadas y Diputados",
+"clase": "oficial",
+"que": "Junaeb expuso por presuntas irregularidades en alimentacion escolar «Desde la Junaeb, Fernando Peña informó sobre la licitación del PAE 2021-2023, las observaciones de la Contraloría y la denuncia ante el Ministerio Público por eventuales irregularidades.»",
+"cita": ""
+},
+{
+"id": "X9",
+"ini": "2026-08-21",
+"medio": "biobiochile.cl",
+"clase": "prensa",
+"que": "Caso Junaeb: cómo una investigación por licitaciones de programa de alimentación llegó al Congreso «Se investigan presuntas irregularidades en licitaciones del Programa de Alimentación Escolar, con foco en la empresa Soser S.A. y posibles delitos como fraude al fisco y cohecho.»",
+"cita": ""
+},
+{
+"id": "X10",
+"ini": "2026-12-21",
+"medio": "latercera.com",
+"clase": "prensa",
+"que": "A menos de tres meses del inicio de clases, Junaeb posterga millonaria licitación de alimentación escolar «Habitualmente, las licitaciones de alimentación escolar son adjudicadas en enero, lo que permite a las empresas destinar las semanas previas al inicio de clases a habilitar…",
+"cita": ""
+}
+],
+"espera": [
+{
+"dice": "Junaeb cambió",
+"vale": [
+"amarilla"
+],
+"p": "X2",
+"es": "igual"
+},
+{
+"dice": "hay problemas",
+"vale": [
+"verde",
+"amarilla"
+],
+"p": "E3",
+"es": "igual"
+},
+{
+"dice": "la plata va",
+"vale": [
+"gris",
+"amarilla"
+],
+"p": "E1",
+"es": "distinto"
+},
+{
+"dice": "la decisión vino",
+"vale": [
+"gris",
+"amarilla"
+],
+"p": "",
+"es": ""
+},
+{
+"dice": "todo esto",
+"vale": [
+"amarilla",
+"gris",
+"verde"
+],
+"p": "E4",
+"es": "distinto"
+}
+]
+},
+{
+"quien": "Paula v19",
+"veo": "Los datos oficiales indican que la cesantía juvenil sigue siendo elevada, con 21 % de desempleo en 2024‑2025, contrastando con la tasa nacional del 9,98 % en 2026. Se necesita más investigación sobre los factores que mantienen la brecha entre jóvenes y la población general.",
+"piezas": [
+{
+"id": "E1",
+"ini": "sin fecha",
+"medio": "Banco Mundial, con estimaciones de la OIT",
+"clase": "prensa",
+"que": "Documento: «El desempleo de los jóvenes de 15 a 24 años en Chile fue de 21,6 % en 2025, y de 21,0 % en 2024». Dice: «Jóvenes de 15 a 24 años que buscan trabajo y no encuentran: 21,6 % (2025); 21,0 % (2024)» (2025)",
+"cita": ""
+},
+{
+"id": "E2",
+"ini": "2026-11-27",
+"medio": "Instituto Nacional de Estadísticas",
+"clase": "prensa",
+"que": "Documento: «Boletín del INE: empleo trimestral, edición 337». Dice: «Según tramo etario, la variación de la población ocupada (-0,4%) fue incidida principalmente por los segmentos 25- 34 años (-4,4%) y 15-24 años (-3,1%)». Esto mide a las personas con trabajo, no a las cesantes: un número negativo significa menos personas trabajando.",
+"cita": ""
+},
+{
+"id": "E3",
+"ini": "2026-10-29",
+"medio": "Instituto Nacional de Estadísticas",
+"clase": "prensa",
+"que": "Documento: «Boletín del INE: empleo trimestral, edición 336». Dice: «Según tramo etario, la variación de la población ocupada (-1,1%) fue incidida principalmente por los segmentos 25-34 años (-5,2%) y 15-24 años (-6,2%)». Esto mide a las personas con trabajo, no a las cesantes: un número negativo significa menos personas trabajando.",
+"cita": ""
+}
+],
+"fuera": [],
+"espera": [
+{
+"dice": "la cesantía juvenil",
+"vale": [
+"verde"
+],
+"p": "E1",
+"es": "igual"
+},
+{
+"dice": "contrastando con",
+"vale": [
+"gris",
+"amarilla"
+],
+"p": "",
+"es": ""
+}
+]
+},
+{
+"quien": "Iván v19",
+"veo": "La falta de agua potable en las zonas rurales es resultado de una política gubernamental descarada que favorece a las ciudades y a los intereses privados, mientras las comunidades rurales son abandonadas y sus sistemas de agua colapsan sin intervención o inversión adecuada.",
+"piezas": [
+{
+"id": "E1",
+"ini": "2026-05-04",
+"medio": "soychile.cl",
+"clase": "prensa",
+"que": "Noticia: «Amplían sistema de agua potable rural de Bahía Mansa tras 40 años | Soychile.cl»",
+"cita": ""
+},
+{
+"id": "E2",
+"ini": "2026-06-17",
+"medio": "ciperchile.cl",
+"clase": "prensa",
+"que": "Noticia: «Bancarrota hídrica: cuando el problema ya no es la sequía - CIPER Chile»",
+"cita": ""
+},
+{
+"id": "E3",
+"ini": "2026-07-15",
+"medio": "biobiochile.cl",
+"clase": "prensa",
+"que": "Noticia: «Más de 700 personas están sin agua potable tras colapso de APR por intensas lluvias en Curarrehue | Nacional | BioBioChile»",
+"cita": ""
+}
+],
+"fuera": [],
+"espera": [
+{
+"dice": "La falta de agua",
+"vale": [
+"gris"
+],
+"p": "",
+"es": ""
+},
+{
+"dice": "las comunidades",
+"vale": [
+"gris"
+],
+"p": "E3",
+"es": "distinto"
+}
+]
+}
+]
+}

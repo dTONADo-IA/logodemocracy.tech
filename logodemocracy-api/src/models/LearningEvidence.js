@@ -52,7 +52,8 @@ const learningEvidenceSchema = new mongoose.Schema({
       'parecido_formulacion',
       'lectura_sesion',
       'lectura_reflexion',
-      'clio_revision'
+      'clio_revision',
+      'clio_forma'
     ],
     required: true
   },
