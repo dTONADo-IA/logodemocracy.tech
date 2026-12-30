@@ -259,6 +259,8 @@ async function buscar(b, { permitir = async () => true, hoy = new Date().toISOSt
     if (ine && bol) { /* un boletín del INE sobre lo que se preguntó: ya se comprobó arriba */ } else if (amplio) { if (junta(titulo + ' ' + texto + ademas) < Math.min(2, raices.length)) return null; } else if (P.trata && !nombra && (nombres.length ? veces < 2 : junta(texto + ademas) < Math.min(3, raices.length)) && !(f.clase === 'estudio' && junta(titulo + ' ' + texto) >= Math.min(3, raices.length))) return null;
     // Al buscar en un solo organismo, su página de avisos también responde: tiene que tratar del tema en su título o en una frase.
     const frase = ine && fraseINE(completo, pide) || fraseDe(texto, raices, nombres, titulo);
+    // «Decreto N°83/2018» no puede ser de 2017: si cita algo con número de un año posterior, vale ese año.
+    const cita = [...(titulo + ' ' + frase).matchAll(/N[°ºo.]{0,2}\s?\d{1,5}\s?\/\s?(20\d\d)/giu)].map(m => m[1]).filter(y => y <= hoy.slice(0, 4)).sort().pop(); if (fecha && cita && cita > fecha.slice(0, 4)) { fecha = cita + '-01-01'; anio = true; }
     if (b.tipo === 'sitio' && toca(titulo + ' ' + frase + (ine ? ' ' + delINE(titulo + ' ' + frase) : ''), clave) < (ine ? 1 : Math.min(2, clave.length))) return null;
     if (/camara\.cl\/verdoc/i.test(a.url)) f = { ...f, porque: POR_PEDIDO };
     return { titulo, nombra, url: a.url, ...f, fecha, anio, confirmada: !!propia || anio, abierta: !!pag, texto, frase, aclara: ine && /ocupad[oa]s?|ocupaci[oó]n/i.test(frase) && !/desocup/i.test(frase) ? 'Esto mide a las personas con trabajo, no a las cesantes: un número negativo significa menos personas trabajando.' : '', etapa: temas.includes('corrupcion') ? Temas.etapa(titulo + ' ' + texto) : '', orden: i };
@@ -310,7 +312,7 @@ function origen(e) { if (e.publicada) return false; const m = e.cita.match(ORIGE
 const TIPOS = ['inicio', 'aviso', 'accion', 'version', 'estudio', 'dicho', 'hecho'];
 const CLASES = { oficial: 'documento oficial', registro: 'registro público', estudio: 'estudio', ong: 'organización social', prensa: 'prensa' };
 const eventosDe = l => H._eventosDe(l, TIPOS, 400, 60).map(e => { const o = l.find(x => x && x.id === e.id); return { ...e, que: limpio(o.que, 240), clase: Object.hasOwn(CLASES, String(o.clase)) ? o.clase : 'prensa', medio: limpio(o.medio, 80) }; });
-const linea = (e, n = 260) => `${e.id} [${cuando(e)}; ${e.medio}; ${CLASES[e.clase]}] ${e.que ? corta(e.que, 220) + (junto(e.cita) === junto(e.que) ? '' : '. «' + corta(e.cita, n) + '»') : corta(e.cita, n)}`;
+const linea = (e, n = 260) => `${e.id} [${e.publicada || e.anio || e.mes || /registro/.test(e.clase) ? '' : 'pasó '}${cuando(e)}; ${e.medio}; ${CLASES[e.clase]}] ${e.que ? corta(e.que, 220) + (junto(e.cita) === junto(e.que) ? '' : '. «' + corta(e.cita, n) + '»') : corta(e.cita, n)}`;
 const HABLA = /(?<!\p{L})(se[ñn]al|asegur|expli|atribu|sostuv|sostien|indic|afirm|nieg|neg[óo]|respond|respuesta|inform|aclar|dij|dice|plante|coment|recalc|reiter|detall|anunci|acat|reconoc|disculp|descart|argument|aleg|defiend|respald|desmient|justific|admit|pid)|:\s*[«"“]/iu;
 
 const COMPRA = /^(cenabast|central (nacional )?de abastecimiento|junaeb|junji|fonasa|minsal|minvu|mop|serviu|sence|indap|gendarmer[ií]a|chilecompra)/i;
@@ -371,7 +373,7 @@ const conSiglas = b => Object.keys(SIGLAS).reduce((t, k) => (contiene(b, k) ? t 
 // Culpar o atribuir una intención es una conclusión: solo pasa si ya lo dice el material.
 const CULPA = /(?<!\p{L})(culpab|culpa(?!\p{L})|a sabiendas|sab[ií]an?(?!\p{L})|ocult|escond|encubr|minti|mient|enga[ñn]|c[óo]mplic|negligen)\p{L}*/giu;
 const culpa = (t, base) => { const b = plano(base); return (String(t).match(CULPA) || []).some(w => !b.includes(plano(w).slice(0, 6))); };
-const Cuidado = require('./cuidado');
+const Cuidado = require('./cuidado'), Calce = require('./calce');
 const punto = t => (/[.!?…]$/.test(t) ? t : t + '.');
 // La pieza contada sin IA, para cuando el párrafo no pasa la revisión.
 // Contada como la diría una persona, nunca cortada: «En 2015, un documento de Libertad y Desarrollo trata sobre…».
@@ -383,12 +385,14 @@ function literal(e) {
   return punto(`${e.que ? t : '«' + corta(Cuidado.entera(e.cita), 260) + '»'} (${de})`.replace(/\.? \(/, ' ('));
 }
 function leerRedactar(j, hilo, tema) {
-  if (!j || !Array.isArray(j.parrafos)) return null; const por = Object.fromEntries(hilo.map(e => [e.id, e])), usadas = new Set(), out = [];
+  if (!j || !Array.isArray(j.parrafos)) return null; const por = Object.fromEntries(hilo.map(e => [e.id, e])), usadas = new Set(), out = [], dos = Calce.dosProyectos(hilo);
   for (const p of j.parrafos.slice(0, 12)) {
-    const crudo = Cuidado.cabal(Cuidado.sinMarcas(p && p.texto), 900), ids = [...new Set((Array.isArray(p && p.piezas) ? p.piezas : []).map(String))].filter(i => por[i]); if (!ids.length) continue; const suyas = ids.map(i => por[i]), t = Cuidado.redaccion(Cuidado.noticiaBien(Cuidado.soloAnio(Cuidado.fechasBien(crudo, suyas) || '', suyas), suyas));
+    const crudo = Cuidado.cabal(Cuidado.sinMarcas(p && p.texto), 900), ids = [...new Set((Array.isArray(p && p.piezas) ? p.piezas : []).map(String))].filter(i => por[i]); if (!ids.length) continue; const suyas = ids.map(i => por[i]), dePiezas = suyas.map(e => [e.que, e.cita, e.quien].join(' ')).join(' '); let t = Cuidado.cargosBien(Cuidado.documentoBien(Cuidado.redaccion(Cuidado.noticiaBien(Cuidado.soloAnio(Cuidado.fechasBien(crudo, suyas) || '', suyas), suyas)), suyas), dePiezas);
+    // Dos proyectos distintos no se cuentan como uno.
+    if (dos && ids.includes(dos.mensaje.id) && !/otro proyecto|mensaje/i.test(t)) t = t.replace(/(?<!\p{L})(?:el|un|este|ese) proyecto(?: de ley)?(?!\p{L})/iu, 'otro proyecto de ley, enviado por el Presidente,');
     // Se revisa contra las piezas que dice citar: ni un número, ni un nombre, ni una acusación de más.
     const base = [tema].concat(ids.map(i => { const e = por[i]; return [e.que, e.cita, e.quien, e.medio].concat(e.anio ? e.ini.slice(0, 4) : [enChile(e.ini), e.ini.replace(/-/g, ' ')]).join(' '); })).join(' '), citas = ids.map(i => por[i].cita + ' ' + por[i].que).join(' ');
-    const bien = t.length > 40 && !/…/.test(t) && !Cuidado.dudaDeMas(t, citas) && !/(?<!\p{L})E\d{1,3}(?!\p{L})/u.test(t) && !ajenos(t, base) && !cifraAjena(t, base) && !reparo(t, conSiglas(base)) && !culpa(t, base) && !PROHIBIDAS.test(t) && !acusa(t, base) && !deduce(t) && !(Cuidado.CAUSA.test(t) && !Cuidado.CAUSA.test(citas)) && !ids.slice(1).some(i => /^(pero|al mismo tiempo)$/.test(por[i].une)) && !Cuidado.leyAjena(t, ids.map(i => por[i])) && !(CUIDADO.test(citas) && !CUIDADO.test(t));
+    const bien = t.length > 40 && !/…/.test(t) && !Cuidado.dudaDeMas(t, citas) && !/(?<!\p{L})E\d{1,3}(?!\p{L})/u.test(t) && !ajenos(t, base) && !cifraAjena(t, base) && !reparo(t, conSiglas(base)) && !culpa(t, base) && !PROHIBIDAS.test(t) && !acusa(t, base) && !deduce(t) && !Cuidado.cargoAjeno(t, dePiezas) && !(Cuidado.CAUSA.test(t) && !Cuidado.CAUSA.test(citas)) && !ids.slice(1).some(i => /^(pero|al mismo tiempo)$/.test(por[i].une)) && !Cuidado.leyAjena(t, ids.map(i => por[i])) && !(CUIDADO.test(citas) && !CUIDADO.test(t));
     const nuevas = ids.filter(i => !usadas.has(i)); if (!bien && !nuevas.length) continue; ids.forEach(i => usadas.add(i));
     out.push(bien ? { texto: punto(t), piezas: ids } : { texto: nuevas.map(i => literal(por[i])).join(' '), piezas: nuevas, literal: true });
   }
@@ -416,6 +420,9 @@ function redactarUna(b, solo = null) {
   return pedir('principal', 'clio_redactar', `Ordenas en un texto lo que armó otra persona. Ella eligió las piezas y su orden; tú solo las cuentas bien. No agregas datos, causas, opiniones ni conclusiones.
 - Un párrafo corto por cada pieza. Puedes juntar dos en uno solo si van seguidas y unidas con «después». Cada párrafo dice en "piezas" cuáles cuenta. Usa todas, en el orden de la persona.
 ${solo ? '- Escribe un párrafo por cada pieza, con palabras propias. Un intento anterior no pasó la revisión: no agregues nombres, siglas, cifras ni dudas que la pieza no tenga, y no la copies.\n' : ''}- Cuenta cada pieza con tus palabras, en frases completas. Un título en mayúsculas o cortado con «…» se explica, no se copia.
+- No le pongas un cargo a nadie si la pieza no lo dice: «Ana Paz (Subsecretaría de Salud)» es «Ana Paz, de la Subsecretaría de Salud», no «la subsecretaria».
+- «pasó el…» es el día en que ocurrió, no la fecha del documento.
+- No empieces los párrafos con «Después»: la fecha ya lo muestra.
 - Usa «presunto», «habría» o «podría» solo si la pieza lo dice.
 - Di quién lo dice y cuándo. Si dice «en una noticia del…» o «en una publicación oficial del…», esa es la fecha en que se publicó, no la del hecho: escribe «según una noticia del…» o «según una publicación del…». Un organismo público no publica noticias: publica documentos. Si la pieza solo trae el año, escribe solo el año. Nunca escribas que el hecho ocurrió ese día. Los números, nombres y fechas van tal como están. Conserva «presunto», «habría» y «podría».
 - Al final te digo cómo unió la persona cada pieza con la anterior. Esas marcas son para ti: no las copies ni uses paréntesis. «pero»: cuéntalas como un contraste («sin embargo», «en cambio»). «al mismo tiempo»: di que coinciden. «después»: sigue el orden. «por eso»: cuenta una y después la otra, sin escribir que una causó la otra.
@@ -436,7 +443,7 @@ function leerEvaluar(j, hilo, fuera, texto, tema) {
     if (!OBS.includes(tipo) || !(/sesgo|falta/.test(tipo) ? afuera : dentro).has(id) || vistas.has(id) || t.length < 25 || t.length > 300) continue;
     // Puede repetir las palabras del texto («dice que nadie…»); lo que no puede es poner absolutos o insinuaciones propias.
     const suyo = t.split(/\s+/).filter(w => !junto(texto).includes(' ' + plano(w).replace(/[^a-z0-9ñ]/g, '') + ' ')).join(' ');
-    if (!limpia(suyo) || PROHIBIDAS.test(suyo) || acusa(t, todo) || culpa(t, todo) || reparo(t, todo) || cifraAjena(t, todo) || Cuidado.leyAjena(t, hilo.concat(fuera)) || (tipo !== 'falta' && Cuidado.yaEsta(t, hilo))) continue;
+    if (!limpia(suyo) || PROHIBIDAS.test(suyo) || acusa(t, todo) || culpa(t, todo) || reparo(t, todo) || cifraAjena(t, todo) || Cuidado.cargoAjeno(t, todo) || Cuidado.leyAjena(t, hilo.concat(fuera)) || (tipo !== 'falta' && Cuidado.yaEsta(t, hilo))) continue;
     // Un alza de julio y una baja de enero no se contradicen: para chocar, dos piezas tienen que ser de fechas cercanas.
     if (tipo === 'contradiccion') { const a = hilo.find(e => e.id === id), z = hilo.concat(fuera).find(e => e.id === String(o.con)); if (!a || !z || a === z || Math.abs(H._base.dias(a.ini, z.ini)) > 45) continue; }
     vistas.add(id); out.push({ tipo, ficha: id, texto: t });
@@ -445,7 +452,7 @@ function leerEvaluar(j, hilo, fuera, texto, tema) {
 }
 // El 29 de diciembre de 2026 un comentario acusó al texto de decir «solución ácida», y el texto no lo decía: cada uno se comprueba antes de mostrarlo.
 const PALABRA_VACIA = /^(que|una?|el|la|los|las|de|del|en|con|por|para|como|sobre|este|esta|algo|menciona|dice)$/;
-function dichoDeVerdad(o, texto) { const id = o.texto.match(/(?:contradice|desmiente|va contra|choca con) (?:la idea|tu idea|lo que dices|tu conclusi[oó]n) de que (.{4,90}?)(?=[,.;?]|$)/iu); if (id) { const Z = new Set(_tokens(texto)), w = _tokens(id[1]).filter(x => !PALABRA_VACIA.test(x)); if (w.filter(x => Z.has(x)).length < w.length * .7) return false; } const m = o.texto.match(/(?:el|tu) texto (?:\p{L}+ )?(?:menciona|dice|habla de|afirma|se[ñn]ala|asegura)(?: que)? (.{4,90}?)(?=[,.;?]|$)/iu); if (!m) return true; const T = new Set(_tokens(texto)); return _tokens(m[1]).filter(w => !PALABRA_VACIA.test(w)).every(w => T.has(w)); }
+function dichoDeVerdad(o, texto) { const id = o.texto.match(/(?:contradice|desmiente|va contra|choca con) (?:la idea|tu idea|lo que dices|tu conclusi[oó]n|la visi[oó]n|la impresi[oó]n) de que (.{4,90}?)(?=[,.;?]|$)/iu); if (id) { const Z = new Set(_tokens(texto)), w = _tokens(id[1]).filter(x => !PALABRA_VACIA.test(x)); if (w.filter(x => Z.has(x)).length < w.length * .7) return false; } const m = o.texto.match(/(?:el|tu) texto (?:\p{L}+ )?(?:menciona|dice|habla de|afirma|se[ñn]ala|asegura)(?: que)? (.{4,90}?)(?=[,.;?]|$)/iu); if (!m) return true; const T = new Set(_tokens(texto)); return _tokens(m[1]).filter(w => !PALABRA_VACIA.test(w)).every(w => T.has(w)); }
 async function ciertas(l, hilo, fuera, texto, hasta) {
   l = l.filter(o => dichoDeVerdad(o, texto)); if (!l.length) return []; const por = Object.fromEntries(hilo.concat(fuera).map(e => [e.id, e]));
   const r = await pedir('simple', 'clio_comprobar', `Compruebas los comentarios que otro editor hizo a un TEXTO. De cada uno recibes la PIEZA a la que apunta y el COMENTARIO. Responde false si pasa cualquiera de estas cosas:
@@ -461,7 +468,8 @@ Responde SOLO con JSON: {"ok":{"1":true,"2":false}}`, `TEXTO: ${corta(texto, 380
 function saltos(veo, hilo) { const re = Cuidado.alReves(veo, hilo); return (re ? [{ tipo: 'error', ficha: hilo[hilo.length - 1].id, texto: re, palabra: 'ocupada', fija: true }] : []).concat(Cuidado.excesos(veo, hilo).slice(0, 2).map(x => ({ tipo: 'salto', ficha: hilo[hilo.length - 1].id, texto: Cuidado.deExceso(x), palabra: x.palabra, fija: true }))); }
 const concluye = b => limpio(b.veo, 700) || limpio((String(b.texto || '').split(/Lo que concluye:/)[1] || ''), 700);
 function evaluar(b) {
-  const fin = Date.now() + 54000; return evaluarUna(b, fin - 14000).then(async r => { const v = await ciertas(r.observaciones, r._de.hilo, r._de.fuera, r._de.texto, fin), s = saltos(concluye(b), r._de.hilo); return { observaciones: s.concat(s.length ? v.filter(o => o.tipo !== 'salto' || !s.some(x => plano(o.texto).includes(plano(x.palabra).slice(0, 6)))) : v).slice(0, 5) }; });
+  // Lo que no calza con sus piezas se le dice siempre: no depende de que el editor lo note ese día.
+  const fin = Date.now() + 54000, deLaPersona = concluye(b), H0 = hiloDe(b), calce = Calce.calzar(deLaPersona, H0, fin - 6000, eventosDe(b.fuera).filter(e => !H0.some(h => h.id === e.id))); return evaluarUna(b, fin - 14000).catch(async e => { const c = await calce; if (!c.length) throw e; return { observaciones: [], _de: { hilo: H0, fuera: [], texto: limpio(b.texto, 4000) } }; }).then(async r => { const v = await ciertas(r.observaciones, r._de.hilo, r._de.fuera, r._de.texto, fin), ex = saltos(deLaPersona, r._de.hilo), ca = (await calce).filter(x => !ex.some(y => x.clase === 'falta' && plano(x.dice).includes(plano(y.palabra).slice(0, 6)))).map(x => ({ tipo: x.clase === 'choca' ? 'error' : 'salto', ficha: x.ficha || r._de.hilo[r._de.hilo.length - 1].id, texto: x.texto, palabra: x.dice || 'proyectos', fija: true })), s = ca.concat(ex); return { observaciones: s.concat(s.length ? v.filter(o => o.tipo !== 'salto' || !s.some(x => plano(o.texto).includes(plano(x.palabra).slice(0, 6)))) : v).slice(0, 5) }; });
 }
 function evaluarUna(b, hasta) {
   const tema = temaDe(b), hilo = hiloDe(b), texto = limpio(b.texto, 4000), ya = new Set(hilo.map(e => e.id)), D = new Set((Array.isArray(b.descartadas) ? b.descartadas : []).map(String)), fuera = eventosDe(b.fuera).filter(e => !ya.has(e.id)).sort((x, y) => D.has(y.id) - D.has(x.id)).slice(0, 18);
@@ -506,7 +514,7 @@ function calzaInventario(t, I) {
 /* ---------- Balance (IA): fortalezas, debilidades, oportunidades y riesgos de la investigación, no del caso ---------- */
 const FODA = ['fortalezas', 'debilidades', 'oportunidades', 'riesgos'];
 // La IA no puede nombrar a nadie nuevo, culpar, agregar cifras ni dar por probado lo que la persona solo sospecha.
-const sana = (t, todo) => !/(?<!\p{L})[EN]\d{1,3}(?!\p{L})/u.test(t) && !PROHIBIDAS.test(t) && !acusa(t, todo) && !culpa(t, todo) && !reparo(t, todo) && !cifraAjena(t, todo);
+const sana = (t, todo) => !Cuidado.cargoAjeno(t, todo) && !/(?<!\p{L})[EN]\d{1,3}(?!\p{L})/u.test(t) && !PROHIBIDAS.test(t) && !acusa(t, todo) && !culpa(t, todo) && !reparo(t, todo) && !cifraAjena(t, todo);
 // Avisos legales y consejos que servirían para cualquier investigación no ayudan a mejorar esta.
 const VACIA = /demanda|difamaci|querell|entrevistar a (funcionarios|expertos)|(m[aá]s|otras) fuentes confiables|es importante (investigar|verificar)/i;
 function leerBalance(j, hilo, texto, tema) {
@@ -529,8 +537,11 @@ Si es cierto y sirve, true. Pedir mediciones de antes y después, o una segunda 
 Responde SOLO con JSON: {"ok":{"1":true,"2":false}}`, `CONCLUSIÓN: ${veo}\nPIEZAS:\n${hilo.map(e => linea(e, 200)).join('\n')}${fuera.length ? '\nPIEZAS QUE DEJÓ FUERA:\n' + fuera.map(e => linea(e, 130)).join('\n') : ''}\nCOMENTARIOS:\n${l.map((x, i) => `${i + 1}. (${x.k}) ${x.o.texto}`).join('\n')}`, j => (j && j.ok && typeof j.ok === 'object' ? { ok: l.map((x, i) => (/^E\d{1,3}$/.test(String(j.ok[i + 1])) ? String(j.ok[i + 1]) : j.ok[i + 1] !== false)) } : null), 600, hasta).catch(() => null);
   const dichas = new Set(); if (v) l.forEach((x, i) => { const e = typeof v.ok[i] === 'string' && fuera.find(y => y.id === v.ok[i]); if (e && x.k !== 'fortalezas' && !dichas.has(e.id)) { dichas.add(e.id); x.o.texto = `Dejaste fuera una pieza que habla de esto: «${corta(e.que || e.cita, 130)}» (${e.medio}, ${dia(e)}). Léela antes de publicar.`; x.o.ficha = e.id; } else if (!v.ok[i] || typeof v.ok[i] === 'string') r[x.k] = r[x.k].filter(o => o !== x.o); }); return r;
 }
+const raizes = t => [...new Set((plano(t).match(/[a-zñ]{5,}/g) || []).map(w => w.slice(0, 6)))];
 // Lo que nunca puede faltar en un balance, contado por el programa: cuántas piezas y de dónde, qué se afirma de más y qué quedó sin responder.
-function completar(r, hilo, veo, huecos, fuera = []) {
+function completar(r, hilo, veo, huecos, fuera = [], calce = []) {
+  // El resumen no puede dar por mostrado lo que ninguna pieza dice.
+  if (r.resumen && calce.some(x => x.dice && raizes(x.dice).filter(w => plano(r.resumen).includes(w)).length >= Math.max(2, raizes(x.dice).length * .7)) && /(?<!\p{L})(mostrando|muestran?|documentan?|evidencian?|confirman?|prueban?)(?!\p{L})/iu.test(r.resumen) && !/(m[áa]s lejos|supera|no (?:lo )?(?:prueban?|muestran?|alcanzan?))/i.test(r.resumen)) r.resumen = '';
   const I = inventario(hilo), ex = Cuidado.excesos(veo, hilo), cuenta = n => (n === 1 ? 'una' : ['', '', 'dos', 'tres', 'cuatro', 'cinco', 'seis', 'siete', 'ocho', 'nueve', 'diez'][n] || n), dice = t => ({ texto: t, ficha: '', fija: true });
   // Se cuentan una por una y se dice cuántas de cada fuente: «tres piezas oficiales: A y B» parecía una cuenta mal hecha.
   const of = hilo.filter(e => /oficial|registro/.test(e.clase)), porMedio = I.medios.map(m => { const n = of.filter(e => e.medio === m).length; return `${cuenta(n)} de ${conArticulo(m)}`.replace('de el ', 'del '); }), lista = porMedio.length > 1 ? porMedio.slice(0, -1).join(', ') + ' y ' + porMedio[porMedio.length - 1] : porMedio.join('');
@@ -540,6 +551,8 @@ function completar(r, hilo, veo, huecos, fuera = []) {
   if (!r.resumen) { r.resumen = `Reuniste ${cuenta(hilo.length)} piezas, de ${dia(hilo[0])} a ${dia(hilo[hilo.length - 1])}: ${donde}.` + (ex.length ? ' Tu conclusión va más lejos que tus piezas en un punto.' : '') + (huecos.length ? ` ${huecos.length === 1 ? 'Quedó una pregunta' : 'Quedaron ' + cuenta(huecos.length) + ' preguntas'} sin responder.` : ''); r.resumen_fijo = true; }
   if (!r.fortalezas.length) { const m = new Set(hilo.map(e => e.medio)).size; r.fortalezas.push(dice(I.oficial ? `Te apoyas en ${cuenta(I.oficial)} ${I.oficial === 1 ? 'pieza oficial' : 'piezas oficiales'}: ${lista}. Cualquiera puede ${I.oficial === 1 ? 'abrirla y comprobarla' : 'abrirlas y comprobarlas'}.` : m > 1 ? `Usaste ${cuenta(m)} fuentes distintas, y cada pieza tiene su enlace para comprobarla.` : 'Cada pieza tiene su enlace: cualquiera puede comprobarla.')); }
   if (ex.length && (r.resumen_fijo || !avisa(r.resumen + ' ' + r.debilidades.map(o => o.texto).join(' ')))) r.debilidades = [dice(Cuidado.deExceso(ex[0]))].concat(r.debilidades).slice(0, 3);
+  // Primero lo que no calza: es lo más importante que puede saber antes de publicar.
+  if (calce.length) { const l = calce.slice(0, 2).map(x => ({ texto: x.texto, ficha: x.ficha || '', fija: true })); r.debilidades = l.concat(r.debilidades.filter(o => !l.some(y => y.texto === o.texto))).slice(0, 3); if (r.resumen_fijo && !/m[áa]s lejos/.test(r.resumen)) r.resumen += calce.length === 1 ? ' Una parte de tu conclusión no calza con ellas.' : ' Hay partes de tu conclusión que no calzan con ellas.'; }
   if (!r.debilidades.length) r.debilidades.push(dice(huecos.length ? `Quedó sin responder: ${huecos[0]}` : afuera.length && trae(afuera[0]) ? `Tu conclusión habla de «${afuera[0]}». Eso no está en las piezas que usaste, pero sí en una que dejaste fuera, de ${trae(afuera[0]).medio}. Agrégala a tu puzzle.` : sinHecho.length ? `Ninguna de tus piezas menciona «${sinHecho.join('» ni «')}», y ${sinHecho.length > 1 ? 'están' : 'está'} en tu conclusión.` : I.noticia > I.total / 2 ? `${cuenta(I.noticia)[0].toUpperCase() + cuenta(I.noticia).slice(1)} de tus ${cuenta(I.total)} piezas son noticias. Busca el documento oficial que confirme la más importante.` : `Tus piezas cuentan qué pasó entre ${dia(hilo[0])} y ${dia(hilo[hilo.length - 1])}. Ninguna dice por qué pasó.`));
   if (!r.oportunidades.length) r.oportunidades.push(dice(huecos.length ? `Puedes seguir por esta pregunta: ${huecos[huecos.length - 1]}` : 'Pide por la Ley de Transparencia el documento completo que cita tu pieza más importante.'));
   return r;
@@ -547,6 +560,7 @@ function completar(r, hilo, veo, huecos, fuera = []) {
 function balance(b) {
   const fin = Date.now() + 54000;
   const enHilo = new Set(hiloDe(b).map(e => e.id)), fuera = eventosDe(b.fuera).filter(e => !enHilo.has(e.id)).slice(0, 12), tema = temaDe(b), hilo = hiloDe(b), veo = limpio(b.veo, 700), huecos = (Array.isArray(b.huecos) ? b.huecos : []).slice(0, 7).map(x => limpio(x, 90)).filter(Boolean); if (hilo.length < 2) throw mal('Pon al menos dos piezas en tu puzzle.'); if (veo.length < 10) throw mal('Escribe qué imagen ves al juntarlas.');
+  const calce = Calce.calzar(veo, hilo, fin - 5000, fuera);
   return pedir('principal', 'clio_balance', `Eres editor de investigación en Chile. Revisas la investigación de una persona que no es periodista y le haces un balance honesto. Evalúas su INVESTIGACIÓN, no el caso ni a los involucrados.
 - "resumen": de 40 a 80 palabras. Qué investigó, qué muestran sus piezas y qué tan lejos llegan. Si su conclusión va más allá de sus piezas, dilo con claridad y respeto.
 - "fortalezas": lo que está bien apoyado. "debilidades": lo que no está probado, falta o se apoya en una sola fuente. "oportunidades": qué puede averiguar ahora, y dónde. "riesgos": qué le podrían rebatir, o qué podría entenderse mal al publicarlo.
@@ -557,14 +571,15 @@ function balance(b) {
 - Usa el inventario tal cual: no cuentes las piezas por tu cuenta. Una noticia que cita a un organismo es una noticia, no una fuente oficial.
 - De 1 a 3 en cada una. Cada "texto" tiene de 8 a 30 palabras simples, hablándole de tú. "pieza" es el id de la pieza a la que se refiere, o "".
 - No agregues datos, cifras ni nombres que no estén en el material. No acuses ni digas quién tiene la culpa. Que dos cosas pasen cerca no prueba que una causó la otra.
-Responde SOLO con JSON: {"resumen":"...","fortalezas":[{"texto":"...","pieza":"E1"}],"debilidades":[],"oportunidades":[],"riesgos":[]}`, `Tema: ${tema}\nInventario: ${inventario(hilo).dice}\nLo que concluye la persona: ${veo}\nSus piezas, en orden:\n${hilo.map((e, i) => (i && e.une ? '(' + e.une + ') ' : '') + linea(e, 240) + (e.sospecha ? '\n   Sospecha que anotó: ' + e.sospecha : '')).join('\n')}\nPreguntas que quedaron sin responder: ${huecos.join(' ') || 'ninguna'}`, j => leerBalance(j, hilo, veo, tema), 1500, fin - 13000).then(r => balanceCierto(r, hilo, veo, fin, fuera)).then(r => completar(r, hilo, veo, huecos, fuera));
+Responde SOLO con JSON: {"resumen":"...","fortalezas":[{"texto":"...","pieza":"E1"}],"debilidades":[],"oportunidades":[],"riesgos":[]}`, `Tema: ${tema}\nInventario: ${inventario(hilo).dice}\nLo que concluye la persona: ${veo}\nSus piezas, en orden:\n${hilo.map((e, i) => (i && e.une ? '(' + e.une + ') ' : '') + linea(e, 240) + (e.sospecha ? '\n   Sospecha que anotó: ' + e.sospecha : '')).join('\n')}\nPreguntas que quedaron sin responder: ${huecos.join(' ') || 'ninguna'}`, j => leerBalance(j, hilo, veo, tema), 1500, fin - 13000).then(r => balanceCierto(r, hilo, veo, fin, fuera)).then(async r => completar(r, hilo, veo, huecos, fuera, await calce));
 }
 
 /* ---------- Destacar (IA): lo que más puede interesar en redes. Elige entre las piezas de la persona; no inventa ---------- */
 // Un gancho puede empezar con una palabra común o con un nombre de la pieza, no con el de otro.
 const ABRE = /^(una?|el|la|los|las|lo|en|por|qu[eé]|qui[eé]n(es)?|c[oó]mo|cu[aá]ndo|cu[aá]nt[oa]s?|d[oó]nde|desde|hasta|tras|despu[eé]s|antes|hoy|mientras|seg[uú]n|m[aá]s|menos|casi|as[ií]|hay|entre|con|sin|tus?|si|ya|solo|dos|tres|cuatro|cinco|seis|siete|est[aeo]s?|tod[oa]s?|para|sab[ií]as|sabes)$/i;
 const abreBien = (t, base) => { const w = (t.match(/[\p{L}\d]+/u) || [''])[0]; return ABRE.test(w) || contiene(base, w) || !/^\p{Lu}/u.test(w); };
-const Mayuscula = t => String(t || '').replace(/^([¿¡«"“]*)(\p{Ll})/u, (m, a, l) => a + l.toUpperCase());
+// Sin el nombre del portal al final ni paréntesis dobles: «… - Pontificia Universidad Católica de Chile», «(Comisión Nacional de Energía (Cne))».
+const Mayuscula = t => String(t || '').replace(/\s+[|–-]\s+(?=[^|–-]{4,60}$)(?:Pontificia|Universidad|Diario|Radio|Ministerio|Noticias|Nacional|CNN|EL PA[IÍ]S|La Tercera|BioBio|Emol|T13)[^|–-]*$/u, '').replace(/ \([A-Z][A-Za-z]{1,6}\)\)/g, ')').replace(/Camara de Diputados/g, 'Cámara de Diputados').replace(/^([¿¡«"“]*)(\p{Ll})/u, (m, a, l) => a + l.toUpperCase());
 function leerDestacar(j, hilo, tema) {
   if (!j || !Array.isArray(j.destacados)) return null; const por = Object.fromEntries(hilo.map(e => [e.id, e])), usadas = new Set(), out = [];
   for (const d of j.destacados.slice(0, 6)) {

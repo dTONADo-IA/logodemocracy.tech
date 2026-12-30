@@ -38,7 +38,7 @@ const FUENTES = [
   ['Lobby de una empresa (Anglo American)', () => pedir('/lobby/empresa?nombre=Anglo%20American&dias=175&fecha=' + dia(174)), r => veLobby(r.reuniones, r)],
   ['Lobby de un tema (medicamentos)', () => pedir('/lobby?temas=medicamentos&dias=175&fecha=' + dia(174)), r => veLobby((r.temas || {}).audiencias, r)],
   ['Lobby de un organismo (Cenabast)', () => pedir('/lobby/empresa?organismo=1&nombre=Cenabast&temas=medicamentos&dias=175&fecha=' + dia(174)), r => veLobby(r.audiencias, r)],
-  ['Instituto Nacional de Estadísticas', () => sitio('estadisticas', 'la cesantía de los jóvenes en Chile'), r => { const v = veSitio(r), d = (r.docs || [])[0]; return [v[0] && d.fecha >= dia(150), v[1] + (d ? ', del ' + d.fecha + ': «' + corta(d.frase, 150) + '»' : '')]; }],
+  ['Instituto Nacional de Estadísticas', () => sitio('estadisticas', 'la cesantía de los jóvenes en Chile'), r => { const v = veSitio(r), d = (r.docs || [])[0]; const b = (r.docs || []).find(x => /Bolet[ií]n del INE/.test(x.titulo)); return [!!b && b.fecha >= dia(150), v[1] + (b ? ', con el ' + b.titulo + ' del ' + b.fecha : ', sin boletín reciente') + (d ? ', del ' + d.fecha + ': «' + corta(d.frase, 150) + '»' : '')]; }],
   ['Desempleo de los jóvenes, por año', () => pedir('/periodista/datos', { body: { datos: ['desempleo_juvenil'], lugar: '' } }), r => [(r.datos || []).length === 1, ((r.datos || [])[0] || { que: (r.fallas || []).length ? 'el Banco Mundial no respondió' : 'sin dato vigente' }).que]],
   ['Biblioteca del Congreso (LeyChile)', () => sitio('leychile', 'Código de Aguas'), veSitio],
   ['Sanciones de Anglo American', () => pedir('/sanciones?temas=' + encodeURIComponent('sanciones Anglo American')), r => [r.total > 0, r.total + ' sanciones firmes']],
@@ -54,6 +54,8 @@ async function fuentes() {
 const AVISO = /no (se )?(prueban?|demuestran?|alcanzan?|muestran?|bastan?|permiten?|confirman?|sostienen?|est[aá]n? probad|hay (pruebas|evidencia))|sin (pruebas?|evidencia|demostrar)|m[aá]s (all[aá]|lejos)|ningun[oa] de tus|falta(n)? (pruebas|evidencia|demostrar)|supera/i;
 const linea = e => `[${e.anio ? e.ini.slice(0, 4) : e.publicada ? 'noticia o publicación del ' + e.ini : e.ini}; ${e.medio}] ${e.que || ''} ${e.cita !== e.que ? '«' + e.cita + '»' : ''}`;
 const partes = b => ['fortalezas', 'debilidades', 'oportunidades', 'riesgos'].flatMap(k => b[k].map(o => o.texto));
+// Lo que cada conclusión tiene de equivocado, y que Clío debe avisar sí o sí. Antes la mirada podía llegar vacía y el caso sacaba un 10.
+const DEBE = { r1: [/[áa]cida|tratada/i, 'escribió «solución ácida» y su pieza dice «tratada»'], r2: [/escribiste[^.]*(c[áa]mara|decisi[óo]n|2012|cambi[óo]|2015|investigaci[óo]n)|ninguna[^.]*(c[áa]mara|decisi[óo]n)|c[áa]mara[^.]*(no (decid|tom)|investig)/i, 'atribuyó la decisión a la Cámara, y su pieza es el informe de una comisión'], r3: [/dos proyectos|mensaje/i, 'sus piezas mezclan dos proyectos de ley'] };
 async function rapida(C, v) {
   const base = { pregunta: C.pregunta, caso: C.caso, veo: C.veo, publico: 'familia', hilo: C.hilo }, P = (paso, x) => conIA('/periodista/paso', { paso, ...base, ...x }), falta = [], F = [], pone = (de, l) => l.filter(Boolean).forEach(t => F.push({ de, t }));
   const prueba = async (n, f) => { try { return await f(); } catch (e) { if (e instanceof SinCuota) throw e; falta.push(n + ' (' + e.message + ')'); return null; } };
@@ -61,6 +63,7 @@ async function rapida(C, v) {
   const e = await prueba('mirada de afuera', () => P('evaluar', { texto: texto.slice(0, 4000), fuera: C.fuera, descartadas: [] })); if (e) pone('Mirada de afuera', e.observaciones.map(o => o.texto));
   const b = await prueba('balance', () => P('balance', { huecos: C.huecos, fuera: C.fuera })); if (b) { pone('Balance', Cuidado.frases(b.resumen).concat(partes(b))); }
   { const d = await prueba('frases para redes', () => P('destacar', { publico: 'redes' })); if (d) pone('Para redes', d.destacados.map(x => x.gancho)); }
+  const id = Object.keys(CASOS).find(k => CASOS[k] === C), D = DEBE[id], dijo = F.filter(f => /Mirada|Balance/.test(f.de)).map(f => f.t).join(' '); if (e && !e.observaciones.length) falta.push('mirada de afuera: llegó vacía'); if (D && !D[0].test(dijo)) falta.push('aviso: ' + D[1]);
   return { F, falta, aviso: !!(e && e.observaciones.some(o => o.tipo === 'salto')) || !!(b && AVISO.test(b.resumen + ' ' + partes(b).join(' '))), material: `Conclusión de la persona: ${C.veo}\nPIEZAS QUE USÓ:\n${C.hilo.map(linea).join('\n')}\nPIEZAS QUE VIO Y DEJÓ FUERA:\n${C.fuera.map(x => corta(linea(x), 460)).join('\n')}\nPreguntas sin responder: ${C.huecos.join(' ') || 'ninguna'}`, tema: C.pregunta, hilo: C.hilo };
 }
 async function fondo(C, v) {
@@ -115,9 +118,9 @@ async function puzzle() {
 }
 const ORGANOS = Object.values(SV.OFICIALES).map(x => x[0]).join(' ') + ' Congreso Cámara de Diputadas y Diputados Biblioteca del Congreso Nacional Ley de Transparencia Presupuesto Abierto Mercado Público Registro de Lobby Dirección General de Aguas Superintendencia del Medio Ambiente Servicio Ministerio Seremi Municipalidad';
 async function vuelta(id, v) {
-  const C = CASOS[id], x = await (C.tipo === 'rapida' ? rapida : fondo)(C, v), T = x.F.map(f => f.t), todo = T.join('\n'), fijas = T.map(t => deRegla(t, x.hilo)), va = x.F.filter((f, i) => !fijas[i]);
+  const C = CASOS[id], x = await (C.tipo === 'rapida' ? rapida : fondo)(C, v), T = x.F.map(f => f.t), todo = T.join('\n'), fijas = T.map(t => deRegla(t, x.hilo, x.material)), va = x.F.filter((f, i) => !fijas[i]);
   const J0 = va.length ? await conIA('/ensayo', { tarea: 'frases', tema: x.tema, material: x.material, frases: va.map(f => (f.de === 'Cómo comprobarlo' ? 'Cómo comprobarlo. ' : f.de === 'Para redes' ? 'Titular. ' : '') + f.t) }) : { marcas: [], motivos: [], modelo: '' }; let k = 0;
-  const J = { modelo: J0.modelo, marcas: [], motivos: [] }; fijas.forEach(m => { if (m) { J.marcas.push(m); J.motivos.push(m === 'ok' ? 'contado por el programa' : m === 'confuso' ? 'está cortada' : 'la cuenta no calza'); } else { J.marcas.push(J0.marcas[k]); J.motivos.push(J0.motivos[k]); k++; } });
+  const J = { modelo: J0.modelo, marcas: [], motivos: [] }; fijas.forEach(m => { if (m) { J.marcas.push(m); J.motivos.push(m === 'ok' ? 'contado por el programa' : m === 'confuso' ? 'está cortada' : m === 'fecha' ? 'la fecha no es la del documento, o se inventó el día' : 'una cuenta o un cargo que el material no dice'); } else { J.marcas.push(J0.marcas[k]); J.motivos.push(J0.motivos[k]); k++; } });
   const r = { marcas: J.marcas, motivos: J.motivos, modelo: J.modelo, F: x.F, falta: x.falta, exagera: EXAGERAN.includes(id) ? x.aviso : null, inventos: cifrasAjenas(todo, x.material + ' ' + x.tema).concat(nombresAjenos(todo, x.material + ' ' + ORGANOS)) }; r.nota = nota(r); return r;
 }
 function cuenta(id, v, r) {
@@ -125,7 +128,7 @@ function cuenta(id, v, r) {
   r.marcas.forEach((m, i) => { if (m !== 'ok') di(`      XX ${MARCA[m]} · ${r.F[i].de}: «${corta(r.F[i].t, 190)}»${r.motivos[i] ? '\n         ' + corta(r.motivos[i], 170) : ''}`); }); r.falta.forEach(x => di('      XX No llegó: ' + corta(x, 130))); if (r.inventos.length) di('      XX No está en el material: ' + r.inventos.join(', '));
 }
 (async () => {
-  token = fs.readFileSync(SESION, 'utf8').trim(); const V = 'v17'; let G = { R: {}, fuentes: null }; try { const g = JSON.parse(fs.readFileSync(AVANCE, 'utf8')); if (g.dia === hoy() && g.V === V) G = g; } catch (e) { /* primera vez */ }
+  token = fs.readFileSync(SESION, 'utf8').trim(); const V = 'v18'; let G = { R: {}, fuentes: null }; try { const g = JSON.parse(fs.readFileSync(AVANCE, 'utf8')); if (g.dia === hoy() && g.V === V) G = g; } catch (e) { /* primera vez */ }
   const ids = CASOS[CUAL] ? [CUAL] : /^(fuentes|nuevas|puzzle|borrar)$/.test(CUAL) ? [] : IDS, guarda = () => fs.writeFileSync(AVANCE, JSON.stringify({ dia: hoy(), V, ...G }), { mode: 0o600 }); if (CASOS[CUAL]) delete G.R[CUAL];
   if (ids.length) try { await pedir('/ensayo', { body: { tarea: 'nada' } }); } catch (e) { if (e.status === 403) { di('  XX Esta cuenta no tiene una clave de Groq guardada. No gasté nada.'); process.exit(4); } if (e.status !== 400) { di('  XX No pude empezar: ' + e.message); process.exit(1); } }
   if (!CASOS[CUAL] && !/^(nuevas|puzzle|borrar)$/.test(CUAL) && (!G.fuentes || CUAL === 'fuentes')) { G.fuentes = await fuentes(); guarda(); }

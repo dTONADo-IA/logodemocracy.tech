@@ -10,7 +10,7 @@ const persona = inv => (afuera(inv) ? `una persona que investiga un tema de este
 const { PROHIBIDAS, esUrl } = require('./rigor');
 const { pedirJSON } = require('./iaClio');
 const { _tokens } = require('./buscador');
-const Cuidado = require('./cuidado');
+const Cuidado = require('./cuidado'), Calce = require('./calce');
 
 const MIN_HECHOS = 2, MAX_HECHOS = 40;
 const ALCANCES = ['se_sostiene', 'en_parte', 'mas_alla'];
@@ -34,7 +34,7 @@ const cifras = s => (String(s).match(/\d+/g) || []).map(Number);
 // Por qué no se puede mostrar un texto, o null si se puede.
 function reparo(texto, base) {
   const hay = new Set(cifras(base));
-  return texto.length < 8 ? 'vacío' : PROHIBIDAS.test(texto) ? 'imputa' : !cifras(texto).every(n => hay.has(n)) ? 'cifra nueva' : nombraANuevos(texto, base) ? 'nombre nuevo' : null;
+  return texto.length < 8 ? 'vacío' : PROHIBIDAS.test(texto) ? 'imputa' : !cifras(texto).every(n => hay.has(n)) ? 'cifra nueva' : nombraANuevos(texto, base) ? 'nombre nuevo' : Cuidado.cargoAjeno(texto, base) ? 'cargo nuevo' : null;
 }
 const sinInventos = (texto, base) => !reparo(texto, base);
 // Al decir dónde buscar sí se puede nombrar a los organismos públicos, aunque no estén en los hechos.
@@ -89,11 +89,13 @@ function leerAnalisis(j, hechos, hip, tema, conc = '') {
     .slice(0, 5).map(x => ({ texto: x.texto, hechos: x.ids.map(id => por[id].ref) }));
   const L = hechos.map(h => ({ ...h, que: h.texto })), libres = lista => (Array.isArray(lista) ? lista : []).map(x => Cuidado.cabal(x && typeof x === 'object' ? x.texto : x, 400)).filter(t => sinInventos(t, todo + ' ' + organismos()) && !Cuidado.niegaLoNombrado(t, L) && !Cuidado.yaEsta(t, L) && !Cuidado.leyAjena(t, L)).slice(0, 4).map(texto => ({ texto }));
   const r = { coincidencias: conCitas(j.coincidencias, 2).filter(x => Cuidado.compartido(x.texto, hechos.filter(h => x.hechos.includes(h.ref)).map(h => h.texto))), contradicciones: conCitas(j.contradicciones, 2), vacios: libres(j.vacios), pasos: libres(j.pasos), hipotesis: null, conclusion: null };
+  // «Ambos mencionan recortes y listas de espera» también tiene que ser cierto en la lectura de la hipótesis y de la conclusión.
+  const comun = x => Cuidado.compartido(x.texto, hechos.filter(h => x.hechos.includes(h.ref)).map(h => h.texto));
   if (hip && j.hipotesis && LECTURAS.includes(j.hipotesis.lectura)) {
     const [h] = conCitas([j.hipotesis], j.hipotesis.lectura === 'no_alcanza' ? 0 : 1);
-    if (h && !repite(h.texto, hip) && !Cuidado.niegaLoNombrado(h.texto, L)) r.hipotesis = { lectura: j.hipotesis.lectura, ...h };
+    if (h && comun(h) && !repite(h.texto, hip) && !Cuidado.niegaLoNombrado(h.texto, L)) r.hipotesis = { lectura: j.hipotesis.lectura, ...h };
   }
-  if (conc && j.conclusion && ALCANCES.includes(j.conclusion.alcance)) { const [c] = conCitas([{ ...j.conclusion, texto: j.conclusion.texto }], j.conclusion.alcance === 'mas_alla' ? 0 : 1); if (c && !repite(c.texto, conc) && !Cuidado.niegaLoNombrado(c.texto, L)) r.conclusion = { alcance: j.conclusion.alcance, ...c }; }
+  if (conc && j.conclusion && ALCANCES.includes(j.conclusion.alcance)) { const [c] = conCitas([{ ...j.conclusion, texto: j.conclusion.texto }], j.conclusion.alcance === 'mas_alla' ? 0 : 1); if (c && comun(c) && !repite(c.texto, conc) && !Cuidado.niegaLoNombrado(c.texto, L)) r.conclusion = { alcance: j.conclusion.alcance, ...c }; }
   return r.coincidencias.length + r.contradicciones.length + r.vacios.length >= 1 && r.pasos.length ? r : null;
 }
 // Segunda lectura, sin saber que la primera la hizo una IA: ¿cada relación sale de los hechos que cita? Lo que no pasa, no se muestra.
@@ -133,21 +135,27 @@ Responde SOLO con JSON y revisa todos: {"copia":{"1":"","2":"cuatro campamentos 
 }
 // La IA a veces calla justo donde hay que avisar. Lo que la persona afirma de más se le dice siempre: es una regla sobre sus palabras.
 // El hecho, citado como una frase: sin etiquetas, sin el nombre del portal, sin palabras partidas y nunca cortado a la mitad.
+const raicesDe = t => [...new Set((plano(t).match(/[a-zñ]{5,}/g) || []).flatMap(w => (/^juven/.test(w) ? ['joven', 'juven'] : /^(cesan|desemp)/.test(w) ? ['desemp', 'cesan'] : [w.slice(0, 6)])))];
 const comoFrase = t => {
-  t = String(t).replace(/^\p{L}+: «/u, '').split('». Dice: «').sort((a, b) => /\p{Lu}{4,} \p{Lu}{4,}/u.test(a) - /\p{Lu}{4,} \p{Lu}{4,}/u.test(b))[0].replace(/^Documento de [^:]{3,70}: /, '').replace(/[«»]/g, '').replace(/\s+[|–-]\s+[^|–-]{3,45}$/u, '').trim();
+  t = String(t).replace(/^\p{L}+: «/u, '').split('». Dice: «').sort((a, b) => /^Bolet[ií]n/.test(a) - /^Bolet[ií]n/.test(b) || /\p{Lu}{4,} \p{Lu}{4,}/u.test(a) - /\p{Lu}{4,} \p{Lu}{4,}/u.test(b))[0].replace(/^Documento de [^:]{3,70}: /, '').replace(/[«»]/g, '').replace(/\s+[|–-]\s+[^|–-]{3,45}$/u, '').trim();
   t = Cuidado.entera(t).replace(/(\p{Ll}{3,})-\s?(\p{Ll}*(?:dio|ción|ciones|miento|mente|ando|endo|dad))(?!\p{L})/gu, '$1$2');
   if (/\p{Lu}{4,} \p{Lu}{4,}/u.test(t)) t = t[0] + t.slice(1).replace(/\p{Lu}{4,}/gu, w => w.toLowerCase());
   if (t.length > 230) { const c = Math.max(t.lastIndexOf(', ', 230), t.lastIndexOf('. ', 230), t.lastIndexOf('; ', 230)); t = Cuidado.entera((c > 60 ? t.slice(0, c) : t.slice(0, 230).replace(/\s+\S*$/, '')) + '…'); }
   return t.replace(/[.,;:\s]+$/, '');
 };
-function asegurar(r, hechos, hip, conc, preguntas = []) {
-  const L = hechos.map(h => ({ que: h.texto, fuente: h.fuente })), sh = Cuidado.sinRespaldo(hip, L), sc = Cuidado.sinRespaldo(conc, L), rh = Cuidado.alReves(hip, L), rc = Cuidado.alReves(conc, L), oficiales = hechos.filter(h => /oficial|ministerio|superint|contralor|direcci|biblioteca|registro|instituto/i.test(h.fuente)), fuerte = oficiales.find(h => !/\p{Lu}{4,} \p{Lu}{4,}|…/u.test(h.texto.split('». Dice')[0])) || oficiales[0] || hechos[0], eh = hip ? Cuidado.excesos(hip, L)[0] : null, ec = conc ? Cuidado.excesos(conc, L)[0] : null, H = 'hechos';
+function asegurar(r, hechos, hip, conc, preguntas = [], calce = []) {
+  const L = hechos.map(h => ({ que: h.texto, fuente: h.fuente })), sh = Cuidado.sinRespaldo(hip, L), sc = Cuidado.sinRespaldo(conc, L), rh = Cuidado.alReves(hip, L), rc = Cuidado.alReves(conc, L), tocan = h => { const t = plano(h.texto); return raicesDe(hip || conc).filter(w => t.includes(w)).length + (/\d ?%/.test(h.texto) ? 1 : 0); }, oficiales = hechos.filter(h => /oficial|ministerio|superint|contralor|direcci|biblioteca|registro|instituto|banco mundial|banco central/i.test(h.fuente)).sort((a, b) => tocan(b) - tocan(a)), fuerte = oficiales.find(h => !/\p{Lu}{4,} \p{Lu}{4,}|…/u.test(h.texto.split('». Dice')[0])) || oficiales[0] || hechos[0], eh = hip ? Cuidado.excesos(hip, L)[0] : null, ec = conc ? Cuidado.excesos(conc, L)[0] : null, H = 'hechos';
   // Una cifra leída al revés va antes que todo lo demás.
   if (rh) r.hipotesis = { lectura: 'no_alcanza', texto: rh, hechos: [], fija: true }; if (rc) r.conclusion = { alcance: 'mas_alla', texto: rc, hechos: [], fija: true };
+  const ch = calce.filter(x => x.clase === 'choca'), fa = calce.filter(x => x.clase === 'falta'), une = l => l.slice(0, 2).map(x => x.texto).join(' ');
+  if (conc && !rc && ch.length) r.conclusion = { alcance: 'mas_alla', texto: une(ch), hechos: [], fija: true };
+  else if (conc && !rc && fa.length && !ec && (!r.conclusion || r.conclusion.alcance === 'se_sostiene')) r.conclusion = { alcance: 'en_parte', texto: une(fa), hechos: [], fija: true };
   if (hip && !rh && eh && (!r.hipotesis || r.hipotesis.lectura === 'apoya')) r.hipotesis = { lectura: 'no_alcanza', texto: Cuidado.deExceso(eh, H), hechos: [], fija: true };
   if (hip && !r.hipotesis) r.hipotesis = { lectura: 'no_alcanza', texto: sh.length ? `Ninguno de tus ${hechos.length} hechos menciona «${sh.join('» ni «')}», y ${sh.length > 1 ? 'son' : 'es'} parte de tu hipótesis. Eso es lo que falta comprobar.` : `El hecho más firme que tienes es de ${fuerte.fuente || 'tu cuaderno'}: «${comoFrase(fuerte.texto)}». Busca otra fuente que lo confirme y una que lo contradiga.`, hechos: [], fija: true };
-  if (conc && !rc && ec && (!r.conclusion || r.conclusion.alcance === 'se_sostiene')) r.conclusion = { alcance: 'mas_alla', texto: Cuidado.deExceso(ec, H), hechos: [], fija: true };
+  if (conc && !rc && !ch.length && ec && (!r.conclusion || r.conclusion.alcance === 'se_sostiene')) r.conclusion = { alcance: 'mas_alla', texto: Cuidado.deExceso(ec, H), hechos: [], fija: true };
   if (conc && !r.conclusion) r.conclusion = sc.length ? { alcance: 'en_parte', texto: `Ninguno de tus hechos menciona «${sc.join('» ni «')}», y ${sc.length > 1 ? 'están' : 'está'} en tu conclusión. Busca una fuente para esa parte, o dila como opinión tuya.`, hechos: [], fija: true } : { alcance: 'se_sostiene', texto: `Tu conclusión habla de lo mismo que tus ${hechos.length} hechos y no agrega nada que ellos no digan. Eso no prueba la causa.`, hechos: [], fija: true };
+  // Un análisis sin un paso siguiente deja a la persona donde estaba.
+  if (!r.pasos.length) r.pasos = [{ texto: sc.length ? `Busca en ${fuerte.fuente || 'la fuente de tu hecho más firme'} un documento que hable de «${sc[0]}»: es la parte de tu conclusión que todavía no tiene fuente.` : `Abre el documento original de ${fuerte.fuente || 'tu hecho más firme'} y anota qué dice de tu tema que no esté en el titular.`, fija: true }];
   // Las preguntas que nadie ha respondido son un vacío seguro, y no hay que adivinarlo.
   if (r.vacios.length < 2) r.vacios = r.vacios.concat(preguntas.slice(0, 2 - r.vacios.length).map(p => ({ texto: `Todavía no tienes ningún hecho que responda «${p}»`, fija: true }))); return r;
 }
@@ -174,8 +182,8 @@ Responde SOLO con JSON: {"coincidencias":[{"texto":"...","hechos":["H1","H2"]}],
   const p = await pedirJSON({ etapa: 'clio_analisis', tarea: 'escribir', maxTokens: 2500, ms: 18000, pareja: true, hasta: hasta - 14000, leer: lee,
     mensajes: [{ role: 'system', content: idiomaIA.agregarAlSistema(sistema) }, { role: 'user', content: `Tema: ${tema}\nHipótesis: ${hip || 'la persona no escribió ninguna'}\nConclusión de la persona: ${conc || 'todavía no escribe ninguna'}\nHechos:\n${lineas(hechos)}` }] }).catch(e => { if (primera) return primera; throw e; });
   const con = new Set((inv.notas || []).filter(n => n.capa === 'HECHO').map(n => n.pregunta_id)), abiertas = (inv.guia && inv.guia.preguntas || []).filter(q => !con.has(q.id)).map(q => limpio(q.texto, 200));
-  const [a, v] = await Promise.all([revisarRelaciones(p, hechos, hasta), revisarVacios(p, hechos, hasta)]);
-  const r = asegurar({ ...a, vacios: v.vacios, pasos: v.pasos, hipotesis: a.hipotesis && v.hipotesis, conclusion: a.conclusion && v.conclusion }, hechos, hip, conc, abiertas);
+  const [a, v, calce] = await Promise.all([revisarRelaciones(p, hechos, hasta), revisarVacios(p, hechos, hasta), conc ? Calce.calzar(conc, hechos, hasta) : []]);
+  const r = asegurar({ ...a, vacios: v.vacios, pasos: v.pasos, hipotesis: a.hipotesis && v.hipotesis, conclusion: a.conclusion && v.conclusion }, hechos, hip, conc, abiertas, calce);
   return { ...r, fecha: new Date().toISOString(), huella: huella(inv, conDocs), ...(conDocs ? { con_documentos: true } : {}), usados: hechos.length };
 }
 

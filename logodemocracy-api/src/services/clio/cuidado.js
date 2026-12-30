@@ -19,7 +19,7 @@ function excesos(texto, piezas) {
   const hay = plano(piezas.map(textoDe).join(' ')), out = [];
   for (const [clase, r] of FUERTES) for (const m of String(texto || '').matchAll(new RegExp(r.source, 'giu'))) {
     // «No está probado que lo causara» es cuidado, no exageración.
-    const antes = plano(String(texto).slice(Math.max(0, m.index - 45), m.index)); if (/(^|\s)(no|ni|sin) $/.test(antes) || /(no (se sabe|esta probad|prueba|puedo|queda claro)|falta (saber|probar)|podria|habria|quizas|tal vez|sospecho|sospecha|si |creo que)[^.]*$/.test(antes)) continue;
+    const antes = plano(String(texto).slice(Math.max(0, m.index - 45), m.index)); if (/(^|\s)(no|ni|sin) $/.test(antes) || /(neg(o|ando|aron|ar)|niega|niegan|descart[a-z]*|rechaz[a-z]*|desmint[a-z]*|desmient[a-z]*)( [a-z]+){0,3} $/.test(antes) || /(no (se sabe|esta probad|prueba|puedo|queda claro)|falta (saber|probar)|podria|habria|quizas|tal vez|sospecho|sospecha|si |creo que)[^.]*$/.test(antes)) continue;
     if (!hay.includes(raizDe(m[1]))) { out.push({ clase, palabra: m[1].toLowerCase() }); break; }
   }
   return out;
@@ -51,6 +51,8 @@ function totalQueEsta(t, piezas) {
 }
 // Devuelve la pieza que ya trae lo que la frase dice que falta, o null.
 function yaEsta(t, piezas) {
+  // «No hay datos posteriores a 2024», y hay piezas de 2025 y 2026.
+  const post = t.match(/(?:no hay|sin|faltan?|ausencia de)[^.]{0,60}? (?:posterior(?:es)? a|despu[ée]s de|desde) ((?:19|20)\d\d)/iu); if (post) { const e = piezas.find(p => +String(p.ini || p.fecha || '').slice(0, 4) > +post[1]); if (e) return e; }
   if (!FALTA.test(t) && !PIDE.test(t)) return null; if (OTRA_COSA.test(t)) return null; const nu = numeroQueEsta(t, piezas) || totalQueEsta(t, piezas); if (nu) return nu;
   for (const [pide, trae] of ASUNTOS) if (pide.test(t)) { const e = piezas.find(p => trae.test(textoDe(p))); if (e) return e; }
   return null;
@@ -112,12 +114,31 @@ function compartido(t, textos) {
 }
 /* ---------- qué parte de lo que dice la persona no tiene ningún hecho detrás ---------- */
 const NO_DICE = /^(chile\p{L}*|sobre|entre|desde|hasta|donde|cuando|mientras|aunque|porque|embargo|tambi[ée]n|adem[áa]s|seg[úu]n|muestran?|datos?|siguen?|est[áa]n?|tienen?|hacen?|puede\p{L}*|debe\p{L}*|todos?|todas?|otros?|otras?|mejor\p{L}*|condicion\p{L}*|especial\p{L}*|nivel\p{L}*|significativ\p{L}*|parte|casos?|hechos?|noticias?|personas?|mayor\p{L}*|fecha|a[ñn]os?|bajo|afectando|existiendo|implementando|avanza\p{L}*)$/iu;
+// «Juvenil» y «jóvenes» son lo mismo: el 29 de diciembre de 2026 Clío dijo que ningún hecho mencionaba «juvenil», y uno hablaba de los jóvenes.
+const IGUALES = [['juven', 'joven'], ['cesan', 'desem', 'desoc'], ['escol', 'coleg', 'estud'], ['medic', 'farma', 'remed'], ['habit', 'vivie', 'campa'], ['hospi', 'clini'], ['lluvi', 'tempo'], ['desas', 'natur'], ['compr', 'adqui'], ['conta', 'polut'], ['multa', 'sanci'], ['despi', 'desvi']];
+const conIguales = r => (IGUALES.find(g => g.includes(r)) || [r]);
 function sinRespaldo(texto, piezas) {
   // Lo que la propia persona dice que falta no es algo que afirme.
   texto = frases(texto).filter(f => !/(?<!\p{L})(faltan?|no (?:se )?(?:sab|conoc|hay|tengo)\p{L}*|desconoc\p{L}*|se necesita\p{L}*)(?!\p{L})/iu.test(f)).join(' ');
   // Solo cosas (nombres), no verbos ni palabras de relleno: «ninguna pieza menciona "combinar"» no le sirve a nadie.
-  const VERBO = /(?:[óé]|aron|ieron|[aá]ndo|iendo|ad[oa]|id[oa]|ar|er|ir|[bcdglnrstv]an|[bcdglnrstv]en|mente)$/iu, VAGA = /^(informaci|acceso|largas?|p[úu]blic|respuesta|instituci|fuente|conclu|hip[óo]te|problema|situaci|proceso|cantidad|general|importan|respect|grandes?|autoridad|empresa|industria|tratamient|especializ|crisis|urgencia|provoca|medidas?|amenaza|largo|plata)/iu;
-  const hay = plano(piezas.map(p => textoDe(p) + ' ' + (p.fuente || p.medio || '')).join(' ')), v = new Set(); return (String(texto || '').match(/\p{L}{6,}/gu) || []).filter(w => { const r = plano(w).slice(0, 5); if (NO_DICE.test(w) || VERBO.test(w) || VAGA.test(w) || /^\p{Lu}/u.test(w) || v.has(r) || hay.includes(r)) return false; v.add(r); return true; }).slice(0, 3).map(w => w.toLowerCase());
+  const VERBO = /(?:[óé]|aron|ieron|[aá]ndo|iendo|ad[oa]|id[oa]|ar|er|ir|[bcdglnrstv]an|[bcdglnrstv]en|mente)$/iu, VAGA = /^(informaci|acceso|largas?|p[úu]blic|respuesta|instituci|fuente|conclu|hip[óo]te|problema|situaci|proceso|cantidad|general|importan|respect|grandes?|autoridad|empresa|industria|tratamient|especializ|crisis|urgencia|provoca|medidas?|amenaza|largo|plata|liger|leve|persist|constan|contin|tendenc|necesi|neces|efectiv|requier|investig|respuesta|sector|ejemplo|vulnerab|complej)/iu;
+  const hay = plano(piezas.map(p => textoDe(p) + ' ' + (p.fuente || p.medio || '')).join(' ')), v = new Set(); return (String(texto || '').match(/\p{L}{6,}/gu) || []).filter(w => { const r = plano(w).slice(0, 5); if (NO_DICE.test(w) || VERBO.test(w) || VAGA.test(w) || /^\p{Lu}/u.test(w) || v.has(r) || conIguales(r).some(x => hay.includes(x))) return false; v.add(r); return true; }).slice(0, 3).map(w => w.toLowerCase());
+}
+/* ---------- cargos: una persona real tiene el cargo que dice la pieza, o ninguno ---------- */
+// «Santiago Claude (Subsecretaría de Evaluación Social)» salió como «Santiago Claude, subsecretario de Evaluación Social». Trabajar en un lugar no es dirigirlo.
+const CARGO = '(?:ex ?)?(?:subsecretari[oa]|ministr[oa]|directora?|superintendent[ea]|seremi|alcald(?:e|esa)|diputad[oa]|senadora?|gerent[ea]|president[ea]|jef[ea]|fiscal|contralora?|asesora?|concejala?|gobernadora?|intendent[ea]|embajadora?)', PERSONA = '\\p{Lu}\\p{Ll}+(?: (?:de |del |la |los )?\\p{Lu}\\p{Ll}+)+';
+const TRAS = new RegExp(`(${PERSONA}),? (?:(?:quien|que) es |entonces |actual |el |la )*(${CARGO})(?!\\p{L})((?: (?:de |del |de la |y |en )*\\p{Lu}[\\p{L}]+)*)`, 'gu'), ANTES = new RegExp(`(?<!\\p{L})(${CARGO}) (${PERSONA})`, 'gu');
+const tieneCargo = (cargo, base) => new RegExp('(?<!\\p{L})' + cargo.replace(/^ex ?/i, '').slice(0, -1) + '[aoe]?(?!\\p{L})', 'iu').test(String(base).replace(/[íÍ]/g, 'ï'));
+const conLa = o => (/^(ministerio|servicio|instituto|consejo|senado|gobierno|hospital|tribunal)/i.test(o) ? 'del ' : 'de la ') + o;
+function cargosBien(t, base) {
+  return String(t).replace(TRAS, (todo, nombre, cargo, resto) => { if (tieneCargo(cargo, base)) return todo; const o = String(base).match(new RegExp(nombre.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\s*\\(([^()]{4,90})')); return o ? `${nombre}, ${conLa(o[1].trim())}` : nombre; });
+}
+const cargoAjeno = (t, base) => [...String(t).matchAll(TRAS)].some(m => !tieneCargo(m[2], base)) || [...String(t).matchAll(ANTES)].some(m => !tieneCargo(m[1], base));
+/* ---------- la fecha de lo que pasó no es la fecha del documento ---------- */
+// «Según un documento oficial de la SMA del 27 de noviembre, la empresa comenzó…»: ese día comenzó la descarga. El documento es posterior.
+function documentoBien(t, piezas) {
+  const D = '(\\d{1,2} de (?:' + MES + ')(?: de(?:l)? (?:19|20)\\d\\d)?)', pub = new Set(piezas.filter(e => e.publicada || /registro/.test(e.clase || '')).map(e => larga(e.ini))); if (!piezas.some(e => !e.publicada && !e.anio && !/registro/.test(e.clase || ''))) return t;
+  return t.replace(new RegExp(`((?:un|una|el|la) (?:documento|publicaci[óo]n|informe|comunicado|texto|nota)(?: oficial)?[^,.;]{0,90}?) del ${D}(,|(?=[.;)]|$))`, 'giu'), (m, a, f, z) => (pub.has(f.replace(/ de(?:l)? (?:19|20)\d\d$/, '').toLowerCase()) ? m : z === ',' ? `${a}, el ${f}` : a));
 }
 /* ---------- las uniones del puzzle ---------- */
 // La persona elige «Después», «Al mismo tiempo», «Pero» o «Por eso» entre una pieza y otra. El texto tiene que respetarlo, y nunca afirmar una causa.
@@ -132,6 +153,8 @@ function unir(parrafos, hilo) {
   const pos = i => hilo.findIndex(e => e.id === i), por = Object.fromEntries(hilo.map(e => [e.id, e])), l = parrafos.slice().sort((a, b) => Math.min(...a.piezas.map(pos)) - Math.min(...b.piezas.map(pos)));
   return l.map((p, k) => {
     const i = Math.min(...p.piezas.map(pos)), e = hilo[i]; if (!k || !e || !i) return p; const t = p.texto;
+    // Una fila de párrafos que parten con «Después»: la fecha ya lo dice.
+    if (/^despu[ée]s, /iu.test(t) && /(?:19|20)\d\d/.test(t)) return { ...p, texto: mayuscula(t.replace(/^despu[ée]s, /iu, '')) };
     // Con meses de distancia no es «al mismo tiempo», aunque la persona haya tocado ese botón: la pantalla ya se lo avisa.
     if (/^al mismo tiempo,? /iu.test(t) && !cercanas(hilo[i - 1], e)) return { ...p, texto: mayuscula(t.replace(/^al mismo tiempo,? /iu, '')) };
     if (e.une === 'pero' && !UNION.pero.test(t)) return { ...p, texto: 'Sin embargo, ' + minuscula(t) };
@@ -153,4 +176,4 @@ function niegaLoNombrado(t, piezas) {
   return String(t || '').split(/(?<=[.;!?])\s+|,? (?:pero|aunque) /).some(f => /(?<!\p{L})(?:no se (?:indica|confirma|menciona|sabe|especifica|precisa|aclara|establece|detalla)\p{L}*|sin (?:especificar|indicar|precisar|aclarar|detallar)|falta (?:indicar|especificar|aclarar))/iu.test(f) && /(?<!\p{L})(fuente|origen|prov(?:en|ien)\p{L}*|viene de|v[ií]ncul\p{L}*|relaci[oó]n\p{L}*|conexi[oó]n|responsab\p{L}*)(?!\p{L})/iu.test(f) && (f.match(/\p{Lu}\p{Ll}+(?: \p{Lu}\p{Ll}+)+/gu) || []).some(n => piezas.filter(p => textoDe(p).includes(n)).length > 1));
 }
 const y = l => (l.length < 2 ? l.join('') : l.slice(0, -1).join(', ') + ' ni ' + l[l.length - 1]);
-module.exports = { sinMarcas, alReves, compartido, UNION, CAUSA, unir, cercanas, cabal, soloAnio, noticiaBien, niegaLoNombrado, redaccion, dudaDeMas, entera, sinRespaldo, ni: y, excesos, deExceso, yaEsta, fechasBien, leyAjena, frases };
+module.exports = { cargosBien, cargoAjeno, documentoBien, sinMarcas, alReves, compartido, UNION, CAUSA, unir, cercanas, cabal, soloAnio, noticiaBien, niegaLoNombrado, redaccion, dudaDeMas, entera, sinRespaldo, ni: y, excesos, deExceso, yaEsta, fechasBien, leyAjena, frases };
