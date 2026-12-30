@@ -641,6 +641,13 @@ ul.cr-fu { display: flex; flex-wrap: wrap; gap: 4px 18px; font-size: 15px; }
 .pe-foda li button { display: block; min-height: 40px; padding: 6px 0 0; border: 0; background: none; color: var(--kt); font: 600 16px/1.3 var(--ld-ui); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .ca .pe-resumen { font-size: 19px; line-height: 1.55; }
 .pe-gancho { margin: 0 0 16px; padding: 18px 16px; border: 1px solid var(--ld-border); border-inline-start: 8px solid var(--ld-naranja); background: var(--ld-surface); }
+.pe-mesa { margin: 14px 0 18px; padding: 16px; border: 1px solid var(--ld-border); border-inline-start: 8px solid var(--ld-celeste); background: var(--ld-surface); }
+.pe-mesa ul { margin: 8px 0 0; padding: 0; list-style: none; } .pe-mesa li { padding: 8px 0; border-top: 1px solid var(--ld-border); } .pe-mesa p { margin: 6px 0; }
+.ca .pe-mesa h3, .ca .pe-tres { margin: 0 0 6px; font: 800 21px/1.2 var(--ld-ti); } .ca .pe-tres { margin: 22px 0 10px; }
+.pe-mesa h3 small, .pe-tres small, .pe-cruce small { display: block; margin: 0 0 4px; font: 700 14px/1.3 var(--ld-ui); letter-spacing: 0; color: var(--ld-muted); }
+.pe-mitad, .pe-junta { padding: 0 0 14px; } .ca .pe-mitad > p, .ca .pe-junta > p { margin: 0 0 6px; font-size: 18px; line-height: 1.45; } .ca .pe-mitad > .pe-de { font-size: 15px; color: var(--ld-muted); }
+.pe-junta { padding: 14px 0; border-top: 2px solid var(--ld-text); } .ca .pe-junta > p:first-of-type { font-weight: 700; }
+.pe-mipreg { margin: 0 0 12px; } .pe-mipreg label span { display: block; } .pe-mipreg textarea { width: 100%; box-sizing: border-box; margin: 8px 0; padding: 12px; border: 2px solid var(--ld-text); background: var(--ld-surface); color: var(--ld-text); font: 800 22px/1.25 var(--ld-ti); resize: vertical; }
 .ca .pe-gancho h3 { margin: 0 0 8px; font: 800 24px/1.2 var(--ld-ti); letter-spacing: -.02em; }
 .pe-pistaun { font-size: 15px; }
 

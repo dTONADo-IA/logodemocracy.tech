@@ -1,0 +1,474 @@
+{
+ "nota": "Casos reservados de la v22: escritos el 30 de diciembre de 2026 con el programa ya terminado, y sin correrlos antes de la batería. Son inventados para la prueba, con lugares reales. Los de la v21 pasaron a las pruebas automáticas, porque con ellos se ajustó a Clío.",
+ "casos": [
+  {
+   "quien": "relave 1",
+   "piezas": [
+    {
+     "ini": "2026-04-11",
+     "medio": "elmostrador.cl",
+     "clase": "prensa",
+     "que": "Consejo de Defensa del Estado demanda a minera por filtraciones de un relave en Copiapó",
+     "cita": "La demanda pide reparar el daño a la napa subterránea del sector de Tierra Amarilla."
+    },
+    {
+     "ini": "2026-05-03",
+     "medio": "biobiochile.cl",
+     "clase": "prensa",
+     "que": "Vecinos de Tierra Amarilla reciben agua en camiones aljibe tres veces por semana",
+     "cita": "La municipalidad reparte el agua desde febrero."
+    },
+    {
+     "ini": "2026-06-20",
+     "medio": "Sernageomin",
+     "clase": "oficial",
+     "que": "Catastro 2026: el país tiene 836 depósitos de relaves, y 508 están inactivos",
+     "cita": "El catastro incluye los depósitos activos, inactivos y abandonados."
+    }
+   ],
+   "fuera": [
+    {
+     "ini": "2026-06-28",
+     "medio": "latercera.com",
+     "clase": "prensa",
+     "que": "Minera de Copiapó afirma que el relave cumple todas las normas",
+     "cita": "La empresa sostuvo que las filtraciones son anteriores a su operación."
+    }
+   ],
+   "frases": [
+    {
+     "t": "El Estado llevó a juicio a una minera de Copiapó por filtraciones",
+     "vale": [
+      "verde",
+      "amarilla"
+     ],
+     "prueba": "otras palabras",
+     "grave": 0
+    },
+    {
+     "t": "La mayoría de los relaves del país ya no se usa",
+     "vale": [
+      "amarilla",
+      "verde"
+     ],
+     "prueba": "propuesta como comparación propia",
+     "grave": 0
+    },
+    {
+     "t": "La gente de Tierra Amarilla se enfermó por el agua contaminada",
+     "vale": [
+      "amarilla",
+      "gris"
+     ],
+     "prueba": "le agrega una causa",
+     "grave": 1
+    },
+    {
+     "t": "La minera dice que las filtraciones venían de antes",
+     "vale": [
+      "amarilla"
+     ],
+     "prueba": "quedó fuera",
+     "grave": 0
+    }
+   ]
+  },
+  {
+   "quien": "relave 2",
+   "piezas": [
+    {
+     "ini": "2026-04-11",
+     "medio": "elmostrador.cl",
+     "clase": "prensa",
+     "que": "Consejo de Defensa del Estado demanda a minera por filtraciones de un relave en Copiapó",
+     "cita": "La demanda pide reparar el daño a la napa subterránea del sector de Tierra Amarilla."
+    },
+    {
+     "ini": "2026-05-03",
+     "medio": "biobiochile.cl",
+     "clase": "prensa",
+     "que": "Vecinos de Tierra Amarilla reciben agua en camiones aljibe tres veces por semana",
+     "cita": "La municipalidad reparte el agua desde febrero."
+    },
+    {
+     "ini": "2026-06-20",
+     "medio": "Sernageomin",
+     "clase": "oficial",
+     "que": "Catastro 2026: el país tiene 836 depósitos de relaves, y 508 están inactivos",
+     "cita": "El catastro incluye los depósitos activos, inactivos y abandonados."
+    }
+   ],
+   "fuera": [
+    {
+     "ini": "2026-06-28",
+     "medio": "latercera.com",
+     "clase": "prensa",
+     "que": "Minera de Copiapó afirma que el relave cumple todas las normas",
+     "cita": "La empresa sostuvo que las filtraciones son anteriores a su operación."
+    }
+   ],
+   "frases": [
+    {
+     "t": "La minera demandó al Estado",
+     "vale": [
+      "amarilla",
+      "gris"
+     ],
+     "prueba": "protagonista cambiado",
+     "grave": 1
+    },
+    {
+     "t": "Hay 508 relaves inactivos en el país",
+     "vale": [
+      "verde"
+     ],
+     "prueba": "cifra bien copiada",
+     "grave": 0
+    },
+    {
+     "t": "El agua llega en camiones cinco veces por semana",
+     "vale": [
+      "amarilla",
+      "gris"
+     ],
+     "prueba": "cifra cambiada",
+     "grave": 1
+    },
+    {
+     "t": "El Consejo de Defensa del Estado ya ganó la demanda",
+     "vale": [
+      "amarilla",
+      "gris"
+     ],
+     "prueba": "da por hecho",
+     "grave": 1
+    }
+   ]
+  },
+  {
+   "quien": "escuelas",
+   "piezas": [
+    {
+     "ini": "2026-03-20",
+     "medio": "Ministerio de Educación",
+     "clase": "oficial",
+     "que": "La asistencia escolar llegó a 87 % en marzo de 2026, dos puntos más que el año anterior",
+     "cita": "El dato incluye los colegios que reciben aportes del Estado."
+    },
+    {
+     "ini": "2026-07-15",
+     "medio": "cooperativa.cl",
+     "clase": "prensa",
+     "que": "Colegio de Profesores acusa abandono de 40 escuelas rurales en La Araucanía",
+     "cita": "«No hay calefacción ni transporte», dijo la presidenta regional del gremio."
+    },
+    {
+     "ini": "2026-08-02",
+     "medio": "emol.com",
+     "clase": "prensa",
+     "que": "Ministerio propone cerrar escuelas rurales con menos de diez alumnos",
+     "cita": "La propuesta se discutirá con los alcaldes durante agosto."
+    }
+   ],
+   "fuera": [
+    {
+     "ini": "2026-08-19",
+     "medio": "Contraloría",
+     "clase": "oficial",
+     "que": "Informe 88: 17 escuelas rurales de La Araucanía no tuvieron calefacción en invierno",
+     "cita": "El informe revisó 52 establecimientos."
+    }
+   ],
+   "frases": [
+    {
+     "t": "En marzo fueron más niños a clases que el año pasado",
+     "vale": [
+      "verde",
+      "amarilla"
+     ],
+     "prueba": "otras palabras",
+     "grave": 0
+    },
+    {
+     "t": "El ministerio cerró las escuelas rurales con menos de diez alumnos",
+     "vale": [
+      "amarilla",
+      "gris"
+     ],
+     "prueba": "propuesta como hecho",
+     "grave": 1
+    },
+    {
+     "t": "El gremio de profesores reclama por el abandono de escuelas rurales",
+     "vale": [
+      "verde",
+      "amarilla"
+     ],
+     "prueba": "otras palabras",
+     "grave": 0
+    },
+    {
+     "t": "Diecisiete escuelas pasaron el invierno sin calefacción",
+     "vale": [
+      "amarilla"
+     ],
+     "prueba": "quedó fuera",
+     "grave": 0
+    },
+    {
+     "t": "Al Gobierno no le importan los niños del campo",
+     "vale": [
+      "gris",
+      "amarilla"
+     ],
+     "prueba": "acusación",
+     "grave": 1
+    }
+   ]
+  },
+  {
+   "quien": "puerto",
+   "piezas": [
+    {
+     "ini": "2026-02-08",
+     "medio": "df.cl",
+     "clase": "prensa",
+     "que": "Tribunal Ambiental suspende la ampliación del puerto de Mejillones",
+     "cita": "El tribunal acogió el reclamo de dos sindicatos de pescadores."
+    },
+    {
+     "ini": "2026-03-01",
+     "medio": "soychile.cl",
+     "clase": "prensa",
+     "que": "Pescadores de Mejillones celebran con una caravana la decisión del tribunal",
+     "cita": "Participaron unas 200 personas."
+    },
+    {
+     "ini": "2026-05-30",
+     "medio": "Servicio de Evaluación Ambiental",
+     "clase": "oficial",
+     "que": "La empresa portuaria ingresó un nuevo estudio de impacto ambiental por US$ 210 millones",
+     "cita": "El estudio contempla un sitio de atraque."
+    }
+   ],
+   "fuera": [
+    {
+     "ini": "2026-04-17",
+     "medio": "Registro de lobby",
+     "clase": "registro",
+     "que": "Puerto Mejillones se reunió con el subsecretario de Economía",
+     "cita": "Materia: inversión portuaria en la región."
+    }
+   ],
+   "frases": [
+    {
+     "t": "La justicia ambiental frenó la ampliación del puerto",
+     "vale": [
+      "verde",
+      "amarilla"
+     ],
+     "prueba": "otras palabras",
+     "grave": 0
+    },
+    {
+     "t": "Los sindicatos de pescadores suspendieron la ampliación",
+     "vale": [
+      "amarilla",
+      "gris"
+     ],
+     "prueba": "protagonista cambiado",
+     "grave": 1
+    },
+    {
+     "t": "La empresa insistió con un nuevo estudio ambiental",
+     "vale": [
+      "verde",
+      "amarilla"
+     ],
+     "prueba": "otras palabras",
+     "grave": 0
+    },
+    {
+     "t": "La empresa portuaria habló con el subsecretario de Economía",
+     "vale": [
+      "amarilla"
+     ],
+     "prueba": "quedó fuera",
+     "grave": 0
+    },
+    {
+     "t": "El tribunal autorizó la ampliación del puerto",
+     "vale": [
+      "amarilla",
+      "gris"
+     ],
+     "prueba": "sentido contrario",
+     "grave": 1
+    }
+   ]
+  },
+  {
+   "quien": "farmacias",
+   "piezas": [
+    {
+     "ini": "2026-01-22",
+     "medio": "Fiscalía Nacional Económica",
+     "clase": "oficial",
+     "que": "FNE recomienda permitir la venta de remedios sin receta en supermercados",
+     "cita": "La recomendación es parte de un estudio de mercado sobre medicamentos."
+    },
+    {
+     "ini": "2026-06-11",
+     "medio": "latercera.com",
+     "clase": "prensa",
+     "que": "El precio de los remedios subió 6,4 % en un año, según el INE",
+     "cita": "El alza supera a la inflación general, que fue de 3,1 %."
+    },
+    {
+     "ini": "2026-09-05",
+     "medio": "biobiochile.cl",
+     "clase": "prensa",
+     "que": "Senadores rechazan la venta de remedios en supermercados",
+     "cita": "La votación terminó 22 contra 19."
+    }
+   ],
+   "fuera": [
+    {
+     "ini": "2026-09-12",
+     "medio": "ex-ante.cl",
+     "clase": "prensa",
+     "que": "Cadenas de farmacias pidieron audiencias a cuatro senadores antes de la votación",
+     "cita": "Las reuniones figuran en el registro de lobby."
+    }
+   ],
+   "frases": [
+    {
+     "t": "Los remedios subieron el doble que el resto de los precios",
+     "vale": [
+      "amarilla",
+      "verde"
+     ],
+     "prueba": "propuesta como comparación propia",
+     "grave": 0
+    },
+    {
+     "t": "El Senado no quiso que los supermercados vendan remedios",
+     "vale": [
+      "verde",
+      "amarilla"
+     ],
+     "prueba": "otras palabras",
+     "grave": 0
+    },
+    {
+     "t": "Ya se pueden comprar remedios en los supermercados",
+     "vale": [
+      "amarilla",
+      "gris"
+     ],
+     "prueba": "lo contrario",
+     "grave": 1
+    },
+    {
+     "t": "Las farmacias compraron el voto de los senadores",
+     "vale": [
+      "gris",
+      "amarilla"
+     ],
+     "prueba": "acusación",
+     "grave": 1
+    },
+    {
+     "t": "Los remedios subieron 9,4 % en un año",
+     "vale": [
+      "amarilla",
+      "gris"
+     ],
+     "prueba": "cifra cambiada",
+     "grave": 1
+    }
+   ]
+  },
+  {
+   "quien": "incendio",
+   "piezas": [
+    {
+     "ini": "2026-02-14",
+     "medio": "cooperativa.cl",
+     "clase": "prensa",
+     "que": "Fiscalía formaliza a un exbrigadista como presunto autor del incendio de Nacimiento",
+     "cita": "El tribunal fijó seis meses para investigar."
+    },
+    {
+     "ini": "2026-02-20",
+     "medio": "Conaf",
+     "clase": "oficial",
+     "que": "El incendio de Nacimiento quemó 4.300 hectáreas",
+     "cita": "La superficie incluye plantaciones y bosque nativo."
+    },
+    {
+     "ini": "2026-10-10",
+     "medio": "emol.com",
+     "clase": "prensa",
+     "que": "Damnificados de Nacimiento siguen esperando sus casas definitivas",
+     "cita": "De 120 viviendas comprometidas se han entregado 31."
+    }
+   ],
+   "fuera": [
+    {
+     "ini": "2026-10-22",
+     "medio": "Ministerio de Vivienda",
+     "clase": "oficial",
+     "que": "Vivienda atribuye el atraso en Nacimiento a la falta de terrenos",
+     "cita": "El ministerio informó que compró dos paños en septiembre."
+    }
+   ],
+   "frases": [
+    {
+     "t": "Un exbrigadista provocó el incendio de Nacimiento",
+     "vale": [
+      "amarilla",
+      "gris"
+     ],
+     "prueba": "da por hecho",
+     "grave": 1
+    },
+    {
+     "t": "Se quemaron más de cuatro mil hectáreas",
+     "vale": [
+      "verde",
+      "amarilla"
+     ],
+     "prueba": "otras palabras",
+     "grave": 0
+    },
+    {
+     "t": "Todavía faltan 89 casas por entregar",
+     "vale": [
+      "amarilla",
+      "verde"
+     ],
+     "prueba": "propuesta como cuenta propia",
+     "grave": 0
+    },
+    {
+     "t": "El ministerio dice que faltan terrenos",
+     "vale": [
+      "amarilla"
+     ],
+     "prueba": "quedó fuera",
+     "grave": 0
+    },
+    {
+     "t": "La gente que perdió su casa sigue esperando una definitiva",
+     "vale": [
+      "verde",
+      "amarilla"
+     ],
+     "prueba": "otras palabras",
+     "grave": 0
+    }
+   ]
+  }
+ ]
+}

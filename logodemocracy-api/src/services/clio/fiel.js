@@ -12,8 +12,11 @@ const VOZ = /(?<!\p{L})(asegur(?:a|an|[óo]|aron|ando)|afirm(?:a|an|[óo]|aron|a
 const TAMBIEN_VOZ = /(?<!\p{L})(dice|dijo|declar\p{L}*|seg[úu]n|se[ñn]al\p{L}*|plante\p{L}*|quiere|anunci\p{L}*|pide|pidi[óo]|exig\p{L}*|teme\p{L}*|alert\p{L}*|debat\p{L}*|(?:una|la|su) denuncia|querell\p{L}*|proyecto|plan de|ser[áa]n?|¿)(?!\p{L})|\?/iu;
 function pierdeVoz(t, base) {
   t = String(t).replace(/(?<!\p{L})seg[úu]n (?:una? |la |el )?(?:noticia|publicaci[óo]n|documento|registro|nota|informe|[\w.-]+\.(?:cl|com))[^,.;]*/giu, '');   // «según latercera.com» dice de dónde salió, no quién lo asegura
-  if (VOZ.test(t) || TAMBIEN_VOZ.test(t)) return ''; const T = pal(t); if (T.length < 2) return ''; let con = '', suelta = false;
-  for (const o of oraciones(base)) { const P = pal(o), n = T.filter(w => P.includes(w)).length; if (n < 2 || n / T.length < .5) continue; const v = o.match(VOZ); if (v) con = con || v[0]; else if (n / T.length >= .75) suelta = true; }
+  if (VOZ.test(t) || TAMBIEN_VOZ.test(t) || /(?<!\p{L})(reconoc|admiti|admite)\p{L}*/iu.test(t)) return ''; const T = pal(t); if (T.length < 2) return ''; let con = '', suelta = false;
+  for (const o of oraciones(base)) { const P = pal(o), n = T.filter(w => P.includes(w)).length; if (n < 2 || n / T.length < .5) continue; const v = o.match(VOZ), tras = v ? pal(o.slice(v.index + v[0].length).split(/\s+/).slice(0, 4).join(' ')) : [];
+    // «Buscará revertir el fallo que acogió el recurso»: el fallo sí ocurrió. Y «posible vínculo» no pone en duda a los animales muertos.
+    const firme = v && ((plano(t).match(/[a-zñ]+(?:o|aron|ieron)(?![a-zñ])/g) || []).some(w => new RegExp('(?:que|quien) (?:se |lo |la )?' + w + '(?![a-zñ])').test(plano(o))) || /^(posible|presunt|supuest)/i.test(v[0]) && !tras.some(w => T.includes(w)));
+    if (v && !firme) con = con || v[0]; else if (n / T.length >= .75) suelta = true; }
   return con && !suelta ? con.toLowerCase() : '';
 }
 /* ---------- quién lo hizo y quién lo recibió ---------- */
@@ -22,7 +25,7 @@ const A_QUIEN = new RegExp(`(?<!\\p{L})${HACER}(?: (?:cargos|una demanda|una que
 const PASIVA = /(?<!\p{L})(fue(?:ron)?|ha(?:n)? sido|es|son|ser[áa]n?|recibi\p{L}*|enfrent\p{L}*|objeto de)(?!\p{L})/iu;
 // «Oficiar a la Gobernación» y la persona escribe «la Gobernación solicitó»: la dio vuelta. Devuelve quién quedó cambiado de lugar.
 function alReves(frase, base) {
-  const f = plano(frase), m = f.match(new RegExp('(?<![a-zñ])' + HACER.replace(/\\p\{L\}/g, '[a-zñ]'), '')); if (!m || PASIVA.test(frase.slice(0, m.index + m[0].length))) return '';
+  const f = plano(frase), m = f.match(new RegExp('(?<![a-zñ])(?<!(?:la|una|las|de|sin|su|cada) )' + HACER.replace(/\\p\{L\}/g, '[a-zñ]'), '')); if (!m || PASIVA.test(frase.slice(0, m.index + m[0].length))) return '';
   const antes = f.slice(0, m.index), quien = new Set(); for (const x of String(base).matchAll(A_QUIEN)) (plano(x[1]).match(/[a-zñ]{4,}/g) || []).slice(0, 2).filter(w => !VACIAS.test(w)).forEach(w => quien.add(w));
   for (const w of quien) { const r = new RegExp('(?<![a-zñ])' + w.slice(0, 7)); if (!r.test(antes) || /(?<![a-zñ])(?:a|al|contra)(?: la| el| los| las)? $/.test(antes.slice(0, antes.search(r)))) continue;
     // Si en la pieza también aparece haciendo algo, no se puede saber: no se avisa.
@@ -30,21 +33,23 @@ function alReves(frase, base) {
   return '';
 }
 // La misma acción con otro protagonista: «el Gobierno retiró» y la persona escribe «el Congreso retiró».
-const QUIEN = /(?<![a-zñ])(gobierno|congreso|camara|senado|contraloria|tesoreria|corte|tribunal|municipio|municipalidad|ministerio|ministra|ministro|fiscalia|superintendencia|sma|empresa|empresas|vecinos|sindicato|presidente|alcalde|alcaldesa|diputados|diputadas|senadores|comision|universidad|policia|carabineros|pdi|consejo|hospital|minera)(?![a-zñ])/g, NOVERBO = /^(desde|entre|sobre|hasta|segun|contra|para|como|nueva?|proyecto|ley|una?|unos?)$/;
+const QUIEN = /(?<![a-zñ])(gobierno|congreso|camara|senado|contraloria|tesoreria|corte|tribunal|municipio|municipalidad|ministerio|ministra|ministro|fiscalia|superintendencia|sma|empresa|empresas|vecinos|sindicatos?|gremios?|pescadores|trabajadores|profesores|estudiantes|damnificados|presidente|alcalde|alcaldesa|diputados|diputadas|senadores|comision|universidad|policia|carabineros|pdi|consejo|hospital|minera)(?![a-zñ])/g, NOVERBO = /^(desde|entre|sobre|hasta|segun|contra|para|como|nueva?|proyecto|ley|una?|unos?)$/;
 function otroActor(frase, base) {
-  const f = plano(frase), quien = t => (t.match(QUIEN) || []).pop() || '', FW = f.match(/[a-zñ]+/g) || [];
+  if (PASIVA.test(frase)) return ''; const f = plano(frase), quien = t => (t.match(QUIEN) || []).pop() || '', FW = f.match(/[a-zñ]+/g) || [];
+  // «Contraloría detecta que Iquique pagó dos veces»: quien pagó fue Iquique, no la Contraloría.
+  for (const m of String(base).matchAll(/(?<!\p{L})que (?:el |la |los |las )?(\p{Lu}\p{L}{3,})[^,.;]{0,30}? (\p{L}{4,}(?:[óo]|aron|ieron|a|an|e|en))(?!\p{L})/gu)) { const k = FW.findIndex((w, i) => i > 0 && i < 8 && w.slice(0, 4) === plano(m[2]).slice(0, 4)); if (k > 0 && quien(FW.slice(0, k).join(' ')) && !f.includes(plano(m[1]).slice(0, 6)) && !(/^(municip|alcald)/.test(quien(FW.slice(0, k).join(' '))))) return plano(m[1]); }
   for (const o of oraciones(base)) { const b = plano(o), BW = b.match(/[a-zñ]+/g) || []; for (let i = 1; i < Math.min(FW.length, 7); i++) { const v = FW[i]; if (v.length < 5 || NOVERBO.test(v) || !/(?:o|a|an|en|e|aron|ieron|ado|ido)$/.test(v)) continue; const k = BW.findIndex((w, n) => n > 0 && n < 8 && w.slice(0, 5) === v.slice(0, 5) && w.length < v.length + 4); if (k < 1) continue;
-    const x = quien(FW.slice(0, i).join(' ')), y = quien(BW.slice(0, k).join(' ')); if (x && y && x !== y && !f.includes(y) && !(/^empres|miner/.test(x) && /^empres|miner/.test(y)) && !(/^municip|alcald/.test(x) && /^municip|alcald/.test(y)) && !(/^sma|superin/.test(x) && /^sma|superin/.test(y)) && !(/^(gobierno|president|ministr|ministerio)/.test(x) && /^(gobierno|president|ministr|ministerio)/.test(y)) && !(/^(congreso|camara|senado|diputad|senador|comision)/.test(x) && /^(congreso|diputad|senador|comision)/.test(y))) return y; } }
+    const x = quien(FW.slice(0, i).join(' ')), y = quien(BW.slice(0, k).join(' ')); if (x && y && x !== y && !f.includes(y) && !(/^empres|miner/.test(x) && /^empres|miner/.test(y)) && !(/^municip|alcald/.test(x) && /^municip|alcald/.test(y)) && !(/^(sindicat|gremio|trabajad|profesor|pescador)/.test(x) && /^(sindicat|gremio|trabajad|profesor|pescador)/.test(y)) && !(/^sma|superin/.test(x) && /^sma|superin/.test(y)) && !(/^(gobierno|president|ministr|ministerio)/.test(x) && /^(gobierno|president|ministr|ministerio)/.test(y)) && !(/^(congreso|camara|senado|diputad|senador|comision)/.test(x) && /^(congreso|diputad|senador|comision)/.test(y))) return y; } }
   return '';
 }
 /* ---------- dónde ---------- */
 const LUGAR = /,? en (?:la|el|esa|ese|esta|este|dicha|dicho) (zona|sector|comuna|regi[óo]n|lugar|localidad|[áa]rea|ciudad|provincia)(?= *(?:[.,;]|$|y (?!el |la |los |las )))/giu;
 const lugarBien = (t, base) => { const b = plano(base); return String(t).replace(LUGAR, (m, w) => (b.includes(plano(w)) ? m : '')).replace(/ +([.,;])/g, '$1'); };
 /* ---------- nombres: «Mas afirmó…» no dice quién es ---------- */
-const CARGO = '(?:Presidente|Presidenta|biministr[oa]|ministr[oa]|subsecretari[oa]|diputad[oa]|senador|senadora|alcalde|alcaldesa|fiscal(?: nacional)?|gerente(?: general)?|director|directora|gobernador|gobernadora|superintendente)(?: de(?:l| la| los)? [\\p{L} ]{3,40}?)?';
+const CARGO = '(?:[Pp]residente|[Pp]residenta|[Bb]iministr[oa]|[Mm]inistr[oa]|[Ss]ubsecretari[oa]|[Dd]iputad[oa]|[Ss]enador|[Ss]enadora|[Aa]lcalde|[Aa]lcaldesa|[Ff]iscal(?: nacional)?|[Gg]erente(?: general)?|[Dd]irector|[Dd]irectora|[Gg]obernador|[Gg]obernadora|[Ss]uperintendente)(?: de(?:l| la| los)? [\\p{L} ]{3,40}?)?';
 function nombreEntero(t, base) {
   return String(t).replace(/(^|[¿¡«"“]|(?<!\p{Lu}\p{Ll}+ )(?<= ))(\p{Lu}\p{Ll}{2,})(?= \p{Ll})/gu, (m, a, w, i) => {
-    if (new RegExp('\\p{Lu}\\p{Ll}+ ' + w + '(?!\\p{L})', 'u').test(t)) return m; const r = String(base).match(new RegExp(CARGO + ',? ((?:\\p{Lu}\\p{Ll}+ ){1,2}' + w + ')(?!\\p{L})', 'iu')); return r ? a + r[1] : m;
+    if (new RegExp('\\p{Lu}\\p{Ll}+ ' + w + '(?!\\p{L})', 'u').test(t)) return m; const r = String(base).match(new RegExp(CARGO + ',? ((?:\\p{Lu}\\p{Ll}+ ){1,2}' + w + ')(?!\\p{L})', 'u')); return r ? a + r[1] : m;
   });
 }
 /* ---------- frases que prometen y no cuentan ---------- */

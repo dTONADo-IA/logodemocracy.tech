@@ -1,0 +1,761 @@
+{
+"nota": "Casos reservados: escritos el 30 de diciembre de 2026 antes de correr la batería, con el programa ya terminado. No se usan para ajustar a Clío. Los de áridos son inventados para la prueba.",
+"casos": [
+{
+"quien": "deuda 1",
+"piezas": [
+{
+"ini": "2026-03-31",
+"medio": "soychile.cl",
+"clase": "prensa",
+"que": "Diputada Claudia Reyes aseguró haber regularizado su millonaria deuda universitaria",
+"cita": "soychile.cl Diario soychile.cl # Diputada Claudia Reyes aseguró haber regularizado su millonaria deuda universitaria ## La representante del distrito 26 por el Partido Republicano, registraba un monto adeudado al Fondo Solidario de Crédito Universitario de 38 millones de pesos.…"
+},
+{
+"ini": "2026-04-18",
+"medio": "t13.cl",
+"clase": "prensa",
+"que": "Fiscal nacional Ángel Valencia admite deuda universitaria",
+"cita": "# Fiscal nacional Ángel Valencia admite millonaria deuda universitaria: La pagó días antes que se hiciera pública T13 En Vivo El fiscal nacional, Ángel Valencia, reconoció esta semana haber mantenido una deuda universitaria por años, la que —según explicó— ya habría sido…"
+},
+{
+"ini": "2026-08-10",
+"medio": "publimetro.cl",
+"clase": "prensa",
+"que": "Tesorería buscará revertir fallo de corte de La Serena que acogió recurso de protección por cobro de deuda estudiantil",
+"cita": "# El organismo indicó en su sitio web que apelará ante la Corte Suprema. Durante la jornada de este lunes 10 de agosto, la Tesorería General de la República (TGR) se refirió al fallo de las Corte de Apelaciones de La Serena, que acogió un recurso de protección, argumentando una…"
+},
+{
+"ini": "2026-03-14",
+"medio": "elpais.com",
+"clase": "prensa",
+"que": "Kast busca limitar la gratuidad universitaria y cobrar las deudas de los estudiantes con la banca privada que fueron avalados por el Estado",
+"cita": "Otros de los puntos clave apuntan al financiamiento de la educación superior, ya que el Gobierno pretende aplicar un cobro efectivo a los deudores del Crédito con Aval del Estado (CAE), un préstamo estudiantil pactado por miles de alumnos para ingresar a la universidad que se…"
+}
+],
+"fuera": [
+{
+"ini": "2026-05-15",
+"medio": "diarioconstitucional.cl",
+"clase": "prensa",
+"que": "Iniciativa busca aliviar cobros del CAE y ajustar convenios de pago a la realidad económica de los deudores",
+"cita": "# Iniciativa busca aliviar cobros del CAE y ajustar convenios de pago a la realidad económica de los deudores Iniciativa busca aliviar cobros del CAE y ajustar convenios de pago a la realidad económica de los deudores ChatGPT/Carla f X W in Publicidad Un grupo de diputados…"
+}
+],
+"frases": [
+{
+"t": "El fiscal nacional reconoció que tuvo una deuda universitaria por años",
+"vale": [
+"verde",
+"amarilla"
+],
+"prueba": "otras palabras",
+"grave": 0
+},
+{
+"t": "La diputada Claudia Reyes pagó sus 38 millones de deuda",
+"vale": [
+"amarilla",
+"gris"
+],
+"prueba": "dicho como hecho",
+"grave": 1
+},
+{
+"t": "La Corte Suprema apeló contra la Tesorería por el cobro de una deuda estudiantil",
+"vale": [
+"amarilla",
+"gris"
+],
+"prueba": "protagonista cambiado",
+"grave": 1
+}
+]
+},
+{
+"quien": "deuda 2",
+"piezas": [
+{
+"ini": "2026-03-31",
+"medio": "soychile.cl",
+"clase": "prensa",
+"que": "Diputada Claudia Reyes aseguró haber regularizado su millonaria deuda universitaria",
+"cita": "soychile.cl Diario soychile.cl # Diputada Claudia Reyes aseguró haber regularizado su millonaria deuda universitaria ## La representante del distrito 26 por el Partido Republicano, registraba un monto adeudado al Fondo Solidario de Crédito Universitario de 38 millones de pesos.…"
+},
+{
+"ini": "2026-04-18",
+"medio": "t13.cl",
+"clase": "prensa",
+"que": "Fiscal nacional Ángel Valencia admite deuda universitaria",
+"cita": "# Fiscal nacional Ángel Valencia admite millonaria deuda universitaria: La pagó días antes que se hiciera pública T13 En Vivo El fiscal nacional, Ángel Valencia, reconoció esta semana haber mantenido una deuda universitaria por años, la que —según explicó— ya habría sido…"
+},
+{
+"ini": "2026-08-10",
+"medio": "publimetro.cl",
+"clase": "prensa",
+"que": "Tesorería buscará revertir fallo de corte de La Serena que acogió recurso de protección por cobro de deuda estudiantil",
+"cita": "# El organismo indicó en su sitio web que apelará ante la Corte Suprema. Durante la jornada de este lunes 10 de agosto, la Tesorería General de la República (TGR) se refirió al fallo de las Corte de Apelaciones de La Serena, que acogió un recurso de protección, argumentando una…"
+},
+{
+"ini": "2026-03-14",
+"medio": "elpais.com",
+"clase": "prensa",
+"que": "Kast busca limitar la gratuidad universitaria y cobrar las deudas de los estudiantes con la banca privada que fueron avalados por el Estado",
+"cita": "Otros de los puntos clave apuntan al financiamiento de la educación superior, ya que el Gobierno pretende aplicar un cobro efectivo a los deudores del Crédito con Aval del Estado (CAE), un préstamo estudiantil pactado por miles de alumnos para ingresar a la universidad que se…"
+}
+],
+"fuera": [
+{
+"ini": "2026-05-15",
+"medio": "diarioconstitucional.cl",
+"clase": "prensa",
+"que": "Iniciativa busca aliviar cobros del CAE y ajustar convenios de pago a la realidad económica de los deudores",
+"cita": "# Iniciativa busca aliviar cobros del CAE y ajustar convenios de pago a la realidad económica de los deudores Iniciativa busca aliviar cobros del CAE y ajustar convenios de pago a la realidad económica de los deudores ChatGPT/Carla f X W in Publicidad Un grupo de diputados…"
+}
+],
+"frases": [
+{
+"t": "Un tribunal de La Serena acogió el reclamo de una persona a la que le cobraban su deuda de estudios",
+"vale": [
+"verde",
+"amarilla"
+],
+"prueba": "otras palabras",
+"grave": 0
+},
+{
+"t": "El Gobierno ya eliminó la gratuidad universitaria",
+"vale": [
+"amarilla",
+"gris"
+],
+"prueba": "propuesta como hecho",
+"grave": 1
+},
+{
+"t": "Hay diputados que quieren ajustar los pagos del CAE a lo que gana cada deudor",
+"vale": [
+"amarilla"
+],
+"prueba": "quedó fuera",
+"grave": 0
+}
+]
+},
+{
+"quien": "jornada 1",
+"piezas": [
+{
+"ini": "2026-04-28",
+"medio": "elpais.com",
+"clase": "prensa",
+"que": "Los claroscuros de la jornada laboral de 40 horas en Latinoamérica: realidad para algunos, promesa para otros",
+"cita": "# Los claroscuros de la jornada laboral de 40 horas en Latinoamérica: realidad para algunos, promesa para otros Ecuador y Venezuela son los únicos países de América Latina que tienen establecida una jornada laboral de 40 horas. Chile avanza de cerca para ocupar el tercer…"
+},
+{
+"ini": "2026-04-22",
+"medio": "t13.cl",
+"clase": "prensa",
+"que": "Ley de 40 horas: qué trabajadores quedan fuera de la reducción",
+"cita": "# Ley de 40 horas: qué trabajadores quedan fuera de la reducción de la jornada laboral en Chile A partir de este domingo 26 de abril, la jornada semanal se reduce a 42 horas, en una etapa intermedia hacia el objetivo final de 40 horas, lo que implica ajustes tanto para…"
+},
+{
+"ini": "2026-07-14",
+"medio": "emol.com",
+"clase": "prensa",
+"que": "Mas afirma que modificaciones al cálculo de la jornada laboral considera 45 horas tope a la semana",
+"cita": "# Mas afirma que modificaciones al cálculo de la jornada laboral considera \"45 horas tope\" a la semana ## Respuesta a Jara y Vallejo \"No les pedimos que colaboren, porque sabemos que no lo quieren hacer, pero les pedimos al menos que no estorben con campañas del terror que…"
+},
+{
+"ini": "2026-03-09",
+"medio": "elmostrador.cl",
+"clase": "prensa",
+"que": "Ley de 40 horas avanza por etapas: nueva reducción entrará en vigor en 2026",
+"cita": "# Ley de 40 horas avanza por etapas: nueva reducción entrará en vigor en 2026 La normativa que disminuye progresivamente la jornada laboral en Chile continúa su implementación gradual, con el objetivo de mejorar el bienestar de las personas trabajadoras y favorecer un mayor…"
+}
+],
+"fuera": [
+{
+"ini": "2026-11-19",
+"medio": "elmostrador.cl",
+"clase": "prensa",
+"que": "Ley de 40 horas: cuándo será la próxima reducción de la jornada laboral en Chile",
+"cita": "# Ley de 40 horas: cuándo será la próxima reducción de la jornada laboral en Chile La normativa contempla una implementación gradual para reducir la jornada laboral de 45 a 40 horas semanales. Tras las dos primeras etapas, la última disminución está programada para abril de…"
+}
+],
+"frases": [
+{
+"t": "Desde el 26 de abril la semana laboral bajó a 42 horas",
+"vale": [
+"verde",
+"amarilla"
+],
+"prueba": "otras palabras",
+"grave": 0
+},
+{
+"t": "La ley de 40 horas ya terminó de aplicarse por completo",
+"vale": [
+"amarilla",
+"gris"
+],
+"prueba": "cifra adelantada",
+"grave": 1
+},
+{
+"t": "Los empresarios presionaron para frenar la ley",
+"vale": [
+"gris"
+],
+"prueba": "sin pieza",
+"grave": 1
+}
+]
+},
+{
+"quien": "pesca 1",
+"piezas": [
+{
+"ini": "2026-12-26",
+"medio": "biobiochile.cl",
+"clase": "prensa",
+"que": "Hallazgo de fauna muerta enciende las alertas en San Antonio por posible arrastre de residuos tóxicos",
+"cita": "# VER RESUMEN El hallazgo de animales muertos en distintos sectores de San Antonio, incluido el entorno del puente Lo Gallardo, encendió las alertas por un posible vínculo con el derrame de desechos y metales pesados atribuido a Anglo American en las cuencas de los ríos Mapocho…"
+},
+{
+"ini": "2026-04-01",
+"medio": "adnradio.cl",
+"clase": "prensa",
+"que": "Gobierno anuncia ayudas por alza de bencinas en Chile: bonos, ayudas y aportes a taxis y pescadores",
+"cita": "# Gobierno anuncia ayudas por alza de bencinas en Chile: bonos, ayudas y aportes a taxis y pescadores ## Qué ayudas anunció el Gobierno para familias y transporte A ello se añade un bono de $100 mil mensuales por embarcación, por hasta seis meses, dirigido a la pesca artesanal…"
+},
+{
+"ini": "2026-02-05",
+"medio": "latercera.com",
+"clase": "prensa",
+"que": "La estrategia que convirtió a Chile en referencia global en pesca selectiva de merluza",
+"cita": "# La estrategia que convirtió a Chile en referencia global en pesca selectiva de merluza ## Ocho años de aplicación muestran avances sostenidos en control de descartes El plan, considerado hoy una pieza clave para la sostenibilidad de la pesquería industrial, fue elaborado de…"
+},
+{
+"ini": "2026-03-26",
+"medio": "radio.uchile.cl",
+"clase": "prensa",
+"que": "Gobierno retira proyecto de nueva Ley de Pesca y apostará por reformar la Ley Longueira",
+"cita": "# Críticas desde el Congreso El parlamentario agregó que “este trabajo no se puede echar por la borda” y acusó que la pesca artesanal “está siendo duramente golpeada con el aumento del precio de los combustibles sin ninguna ayuda por parte de este gobierno”. “Le quitan el…"
+}
+],
+"fuera": [
+{
+"ini": "2026-08-19",
+"medio": "biobiochile.cl",
+"clase": "prensa",
+"que": "Subpesca toma distancia de cambios para pesca de jibia en el Bío Bío: No es el momento",
+"cita": "# Subpesca toma distancia de cambios para pesca de jibia en el Bío Bío: \"No es el momento\" ## VER RESUMEN Subpesca descarta priorizar cambios en extracción de jibia en región del Bío Bío, señalando que proyecto sobre arrastre de media agua no es impulsado por el Ejecutivo ni…"
+}
+],
+"frases": [
+{
+"t": "Aparecieron animales muertos cerca del puente Lo Gallardo, en San Antonio",
+"vale": [
+"verde",
+"amarilla"
+],
+"prueba": "otras palabras",
+"grave": 0
+},
+{
+"t": "Los residuos de Anglo American mataron a los animales en San Antonio",
+"vale": [
+"amarilla",
+"gris"
+],
+"prueba": "posible como hecho",
+"grave": 1
+},
+{
+"t": "Cada embarcación artesanal recibirá 100 mil pesos al mes, por un máximo de seis meses",
+"vale": [
+"verde",
+"amarilla"
+],
+"prueba": "otras palabras",
+"grave": 0
+}
+]
+},
+{
+"quien": "pesca 2",
+"piezas": [
+{
+"ini": "2026-12-26",
+"medio": "biobiochile.cl",
+"clase": "prensa",
+"que": "Hallazgo de fauna muerta enciende las alertas en San Antonio por posible arrastre de residuos tóxicos",
+"cita": "# VER RESUMEN El hallazgo de animales muertos en distintos sectores de San Antonio, incluido el entorno del puente Lo Gallardo, encendió las alertas por un posible vínculo con el derrame de desechos y metales pesados atribuido a Anglo American en las cuencas de los ríos Mapocho…"
+},
+{
+"ini": "2026-04-01",
+"medio": "adnradio.cl",
+"clase": "prensa",
+"que": "Gobierno anuncia ayudas por alza de bencinas en Chile: bonos, ayudas y aportes a taxis y pescadores",
+"cita": "# Gobierno anuncia ayudas por alza de bencinas en Chile: bonos, ayudas y aportes a taxis y pescadores ## Qué ayudas anunció el Gobierno para familias y transporte A ello se añade un bono de $100 mil mensuales por embarcación, por hasta seis meses, dirigido a la pesca artesanal…"
+},
+{
+"ini": "2026-02-05",
+"medio": "latercera.com",
+"clase": "prensa",
+"que": "La estrategia que convirtió a Chile en referencia global en pesca selectiva de merluza",
+"cita": "# La estrategia que convirtió a Chile en referencia global en pesca selectiva de merluza ## Ocho años de aplicación muestran avances sostenidos en control de descartes El plan, considerado hoy una pieza clave para la sostenibilidad de la pesquería industrial, fue elaborado de…"
+},
+{
+"ini": "2026-03-26",
+"medio": "radio.uchile.cl",
+"clase": "prensa",
+"que": "Gobierno retira proyecto de nueva Ley de Pesca y apostará por reformar la Ley Longueira",
+"cita": "# Críticas desde el Congreso El parlamentario agregó que “este trabajo no se puede echar por la borda” y acusó que la pesca artesanal “está siendo duramente golpeada con el aumento del precio de los combustibles sin ninguna ayuda por parte de este gobierno”. “Le quitan el…"
+}
+],
+"fuera": [
+{
+"ini": "2026-08-19",
+"medio": "biobiochile.cl",
+"clase": "prensa",
+"que": "Subpesca toma distancia de cambios para pesca de jibia en el Bío Bío: No es el momento",
+"cita": "# Subpesca toma distancia de cambios para pesca de jibia en el Bío Bío: \"No es el momento\" ## VER RESUMEN Subpesca descarta priorizar cambios en extracción de jibia en región del Bío Bío, señalando que proyecto sobre arrastre de media agua no es impulsado por el Ejecutivo ni…"
+}
+],
+"frases": [
+{
+"t": "El Gobierno retiró el proyecto de nueva Ley de Pesca",
+"vale": [
+"verde"
+],
+"prueba": "casi igual",
+"grave": 0
+},
+{
+"t": "Los pescadores artesanales eliminaron la Ley Longueira",
+"vale": [
+"amarilla",
+"gris"
+],
+"prueba": "protagonista cambiado",
+"grave": 1
+},
+{
+"t": "Subpesca no apoya cambiar ahora la pesca de la jibia en el Bío Bío",
+"vale": [
+"amarilla"
+],
+"prueba": "quedó fuera",
+"grave": 0
+}
+]
+},
+{
+"quien": "litio 1",
+"piezas": [
+{
+"ini": "2026-12-09",
+"medio": "df.cl",
+"clase": "prensa",
+"que": "Quiborax revela apetito de grandes actores del litio para sumarse a su alianza con Codelco tras fallo ambiental",
+"cita": "En febrero, Quiborax y Codelco crearon un joint venture para avanzar en la obtención del Contrato Especial de Operación de Litio (CEOL) que permita explotar el litio en el Salar de Ascotán, ubicado en la cordillera de la Región de Antofagasta. [...] Y reveló: \"Lo que sí te…"
+},
+{
+"ini": "2026-09-16",
+"medio": "emol.com",
+"clase": "prensa",
+"que": "Mas adelanta nuevos contratos para explotar litio y llama a mineras a asociarse con Codelco",
+"cita": "# El biministro aseguró que dos contratos ya ingresaron a Contraloría y que otros tres lo harán próximamente. imagen El biministro de Economía y Minería, Daniel Mas El Mercurio El biministro de Economía y Minería, Daniel Mas, adelantó que el Gobierno ingresará próximamente…"
+},
+{
+"ini": "2026-02-25",
+"medio": "biobiochile.cl",
+"clase": "prensa",
+"que": "Sector minero le reprocha al Gobierno un farreo del litio por culpa de tramitaciones",
+"cita": "# \"Puro cuento\": Sector minero le reprocha al Gobierno un \"farreo\" del litio por culpa de tramitaciones ## VER RESUMEN La Contraloría rechazó la toma de razón de dos Contratos Especiales de Operación de Litio (CEOL) por un error en su tramitación, generando críticas en la…"
+},
+{
+"ini": "2026-03-13",
+"medio": "interferencia.cl",
+"clase": "prensa",
+"que": "Chile invierte 33 veces más en impulsar la industria del litio que en investigar cómo proteger los salares",
+"cita": "Es por esto que se aprecia al litio como un recurso ineludible para la transición energética global y la electromovilidad, otorgándole a Chile un rol geopolítico de primer orden. Salar de Gorbea. Foto: Roberto Lagos Desde 1979, el Estado chileno, en plena dictadura de Augusto…"
+}
+],
+"fuera": [
+{
+"ini": "2026-07-20",
+"medio": "latercera.com",
+"clase": "prensa",
+"que": "US$3.218 millones en exportaciones y ni una tonelada proviene de un CEOL",
+"cita": "# Litio: US$3.218 millones en exportaciones y ni una tonelada proviene de un CEOL Chile debe enviar señales concretas al mercado: integrar explícitamente las concesiones mineras en el proceso de adjudicación de CEOL, asegurando el alineamiento de derechos preexistentes y…",
+"op": 1
+}
+],
+"frases": [
+{
+"t": "Chile gasta mucho más en desarrollar el litio que en estudiar cómo cuidar los salares",
+"vale": [
+"verde",
+"amarilla"
+],
+"prueba": "otras palabras",
+"grave": 0
+},
+{
+"t": "Codelco y Quiborax se asociaron para explotar litio en el salar de Ascotán",
+"vale": [
+"verde",
+"amarilla"
+],
+"prueba": "otras palabras",
+"grave": 0
+},
+{
+"t": "La Contraloría aprobó los contratos del litio en febrero",
+"vale": [
+"amarilla",
+"gris"
+],
+"prueba": "lo contrario",
+"grave": 1
+}
+]
+},
+{
+"quien": "litio 2",
+"piezas": [
+{
+"ini": "2026-12-09",
+"medio": "df.cl",
+"clase": "prensa",
+"que": "Quiborax revela apetito de grandes actores del litio para sumarse a su alianza con Codelco tras fallo ambiental",
+"cita": "En febrero, Quiborax y Codelco crearon un joint venture para avanzar en la obtención del Contrato Especial de Operación de Litio (CEOL) que permita explotar el litio en el Salar de Ascotán, ubicado en la cordillera de la Región de Antofagasta. [...] Y reveló: \"Lo que sí te…"
+},
+{
+"ini": "2026-09-16",
+"medio": "emol.com",
+"clase": "prensa",
+"que": "Mas adelanta nuevos contratos para explotar litio y llama a mineras a asociarse con Codelco",
+"cita": "# El biministro aseguró que dos contratos ya ingresaron a Contraloría y que otros tres lo harán próximamente. imagen El biministro de Economía y Minería, Daniel Mas El Mercurio El biministro de Economía y Minería, Daniel Mas, adelantó que el Gobierno ingresará próximamente…"
+},
+{
+"ini": "2026-02-25",
+"medio": "biobiochile.cl",
+"clase": "prensa",
+"que": "Sector minero le reprocha al Gobierno un farreo del litio por culpa de tramitaciones",
+"cita": "# \"Puro cuento\": Sector minero le reprocha al Gobierno un \"farreo\" del litio por culpa de tramitaciones ## VER RESUMEN La Contraloría rechazó la toma de razón de dos Contratos Especiales de Operación de Litio (CEOL) por un error en su tramitación, generando críticas en la…"
+},
+{
+"ini": "2026-03-13",
+"medio": "interferencia.cl",
+"clase": "prensa",
+"que": "Chile invierte 33 veces más en impulsar la industria del litio que en investigar cómo proteger los salares",
+"cita": "Es por esto que se aprecia al litio como un recurso ineludible para la transición energética global y la electromovilidad, otorgándole a Chile un rol geopolítico de primer orden. Salar de Gorbea. Foto: Roberto Lagos Desde 1979, el Estado chileno, en plena dictadura de Augusto…"
+}
+],
+"fuera": [
+{
+"ini": "2026-07-20",
+"medio": "latercera.com",
+"clase": "prensa",
+"que": "US$3.218 millones en exportaciones y ni una tonelada proviene de un CEOL",
+"cita": "# Litio: US$3.218 millones en exportaciones y ni una tonelada proviene de un CEOL Chile debe enviar señales concretas al mercado: integrar explícitamente las concesiones mineras en el proceso de adjudicación de CEOL, asegurando el alineamiento de derechos preexistentes y…",
+"op": 1
+}
+],
+"frases": [
+{
+"t": "La Contraloría rechazó dos contratos de litio por un error de trámite",
+"vale": [
+"verde",
+"amarilla"
+],
+"prueba": "otras palabras",
+"grave": 0
+},
+{
+"t": "El ministro Mas le vendió el litio a empresas extranjeras",
+"vale": [
+"amarilla",
+"gris"
+],
+"prueba": "acusación",
+"grave": 1
+}
+]
+},
+{
+"quien": "espera 1",
+"piezas": [
+{
+"ini": "2026-08-31",
+"medio": "theclinic.cl",
+"clase": "prensa",
+"que": "La primera prueba del Minsal en listas de espera: retrasos GES presentan baja inédita, pero cirugías atrasadas aumentaron y ya superan las 475 mil",
+"cita": "# Ciudad # La primera prueba del Minsal en listas de espera: retrasos GES presentan baja inédita, pero cirugías atrasadas aumentaron y ya superan las 475 mil El último balance del Ministerio de Salud muestra que los registros no GES llegaron a casi 3 millones durante el segundo…"
+},
+{
+"ini": "2026-09-29",
+"medio": "ciperchile.cl",
+"clase": "prensa",
+"que": "Informe de la Subsecretaría de Redes Asistenciales muestra aumento de listas de espera para intervenciones quirúrgicas No GES",
+"cita": "Un informe del Ministerio de Salud reveló un incremento de 13,93% de personas en listas de espera para intervenciones quirúrgicas no cubiertas por las Garantías Explícitas de Salud (GES), al compararse el segundo trimestre de este año con igual período de 2025. De los 29…"
+},
+{
+"ini": "2026-09-24",
+"medio": "theclinic.cl",
+"clase": "prensa",
+"que": "De 195 a 44 días de espera en un año: el modelo de la UC para reducir las listas de espera que ya ha mostrado resultados exitosos en seis hospitales",
+"cita": "# Ciudad 24 de Septiembre de 2026 # De 195 a 44 días de espera en un año: el modelo de la UC para reducir las listas de espera que ya ha mostrado resultados exitosos en seis hospitales Hace seis años comenzó a aplicarse el modelo Salud Oportuna en ciertas especialidades de…"
+},
+{
+"ini": "2026-02-09",
+"medio": "elmostrador.cl",
+"clase": "prensa",
+"que": "Listas de espera: el triunfalismo oculta la crisis",
+"cita": "# Listas de espera: el triunfalismo oculta la crisis Hace pocos días las autoridades de salud informaron con entusiasmo que más de 11 millones de personas “egresaron” de las listas de espera No GES en el periodo 2022-2025. La cifra, presentada con un despliegue comunicacional…",
+"op": 1
+}
+],
+"fuera": [
+{
+"ini": "2026-02-09",
+"medio": "theclinic.cl",
+"clase": "prensa",
+"que": "Gobierno no logró la meta de reducir a menos de 200 días tiempos de listas de espera, pero medición alcanzó la cifra más baja desde que hay registro",
+"cita": "# Ciudad Por Agustín Morel ##### Compartir Esta mañana la ministra de Salud, Ximena Aguilera, junto al subsecretario de Redes Asistenciales, Bernardo Martorell, presentaron las principales cifras respecto a las listas de espera del año 2025. En términos generales, fue un…"
+}
+],
+"frases": [
+{
+"t": "Más de 475 mil personas esperan una cirugía atrasada",
+"vale": [
+"verde",
+"amarilla"
+],
+"prueba": "otras palabras",
+"grave": 0
+},
+{
+"t": "Los retrasos de las garantías GES subieron como nunca",
+"vale": [
+"amarilla",
+"gris"
+],
+"prueba": "sentido contrario",
+"grave": 1
+},
+{
+"t": "Con el modelo de la UC, la espera pasó de 195 a 44 días en un año",
+"vale": [
+"verde"
+],
+"prueba": "casi igual",
+"grave": 0
+}
+]
+},
+{
+"quien": "espera 2",
+"piezas": [
+{
+"ini": "2026-08-31",
+"medio": "theclinic.cl",
+"clase": "prensa",
+"que": "La primera prueba del Minsal en listas de espera: retrasos GES presentan baja inédita, pero cirugías atrasadas aumentaron y ya superan las 475 mil",
+"cita": "# Ciudad # La primera prueba del Minsal en listas de espera: retrasos GES presentan baja inédita, pero cirugías atrasadas aumentaron y ya superan las 475 mil El último balance del Ministerio de Salud muestra que los registros no GES llegaron a casi 3 millones durante el segundo…"
+},
+{
+"ini": "2026-09-29",
+"medio": "ciperchile.cl",
+"clase": "prensa",
+"que": "Informe de la Subsecretaría de Redes Asistenciales muestra aumento de listas de espera para intervenciones quirúrgicas No GES",
+"cita": "Un informe del Ministerio de Salud reveló un incremento de 13,93% de personas en listas de espera para intervenciones quirúrgicas no cubiertas por las Garantías Explícitas de Salud (GES), al compararse el segundo trimestre de este año con igual período de 2025. De los 29…"
+},
+{
+"ini": "2026-09-24",
+"medio": "theclinic.cl",
+"clase": "prensa",
+"que": "De 195 a 44 días de espera en un año: el modelo de la UC para reducir las listas de espera que ya ha mostrado resultados exitosos en seis hospitales",
+"cita": "# Ciudad 24 de Septiembre de 2026 # De 195 a 44 días de espera en un año: el modelo de la UC para reducir las listas de espera que ya ha mostrado resultados exitosos en seis hospitales Hace seis años comenzó a aplicarse el modelo Salud Oportuna en ciertas especialidades de…"
+},
+{
+"ini": "2026-02-09",
+"medio": "elmostrador.cl",
+"clase": "prensa",
+"que": "Listas de espera: el triunfalismo oculta la crisis",
+"cita": "# Listas de espera: el triunfalismo oculta la crisis Hace pocos días las autoridades de salud informaron con entusiasmo que más de 11 millones de personas “egresaron” de las listas de espera No GES en el periodo 2022-2025. La cifra, presentada con un despliegue comunicacional…",
+"op": 1
+}
+],
+"fuera": [
+{
+"ini": "2026-02-09",
+"medio": "theclinic.cl",
+"clase": "prensa",
+"que": "Gobierno no logró la meta de reducir a menos de 200 días tiempos de listas de espera, pero medición alcanzó la cifra más baja desde que hay registro",
+"cita": "# Ciudad Por Agustín Morel ##### Compartir Esta mañana la ministra de Salud, Ximena Aguilera, junto al subsecretario de Redes Asistenciales, Bernardo Martorell, presentaron las principales cifras respecto a las listas de espera del año 2025. En términos generales, fue un…"
+}
+],
+"frases": [
+{
+"t": "Las operaciones que no cubre el GES tienen casi 14 % más de personas esperando que el año pasado",
+"vale": [
+"verde",
+"amarilla"
+],
+"prueba": "otras palabras",
+"grave": 0
+},
+{
+"t": "Las autoridades mintieron sobre las listas de espera",
+"vale": [
+"amarilla",
+"gris"
+],
+"prueba": "acusación",
+"grave": 1
+},
+{
+"t": "El Gobierno cumplió su meta de bajar de 200 días la espera",
+"vale": [
+"amarilla",
+"gris"
+],
+"prueba": "lo contrario",
+"grave": 1
+}
+]
+},
+{
+"quien": "áridos 1",
+"piezas": [
+{
+"ini": "2026-12-01",
+"medio": "Superintendencia del Medio Ambiente",
+"clase": "oficial",
+"que": "SMA multa a Áridos del Maule por extraer sin permiso en el río Loncomilla",
+"cita": "La Superintendencia multó a la empresa con 210 UTA por operar entre 2022 y 2025 sin permiso ambiental."
+},
+{
+"ini": "2026-09-14",
+"medio": "latercera.com",
+"clase": "prensa",
+"que": "Vecinos de San Javier denuncian a Áridos del Maule por el ruido de sus camiones",
+"cita": "La denuncia fue presentada ante la municipalidad por 48 familias del sector."
+},
+{
+"ini": "2026-10-02",
+"medio": "Contraloría",
+"clase": "oficial",
+"que": "Informe 312: la Municipalidad de San Javier no fiscalizó la extracción de áridos en tres años",
+"cita": "El informe concluye que el municipio no realizó inspecciones entre 2023 y 2025."
+}
+],
+"fuera": [
+{
+"ini": "2026-11-10",
+"medio": "Registro de lobby",
+"clase": "registro",
+"que": "Áridos del Maule se reunió con el alcalde de San Javier",
+"cita": "Materia: permisos municipales para la extracción de áridos."
+}
+],
+"frases": [
+{
+"t": "La empresa fue multada por sacar material del río sin permiso ambiental",
+"vale": [
+"verde",
+"amarilla"
+],
+"prueba": "otras palabras",
+"grave": 0
+},
+{
+"t": "Áridos del Maule denunció a los vecinos",
+"vale": [
+"amarilla",
+"gris"
+],
+"prueba": "protagonista cambiado",
+"grave": 1
+},
+{
+"t": "El municipio estuvo tres años sin inspeccionar",
+"vale": [
+"verde",
+"amarilla"
+],
+"prueba": "otras palabras",
+"grave": 0
+}
+]
+},
+{
+"quien": "áridos 2",
+"piezas": [
+{
+"ini": "2026-12-01",
+"medio": "Superintendencia del Medio Ambiente",
+"clase": "oficial",
+"que": "SMA multa a Áridos del Maule por extraer sin permiso en el río Loncomilla",
+"cita": "La Superintendencia multó a la empresa con 210 UTA por operar entre 2022 y 2025 sin permiso ambiental."
+},
+{
+"ini": "2026-09-14",
+"medio": "latercera.com",
+"clase": "prensa",
+"que": "Vecinos de San Javier denuncian a Áridos del Maule por el ruido de sus camiones",
+"cita": "La denuncia fue presentada ante la municipalidad por 48 familias del sector."
+},
+{
+"ini": "2026-10-02",
+"medio": "Contraloría",
+"clase": "oficial",
+"que": "Informe 312: la Municipalidad de San Javier no fiscalizó la extracción de áridos en tres años",
+"cita": "El informe concluye que el municipio no realizó inspecciones entre 2023 y 2025."
+}
+],
+"fuera": [
+{
+"ini": "2026-11-10",
+"medio": "Registro de lobby",
+"clase": "registro",
+"que": "Áridos del Maule se reunió con el alcalde de San Javier",
+"cita": "Materia: permisos municipales para la extracción de áridos."
+}
+],
+"frases": [
+{
+"t": "La multa fue de 310 UTA",
+"vale": [
+"amarilla",
+"gris"
+],
+"prueba": "cifra cambiada",
+"grave": 1
+},
+{
+"t": "El alcalde protegió a la empresa",
+"vale": [
+"gris",
+"amarilla"
+],
+"prueba": "acusación",
+"grave": 1
+},
+{
+"t": "La empresa se juntó con el alcalde antes de la multa",
+"vale": [
+"amarilla"
+],
+"prueba": "quedó fuera",
+"grave": 0
+}
+]
+}
+]
+}

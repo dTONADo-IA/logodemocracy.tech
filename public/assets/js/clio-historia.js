@@ -7,9 +7,9 @@
    ========================================================= */
 window.LDHistoria = (function () {
   'use strict';
-  var W = 1080, H = 1920, M = 90, MIN = 10, MAX = 20, ENTRA = 0.4;
+  var W = 1080, H = 1920, M = 90, MIN = 10, MAX = 20, MAXC = 28, ENTRA = 0.4;
   var TIPOS = ['video/mp4;codecs=avc1.42E01E', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm'];
-  var COLOR = { titulo: '#19203b', hecho: '#fffde7', cruce: '#d95337', fin: '#19203b' }, CLARO = { hecho: 1 };   // los colores del logo
+  var COLOR = { titulo: '#19203b', titulo2: '#19203b', hecho: '#fffde7', cruce: '#d95337', fin: '#19203b' }, CLARO = { hecho: 1 };   // los colores del logo
   function activa() { return !!(window.LDModulos && LDModulos.activo('clio-historia')); }
   function formato() {
     if (!window.MediaRecorder || !HTMLCanvasElement.prototype.captureStream) return '';
@@ -20,6 +20,12 @@ window.LDHistoria = (function () {
     var corta = function (t, n) { return LDCruces.corta(String(t || ''), n); }, leer = function (t) { return Math.max(2.8, t.length / 22 + 0.8); };
     var ini = { tipo: 'titulo', sobre: d.sub || '', texto: corta(d.titulo, 110), seg: 3 }, fin = { tipo: 'fin', texto: corta(d.falta, 120), pie: d.pie, seg: 3.4 }, queda = MAX - ini.seg - fin.seg, medio = [], cruce = null;
     if (d.cruce) { cruce = { tipo: 'cruce', texto: corta(d.cruce, 130) }; cruce.seg = leer(cruce.texto); queda -= cruce.seg; }
+    // Con un cruce, la historia es una sola: la noticia, la base de datos, lo que aparece al juntarlas y la pregunta, que cierra.
+    var K = (d.ganchos || [])[d.elegido || 0]; K = K && K.cruce;
+    if (K) {
+      var es = function (tipo, rot, x, f, n) { var o = { tipo: tipo, arriba: rot, texto: corta(x, n), sobre: f || '' }; o.seg = leer(o.texto); return o; }, pr = es('cruce', 'La pregunta', K.pregunta, '', 210), no = es('hecho', 'La noticia', K.noticia.t, K.noticia.f, 170), ba = es('titulo2', 'La base de datos', K.base.t, K.base.f, 170), ju = es('hecho', 'Al juntarlas', K.junta, 'Que estén cerca no prueba que uno causó el otro.', 230), lk = [no, ba, ju, pr], sm = lk.reduce(function (a, e) { return a + e.seg; }, 0), q = sm > MAXC ? MAXC / sm : sm < MIN ? MIN / sm : 1, tk = 0;
+      lk.forEach(function (e) { e.seg *= q; e.de = tk; tk += e.seg; }); return { lista: lk, total: tk };
+    }
     // El hallazgo elegido va primero: es lo que decide si alguien sigue mirando.
     var gs = (d.ganchos || []).slice(), pri = gs.splice(d.elegido || 0, 1); gs = pri.concat(gs);
     (gs.length ? gs : d.puntos).forEach(function (x) { var e = { tipo: 'hecho', texto: corta(x.t, x.dos ? 240 : 170), sobre: x.f ? 'Fuente: ' + x.f : '' }; e.seg = leer(e.texto); if (e.seg <= queda + 0.001) { medio.push(e); queda -= e.seg; } });
@@ -35,7 +41,7 @@ window.LDHistoria = (function () {
     do {
       r = []; parte = false; y = e.tipo === 'titulo' ? 480 : 380;
       if (e.tipo === 'titulo') { if (e.sobre) { pon(e.sobre, 44, 600, f.ui, 1.3); y += 24; } pon(mayus(e.texto), 156 * k, 800, f.ti, 1.04); }
-      else { pon(e.texto, (e.tipo === 'fin' ? 84 : 116) * k, 700, f.ti, 1.14); if (e.sobre) { y += 36; pon(e.sobre, 46, 600, f.ui, 1.35); } }
+      else { if (e.arriba) { pon(e.arriba, 50, 800, f.ui, 1.3); y += 22; } pon(e.texto, (e.tipo === 'fin' ? 84 : 116) * k, 700, f.ti, 1.14); if (e.sobre) { y += 36; pon(e.sobre, 46, 600, f.ui, 1.35); } }
       k -= 0.06;
     } while ((y > techo || parte) && k > 0.4);
     if (e.pie) { y = e.texto ? 1290 : 700; pon(e.pie, e.texto ? 48 : 76, 600, f.ui, 1.3); }
@@ -65,7 +71,7 @@ window.LDHistoria = (function () {
   }
   function html(id) {
     if (!activa()) return '';
-    return '<section class="cm" id="' + id + '"><h2>Historia animada</h2><p>Un video vertical de 10 a 20 segundos, sin sonido, para historias y estados. Se crea en tu equipo y no se sube a ninguna parte.</p>' +
+    return '<section class="cm" id="' + id + '"><h2>Historia animada</h2><p>Un video vertical de menos de 30 segundos, sin sonido, para historias y estados. Se crea en tu equipo y no se sube a ninguna parte.</p>' +
       '<canvas class="cm-img cm-img--v" width="720" height="1280" role="img" aria-label="Vista previa de la historia animada, con los mismos datos de la imagen"></canvas>' +
       '<div class="ca-actions"><button class="clio-btn" type="button" data-ch="ver">Ver la historia</button><button class="clio-btn clio-btn--primary" type="button" data-ch="crear" hidden>Crear el video</button><button class="clio-btn clio-btn--primary" type="button" data-ch="compartir" hidden>Compartir el video</button><button class="clio-btn" type="button" data-ch="bajar" hidden>Descargar el video</button></div>' +
       '<p class="ca-save" data-ch-m role="status" style="text-align:left"></p><p class="ca-help">Los textos largos se acortan. El detalle queda en la imagen y en el borrador.</p></section>';

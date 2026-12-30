@@ -26,6 +26,13 @@ window.LDLamina = (function () {
     // Una sola rutina mide y pinta, para que lo medido sea lo pintado.
     function armar(e, n, pinta) {
       var y = arriba, t = function (x, tam, peso, fam, alto, color, m, ancho) { g.fillStyle = color || MARCA.papel; lineas(g, x, tam, peso, fam, ancho || a).forEach(function (l) { y += tam * alto; if (pinta) g.fillText(l, m || M, y - tam * (alto - 1) - tam * 0.08); }); };
+      if (G && G.cruce) {
+        // Tres pasos que se leen de arriba abajo: la noticia, la base de datos y la pregunta, que es lo más grande.
+        var X = G.cruce, rot = function (x) { t(x, alta ? 30 : 24, 800, ui, 1.4, '#e98a6f'); y += alta ? 6 : 2; }, mitad = function (r, p) { rot(r); t(p.t, (alta ? 46 : 33) * e, 700, ui, 1.22); y += alta ? 8 : 4; t(p.f, alta ? 29 : 23, 400, ui, 1.3, MARCA.gris); y += (alta ? 40 : 18) * e; };
+        mitad('LA NOTICIA', X.noticia); mitad('LA BASE DE DATOS', X.base); if (n) { rot('AL JUNTARLAS'); t(X.junta, (alta ? 38 : 28) * e, 600, ui, 1.26); y += (alta ? 40 : 18) * e; }
+        var pb = function () { t(X.pregunta, (alta ? 70 : 46) * Math.max(e, .7), 800, tit, 1.1, MARCA.fondo, M + 34, a - 68); }, c0 = y, pp = pinta; pinta = false; y += alta ? 34 : 20; pb(); y += alta ? 38 : 24; var c1 = y; pinta = pp; if (pinta) { g.fillStyle = MARCA.papel; g.fillRect(M, c0, a, c1 - c0); g.fillStyle = MARCA.rojo; g.fillRect(M, c0, 12, c1 - c0); y = c0 + (alta ? 34 : 20); pb(); } y = c1;
+        if (alta) { y += 22; t('Que estén cerca no prueba que uno causó el otro.', 28, 400, ui, 1.3, MARCA.gris); } return y;
+      }
       if (G) {
         t(G.t, (alta ? 112 : 74) * (G.t.length > 150 ? .8 : 1) * e, 800, tit, 1.1); y += 26; if (pinta) { g.fillStyle = MARCA.rojo; g.fillRect(M, y, 150, 10); } y += 34; t((G.f.indexOf(' · ') > 0 ? 'Fuentes: ' : 'Fuente: ') + G.f, alta ? 38 : 32, 600, ui, 1.3, MARCA.gris); if (G.dos) { y += 8; t('Que estén cerca no prueba que uno causó el otro.', alta ? 32 : 26, 400, ui, 1.3, MARCA.gris); }
         if (d.veo && n) { y += alta ? 60 : 34; var y0 = y, p = pinta; pinta = false; y += 28; t('Lo que veo yo', alta ? 34 : 28, 700, ui, 1.3, MARCA.rojo, M + 32, a - 64); t(d.veo, (alta ? 46 : 36) * Math.max(e, .85), 600, ui, 1.32, MARCA.fondo, M + 32, a - 64); y += 30; var y1 = y; pinta = p; if (pinta) { g.fillStyle = MARCA.papel; g.fillRect(M, y0, a, y1 - y0); } y = y0 + 28; t('Lo que veo yo', alta ? 34 : 28, 700, ui, 1.3, '#b53a20', M + 32, a - 64); t(d.veo, (alta ? 46 : 36) * Math.max(e, .85), 600, ui, 1.32, MARCA.fondo, M + 32, a - 64); y = y1; }

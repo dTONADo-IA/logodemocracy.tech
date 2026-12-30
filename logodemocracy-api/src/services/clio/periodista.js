@@ -372,7 +372,7 @@ function hiloDe(b) {
 // Escribir completo el nombre de una sigla que está en la pieza no agrega a nadie.
 const conSiglas = b => Object.keys(SIGLAS).reduce((t, k) => (contiene(b, k) ? t + ' ' + SIGLAS[k].replace(/(^|\s)(\p{L})/gu, (m, e, l) => e + l.toUpperCase()) : contiene(b, SIGLAS[k]) ? t + ' ' + k.toUpperCase() : t), b);
 // Culpar o atribuir una intención es una conclusión: solo pasa si ya lo dice el material.
-const CULPA = /(?<!\p{L})(culpab|culpa(?!\p{L})|a sabiendas|sab[ií]an?(?!\p{L})|ocult|escond|encubr|minti|mient|enga[ñn]|c[óo]mplic|negligen)\p{L}*/giu;
+const CULPA = /(?<!\p{L})(culpab|culpa(?!\p{L})|a sabiendas|sab[ií]an?(?!\p{L})|ocult|escond|encubr|minti|mient(?!ras)|enga[ñn]|c[óo]mplic|negligen)\p{L}*/giu;
 const culpa = (t, base) => { const b = plano(base); return (String(t).match(CULPA) || []).some(w => !b.includes(plano(w).slice(0, 6))); };
 const Cuidado = require('./cuidado'), Calce = require('./calce');
 const punto = t => (/[.!?…]$/.test(t) ? t : t + '.');
@@ -393,7 +393,7 @@ function leerRedactar(j, hilo, tema) {
     if (dos && ids.includes(dos.mensaje.id) && !/otro proyecto|mensaje/i.test(t)) t = t.replace(/(?<!\p{L})(?:el|un|este|ese) proyecto(?: de ley)?(?!\p{L})/iu, 'otro proyecto de ley, enviado por el Presidente,');
     // Se revisa contra las piezas que dice citar: ni un número, ni un nombre, ni una acusación de más.
     const base = [tema].concat(ids.map(i => { const e = por[i]; return [e.que, e.cita, e.quien, e.medio].concat(e.anio ? e.ini.slice(0, 4) : [enChile(e.ini), e.ini.replace(/-/g, ' ')]).join(' '); })).join(' '), citas = ids.map(i => por[i].cita + ' ' + por[i].que).join(' ');
-    const bien = t.length > 40 && !/…/.test(t) && !Cuidado.dudaDeMas(t, citas) && !/(?<!\p{L})E\d{1,3}(?!\p{L})/u.test(t) && !ajenos(t, base) && !cifraAjena(t, base) && !reparo(t, conSiglas(base)) && !culpa(t, base) && !PROHIBIDAS.test(t) && !acusa(t, base) && !deduce(t) && !Cuidado.cargoAjeno(t, dePiezas) && !(Cuidado.CAUSA.test(t) && !Cuidado.CAUSA.test(citas)) && !ids.slice(1).some(i => /^(pero|al mismo tiempo)$/.test(por[i].une)) && !Cuidado.leyAjena(t, ids.map(i => por[i])) && !(CUIDADO.test(citas) && !CUIDADO.test(t)) && !Cuidado.frases(t).some(f => Fiel.pierdeVoz(f, citas) || Fiel.alReves(f, citas)) && !(suyas.some(e => e.op) && !/opin|columna/i.test(t));
+    const bien = t.length > 40 && !/…/.test(t) && !Cuidado.dudaDeMas(t, citas) && !/(?<!\p{L})E\d{1,3}(?!\p{L})/u.test(t) && !ajenos(t, base) && !cifraAjena(t, base) && !reparo(t, conSiglas(base)) && !culpa(t, base) && !PROHIBIDAS.test(t) && !acusa(t, base) && !deduce(t) && !Cuidado.cargoAjeno(t, dePiezas) && !(Cuidado.CAUSA.test(t) && !Cuidado.CAUSA.test(citas)) && !ids.slice(1).some(i => /^(pero|al mismo tiempo)$/.test(por[i].une)) && !Cuidado.leyAjena(t, ids.map(i => por[i])) && !(CUIDADO.test(citas) && !CUIDADO.test(t)) && !Cuidado.frases(t).some(f => Fiel.pierdeVoz(f, citas) || Fiel.alReves(f, citas)) && !/^(?:desde|a partir de)[^,]{4,40}, (?:la|el) [^,]{4,90}? (?:constat|inform|detect|verific|confirm)\p{L}*(?!\p{L})/iu.test(t) && !(suyas.some(e => e.op) && !/opin|columna/i.test(t));
     const nuevas = ids.filter(i => !usadas.has(i)); if (!bien && !nuevas.length) continue; ids.forEach(i => usadas.add(i));
     out.push(bien ? { texto: punto(t), piezas: ids } : { texto: nuevas.map(i => literal(por[i])).join(' '), piezas: nuevas, literal: true });
   }
@@ -545,7 +545,12 @@ function destacarUna(b, hasta) {
 - "porque": de 6 a 18 palabras, por qué le va a interesar a la gente.
 Responde SOLO con JSON: {"destacados":[{"pieza":"E1","gancho":"...","porque":"..."},{"dos":[{"pieza":"E2","dice":"..."},{"pieza":"E5","dice":"..."}],"porque":"..."}]}`, `Tema: ${tema}\nPúblico: ${PARA[Object.hasOwn(PARA, String(b.publico)) ? b.publico : 'redes']}\nPiezas:\n${hilo.map(e => linea(e, 280)).join('\n')}`, j => leerDestacar(j, hilo, tema), 1100, hasta);
 }
-const PASOS = { entender, clasificar, redactar, evaluar, balance, destacar };
+// El cruce: la noticia con la base de datos, y la pregunta que nace de ahí (cruce.js). «destacar» queda para las páginas abiertas con la versión anterior.
+const Cruce = require('./cruce')({ reparo: reparoGancho, limpia: limpiaGancho, textual, pedir, fieles, linea, sana, ajenos, sabida, siglas: conSiglas, limpio });
+const hoyCL = () => new Date().toLocaleDateString('en-CA', { timeZone: 'America/Santiago' });
+const cruzar = b => { const h = hiloDe(b); if (h.length < 2) throw mal('Pon al menos dos piezas en tu puzzle.'); return Cruce.cruzar(h, fueraDe(b, h).slice(0, 30), temaDe(b), b.veo, hoyCL()); };
+const mesa = b => { const h = hiloDe(b); return Cruce.mesa(h, fueraDe(b, h).slice(0, 30), temaDe(b), hoyCL()); };
+const PASOS = { entender, clasificar, redactar, evaluar, balance, destacar, cruzar };
 function paso(b) { const f = Object.hasOwn(PASOS, String(b && b.paso)) && PASOS[b.paso]; if (!f) throw mal('Ese paso no existe.'); return f(b); }
 
 /* ---------- Más noticias, hacia atrás o hacia adelante ---------- */
@@ -573,4 +578,4 @@ function registros(b, fuente = require('./sanciones')) {
   const suya = s => (faena && contiene(s.unidad, faena) ? 1 : 0);
   return { sanciones: grupos.sort((a, c) => suya(c) - suya(a) || c.fecha.localeCompare(a.fecha)).map(({ mayor, ...s }) => ({ ...s, misma: !!suya(s) })).slice(0, 3) };
 }
-module.exports = { _boletinINE: boletinINE, _alINE: alINE, _delINE: delINE, _fraseINE: fraseINE, _otroPais: otroPais, _limpiaCita: limpiaCita, _cuando: cuando, _dia: dia,  buscar, noticias, paso, registros, PASOS: Object.keys(PASOS), OFICIALES, ESTUDIOS, PUZZLES, _fuenteDe: fuenteDe, _pasajes: pasajes, _fechaDeTexto: fechaDeTexto, _anioDeTexto: anioDeTexto, _fraseDe: fraseDe, _esEstudio: esEstudio, _propios: propios, _ajenos: ajenos, _origen: origen, _eventosDe: eventosDe, _claveDe: claveDe, _tituloDe: tituloDe, _toca: toca, _leerEntender: leerEntender, _leerClasificar: leerClasificar, _leerRedactar: leerRedactar, _leerDestacar: leerDestacar, _otroLugar: otroLugar, _inventario: inventario, SITIOS, _ajustarFecha: ajustarFecha, _pulir: pulir, _deLaCamara: deLaCamara, _comunaDe: comunaDe,  };
+module.exports = { mesa, _cruce: Cruce, _boletinINE: boletinINE, _alINE: alINE, _delINE: delINE, _fraseINE: fraseINE, _otroPais: otroPais, _limpiaCita: limpiaCita, _cuando: cuando, _dia: dia,  buscar, noticias, paso, registros, PASOS: Object.keys(PASOS), OFICIALES, ESTUDIOS, PUZZLES, _fuenteDe: fuenteDe, _pasajes: pasajes, _fechaDeTexto: fechaDeTexto, _anioDeTexto: anioDeTexto, _fraseDe: fraseDe, _esEstudio: esEstudio, _propios: propios, _ajenos: ajenos, _origen: origen, _eventosDe: eventosDe, _claveDe: claveDe, _tituloDe: tituloDe, _toca: toca, _leerEntender: leerEntender, _leerClasificar: leerClasificar, _leerRedactar: leerRedactar, _leerDestacar: leerDestacar, _otroLugar: otroLugar, _inventario: inventario, SITIOS, _ajustarFecha: ajustarFecha, _pulir: pulir, _deLaCamara: deLaCamara, _comunaDe: comunaDe,  };

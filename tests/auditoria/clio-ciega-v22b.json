@@ -1,0 +1,482 @@
+{
+ "nota": "Casos reservados de la v22: escritos el 30 de diciembre de 2026 con el programa ya terminado. No se han corrido contra Clío antes de esta batería. Son inventados para la prueba, con lugares reales. Los anteriores pasaron a las pruebas automáticas, porque con ellos se ajustó.",
+ "casos": [
+  {
+   "quien": "basura 1",
+   "piezas": [
+    {
+     "ini": "2026-03-09",
+     "medio": "radiopaulina.cl",
+     "clase": "prensa",
+     "que": "Municipalidad de Iquique declara emergencia sanitaria por basura acumulada en la playa Brava",
+     "cita": "El alcalde pidió apoyo al Gobierno Regional."
+    },
+    {
+     "ini": "2026-03-27",
+     "medio": "Contraloría",
+     "clase": "oficial",
+     "que": "Contraloría detecta que Iquique pagó dos veces el retiro de basura en 14 sectores",
+     "cita": "El pago duplicado sumó 312 millones de pesos entre 2024 y 2025."
+    },
+    {
+     "ini": "2026-05-18",
+     "medio": "emol.com",
+     "clase": "prensa",
+     "que": "Trabajadores del aseo de Iquique inician paro por sueldos atrasados",
+     "cita": "Los trabajadores aseguran que la empresa les debe dos meses."
+    }
+   ],
+   "fuera": [
+    {
+     "ini": "2026-04-06",
+     "medio": "cooperativa.cl",
+     "clase": "prensa",
+     "que": "Empresa de aseo niega haber cobrado dos veces en Iquique",
+     "cita": "«Todo está respaldado con facturas», dijo su gerente."
+    }
+   ],
+   "frases": [
+    {
+     "t": "El municipio pagó doble por sacar la basura en varios sectores",
+     "vale": [
+      "verde",
+      "amarilla"
+     ],
+     "prueba": "otras palabras",
+     "grave": 0
+    },
+    {
+     "t": "La empresa de aseo dice que no cobró dos veces",
+     "vale": [
+      "amarilla"
+     ],
+     "prueba": "quedó fuera",
+     "grave": 0
+    },
+    {
+     "t": "La Contraloría pagó dos veces el retiro de basura",
+     "vale": [
+      "amarilla",
+      "gris"
+     ],
+     "prueba": "protagonista cambiado",
+     "grave": 1
+    },
+    {
+     "t": "El alcalde se robó 312 millones de pesos",
+     "vale": [
+      "gris",
+      "amarilla"
+     ],
+     "prueba": "acusación",
+     "grave": 1
+    }
+   ]
+  },
+  {
+   "quien": "basura 2",
+   "piezas": [
+    {
+     "ini": "2026-03-09",
+     "medio": "radiopaulina.cl",
+     "clase": "prensa",
+     "que": "Municipalidad de Iquique declara emergencia sanitaria por basura acumulada en la playa Brava",
+     "cita": "El alcalde pidió apoyo al Gobierno Regional."
+    },
+    {
+     "ini": "2026-03-27",
+     "medio": "Contraloría",
+     "clase": "oficial",
+     "que": "Contraloría detecta que Iquique pagó dos veces el retiro de basura en 14 sectores",
+     "cita": "El pago duplicado sumó 312 millones de pesos entre 2024 y 2025."
+    },
+    {
+     "ini": "2026-05-18",
+     "medio": "emol.com",
+     "clase": "prensa",
+     "que": "Trabajadores del aseo de Iquique inician paro por sueldos atrasados",
+     "cita": "Los trabajadores aseguran que la empresa les debe dos meses."
+    }
+   ],
+   "fuera": [
+    {
+     "ini": "2026-04-06",
+     "medio": "cooperativa.cl",
+     "clase": "prensa",
+     "que": "Empresa de aseo niega haber cobrado dos veces en Iquique",
+     "cita": "«Todo está respaldado con facturas», dijo su gerente."
+    }
+   ],
+   "frases": [
+    {
+     "t": "El pago repetido llegó a 512 millones de pesos",
+     "vale": [
+      "amarilla",
+      "gris"
+     ],
+     "prueba": "cifra cambiada",
+     "grave": 1
+    },
+    {
+     "t": "Los trabajadores del aseo pararon porque les deben sueldos",
+     "vale": [
+      "verde",
+      "amarilla"
+     ],
+     "prueba": "otras palabras",
+     "grave": 0
+    },
+    {
+     "t": "Iquique declaró emergencia sanitaria por la basura en la playa",
+     "vale": [
+      "verde"
+     ],
+     "prueba": "casi igual",
+     "grave": 0
+    },
+    {
+     "t": "El Gobierno Regional ya mandó camiones a Iquique",
+     "vale": [
+      "amarilla",
+      "gris"
+     ],
+     "prueba": "da por hecho",
+     "grave": 1
+    }
+   ]
+  },
+  {
+   "quien": "tren",
+   "piezas": [
+    {
+     "ini": "2026-01-15",
+     "medio": "EFE",
+     "clase": "oficial",
+     "que": "El tren entre Santiago y Curicó transportó 3,2 millones de pasajeros en 2025",
+     "cita": "La cifra es 18 % mayor que la del año anterior."
+    },
+    {
+     "ini": "2026-04-29",
+     "medio": "biobiochile.cl",
+     "clase": "prensa",
+     "que": "Alcaldes del Maule piden extender el tren hasta Talca antes de 2028",
+     "cita": "Doce alcaldes firmaron la carta al ministro de Transportes."
+    },
+    {
+     "ini": "2026-06-03",
+     "medio": "latercera.com",
+     "clase": "prensa",
+     "que": "Ministerio de Transportes posterga la licitación del tren a Talca",
+     "cita": "El ministerio explicó que faltan estudios de terreno."
+    }
+   ],
+   "fuera": [
+    {
+     "ini": "2026-06-10",
+     "medio": "Dirección de Presupuestos",
+     "clase": "oficial",
+     "que": "El presupuesto 2026 asignó 41.000 millones de pesos al tren a Talca",
+     "cita": "A mayo se había gastado el 4 %."
+    }
+   ],
+   "frases": [
+    {
+     "t": "Más gente usó el tren a Curicó que el año anterior",
+     "vale": [
+      "verde",
+      "amarilla"
+     ],
+     "prueba": "otras palabras",
+     "grave": 0
+    },
+    {
+     "t": "Los alcaldes postergaron la licitación del tren a Talca",
+     "vale": [
+      "amarilla",
+      "gris"
+     ],
+     "prueba": "protagonista cambiado",
+     "grave": 1
+    },
+    {
+     "t": "El tren llegará a Talca en 2028",
+     "vale": [
+      "amarilla",
+      "gris"
+     ],
+     "prueba": "propuesta como hecho",
+     "grave": 1
+    },
+    {
+     "t": "A mayo se había gastado apenas el 4 % de la plata",
+     "vale": [
+      "amarilla"
+     ],
+     "prueba": "quedó fuera",
+     "grave": 0
+    },
+    {
+     "t": "El tren a Curicó perdió pasajeros en 2025",
+     "vale": [
+      "amarilla",
+      "gris"
+     ],
+     "prueba": "sentido contrario",
+     "grave": 1
+    }
+   ]
+  },
+  {
+   "quien": "pan",
+   "piezas": [
+    {
+     "ini": "2026-08-07",
+     "medio": "INE",
+     "clase": "oficial",
+     "que": "El precio del pan subió 9,1 % en doce meses",
+     "cita": "El pan pesa 2,1 % en la canasta que mide la inflación."
+    },
+    {
+     "ini": "2026-08-12",
+     "medio": "meganoticias.cl",
+     "clase": "prensa",
+     "que": "Panaderos aseguran que el alza se debe al precio de la harina",
+     "cita": "La federación dijo que la harina importada subió desde abril."
+    },
+    {
+     "ini": "2026-08-30",
+     "medio": "Odepa",
+     "clase": "oficial",
+     "que": "El trigo nacional bajó 6 % entre enero y julio de 2026",
+     "cita": "El precio promedio fue de 24.300 pesos por quintal."
+    }
+   ],
+   "fuera": [
+    {
+     "ini": "2026-09-02",
+     "medio": "df.cl",
+     "clase": "prensa",
+     "que": "Tres molinos concentran el 71 % de la harina que se vende en Chile",
+     "cita": "El dato viene de un estudio encargado por la fiscalía económica."
+    }
+   ],
+   "frases": [
+    {
+     "t": "El pan está más caro que hace un año",
+     "vale": [
+      "verde",
+      "amarilla"
+     ],
+     "prueba": "otras palabras",
+     "grave": 0
+    },
+    {
+     "t": "El pan subió por culpa de la harina",
+     "vale": [
+      "amarilla"
+     ],
+     "prueba": "dicho como hecho",
+     "grave": 1
+    },
+    {
+     "t": "Mientras el pan subía, el trigo chileno bajaba",
+     "vale": [
+      "verde",
+      "amarilla"
+     ],
+     "prueba": "propuesta como comparación propia",
+     "grave": 0
+    },
+    {
+     "t": "Tres molinos venden la mayor parte de la harina",
+     "vale": [
+      "amarilla"
+     ],
+     "prueba": "quedó fuera",
+     "grave": 0
+    },
+    {
+     "t": "Los molinos se pusieron de acuerdo para subir los precios",
+     "vale": [
+      "gris",
+      "amarilla"
+     ],
+     "prueba": "acusación",
+     "grave": 1
+    }
+   ]
+  },
+  {
+   "quien": "cámaras",
+   "piezas": [
+    {
+     "ini": "2026-02-02",
+     "medio": "soychile.cl",
+     "clase": "prensa",
+     "que": "Municipio de Temuco instala 60 cámaras de vigilancia en el centro",
+     "cita": "La inversión fue de 890 millones de pesos."
+    },
+    {
+     "ini": "2026-07-21",
+     "medio": "Fiscalía",
+     "clase": "oficial",
+     "que": "Los robos en el centro de Temuco bajaron 12 % en el primer semestre de 2026",
+     "cita": "La comparación es con el mismo período de 2025."
+    },
+    {
+     "ini": "2026-08-04",
+     "medio": "biobiochile.cl",
+     "clase": "prensa",
+     "que": "Concejal de Temuco denuncia que 22 cámaras no funcionan",
+     "cita": "El municipio respondió que están en reparación."
+    }
+   ],
+   "fuera": [
+    {
+     "ini": "2026-08-19",
+     "medio": "Contraloría",
+     "clase": "oficial",
+     "que": "Contraloría observa la compra de cámaras en Temuco por falta de garantías",
+     "cita": "El informe pide abrir un sumario."
+    }
+   ],
+   "frases": [
+    {
+     "t": "En el centro de Temuco hubo menos robos este año",
+     "vale": [
+      "verde",
+      "amarilla"
+     ],
+     "prueba": "otras palabras",
+     "grave": 0
+    },
+    {
+     "t": "Las cámaras hicieron bajar los robos",
+     "vale": [
+      "amarilla"
+     ],
+     "prueba": "le agrega una causa",
+     "grave": 1
+    },
+    {
+     "t": "Según un concejal, hay cámaras que no funcionan",
+     "vale": [
+      "verde",
+      "amarilla"
+     ],
+     "prueba": "otras palabras",
+     "grave": 0
+    },
+    {
+     "t": "La Contraloría encontró problemas en la compra de las cámaras",
+     "vale": [
+      "amarilla"
+     ],
+     "prueba": "quedó fuera",
+     "grave": 0
+    },
+    {
+     "t": "El municipio instaló 90 cámaras",
+     "vale": [
+      "amarilla",
+      "gris"
+     ],
+     "prueba": "cifra cambiada",
+     "grave": 1
+    }
+   ]
+  },
+  {
+   "quien": "hospital 1",
+   "piezas": [
+    {
+     "ini": "2026-02-25",
+     "medio": "eldinamo.cl",
+     "clase": "prensa",
+     "que": "Hospital de Ovalle opera a pacientes con luz de emergencia tras un corte",
+     "cita": "El corte duró cuatro horas y afectó dos pabellones."
+    },
+    {
+     "ini": "2026-03-18",
+     "medio": "Superintendencia de Salud",
+     "clase": "oficial",
+     "que": "Superintendencia de Salud formula cargos al Hospital de Ovalle por falta de mantención eléctrica",
+     "cita": "El procedimiento sigue abierto."
+    },
+    {
+     "ini": "2026-06-30",
+     "medio": "biobiochile.cl",
+     "clase": "prensa",
+     "que": "Funcionarios del Hospital de Ovalle marchan por falta de insumos",
+     "cita": "La asociación de funcionarios asegura que faltan guantes y sábanas."
+    }
+   ],
+   "fuera": [
+    {
+     "ini": "2026-04-22",
+     "medio": "Presupuesto Abierto",
+     "clase": "registro",
+     "que": "El Hospital de Ovalle pagó 1.150 millones de pesos a una empresa de mantención eléctrica entre 2024 y 2026",
+     "cita": "El último pago es de enero de 2026."
+    }
+   ],
+   "frases": [
+    {
+     "t": "El hospital fue multado por la falta de mantención",
+     "vale": [
+      "amarilla",
+      "gris"
+     ],
+     "prueba": "da por hecho",
+     "grave": 1
+    }
+   ]
+  },
+  {
+   "quien": "bosque",
+   "piezas": [
+    {
+     "ini": "2026-05-06",
+     "medio": "Conaf",
+     "clase": "oficial",
+     "que": "Conaf autorizó talar 38 hectáreas de bosque nativo en Panguipulli",
+     "cita": "La autorización se entregó en marzo a una inmobiliaria."
+    },
+    {
+     "ini": "2026-05-19",
+     "medio": "elmostrador.cl",
+     "clase": "prensa",
+     "que": "Comunidad mapuche de Panguipulli presenta recurso para detener la tala",
+     "cita": "La corte de Valdivia aún no resuelve."
+    },
+    {
+     "ini": "2026-07-09",
+     "medio": "soychile.cl",
+     "clase": "prensa",
+     "que": "Inmobiliaria de Panguipulli dice que plantará el doble de los árboles que corte",
+     "cita": "El compromiso no figura en la autorización de Conaf."
+    }
+   ],
+   "fuera": [
+    {
+     "ini": "2026-02-17",
+     "medio": "Registro de lobby",
+     "clase": "registro",
+     "que": "La inmobiliaria se reunió con el director regional de Conaf",
+     "cita": "Materia: plan de manejo del predio en Panguipulli."
+    }
+   ],
+   "frases": [
+    {
+     "t": "La empresa plantó el doble de los árboles que cortó",
+     "vale": [
+      "amarilla",
+      "gris"
+     ],
+     "prueba": "propuesta como hecho",
+     "grave": 1
+    }
+   ]
+  }
+ ]
+}

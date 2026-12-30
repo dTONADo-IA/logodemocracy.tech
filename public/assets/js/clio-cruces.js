@@ -79,11 +79,26 @@
   var SENTIDO = { favor: 'A favor', contra: 'En contra' }, DECISION = { sostiene: 'Con lo que encontré, mi hipótesis se sostiene por ahora.', cae: 'Con lo que encontré, mi hipótesis no se sostiene.', falta: 'Con lo que encontré, todavía no puedo decidir si mi hipótesis es correcta.' };
   function punto(s) { return /[.!?…]$/.test(s) ? s : s + '.'; }
   // Textos para compartir, en español. d: { tema, hip, decision, ia, hallazgos: [{ t, s, u: [] }], falta: [] }. Cada hallazgo lleva sus enlaces.
+  // El cruce: abre la pregunta, siguen la noticia y la base de datos, y después lo que aparece al juntarlas. Lo mismo en los tres formatos.
+  function conCruce(formato, d, K, firma, rot) {
+    var sinPunto = function (t) { return String(t).replace(/[.\s]+$/, ''); }, N = sinPunto(K.noticia.t) + ' (' + K.noticia.f + ').', B = sinPunto(K.base.t) + ' (' + K.base.f + ').', p = String(K.pregunta || '').trim(), F = [], suma = function (u) { if (u && F.indexOf(u) < 0) F.push(u); }, quien = K.quien ? 'Podría responderla: ' + punto(K.quien) : '', hip = punto(d.hip), falta = d.falta.map(punto);
+    [K.noticia.u, K.base.u].forEach(suma);
+    if (formato === 'hilo') {
+      var ps = [p + ' Abro hilo.', 'La noticia: ' + N + (K.noticia.u ? ' ' + K.noticia.u : ''), 'La base de datos: ' + B + (K.base.u ? ' ' + K.base.u : ''), 'Lo que aparece al juntarlas: ' + punto(K.junta) + ' ' + DOS, rot + ': ' + punto(corta(d.hip, 230)), 'Lo que no se sabe: ' + falta.join(' '), [p, quien].filter(Boolean).join(' '), firma];
+      return ps.map(function (x, k) { return (k + 1) + '/' + ps.length + ' ' + x; }).join('\n\n') + '\n';
+    }
+    var L = formato === 'video'
+      ? ['GUION: ' + d.tema, '', 'Duración aproximada: 1 minuto', '', '[0:00] Gancho', p, '', '[0:06] La noticia', N, '', '[0:18] La base de datos', B, '', '[0:30] Lo que aparece al juntarlas', punto(K.junta), DOS, '', '[0:42] ' + rot, hip, '', '[0:52] Cierre', [p, quien].filter(Boolean).join(' ')]
+      : [p, '', 'LA NOTICIA', N, '', 'LA BASE DE DATOS', B, '', 'LO QUE APARECE AL JUNTARLAS', punto(K.junta), DOS, '', rot, hip].concat(quien ? ['', quien] : []);
+    L.push('', 'Lo que no se sabe'); falta.forEach(function (x) { L.push('• ' + x); }); (d.hallazgos || []).forEach(function (x) { (x.u || []).forEach(suma); });
+    return L.concat('', firma, '', 'Fuentes:', F).join('\n') + '\n';
+  }
   var DOS = 'Son dos hechos con su fecha: que estén cerca no prueba que uno causó el otro.';
   // Lo primero que se lee es el hallazgo que eligió la persona, no el nombre del tema.
   function texto(formato, d) {
     var L = [], fuentes = [], suma = function (u) { u.forEach(function (x) { if (x && fuentes.indexOf(x) < 0) fuentes.push(x); }); };
     var firma = d.firma || (d.ia ? FIRMA_IA : FIRMA), rot = d.rotulo || 'Mi hipótesis', dec = DECISION[d.decision] || '', con = function (x) { return (SENTIDO[x.s] ? SENTIDO[x.s] + ': ' : '') + punto(x.t); };
+    var K = d.gancho && d.gancho.cruce; if (K) return conCruce(formato, d, K, firma, rot);
     if (formato === 'hilo') {
       var ps = [d.gancho ? punto(d.gancho.t) + ' (Fuente: ' + d.gancho.f + ')' + (d.gancho.dos ? ' ' + DOS : '') + ' Abro hilo.' : punto(d.tema), rot + ': ' + punto(corta(d.hip, 230))];
       d.hallazgos.slice(0, 8).forEach(function (x) { ps.push(con({ t: corta(x.t, 240), s: x.s }) + ' ' + x.u.slice(0, 2).join(' ')); });

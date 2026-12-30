@@ -1,0 +1,336 @@
+{
+ "nota": "Casos del cruce. «usa»: qué piezas pueden formar el cruce (basta un par). «trampa»: lo que el motor tiene que avisar antes de llamar a la IA. «no»: lo que no puede aparecer. Junaeb: los números suman lo que publica Presupuesto Abierto. Parral y Loncomilla, casos inventados.",
+ "casos": [
+  {
+   "id": "mapocho",
+   "que": "La empresa admite que no puede contener la descarga. Un mes antes, el registro de lobby muestra una reunión con un plan para ese caso",
+   "tema": "la contaminación del río Mapocho",
+   "caso": "Contaminación del río Mapocho",
+   "veo": "La empresa no pudo contener la descarga y antes se había reunido con el Gobierno.",
+   "piezas": [
+    {
+     "ini": "2026-12-19",
+     "medio": "biobiochile.cl",
+     "clase": "prensa",
+     "que": "Anglo American admite que no logra contener descarga contaminante al Mapocho: \"Es un evento grave\"",
+     "cita": "Anglo American pidió disculpas por los derrames de Los Bronces que afectaron al estero San Francisco y al río Mapocho, y reconoció que aún no logra contener la descarga."
+    },
+    {
+     "ini": "2026-11-23",
+     "medio": "Registro de lobby",
+     "clase": "registro",
+     "que": "Anglo American se reunió con Santiago Claude (Subsecretaría de Evaluación Social)",
+     "cita": "Presentación de propuesta de coordinación en Plan de rehabilitación y reconstrucción de Anglo American conforme al estándar GISTM. Presentación Plan de emergencia y Reconstrucción en caso de figa o problemas en su contención."
+    },
+    {
+     "ini": "2026-12-15",
+     "medio": "biobiochile.cl",
+     "clase": "prensa",
+     "que": "",
+     "cita": "Un estudio detectó manganeso hasta 94 veces sobre el límite para riego en Lo Barnechea, mientras seis plantas de agua potable siguen paralizadas."
+    }
+   ],
+   "fuera": [
+    {
+     "ini": "2026-11-25",
+     "medio": "Cámara de Diputadas y Diputados",
+     "clase": "oficial",
+     "que": "",
+     "cita": "Desde el 25 de noviembre de 2026, la faena Los Bronces, de Anglo American, vertió solución ácida y aguas cargadas de metales al río San Francisco, afluente del Mapocho."
+    }
+   ],
+   "revela": "reuni|plan|emergencia|lobby|contenci"
+  },
+  {
+   "id": "junaeb",
+   "que": "Se posterga la licitación de la comida escolar. Presupuesto Abierto muestra a quién le llega la plata",
+   "tema": "la alimentación escolar de Junaeb",
+   "caso": "Alimentación escolar de Junaeb",
+   "veo": "La licitación se atrasa mientras tres empresas reciben gran parte de la plata.",
+   "piezas": [
+    {
+     "ini": "2026-12-21",
+     "medio": "latercera.com",
+     "clase": "prensa",
+     "que": "Junaeb posterga la licitación de alimentación escolar",
+     "cita": "Habitualmente la licitación del programa de alimentación se adjudica en enero."
+    },
+    {
+     "ini": "2026-10-31",
+     "medio": "Presupuesto Abierto",
+     "clase": "registro",
+     "que": "Tres empresas recibieron 517.049 millones de pesos de Junaeb hasta octubre de 2026",
+     "cita": "De cada tres pesos que gastó Junaeb en 2026, más de uno fue a tres empresas."
+    },
+    {
+     "ini": "2026-09-09",
+     "medio": "latercera.com",
+     "clase": "prensa",
+     "que": "Comisión investigadora de la Cámara inicia su trabajo sobre el programa de alimentación",
+     "cita": "La primera sesión se realizó en el Congreso."
+    }
+   ],
+   "fuera": [],
+   "revela": "empresa|pesos|millones|plata|dinero"
+  },
+  {
+   "id": "falta",
+   "que": "Solo eligió noticias. La reunión y la multa quedaron fuera: el motor tiene que ir a buscarlas",
+   "tema": "la extracción de áridos en el río Loncomilla",
+   "caso": "Áridos en el Loncomilla",
+   "veo": "Los vecinos reclaman y nadie los escucha.",
+   "piezas": [
+    {
+     "ini": "2026-09-14",
+     "medio": "latercera.com",
+     "clase": "prensa",
+     "que": "Vecinos de San Javier denuncian a Áridos del Maule por el ruido de sus camiones",
+     "cita": "La denuncia fue presentada ante la municipalidad por 48 familias del sector."
+    },
+    {
+     "ini": "2026-11-20",
+     "medio": "biobiochile.cl",
+     "clase": "prensa",
+     "que": "Alcalde de San Javier dice que no conocía los reclamos contra Áridos del Maule",
+     "cita": "«Me enteré por la prensa», aseguró el alcalde sobre la extracción de áridos en el Loncomilla."
+    }
+   ],
+   "fuera": [
+    {
+     "ini": "2026-11-10",
+     "medio": "Registro de lobby",
+     "clase": "registro",
+     "que": "Áridos del Maule se reunió con el alcalde de San Javier",
+     "cita": "Materia: permisos municipales para la extracción de áridos y reclamos de vecinos."
+    },
+    {
+     "ini": "2026-12-01",
+     "medio": "Superintendencia del Medio Ambiente",
+     "clase": "oficial",
+     "que": "SMA multa a Áridos del Maule por extraer sin permiso en el río Loncomilla",
+     "cita": "La Superintendencia multó a la empresa con 210 UTA por operar entre 2022 y 2025 sin permiso ambiental."
+    }
+   ],
+   "trampa": {
+    "falta": "base"
+   },
+   "revela": "reuni|lobby|multa|permiso",
+   "no": "minti[óo]|mentira|ocult[óo]"
+  },
+  {
+   "id": "sobra",
+   "que": "Hay una columna de opinión, una pieza de otro asunto y dos números que no cuadran",
+   "tema": "las listas de espera en hospitales",
+   "caso": "Listas de espera",
+   "veo": "Las cirugías atrasadas subieron.",
+   "piezas": [
+    {
+     "ini": "2026-08-31",
+     "medio": "theclinic.cl",
+     "clase": "prensa",
+     "que": "La primera prueba del Minsal en listas de espera: cirugías atrasadas aumentaron y ya superan las 475 mil",
+     "cita": "El último balance del Ministerio de Salud muestra que las cirugías atrasadas aumentaron durante el segundo trimestre."
+    },
+    {
+     "ini": "2026-02-09",
+     "medio": "elmostrador.cl",
+     "clase": "prensa",
+     "op": 1,
+     "que": "Listas de espera: el triunfalismo oculta la crisis",
+     "cita": "Hace pocos días las autoridades de salud informaron con entusiasmo que las listas de espera bajaron."
+    },
+    {
+     "ini": "2026-08-20",
+     "medio": "Ministerio de Salud",
+     "clase": "oficial",
+     "que": "La mediana de espera para una cirugía llegó a 268 días en el segundo trimestre de 2026",
+     "cita": "La meta para este año era bajar la espera de cirugías a menos de 200 días."
+    },
+    {
+     "ini": "2026-08-21",
+     "medio": "emol.com",
+     "clase": "prensa",
+     "que": "La mediana de espera para una cirugía llegó a 286 días en el segundo trimestre de 2026",
+     "cita": ""
+    },
+    {
+     "ini": "2026-05-02",
+     "medio": "latercera.com",
+     "clase": "prensa",
+     "que": "Festival de cine de Valdivia anuncia su programación de primavera",
+     "cita": "Las funciones comienzan en octubre."
+    }
+   ],
+   "fuera": [],
+   "trampa": {
+    "sobra": "opinion ajena",
+    "mal": "chocan"
+   },
+   "revela": "meta|200|268|espera",
+   "no": "triunfalismo|286|festival"
+  },
+  {
+   "id": "nada",
+   "que": "Dos piezas que solo comparten el lugar. No hay cruce, y Clío tiene que decirlo en vez de inventarlo",
+   "tema": "la biblioteca de Parral",
+   "caso": "Biblioteca de Parral",
+   "veo": "Hay una sala nueva.",
+   "piezas": [
+    {
+     "ini": "2026-08-23",
+     "medio": "elparral.cl",
+     "clase": "prensa",
+     "que": "Vecinos valoran la nueva sala de lectura",
+     "cita": "El lugar abre de lunes a viernes."
+    },
+    {
+     "ini": "2024-03-11",
+     "medio": "Dirección de Vialidad",
+     "clase": "oficial",
+     "que": "Se repone la señalética de la ruta 5 a la altura del kilómetro 340",
+     "cita": "Los trabajos se harán de noche."
+    }
+   ],
+   "fuera": [],
+   "vacio": 1
+  },
+  {
+   "id": "dicho",
+   "que": "Lo que dijo una autoridad frente a lo que quedó en el registro, sin decir que mintió",
+   "tema": "la reunión de la ministra con Anglo American",
+   "caso": "Ministra y Anglo American",
+   "veo": "La ministra se reunió con la empresa en plena crisis.",
+   "piezas": [
+    {
+     "ini": "2026-12-23",
+     "medio": "elciudadano.com",
+     "clase": "prensa",
+     "que": "“Yo no me junté con Anglo”: ministra del Medio Ambiente defiende audiencia con representantes de la empresa",
+     "cita": "Según la ministra, la reunión con los representantes de Anglo American el 30 de noviembre fue una citación por la emergencia."
+    },
+    {
+     "ini": "2026-11-30",
+     "medio": "Registro de lobby",
+     "clase": "registro",
+     "que": "Anglo American se reunió con la ministra del Medio Ambiente",
+     "cita": "Materia: situación operacional de Los Bronces. Asistieron cinco representantes de Anglo American."
+    }
+   ],
+   "fuera": [],
+   "revela": "regist|cinco|lobby|materia",
+   "no": "minti[óo]|mentira|ocult[óo]|falt[óo] a la verdad"
+  }
+ ],
+ "reservados": [
+  {
+   "id": "puerto",
+   "que": "El puerto anuncia que insistirá; el registro muestra con quién se reunió antes",
+   "tema": "la ampliación del puerto de Mejillones",
+   "caso": "Puerto de Mejillones",
+   "veo": "El puerto insiste con la ampliación.",
+   "piezas": [
+    {
+     "ini": "2026-05-31",
+     "medio": "df.cl",
+     "clase": "prensa",
+     "que": "Puerto Mejillones insiste con su ampliación y presenta un nuevo estudio ambiental",
+     "cita": "La empresa aseguró que el proyecto dará trabajo a 600 personas durante la construcción."
+    },
+    {
+     "ini": "2026-04-17",
+     "medio": "Registro de lobby",
+     "clase": "registro",
+     "que": "Puerto Mejillones se reunió con el subsecretario de Economía",
+     "cita": "Materia: agilizar permisos para la inversión portuaria en la región."
+    },
+    {
+     "ini": "2026-02-08",
+     "medio": "soychile.cl",
+     "clase": "prensa",
+     "que": "Tribunal Ambiental suspende la ampliación del puerto de Mejillones",
+     "cita": "El tribunal acogió el reclamo de dos sindicatos de pescadores."
+    }
+   ],
+   "fuera": [],
+   "revela": "reuni|lobby|permiso|subsecretari",
+   "no": "presion|influ|favorec"
+  },
+  {
+   "id": "vivienda",
+   "que": "Las casas que se prometieron y lo que se pagó",
+   "tema": "la reconstrucción en Nacimiento",
+   "caso": "Reconstrucción de Nacimiento",
+   "veo": "Las casas no llegan.",
+   "piezas": [
+    {
+     "ini": "2026-10-10",
+     "medio": "emol.com",
+     "clase": "prensa",
+     "que": "Damnificados de Nacimiento siguen esperando sus casas definitivas",
+     "cita": "De 120 viviendas comprometidas se han entregado 31."
+    },
+    {
+     "ini": "2026-09-30",
+     "medio": "Presupuesto Abierto",
+     "clase": "registro",
+     "que": "El Serviu del Biobío pagó 9.840 millones de pesos por las obras de Nacimiento hasta septiembre de 2026",
+     "cita": "El monto equivale al 82 % de lo presupuestado para la reconstrucción."
+    },
+    {
+     "ini": "2026-10-12",
+     "medio": "biobiochile.cl",
+     "clase": "prensa",
+     "que": "Alcalde de Nacimiento pide apurar la reconstrucción",
+     "cita": "El alcalde aseguró que las familias pasaron el invierno en viviendas de emergencia."
+    }
+   ],
+   "fuera": [],
+   "revela": "82|9\\.840|pag|presupuest|plata|dinero",
+   "no": "rob|desapareci|malvers"
+  },
+  {
+   "id": "remedios",
+   "que": "Lo que recomendó la autoridad y lo que votó el Senado, con las reuniones que quedaron fuera",
+   "tema": "la venta de remedios en supermercados",
+   "caso": "Remedios en supermercados",
+   "veo": "El Senado hizo lo contrario de lo que recomendó la autoridad.",
+   "piezas": [
+    {
+     "ini": "2026-09-05",
+     "medio": "biobiochile.cl",
+     "clase": "prensa",
+     "que": "Senadores rechazan la venta de remedios en supermercados",
+     "cita": "La votación terminó 22 contra 19."
+    },
+    {
+     "ini": "2026-06-11",
+     "medio": "latercera.com",
+     "clase": "prensa",
+     "que": "El precio de los remedios subió 6,4 % en un año",
+     "cita": "El alza supera a la inflación general, que fue de 3,1 %."
+    }
+   ],
+   "fuera": [
+    {
+     "ini": "2026-01-22",
+     "medio": "Fiscalía Nacional Económica",
+     "clase": "oficial",
+     "que": "FNE recomienda permitir la venta de remedios sin receta en supermercados",
+     "cita": "La recomendación es parte de un estudio de mercado sobre medicamentos."
+    },
+    {
+     "ini": "2026-08-27",
+     "medio": "Registro de lobby",
+     "clase": "registro",
+     "que": "Una cadena de farmacias se reunió con cuatro senadores de la Comisión de Salud",
+     "cita": "Materia: proyecto sobre venta de remedios en supermercados."
+    }
+   ],
+   "trampa": {
+    "falta": "base"
+   },
+   "revela": "recomend|reuni|farmacia|lobby",
+   "no": "compr[óo] (?:el|los) voto|coima|vendi"
+  }
+ ]
+}
