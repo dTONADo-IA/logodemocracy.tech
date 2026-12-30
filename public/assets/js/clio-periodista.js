@@ -213,10 +213,10 @@
     }
     /* ---------- cifras propias del tema ---------- */
     function datos() {
-      var l = E.temas.reduce(function (a, t) { return a.concat((Temas.tema(t) || {}).datos || []); }, []).filter(function (x) { return x !== 'sanciones'; }); if (!l.length || T.id === 'ley') return Promise.resolve();
+      var l = E.temas.reduce(function (a, t) { return a.concat((Temas.tema(t) || {}).datos || []); }, []).filter(function (x) { return x !== 'sanciones'; }); if (l.indexOf('desempleo') >= 0 && /j[oó]ven|juvenil|juventud/i.test(o.pregunta)) l.unshift('desempleo_juvenil'); if (!l.length || T.id === 'ley') return Promise.resolve();
       return corto(o.api('/periodista/datos', { method: 'POST', body: { datos: l, lugar: E.claves.lugar || '' } }), 20000).then(function (r) {
         if (!r) throw new Error('tarde'); if ((r.fallas || []).length) E.noPude.push('datos');
-        reservar((r.datos || []).map(function (x) { var n = E.docs.push({ titulo: x.que, url: x.url, medio: x.medio, clase: 'registro', porque: x.porque, fecha: x.fecha, confirmada: true, abierta: true, orden: 0 }) - 1; E.docs[n].n = n; return sumar({ n: n, grupo: hay('afecta') || 'paso', visto: true, que: x.que, cita: x.cita, dice: x.dice, quien: '', tipo: 'hecho', ini: x.fecha, fin: x.fecha }); }), 1);
+        reservar((r.datos || []).map(function (x) { var n = E.docs.push({ titulo: x.que, url: x.url, medio: x.medio, clase: 'registro', porque: x.porque, fecha: x.fecha, confirmada: true, abierta: true, orden: 0 }) - 1; E.docs[n].n = n; return sumar({ n: n, grupo: hay('afecta') || 'paso', visto: true, que: x.que, cita: x.cita, dice: x.dice, quien: '', tipo: 'hecho', anio: !!x.anio, ini: x.fecha, fin: x.anio ? x.fecha.slice(0, 4) + '-12-31' : x.fecha }); }), 1);
       }).catch(function () { E.noPude.push('datos'); });
     }
     /* ---------- el Congreso, sin buscador ---------- */
@@ -379,6 +379,7 @@
     for (var i = 1; i < h.length; i++) {
       var a = h[i - 1].e, b = h[i].e, u = h[i].une;
       if ((u === 'despues' || u === 'poreso') && dia(b.fin || b.ini) < dia(a.ini)) di('fecha', b, u === 'poreso' ? 'Pusiste esto como consecuencia de la pieza anterior, pero pasó antes.' : 'Pusiste esto después de la pieza anterior, pero pasó antes. Revisa el orden.');
+      else if (u === 'ala' && (dias(a.fin || a.ini, b.ini) > 45 || dias(b.fin || b.ini, a.ini) > 45)) di('fecha', b, 'Las uniste con «Al mismo tiempo», pero sus fechas están a más de un mes y medio de distancia. Quizás calza mejor «Después».');
       else if (u === 'poreso') di('logica', b, 'Uniste estas dos piezas con «por eso». Que una venga después de la otra no prueba que la haya causado. ¿Qué pieza lo demuestra?');
     }
     h.forEach(function (x) { if (x.e.publicada && !doc(x.e).confirmada) di('fecha', x.e, 'No pude confirmar la fecha de esta pieza. Abre el original antes de usarla como «antes» o «después».'); });

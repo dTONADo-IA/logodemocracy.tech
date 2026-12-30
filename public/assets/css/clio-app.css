@@ -597,13 +597,14 @@ ul.cr-fu { display: flex; flex-wrap: wrap; gap: 4px 18px; font-size: 15px; }
 .pe-unec { margin-inline-start: 18px; padding: 12px 0 12px 14px; border-inline-start: 3px dotted var(--ld-muted); }
 .pe-unec .pe-une { margin: 0; padding: 0; border: 0; } .ca .pe-unec p { margin: 0 0 6px; } .ca .pe-unec .pe-unex { margin: 8px 0 0; font-size: 16px; line-height: 1.45; } .pe-unex:empty { display: none; }
 /* Sigue donde quedaste */
-.pe-sigue { margin: 20px 0 34px; }
-.md-main .document-content .pe-sigue ul, .pe-sigue ul { list-style: none; display: grid; gap: 10px; margin: 12px 0; padding: 0; }
-.pe-sigue li { display: flex; align-items: center; gap: 10px; margin: 0; border: 1px solid var(--ld-border); border-inline-start: 8px solid var(--ld-verde); background: var(--ld-surface); }
-.pe-sigue li a { flex: 1; min-width: 0; padding: 14px; color: var(--ld-text); text-decoration: none; overflow-wrap: anywhere; }
-.pe-sigue li a > b { display: block; font-size: 19px; line-height: 1.3; } .pe-sigue li a > span { display: block; margin-top: 4px; font-size: 15px; color: var(--ld-muted); }
-.pe-sigue li a:hover > b { text-decoration: underline; text-underline-offset: 3px; }
-.pe-sigue li button { flex: none; max-width: 104px; min-height: 48px; padding: 0 12px; }
+.cl-cab:has(+ .cl-portada) { margin-bottom: 0; } .cl-portada .cf { padding: 36px 0 40px; }
+.pe-sigue > .cl-w > .clio-btn { margin-top: 4px; }
+.md-main .document-content .pe-sigue ul, .pe-sigue ul, .md-main .document-content .pe-lista, .pe-lista { list-style: none; display: grid; gap: 10px; margin: 12px 0; padding: 0; }
+.pe-sigue li, .pe-lista li { display: flex; align-items: center; gap: 10px; margin: 0; border: 1px solid var(--ld-border); border-inline-start: 8px solid var(--ld-verde); background: var(--ld-surface); }
+.pe-sigue li a, .pe-lista li a { flex: 1; min-width: 0; padding: 14px; color: var(--ld-text); text-decoration: none; overflow-wrap: anywhere; }
+.pe-sigue li a > b, .pe-lista li a > b { display: block; font-size: 19px; line-height: 1.3; } .pe-sigue li a > span, .pe-lista li a > span { display: block; margin-top: 4px; font-size: 15px; color: var(--ld-muted); }
+.pe-sigue li a:hover > b, .pe-lista li a:hover > b { text-decoration: underline; text-underline-offset: 3px; }
+.pe-sigue li button, .pe-lista li button { flex: none; max-width: 104px; min-height: 48px; padding: 0 12px; }
 /* Cómo funciona: franjas de color, como la portada del sitio */
 .cm-volver { display: inline-flex; align-items: center; min-height: 44px; color: inherit; text-decoration: none; }
 .md-main .document-content .cf, .cf { margin: 0; } .cl-cab:has(+ .cf) { margin-bottom: 0; }
@@ -675,3 +676,15 @@ ul.cr-fu { display: flex; flex-wrap: wrap; gap: 4px 18px; font-size: 15px; }
 .op-r > b { display: block; margin-bottom: 8px; } .op-r .ca-actions { display: flex; }
 .op-e { display: block; margin: 12px 0; line-height: 1.45; overflow-wrap: anywhere; }
 .pe-foda li .op-r button { display: inline-flex; min-height: 44px; }
+
+/* Portada: cada sección con su fondo. Los colores de franja son los mismos en los cinco estilos; las tarjetas toman los del estilo. */
+.cf.pe-sigue li, .cf.pe-sigue li a:not(.clio-btn), .cf.pe-sigue li b { color: var(--ld-text); }
+.cf.pe-sigue li a > span { color: var(--ld-muted); }
+.cf.pe-sigue p { font-size: 16px; } .cf.pe-sigue .ca-muted { color: var(--kt); }
+.cf.ca-pub .ca-list { border-color: var(--kt); margin-bottom: 0; } .cf.ca-pub .ca-item { color: var(--kt) !important; border-color: var(--kt); padding-inline: 0; }
+.cf.ca-pub .ca-item-m, .cf.ca-pub label { color: var(--kt); } .cf.ca-pub a.ca-item:hover { background: transparent; } .cf.ca-pub a.ca-item:hover .ca-item-t { text-decoration: underline; text-underline-offset: 3px; }
+.ca-mia { display: flex; align-items: center; gap: 10px; border-top: 1px solid var(--ld-border); } .ca-mia > .ca-item { flex: 1; min-width: 0; border-top: 0 !important; overflow-wrap: anywhere; }
+.ca-mia > button { flex: none; max-width: 110px; min-height: 48px; padding: 0 12px; } .cf.ca-pub .ca-mia { border-color: var(--kt); } .cf.ca-pub .ca-mia > button { background: var(--ld-blanco); color: var(--ld-tinta); border-color: var(--ld-tinta); }
+.cm-reglas li b { font-weight: 700; } .cm-foda section { padding: 20px 18px 24px; } .cf .cm-foda h3 { margin: 0 0 8px; font: 800 25px/1.15 var(--ld-ti); letter-spacing: -.02em; color: var(--kt); } .cf .cm-foda p { margin: 0; color: var(--kt); font-size: 17px; line-height: 1.45; }
+.cl-portada .cf .cl-w > .clio-btn, .cl-portada .cf .cl-w > p > .clio-btn { border-color: var(--kt); color: var(--kt); background: transparent; }
+.cf.ca-pub .ca-list > li:first-child .ca-item { border-top-color: var(--kt); } .cf.pe-sigue .cl-w > .ca-muted { margin-top: 14px; }

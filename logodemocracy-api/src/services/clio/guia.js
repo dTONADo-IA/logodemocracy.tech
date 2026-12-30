@@ -58,7 +58,7 @@ const PROPIAS = [[/r[ií]o(?![a-z])|lago|agua|sequ[ií]a|humedal/i, 'aguas'], [/
 function ordenarFuentes(preguntas, inquietud, pais) {
   if (PAISES.de(pais) !== PAISES.BASE) return preguntas; const propias = PROPIAS.filter(x => x[0].test(inquietud)).map(x => x[1]);
   return preguntas.map((p, i) => {
-    let f = [...new Set(p.fuentes)]; const ley = /ley(?:es)?(?![a-z])|norma|reglament/i.test(p.texto), quien = /organismo|control|fiscaliz|responsable|autoridad|sancion|multa/i.test(p.texto);
+    let f = [...new Set(p.fuentes)].filter(x => x !== 'cifras' || propias.includes('cifras')); /* el catastro de campamentos no dice nada del agua rural */ const ley = /ley(?:es)?(?![a-z])|norma|reglament/i.test(p.texto), quien = /organismo|control|fiscaliz|responsable|autoridad|sancion|multa/i.test(p.texto);
     // Cada pregunta parte con al menos una fuente dura. Las propias del tema se reparten: la primera pregunta lleva la primera, y así.
     const extra = ley ? ['leychile', 'leyes'] : propias.length ? [propias[i % propias.length]].concat(/sancion|multa/i.test(p.texto) && propias.includes('snifa') ? ['snifa'] : []) : []; if (quien) extra.push('contraloria');
     f = [...new Set(extra.concat(f))]; if (!f.some(esDura)) f.unshift('oficiales'); return { ...p, fuentes: f.sort((a, b) => dura(a) - dura(b)).filter((x, n, z) => n < 5 || x === 'prensa' && z.length <= 6).slice(0, 6) };
@@ -75,6 +75,7 @@ const BASE = [
 ];
 // Las mismas preguntas con las fuentes que sirven en cualquier país.
 const BASE_MUNDO = [['w_noticias', 'w_oficial'], ['w_noticias', 'w_datos'], ['w_noticias', 'w_datos'], ['w_oficial', 'w_noticias'], ['w_constitucion', 'w_parlamento', 'w_oficial'], ['w_oficial', 'w_noticias']];
+const baseDe = (inquietud, pais) => ordenarFuentes(preguntasBase(pais), inquietud, pais);
 const preguntasBase = pais => { const ids = fuentesPara(pais).map(f => f.id); return BASE.map((p, i) => ({ id: 'q' + (i + 1), texto: p.texto, fuentes: (PAISES.de(pais) === PAISES.BASE ? p.fuentes : BASE_MUNDO[i]).filter(f => ids.includes(f)) })); };
 
 const limpio = (s, n) => String(s == null ? '' : s).replace(/\s+/g, ' ').trim().slice(0, n);
@@ -112,7 +113,7 @@ function sistema(pais) {
   return `Ayudas a una persona ${chile ? 'en Chile a investigar algo que le inquieta' : `a investigar algo que le inquieta de este país: ${lugar}`}, usando fuentes públicas. Tu ÚNICA tarea es proponer preguntas simples y decir en qué fuente se podría buscar cada respuesta.
 
 Reglas que no puedes romper:
-1. Propón entre 5 y 6 preguntas cortas, abiertas y comprobables, en palabras que entienda cualquiera. Ordénalas de lo más básico a lo más específico: qué ocurre, desde cuándo, a quién afecta, quién debe controlarlo, qué dicen las normas, qué se ha sancionado.
+1. Propón entre 5 y 6 preguntas cortas, abiertas y comprobables, en palabras que entienda cualquiera. Ordénalas de lo más básico a lo más específico: qué ocurre, desde cuándo, a quién afecta, quién debe controlarlo, qué dicen las normas, qué se ha sancionado. Pregunta por sanciones o multas solo si alguien puede haber incumplido una regla: por el desempleo o la pobreza no se multa a nadie; ahí pregunta qué se está haciendo.
 2. No respondas las preguntas. No entregues datos, cifras, fechas ni causas: no los sabes.
 3. No nombres personas, empresas ni instituciones que la persona no haya nombrado. Escribe «el organismo a cargo» o «las empresas de la zona». No insinúes culpas ni des nada por probado.
 4. Usa solo estas fuentes, por su id exacto, de 2 a 4 por pregunta.${chile ? ' Parte por las más duras: registros y cifras oficiales («estadisticas», «cifras», «leychile», «leyes», «lobby», «contraloria»), «pagos» y «compras» si hay plata pública, «snifa» y «aguas» si el tema es ambiental. Después «oficiales» y «estudios». «prensa» va al final y nunca sola' : ' No menciones leyes, organismos ni datos de Chile'}:
@@ -140,4 +141,4 @@ function proponer(inquietud, pais) {
     mensajes: [{ role: 'system', content: idiomaIA.agregarAlSistema(sistema(pais)) }, { role: 'user', content: inquietud }] });
 }
 
-module.exports = { DUREZA, esDura, _ordenarFuentes: ordenarFuentes, FUENTES, FUENTES_MUNDO, PAISES, fuentesPara, preguntasBase, validarGuia, proponer, limpio, nombraANuevos, _leerPropuesta: leerPropuesta, _sistema: sistema };
+module.exports = { baseDe, DUREZA, esDura, _ordenarFuentes: ordenarFuentes, FUENTES, FUENTES_MUNDO, PAISES, fuentesPara, preguntasBase, validarGuia, proponer, limpio, nombraANuevos, _leerPropuesta: leerPropuesta, _sistema: sistema };

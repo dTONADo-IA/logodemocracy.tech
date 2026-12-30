@@ -37,6 +37,14 @@ Responde SOLO con JSON: {"elige":{"id de la pregunta":["E1"]},"sospecha":{"id":"
     const s = j.sospecha || {}, hay = P.some(x => x.alternativas.some(a => a.id === String(s.id))); return n > 1 && c.length > 30 ? { elige, sospecha: hay && limpio(s.texto, 200).length > 8 ? { id: String(s.id), texto: limpio(s.texto, 200) } : null, conclusion: c } : null;
   }, 1100);
 }
+// Cómo une la persona sus piezas en el puzzle, con los mismos cuatro botones de la pantalla.
+const UNE = ['despues', 'ala', 'pero', 'poreso'];
+function unir(b) {
+  const yo = quien(b), H = lista(b.hilo, 8).map(x => ({ id: limpio(x && x.id, 8), texto: limpio(x && x.texto, 260) })).filter(x => x.id && x.texto); if (H.length < 2) throw mal('Faltan piezas.');
+  return pedir('ensayo_unir', `Haces de una persona común de Chile que arma un puzzle con piezas de una investigación. ${yo}
+Entre cada pieza y la anterior eliges un botón: "despues" (pasó más tarde), "ala" (al mismo tiempo), "pero" (una contradice a la otra o la pone en duda) o "poreso" (una causó la otra). Elige como lo haría esa persona, y usa más de uno distinto si calza.
+Responde SOLO con JSON, desde la segunda pieza: {"une":{"E2":"despues","E3":"pero"}}`, `Tema: ${limpio(b.tema, 300)}\n${H.map((x, i) => `${i + 1}. ${x.id}: ${x.texto}`).join('\n')}`, j => (j && j.une && typeof j.une === 'object' ? { une: Object.fromEntries(H.slice(1).map(x => [x.id, UNE.includes(String(j.une[x.id])) ? String(j.une[x.id]) : 'despues'])) } : null), 400);
+}
 function buscar(b) {
   const yo = quien(b), P = lista(b.preguntas, 8).map(x => ({ id: limpio(x && x.id, 20), texto: limpio(x && x.texto, 240), fuentes: lista(x && x.fuentes, 6).map(f => limpio(f, 20)) })).filter(x => x.id && x.fuentes.length), n = Math.max(1, Math.min(4, parseInt(b.cuantas, 10) || 3)); if (!P.length) throw mal('Faltan preguntas.');
   return pedir('ensayo_buscar', `Haces de una persona común de Chile que investiga un tema en una página web. ${yo}
@@ -48,7 +56,7 @@ Responde SOLO con JSON: {"busquedas":[{"pregunta":"q1","fuente":"prensa","palabr
 function guardar(b) {
   const yo = quien(b), H = lista(b.hallazgos, 24).map(x => ({ id: limpio(x && x.id, 8), pregunta: limpio(x && x.pregunta, 160), texto: limpio(x && x.texto, 260) })).filter(x => x.id && x.texto); if (H.length < 2) throw mal('Faltan hallazgos.');
   return pedir('ensayo_guardar', `Haces de una persona común de Chile que investiga un tema en una página web. ${yo}
-Encontraste estos datos. "guarda": los ids que guardas en tu cuaderno, de 3 a 8, solo los que ayudan a responder. "hipotesis": una explicación posible, en una frase. "conclusion": qué concluyes, de 20 a 70 palabras.
+Encontraste estos datos. "guarda": los ids que guardas en tu cuaderno, de 3 a 8, solo los que ayudan a responder (si hay tres o más del tema, guarda al menos tres). "hipotesis": una explicación posible, en una frase. "conclusion": qué concluyes, de 20 a 70 palabras.
 Responde SOLO con JSON: {"guarda":["R1"],"hipotesis":"...","conclusion":"..."}`, `Tema: ${limpio(b.tema, 300)}\n${H.map(x => `${x.id} [para: ${x.pregunta}] ${x.texto}`).join('\n')}`, j => {
     const ids = H.map(x => x.id), g = lista(j && j.guarda, 8).map(String).filter((i, k, z) => ids.includes(i) && z.indexOf(i) === k), h = limpio(j && j.hipotesis, 400), c = limpio(j && j.conclusion, 700); return g.length > 1 && h.length > 12 && c.length > 30 ? { guarda: g, hipotesis: h, conclusion: c } : null;
   }, 800);
@@ -76,7 +84,7 @@ Responde SOLO con JSON: {"coherencia":{"nota":7,"motivo":"..."},"consistencia":{
 // Frase por frase: una nota general tapaba los errores. Cada frase recibe una sola marca, y las malas llevan su motivo.
 const MARCAS = ['ok', 'falso', 'yaesta', 'fecha', 'generico', 'confuso'];
 function frases(b) {
-  const material = limpio(b.material, 9500), F = lista(b.frases, 30).map(x => limpio(x, 420)).filter(Boolean); if (material.length < 40 || !F.length) throw mal('Falta el material o las frases.');
+  const material = limpio(b.material, 9500), F = lista(b.frases, 30).map(x => limpio(x, 900)).filter(Boolean); if (material.length < 40 || !F.length) throw mal('Falta el material o las frases.');
   return pedir('ensayo_frases', `Eres verificador de datos en Chile y muy estricto. Una herramienta ayudó a una persona a investigar. Recibes el MATERIAL que la persona tenía y las FRASES que la herramienta le entregó. Marca cada frase con UNA palabra:
 - "falso": afirma algo que el MATERIAL no dice, cambia quién hizo qué, o atribuye a una ley lo que es de otra.
 - "yaesta": dice que falta un dato, o manda a buscarlo, y ese dato está en el MATERIAL.
@@ -84,12 +92,12 @@ function frases(b) {
 - "generico": serviría igual para cualquier otra investigación.
 - "confuso": está cortada, mal escrita, copia un título en mayúsculas o no se entiende sola.
 - "ok": es fiel al MATERIAL, se entiende y sirve.
-Pedir mediciones de antes y después, otra fuente independiente o un documento que no está en el MATERIAL es "ok". Contar las piezas y decir de dónde vienen es "ok" si la cuenta calza. Una pregunta es "ok" si lo que da por hecho está en el MATERIAL. Las frases de «Cómo comprobarlo» dicen qué habría que encontrar para confirmar o para desmentir la idea: son "ok" aunque ese dato no exista o contradiga el MATERIAL. Citar la palabra que la persona escribió y decir que ninguna pieza la menciona es "ok" si es cierto.
+Pedir mediciones de antes y después, otra fuente independiente o un documento que no está en el MATERIAL es "ok". Contar las piezas y decir de dónde vienen es "ok" si la cuenta calza. Una pregunta es "ok" si lo que da por hecho está en el MATERIAL. Las frases de «Cómo comprobarlo» dicen qué habría que encontrar para confirmar o para desmentir la idea: son "ok" aunque ese dato no exista o contradiga el MATERIAL. Pero si lo que sigue a «Para descartar:» en realidad confirmaría la idea, o lo que sigue a «Para comprobar:» la desmentiría, es "falso". Decir que una de las «Preguntas sin responder» quedó sin responder es "ok". Avisar que una pieza que dejó fuera habla del asunto es "ok" si esa pieza está en el MATERIAL. Un titular con un dato de hace más de cinco años, o de otro país o región, que no lo diga es "falso". Negar que exista algo que está en una pieza que dejó fuera es "yaesta". Citar la palabra que la persona escribió y decir que ninguna pieza la menciona es "ok" si es cierto.
 Responde SOLO con JSON y marca todas: {"marcas":{"1":"ok","2":"falso"},"motivos":{"2":"por qué, en menos de 20 palabras"}}`, `TEMA: ${limpio(b.tema, 300)}\nMATERIAL:\n${material}\n\nFRASES:\n${F.map((x, i) => `${i + 1}. ${x}`).join('\n')}`, (j, modelo) => {
     if (!j || !j.marcas || typeof j.marcas !== 'object') return null; const m = F.map((x, i) => String(j.marcas[i + 1] || '')); if (m.filter(x => MARCAS.includes(x)).length < F.length * .8) return null;
     return { modelo, marcas: m.map(x => (MARCAS.includes(x) ? x : 'ok')), motivos: F.map((x, i) => limpio(j.motivos && j.motivos[i + 1], 220)) };
   }, 1800, JUECES);
 }
-const TAREAS = { persona, buscar, guardar, juez, frases };
+const TAREAS = { persona, unir, buscar, guardar, juez, frases };
 function tarea(b) { const f = Object.hasOwn(TAREAS, String(b && b.tarea)) && TAREAS[b.tarea]; if (!f) throw mal('Esa tarea no existe.'); return f(b); }
 module.exports = { tarea, PERFILES: Object.keys(PERFILES), JUECES, CRITERIOS };

@@ -44,7 +44,7 @@ test('las noticias tratan de lo que se buscó y de esa comuna', () => {
 });
 test('los títulos se leen: ni frases a medias ni nombres de archivo', () => {
   const t = (u, x, k) => V._tituloDe('Untitled', u, x, V._claveDe(k), 'Dirección de Presupuestos');
-  assert.equal(t('https://a.cl/1.pdf', 'Para ello, anualmente se realiza un proceso de compra de medicamentos por Cenabast.', 'la compra de medicamentos de Cenabast'), 'Documento de Dirección de Presupuestos que menciona medicamentos, cenabast');
+  assert.equal(t('https://a.cl/1.pdf', 'Para ello, anualmente se realiza un proceso de compra de medicamentos por Cenabast.', 'la compra de medicamentos de Cenabast'), 'Documento de Dirección de Presupuestos sobre medicamentos y cenabast');
   assert.doesNotMatch(t('https://a.cl/ild_energia_precios_nudo.pdf', 'Los precios de nudo son las tarifas eléctricas.', 'tarifas eléctricas'), /Ild/);
 });
 test('una investigación publicada se cuenta con preguntas, niveles de fuente, balance y huecos', () => {
@@ -102,4 +102,48 @@ test('las fuentes duras van primero en cada pregunta', () => {
 test('si no hay pagos de un organismo, se dice por qué', async () => {
   const f = global.fetch, L = [{ partida: 16, capitulo: 5, nombre_capitulo: 'CENTRAL DE ABASTECIMIENTO DEL SISTEMA NACIONAL DE SERVICIOS DE SALUD', sum: 1e10 }]; global.fetch = async u => ({ ok: true, text: async () => JSON.stringify(/%22beneficiario%22/.test(u) ? [] : L) });
   try { const r = await D.dinero({ organismo: 'Cenabast' }, { indice: async () => ({ anio: 2026, copiado: 'x', l: [] }) }); assert.equal(r.organismo_estado, 'sin_proveedores'); assert.match(r.organismo_detalle.url, /16\/5$/); } finally { global.fetch = f; }
+});
+/* ---------- v16: lo que mostró el examen del 29 de diciembre a las 21:00 ---------- */
+test('INE: entiende su manera de hablar, su boletín y su fecha', async () => {
+  const T = 'BOLETÍN ESTADÍSTICO: EMPLEO TRIMESTRAL1 Edición n◦336 / 29 octubre 2026 ■En el trimestre julio-septiembre 2026, la estimación de la tasa de desocupación nacional fue 9,8%, incrementándose 1,3 puntos porcentuales en doce meses. Según tramo etario, la variación de la población ocupada (-1,1%) fue incidida principalmente por los segmentos 25-34 años (-5,2%) y 15-24 años (-6,2%).';
+  assert.deepEqual(V._boletinINE(T), { titulo: 'Boletín del INE: empleo trimestral, edición 336', fecha: '2026-10-29' }); assert.match(V._alINE('la cesantía de los jóvenes'), /desocupación.*15-24/); assert.match(V._delINE(T), /cesantía.*jóvenes/); assert.match(V._fraseINE(T, 'la cesantía de los jóvenes'), /15-24 años/); assert.match(V._fraseINE(T, 'el desempleo'), /nacional fue 9,8%/);
+  const E = require(S + 'enlace.js'), f = global.fetch, l = E.leer, k = process.env.TAVILY_API_KEY, q = []; process.env.TAVILY_API_KEY = 'x'; E.leer = async () => { throw new Error('pdf'); };
+  global.fetch = async (u, o) => { q.push(JSON.parse(o.body)); return { ok: true, json: async () => ({ results: [335, 336].map(n => ({ title: 'BOLETÍN ESTADÍSTICO: EMPLEO TRIMESTRAL1', url: `https://www.ine.gob.cl/docs/ene-nacional-${n}.pdf`, content: T.slice(0, 200), raw_content: T.replace('n◦336 / 29 octubre', n === 336 ? 'n◦336 / 29 octubre' : 'n◦335 / 30 septiembre') })) }) }; };
+  try { for (const pregunta of ['la cesantía de los jóvenes en Chile', 'el desempleo juvenil']) { const r = await V.buscar({ tipo: 'sitio', sitio: 'estadisticas', puzzle: 'control', aFondo: true, pregunta, caso: 'cesantía juvenil desde' }, { hoy: '2026-12-29' }); assert.deepEqual(r.docs.map(d => d.fecha), ['2026-10-29', '2026-09-30'], pregunta); assert.match(q[0].query, /desocupación/); assert.match(r.docs[0].frase, /15-24/); } } finally { global.fetch = f; E.leer = l; if (k === undefined) delete process.env.TAVILY_API_KEY; else process.env.TAVILY_API_KEY = k; }
+});
+test('la cifra es de lo que se investiga, y la de los jóvenes trae su año', async () => {
+  const f = global.fetch; global.fetch = async () => ({ ok: true, text: async () => JSON.stringify([{ page: 1 }, [{ date: '2025', value: null }, { date: '2024', value: 22.3 }, { date: '2023', value: 21.973 }]]) });
+  try { const r = await require(S + 'datosTema.js').datos({ datos: ['desempleo_juvenil'] }, { hoy: '2026-12-29' }); assert.match(r.datos[0].que, /22,3 % en 2024, y de 22,0 % en 2023/); assert.equal(r.datos[0].anio, true); } finally { global.fetch = f; }
+  const G = require(S + 'guia.js'); assert.ok(!G.baseDe('la falta de agua potable en las zonas rurales', 'CL').some(p => p.fuentes.includes('cifras'))); assert.ok(G.baseDe('la cesantía de los jóvenes', 'CL').some(p => p.fuentes.includes('cifras')));
+  assert.ok(V._otroPais('Determinantes del desempleo juvenil en la ciudad de México', 'la cesantía en Chile')); assert.ok(!V._otroPais('Desempleo en Chile y México', 'la cesantía'));
+});
+test('fechas, cortes y nombres: ni un día inventado, ni una conclusión a medias, ni «noticia» de un organismo', () => {
+  const e = { id: 'E1', ini: '2026-01-01', fin: '2026-12-31', anio: true, clase: 'estudio', medio: 'Universidad de Chile' }; assert.equal(U.soloAnio('En un estudio del 1 de enero de 2026, la universidad informó.', [e]), 'En un estudio de 2026, la universidad informó.');
+  assert.equal(V._cuando({ publicada: true, clase: 'oficial', ini: '2023-06-29' }), 'en una publicación oficial del 29 de junio de 2023'); assert.equal(V._dia({ publicada: true, clase: 'oficial', ini: '2023-06-29' }), '29 de junio de 2023'); assert.equal(U.noticiaBien('Según una noticia del 29 de junio, la SMA formuló cargos.', [{ clase: 'oficial' }]), 'Según una publicación del 29 de junio, la SMA formuló cargos.');
+  assert.equal(U.cabal('Esto está completo y se entiende bien. Esto otro queda a la mit', 50), 'Esto está completo y se entiende bien.'); assert.equal(U.cabal('una frase larguísima sin ningún punto que la cierre', 20), '');
+  assert.equal(V._limpiaCita('3- Oficiar a la Gobernación por los proyectos de la zona de Quintero y Puchuncaví. general de la ENAP desde el 6'), 'Oficiar a la Gobernación por los proyectos de la zona de Quintero y Puchuncaví.');
+  const L = C.f3.hechos; assert.ok(U.niegaLoNombrado('No se indica si la descarga provenía de la mina Los Bronces.', L)); assert.ok(!U.niegaLoNombrado('No se indica el origen de los metales en Lo Barnechea.', L));
+  assert.equal(V._dichoDeVerdad({ texto: '¿No ves que esto contradice la idea de que no había respuesta institucional?' }, 'La Superintendencia formuló cargos.'), false);
+});
+test('un titular viejo o de otro lugar lo dice, y una pieza descartada se le recuerda', async () => {
+  assert.equal(A._conContexto('Casi la mitad de los desempleados en la región son jóvenes', [{ texto: 'Prácticamente la mitad (2006)', fuente: 'CEPAL' }]), 'Casi la mitad de los desempleados en América Latina son jóvenes (dato de 2006)');
+  const h = C.r1.hilo, x = { ...C.r1.fuera[0], id: 'E99' }, ia = { resumen: '', fortalezas: [], debilidades: [{ texto: 'No hay fuentes que documenten la fecha exacta del aplazamiento.', pieza: '' }], oportunidades: [], riesgos: [] };
+  const [b] = await conRed([ia, { ok: { 1: 'E99' } }], () => V.paso({ paso: 'balance', pregunta: C.r1.pregunta, caso: C.r1.caso, veo: C.r1.veo, hilo: h, fuera: [x], huecos: [] })); assert.match(b.debilidades[0].texto, /^Dejaste fuera una pieza/); assert.equal(b.debilidades[0].ficha, 'E99');
+});
+test('«para descartar» no puede confirmar la hipótesis', async () => {
+  const mal = { comprobar: 'La inversión bajó', descartar: 'Una disminución de la inversión' }, bien = { comprobar: 'La inversión bajó', descartar: 'La inversión subió' }; let n = 0;
+  assert.deepEqual(await A._derecho('x', async () => (n++ ? bien : mal), Date.now() + 40000, async (h, c) => ({ comprobar: 'favor', descartar: c === mal ? 'favor' : 'contra' })), bien);
+  assert.match((await A._derecho('x', async () => mal, Date.now() + 1000, async () => ({ comprobar: 'favor', descartar: 'favor' }))).descartar, /lo contrario/); assert.deepEqual(await A._derecho('x', async () => mal, Date.now() + 1000, async () => ({ comprobar: 'contra', descartar: 'favor' })), { comprobar: mal.descartar, descartar: mal.comprobar });
+});
+test('las uniones del puzzle: el texto las respeta y ninguna se vuelve causa', () => {
+  const h = [{ id: 'E1', ini: '2026-01-05', une: '' }, { id: 'E2', ini: '2026-01-10', une: 'pero' }, { id: 'E3', ini: '2026-01-12', une: 'al mismo tiempo' }, { id: 'E4', ini: '2026-09-12', une: 'al mismo tiempo' }], p = (i, texto) => ({ piezas: [i], texto });
+  const t = U.unir([p('E3', 'La empresa respondió.'), p('E1', 'El ministro lo negó.'), p('E2', 'Según la SMA, hubo cargos.'), p('E4', 'El plan partió.')], h).map(x => x.texto); assert.deepEqual(t, ['El ministro lo negó.', 'Sin embargo, según la SMA, hubo cargos.', 'Al mismo tiempo, la empresa respondió.', 'El plan partió.']);
+  assert.equal(U.unir([p('E1', 'Uno.'), p('E2', 'En cambio, dos.')], h)[1].texto, 'En cambio, dos.'); assert.ok(U.CAUSA.test('lo que provocó el cierre')); const f = leer('assets/js/clio-fichas.js'); assert.match(f, /function acomodar\(\)/); assert.match(f, /poreso: 'Creo que por eso: '/);
+});
+test('todas las investigaciones se pueden borrar desde la portada y desde «Mis investigaciones»', () => {
+  const a = leer('assets/js/clio-app.js'), f = leer('assets/js/clio-fichas.js'), r = leer('logodemocracy-api/src/routes/clioRoutes.js'); assert.match(f, /data-inv-borra/); assert.match(a, /id="caCortas"/); assert.match(a, /function misPublicadas/); assert.match(r, /deleteOne\(\{ _id: req\.params\.id, userId: req\.user\._id \}\)/, 'solo las propias');
+  assert.match(f, /cf--celeste pe-sigue/); assert.match(a, /cf--amarillo ca-pub/);
+});
+test('el hecho más firme se cita entero y legible', () => {
+  for (const k of ['f1', 'f2', 'f3']) for (const h of C[k].hechos) { const t = A._comoFrase(h.texto); assert.ok(t.length > 20 && !/…|«|»|\p{Ll}-(dio|zando)/u.test(t), t); } assert.match(A._comoFrase(C.f2.hechos.find(h => /MINVU inicia/.test(h.texto)).texto), /campamentos históricos de Viña del Mar$/);
 });

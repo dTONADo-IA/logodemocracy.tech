@@ -103,7 +103,7 @@ test('si un modelo rechaza la respuesta sigue otro vigente, y el registro no gua
   global.fetch = async (u, o) => { const c = JSON.parse(o.body); vistos.push(c); return vistos.length === 1 ? { ok: false, status: 400, json: async () => ({ error: { code: 'json_validate_failed', failed_generation: 'texto privado' } }) }
     : { ok: true, json: async () => ({ choices: [{ message: { content: JSON.stringify({ comprobar: 'Buscar registros de los controles.', descartar: 'Un registro con controles frecuentes.' }) } }] }) }; };
   try { await A.contraste({ pregunta: 'El río Mapocho' }, 'Faltan controles en el río'); } finally { global.fetch = f; console.warn = w; if (k === undefined) delete process.env.GROQ_API_KEY; else process.env.GROQ_API_KEY = k; }
-  assert.deepEqual(vistos.map(c => [c.model, c.reasoning_effort]), [['openai/gpt-oss-120b', 'low'], ['openai/gpt-oss-20b', 'low']]);
+  assert.deepEqual(vistos.slice(0, 2).map(c => [c.model, c.reasoning_effort]), [['openai/gpt-oss-120b', 'low'], ['openai/gpt-oss-20b', 'low']]);
   assert.match(reg[0], /400 json_validate_failed/); assert.doesNotMatch(reg.join(), /texto privado/);
 });
 test('un titular no pone el tema ni un lugar en un hecho que no los nombra', () => {

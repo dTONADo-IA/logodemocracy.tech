@@ -97,5 +97,33 @@ function sinRespaldo(texto, piezas) {
   const VERBO = /(?:[óé]|aron|ieron|[aá]ndo|iendo|ad[oa]|id[oa]|ar|er|ir|[bcdglnrstv]an|[bcdglnrstv]en|mente)$/iu, VAGA = /^(informaci|acceso|largas?|p[úu]blic|respuesta|instituci|fuente|conclu|hip[óo]te|problema|situaci|proceso|cantidad|general|importan|respect|grandes?|autoridad|empresa|industria|tratamient|especializ|crisis|urgencia|provoca|medidas?|amenaza|largo|plata)/iu;
   const hay = plano(piezas.map(p => textoDe(p) + ' ' + (p.fuente || p.medio || '')).join(' ')), v = new Set(); return (String(texto || '').match(/\p{L}{6,}/gu) || []).filter(w => { const r = plano(w).slice(0, 5); if (NO_DICE.test(w) || VERBO.test(w) || VAGA.test(w) || /^\p{Lu}/u.test(w) || v.has(r) || hay.includes(r)) return false; v.add(r); return true; }).slice(0, 3).map(w => w.toLowerCase());
 }
+/* ---------- las uniones del puzzle ---------- */
+// La persona elige «Después», «Al mismo tiempo», «Pero» o «Por eso» entre una pieza y otra. El texto tiene que respetarlo, y nunca afirmar una causa.
+const UNION = { pero: /(?<!\p{L})(pero|sin embargo|en cambio|aunque|no obstante|a pesar|mientras que|por otro lado|en contraste)(?!\p{L})/iu, ala: /(?<!\p{L})(al mismo tiempo|mism[oa]s? (?:d[ií]as?|semanas?|mes|meses|[ée]poca|fechas?)|mientras|en paralelo|simult[áa]ne\p{L}*|a la vez|coincid\p{L}*)(?!\p{L})/iu };
+const CAUSA = /(?<!\p{L})(por eso|por (?:lo|esto) tanto|por lo tanto|como (?:consecuencia|resultado)|en consecuencia|debido a|a ra[ií]z de|a causa de|gracias a (?:esto|ello)|lo que (?:provoc|caus|gener|llev)\p{L}*)(?!\p{L})/iu;
+const minuscula = t => (/^(El|La|Los|Las|En|Seg[úu]n|Una?|Con|Est[eao]s?|Es[ea]s?|Por|De|Durante|Entre|Desde|Dos|Tres|Cuatro|Cinco)(?!\p{L})/u.test(t) ? t[0].toLowerCase() + t.slice(1) : t);
+const cercanas = (a, b) => { const d = (x, y) => (Date.parse(x) - Date.parse(y)) / 864e5; return d(b.ini, a.fin || a.ini) <= 45 && d(a.ini, b.fin || b.ini) <= 45; };
+function unir(parrafos, hilo) {
+  const pos = i => hilo.findIndex(e => e.id === i), por = Object.fromEntries(hilo.map(e => [e.id, e])), l = parrafos.slice().sort((a, b) => Math.min(...a.piezas.map(pos)) - Math.min(...b.piezas.map(pos)));
+  return l.map((p, k) => {
+    const i = Math.min(...p.piezas.map(pos)), e = hilo[i]; if (!k || !e || !i) return p; const t = p.texto;
+    if (e.une === 'pero' && !UNION.pero.test(t)) return { ...p, texto: 'Sin embargo, ' + minuscula(t) };
+    if (e.une === 'al mismo tiempo' && !UNION.ala.test(t) && cercanas(hilo[i - 1], e)) return { ...p, texto: 'Al mismo tiempo, ' + minuscula(t) };
+    return p;
+  });
+}
+/* ---------- textos enteros ---------- */
+// El 29 de diciembre de 2026 una conclusión terminó en «la crisis ambiental comple»: se cortaba a las 400 letras. Ahora termina en la última frase completa, o no se usa.
+function cabal(t, n) { t = String(t == null ? '' : t).replace(/\s+/g, ' ').trim(); if (t.length <= n) return t; const m = [...t.slice(0, n).matchAll(/[.!?](?=\s|$)/g)].pop(); return m && m.index > 30 ? t.slice(0, m.index + 1) : ''; }
+/* ---------- de una pieza que solo trae el año no se inventa el día ---------- */
+function soloAnio(t, piezas) {
+  piezas.filter(e => e.anio && !piezas.some(x => !x.anio && x.ini === e.ini.slice(0, 4) + '-01-01')).forEach(e => { const a = e.ini.slice(0, 4), d = '1[°º]? de enero de(?:l)? (?:a[ñn]o )?' + a; t = t.replace(new RegExp('(?<!\\p{L})(del|el|al) ' + d + '(?!\\d)', 'giu'), (m, p) => (/^del$/i.test(p) ? 'de ' : /^E/.test(p) ? 'En ' : 'en ') + a).replace(new RegExp('(?<!\\d)' + d + '(?!\\d)', 'giu'), a); }); return t;
+}
+/* ---------- un documento oficial o un estudio no es «una noticia» ---------- */
+const noticiaBien = (t, piezas) => (piezas.length && piezas.every(e => /oficial|registro|estudio/.test(e.clase || '')) ? t.replace(/(?<!\p{L})(una) noticia(?! (?:de|publicada en|en) (?:prensa|\p{Ll}+\.(?:cl|com)))/giu, '$1 publicación') : t);
+/* ---------- decir que no se sabe de dónde viene algo que varias piezas nombran ---------- */
+function niegaLoNombrado(t, piezas) {
+  return String(t || '').split(/(?<=[.;!?])\s+|,? (?:pero|aunque) /).some(f => /(?<!\p{L})no se (?:indica|confirma|menciona|sabe|especifica|precisa|aclara)\p{L}*/iu.test(f) && /(?<!\p{L})(fuente|origen|prov(?:en|ien)\p{L}*|viene de|vincul\p{L}*|relacion\p{L}*)(?!\p{L})/iu.test(f) && (f.match(/\p{Lu}\p{Ll}+(?: \p{Lu}\p{Ll}+)+/gu) || []).some(n => piezas.filter(p => textoDe(p).includes(n)).length > 1));
+}
 const y = l => (l.length < 2 ? l.join('') : l.slice(0, -1).join(', ') + ' ni ' + l[l.length - 1]);
-module.exports = { redaccion, dudaDeMas, entera, sinRespaldo, ni: y, excesos, deExceso, yaEsta, fechasBien, leyAjena, frases };
+module.exports = { UNION, CAUSA, unir, cercanas, cabal, soloAnio, noticiaBien, niegaLoNombrado, redaccion, dudaDeMas, entera, sinRespaldo, ni: y, excesos, deExceso, yaEsta, fechasBien, leyAjena, frases };

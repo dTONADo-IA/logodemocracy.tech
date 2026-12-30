@@ -4,6 +4,7 @@
    el 29 de diciembre de 2026 el IPC de mindicador.cl llevaba un año detenido sin avisar.
      campamentos   Catastro Nacional de Campamentos (Ministerio de Vivienda), del país o de una comuna
      desempleo     tasa nacional (INE y Banco Central, a través de mindicador.cl)
+     desempleo_juvenil   personas de 15 a 24 años, por año (Banco Mundial y OIT)
    ========================================================= */
 'use strict';
 const MINVU = 'https://geoide.minvu.cl/server/rest/services/Catastros/Catastros_campamentos/MapServer/', DIAS = 3, memoria = new Map();
@@ -33,7 +34,13 @@ async function desempleo({ hoy }) {
   const y = l.find(x => x.f.slice(0, 7) === (+u.f.slice(0, 4) - 1) + u.f.slice(4, 7)), p = v => String(v).replace('.', ',') + ' %', M = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'], mes = f => M[+f.slice(5, 7) - 1] + ' de ' + f.slice(0, 4);
   return { id: 'desempleo', medio: 'mindicador.cl, con datos del Banco Central', url: 'https://mindicador.cl/', fecha: u.f, que: `El desempleo en Chile era de ${p(u.v)} en ${mes(u.f)}` + (y ? `, y de ${p(y.v)} un año antes` : ''), cita: `Tasa de desempleo: ${p(u.v)} (${mes(u.f)})` + (y ? `; ${p(y.v)} (${mes(y.f)})` : ''), porque: 'Es la cifra del país. No dice qué pasa en una empresa ni en una comuna.', dice: 'Es un promedio de todo el país.' };
 }
-const DATOS = { campamentos, desempleo };
+// El desempleo de los jóvenes no viene en la cifra mensual del país: el INE publica en su boletín solo cuánto cambió. La serie anual la entrega el Banco Mundial, sin clave.
+async function desempleo_juvenil({ hoy }) {
+  const j = await traer('https://api.worldbank.org/v2/country/CHL/indicator/SL.UEM.1524.ZS?format=json&per_page=12'), l = (Array.isArray(j) && Array.isArray(j[1]) ? j[1] : []).map(x => ({ a: String(x.date), v: Number(x.value) })).filter(x => /^20\d\d$/.test(x.a) && x.v > 0 && x.v < 80).sort((x, y) => y.a.localeCompare(x.a)), u = l[0];
+  if (!u || +hoy.slice(0, 4) - +u.a > 3) return null; const z = l.find(x => +x.a === +u.a - 1), p = v => (Math.round(v * 10) / 10).toFixed(1).replace('.', ',') + ' %';
+  return { id: 'desempleo_juvenil', medio: 'Banco Mundial, con estimaciones de la OIT', url: 'https://datos.bancomundial.org/indicador/SL.UEM.1524.ZS?locations=CL', fecha: u.a + '-01-01', anio: true, que: `El desempleo de los jóvenes de 15 a 24 años en Chile fue de ${p(u.v)} en ${u.a}` + (z ? `, y de ${p(z.v)} en ${z.a}` : ''), cita: `Jóvenes de 15 a 24 años que buscan trabajo y no encuentran: ${p(u.v)} (${u.a})` + (z ? `; ${p(z.v)} (${z.a})` : ''), porque: 'Es una estimación anual para comparar países. La cifra del INE puede ser algo distinta.', dice: 'Es un promedio del año y de todo el país.' };
+}
+const DATOS = { campamentos, desempleo, desempleo_juvenil };
 async function datos(b, { hoy = new Date().toISOString().slice(0, 10) } = {}) {
   const ids = (Array.isArray(b && b.datos) ? b.datos : []).filter(x => Object.hasOwn(DATOS, String(x))).slice(0, 3), r = await Promise.allSettled(ids.map(i => DATOS[i]({ lugar: String(b.lugar || '').slice(0, 60), hoy })));
   return { datos: r.map(x => x.value).filter(Boolean), fallas: ids.filter((i, k) => r[k].status === 'rejected'), vencidos: ids.filter((i, k) => r[k].status === 'fulfilled' && !r[k].value) };

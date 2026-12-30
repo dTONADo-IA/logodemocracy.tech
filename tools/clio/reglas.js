@@ -14,5 +14,6 @@ function contarBien(t, hilo) {
   const m = String(t).match(/^(?:Reuniste ([\p{L}\d]+) piezas.*?(?:: ([\p{L}\d]+) (?:vienen?|es|son) de|: ninguna es)|Te apoyas en ([\p{L}\d]+) piezas? oficial)/iu); if (!m) return null; const of = hilo.filter(e => /oficial|registro/.test(e.clase)).length; return (!m[1] || DE(m[1]) === hilo.length) && DE(m[2] || m[3]) === of;
 }
 // Lo que no necesita juez: una cuenta y una frase cortada.
-const deRegla = (t, hilo) => { const c = hilo ? contarBien(t, hilo) : null; return c !== null ? (c ? 'ok' : 'falso') : /…/.test(t) ? 'confuso' : ''; };
+const diaInventado = (t, hilo) => (hilo || []).some(e => e.anio && new RegExp('(?<!\\d)1 de enero de(?:l)? ' + e.ini.slice(0, 4)).test(t));
+const deRegla = (t, hilo) => { if (diaInventado(t, hilo)) return 'fecha'; const c = hilo ? contarBien(t, hilo) : null; return c !== null ? (c ? 'ok' : 'falso') : /…/.test(t) ? 'confuso' : ''; };
 module.exports = { MARCA, nota, contarBien, deRegla, plano, MES, numeros, cifrasAjenas, nombresAjenos };

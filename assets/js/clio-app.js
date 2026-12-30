@@ -127,12 +127,12 @@
         '<form class="ca-search cl-inicio" id="caBuscarF" role="search">' + campoLibre('caQ', '', '¿Qué te inquieta?', '¿Qué te inquieta?', 400, 'search') +
           '<div class="cl-puertas" role="group" aria-label="Cómo quieres investigar"><button class="cl-puerta" type="submit" id="caRapida" value="rapida"><b>Investigación rápida</b><span>Unos 5 minutos. Clío busca y te hace unas seis preguntas.</span></button><button class="cl-puerta" type="submit" value="fondo"><b>Investigación a fondo</b><span>A tu ritmo. Tú eliges las preguntas, buscas en cada fuente y llevas tu cuaderno.</span></button></div></form>' +
         '<div class="ca-ex" role="group" aria-label="Ideas para empezar">' + ['las pensiones', 'la cuenta de la luz', 'las listas de espera en salud', 'las crisis ambientales'].map(function (q) { return '<button class="ca-chip" data-q="' + q + '">' + q + '</button>'; }).join('') + '</div><p class="cl-como"><a class="clio-btn" href="#como">Cómo funciona</a></p><div id="caPais" class="cp-pais"></div>' +
-      '</div></header><div class="ca ca--portada"><div id="caSigue"></div>' + ClioOpinion.aviso() +
-        '<section class="ca-pub"><h2>Investigaciones publicadas</h2>' +
+      '</div></header><div class="cl-portada"><div id="caSigue"></div>' +
+        '<section class="cf cf--amarillo ca-pub"><div class="cl-w"><h2>Investigaciones publicadas</h2>' +
           '<p>Casos cerrados y revisados. Se leen en unos cinco minutos, pista por pista.</p>' +
           '<div id="caPubF" class="cp-pais cp-pais--pub"></div><ul class="ca-list" id="caPub"><li><a class="ca-item" href="' + CASO_AGUA.url + '"><span class="ca-item-t">' + esc(CASO_AGUA.titulo) + '</span><span class="ca-item-m">Boletín ' + CASO_AGUA.boletin + ' · ' + esc(CASO_AGUA.autor) + '</span></a></li></ul>' +
-        '</section>' +
-      '<p class="ca-muted">Cada investigación pasa por revisión antes de publicarse. Así se cuida que cada afirmación tenga su fuente.</p>' +
+        '</div></section>' +
+      '<div class="ca ca--portada">' + ClioOpinion.aviso() + '<p class="ca-muted">Cada investigación pasa por revisión antes de publicarse. Así se cuida que cada afirmación tenga su fuente.</p></div>' +
     '</div>';
     document.getElementById('caBuscarF').addEventListener('submit', function (e) { e.preventDefault(); var q = document.getElementById('caQ').value.trim(); var modo = e.submitter && e.submitter.value; if (!q) return void document.getElementById('caQ').focus(); go((Pais.actual() === LDPaises.BASE && /^[\d.]+(-\d+)?$/.test(q) ? '#buscar/' : modo === 'fondo' ? '#tema/' : camino(q)) + encodeURIComponent(q)); });
     LDModulos.listo.then(function () { var ra = document.getElementById('caRapida'); if (ra) ra.hidden = camino('una idea') !== '#investigar/'; pintarPais(); filtrarPub(); Fichas.sigue(); });
@@ -141,7 +141,7 @@
       var ul = document.getElementById('caPub'); if (!ul || !l || !l.length) return;
       ul.insertAdjacentHTML('beforeend', l.map(function (x) {
         return '<li data-pais="' + LDPaises.de(x.pais) + '"><a class="ca-item" href="/pages/clio-caso.html?id=' + esc(x.id) + '"><span class="ca-item-t">' + esc(x.titulo) + '</span><span class="ca-item-m">' + origen(x) + ' · ' + esc(x.autorNombre || '') + ' · ' + fecha(x.publicadaAt) + '</span></a></li>';
-      }).join('')); filtrarPub();
+      }).join('')); filtrarPub(); misPublicadas();
     }).catch(function () {});
   }
 
@@ -1002,16 +1002,30 @@
     guardar(false);
   });
 
+  // En las publicadas, cada persona ve «Borrar» solo en las suyas.
+  function misPublicadas() {
+    if (!token()) return; api('/investigaciones').then(function (l) {
+      l.filter(function (i) { return i.estado === 'publicada'; }).forEach(function (i) { document.querySelectorAll('#caPub > li').forEach(function (li) { var a = li.querySelector('a.ca-item'); if (a && a.getAttribute('href') === '/pages/clio-caso.html?id=' + i.id && !li.querySelector('button')) { li.classList.add('ca-mia'); li.insertAdjacentHTML('beforeend', botonBorrar(i)); } }); });
+    }).catch(function () {});
+  }
+  function botonBorrar(i) { return '<button type="button" class="ca-more" data-inv-borra="' + esc(i.id) + '"' + (i.estado === 'publicada' ? ' data-publicada="1"' : '') + '>Borrar</button>'; }
+  // Dos toques, como en las rápidas: el segundo confirma. Una publicada avisa que deja de verse para todos.
+  root.addEventListener('click', function (ev) {
+    var t = ev.target.closest('[data-inv-borra]'), id, di = function (x) { t.textContent = window.LDI18N ? LDI18N.t(x) : x; }; if (!t) return; ev.preventDefault();
+    if (!t.hasAttribute('data-seguro')) { t.setAttribute('data-seguro', '1'); di(t.hasAttribute('data-publicada') ? '¿Borrar para todos?' : '¿Borrar para siempre?'); return; }
+    id = t.getAttribute('data-inv-borra'); t.disabled = true; di('Borrando…');
+    api('/investigaciones/' + id, { method: 'DELETE' }).then(function () { document.querySelectorAll('[data-inv-borra="' + id + '"]').forEach(function (b) { var li = b.closest('li'); if (li) li.remove(); }); Fichas.olvidaLarga(id); }).catch(function (e) { t.disabled = false; t.removeAttribute('data-seguro'); di('Borrar'); alert(LDEspera.texto(e)); });
+  });
   /* ---------- mis investigaciones ---------- */
   function vMis() {
     if (!token()) { root.innerHTML = '<div class="ca"><a class="ca-back" href="#">← Clío</a><h1>Mis investigaciones</h1><div class="ca-note">Inicia sesión para ver tus investigaciones.<div class="ca-actions"><button class="clio-btn clio-btn--primary" data-act="login">Iniciar sesión</button></div></div></div>'; return; }
     cargando();
     api('/investigaciones').then(function (l) {
-      root.innerHTML = '<div class="ca"><a class="ca-back" href="#">← Clío</a><h1>Mis investigaciones</h1>' +
-        (l.length ? '<ul class="ca-list">' + l.map(function (i) {
-          return '<li><a class="ca-item" href="#inv/' + esc(i.id) + '"><span class="ca-item-t">' + esc(i.titulo || i.tituloProyecto || i.pregunta || 'Sin titular') + '<span class="ca-estado ca-estado--' + i.estado + '">' + ESTADOS[i.estado] + '</span></span><span class="ca-item-m">' + origen(i) + ' · ' + (i.boletin ? i.pistas.length + ' pistas · ' : '') + i.notas.length + ' notas · editada ' + fecha(i.updatedAt) + '</span></a></li>';
-        }).join('') + '</ul>' : '<p class="ca-muted">Todavía no tienes investigaciones.</p>') +
-        '<div class="ca-actions"><a class="clio-btn clio-btn--primary" href="#">Empezar una investigación</a></div></div>';
+      root.innerHTML = '<div class="ca"><a class="ca-back" href="#">← Clío</a><h1>Mis investigaciones</h1><div id="caCortas"></div><h2>Investigaciones a fondo</h2>' +
+        (l.length ? '<ul class="ca-list ca-list--mias">' + l.map(function (i) {
+          return '<li class="ca-mia"><a class="ca-item" href="#inv/' + esc(i.id) + '"><span class="ca-item-t">' + esc(i.titulo || i.tituloProyecto || i.pregunta || 'Sin titular') + '<span class="ca-estado ca-estado--' + i.estado + '">' + ESTADOS[i.estado] + '</span></span><span class="ca-item-m">' + origen(i) + ' · ' + (i.boletin ? i.pistas.length + ' pistas · ' : '') + i.notas.length + ' notas · editada ' + fecha(i.updatedAt) + '</span></a>' + botonBorrar(i) + '</li>';
+        }).join('') + '</ul>' : '<p class="ca-muted">Todavía no tienes investigaciones a fondo.</p>') +
+        '<div class="ca-actions"><a class="clio-btn clio-btn--primary" href="#">Empezar una investigación</a></div></div>'; Fichas.sigue();
     }).catch(function (e) { fallo(e, '#'); });
   }
 

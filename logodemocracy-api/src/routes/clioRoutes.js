@@ -68,11 +68,11 @@ router.post('/guia', db, conClave, async (req, res) => {
     const inquietud = guia.limpio(req.body && req.body.inquietud, 400), pais = guia.PAISES.de(req.body && req.body.pais);
     if (inquietud.length < 10) return res.status(400).json({ error: 'Cuéntame un poco más: escribe al menos una frase.' });
     const u = await contarUso(req);
-    if (u.n > LIMITE_DIARIO_IA) return res.json({ origen: 'base', motivo: 'limite', preguntas: guia.preguntasBase(pais), terminos: [] });
+    if (u.n > LIMITE_DIARIO_IA) return res.json({ origen: 'base', motivo: 'limite', preguntas: guia.baseDe(inquietud, pais), terminos: [] });
     try { res.json({ origen: 'ia', ...(await guia.proponer(inquietud, pais)) }); }
     catch (e) {
       await ClioUsoIA.updateOne({ _id: u._id }, { $inc: { n: -1 } });
-      res.json({ origen: 'base', motivo: 'ia', preguntas: guia.preguntasBase(pais), terminos: [] });   // sin IA se puede investigar igual
+      res.json({ origen: 'base', motivo: 'ia', preguntas: guia.baseDe(inquietud, pais), terminos: [] });   // sin IA se puede investigar igual
     }
   } catch (e) { err(res, e); }
 });
@@ -328,8 +328,9 @@ router.put('/investigaciones/:id', db, async (req, res) => {
 });
 router.delete('/investigaciones/:id', db, async (req, res) => {
   try {
-    const r = await Inv.deleteOne({ _id: req.params.id, userId: req.user._id, estado: { $in: ['borrador', 'devuelta'] } });
-    if (!r.deletedCount) return res.status(409).json({ error: 'Solo se pueden borrar borradores.' });
+    // Cada persona puede borrar cualquiera de las suyas, también una publicada: es su trabajo. La pantalla avisa que deja de verse para todos.
+    const r = await Inv.deleteOne({ _id: req.params.id, userId: req.user._id });
+    if (!r.deletedCount) return res.status(404).json({ error: 'No encontrada' });
     res.status(204).end();
   } catch (e) { err(res, e); }
 });

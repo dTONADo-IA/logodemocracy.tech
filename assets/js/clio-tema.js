@@ -186,7 +186,7 @@ window.ClioTema = function (c) {
       return { titulo: x.titulo, sub: x.medio, resumen: x.frase || '', anio: x.anio, porque: x.porque, fecha: x.fecha, url: x.url, nota: { texto: (x.clase === 'estudio' ? 'Estudio' : 'Documento') + ': «' + x.titulo + '»' + (x.frase && x.frase !== x.titulo ? '. Dice: «' + x.frase.replace(/\.$/, '') + '»' : '') + (x.anio ? ' (' + x.fecha.slice(0, 4) + ')' : ''), fuente: x.medio } };
     });
     if (f === 'pagos') return ClioPeriodista.piezasPagos(r).map(function (p) { return { titulo: p.que, sub: p.cita, resumen: p.dice, pagos: p.pagos, fecha: p.f, url: p.url || r.url, nota: { texto: p.que + '. ' + p.cita, fuente: p.medio || 'Presupuesto Abierto' } }; });
-    if (f === 'cifras') return (r.datos || []).map(function (x) { return { titulo: x.que, sub: x.cita, resumen: x.porque + ' ' + x.dice, fecha: x.fecha, url: x.url, nota: { texto: x.que + '. ' + x.cita, fuente: x.medio } }; });
+    if (f === 'cifras') return (r.datos || []).map(function (x) { return { titulo: x.que, sub: x.cita, resumen: x.porque + ' ' + x.dice, anio: x.anio, fecha: x.fecha, url: x.url, nota: { texto: x.que + '. ' + x.cita, fuente: x.medio } }; });
     return (r.resultados || []).slice(0, 15).map(function (x) {
       return { titulo: x.titulo, sub: x.estado, parte: x.cobertura === 'parte', falta: x.no_menciona, exacta: x.exacta, votado: x.votado, fecha: x.fecha_ingreso, boletin: x.boletin, url: location.origin + '/api/clio/ley/' + encodeURIComponent(x.boletin),
         nota: { texto: 'Proyecto de ley «' + x.titulo + '» (boletín ' + x.boletin + ')', fuente: 'Cámara de Diputadas y Diputados' } };
@@ -198,12 +198,14 @@ window.ClioTema = function (c) {
         nota: { texto: 'Se mencionó «' + r.buscado + '» al tratar el proyecto «' + x.titulo + '» (boletín ' + x.boletin + ')', fuente: 'Biblioteca del Congreso Nacional' } };
     });
   }
+  // Solo las cifras de lo que se investiga: el catastro de campamentos no responde por la cesantía.
+  function queCifras(t) { var j = /desemple|cesant|desocup|empleo|sin trabajo/i.test(t), l = (j ? (/j[oó]ven|juvenil|juventud/i.test(t) ? ['desempleo_juvenil', 'desempleo'] : ['desempleo']) : []).concat(/campament|toma de terreno|vivienda/i.test(t) ? ['campamentos'] : []); return l.length ? l : ['campamentos', 'desempleo']; }
   // A dónde se pregunta en cada fuente. Aparte de la pantalla, porque la prueba de punta a punta usa esto mismo.
   function consulta(f, pal, tema, fe, dias) {
     var q = encodeURIComponent(pal), suelto = pal.replace(/[,;]/g, ' ');
     if (deDocs(f)) return { ruta: '/periodista/buscar', op: { method: 'POST', body: { tipo: f === 'oficiales' ? 'base' : f === 'estudios' ? 'estudio' : 'sitio', sitio: f, puzzle: 'control', aFondo: true, pregunta: tema, caso: suelto } } };
     if (f === 'pagos') return { ruta: '/periodista/dinero', op: { method: 'POST', body: { empresas: pal.split(/[,;]/).map(function (x) { return x.trim(); }).filter(Boolean).slice(0, 2), organismo: '' } } };
-    if (f === 'cifras') return { ruta: '/periodista/datos', op: { method: 'POST', body: { datos: ['campamentos', 'desempleo'], lugar: pal } } };
+    if (f === 'cifras') return { ruta: '/periodista/datos', op: { method: 'POST', body: { datos: queCifras(tema + ' ' + pal), lugar: pal } } };
     return { ruta: f === 'leyes' ? '/buscar?q=' + encodeURIComponent(suelto) : f === 'prensa' ? '/prensa?fecha=' + fe + '&dias=' + dias + '&q=' + q : f === 'snifa' ? '/sanciones?temas=' + q : '/lobby?fecha=' + fe + '&dias=' + dias + '&temas=' + q };
   }
   var LIMITE = {
