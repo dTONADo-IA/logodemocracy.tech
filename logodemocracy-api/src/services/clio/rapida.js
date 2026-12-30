@@ -51,7 +51,8 @@ function enPalabras(texto) {
 }
 function cifraAjena(texto, base) {
   const hay = new Set((String(base).match(/\d+/g) || []).map(Number).concat(enPalabras(base).map(x => x.v))), b = plano(base);
-  return enPalabras(texto).some(x => !hay.has(x.v) && (x.medida || x.v > 10)) || PARTES.some(p => (plano(texto).match(/[a-zñ]+/g) || []).some(w => w.startsWith(p)) && !b.includes(p));
+  const partes = require('./calce').partesCuadran(texto, base); if (partes === false) return true;
+  return enPalabras(texto).some(x => !hay.has(x.v) && (x.medida || x.v > 10)) || !partes && PARTES.some(p => (plano(texto).match(/[a-zñ]+/g) || []).some(w => w.startsWith(p)) && !b.includes(p));
 }
 // «…, lo que sugiere que…»: se conserva el dato y se corta la deducción.
 const COLA = /[,;]?\s+(?:lo que|lo cual|por lo que|por lo tanto|mostrando|sugiriendo|indicando|reflejando|evidenciando|demostrando|confirmando|dejando ver|dejando claro)(?!\p{L}).*$/iu;

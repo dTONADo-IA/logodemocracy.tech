@@ -47,7 +47,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700..800&family=Instrument+Sans:wght@400..700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/assets/css/themes.css?v=20261225">
   <link rel="stylesheet" href="/assets/css/rf-tutor.css?v=20261225">
-  <link rel="stylesheet" href="/assets/css/inicio.css?v=20261225">
+  <link rel="stylesheet" href="/assets/css/inicio.css?v=20261230">
   <link rel="stylesheet" href="/assets/css/auth-v2.css?v=20261225">
   <script src="/assets/js/platform/datosCuenta.js?v=1"></script>
   <script src="/assets/js/theme.js?v=20261216_231207"></script>
@@ -223,18 +223,43 @@
   <section class="ix-sec" id="clio" data-modulo="clio">
     <div class="ix-wrap ix-m">
       <div>
-        <p class="ix-mod">Clío</p>
-        <h2>¿Qué hay detrás de las cosas que nos afectan?</h2>
-        <p class="ix-sub">Parte por algo que te inquieta: la cuenta de la luz, tu pensión, el río de tu comuna. Clío te propone preguntas simples y te lleva a noticias, leyes, reuniones de lobby y sitios oficiales. Tú decides qué guardar, y lo que consta queda separado de lo que se sospecha.</p>
-        <div class="ix-cta"><a class="ix-btn pri" href="/pages/clio.html">Investigar una ley</a></div>
+        <p class="ix-mod">Clío, investigación ciudadana</p>
+        <h2>La noticia cuenta una parte. Clío te ayuda a buscar la otra.</h2>
+        <p class="ix-sub">Escribe algo que te inquieta: el puente de tu comuna, la cuenta de la luz, tu pensión. Clío reúne noticias y las pone al lado de registros oficiales: pagos del Estado, reuniones de lobby, sanciones, leyes. Al ponerlas juntas aparece lo que por separado no se nota, y de ahí nace una buena pregunta.</p>
+        <div class="ix-cta"><a class="ix-btn pri" href="/pages/clio.html">Investigar lo que me inquieta</a></div>
       </div>
-      <figure class="ix-mx ix-cx">
-        <figcaption>El agua en Chile: once años para cambiar una ley</figcaption>
-        <div class="ix-voto"><p>2016</p><div class="ix-voto-b" aria-hidden="true"><i style="flex:63"></i><i class="no" style="flex:32"></i></div><p>63 a favor, 32 en contra</p></div>
-        <div class="ix-voto"><p>2022</p><div class="ix-voto-b" aria-hidden="true"><i style="flex:128"></i><i class="no" style="flex:2"></i></div><p>128 a favor, 2 en contra</p></div>
-        <p class="ix-cx-q">¿Qué cambió en el camino?</p>
-        <p><a class="ix-lnk" href="/pages/clio-caso.html">Leer esta investigación</a></p>
+      <figure class="ix-mx ix-kx" id="ixCruce">
+        <figcaption class="ix-kx-cab"><b>Pruébalo: junta dos piezas</b> <span>Ejemplo inventado</span></figcaption>
+        <div class="ix-kx-par">
+          <div class="ix-kx-p"><p class="ix-kx-t">La noticia</p><p>El puente de Los Boldos cumple un año cerrado y los niños cruzan el río en bote.</p></div>
+          <div class="ix-kx-p es-dato"><p class="ix-kx-t">El registro oficial</p><p>La municipalidad ya pagó el 90 % de la reparación del puente.</p></div>
+        </div>
+        <button type="button" class="ix-btn pri ix-kx-b" id="ixCruceBtn" aria-controls="ixCruceSale" hidden>Juntar las dos piezas</button>
+        <div class="ix-kx-sale" id="ixCruceSale" aria-live="polite">
+          <p class="ix-kx-f">El puente está casi pagado, y los niños siguen cruzando en bote.</p>
+          <p class="ix-kx-l" id="ixCruceL">¿Qué preguntarías tú?</p>
+          <ul class="ix-kx-q" aria-labelledby="ixCruceL">
+            <li>¿Qué falta por reparar y cuándo se abrirá el puente?</li>
+            <li>¿Quién revisó la obra antes de cada pago?</li>
+            <li>¿Qué dice el contrato si la empresa se atrasa?</li>
+          </ul>
+          <p class="ix-kx-fin" id="ixCruceFin" hidden>Así parte una investigación: con una pregunta tuya y dos fuentes que cualquiera puede abrir.</p>
+        </div>
       </figure>
+    </div>
+    <div class="ix-wrap ix-kq">
+      <h3>Una investigación, tres trabajos</h3>
+      <div class="ix-grid g3">
+        <div class="ix-card"><h3>El programa revisa</h3><p>Mira si falta una fuente, si sobra una pieza o si dos cifras no cuadran.</p></div>
+        <div class="ix-card"><h3>La inteligencia artificial cuenta</h3><p>Pone frente a frente la noticia y el registro, en una frase clara, y propone preguntas.</p></div>
+        <div class="ix-card"><h3>Tú decides</h3><p>Eliges las piezas, escribes lo que ves y resuelves qué publicar.</p></div>
+      </div>
+      <div class="ix-cols">
+        <div><h3>¿Para qué te sirve?</h3><p>Para preparar una nota, un trabajo del colegio o una reunión de vecinos. O para salir de una duda antes de compartir algo en redes.</p></div>
+        <div><h3>¿Qué busca Clío?</h3><p>Que cualquier persona pueda investigar lo que le afecta, con fuentes a la vista. No acusa ni dice quién tiene la razón: te muestra qué respalda cada frase y qué falta por averiguar.</p></div>
+      </div>
+      <p class="ix-kq-l">Clío te pasa las piezas. El rompecabezas lo armas tú.</p>
+      <div class="ix-cta"><a class="ix-btn pri" href="/pages/clio.html">Armar mi primer caso</a><a class="ix-btn" href="/pages/clio-caso.html">Ver una investigación terminada</a></div>
     </div>
   </section>
 
@@ -373,6 +398,7 @@
   requestAnimationFrame(function () { els.forEach(function (e) { e.classList.add('vis'); }); });
 })();
 </script>
+<script src="/assets/js/inicio-clio.js?v=1" defer></script>
 <script src="/assets/js/inicio-tutor.js?v=20261221" defer></script>
 <script src="/assets/js/menu-pc.js?v=20261216_231207"></script>
 <script src="/assets/js/platform/identity/HeaderAuth.js?v=14"></script>
