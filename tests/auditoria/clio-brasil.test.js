@@ -73,9 +73,16 @@ test('los contratos dicen quién contrató, a quién y por cuánto; de una perso
 test('si un registro de Brasil no responde, la investigación sigue', async () => { const l = await conRed(async () => { throw new Error('sin red'); }, () => en(() => Br.registros({ q: 'a merenda escolar', puzzle: 'dinero', clave: ['merenda'], hoy: '2026-12-31' }))); assert.deepEqual(l, []); });
 test('un proyecto presentado no se cuenta como ley aprobada', async () => {
   const l = await conRed(J({ dados: [{ id: 2662984, siglaTipo: 'PL', numero: 6181, ano: 2026, ementa: 'Institui o Programa Nacional de Água Potável e Saneamento Básico para Comunidades Ribeirinhas.', dataApresentacao: '2026-12-08T16:29' }] }), () => en(() => Br._camara({ pt: 'saneamento básico', clave: Pe._claveDe('saneamento básico'), hoy: '2026-12-31', tipos: ['PL'] })));
-  assert.equal(l[0].titulo, 'Proyecto de ley PL 6181/2026, presentado en la Cámara de Diputados'); assert.match(l[0].porque, /no lo que se aprobó/); assert.equal(l[0].fecha, '2026-12-08');
+  assert.equal(l[0].titulo, 'Proyecto de ley presentado en la Cámara (PL 6181/2026): Institui o Programa Nacional de Água Potável e Saneamento Básico para Comunidades Ribeirinhas'); assert.match(l[0].porque, /no lo que se aprobó/); assert.equal(l[0].fecha, '2026-12-08');
 });
 test('el desempleo de Brasil sale con sus tres meses', async () => {
   const r = await conRed(J([{ data: '01/11/2025', valor: '5.2' }, { data: '01/10/2026', valor: '5.1' }, { data: '01/11/2026', valor: '5.0' }]), () => en(() => Da.datos({ datos: ['desempleo'] }, { hoy: '2026-12-31' })));
   assert.equal(r.datos[0].que, 'El desempleo en Brasil era de 5 % en los tres meses terminados en noviembre de 2026, y de 5,2 % un año antes');
+});
+test('nombrar el río no es hablar de su contaminación, y la norma conserva su año aunque el texto cite otra', async () => {
+  process.env.TAVILY_API_KEY = 'x'; const busca = (pais, pregunta, res) => conRed(async u => { if (!/tavily/.test(u)) throw new Error('sin red'); return { ok: true, status: 200, json: async () => ({ results: res.map(([url, title, raw_content]) => ({ url, title, raw_content, content: raw_content })) }) }; }, () => Pais.en(pais, () => Pe.buscar({ tipo: 'base', puzzle: 'control', pregunta, caso: pregunta }, { hoy: '2026-12-31' })));
+  const r = await busca('BR', 'a poluição do rio Tietê', [['https://www.gov.br/ibama/a', 'Fábrica de urnas Tietê Ltda', 'Em 5 de março de 2025 a fábrica de urnas Tietê, perto do rio Tietê, renovou o cadastro no órgão. O cadastro do rio Tietê vale por dois anos.'], ['https://www.gov.br/ibama/b', 'Ibama multa empresa pela poluição do rio Tietê', 'Em 7 de março de 2026 o Ibama multou uma empresa pela poluição do rio Tietê. A multa trata da poluição no rio Tietê em São Paulo.']]);
+  assert.deepEqual(r.docs.map(d => d.titulo), ['Ibama multa empresa pela poluição do rio Tietê']);
+  const n = await busca('AR', 'la contaminación del Riachuelo', [['https://www.argentina.gob.ar/normativa/x', 'TEXTO ACTUALIZADO - Resolución 12/2019 - AUTORIDAD DE CUENCA MATANZA RIACHUELO', 'Buenos Aires, 3 de mayo de 2019. La contaminación del Riachuelo se mide según la Resolución N° 283/2023 sobre la contaminación del Riachuelo.']]);
+  assert.equal(n.docs[0].fecha.slice(0, 4), '2019');
 });

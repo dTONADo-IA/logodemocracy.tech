@@ -1,42 +1,65 @@
-/* Clío · «¿Cuánto te deja saber tu país?». Va encima de apoya.css. Colores, letras y radio salen de themes.css. */
-.ct .ap-w{max-width:1168px}
-.ct .ap-hero{--ld-focus:var(--ld-blanco);background:var(--ld-verde);color:var(--ld-blanco)}
-.ct .ap-hero p{margin-bottom:0}
-.ct-larga{display:inline}
-.ct-tabla{width:100%;border-collapse:collapse;margin-bottom:32px}
-.ct-tabla caption{text-align:start;padding-bottom:16px;color:var(--ld-muted);font-size:17px}
+/* Clío · «¿Cuánto te deja saber tu país?», pantalla por pantalla. Los pasos y las tarjetas salen de clio-app.css; colores, letras y radio, de themes.css. */
+.ct{margin:0;background:var(--ld-bg);color:var(--ld-text);font:400 18px/1.55 var(--ld-ui)}
+.ct :focus-visible{outline:3px solid var(--ld-focus);outline-offset:3px}
+.ct :is(h1,h2)[tabindex="-1"]{outline:none}
+.ct-top{display:flex;align-items:center;justify-content:space-between;position:relative;padding:12px 24px}
+.ct-top>a{display:inline-flex;align-items:center;min-height:44px;color:inherit;font-weight:700;text-decoration:none}
+.ct main.ca{max-width:none;margin:0;padding:0;overflow-x:clip}
+.ct-l{display:flex;min-height:calc(100vh - 68px);min-height:calc(100dvh - 68px)}
+.ct-l[hidden]{display:none}
+.ct-w{display:flex;flex-direction:column;box-sizing:border-box;width:100%;max-width:1168px;margin:0 auto;padding:12px 24px 0}
+.ca .ct-w>h2{margin:0 0 6px;font-size:clamp(28px,4vw,46px);line-height:1.06}
+.ct-w>p{max-width:40em;margin:8px 0}
+.ct-w .pe-barra.cp-barra{margin-top:auto;padding:10px}
+.ct-w>.cp-c,.ct-w>.ct-tabla,.ct-w>.ct-clave{margin-bottom:24px}
+.cp-barra .clio-btn--primary{gap:10px;margin-inline-start:auto;text-align:start}
+.ct-portada{--ld-text:var(--ld-blanco);--ld-focus:var(--ld-blanco);--ld-accent:var(--ld-amarillo);--ld-on-accent:var(--ld-tinta);--ld-accent-hover:var(--ld-blanco);background:var(--ld-verde);color:var(--ld-blanco)}
+.ct-portada .ct-w{justify-content:center;padding-block:32px}
+.ca .ct-portada h1{max-width:11em;margin:0 0 14px;font-size:clamp(42px,7vw,80px);color:inherit}
+.ct-portada p{font-size:20px;line-height:1.5}
+.ct-dos{display:flex;flex-wrap:wrap;gap:12px;margin-top:20px!important}
+.ct-portada .clio-btn:not(.clio-btn--primary){background:transparent;border-color:currentColor;color:inherit}
+.ct-va{margin:0!important;font-size:15px;font-weight:600;color:var(--ld-muted)}
+.ct-pasos{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;list-style:none;margin:6px 0 18px;padding:0}
+.ct-pasos li{height:8px;background:var(--ld-border)}.ct-pasos .ya{background:var(--ld-text)}.ct-pasos .aqui{background:var(--ld-accent)}
+.ct-w>.ct-tabla{margin-top:14px}.ct-w>h3{margin:18px 0 2px!important;font-size:24px}
+.ct-tabla{width:100%;border-collapse:collapse}
 .ct-tabla th,.ct-tabla td{padding:0 16px 0 0;border-bottom:1px solid var(--ld-border);text-align:start;font-weight:400}
-.ct-tabla thead th{padding-bottom:10px;border-bottom:3px solid var(--ld-text);font-weight:700}
+.ct-tabla td{vertical-align:middle}.ct-tabla .ct-m{vertical-align:middle}
+.ct-tabla thead th{padding-bottom:8px;border-bottom:3px solid var(--ld-text);font-weight:700}
 .ct-tabla abbr{display:none;text-decoration:none}
 .ct-tabla tbody th{width:38%}
-.ct-tabla tbody a{display:flex;align-items:center;min-height:56px;padding:8px 0;font-weight:600;line-height:1.3;text-underline-offset:4px}
+.ct-tabla tbody a{display:flex;align-items:center;min-height:48px;padding:4px 0;font-weight:600;line-height:1.25;text-underline-offset:4px}
 .ct-m{display:inline-flex;align-items:center;gap:8px;font-weight:600;white-space:nowrap}
 .ct-m>[aria-hidden]{font-size:22px;line-height:1;width:22px;text-align:center}
 .ct-m:is(.ct-m--facil,.ct-m--cuesta,.ct-m--no)>[aria-hidden]{box-sizing:border-box;width:20px;height:20px;margin:0 1px;border:3px solid currentColor;border-radius:50%;font-size:0}
 .ct-m--facil>[aria-hidden]{background:currentColor}
 .ct-m--cuesta>[aria-hidden]{background:linear-gradient(90deg,currentColor 50%,transparent 50%)}
 .ct-m--nose,.ct-m--plazo{color:var(--ld-muted)}
-.ct-clave{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:20px 28px;margin:0 0 32px}
-.ct-clave dd{margin:4px 0 0;font-size:16px;line-height:1.45}
-.ct-paises{display:grid;grid-template-columns:repeat(4,1fr);gap:32px 28px;margin-top:28px}
-.ct-paises article{border-top:3px solid var(--ld-text);padding-top:14px}
-.ct-paises h3{margin-bottom:6px}
-.ct-paises p{margin-top:10px;font-size:17px;line-height:1.5}
-.ct-paises .ct-pero{color:var(--ld-muted)}
-.ct-paises ul{list-style:none;margin:8px 0 0;padding:0}
-.ct-paises li+li{margin-top:0}
-.ct-paises li a{display:flex;align-items:center;min-height:44px;font-size:16px;font-weight:600;line-height:1.3;text-underline-offset:4px}
-.ct .ap-regla{margin-bottom:64px}
-@media(max-width:1000px){.ct-paises{grid-template-columns:1fr 1fr}}
+.ct-clave summary{display:flex;align-items:center;min-height:44px;font-weight:600;cursor:pointer;text-decoration:underline;text-underline-offset:4px}
+.ct-clave dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px 28px;margin:10px 0 0}
+.ct-clave dd{margin:2px 0 0;font-size:16px;line-height:1.4}
+.cp-l article{padding:16px 18px 8px;border:1px solid var(--ld-border);border-block-start:6px solid var(--ld-text);background:var(--ld-surface)}
+.ca .cp-l h3{margin:0 0 6px;font-size:26px}
+.cp-l article p{margin:10px 0 0;font-size:17px;line-height:1.45}
+.cp-l .ct-pero{color:var(--ld-muted)}
+.cp-l article ul{list-style:none;margin:8px 0 0;padding:0}
+.cp-l article li a{display:flex;align-items:center;min-height:44px;font-size:16px;font-weight:600;line-height:1.3;text-decoration:underline;text-underline-offset:4px}
+/* Entre la primera y la última pantalla no va el pie: nada que bajar. */
+body.ct[data-lam="medio"]>.ld-pie{display:none}
+@media(min-width:1000px){
+  .ct .cp-cab{display:none}
+  .ct .cp-v{overflow:visible;height:auto!important}
+  .ct ol.cp-l{width:auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;align-items:stretch}
+  .ct .cp-l>li{width:auto}.ct .cp-l article{box-sizing:border-box;height:100%}
+}
 @media(max-width:640px){
-  .ct .ap-w{padding-inline:16px}.ct .ap-top{padding-inline:16px}
-  .ct-paises{grid-template-columns:1fr}
+  .ct-top{padding-inline:16px}.ct-w{padding-inline:16px}
   .ct-tabla th,.ct-tabla td{padding-inline-end:0}
   .ct-tabla abbr{display:inline}
   .ct-tabla .ct-larga{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-  .ct-tabla thead th:not(:first-child),.ct-tabla td{width:46px;text-align:center}
+  .ct-tabla thead th:not(:first-child),.ct-tabla td{width:44px;text-align:center}
   .ct-tabla tbody th{width:auto}
-  .ct-tabla tbody a{padding-inline-end:10px}
-  .ct-clave{grid-template-columns:1fr;gap:14px}
+  .ct-tabla tbody a{padding-inline-end:8px;font-size:17px}
+  .ct-clave dl{grid-template-columns:1fr}
 }
-.ct .ap-top{display:flex;align-items:center;justify-content:space-between;position:relative}

@@ -10,4 +10,8 @@ test('lo que no se comprobó lo dice, y nunca afirma que un país oculta algo', 
   const t = JSON.stringify(D); assert.doesNotMatch(t, /ocult|esconde|corrupt[oa]|\bpeor|\bmejor|ranking/i); D.preguntas.forEach(p => Object.values(p.r).filter(x => x[0] === 'nose').forEach(x => assert.match(x[2], /no la vimos|no pudimos/)));
   const h = leer('pages/clio-transparencia.html'); assert.match(h, /No hay nota ni ranking/); assert.match(h, /contacto@logodemocracy\.tech/); assert.doesNotMatch(h, /gmail/);
 });
+test('se recorre hacia el lado: una pantalla a la vez, con atrás y siguiente que existen', () => {
+  const h = leer('pages/clio-transparencia.html'), ids = [...h.matchAll(/<section class="ct-l[^"]*" id="([a-z]+)" data-l/g)].map(m => m[1]); assert.equal(ids.length, D.preguntas.length + 3);
+  for (const [, a] of h.matchAll(/href="#([a-z]+)"/g)) assert.ok(ids.includes(a), a); assert.equal((h.match(/class="cp-c"/g) || []).length, 8); assert.match(h, /clio-pasos\.js[\s\S]+clio-lado\.js/); assert.equal(leer('assets/js/clio-lado.js'), leer('public/assets/js/clio-lado.js'));
+});
 test('la portada de Clío invita a entrar, al final', () => { const a = leer('assets/js/clio-app.js'), i = a.indexOf('/pages/clio-transparencia.html'); assert.ok(i > a.indexOf('Cada investigación pasa por revisión')); assert.match(leer('public/sitemap.xml'), /clio-transparencia/); });

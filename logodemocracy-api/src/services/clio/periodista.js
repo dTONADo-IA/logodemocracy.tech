@@ -115,12 +115,16 @@ function ajustarFecha(fecha, titulo, url) {
   const min = [delTitulo, delEnlace && +delEnlace - 1 > +a ? delEnlace : null].filter(x => x && x > a).sort().pop(); return min ? { fecha: min + '-01-01', anio: true } : null;
 }
 // «Resolución 12/2019» es de 2019, aunque la página que la muestra diga otra fecha.
+function anioDeNorma(titulo) {
+  const m = String(titulo).match(/(?<!\p{L})(?:resoluci[oó]n|decreto|disposici[oó]n|decisi[oó]n administrativa|orden|real decreto(?:-ley)?)(?:\s+(?:general|conjunta|ministerial|n[°ºro.]*|\p{Lu}{2,6}))*\s*\/?\s*\d{1,5}\s?\/\s?((?:19|20)\d\d)(?!\d)/iu);
+  return m ? m[1] : '';
+}
 function fechaDeNorma(fecha, titulo, hoy) {
-  const m = String(titulo).match(/(?<!\p{L})(?:resoluci[oó]n|decreto|disposici[oó]n|decisi[oó]n administrativa|orden|real decreto(?:-ley)?)(?:\s+(?:general|conjunta|ministerial|n[°ºro.]*|\p{Lu}{2,6}))*\s*\/?\s*\d{1,5}\s?\/\s?((?:19|20)\d\d)(?!\d)/iu), y = m && m[1];
+  const y = anioDeNorma(titulo);
   return y && y <= hoy.slice(0, 4) && y !== String(fecha || '').slice(0, 4) ? { fecha: y + '-01-01', anio: true } : null;
 }
 // En otro país los sitios oficiales guardan décadas de normas: primero va lo de los últimos seis años, y lo antiguo solo si no hay más. Un título que no dice nada va al final.
-const VAGO = /^documento de .+ sobre |^agencia estatal bolet[ií]n oficial|archivos? [–-] |^bolet[ií]n oficial .{0,60}resoluci[oó]n…?$|^(expediente|anuncio|pliego|detalle|resultado)s?( de (la )?(contrataci[oó]n|licitaci[oó]n|adjudicaci[oó]n))?$|^(normativa|bolet[ií]n oficial.{0,40})$/i;
+const VAGO = /^documento de .+ sobre |^agencia estatal bolet[ií]n oficial|archivos? [–-] |^bolet[ií]n oficial .{0,60}resoluci[oó]n…?$|^(expediente|anuncio|pliego|detalle|resultado)s?( de (la )?(contrataci[oó]n|licitaci[oó]n|adjudicaci[oó]n))?$|^universidade? [\p{L} ]{4,60}$|^(normativa|bolet[ií]n oficial.{0,40})$/iu;
 function vigentes(docs, hoy) {
   const v = +hoy.slice(0, 4) - 6, n = docs.filter(d => +d.fecha.slice(0, 4) >= v), claros = n.filter(d => !VAGO.test(d.titulo)), vagos = n.filter(d => VAGO.test(d.titulo));
   return claros.length > 1 ? claros : claros.concat(vagos, docs.filter(d => +d.fecha.slice(0, 4) < v && !VAGO.test(d.titulo)).sort((x, y) => y.fecha.localeCompare(x.fecha)).slice(0, 2));
@@ -272,7 +276,7 @@ async function buscar(b, { permitir = async () => true, hoy = new Date().toISOSt
     if (!fecha && f.clase !== 'prensa') { const y = anioDeTexto(a.title + ' ' + completo, hoy); if (y) { fecha = y + '-01-01'; anio = true; } }
     if (fecha && f.clase !== 'prensa') { const j = ajustarFecha(fecha, a.title + ' ' + ((pag && pag.titulo) || ''), a.url); if (j && j.fecha <= hoy) ({ fecha, anio } = j); else if (f.clase === 'estudio' && !(pag && pag.fecha)) { fecha = fecha.slice(0, 4) + '-01-01'; anio = true; } }
     if (bol && bol.fecha <= hoy) { fecha = bol.fecha; anio = false; }
-    if (fuera && f.clase === 'oficial') { const j = fechaDeNorma(fecha, (pag && pag.titulo) || a.title, hoy) || fechaDeNorma(fecha, a.title, hoy); if (j) { ({ fecha, anio } = j); norma = true; } }
+    if (fuera && f.clase === 'oficial') { const j = fechaDeNorma(fecha, (pag && pag.titulo) || a.title, hoy) || fechaDeNorma(fecha, a.title, hoy); if (j) ({ fecha, anio } = j); norma = !!anioDeNorma(((pag && pag.titulo) || '') + ' . ' + a.title); }
     const titulo = bol ? bol.titulo : tituloDe((pag && pag.titulo) || a.title, a.url, texto, clave, f.medio), veces = nombres.reduce((n, x) => n + junto(texto).split(x).length - 1, 0), junta = t => { const w = new Set(_tokens(t)); return raices.filter(x => w.has(x)).length; }, nombra = nombres.length ? nombres.some(x => junto(titulo).includes(x)) : junta(titulo) >= Math.min(2, raices.length);
     // Un estudio habla del problema y no siempre nombra el caso.
     if (!titulo || otroLugar(titulo, texto, comuna) || (f.clase !== 'prensa' && otroPais(titulo, pide))) return null;
@@ -308,6 +312,8 @@ async function buscar(b, { permitir = async () => true, hoy = new Date().toISOSt
   // El boletín no trae la tasa por edad: junto a él va siempre la cifra que responde la pregunta.
   if (alDelINE && /cesant|desemple|desocup/i.test(pide)) { const r = await require('./datosTema').datos({ datos: /j[oó]ven|juvenil|juventud/i.test(pide) ? ['desempleo_juvenil', 'desempleo'] : ['desempleo'] }, { hoy }).catch(() => ({ datos: [] })); docs = r.datos.map(x => ({ titulo: x.que, nombra: true, url: x.url, medio: x.medio, clase: 'oficial', porque: x.porque, fecha: x.fecha, anio: !!x.anio, confirmada: true, abierta: true, texto: x.cita, frase: x.cita, aclara: '', etapa: '' })).concat(docs); }
   // Un estudio de hace más de quince años va después de los recientes.
+  // Fuera de Chile, nombrar el lugar no basta: una fábrica que se llama Tietê o un animal que vive en el río no hablan de su contaminación.
+  if (fuera && b.tipo !== 'prensa') { const sust = clave.filter(x => !nombres.some(n => n.trim().startsWith(x.slice(0, 5))) && !/^(rio|mar|lago|agua|zona|ciudad|barrio|pueblo)$/.test(x)), habla = d => !sust.length || toca(d.titulo + ' ' + d.texto, sust) > 0, claros = docs.filter(d => habla(d) && !VAGO.test(d.titulo)); if (claros.length) docs = claros; }
   if (P.medios === 'saben') { const v = +hoy.slice(0, 4) - 15; docs = docs.filter(d => +d.fecha.slice(0, 4) >= v).concat(docs.filter(d => +d.fecha.slice(0, 4) < v)); }
   // Dónde se buscó, para decirlo en pantalla aunque no haya nada.
   const sitios = P.medios === 'propios' ? P.sitios : P.medios === 'saben' ? saben : [];
