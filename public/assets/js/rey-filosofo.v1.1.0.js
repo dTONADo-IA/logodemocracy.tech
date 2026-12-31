@@ -450,7 +450,7 @@ const RFProgreso = (function () {
     const listo = () => I().ganadas().then(ok).catch(() => ok({}));
     if (I()) return listo();
     const sc = document.createElement('script');
-    sc.src = '/assets/js/platform/insignias.js?v=20261231';
+    sc.src = '/assets/js/platform/insignias.js?v=20261231h';
     sc.onload = listo; sc.onerror = () => mal && mal();
     document.head.appendChild(sc);
   }

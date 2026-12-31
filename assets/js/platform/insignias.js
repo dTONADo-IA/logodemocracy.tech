@@ -38,6 +38,7 @@
       ins('principia-diez', 'Diez resueltos', 'Resolver diez ejercicios.'),
       ins('principia-sin-pistas', 'Sin pistas', 'Resolver cinco ejercicios sin pedir pistas.'),
       ins('principia-en-voz-alta', 'En voz alta', 'Explicar tres veces cómo resolviste un ejercicio.'),
+      ins('principia-historia-numeros', 'Del hueso al cálculo', 'Completar las seis etapas de la Historia de los números.', 'local'),
       ins('principia-cap-aquiles', 'Insignia de Aquiles', 'Resolver cinco ejercicios seguidos sin error.', 'local'),
       cap('numeros', 'Brahmagupta', 'Números con signo y fracciones'),
       ins('principia-cap-potencias', 'Insignia del Contador de Arena', 'Dominar el capítulo «Potencias y orden».', 'local'),

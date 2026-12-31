@@ -1629,7 +1629,9 @@
     if (!side) return;
     var dominados = CAPS.filter(function (k) { return NIVELES.indexOf(cap(k.id).nivel) >= 3; }).length;
     var dict = Object.keys(S.dict);
+    var PH = window.PrincipiaHistoria;
     side.innerHTML =
+      (PH ? '<section class="pm-side-block"><button type="button" class="pm-historia-btn pm-nav-item" data-historia>' + tx('Historia de los números') + '<small>' + PH.completas() + '/' + PH.total + '</small></button></section>' : '') +
       '<section class="pm-side-block"><h2 class="pm-side-title">' + tx('Tu avance') + '</h2><div class="pm-stats">' +
       '<div class="pm-stat"><b>' + S.xp + '</b><span>' + tx('puntos') + '</span></div>' +
       '<div class="pm-stat"><b>' + (S.racha.dias || 0) + '</b><span>' + (S.racha.dias === 1 ? tx('día seguido') : tx('días seguidos')) + '</span></div>' +
@@ -1649,6 +1651,8 @@
       '<section class="pm-side-block"><h2 class="pm-side-title">' + tx('Tu diccionario') + '</h2>' +
       (dict.length ? '<ul class="pm-dict' + (S.prefs.gramatica ? ' pm-gramatica' : '') + '">' + dict.map(function (t) { return '<li><span class="pm-dict-sym">' + T(t) + '</span><span>' + tx(S.dict[t]) + '</span></li>'; }).join('') + '</ul>'
         : '<p class="pm-dict-empty">' + tx('Cada capítulo te regala palabras nuevas de este idioma. Aparecerán aquí.') + '</p>') + '</section>';
+    var bh = side.querySelector('[data-historia]');
+    if (bh) bh.addEventListener('click', function () { irA(PH.abrir); });
     side.querySelectorAll('[data-esc]').forEach(function (b) {
       b.addEventListener('click', function () {
         var e = Math.round((S.prefs.escala + 0.1 * +b.getAttribute('data-esc')) * 10) / 10;
@@ -1677,7 +1681,7 @@
     app = document.getElementById('pmApp');
     if (!app) return;
     aplicarPrefs();
-    irA(portada);
+    irA(location.hash === '#historia' && window.PrincipiaHistoria ? window.PrincipiaHistoria.abrir : portada);
     vaciar();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar); else iniciar();
@@ -1687,7 +1691,7 @@
     version: '1.0.0',
     _gen: GEN, _caps: CAPS, _parseNum: parseNum,
     _kit: { rnd: rnd, pick: pick, shuffle: shuffle, T: T, tx: tx, par: par, gcd: gcd, opcion: opcion, PALABRAS: PALABRAS, esc: esc, fmtTex: fmtTex, fmt: fmt, poly: poly, igual: igual,
-      S: S, guardar: guardar, ronda: ronda, irA: irA, capitulo: capitulo, subirNivel: subirNivel, marcarRacha: marcarRacha, CAPS: CAPS },
+      S: S, guardar: guardar, ronda: ronda, irA: irA, capitulo: capitulo, subirNivel: subirNivel, marcarRacha: marcarRacha, CAPS: CAPS, portada: portada, evidencia: evidencia, actualizarLateral: actualizarLateral },
     evidencias: function () { return S.evidencias.slice(); },
     estado: function () { return JSON.parse(JSON.stringify(S)); }
   };
