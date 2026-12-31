@@ -3,7 +3,7 @@
    Una IA chica, a la que se le pedía encontrarlo todo, escribía lo más inofensivo. Aquí el programa busca el choque y marca las frases exactas de cada pieza.
    No opina: dice qué tipo de choque es y dónde está. La IA solo lo cuenta y pregunta. */
 'use strict';
-const Fiel = require('./fiel');
+const Fiel = require('./fiel'), { revisa } = require('./puente');
 const plano = s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 const limpia = t => String(t || '').replace(/^Documento de [^:]{3,70}: /, '').replace(/(?:^|\s)#+\s*/g, ' ').replace(/VER RESUMEN/g, ' ').replace(/^\s*(?:Materia|Tema): */i, '').replace(/\s+/g, ' ').trim();
 // Las frases de una pieza, enteras. El titular va primero.
@@ -68,7 +68,7 @@ function deLaPareja(p, propias, grupo) {
 }
 // Todas las parejas, de la que más choca a la que menos. Una pieza no se repite como noticia y base a la vez.
 function buscar(parejas, propias, grupo) {
-  return parejas.map(p => { const c = deLaPareja(p, propias(p), grupo); return c && { ...c, n: p.n, b: p.b, d: p.d, titulo: TIPOS[c.tipo].titulo, total: c.fuerza + Math.min(3, p.peso / 5) }; }).filter(Boolean).sort((a, b) => b.total - a.total);
+  return parejas.map(p => { const c = revisa(deLaPareja)(p, propias(p), grupo); return c && { ...c, n: p.n, b: p.b, d: p.d, titulo: TIPOS[c.tipo].titulo, total: c.fuerza + Math.min(3, p.peso / 5) }; }).filter(Boolean).sort((a, b) => b.total - a.total);
 }
 /* Las tres preguntas del motor, con los nombres del caso donde se puede poner sin adivinar. La IA las aterriza mejor; si se equivoca, quedan estas.
    «Esa reunión» pasa a ser «la reunión de Áridos del Maule con el alcalde de San Javier», copiado de la base. */

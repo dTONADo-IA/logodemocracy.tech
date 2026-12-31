@@ -8,7 +8,7 @@
      la PERSONA elige una de las tres preguntas o escribe la suya. Si la frase no se sostiene, recibe el choque marcado y la escribe ella
    Se crea con las herramientas de periodista.js para no repetirlas. */
 'use strict';
-const Equivale = require('./equivale');
+const Equivale = require('./equivale'), Puente = require('./puente');
 const Semaforo = require('./semaforo'), Fiel = require('./fiel'), Cuidado = require('./cuidado'), Calce = require('./calce'), Choque = require('./choque');
 const plano = s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 const VACIA = /^(chile|para|desde|hasta|sobre|entre|segun|como|este|esta|estos|estas|tras|ante|donde|cuando|quien|porque|tambien|anos?|dias?|meses|semana|documento|noticia|informe|parte|general|nacional|publico|publica|region|comuna|proyecto|presentacion|propuesta|nuev[oa]s?|primer[oa]?|segund[oa]|millones|pesos|hacia|cada|todo|toda|todos|todas|mismo|misma|haber|sido|fueron|tiene|tienen|puede|pueden|senala|informo|informa|gobierno|ministerio|estado|autoridad|autoridades|empresa|empresas|superintendencia|subsecretaria|camara|diputad[oa]s|contra|presentar|presento|presentaron|presencia|responsables?|responder|ambiental(?:es)?|resumen|representantes?|respecto|mineria|solicitar|solicitud|santiago|medio|ambiente|reunio|reunion)$/;
@@ -123,12 +123,13 @@ module.exports = T => {
     let otra = ''; for (let n = 1; n < 5; n++) for (const i of w.map((m, k) => k).filter(k => k + n <= w.length).sort((x, y) => pesa(w[x]) - pesa(w[y]) || x - y)) { const de = w[i].index, a = w[i + n - 1].index + w[i + n - 1][0].length, z = falla((t.slice(0, de) + t.slice(a)).replace(/ {2,}/g, ' ')); if (!z) return t.slice(de, a); if (!otra && z !== r && !/^(largo|copia|fila)$/.test(z)) otra = t.slice(de, a); } return otra;
   }
   const porque = (t, a, b, d, tipo) => { const r = reparoCruce(t, a, b, d, tipo), x = Equivale.otroTamano(t, piezasDe(a, b)) || sobra(t, y => reparoCruce(y, a, b, d, tipo)); return RAZON[r] + (x ? `: «${x}». Quita eso, o dilo con las palabras exactas de las piezas` : ''); };
-  function reparoCruce(t0, a, b, d, tipo) {
+  const conPuente = f => (...x) => (Puente.activo() ? Puente.revisa(f)(...x) : f(...x)), reparoCruce = conPuente(reparoCruce0), reparoPregunta = conPuente((t, ...x) => reparoPregunta0(Puente.enPortugues() && !/^¿/.test(t) ? '¿' + t : t, ...x));
+  function reparoCruce0(t0, a, b, d, tipo) {
     const t = Equivale.iguala(t0, piezasDe(a, b)); if (Equivale.otroTamano(t0, piezasDe(a, b))) return 'dato';
     const base = siglas([sabida(a), sabida(b), instituciones(todo(a) + ' ' + todo(b) + ' ' + b.medio)].join(' ')), x = raices(todo(a)), y = raices(todo(b)), r = raices(t), sin = t.replace(/(?<!\p{L})(?:tras|luego de|despu[ée]s de)(?!\p{L})/giu, '');
     return t.length < 40 || t.length > 290 || /…/.test(t) || COJA.test(t) ? 'largo' : [a, b].every(e => seguidas(t, todo(e), 9)) ? 'fila' : INSINUA.test(t) && !(plano(base).includes(plano(t.match(INSINUA)[0]))) ? 'insinua' : tiempoAjeno(trasPropio(t, a, b) ? sin : t, todo(a) + ' ' + todo(b)) || HABIA.test(t) && !(d > 0) && !HABIA.test(todo(a) + ' ' + todo(b)) ? 'tiempo' : agregadas(t, base).length > 3 ? 'agrega' : !sana(t, base) ? 'dato' : ajenos(t, base) ? 'nombre' : Cuidado.CAUSA.test(t) && !Cuidado.CAUSA.test(base) ? 'causa' : Cuidado.excesos(t, [a, b]).length || SUPONE.test(t) ? 'acusa' : [a, b].some(e => Fiel.pierdeVoz(t, todo(e))) ? 'dicho' : ![...r].some(w => y.has(w)) || tipo !== 'meta' && (![...r].some(w => x.has(w)) || ![...r].some(w => y.has(w) && !x.has(w)) && !numeroDe(t, todo(b), todo(a))) ? 'copia' : '';
   }
-  function reparoPregunta(t0, a, b, tema, d) {
+  function reparoPregunta0(t0, a, b, tema, d) {
     const t = Equivale.iguala(t0, tema + ' . ' + piezasDe(a, b)); if (Equivale.otroTamano(t0, piezasDe(a, b))) return 'dato';
     const base = siglas([tema, sabida(a), sabida(b), instituciones(todo(a) + ' ' + todo(b) + ' ' + b.medio), Math.abs(d || 0) + ' días'].join(' ')), r = raices(t), z = new Set([...raices(todo(a)), ...raices(todo(b)), ...raices(tema)]);
     return !/^¿[^¿?]{18,200}\?$/.test(t) || COJA.test(t) ? 'forma' : MOLDE.test(t) ? 'molde' : SUPUESTA.test(t) || ACUERDO.test(t) && !ACUERDO.test(base) ? 'supuesta' : respondida(t, a, b) ? 'respondida' : INSINUA.test(t) && !plano(base).includes(plano(t.match(INSINUA)[0])) ? 'insinua' : !(d > 0) && /(?<!\p{L})(antes|despu[ée]s|tras)(?!\p{L})/iu.test(t) || (t.match(/\d+ (?:d[ií]as|semanas|meses)/i) || []).some(x => !base.includes(x)) ? 'tiempo' : SUPONE.test(t) || Cuidado.excesos(t.replace(/[¿?]/g, ''), [a, b]).length ? 'supone' : GENERAL.test(t) ? 'general' : !sana(t.replace(/(?<!\p{L})(qu[ée] (?:\p{L}+ )?|se |qui[ée]n(?:es)? (?:\p{L}+ )?)sab[ií]an?(?!\p{L})/giu, '$1conocía'), base) ? 'dato' : ajenos(t, base) ? 'nombre' : ![...r].some(w => z.has(w)) && !(plano(t).match(/[a-zñ]{6,}|\d[\d.]*\d/g) || []).some(w => plano(base).includes(w)) ? 'nada' : '';

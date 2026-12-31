@@ -19,8 +19,8 @@ const { limpio } = require('./guia');
 const { _tokens } = require('./buscador');
 const { pedirJSON } = require('./iaClio');
 const { PROHIBIDAS } = require('./rigor');
-const { _reparo: reparo, _organismos: organismos } = require('./analisis');
-const { _acusa: acusa, _cifraAjena: cifraAjena, _deduce: deduce } = require('./rapida');
+const Puente = require('./puente'), A0 = require('./analisis'), R0 = require('./rapida'), [reparo, organismos, acusa, cifraAjena, deduce] = [A0._reparo, A0._organismos, R0._acusa, R0._cifraAjena, R0._deduce].map(Puente.revisa);   // si viene en portugués, el puente
+
 const H = require('./hallazgo'), { contiene, plano, real, enChile, corta, limpia, esAutoridad, junto } = H._base;
 const prensa = require('./prensa'), enlace = require('./enlace'), Temas = require('../../../../assets/js/clio-temas'), Entrevista = require('../../../../assets/js/clio-entrevista');
 
@@ -64,7 +64,7 @@ const POR_ESTUDIO = 'Estudia el problema con método, no solo este caso. Ayuda a
 const POR_UNIVERSIDAD = 'Es una noticia publicada por una universidad, no un estudio. Puede llevarte a quien investigó.', POR_CENTRO = 'Es una noticia o una opinión de un centro de estudios, no un estudio. ';
 // Una universidad también publica noticias, entrevistas y opiniones. Solo es un estudio si muestra una investigación.
 const ES_ESTUDIO = /doi\.org|issn|(?<!\p{L})(metodolog[ií]a|abstract|tesis|memoria para optar|tomaron muestras|muestras (de|tomadas)|se (midi|analiz)\p{L}+|(estudio|investigaci[oó]n|art[ií]culo) (\p{L}+ ){0,3}(publicad|realizad|revel|midi|mostr|concluy|determin|encontr))/iu;
-const esEstudio = (url, t) => /\/\/(repositorio|revistas|bibliotecadigital|tesis|www\.scielo|scielo|oa)\./i.test(url) || (!/\/\/(www\.)?(radio|diario|noticias)\./i.test(url) && ES_ESTUDIO.test(String(t).slice(0, 12000)));
+const esEstudio = (url, t) => /\/\/(repositorio|revistas|bibliotecadigital|tesis|www\.scielo|scielo|oa)\./i.test(url) || (!/\/\/(www\.)?(radio|diario|noticias)\./i.test(url) && ES_ESTUDIO.test(Puente.es(String(t).slice(0, 12000))));
 const POR_PRENSA = 'La prensa cuenta qué pasó y a quién nombrar. Es la pista, no la prueba.';
 // Las fuentes del país que se investiga. Sin país en la solicitud, las de Chile.
 const Paquetes = require('../../../../assets/js/clio-paquetes'), Pais = require('./pais'), paquete = Pais.actual, oficialesDe = () => (paquete() || {}).oficiales || OFICIALES, estudiosDe = () => (paquete() || {}).estudios || ESTUDIOS, mediosDe = () => prensa.medios();
@@ -84,7 +84,7 @@ function fuenteDe(url) {
 }
 
 /* ---------- Pasajes y fechas ---------- */
-const OFICIO = /(?<!\p{L})(informe|fiscaliz|inspecci|denunci|cargos|sanci[oó]n|mult[aó]|clausur|deriv|advirti|alert|dict[aá]men|auditor|sumario|requiri|exigi[oó]|niega|atribuy|asegur[oó]|sostiene|respondi[oó]|estudio|conclu|midi[oó]|muestras)/iu;
+const OFICIO = Puente.regla(/(?<!\p{L})(informe|fiscaliz|inspecci|denunci|cargos|sanci[oó]n|mult[aó]|clausur|deriv|advirti|alert|dict[aá]men|auditor|sumario|requiri|exigi[oó]|niega|atribuy|asegur[oó]|sostiene|respondi[oó]|estudio|conclu|midi[oó]|muestras)/iu);
 // De un documento largo se leen los trozos que tratan del caso, en su orden original.
 function pasajes(texto, tema, tope = 1700) {
   const raices = new Set(_tokens(tema)), l = String(texto || '').replace(/[#*_|>]+|\[|\]\([^)]*\)|!\[[^\]]*\]/g, ' ').split(/\n+|(?<=[.!?»”])\s+(?=[A-ZÁÉÍÓÚÑ¿¡«“"])/).map(x => x.replace(/\s+/g, ' ').trim()).filter(x => x.length > 45 && x.length < 900 && /[.!?»”:]$|\d/.test(x)), vistos = new Set();
@@ -100,7 +100,7 @@ function fechaDeTexto(t, hoy) {
 }
 const DIA_MES = /\b(\d{1,2})[°º]? de (enero|febrero|marzo|abril|mayo|junio|julio|agosto|sep?tiembre|octubre|noviembre|diciembre),? (?:de |del )?((?:19|20)\d\d)\b|\b(\d{1,2})[-\/](\d{1,2})[-\/]((?:19|20)\d\d)\b/g;
 function mencionadas(t, hoy) {
-  const s = plano(t).slice(0, 9000), out = [];
+  const s = plano(Puente.es(String(t || '').slice(0, 9500))).slice(0, 9000), out = [];
   for (const m of s.matchAll(DIA_MES)) {
     const mes = m[2] ? MES.indexOf(m[2].replace('setiembre', 'septiembre')) + 1 : +m[5], f = `${m[3] || m[6]}-${String(mes).padStart(2, '0')}-${(m[1] || m[4]).padStart(2, '0')}`, antes = s.slice(Math.max(0, m.index - 70), m.index); if (!real(f) || f > hoy) continue;
     const encabeza = m.index < 2500 && /(santiago|valparaiso|concepcion|vina del mar|antofagasta|rancagua|talca|temuco|publicado( el)?|fecha( de publicacion)?|sesion)[^a-z]{1,4}([a-z]{4,9} )?(el |a )?[^a-z]{0,24}$|fecha:[^a-z]{0,16}(hora:?)?[^a-z]{0,6}$/.test(antes);
@@ -120,7 +120,7 @@ function fechaDeNorma(fecha, titulo, hoy) {
   return y && y <= hoy.slice(0, 4) && y !== String(fecha || '').slice(0, 4) ? { fecha: y + '-01-01', anio: true } : null;
 }
 // En otro país los sitios oficiales guardan décadas de normas: primero va lo de los últimos seis años, y lo antiguo solo si no hay más. Un título que no dice nada va al final.
-const VAGO = /^documento de .+ sobre |^(expediente|anuncio|pliego|detalle|resultado)s?( de (la )?(contrataci[oó]n|licitaci[oó]n|adjudicaci[oó]n))?$|^(normativa|bolet[ií]n oficial.{0,40})$/i;
+const VAGO = /^documento de .+ sobre |^agencia estatal bolet[ií]n oficial|archivos? [–-] |^bolet[ií]n oficial .{0,60}resoluci[oó]n…?$|^(expediente|anuncio|pliego|detalle|resultado)s?( de (la )?(contrataci[oó]n|licitaci[oó]n|adjudicaci[oó]n))?$|^(normativa|bolet[ií]n oficial.{0,40})$/i;
 function vigentes(docs, hoy) {
   const v = +hoy.slice(0, 4) - 6, n = docs.filter(d => +d.fecha.slice(0, 4) >= v), claros = n.filter(d => !VAGO.test(d.titulo)), vagos = n.filter(d => VAGO.test(d.titulo));
   return claros.length > 1 ? claros : claros.concat(vagos, docs.filter(d => +d.fecha.slice(0, 4) < v && !VAGO.test(d.titulo)).sort((x, y) => y.fecha.localeCompare(x.fecha)).slice(0, 2));
@@ -129,7 +129,7 @@ function vigentes(docs, hoy) {
 // Las páginas traen menús y titulares de otras noticias: si ninguna frase calza, la pieza lleva solo su titular.
 const LEVE = /^(sobre|entre|desde|hasta|tras|ante|contra|chile|santiago|anuncia|asegura|nuevo|nueva)$/;
 function fraseDe(texto, raices, nombres, titulo) {
-  const T = [...new Set(_tokens(titulo))].filter(x => x.length > 4 && !LEVE.test(x)), l = Entrevista.oraciones(texto).filter(x => x.length < 300 && !/^(por|foto|cr[eé]dito|lee|revisa)(?!\p{L})/iu.test(x));
+  const T = [...new Set(_tokens(titulo))].filter(x => x.length > 4 && !LEVE.test(x)), l = Entrevista.oraciones(texto).filter(x => x.length < 300 && !/^(por|foto|cr[eé]dito|lee|revisa|leia|veja|cr[eé]ditos?)(?!\p{L})/iu.test(x));
   const v = x => { const w = new Set(_tokens(x)), comun = T.filter(y => w.has(y)).length; if (T.length && comun < Math.min(2, T.length)) return 0; return comun * .8 + raices.filter(y => w.has(y)).length * .6 + (nombres.some(n => junto(x).includes(n)) ? 1 : 0) + (OFICIO.test(x) ? 1 : 0) + (/\d/.test(x) ? .4 : 0) - (x.length > 230 ? .5 : 0) - (junto(titulo).includes(junto(x).trim()) ? 5 : 0); };
   const m = l.map((x, i) => ({ x, p: v(x) - i / 50 })).sort((a, b) => b.p - a.p)[0]; return m && m.p > .9 ? limpiaCita(m.x) : '';
 }
@@ -236,6 +236,7 @@ function tituloDe(titulo, url, texto, clave, medio) {
   const f = Entrevista.oraciones(texto).find(x => toca(x, clave) && /^(el|este|la|esta) (presente )?(estudio|informe|documento|investigaci[oó]n|trabajo|art[ií]culo)/i.test(x)) || Entrevista.oraciones(texto).find(x => toca(x, clave) && /^\p{Lu}/u.test(x) && !/^(para ello|as[ií]|adem[aá]s|sin embargo|por (lo tanto|otro|ello|eso)|en (este|ese|tal)|lo anterior|dich|est[aeo]s?\b|tal(es)? |de (este|esta) |con ello|asimismo|cabe|finalmente|luego)/i.test(x) && !/^(materia|mat|ant|ref)\b|^letra |glosa|^[\d“"«]|<\/?[a-z]/i.test(x)) ; const sobre = clave.filter(k => !/^(falt|problem|zona|sector|cris|situac)/.test(k)); if (!f && toca(texto, clave)) return `Documento de ${medio} sobre ${(sobre.length ? sobre : clave).slice(0, 3).map(k => (String(texto).match(new RegExp('(?<!\\p{L})' + k.slice(0, 5) + '\\p{L}*', 'iu')) || [''])[0].toLowerCase()).filter((x, i, z) => x && z.indexOf(x) === i).join(' y ')}`; return f ? limpio(`Documento de ${medio}: ${corta(f.replace(/^.{0,110}?\b(Resumen|Abstract)\b:?\s+/, ''), 150)}`, 220) : '';
 }
 // Investigación es quien midió o analizó ESTE problema. Una noticia que republica una organización, o las actas de un congreso de otra cosa, no lo es.
+const enBrasil = () => (paquete() || {}).lengua === 'pt';
 const NO_INVESTIGA = /^\[|congreso .{0,40}(de|pediatr)|^res[uú]menes|^acta(s)? |^programa|seminario|^noticia/i;
 async function buscar(b, { permitir = async () => true, hoy = new Date().toISOString().slice(0, 10) } = {}) {
   let P = planDe(b); if (!P) throw mal('Esa búsqueda no existe.');
@@ -244,7 +245,8 @@ async function buscar(b, { permitir = async () => true, hoy = new Date().toISOSt
   if (!process.env.TAVILY_API_KEY) throw Object.assign(new Error('El buscador no está configurado.'), { status: 503 });
   if (!await permitir()) throw Object.assign(new Error('Se agotaron las búsquedas de este mes. Vuelven el día 1.'), { status: 429 });
   const deLey = b.puzzle === 'ley' && !!caso, clave = claveDe(deLey ? caso : pregunta), comuna = paquete() ? '' : comunaDe(pregunta + ' . ' + caso), nucleo = !caso ? pregunta : deLey || toca(caso, clave) ? caso : caso + ' ' + pregunta, k = b.claves && typeof b.claves === 'object' ? b.claves : {}, c = { caso: nucleo, empresa: empresa || limpio(k.empresa, 60), faena: limpio(k.faena, 60), lugar: limpio(k.lugar, 60), organismo: limpio(k.organismo, 80), materias: (Array.isArray(k.materias) ? k.materias : []).slice(0, 3).map(x => limpio(x, 30)).join(' ') };
-  const q = palabras((P.arma ? P.arma(c) : [contiene(nucleo, empresa) ? '' : empresa, b.tipo === 'pedido' ? pedido : '', nucleo, P.cola]).filter(Boolean).join(' '), 18), tema = [pregunta, caso, c.empresa, c.faena, c.lugar, c.materias, pedido].join(' '), nombres = propios([c.lugar, c.faena, c.empresa, b.claves ? '' : caso.replace(/^\S+\s*/, '')]), raices = [...new Set(_tokens(pregunta + ' ' + caso))];
+  const q0 = palabras((P.arma ? P.arma(c) : [contiene(nucleo, empresa) ? '' : empresa, b.tipo === 'pedido' ? pedido : '', nucleo, P.cola]).filter(Boolean).join(' '), 18), tema = [pregunta, caso, c.empresa, c.faena, c.lugar, c.materias, pedido].join(' '), nombres = propios([c.lugar, c.faena, c.empresa, b.claves ? '' : caso.replace(/^\S+\s*/, '')]), raices = [...new Set(_tokens(pregunta + ' ' + caso))];
+  const q = enBrasil() ? palabras(Puente.alPortugues(q0), 14) : q0;
   // La historia de una ley puede tener años: la prensa de los últimos meses casi nunca la cuenta.
   if (b.tipo === 'prensa' && b.puzzle === 'ley') P = { ...P, atras: 3000, arma: c => ['proyecto de ley', c.caso, 'Senado Cámara votación rechazo apoyo'] };
   const alDelINE = b.tipo === 'sitio' && String(b.sitio) === 'estadisticas', pide = pregunta + ' ' + caso, enINE = paquete() ? '' : alINE(pide);
@@ -266,11 +268,11 @@ async function buscar(b, { permitir = async () => true, hoy = new Date().toISOSt
     const ine = esINE(a.url), bol = ine ? boletinINE(a.title + ' ' + completo) : null, ademas = ine ? ' ' + delINE(completo) : '';
     const texto = pasajes(completo, ine ? tema + ' ' + enINE : tema) || limpio(a.content, 900), delBuscador = String(a.published_date || '').slice(0, 10);
     const enTexto = f.clase === 'prensa' ? null : fechaDeTexto(completo, hoy), propia = (pag && pag.fecha) || prensa._fechaDeEnlace(a.url) || enTexto;
-    let fecha = propia || (real(delBuscador) && delBuscador <= hoy ? delBuscador : null), anio = false;
+    let norma = false, fecha = propia || (real(delBuscador) && delBuscador <= hoy ? delBuscador : null), anio = false;
     if (!fecha && f.clase !== 'prensa') { const y = anioDeTexto(a.title + ' ' + completo, hoy); if (y) { fecha = y + '-01-01'; anio = true; } }
     if (fecha && f.clase !== 'prensa') { const j = ajustarFecha(fecha, a.title + ' ' + ((pag && pag.titulo) || ''), a.url); if (j && j.fecha <= hoy) ({ fecha, anio } = j); else if (f.clase === 'estudio' && !(pag && pag.fecha)) { fecha = fecha.slice(0, 4) + '-01-01'; anio = true; } }
     if (bol && bol.fecha <= hoy) { fecha = bol.fecha; anio = false; }
-    if (fuera && f.clase === 'oficial') { const j = fechaDeNorma(fecha, (pag && pag.titulo) || a.title, hoy) || fechaDeNorma(fecha, a.title, hoy); if (j) ({ fecha, anio } = j); }
+    if (fuera && f.clase === 'oficial') { const j = fechaDeNorma(fecha, (pag && pag.titulo) || a.title, hoy) || fechaDeNorma(fecha, a.title, hoy); if (j) { ({ fecha, anio } = j); norma = true; } }
     const titulo = bol ? bol.titulo : tituloDe((pag && pag.titulo) || a.title, a.url, texto, clave, f.medio), veces = nombres.reduce((n, x) => n + junto(texto).split(x).length - 1, 0), junta = t => { const w = new Set(_tokens(t)); return raices.filter(x => w.has(x)).length; }, nombra = nombres.length ? nombres.some(x => junto(titulo).includes(x)) : junta(titulo) >= Math.min(2, raices.length);
     // Un estudio habla del problema y no siempre nombra el caso.
     if (!titulo || otroLugar(titulo, texto, comuna) || (f.clase !== 'prensa' && otroPais(titulo, pide))) return null;
@@ -280,20 +282,21 @@ async function buscar(b, { permitir = async () => true, hoy = new Date().toISOSt
     // Al buscar en un solo organismo, su página de avisos también responde: tiene que tratar del tema en su título o en una frase.
     const frase = ine && fraseINE(completo, pide) || fraseDe(texto, raices, nombres, titulo);
     // «Decreto N°83/2018» no puede ser de 2017: si cita algo con número de un año posterior, vale ese año.
-    const cita = [...(titulo + ' ' + frase).matchAll(/N[°ºo.]{0,2}\s?\d{1,5}\s?\/\s?(20\d\d)/giu)].map(m => m[1]).filter(y => y <= hoy.slice(0, 4)).sort().pop(); if (fecha && cita && cita > fecha.slice(0, 4)) { fecha = cita + '-01-01'; anio = true; }
+    const cita = [...(titulo + ' ' + frase).matchAll(/N[°ºo.]{0,2}\s?\d{1,5}\s?\/\s?(20\d\d)/giu)].map(m => m[1]).filter(y => y <= hoy.slice(0, 4)).sort().pop(); if (fecha && cita && !norma && cita > fecha.slice(0, 4)) { fecha = cita + '-01-01'; anio = true; }
     if (b.tipo === 'sitio' && toca(titulo + ' ' + frase + (ine ? ' ' + delINE(titulo + ' ' + frase) : ''), clave) < (ine ? 1 : Math.min(2, clave.length))) return null;
     if (/camara\.cl\/verdoc/i.test(a.url)) f = { ...f, porque: POR_PEDIDO };
     return { titulo, nombra, url: a.url, ...f, fecha, anio, confirmada: !!propia || anio, abierta: !!pag, texto, frase, aclara: ine && /ocupad[oa]s?|ocupaci[oó]n/i.test(frase) && !/desocup/i.test(frase) ? 'Esto mide a las personas con trabajo, no a las cesantes: un número negativo significa menos personas trabajando.' : '', etapa: temas.includes('corrupcion') ? Temas.etapa(titulo + ' ' + texto) : '', orden: i };
   }));
   return leidos.filter(d => d && d.fecha && d.texto.length > 80 && d.fecha <= hoy);
   };
-  const otra = async (q, d, admite) => { try { return await permitir() ? await ronda(palabras(q.filter(Boolean).join(' '), 16), d, admite, true) : []; } catch (e) { return []; } };
+  const otra = async (q, d, admite) => { try { return await permitir() ? await ronda(enBrasil() ? palabras(Puente.alPortugues(q.filter(Boolean).join(' ')), 14) : palabras(q.filter(Boolean).join(' '), 16), d, admite, true) : []; } catch (e) { return []; } };
   let docs;
   if (P.medios === 'propios') {
     // Las fuentes oficiales se buscan solas: junto a la prensa, que publica mucho más, casi no aparecían. Si no traen nada, se pregunta por el problema en general.
     const dePrensa = b.tipo === 'base2' && !b.aFondo && b.puzzle !== 'ley' ? permitir().then(si => (si ? ronda(q, mediosDe(), /prensa/) : [])).catch(() => []) : Promise.resolve([]);
     docs = await ronda(alDelINE && enINE ? palabras(enINE + ' boletín estadístico ' + hoy.slice(0, 4), 16) : q, P.sitios, /oficial/); if (!docs.length) docs = await otra([c.organismo, b.tipo === 'sitio' ? nucleo : pregunta], P.sitios, /oficial/);
     if (fuera) { const v = +hoy.slice(0, 4) - 6, viejas = docs, nuevas = d => +d.fecha.slice(0, 4) >= v && !VAGO.test(d.titulo); if (viejas.filter(nuevas).length < 2) { P = { ...P, atras: 2190 }; docs = docs.concat(await otra([nucleo, hoy.slice(0, 4)], P.sitios, /oficial/)); } docs = vigentes(docs, hoy); }
+    if (enBrasil() && b.tipo === 'base') docs = (await require('./brasil').registros({ q: nucleo, puzzle: b.puzzle, clave, hoy })).concat(docs);
     docs = docs.concat(await dePrensa); if (!docs.length && b.puzzle === 'ley') docs = await otra([c.caso, 'proyecto de ley a favor en contra'], mediosDe(), /prensa/);
   } else {
     docs = await ronda(q, dominios, P.medios === 'saben' ? /estudio|ong/ : null);
@@ -321,7 +324,8 @@ const pedir = (tarea, etapa, sistema, usuario, leer, maxTokens, hasta, esfuerzo)
 const CUIDADO = /(?<!\p{L})(presunt|supuest|habr[ií]a|podr[ií]a|posible|eventual|aparente|al parecer|sospech|preliminar|susceptible)/iu;
 // Nadie puede aparecer en la idea si no está en la cita: ni una persona, ni un organismo, ni una empresa.
 const SIGLAS = { sma: 'superintendencia del medio ambiente', dga: 'dirección general de aguas', cne: 'comisión nacional de energía', sec: 'superintendencia de electricidad y combustibles', cgr: 'contraloría general de la república', mma: 'ministerio del medio ambiente', mop: 'ministerio de obras públicas', minsal: 'ministerio de salud', siss: 'superintendencia de servicios sanitarios', sea: 'servicio de evaluación ambiental', fne: 'fiscalía nacional económica', cmf: 'comisión para el mercado financiero', ges: 'garantías explícitas en salud', indh: 'instituto nacional de derechos humanos', utm: 'unidades tributarias mensuales', uta: 'unidades tributarias anuales' };
-function ajenos(t, cita) {
+const ajenos = Puente.revisa(ajenos0);
+function ajenos0(t, cita) {
   const c = ' ' + junto(cita) + Object.keys(SIGLAS).filter(k => junto(cita).includes(' ' + k + ' ')).map(k => junto(SIGLAS[k])).join('') + Object.keys(SIGLAS).filter(k => contiene(cita, SIGLAS[k])).map(k => ' ' + k + ' ').join('');
   const w = String(t).split(/[^\p{L}\d]+/u).filter(Boolean), raro = x => x.length > 2 && !c.includes(' ' + plano(x)) && !(x.length > 5 && c.includes(' ' + plano(x).slice(0, 5)));
   if (w.slice(1).some(x => /^\p{Lu}/u.test(x) && raro(x))) return true;
@@ -335,7 +339,7 @@ const CLASES = { oficial: 'documento oficial', registro: 'registro público', es
 const Fiel = require('./fiel');
 const eventosDe = l => H._eventosDe(l, TIPOS, 400, 60).map(e => { const o = l.find(x => x && x.id === e.id); return { ...e, que: limpio(o.que, 240), clase: Object.hasOwn(CLASES, String(o.clase)) ? o.clase : 'prensa', medio: limpio(o.medio, 80), op: !!o.op || Fiel.esOpinion({ que: o.que }) }; });
 const linea = (e, n = 260) => `${e.id} [${e.publicada || e.anio || e.mes || /registro/.test(e.clase) ? '' : 'fecha del hecho: '}${e.publicada || e.anio || e.mes || /registro/.test(e.clase) ? cuando(e) : cuando(e).replace(/^el /, '')}; ${e.medio}; ${e.op ? 'COLUMNA DE OPINIÓN' : CLASES[e.clase]}] ${e.que ? corta(e.que, 220) + (junto(e.cita) === junto(e.que) ? '' : '. «' + corta(e.cita, n) + '»') : corta(e.cita, n)}`;
-const HABLA = /(?<!\p{L})(se[ñn]al|asegur|expli|atribu|sostuv|sostien|indic|afirm|nieg|neg[óo]|respond|respuesta|inform|aclar|dij|dice|plante|coment|recalc|reiter|detall|anunci|acat|reconoc|disculp|descart|argument|aleg|defiend|respald|desmient|justific|admit|pid)|:\s*[«"“]/iu;
+const HABLA = Puente.regla(/(?<!\p{L})(se[ñn]al|asegur|expli|atribu|sostuv|sostien|indic|afirm|nieg|neg[óo]|respond|respuesta|inform|aclar|dij|dice|plante|coment|recalc|reiter|detall|anunci|acat|reconoc|disculp|descart|argument|aleg|defiend|respald|desmient|justific|admit|pid)|:\s*[«"“]/iu);
 
 const COMPRA = /^(cenabast|central (nacional )?de abastecimiento|junaeb|junji|fonasa|minsal|minvu|mop|serviu|sence|indap|gendarmer[ií]a|chilecompra)/i;
 /* ---------- 2. Entender (IA) ---------- */
@@ -394,7 +398,7 @@ function hiloDe(b) {
 const conSiglas = b => Object.keys(SIGLAS).reduce((t, k) => (contiene(b, k) ? t + ' ' + SIGLAS[k].replace(/(^|\s)(\p{L})/gu, (m, e, l) => e + l.toUpperCase()) : contiene(b, SIGLAS[k]) ? t + ' ' + k.toUpperCase() : t), b);
 // Culpar o atribuir una intención es una conclusión: solo pasa si ya lo dice el material.
 const CULPA = /(?<!\p{L})(culpab|culpa(?!\p{L})|a sabiendas|sab[ií]an?(?!\p{L})|ocult|escond|encubr|minti|mient(?!ras)|enga[ñn]|c[óo]mplic|negligen)\p{L}*/giu;
-const culpa = (t, base) => { const b = plano(base); return (String(t).match(CULPA) || []).some(w => !b.includes(plano(w).slice(0, 6))); };
+const culpa = Puente.revisa((t, base) => { const b = plano(base); return (String(t).match(CULPA) || []).some(w => !b.includes(plano(w).slice(0, 6))); });
 const Cuidado = require('./cuidado'), Calce = require('./calce');
 const punto = t => (/[.!?…]$/.test(t) ? t : t + '.');
 // La pieza contada sin IA, para cuando el párrafo no pasa la revisión.
@@ -408,7 +412,7 @@ function literal(e) {
 }
 // Un taller de gasfitería contado como «en el marco de iniciativas para prevenir basurales»: el vínculo no estaba en la noticia (examen de la v27).
 const VINCULO = /(?<!\p{L})(en el marco de|en el contexto de|con el (?:fin|objetivo|prop[óo]sito) de|como parte de|con miras a|en respuesta a|gracias a|en l[íi]nea con|para (?:prevenir|evitar|mejorar|enfrentar|reducir|combatir|fomentar|promover|garantizar))(?!\p{L})/giu;
-const vinculo = (t, base) => { const b = plano(base); return (String(t).match(VINCULO) || []).some(v => { const p = plano(v); return !b.includes(p) && !(p.startsWith('para ') && b.includes(p.slice(5, 11))); }); };
+const vinculo = Puente.revisa((t, base) => { const b = plano(base); return (String(t).match(VINCULO) || []).some(v => { const p = plano(v); return !b.includes(p) && !(p.startsWith('para ') && b.includes(p.slice(5, 11))); }); });
 function leerRedactar(j, hilo, tema) {
   if (!j || !Array.isArray(j.parrafos)) return null; const por = Object.fromEntries(hilo.map(e => [e.id, e])), usadas = new Set(), out = [], dos = Calce.dosProyectos(hilo);
   for (const p of j.parrafos.slice(0, 12)) {

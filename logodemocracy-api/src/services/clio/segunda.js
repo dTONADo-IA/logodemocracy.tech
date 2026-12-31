@@ -75,4 +75,6 @@ async function leer(luces, piezas, hasta = Date.now() + 20000) {
   // Sirve más dudar de lo que quedó en verde: es justo lo que nadie más va a mirar.
   const luz = d => (luces.find(x => x.dice === d.dice) || {}).luz; return r && { dudas: r.l.sort((a, b) => (luz(b) === 'verde') - (luz(a) === 'verde')).slice(0, 2), culpa: r.culpa };
 }
-module.exports = { acusa, leer, comprobar, _SISTEMA: SISTEMA };
+// Si la investigación viene en portugués, entra y sale por el puente.
+const { revisa } = require('./puente');
+module.exports = { acusa: revisa(acusa), leer, comprobar, _SISTEMA: SISTEMA };

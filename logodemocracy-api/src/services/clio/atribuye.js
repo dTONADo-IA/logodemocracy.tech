@@ -41,4 +41,6 @@ function sinFuente(frase, piezas, tiene) {
   if (/^(?:recibi|sufri)/.test(v) && /(?<![a-z])(?:multa|sancion|premio|denuncia)/.test(plano(frase)) && /(?<![a-z])(?:mult|sancion|premi|denunci)/.test(plano(t)) || /^(?:dij|dic|afirm|asegur|sostien|declar)/.test(v) && /(?<![a-z])(?:dij|dic|afirm|asegur|sostien|declar|promet|senal|anunci|explic)/.test(plano(t))) return null;
   return tiene(t, v) ? null : a;
 }
-module.exports = { atribuye, sinFuente, COMO_OPINA };
+// Si la investigación viene en portugués, entra y sale por el puente.
+const { revisa } = require('./puente');
+module.exports = { atribuye: revisa(atribuye), sinFuente, COMO_OPINA };

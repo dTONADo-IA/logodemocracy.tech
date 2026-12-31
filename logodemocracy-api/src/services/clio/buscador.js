@@ -15,10 +15,11 @@ function cargar() {
   DF = new Map(); TOKS.forEach(s => s.forEach(t => DF.set(t, (DF.get(t) || 0) + 1)));
   return INDICE;
 }
+const Puente = require('./puente');
 const VACIAS = new Set('a al algo alguien ante antes aqui asi aun bajo bien cada como con contra cual cuales cuando de del desde donde dos el ella ellas ellos en entre era es esa ese eso esta este esto estos fue ha han hace hacen hacer hay hasta la las le les lo los mas me mi mis muy nada ni no nos o otra otro para pero poco por porque que quien se sea segun ser si sin sobre son su sus tan tanto te tiene tienen todo todos tu un una uno unos y ya yo quiero saber saberlo entender pasa paso pasan sube suben baja bajan tema temas ley leyes proyecto proyectos chile chileno chilena gobierno congreso modifica modifican establece establecen normas norma materia materias cosas cosa gente persona personas por que porque cual mucho muchos poca'.split(' '));
 function norm(s) { return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9ñ ]/g, ' '); }
 function raiz(t) { if (t.length > 5 && t.endsWith('es')) return t.slice(0, -2); if (t.length > 4 && t.endsWith('s')) return t.slice(0, -1); return t; }
-function tokens(s) { return norm(s).split(/\s+/).filter(t => t.length > 2 && !VACIAS.has(t)).map(raiz); }
+function tokens(s) { return norm(Puente.es(String(s == null ? '' : s))).split(/\s+/).filter(t => t.length > 2 && !VACIAS.has(t)).map(raiz); }
 
 // Sinónimos ciudadanos → palabras que usan los proyectos de ley. Lista fija y revisable.
 const SINONIMOS = [

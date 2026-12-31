@@ -4,7 +4,7 @@
    Mide lo que una prueba con datos inventados no puede medir: si los sitios elegidos traen piezas de verdad, y de qué clase. */
 'use strict';
 const fs = require('fs'), P = require('../../assets/js/clio-paquetes'), [, , SITIO, SALIDA] = process.argv, L = [], di = t => { console.log(t); L.push(t); }, dormir = ms => new Promise(r => setTimeout(r, process.env.CLIO_ENSAYO ? 1 : ms));
-const TEMAS = { AR: [['la contaminación del Riachuelo', 'control'], ['el aumento de la tarifa de luz', 'dinero']], ES: [['la contaminación del Mar Menor', 'control'], ['el precio de los alquileres', 'dinero']] };
+const TEMAS = { AR: [['la contaminación del Riachuelo', 'control'], ['el aumento de la tarifa de luz', 'dinero']], ES: [['la contaminación del Mar Menor', 'control'], ['el precio de los alquileres', 'dinero']], BR: [['la contaminación del río Tietê', 'control'], ['a compra de merenda escolar', 'dinero']] };
 async function pide(pais, ruta, body) { const r = await fetch(SITIO + '/api/clio' + ruta, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Clio-Pais': pais }, body: JSON.stringify(body), signal: AbortSignal.timeout(70000) }), j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || 'HTTP ' + r.status); return j; }
 const titulo = t => (t.length > 88 ? t.slice(0, 87).replace(/\s+\S*$/, '') + '…' : t);
 // Lo que falta conectar. Solo mira si la puerta está abierta desde tu conexión: ayuda a decidir qué sigue.

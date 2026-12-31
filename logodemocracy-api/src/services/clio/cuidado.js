@@ -206,4 +206,6 @@ function fueraQuePesa(hilo, fuera, veo = '') {
 // «Medidas Quintero, Puchuncaví y Concón» es un título de carpeta, no una frase.
 const cuentaAlgo = t => (String(t).replace(/^[¿¡«"“]*\p{Lu}\p{Ll}+/u, w => w.toLowerCase()).match(/(?<!\p{L})\p{Ll}{4,}(?!\p{L})/gu) || []).filter(w => !/^(sobre|para|entre|desde|hasta|este|esta|como)$/.test(w)).length > 2;
 const y = l => (l.length < 2 ? l.join('') : l.slice(0, -1).join(', ') + ' ni ' + l[l.length - 1]);
-module.exports = { conAnio, sinAgregados, agrega, fueraQuePesa, cuentaAlgo, PESA, cargosBien, cargoAjeno, documentoBien, sinMarcas, alReves, compartido, UNION, CAUSA, unir, cercanas, cabal, soloAnio, noticiaBien, niegaLoNombrado, redaccion, dudaDeMas, entera, sinRespaldo, ni: y, excesos, deExceso, yaEsta, fechasBien, leyAjena, frases };
+// Si la investigación viene en portugués, entra y sale por el puente.
+const { revisa } = require('./puente');
+module.exports = { conAnio, sinAgregados, agrega: revisa(agrega), fueraQuePesa, cuentaAlgo: revisa(cuentaAlgo), PESA, cargosBien, cargoAjeno: revisa(cargoAjeno), documentoBien, sinMarcas, alReves: revisa(alReves), compartido, UNION, CAUSA, unir, cercanas, cabal, soloAnio, noticiaBien, niegaLoNombrado: revisa(niegaLoNombrado), redaccion, dudaDeMas: revisa(dudaDeMas), entera, sinRespaldo: revisa(sinRespaldo), ni: y, excesos: revisa(excesos), deExceso: revisa(deExceso), yaEsta, fechasBien, leyAjena: revisa(leyAjena), frases };

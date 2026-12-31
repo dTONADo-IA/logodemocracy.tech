@@ -39,3 +39,4 @@
   .ct-tabla tbody a{padding-inline-end:10px}
   .ct-clave{grid-template-columns:1fr;gap:14px}
 }
+.ct .ap-top{display:flex;align-items:center;justify-content:space-between;position:relative}

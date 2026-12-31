@@ -31,4 +31,4 @@ function revisar(inv) {
   ];
   return { listo: reglas.every(r => r.ok), reglas };
 }
-module.exports = { revisar, esUrl, PROHIBIDAS };
+module.exports = { revisar, esUrl, PROHIBIDAS: require('./puente').regla(PROHIBIDAS) };

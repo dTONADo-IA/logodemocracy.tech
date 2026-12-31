@@ -75,4 +75,6 @@ function juntar(a, b) {   // a y b: { e, t }
 }
 // Dos piezas que no comparten un nombre ni un asunto no se juntan: sería insinuar.
 const COMUN = /^(gobie|minis|estad|nacio|publi|direc|supe|regio|santi|empre|autor|perso|diciem|novie|octub)/, comparten = (a, b) => { const x = pal([a.que, a.cita, a.quien].join(' ')), y = pal([b.que, b.cita, b.quien].join(' ')); return x.filter(w => y.includes(w) && !COMUN.test(w)).length > 0; };
-module.exports = { otroActor, VOZ, pierdeVoz, alReves, lugarBien, nombreEntero, hueca, esOpinion, potencia, juntar, comparten, oraciones };
+// Si la investigación viene en portugués, entra y sale por el puente.
+const { revisa } = require('./puente');
+module.exports = { otroActor: revisa(otroActor), VOZ, pierdeVoz: revisa(pierdeVoz), alReves: revisa(alReves), lugarBien, nombreEntero, hueca: revisa(hueca), esOpinion: revisa(esOpinion), potencia: revisa(potencia), juntar, comparten, oraciones };

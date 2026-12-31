@@ -16,7 +16,7 @@ function pagina() {
   <section class="ap-w ct-p" id="${p.id}" tabindex="-1">
     <h2>${esc(p.q)}</h2>${p.nota ? `<p>${esc(p.nota)}</p>` : ''}
     <div class="ct-paises">${D.paises.map(([c, n]) => { const [e, si, pero, f] = p.r[c]; return `
-      <article><h3>${n}</h3>${marca(e)}<p>${esc(si)}</p>${pero ? `<p class="ct-pero">${esc(pero)}</p>` : ''}<ul>${f.map(x => `<li><a href="${esc(x[1])}" target="_blank" rel="noopener">${esc(x[0])}</a></li>`).join('')}</ul></article>`; }).join('')}
+      <article><h3>${n}</h3>${marca(e)}<p>${esc(si)}</p>${pero ? `<p class="ct-pero">${esc(pero)}</p>` : ''}<ul>${f.map(x => `<li><a href="${esc(x[1])}" target="_blank" rel="noopener" data-no-i18n>${esc(x[0])}</a></li>`).join('')}</ul></article>`; }).join('')}
     </div>
   </section>`).join('');
   return `<!DOCTYPE html>
@@ -32,18 +32,18 @@ function pagina() {
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700..800&family=Instrument+Sans:ital,wght@0,400..700;1,400..700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/assets/css/themes.css?v=20261226">
   <link rel="stylesheet" href="/assets/css/apoya.css?v=1">
-  <link rel="stylesheet" href="/assets/css/clio-transparencia.css?v=1">
+  <link rel="stylesheet" href="/assets/css/clio-transparencia.css?v=2">
   <script src="/assets/js/platform/datosCuenta.js?v=1"></script>
   <script src="/assets/js/theme.js?v=20261216_231207"></script>
-  <meta name="ld-i18n" content="common">
+  <meta name="ld-i18n" content="common,clio">
   <script src="/assets/js/i18n.js?v=20261223" defer></script>
   <script src="/assets/js/platform/modulos.js?v=20261226"></script>
   <script src="/assets/js/platform/ui/Pie.js?v=2" defer></script>
 </head>
 <body class="ct">
 <!-- Se escribe con tools/clio/transparencia.js. Las respuestas se cambian en transparencia.json, no aquí. -->
-<header class="ap-top"><a href="/pages/clio.html" data-no-i18n>← Clío</a></header>
-<main data-no-i18n lang="es">
+<header class="ap-top"><a href="/pages/clio.html" data-no-i18n>← Clío</a><div class="lg-menu" data-lang-switch></div></header>
+<main data-i18n-partes>
   <div class="ap-hero"><div class="ap-w">
     <h1>¿Cuánto te deja saber tu país?</h1>
     <p>Para opinar y decidir hay que poder mirar. Buscamos la respuesta a ocho preguntas en Chile, Argentina, España y Brasil, como lo haría cualquier persona.</p>
@@ -70,7 +70,7 @@ ${secciones}
 
   <section class="ap-w" id="usar">
     <h2>Ahora úsalo</h2>
-    <p>Clío busca en varias de estas fuentes por ti y te ayuda a revisar si las piezas calzan. En Chile es donde más alcanza. Argentina y España están en prueba, y Brasil todavía no está conectado.</p>
+    <p>Clío busca en varias de estas fuentes por ti y te ayuda a revisar si las piezas calzan. En Chile es donde más alcanza. Argentina, España y Brasil están en prueba.</p>
     <p><a class="ap-btn pri" href="/pages/clio.html">Investigar con Clío</a></p>
   </section>
 </main>
@@ -84,5 +84,7 @@ async function enlaces() {
   await Promise.all([...l].map(async ([u, t]) => { let r; try { const x = await fetch(u, { signal: AbortSignal.timeout(25000), headers: { 'User-Agent': 'Mozilla/5.0 (Android) LogoDemocracy-Clio' } }); r = x.status; if (x.body) await x.body.cancel(); } catch (e) { r = 'sin respuesta'; } if (r !== 200) { mal++; console.log(`  ✗ ${t}: ${r} · ${u}`); } }));
   console.log(`Fuentes que respondieron: ${l.size - mal} de ${l.size}. Una que falla puede estar rechazando consultas automáticas: ábrela en el navegador antes de cambiarla.`);
 }
-module.exports = { D, pagina };
+// Los textos de la página, para la lista de traducción (tools/i18n/fuentes/clio.json).
+function textos() { const h = pagina(), l = new Set(); for (const m of h.slice(h.indexOf('<main'), h.indexOf('</main>')).matchAll(/<(h1|h2|h3|p|dd|caption|th|a|span)\b[^>]*>([^<]{2,})<\/\1>/g)) if (!/data-no-i18n|aria-hidden/.test(m[0]) && /\p{L}{2}/u.test(m[2]) && !/^(CL|AR|ES|BR)$/.test(m[2])) l.add(m[2].replace(/&quot;/g, '"').replace(/&amp;/g, '&').trim()); return [...l]; }
+module.exports = { D, pagina, textos };
 if (require.main === module) { if (process.argv[2] === 'enlaces') enlaces(); else fs.writeFileSync(path.join(R, 'pages/clio-transparencia.html'), pagina()); }

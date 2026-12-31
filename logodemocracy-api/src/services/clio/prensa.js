@@ -29,7 +29,7 @@ function consulta(terminos) {
   const t = terminos.map(x => String(x).replace(/["()]/g, '').trim()).filter(x => x.length > 2).slice(0, 5)
     .map(x => (/\s/.test(x) ? `"${x}"` : x));
   if (!t.length) return null;
-  return (t.length > 1 ? '(' + t.join(' OR ') + ')' : t[0]) + ' sourcecountry:' + ((Pais.actual() || {}).gdelt || 'chile') + ' sourcelang:spanish';
+  return (t.length > 1 ? '(' + t.join(' OR ') + ')' : t[0]) + ' sourcecountry:' + ((Pais.actual() || {}).gdelt || 'chile') + ' sourcelang:' + ((Pais.actual() || {}).lengua === 'pt' ? 'portuguese' : 'spanish');
 }
 
 function busquedasGuiadas(terminos, desde, hasta) {

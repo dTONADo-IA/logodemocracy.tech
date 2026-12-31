@@ -56,4 +56,6 @@ function partesCuadran(texto, base) {
   const p = plano(texto).replace(/\s+/g, ' '), b = plano(base).replace(/\s+/g, ' '), l = partesDe(texto).filter(x => !b.includes(x.t)), veces = [...p.matchAll(RV)].filter(m => !b.includes(m[2])); if (!l.length && !veces.length) return null; const B = mias(base), C = require('./choque').cifras(base).filter(x => x.v);
   return l.every(x => mide(x, B)) && veces.every(m => { const n = m[2] === 'doble' ? 2 : 3, q = m[1] || ''; return C.some(x => C.some(y => { const r = x.v / y.v; return x !== y && x.de === y.de && (/^mas/.test(q) ? r > n && r < n + 1 : /^menos/.test(q) ? r < n && r > n - .5 : r > n - .15 && r < n + .1); })); });
 }
-module.exports = { partesCuadran, fraccion, tendencia, cifraSuelta, dosProyectos };
+// Si la investigación viene en portugués, entra y sale por el puente.
+const { revisa } = require('./puente');
+module.exports = { partesCuadran: revisa(partesCuadran), fraccion: revisa(fraccion), tendencia: revisa(tendencia), cifraSuelta: revisa(cifraSuelta), dosProyectos: revisa(dosProyectos) };

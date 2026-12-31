@@ -21,6 +21,7 @@ COMANDOS (desde la carpeta del proyecto)
   python3 tools/i18n/ld_i18n.py probar           comprueba la llave y los modelos
   python3 tools/i18n/ld_i18n.py diario           lo que corre cada dia: ingles y luego los demas idiomas; se detiene al acabarse la cuota
   python3 tools/i18n/ld_i18n.py traducir en fr   traduce solo esos idiomas (retoma donde quedo)
+  python3 tools/i18n/ld_i18n.py seccion pt clio  una sola seccion a un solo idioma, directo del espanol (no espera al ingles). Primero lo que hoy esta en pantalla
   python3 tools/i18n/ld_i18n.py estado           avance por idioma
   python3 tools/i18n/ld_i18n.py revisar fr       muestra lo que quedo en revision humana
   python3 tools/i18n/ld_i18n.py aceptar fr       acepta tal cual lo que quedo en revision (despues de que lo leas)
@@ -57,7 +58,7 @@ def _uso(): return jload(USO_F, {'eventos': [], 'limites': {}})
 
 def limite_modelo(model, u=None):
     u = u or _uso()
-    if model in u.get('limites', {}): return u['limites'][model]
+    if u.get('limites', {}).get(model, 0) >= 20000: return u['limites'][model]      # un numero mas chico no es de tokens por dia: es un aviso mal leido
     for k, v in LIMITES_CONOCIDOS.items():
         if k in model: return v
     return LIMITE_DEF
@@ -532,6 +533,31 @@ def translate_lang(lang, key, roots):
     print('[%s] %s' % (lang, 'COMPLETO' if complete else 'incompleto (hay pendientes o textos en revision)'))
     return True, complete
 
+def en_pantalla(ns):
+    """Texto junto de las paginas y programas de una seccion: sirve para traducir primero lo que hoy se ve."""
+    import glob
+    src = ''
+    for pat in ('assets/js/%s*.js', 'pages/%s*.html', 'logodemocracy-api/src/services/%s/*.js', 'logodemocracy-api/src/routes/%s*.js'):
+        for f in glob.glob(pat % ns):
+            with open(f, encoding='utf-8') as fh: src += fh.read().replace("\\'", "'").replace('\\"', '"') + '\n'
+    src = re.sub(r'\s+', ' ', src)
+    def vivo(t):
+        ps = [x.strip() for x in re.split(r'\{\d+\}|<[^>]+>', t)]; ps = [x for x in ps if len(x) > 3] or [t]
+        return all(x in src for x in ps)
+    return vivo
+
+def cmd_seccion(lang, ns, key, roots):
+    if lang not in LANG_NAMES or lang == 'en': sys.exit('Idioma no soportado aqui: %s' % lang)
+    pairs = ui_sources(roots).get(ns)
+    if not pairs: sys.exit('No conozco la seccion %s' % ns)
+    glossary = jload(os.path.join(HERE, 'glossary.json'), {}).get(lang, {})
+    out_p = os.path.join('assets', 'i18n', lang, ns + '.json'); out = jload(os.path.join(roots[0], out_p), {})
+    state_p = os.path.join(HERE, 'state', '%s-%s.json' % (lang, ns)); st = jload(state_p, {}); vivo = en_pantalla(ns)
+    units = sorted([(k, k, pairs[k] or '') for k in pairs], key=lambda u: not vivo(u[0])); n = sum(1 for u in units if vivo(u[0]))
+    def save(): write_all(roots, out_p, out); jsave(state_p, st)
+    ok = run_units(lang, key, units, out, st, glossary, save, label=ns); save()
+    print('RESUMEN %s/%s: %d de %d textos en pantalla, %d de %d en total, %d en revision. %s' % (lang, ns, sum(1 for u in units[:n] if u[0] in out), n, sum(1 for u in units if u[0] in out), len(units), sum(1 for v in st.values() if v.get('status') == 'review'), 'COMPLETO' if ok else 'SIGUE'))
+
 def cmd_estado(roots):
     tree, rootd = load_tree(roots); ui = ui_sources(roots, tree); n_ui = sum(len(v) for v in ui.values())
     n_doc = len(doc_units(rootd, tree)) if rootd else 0
@@ -608,6 +634,7 @@ def main():
     key = os.environ.get('GROQ_API_KEY', '').strip()
     if not key: sys.exit('Falta la variable GROQ_API_KEY.')
     if cmd == 'probar': return cmd_probar(key)
+    if cmd == 'seccion': return cmd_seccion(a[1], a[2], key, roots)
     if cmd in ('traducir', 'diario'):
         langs = a[1:] if cmd == 'traducir' and a[1:] else DAILY_ORDER
         for l in langs:

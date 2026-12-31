@@ -30,15 +30,16 @@
   ];
   function tema(id) { return LISTA.filter(function (t) { return t.id === id; })[0] || null; }
   // Lo que el código reconoce solo: cuenta cuántas palabras distintas de cada tema aparecen. Hasta dos temas.
+  var Pu = typeof module !== 'undefined' && module.exports ? require('./clio-puente.js') : g.ClioPuente;
   function reconocer(q) {
-    q = String(q || ''); return LISTA.map(function (t) { var m = q.match(new RegExp('(?:^|[^a-záéíóúñ0-9])(?:' + t.palabras.source + ')', 'gi')) || [], v = {}; m.forEach(function (x) { v[x.toLowerCase().replace(/^[^a-záéíóúñ]/, '')] = 1; }); return { id: t.id, n: Object.keys(v).length }; }).filter(function (x) { return x.n; }).sort(function (a, b) { return b.n - a.n; }).slice(0, 2).map(function (x) { return x.id; });
+    q = String(q || ''); if (Pu.ambiente() || Pu.portugues(q)) q += ' . ' + Pu.pasa(q, true).es; return LISTA.map(function (t) { var m = q.match(new RegExp('(?:^|[^a-záéíóúñ0-9])(?:' + t.palabras.source + ')', 'gi')) || [], v = {}; m.forEach(function (x) { v[x.toLowerCase().replace(/^[^a-záéíóúñ]/, '')] = 1; }); return { id: t.id, n: Object.keys(v).length }; }).filter(function (x) { return x.n; }).sort(function (a, b) { return b.n - a.n; }).slice(0, 2).map(function (x) { return x.id; });
   }
   function organismo(ids, q) { for (var i = 0; i < ids.length; i++) { var t = tema(ids[i]), o = t && t.organismos.filter(function (x) { return x[0].test(q); })[0]; if (o) return o[1]; } return ''; }
   // Con dos temas se alternan sus sitios: ninguno se come al otro.
   function mezcla(ids, campo, tope) { var ls = ids.map(function (i) { return (tema(i) || {})[campo] || []; }), out = []; for (var k = 0; k < 12; k++) ls.forEach(function (l) { if (l[k] && out.indexOf(l[k]) < 0) out.push(l[k]); }); return out.slice(0, tope || 8); }
   // En qué etapa está un caso, según las palabras de la propia fuente. Una denuncia no es una condena.
   var ETAPAS = [[/conden(a|ó|ado|ada|ados|adas)\b(?! por la opini)/i, 'Condena'], [/absuel|sobresei|desestim/i, 'Absolución o cierre'], [/acusaci[oó]n (constitucional|de la fiscal)|juicio oral/i, 'Juicio o acusación'], [/formaliz/i, 'Formalización'], [/imputad|investig|indaga|allana|sumario|querella/i, 'Investigación'], [/denunci|acus/i, 'Denuncia']];
-  function etapa(t) { var e = ETAPAS.filter(function (x) { return x[0].test(String(t || '')); })[0]; return e ? e[1] : ''; }
+  function etapa(t) { t = Pu.es(t); var e = ETAPAS.filter(function (x) { return x[0].test(String(t || '')); })[0]; return e ? e[1] : ''; }
   var api = { LISTA: LISTA, tema: tema, reconocer: reconocer, organismo: organismo, mezcla: mezcla, etapa: etapa, IDS: LISTA.map(function (t) { return t.id; }) };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else g.ClioTemas = api;
 })(typeof window !== 'undefined' ? window : this);

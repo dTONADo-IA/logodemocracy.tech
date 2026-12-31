@@ -38,4 +38,6 @@ function cantidades(t, base) {
 const iguala = (texto, base) => cantidades(siglas(horas(String(texto), String(base)), String(base)), String(base));
 // «47 mil millones» cuando la pieza dice «47 millones»: el número está, el tamaño no.
 const otroTamano = (texto, base) => { const B = cifrasDe(base), m = [...parejo(texto).matchAll(CANT)].find(x => x[2] && !B.some(y => calza(valor(x), y.v))); return m ? String(texto).slice(m.index, m.index + m[0].length) : ''; };
-module.exports = { otroTamano, iguala, horas, siglas, cantidades };
+// Si la investigación viene en portugués, entra y sale por el puente.
+const { revisa } = require('./puente');
+module.exports = { otroTamano: revisa(otroTamano), iguala, horas, siglas, cantidades };

@@ -276,4 +276,6 @@ const contar = r => ({ verde: r.luces.filter(x => x.luz === 'verde').length, ama
 const nada = r => r.luces.length > 0 && r.luces.every(x => x.luz === 'sin'), FALLA = () => Object.assign(new Error('La IA no respondió. Prueba de nuevo en un minuto.'), { status: 502 });
 // «Yo creo que la empresa…» agregado a mano en el texto final, sin una pieza que lo diga.
 const opinaDe = (t, piezas) => { const a = COMO_OPINA.test(plano(t)) && sinFuente(t, piezas, dijo); return !!a && !a.vago; };
-module.exports = { opinaDe, cuenta, nada, FALLA, mirar, contar, partes, motor, comprobar, peros, distinta, cita, sinPieza, tiempoBien, _tiene: tiene };
+// Si la investigación viene en portugués, entra y sale por el puente.
+const { revisa } = require('./puente');
+module.exports = { opinaDe, cuenta, nada, FALLA, mirar: revisa(mirar), contar, partes, motor: revisa(motor), comprobar: revisa(comprobar), peros: revisa(peros), distinta: revisa(distinta), cita: revisa(cita), sinPieza: revisa(sinPieza), tiempoBien: revisa(tiempoBien), _tiene: tiene };
