@@ -1,0 +1,41 @@
+/* Clío · «¿Cuánto te deja saber tu país?». Va encima de apoya.css. Colores, letras y radio salen de themes.css. */
+.ct .ap-w{max-width:1168px}
+.ct .ap-hero{--ld-focus:var(--ld-blanco);background:var(--ld-verde);color:var(--ld-blanco)}
+.ct .ap-hero p{margin-bottom:0}
+.ct-larga{display:inline}
+.ct-tabla{width:100%;border-collapse:collapse;margin-bottom:32px}
+.ct-tabla caption{text-align:start;padding-bottom:16px;color:var(--ld-muted);font-size:17px}
+.ct-tabla th,.ct-tabla td{padding:0 16px 0 0;border-bottom:1px solid var(--ld-border);text-align:start;font-weight:400}
+.ct-tabla thead th{padding-bottom:10px;border-bottom:3px solid var(--ld-text);font-weight:700}
+.ct-tabla abbr{display:none;text-decoration:none}
+.ct-tabla tbody th{width:38%}
+.ct-tabla tbody a{display:flex;align-items:center;min-height:56px;padding:8px 0;font-weight:600;line-height:1.3;text-underline-offset:4px}
+.ct-m{display:inline-flex;align-items:center;gap:8px;font-weight:600;white-space:nowrap}
+.ct-m>[aria-hidden]{font-size:22px;line-height:1;width:22px;text-align:center}
+.ct-m:is(.ct-m--facil,.ct-m--cuesta,.ct-m--no)>[aria-hidden]{box-sizing:border-box;width:20px;height:20px;margin:0 1px;border:3px solid currentColor;border-radius:50%;font-size:0}
+.ct-m--facil>[aria-hidden]{background:currentColor}
+.ct-m--cuesta>[aria-hidden]{background:linear-gradient(90deg,currentColor 50%,transparent 50%)}
+.ct-m--nose,.ct-m--plazo{color:var(--ld-muted)}
+.ct-clave{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:20px 28px;margin:0 0 32px}
+.ct-clave dd{margin:4px 0 0;font-size:16px;line-height:1.45}
+.ct-paises{display:grid;grid-template-columns:repeat(4,1fr);gap:32px 28px;margin-top:28px}
+.ct-paises article{border-top:3px solid var(--ld-text);padding-top:14px}
+.ct-paises h3{margin-bottom:6px}
+.ct-paises p{margin-top:10px;font-size:17px;line-height:1.5}
+.ct-paises .ct-pero{color:var(--ld-muted)}
+.ct-paises ul{list-style:none;margin:8px 0 0;padding:0}
+.ct-paises li+li{margin-top:0}
+.ct-paises li a{display:flex;align-items:center;min-height:44px;font-size:16px;font-weight:600;line-height:1.3;text-underline-offset:4px}
+.ct .ap-regla{margin-bottom:64px}
+@media(max-width:1000px){.ct-paises{grid-template-columns:1fr 1fr}}
+@media(max-width:640px){
+  .ct .ap-w{padding-inline:16px}.ct .ap-top{padding-inline:16px}
+  .ct-paises{grid-template-columns:1fr}
+  .ct-tabla th,.ct-tabla td{padding-inline-end:0}
+  .ct-tabla abbr{display:inline}
+  .ct-tabla .ct-larga{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .ct-tabla thead th:not(:first-child),.ct-tabla td{width:46px;text-align:center}
+  .ct-tabla tbody th{width:auto}
+  .ct-tabla tbody a{padding-inline-end:10px}
+  .ct-clave{grid-template-columns:1fr;gap:14px}
+}

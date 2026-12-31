@@ -35,7 +35,7 @@
     },
     puzzles: {
       control: { fuentes: 'Organismos que controlan, Auditoría General, Defensoría del Pueblo, fiscales y Congreso', base: ['argentina.gob.ar', 'agn.gob.ar', 'sigen.gob.ar', 'dpn.gob.ar', 'enre.gov.ar', 'enargas.gob.ar', 'acumar.gob.ar', 'sssalud.gob.ar'], base2: ['agn.gob.ar', 'dpn.gob.ar', 'fiscales.gob.ar', 'hcdn.gob.ar', 'diputados.gov.ar', 'senado.gob.ar', 'cij.gov.ar'], palabras: ['resolución sanción multa inspección control', 'Auditoría informe denuncia investigación'] },
-      dinero: { fuentes: 'Presupuesto, compras del Estado, Boletín Oficial, Auditoría General y Congreso', base: ['presupuestoabierto.gob.ar', 'comprar.gob.ar', 'contratar.gob.ar', 'boletinoficial.gob.ar', 'argentina.gob.ar'], base2: ['boletinoficial.gob.ar', 'agn.gob.ar', 'hcdn.gob.ar', 'senado.gob.ar', 'infoleg.gob.ar'], palabras: ['licitación contrato adjudicación millones de pesos', 'decreto resolución licitación auditoría quién decidió'] }
+      dinero: { fuentes: 'Presupuesto, compras del Estado, Boletín Oficial, Auditoría General y Congreso', base: ['boletinoficial.gob.ar', 'presupuestoabierto.gob.ar', 'argentina.gob.ar', 'comprar.gob.ar', 'contratar.gob.ar'], base2: ['boletinoficial.gob.ar', 'agn.gob.ar', 'hcdn.gob.ar', 'senado.gob.ar', 'infoleg.gob.ar'], palabras: ['presupuesto resolución contrato millones de pesos', 'decreto resolución licitación auditoría quién decidió'] }
     },
     temas: {
       seguridad: { sitios: ['argentina.gob.ar', 'fiscales.gob.ar', 'mpf.gob.ar'], saben: ['cels.org.ar', 'unlp.edu.ar', 'uba.ar'], organismos: [[/c[aá]rcel|preso|penitenci/i, 'Servicio Penitenciario Federal'], [/./, 'Ministerio de Seguridad']] },
@@ -74,7 +74,7 @@
     },
     puzzles: {
       control: { fuentes: 'Ministerios, comunidades autónomas, Tribunal de Cuentas, Defensor del Pueblo y Congreso', base: ['miteco.gob.es', 'cnmc.es', 'sanidad.gob.es', 'boe.es', 'defensordelpueblo.es', 'interior.gob.es', 'transportes.gob.es', 'mites.gob.es'], base2: ['tcu.es', 'defensordelpueblo.es', 'congreso.es', 'senado.es', 'poderjudicial.es', 'consejodetransparencia.es'], palabras: ['expediente sanción multa inspección medidas', 'informe queja investigación comparecencia'] },
-      dinero: { fuentes: 'Contratos y subvenciones públicas, BOE, Tribunal de Cuentas, AIReF y Congreso', base: ['contrataciondelsectorpublico.gob.es', 'contrataciondelestado.es', 'infosubvenciones.es', 'boe.es', 'hacienda.gob.es'], base2: ['tcu.es', 'airef.es', 'cnmc.es', 'boe.es', 'congreso.es', 'lamoncloa.gob.es'], palabras: ['contrato adjudicación licitación subvención millones de euros', 'real decreto acuerdo Consejo de Ministros fiscalización quién decidió'] }
+      dinero: { fuentes: 'Contratos y subvenciones públicas, BOE, Tribunal de Cuentas, AIReF y Congreso', base: ['boe.es', 'infosubvenciones.es', 'hacienda.gob.es', 'contrataciondelsectorpublico.gob.es', 'contrataciondelestado.es'], base2: ['tcu.es', 'airef.es', 'cnmc.es', 'boe.es', 'congreso.es', 'lamoncloa.gob.es'], palabras: ['medidas ayudas subvención presupuesto millones de euros', 'real decreto acuerdo Consejo de Ministros fiscalización quién decidió'] }
     },
     temas: {
       seguridad: { sitios: ['interior.gob.es', 'fiscal.es', 'poderjudicial.es', 'ine.es'], saben: ['ub.edu', 'ucm.es', 'uab.cat'], organismos: [[/./, 'Ministerio del Interior']] },

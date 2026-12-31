@@ -114,6 +114,17 @@ function ajustarFecha(fecha, titulo, url) {
   const a = fecha.slice(0, 4), delTitulo = /informe|auditor|oficio|resoluci|dictamen|cuenta p[uú]blica|bolet[ií]n/i.test(titulo) ? (titulo.match(/(?<!\d)20\d\d(?!\d)/g) || []).sort().pop() : null, delEnlace = (String(url).match(/\/(20\d\d)\/(0\d|1[0-2])\//) || [])[1];
   const min = [delTitulo, delEnlace && +delEnlace - 1 > +a ? delEnlace : null].filter(x => x && x > a).sort().pop(); return min ? { fecha: min + '-01-01', anio: true } : null;
 }
+// «Resolución 12/2019» es de 2019, aunque la página que la muestra diga otra fecha.
+function fechaDeNorma(fecha, titulo, hoy) {
+  const m = String(titulo).match(/(?<!\p{L})(?:resoluci[oó]n|decreto|disposici[oó]n|decisi[oó]n administrativa|orden|real decreto(?:-ley)?)(?:\s+(?:general|conjunta|ministerial|n[°ºro.]*|\p{Lu}{2,6}))*\s*\/?\s*\d{1,5}\s?\/\s?((?:19|20)\d\d)(?!\d)/iu), y = m && m[1];
+  return y && y <= hoy.slice(0, 4) && y !== String(fecha || '').slice(0, 4) ? { fecha: y + '-01-01', anio: true } : null;
+}
+// En otro país los sitios oficiales guardan décadas de normas: primero va lo de los últimos seis años, y lo antiguo solo si no hay más. Un título que no dice nada va al final.
+const VAGO = /^documento de .+ sobre |^(expediente|anuncio|pliego|detalle|resultado)s?( de (la )?(contrataci[oó]n|licitaci[oó]n|adjudicaci[oó]n))?$|^(normativa|bolet[ií]n oficial.{0,40})$/i;
+function vigentes(docs, hoy) {
+  const v = +hoy.slice(0, 4) - 6, n = docs.filter(d => +d.fecha.slice(0, 4) >= v), claros = n.filter(d => !VAGO.test(d.titulo)), vagos = n.filter(d => VAGO.test(d.titulo));
+  return claros.length > 1 ? claros : claros.concat(vagos, docs.filter(d => +d.fecha.slice(0, 4) < v && !VAGO.test(d.titulo)).sort((x, y) => y.fecha.localeCompare(x.fecha)).slice(0, 2));
+}
 // La frase que mejor cuenta de qué trata, copiada tal cual. La elige el código: tiene que hablar de lo mismo que su titular.
 // Las páginas traen menús y titulares de otras noticias: si ninguna frase calza, la pieza lleva solo su titular.
 const LEVE = /^(sobre|entre|desde|hasta|tras|ante|contra|chile|santiago|anuncia|asegura|nuevo|nueva)$/;
@@ -259,6 +270,7 @@ async function buscar(b, { permitir = async () => true, hoy = new Date().toISOSt
     if (!fecha && f.clase !== 'prensa') { const y = anioDeTexto(a.title + ' ' + completo, hoy); if (y) { fecha = y + '-01-01'; anio = true; } }
     if (fecha && f.clase !== 'prensa') { const j = ajustarFecha(fecha, a.title + ' ' + ((pag && pag.titulo) || ''), a.url); if (j && j.fecha <= hoy) ({ fecha, anio } = j); else if (f.clase === 'estudio' && !(pag && pag.fecha)) { fecha = fecha.slice(0, 4) + '-01-01'; anio = true; } }
     if (bol && bol.fecha <= hoy) { fecha = bol.fecha; anio = false; }
+    if (fuera && f.clase === 'oficial') { const j = fechaDeNorma(fecha, (pag && pag.titulo) || a.title, hoy) || fechaDeNorma(fecha, a.title, hoy); if (j) ({ fecha, anio } = j); }
     const titulo = bol ? bol.titulo : tituloDe((pag && pag.titulo) || a.title, a.url, texto, clave, f.medio), veces = nombres.reduce((n, x) => n + junto(texto).split(x).length - 1, 0), junta = t => { const w = new Set(_tokens(t)); return raices.filter(x => w.has(x)).length; }, nombra = nombres.length ? nombres.some(x => junto(titulo).includes(x)) : junta(titulo) >= Math.min(2, raices.length);
     // Un estudio habla del problema y no siempre nombra el caso.
     if (!titulo || otroLugar(titulo, texto, comuna) || (f.clase !== 'prensa' && otroPais(titulo, pide))) return null;
@@ -281,6 +293,7 @@ async function buscar(b, { permitir = async () => true, hoy = new Date().toISOSt
     // Las fuentes oficiales se buscan solas: junto a la prensa, que publica mucho más, casi no aparecían. Si no traen nada, se pregunta por el problema en general.
     const dePrensa = b.tipo === 'base2' && !b.aFondo && b.puzzle !== 'ley' ? permitir().then(si => (si ? ronda(q, mediosDe(), /prensa/) : [])).catch(() => []) : Promise.resolve([]);
     docs = await ronda(alDelINE && enINE ? palabras(enINE + ' boletín estadístico ' + hoy.slice(0, 4), 16) : q, P.sitios, /oficial/); if (!docs.length) docs = await otra([c.organismo, b.tipo === 'sitio' ? nucleo : pregunta], P.sitios, /oficial/);
+    if (fuera) { const v = +hoy.slice(0, 4) - 6, viejas = docs, nuevas = d => +d.fecha.slice(0, 4) >= v && !VAGO.test(d.titulo); if (viejas.filter(nuevas).length < 2) { P = { ...P, atras: 2190 }; docs = docs.concat(await otra([nucleo, hoy.slice(0, 4)], P.sitios, /oficial/)); } docs = vigentes(docs, hoy); }
     docs = docs.concat(await dePrensa); if (!docs.length && b.puzzle === 'ley') docs = await otra([c.caso, 'proyecto de ley a favor en contra'], mediosDe(), /prensa/);
   } else {
     docs = await ronda(q, dominios, P.medios === 'saben' ? /estudio|ong/ : null);
@@ -596,4 +609,4 @@ function registros(b, fuente = require('./sanciones')) {
   const suya = s => (faena && contiene(s.unidad, faena) ? 1 : 0);
   return { sanciones: grupos.sort((a, c) => suya(c) - suya(a) || c.fecha.localeCompare(a.fecha)).map(({ mayor, ...s }) => ({ ...s, misma: !!suya(s) })).slice(0, 3) };
 }
-module.exports = { repaso, _vinculo: vinculo, mesa, _cruce: Cruce, _boletinINE: boletinINE, _alINE: alINE, _delINE: delINE, _fraseINE: fraseINE, _otroPais: otroPais, _limpiaCita: limpiaCita, _cuando: cuando, _dia: dia,  buscar, noticias, paso, registros, PASOS: Object.keys(PASOS), OFICIALES, ESTUDIOS, PUZZLES, _fuenteDe: fuenteDe, _pasajes: pasajes, _fechaDeTexto: fechaDeTexto, _anioDeTexto: anioDeTexto, _fraseDe: fraseDe, _esEstudio: esEstudio, _propios: propios, _ajenos: ajenos, _origen: origen, _eventosDe: eventosDe, _claveDe: claveDe, _tituloDe: tituloDe, _toca: toca, _leerEntender: leerEntender, _leerClasificar: leerClasificar, _leerRedactar: leerRedactar, _leerDestacar: leerDestacar, _otroLugar: otroLugar, _inventario: inventario, SITIOS, _ajustarFecha: ajustarFecha, _pulir: pulir, _deLaCamara: deLaCamara, _comunaDe: comunaDe,  };
+module.exports = { repaso, _vinculo: vinculo, mesa, _cruce: Cruce, _boletinINE: boletinINE, _alINE: alINE, _delINE: delINE, _fraseINE: fraseINE, _otroPais: otroPais, _limpiaCita: limpiaCita, _cuando: cuando, _dia: dia,  buscar, noticias, paso, registros, PASOS: Object.keys(PASOS), OFICIALES, ESTUDIOS, PUZZLES, _fuenteDe: fuenteDe, _pasajes: pasajes, _fechaDeTexto: fechaDeTexto, _anioDeTexto: anioDeTexto, _fraseDe: fraseDe, _esEstudio: esEstudio, _propios: propios, _ajenos: ajenos, _origen: origen, _eventosDe: eventosDe, _claveDe: claveDe, _tituloDe: tituloDe, _toca: toca, _leerEntender: leerEntender, _leerClasificar: leerClasificar, _leerRedactar: leerRedactar, _leerDestacar: leerDestacar, _otroLugar: otroLugar, _inventario: inventario, SITIOS, _ajustarFecha: ajustarFecha, _fechaDeNorma: fechaDeNorma, _vigentes: vigentes, _pulir: pulir, _deLaCamara: deLaCamara, _comunaDe: comunaDe,  };

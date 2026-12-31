@@ -43,3 +43,11 @@ test('la pantalla lo dice: está en prueba, y no ofrece lo que no está conectad
   const a = leer('assets/js/clio-app.js'), f = leer('assets/js/clio-fichas.js'), h = leer('pages/clio.html'); assert.match(a, /En prueba\. Clío ya busca sola/); assert.match(a, /X-Clio-Pais/); assert.match(f, /!paq\(\) \|\| paq\(\)\.puzzles\[t\.id\]/); assert.ok(h.indexOf('clio-paquetes.js') < h.indexOf('clio-fichas.js'));
   for (const id of Pq.IDS) assert.ok(!Pq.de(id).puzzles.ley); assert.equal(leer('assets/js/clio-paquetes.js'), leer('public/assets/js/clio-paquetes.js'));
 });
+test('una norma lleva el año de su número, y lo oficial de otro país parte por lo reciente y lo claro', () => {
+  const f = (x, t) => { const r = Pe._fechaDeNorma(x, t, '2026-12-31'); return r && r.fecha.slice(0, 4); };
+  assert.equal(f('2023-01-01', 'Resolución 12/2019'), '2019'); assert.equal(f('2026-05-02', 'TEXTO ACTUALIZADO - Resolución 366/2010'), '2010'); assert.equal(f('2024-01-01', 'Resolución ENRE 542/2025'), '2025'); assert.equal(f('2019-04-03', 'Resolución 12/2019'), null);
+  assert.equal(f('2026-01-01', 'Plan de obras 2024/2025'), null); assert.equal(f('2026-01-01', 'Resolución 14/2031'), null); assert.equal(f('2026-01-01', 'Decreto 70 de los alquileres'), null);
+  const d = (fecha, titulo) => ({ fecha: fecha + '-01-01', titulo }), v = l => Pe._vigentes(l, '2026-12-31').map(x => x.titulo);
+  assert.deepEqual(v([d(2010, 'Resolución 366/2010'), d(2026, 'ACUMAR clausura una curtiembre'), d(2014, 'Expediente de contratación'), d(2025, 'Informe del agua'), d(2025, 'Documento de BOE sobre alquileres')]), ['ACUMAR clausura una curtiembre', 'Informe del agua']);
+  assert.deepEqual(v([d(2008, 'Resolución 45/2008'), d(2012, 'Tarifas de 2012'), d(2025, 'Expediente de contratación')]), ['Expediente de contratación', 'Tarifas de 2012', 'Resolución 45/2008']);
+});
