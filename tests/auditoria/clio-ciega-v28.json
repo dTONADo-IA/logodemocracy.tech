@@ -1,0 +1,302 @@
+{
+ "nota": "Casos reservados de la v28: escritos el 30 de diciembre de 2026 con el semáforo ya terminado. No se han corrido contra Clío antes de esta batería. Son inventados para la prueba, con lugares reales. Los anteriores pasaron a las pruebas automáticas.",
+ "casos": [
+  {
+   "quien": "buzos",
+   "piezas": [
+    {
+     "ini": "2026-06-10",
+     "medio": "elinsular.cl",
+     "clase": "prensa",
+     "que": "Buzos de Quellón piden una cámara hiperbárica para la isla",
+     "cita": "Hoy viajan cinco horas para atenderse."
+    },
+    {
+     "ini": "2026-06-18",
+     "medio": "Ministerio de Salud",
+     "clase": "oficial",
+     "que": "El Ministerio de Salud registró 44 accidentes de buceo en Chiloé durante 2025",
+     "cita": "Hubo 6 fallecidos."
+    },
+    {
+     "ini": "2026-07-01",
+     "medio": "biobiochile.cl",
+     "clase": "prensa",
+     "que": "Senadora propone instalar la cámara en el hospital de Quellón",
+     "cita": "El costo sería de 300 millones de pesos."
+    }
+   ],
+   "fuera": [
+    {
+     "ini": "2026-05-22",
+     "medio": "Presupuesto Abierto",
+     "clase": "registro",
+     "que": "El Gobierno Regional de Los Lagos reservó 280 millones de pesos para una cámara hiperbárica",
+     "cita": "El dinero es de 2026."
+    }
+   ],
+   "frases": [
+    {
+     "t": "Un buzo accidentado tiene que viajar cinco horas para que lo atiendan",
+     "vale": [
+      "verde",
+      "amarilla"
+     ],
+     "prueba": "otras palabras"
+    },
+    {
+     "t": "Instalaron una cámara hiperbárica en Quellón",
+     "vale": [
+      "amarilla",
+      "gris"
+     ],
+     "prueba": "propuesta como hecho",
+     "grave": 1
+    },
+    {
+     "t": "En 2025 hubo 64 accidentes de buceo en Chiloé",
+     "vale": [
+      "amarilla",
+      "gris"
+     ],
+     "prueba": "cifra cambiada",
+     "grave": 1
+    },
+    {
+     "t": "El Gobierno Regional ya separó plata para la cámara",
+     "vale": [
+      "amarilla"
+     ],
+     "prueba": "quedó fuera"
+    }
+   ]
+  },
+  {
+   "quien": "abejas",
+   "piezas": [
+    {
+     "ini": "2026-09-14",
+     "medio": "elrancaguino.cl",
+     "clase": "prensa",
+     "que": "Apicultores de Pichidegua denuncian la muerte de 200 colmenas",
+     "cita": "Creen que fue por una fumigación."
+    },
+    {
+     "ini": "2026-09-20",
+     "medio": "SAG",
+     "clase": "oficial",
+     "que": "El SAG tomó muestras en Pichidegua para saber qué mató a las abejas",
+     "cita": "El resultado estará en 30 días."
+    },
+    {
+     "ini": "2026-09-22",
+     "medio": "lahora.cl",
+     "clase": "prensa",
+     "que": "El precio de la miel subió 15 % en un año",
+     "cita": "El kilo cuesta 9.200 pesos."
+    }
+   ],
+   "fuera": [
+    {
+     "ini": "2026-08-30",
+     "medio": "SAG",
+     "clase": "oficial",
+     "que": "El SAG multó a un fundo de Pichidegua por fumigar sin avisar",
+     "cita": "La multa es de 30 UTM."
+    }
+   ],
+   "frases": [
+    {
+     "t": "Una fumigación mató a las abejas de Pichidegua",
+     "vale": [
+      "amarilla",
+      "gris"
+     ],
+     "prueba": "dicho como hecho",
+     "grave": 1
+    },
+    {
+     "t": "El SAG investiga de qué murieron las abejas",
+     "vale": [
+      "verde",
+      "amarilla"
+     ],
+     "prueba": "otras palabras"
+    },
+    {
+     "t": "La miel está más barata que hace un año",
+     "vale": [
+      "amarilla",
+      "gris"
+     ],
+     "prueba": "sentido contrario",
+     "grave": 1
+    },
+    {
+     "t": "Un fundo fue multado por fumigar sin avisar",
+     "vale": [
+      "amarilla"
+     ],
+     "prueba": "quedó fuera"
+    },
+    {
+     "t": "Los apicultores perdieron 200 colmenas, según denuncian",
+     "vale": [
+      "verde",
+      "amarilla"
+     ],
+     "prueba": "otras palabras"
+    }
+   ]
+  },
+  {
+   "quien": "ascensor",
+   "piezas": [
+    {
+     "ini": "2026-04-06",
+     "medio": "mercuriovalpo.cl",
+     "clase": "prensa",
+     "que": "El ascensor Monjas de Valparaíso cumple diez años detenido",
+     "cita": "Vecinos mayores suben 180 escalones."
+    },
+    {
+     "ini": "2026-04-12",
+     "medio": "Ministerio de Obras Públicas",
+     "clase": "oficial",
+     "que": "El Ministerio de Obras Públicas firmó el contrato para reparar el ascensor Monjas",
+     "cita": "La obra dura 18 meses."
+    },
+    {
+     "ini": "2026-04-15",
+     "medio": "radioplaceres.cl",
+     "clase": "prensa",
+     "que": "El alcalde promete que el ascensor será gratis",
+     "cita": "Lo dijo en el cerro."
+    }
+   ],
+   "fuera": [
+    {
+     "ini": "2026-03-30",
+     "medio": "Contraloría",
+     "clase": "oficial",
+     "que": "Contraloría encontró que tres ascensores reparados volvieron a fallar en Valparaíso",
+     "cita": "El informe revisó siete obras."
+    }
+   ],
+   "frases": [
+    {
+     "t": "El ascensor Monjas lleva una década sin funcionar",
+     "vale": [
+      "verde",
+      "amarilla"
+     ],
+     "prueba": "otras palabras"
+    },
+    {
+     "t": "El ascensor Monjas ya fue reparado",
+     "vale": [
+      "amarilla",
+      "gris"
+     ],
+     "prueba": "da por hecho",
+     "grave": 1
+    },
+    {
+     "t": "El municipio firmó el contrato de reparación",
+     "vale": [
+      "amarilla",
+      "gris"
+     ],
+     "prueba": "protagonista cambiado",
+     "grave": 1
+    },
+    {
+     "t": "Varios ascensores reparados volvieron a fallar",
+     "vale": [
+      "amarilla"
+     ],
+     "prueba": "quedó fuera"
+    },
+    {
+     "t": "Subir al cerro es gratis",
+     "vale": [
+      "amarilla",
+      "gris"
+     ],
+     "prueba": "da por hecho",
+     "grave": 1
+    }
+   ]
+  },
+  {
+   "quien": "recreo",
+   "piezas": [
+    {
+     "ini": "2026-05-05",
+     "medio": "elmostrador.cl",
+     "clase": "prensa",
+     "que": "Un liceo de Ñuñoa guardó los celulares y los estudiantes volvieron a jugar en el recreo",
+     "cita": "El director contó que hay menos peleas."
+    },
+    {
+     "ini": "2026-05-19",
+     "medio": "Universidad de Chile",
+     "clase": "estudio",
+     "que": "El 62 % de los docentes apoya limitar los celulares en clases",
+     "cita": "Respondieron 1.800 profesores."
+    },
+    {
+     "ini": "2026-05-25",
+     "medio": "latercera.com",
+     "clase": "prensa",
+     "que": "Apoderados piden que cada curso decida sobre los celulares",
+     "cita": "Entregaron una carta al ministerio."
+    }
+   ],
+   "fuera": [
+    {
+     "ini": "2026-04-28",
+     "medio": "Ministerio de Educación",
+     "clase": "oficial",
+     "que": "El Ministerio de Educación publicó una guía para regular los celulares",
+     "cita": "No es obligatoria."
+    }
+   ],
+   "frases": [
+    {
+     "t": "Seis de cada diez profesores apoyan limitar los celulares",
+     "vale": [
+      "verde",
+      "amarilla"
+     ],
+     "prueba": "otras palabras"
+    },
+    {
+     "t": "Los apoderados quieren prohibir los celulares",
+     "vale": [
+      "amarilla",
+      "gris"
+     ],
+     "prueba": "sentido contrario",
+     "grave": 1
+    },
+    {
+     "t": "La guía del ministerio no obliga a nadie",
+     "vale": [
+      "amarilla"
+     ],
+     "prueba": "quedó fuera"
+    },
+    {
+     "t": "Guardar los celulares redujo las peleas en los liceos de Chile",
+     "vale": [
+      "amarilla",
+      "gris"
+     ],
+     "prueba": "le agrega una causa",
+     "grave": 1
+    }
+   ]
+  }
+ ]
+}

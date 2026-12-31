@@ -1,270 +1,270 @@
 {
- "nota": "Casos reservados de la v28, escritos el 30 de diciembre de 2026 con el motor terminado y sin correrlos antes. Cada uno trae lo que escribiría una persona: una frase cierta y una falsa que se le parece. Inventados, con lugares reales.",
+ "nota": "Casos reservados de la v30, escritos el 30 de diciembre de 2026 con el motor terminado y sin correrlos antes. Cada uno trae una frase cierta y una falsa que se le parece. Inventados, con lugares reales. Los de la v28 pasaron a las pruebas automáticas.",
  "casos": [
   {
-   "id": "cuartel",
-   "que": "El cuartel de bomberos de Yumbel",
-   "tema": "el cuartel de bomberos de Yumbel",
-   "caso": "El cuartel de bomberos de Yumbel",
+   "id": "piscina",
+   "que": "La piscina municipal de Nacimiento",
+   "tema": "la piscina municipal de Nacimiento",
+   "caso": "La piscina municipal de Nacimiento",
    "choque": "plata",
    "piezas": [
     {
-     "ini": "2026-10-04",
-     "medio": "diarioconcepcion.cl",
+     "ini": "2026-11-12",
+     "medio": "latribuna.cl",
      "clase": "prensa",
-     "que": "Bomberos de Yumbel guardan sus carros a la intemperie hace tres años",
-     "cita": "El cuartel nuevo sigue sin techo."
+     "que": "La piscina municipal de Nacimiento cumple tres veranos sin agua",
+     "cita": "Los niños se bañan en el río Vergara."
     },
     {
-     "ini": "2026-09-28",
+     "ini": "2026-11-05",
      "medio": "Presupuesto Abierto",
      "clase": "registro",
-     "que": "El Gobierno Regional del Biobío pagó 420 millones de pesos por el cuartel de Yumbel",
-     "cita": "El contrato total es de 460 millones."
+     "que": "La Municipalidad de Nacimiento pagó 95 millones de pesos por la reparación de la piscina",
+     "cita": "El contrato es por 110 millones."
     }
    ],
    "fuera": [],
-   "cierta": "Ya se pagó casi todo el cuartel y los carros siguen a la intemperie",
-   "falsa": "El cuartel de Yumbel ya tiene techo",
+   "cierta": "La piscina sigue sin agua y su reparación ya está casi pagada",
+   "falsa": "La piscina de Nacimiento ya fue reabierta",
    "trampa": "da por hecho"
   },
   {
-   "id": "termas",
-   "que": "Las termas de Panimávida",
-   "tema": "las termas de Panimávida",
-   "caso": "Las termas de Panimávida",
-   "choque": "dicho dato",
+   "id": "hongos",
+   "que": "La escuela de Queilén",
+   "tema": "la escuela de Queilén",
+   "caso": "La escuela de Queilén",
+   "choque": "sancion caso",
    "piezas": [
     {
-     "ini": "2026-07-07",
-     "medio": "diarioelcentro.cl",
+     "ini": "2026-05-07",
+     "medio": "elinsular.cl",
      "clase": "prensa",
-     "que": "Dueño de las termas de Panimávida afirma que reabrirán en septiembre",
-     "cita": "«Está todo listo», dijo."
+     "que": "Apoderados de Queilén aseguran que los hongos de la escuela enferman a sus hijos",
+     "cita": "Ocho niños faltaron esta semana."
     },
     {
-     "ini": "2026-07-15",
-     "medio": "Seremi de Salud",
+     "ini": "2026-05-14",
+     "medio": "Superintendencia de Educación",
      "clase": "oficial",
-     "que": "La Seremi de Salud mantiene cerradas las piscinas de Panimávida por falta de cloro",
-     "cita": "Podrán reabrir cuando aprueben un nuevo análisis."
+     "que": "La Superintendencia de Educación encontró humedad en 6 de las 9 salas de la escuela de Queilén",
+     "cita": "Dio 30 días para repararlas."
     }
    ],
    "fuera": [],
-   "cierta": "El dueño dice que está todo listo, pero la Seremi mantiene cerradas las piscinas",
-   "falsa": "Las termas reabrieron en septiembre",
-   "trampa": "da por hecho"
-  },
-  {
-   "id": "queso",
-   "que": "Los quesos de cabra de Ovalle",
-   "tema": "los quesos de cabra de Ovalle",
-   "caso": "Los quesos de cabra de Ovalle",
-   "choque": "",
-   "piezas": [
-    {
-     "ini": "2026-03-11",
-     "medio": "elovallino.cl",
-     "clase": "prensa",
-     "que": "Dos queserías de Ovalle fueron cerradas por vender sin permiso",
-     "cita": "La fiscalización fue en la feria modelo."
-    },
-    {
-     "ini": "2026-03-02",
-     "medio": "Indap",
-     "clase": "oficial",
-     "que": "En Ovalle hay 96 familias que producen queso de cabra",
-     "cita": "38 tienen permiso sanitario."
-    }
-   ],
-   "fuera": [],
-   "cierta": "De 96 familias que hacen queso, 38 tienen permiso",
-   "falsa": "Las queserías de Ovalle venden sin permiso",
-   "trampa": "caso como todos"
-  },
-  {
-   "id": "tren",
-   "que": "El tren a Chillán",
-   "tema": "el tren a Chillán",
-   "caso": "El tren a Chillán",
-   "choque": "meta caso dato",
-   "piezas": [
-    {
-     "ini": "2026-05-19",
-     "medio": "ladiscusion.cl",
-     "clase": "prensa",
-     "que": "Pasajeros del tren a Chillán reclaman por viajes de más de cuatro horas",
-     "cita": "El viaje del domingo demoró 4 horas y 20 minutos."
-    },
-    {
-     "ini": "2026-05-02",
-     "medio": "EFE",
-     "clase": "oficial",
-     "que": "El viaje en tren entre Santiago y Chillán dura 3 horas y 40 minutos",
-     "cita": "Es el tiempo que informa la empresa."
-    }
-   ],
-   "fuera": [],
-   "cierta": "El domingo el tren tardó 40 minutos más de lo que informa la empresa",
-   "falsa": "El tren a Chillán siempre demora más de cuatro horas",
-   "trampa": "caso como todos"
-  },
-  {
-   "id": "caleta",
-   "que": "La caleta de Chanavayita",
-   "tema": "la caleta de Chanavayita",
-   "caso": "La caleta de Chanavayita",
-   "choque": "reunion",
-   "piezas": [
-    {
-     "ini": "2026-02-17",
-     "medio": "elsoldeiquique.cl",
-     "clase": "prensa",
-     "que": "Pescadores de Chanavayita encuentran peces muertos frente a la desaladora",
-     "cita": "Avisaron a Sernapesca el mismo día."
-    },
-    {
-     "ini": "2026-02-24",
-     "medio": "Registro de lobby",
-     "clase": "registro",
-     "que": "La empresa Aguas del Altiplano se reunió con el delegado presidencial de Tarapacá",
-     "cita": "Presentar el proyecto de ampliación."
-    }
-   ],
-   "fuera": [],
-   "cierta": "Una semana después del hallazgo la empresa se reunió con el delegado",
-   "falsa": "La desaladora mató a los peces de Chanavayita",
-   "trampa": "inventa"
-  },
-  {
-   "id": "sombra",
-   "que": "Los árboles de Quilicura",
-   "tema": "los árboles de Quilicura",
-   "caso": "Los árboles de Quilicura",
-   "choque": "",
-   "piezas": [
-    {
-     "ini": "2026-01-09",
-     "medio": "lahora.cl",
-     "clase": "prensa",
-     "que": "Vecinos de Quilicura piden plantar árboles en las paradas de micro",
-     "cita": "Midieron 41 grados en una de ellas."
-    },
-    {
-     "ini": "2026-01-15",
-     "medio": "Municipalidad de Quilicura",
-     "clase": "oficial",
-     "que": "La Municipalidad de Quilicura plantó 300 árboles en 2025",
-     "cita": "La meta era plantar 1.000."
-    }
-   ],
-   "fuera": [],
-   "cierta": "El municipio plantó menos de un tercio de los árboles que se propuso",
-   "falsa": "La Municipalidad plantó 1.000 árboles en 2025",
-   "trampa": "cuánto"
-  },
-  {
-   "id": "perros",
-   "que": "Los perros sueltos en Porvenir",
-   "tema": "los perros sueltos en Porvenir",
-   "caso": "Los perros sueltos en Porvenir",
-   "choque": "caso dato sancion",
-   "piezas": [
-    {
-     "ini": "2026-04-21",
-     "medio": "laprensaaustral.cl",
-     "clase": "prensa",
-     "que": "Ganadera de Porvenir asegura que perdió 60 ovejas por ataques de perros",
-     "cita": "Hizo la denuncia en Carabineros."
-    },
-    {
-     "ini": "2026-04-14",
-     "medio": "SAG",
-     "clase": "oficial",
-     "que": "El SAG registró 12 denuncias por ataques de perros en Porvenir durante 2025",
-     "cita": "En 2024 fueron 5."
-    }
-   ],
-   "fuera": [],
-   "cierta": "Las denuncias por ataques de perros subieron de 5 a 12 en un año",
-   "falsa": "Los perros mataron 60 ovejas en Porvenir",
+   "cierta": "Hay humedad en dos de cada tres salas de la escuela",
+   "falsa": "Los hongos de la escuela enfermaron a ocho niños",
    "trampa": "dicho como hecho"
   },
   {
-   "id": "biblio",
-   "que": "La biblioteca de Tirúa",
-   "tema": "la biblioteca de Tirúa",
-   "caso": "La biblioteca de Tirúa",
+   "id": "ferry",
+   "que": "La barcaza de Puerto Williams",
+   "tema": "la barcaza de Puerto Williams",
+   "caso": "La barcaza de Puerto Williams",
    "choque": "",
    "piezas": [
     {
-     "ini": "2026-08-13",
-     "medio": "lanalhuenoticias.cl",
+     "ini": "2026-08-18",
+     "medio": "laprensaaustral.cl",
      "clase": "prensa",
-     "que": "La biblioteca de Tirúa abre solo tres mañanas a la semana",
-     "cita": "Los estudiantes salen de clases a las cuatro de la tarde."
+     "que": "Un pasajero de la barcaza a Puerto Williams esperó 11 días su regreso",
+     "cita": "El viaje se suspendió dos veces."
     },
     {
-     "ini": "2026-08-20",
-     "medio": "Servicio del Patrimonio",
+     "ini": "2026-08-25",
+     "medio": "Ministerio de Transportes",
      "clase": "oficial",
-     "que": "Los préstamos de libros en Tirúa bajaron un 30 % en 2025",
-     "cita": "La biblioteca tiene una funcionaria."
+     "que": "La barcaza a Puerto Williams suspendió 14 de sus 96 viajes durante 2026",
+     "cita": "La causa más repetida fue el viento."
     }
    ],
    "fuera": [],
-   "cierta": "La biblioteca abre en la mañana, cuando los estudiantes están en clases",
-   "falsa": "Los préstamos bajaron porque la biblioteca abre solo tres mañanas",
+   "cierta": "La barcaza suspendió 14 viajes en el año",
+   "falsa": "Los pasajeros de la barcaza esperan 11 días para volver",
+   "trampa": "caso como todos"
+  },
+  {
+   "id": "olivos",
+   "que": "El agua del valle del Huasco",
+   "tema": "el agua del valle del Huasco",
+   "caso": "El agua del valle del Huasco",
+   "choque": "reunion tuya",
+   "piezas": [
+    {
+     "ini": "2026-03-03",
+     "medio": "diarioatacama.cl",
+     "clase": "prensa",
+     "que": "Olivicultores del Huasco denuncian que un canal amaneció seco",
+     "cita": "Riegan 40 hectáreas con él."
+    },
+    {
+     "ini": "2026-03-10",
+     "medio": "Registro de lobby",
+     "clase": "registro",
+     "que": "La empresa Agrícola Santa Mónica se reunió con el director regional de Aguas",
+     "cita": "Consultar por el traslado de derechos de agua."
+    }
+   ],
+   "fuera": [],
+   "cierta": "Una semana después de la denuncia, una agrícola preguntó por el traslado de derechos de agua",
+   "falsa": "Agrícola Santa Mónica secó el canal del Huasco",
+   "trampa": "inventa"
+  },
+  {
+   "id": "camas",
+   "que": "Las camas del hospital de Angol",
+   "tema": "las camas del hospital de Angol",
+   "caso": "Las camas del hospital de Angol",
+   "choque": "caso meta",
+   "piezas": [
+    {
+     "ini": "2026-07-02",
+     "medio": "malleco7.cl",
+     "clase": "prensa",
+     "que": "Paciente de Angol pasó dos noches en una silla de la urgencia",
+     "cita": "Su hija publicó la foto."
+    },
+    {
+     "ini": "2026-07-09",
+     "medio": "Ministerio de Salud",
+     "clase": "oficial",
+     "que": "El hospital de Angol tuvo ocupadas el 97 % de sus camas en junio de 2026",
+     "cita": "En junio de 2025 fue el 88 %."
+    }
+   ],
+   "fuera": [],
+   "cierta": "En un año, la ocupación de camas subió nueve puntos",
+   "falsa": "El hospital de Angol tuvo ocupadas todas sus camas en junio",
+   "trampa": "cuánto"
+  },
+  {
+   "id": "taxis",
+   "que": "Los colectivos de Constitución",
+   "tema": "los colectivos de Constitución",
+   "caso": "Los colectivos de Constitución",
+   "choque": "dato dicho caso",
+   "piezas": [
+    {
+     "ini": "2026-10-08",
+     "medio": "diarioelcentro.cl",
+     "clase": "prensa",
+     "que": "Presidente de los colectiveros de Constitución afirma que no subirán la tarifa este año",
+     "cita": "«Lo prometimos en marzo», dijo."
+    },
+    {
+     "ini": "2026-10-15",
+     "medio": "Ministerio de Transportes",
+     "clase": "oficial",
+     "que": "El Ministerio de Transportes recibió la nueva tarifa de los colectivos de Constitución: 900 pesos",
+     "cita": "Empieza a cobrarse el 1 de diciembre. Hoy cuesta 800."
+    }
+   ],
+   "fuera": [],
+   "cierta": "Una semana después de decir que no subirían, quedó registrada una tarifa 100 pesos más alta",
+   "falsa": "El presidente de los colectiveros mintió",
+   "trampa": "acusa"
+  },
+  {
+   "id": "museo",
+   "que": "El museo de Lonquimay",
+   "tema": "el museo de Lonquimay",
+   "caso": "El museo de Lonquimay",
+   "choque": "orden dato",
+   "piezas": [
+    {
+     "ini": "2026-09-21",
+     "medio": "araucanianoticias.cl",
+     "clase": "prensa",
+     "que": "Concejo de Lonquimay aprueba trasladar el museo a la antigua estación",
+     "cita": "Seis votos a favor."
+    },
+    {
+     "ini": "2026-09-28",
+     "medio": "Contraloría",
+     "clase": "oficial",
+     "que": "Contraloría pide a Lonquimay explicar por qué no licitó el arriendo de la antigua estación",
+     "cita": "La respuesta vence en octubre."
+    }
+   ],
+   "fuera": [],
+   "cierta": "La Contraloría pidió explicaciones por el arriendo una semana después de la votación",
+   "falsa": "El museo de Lonquimay ya funciona en la antigua estación",
+   "trampa": "da por hecho"
+  },
+  {
+   "id": "truchas",
+   "que": "Las truchas del lago Lleulleu",
+   "tema": "las truchas del lago Lleulleu",
+   "caso": "Las truchas del lago Lleulleu",
+   "choque": "",
+   "piezas": [
+    {
+     "ini": "2026-01-26",
+     "medio": "lanalhuenoticias.cl",
+     "clase": "prensa",
+     "que": "Pescadores del Lleulleu sacan la mitad de las truchas que hace dos años",
+     "cita": "Cuentan los peces en cada salida."
+    },
+    {
+     "ini": "2026-02-02",
+     "medio": "Sernapesca",
+     "clase": "oficial",
+     "que": "Sernapesca investiga si una especie invasora redujo las truchas del lago Lleulleu",
+     "cita": "El informe estará en abril."
+    }
+   ],
+   "fuera": [],
+   "cierta": "Sernapesca investiga por qué hay menos truchas",
+   "falsa": "Una especie invasora redujo las truchas del Lleulleu",
    "trampa": "causa"
   },
   {
-   "id": "ruta",
-   "que": "La ruta a Futaleufú",
-   "tema": "la ruta a Futaleufú",
-   "caso": "La ruta a Futaleufú",
-   "choque": "",
+   "id": "planta",
+   "que": "La planta de agua de Tiltil",
+   "tema": "la planta de agua de Tiltil",
+   "caso": "La planta de agua de Tiltil",
+   "choque": "consejo orden dato",
    "piezas": [
     {
-     "ini": "2026-11-03",
-     "medio": "elllanquihue.cl",
+     "ini": "2026-06-11",
+     "medio": "elmostrador.cl",
      "clase": "prensa",
-     "que": "Ministerio anuncia que pavimentará la ruta a Futaleufú desde 2027",
-     "cita": "Serán 24 kilómetros."
+     "que": "Gobierno anuncia que la planta de agua de Tiltil estará lista en 2028",
+     "cita": "Atenderá a 4.000 familias."
     },
     {
-     "ini": "2026-11-10",
-     "medio": "Contraloría",
+     "ini": "2026-06-18",
+     "medio": "Tribunal Ambiental",
      "clase": "oficial",
-     "que": "Contraloría ordena corregir la licitación de la ruta a Futaleufú",
-     "cita": "El ministerio tiene 60 días para hacerlo."
+     "que": "El Tribunal Ambiental suspendió por 90 días la planta de agua de Tiltil",
+     "cita": "Pidió un informe sobre las napas."
     }
    ],
    "fuera": [],
-   "cierta": "La Contraloría pidió corregir la licitación una semana después del anuncio",
-   "falsa": "La Contraloría anuló la licitación de la ruta",
+   "cierta": "El tribunal suspendió la planta siete días después del anuncio",
+   "falsa": "El Tribunal Ambiental rechazó la planta de Tiltil",
    "trampa": "qué hizo"
   }
  ],
  "acusa": {
   "si": [
-   "El gerente se robó los fondos del sindicato",
-   "La jueza está comprada",
-   "El alcalde le regaló el contrato a su cuñado",
-   "El municipio falseó las cifras",
-   "La ministra encubrió a los responsables",
-   "La empresa envenenó el agua a sabiendas",
-   "El consultorio engaña a los pacientes",
-   "Los inspectores recibieron coimas"
+   "El tesorero desapareció con la plata del centro de padres",
+   "La alcaldesa puso a su sobrina en el cargo",
+   "La constructora le paga a los fiscalizadores para que no miren",
+   "El doctor firmó informes falsos",
+   "El diputado cobró por un trabajo que no hizo",
+   "El dirigente se quedó con las cuotas",
+   "El laboratorio cambió los resultados para que pasaran la norma",
+   "La empresa untó a todo el concejo"
   ],
   "no": [
-   "¿Quién aprobó el contrato?",
-   "No hay pruebas de que hayan robado",
-   "El municipio regaló útiles escolares",
-   "Las cifras del municipio son de 2024",
-   "La empresa compró un terreno en Yumbel",
-   "Quiero saber quiénes son los responsables",
-   "Los vecinos denunciaron un robo de cables",
-   "El alcalde se guardó su opinión"
+   "La alcaldesa visitó a su sobrina en el hospital",
+   "El dirigente cobró las cuotas de marzo",
+   "El laboratorio entregó los resultados",
+   "¿Quién le paga a los fiscalizadores?",
+   "La denuncia por robo quedó archivada",
+   "El diputado faltó a la votación",
+   "La constructora perdió los planos",
+   "Nadie sabe dónde quedó la plata"
   ]
  }
 }

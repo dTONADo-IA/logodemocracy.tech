@@ -51,7 +51,7 @@ test('a fondo: la conclusión con luces, y las preguntas abiertas por reglas', a
 });
 test('la pantalla: cada luz va con su palabra, su cita y sin prometer verdad', () => {
   const w = {}; new Function('window', leer('assets/js/clio-luces.js'))(w); const h = w.ClioLuces.lista([de('Carmen', 'Anglo'), { luz: 'verde', tipo: 'dice', dice: '<b>x</b>', copia: 'y', medio: 'm', fecha: '2026' }].map(x => ({ dice: 'a', ...x })), 1);
-  assert.match(h, /<b>Amarilla<\/b>/); assert.match(h, /Tú escribes/); assert.doesNotMatch(h, /<b>x<\/b>/); assert.match(h, /No prueba que sea verdad/); assert.match(h, /No significa que sea falso/); assert.match(leer('pages/clio.html'), /clio-luces\.js/);
+  assert.match(h, /<b>Amarilla<\/b>/); assert.match(h, /Tú escribes/); assert.doesNotMatch(h, /<b>x<\/b>/); assert.match(h, /no prueba que sea verdad/); assert.match(h, /No significa que sea falso/); assert.match(leer('pages/clio.html'), /clio-luces\.js/);
   const T = leer('assets/js/clio-luces.js'); for (const t of leer('logodemocracy-api/src/services/clio/semaforo.js').matchAll(/tipo: '(\w+)'/g)) assert.ok(T.includes(t[1] + ': \''), t[1]);
 });
 
