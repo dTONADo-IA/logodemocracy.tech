@@ -395,6 +395,8 @@
     setLang: setLang,
     /* para textos que un modulo arma en JavaScript: LDI18N.t('Texto en espanol') */
     t: function (key, fallback) { var v = current === SOURCE ? null : lookup(norm(key)); return v != null ? v : (fallback != null ? fallback : key); },
+    /* hay traduccion exacta de este texto (las plantillas del tipo «{0} y {1}.» no cuentan) */
+    tiene: function (key) { return Object.prototype.hasOwnProperty.call(dict, norm(key)); },
     onChange: function (fn) { listeners.push(fn); },
     /* lista de textos traducibles actuales (la usa la herramienta de extraccion) */
     collect: function (root) {

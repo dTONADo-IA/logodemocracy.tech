@@ -11,8 +11,14 @@
 (function () {
   'use strict';
   if (!window.Principia || !window.Principia._kit) return;
-  var K = window.Principia._kit, tx = K.tx, T = K.T, esc = K.esc, S = K.S;
+  var K = window.Principia._kit, T = K.T, esc = K.esc, S = K.S;
   function _(s) { return s; }
+  /* Sin traduccion propia, el texto queda entero en espanol: una plantilla como «{0} y {1}.» lo traduciria a medias. */
+  function tx(s, vals) {
+    var L = window.LDI18N;
+    if (!L || !L.tiene || L.tiene(s)) return K.tx(s, vals);
+    return vals ? s.replace(/\{(\d+)\}/g, function (m, n) { return n in vals ? String(vals[n]) : m; }) : s;
+  }
 
   function H() {
     if (!S.historia || typeof S.historia !== 'object') S.historia = { paso: 0, hechas: {} };
