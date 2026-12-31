@@ -1,0 +1,1276 @@
+{
+"&nbsp;": {
+"round": 1,
+"status": "ok"
+},
+"(fecha sin confirmar)": {
+"round": 1,
+"status": "ok"
+},
+"+ Poner en mi puzzle": {
+"round": 1,
+"status": "ok"
+},
+"A favor: {0}": {
+"candidate": "A favor: {0}",
+"es": "A favor: {0}",
+"problem": "certificador: Source is Spanish but candidate is identical to source; no English translation provided.",
+"status": "review"
+},
+"A mi familia": {
+"round": 1,
+"status": "ok"
+},
+"A mis vecinos": {
+"round": 1,
+"status": "ok"
+},
+"A un periodista": {
+"round": 1,
+"status": "ok"
+},
+"Abre cada fuente antes de compartir. Si un dato no corresponde, quítale la marca: se van también las conclusiones que lo usan.": {
+"round": 1,
+"status": "ok"
+},
+"Abrir el original ↗": {
+"round": 1,
+"status": "ok"
+},
+"Abrí la página: la frase sale de ahí.": {
+"round": 1,
+"status": "ok"
+},
+"Ahora tú": {
+"round": 1,
+"status": "ok"
+},
+"Ahí aparecía este nombre:": {
+"round": 1,
+"status": "ok"
+},
+"Al mismo tiempo": {
+"round": 1,
+"status": "ok"
+},
+"Alguien gana dinero con que esto siga igual.": {
+"round": 1,
+"status": "ok"
+},
+"Antes de compartir, abre la fuente. Un minuto de lectura evita repetir un error.": {
+"round": 1,
+"status": "ok"
+},
+"Aquí falta lo que responde la parte señalada.": {
+"round": 1,
+"status": "ok"
+},
+"Aquí hay un hueco": {
+"round": 1,
+"status": "ok"
+},
+"Aquí puede haber una pieza forzada": {
+"round": 1,
+"status": "ok"
+},
+"Armar mi puzzle": {
+"round": 1,
+"status": "ok"
+},
+"Armar mi resultado para compartir": {
+"round": 1,
+"status": "ok"
+},
+"Avisos": {
+"round": 1,
+"status": "ok"
+},
+"Busca el comienzo. Sin esa fecha no sabrás qué vino antes y qué vino después.": {
+"round": 1,
+"status": "ok"
+},
+"Busca nombres de empresas y montos. ¿Se repite alguno?": {
+"round": 1,
+"status": "ok"
+},
+"Busca noticias, documentos oficiales, reuniones de lobby y estudios sobre lo que te afecta.": {
+"round": 1,
+"status": "ok"
+},
+"Busca otro, por tema o por boletín": {
+"round": 1,
+"status": "ok"
+},
+"Busca qué midieron, dónde y cuándo. Un estudio explica el problema en general: no resuelve por sí solo tu caso.": {
+"round": 1,
+"status": "ok"
+},
+"Busca tres cosas: cuánto, para cuándo y quién lo dijo.": {
+"round": 1,
+"status": "ok"
+},
+"Buscando de qué caso se habla…": {
+"round": 1,
+"status": "ok"
+},
+"Buscando proyectos de ley sobre esto…": {
+"round": 1,
+"status": "ok"
+},
+"Buscando qué está pasando": {
+"round": 1,
+"status": "ok"
+},
+"Buscar hipótesis que se puedan comprobar": {
+"round": 1,
+"status": "ok"
+},
+"Buscar lo que contradice tu hipótesis es lo que más la fortalece. Si sobrevive, vale el doble.": {
+"round": 1,
+"status": "ok"
+},
+"Buscar noticias en la prensa chilena": {
+"round": 1,
+"status": "ok"
+},
+"Busco en los registros públicos los nombres que aparecen en las noticias.": {
+"round": 1,
+"status": "ok"
+},
+"Busqué en los tres años anteriores y no encontré avisos. Eso no prueba que no existan.": {
+"round": 1,
+"status": "ok"
+},
+"Busqué si venía de antes. Hechos anteriores:": {
+"round": 1,
+"status": "ok"
+},
+"Cada tipo de puzzle mira fuentes distintas.": {
+"round": 1,
+"status": "ok"
+},
+"Cada tipo de puzzle mira fuentes distintas. El mismo caso puede mostrar otra imagen si lo armas de otra manera.": {
+"round": 1,
+"status": "ok"
+},
+"Cambiar el camino": {
+"round": 1,
+"status": "ok"
+},
+"Cambiar el caso": {
+"round": 1,
+"status": "ok"
+},
+"Clío busca qué tendría que haber pasado para que sea cierta.": {
+"round": 1,
+"status": "ok"
+},
+"Clío comprueba que cada conclusión cite sus datos.": {
+"round": 1,
+"status": "ok"
+},
+"Clío está trabajando…": {
+"round": 1,
+"status": "ok"
+},
+"Clío te pasa las piezas. El rompecabezas lo armas tú.": {
+"round": 1,
+"status": "ok"
+},
+"Coincidencia": {
+"round": 1,
+"status": "ok"
+},
+"Coincidencia:": {
+"round": 1,
+"status": "ok"
+},
+"Como no ha salido en la prensa, no tengo hechos para proponerte algo concreto. La tuya, con el lugar y lo que viste, va a ser mejor que estas.": {
+"round": 1,
+"status": "ok"
+},
+"Compara esta fecha con la del aviso. ¿Cuánto tiempo pasó?": {
+"round": 1,
+"status": "ok"
+},
+"Compara la fecha de la reunión con la del trámite más cercano.": {
+"round": 1,
+"status": "ok"
+},
+"Compara la misma cifra en dos fechas distintas.": {
+"round": 1,
+"status": "ok"
+},
+"Comparar cifras": {
+"round": 1,
+"status": "ok"
+},
+"Comparar lo dicho con lo que pasó": {
+"round": 1,
+"status": "ok"
+},
+"Con IA y fuentes públicas · Clío, LogoDemocracy · Sin revisión": {
+"round": 1,
+"status": "ok"
+},
+"Con dos piezas tienes una coincidencia. Una tercera puede convertirla en una historia: ¿qué pasó entre medio?": {
+"round": 1,
+"status": "ok"
+},
+"Con el lugar, la empresa o la fecha": {
+"round": 1,
+"status": "ok"
+},
+"Con lo que viste, ¿estás más seguro o menos seguro que antes?": {
+"round": 1,
+"status": "ok"
+},
+"Con qué compararla": {
+"round": 1,
+"status": "ok"
+},
+"Consultando las fuentes…": {
+"round": 1,
+"status": "ok"
+},
+"Copia del registro oficial hecha el {0}": {
+"round": 1,
+"status": "ok"
+},
+"Copiar una solicitud lista": {
+"round": 1,
+"status": "ok"
+},
+"Cuida esta palabra": {
+"round": 1,
+"status": "ok"
+},
+"Cómo afecta a las personas": {
+"round": 1,
+"status": "ok"
+},
+"Cómo leer un documento oficial": {
+"round": 1,
+"status": "ok"
+},
+"Cómo leer un estudio": {
+"round": 1,
+"status": "ok"
+},
+"Cómo leer un registro": {
+"candidate": "Como ler um registro",
+"es": "Cómo leer un registro",
+"problem": "certificador: Target language is Portuguese, not English; also missing accent on 'Como'.",
+"status": "review"
+},
+"Cómo leer una noticia": {
+"candidate": "Como ler uma notícia",
+"es": "Cómo leer una noticia",
+"problem": "certificador: Target language is Portuguese, not English; also missing accent on 'Como'.",
+"status": "review"
+},
+"Cómo leer una versión": {
+"candidate": "Como ler uma versão",
+"es": "Cómo leer una versión",
+"problem": "certificador: Target language is Portuguese, not English; also missing accent on 'Como'.",
+"status": "review"
+},
+"Cómo leerla": {
+"candidate": "Como lê‑la",
+"es": "Cómo leerla",
+"problem": "certificador: Target language is Portuguese, not English; also missing accent on 'Como'.",
+"status": "review"
+},
+"Cómo lo calculé": {
+"round": 1,
+"status": "ok"
+},
+"De qué hablaron": {
+"round": 2,
+"status": "ok"
+},
+"Descartar una idea también es avanzar. Hoy sabes algo que antes solo suponías.": {
+"round": 1,
+"status": "ok"
+},
+"Desde cuándo pasa": {
+"round": 1,
+"status": "ok"
+},
+"Después": {
+"round": 1,
+"status": "ok"
+},
+"Detuviste la investigación": {
+"round": 1,
+"status": "ok"
+},
+"Detuviste la lectura, así que estas sirven para cualquier caso. Escribe la tuya si quieres algo más preciso.": {
+"round": 1,
+"status": "ok"
+},
+"El buscador dice esta fecha, y no pude confirmarla en la página:": {
+"round": 1,
+"status": "ok"
+},
+"El camino": {
+"round": 1,
+"status": "ok"
+},
+"El caso": {
+"round": 1,
+"status": "ok"
+},
+"El hilo que seguí": {
+"round": 1,
+"status": "ok"
+},
+"El hilo que seguí:": {
+"round": 1,
+"status": "ok"
+},
+"El registro de lobby no respondió.": {
+"round": 1,
+"status": "ok"
+},
+"El tema en general": {
+"round": 1,
+"status": "ok"
+},
+"Elige la que más te interese comprobar. Son sospechas, no hechos: vamos a ponerla a prueba, también a descartarla.": {
+"round": 1,
+"status": "ok"
+},
+"Elige un camino. Después puedes volver y probar otro.": {
+"round": 1,
+"status": "ok"
+},
+"Elige una pregunta o escribe la tuya, con tus palabras.": {
+"round": 1,
+"status": "ok"
+},
+"Empezar de nuevo": {
+"round": 1,
+"status": "ok"
+},
+"En contra: {0}": {
+"round": 1,
+"status": "ok"
+},
+"En mis redes": {
+"round": 1,
+"status": "ok"
+},
+"Encontré datos sobre tu tema, pero no alcanzan para sacar una conclusión con respaldo. Míralos abajo.": {
+"round": 1,
+"status": "ok"
+},
+"Encontré noticias, pero no un caso que se repita. Escribe el tuyo o sigue con el tema en general.": {
+"round": 1,
+"status": "ok"
+},
+"Entender tu pregunta": {
+"round": 1,
+"status": "ok"
+},
+"Entiendo que te preocupa esto": {
+"round": 2,
+"status": "ok"
+},
+"Entre medio": {
+"candidate": "Entre meio",
+"es": "Entre medio",
+"problem": "certificador: Target language is Portuguese, not English. 'Entre medio' is not standard Spanish (should be 'A medio' or 'Entre medias' depending on context, but 'Entre medio' is a common error). The candidate 'Entr",
+"status": "review"
+},
+"Es algo que no ha salido en la prensa": {
+"round": 1,
+"status": "ok"
+},
+"Es otro caso": {
+"round": 2,
+"status": "ok"
+},
+"Eso no prueba que no pase. Puede ser algo de tu barrio o de tu comuna que la prensa no ha contado. Cambia las palabras o ponla a prueba en los registros públicos.": {
+"round": 1,
+"status": "ok"
+},
+"Esta es la fecha en que se publicó:": {
+"round": 1,
+"status": "ok"
+},
+"Esta es la mejor pista que vi:": {
+"round": 1,
+"status": "ok"
+},
+"Esta fuente no lo da por seguro: usa palabras como «presunto» o «habría». Cuida que se note cuando lo cuentes.": {
+"round": 3,
+"status": "ok"
+},
+"Esto es lo que encontraron las fuentes, sin conclusiones.": {
+"round": 1,
+"status": "ok"
+},
+"Esto es lo que ya había encontrado. Todavía no lo comparé ni lo comprobé.": {
+"round": 1,
+"status": "ok"
+},
+"Esto está bien logrado": {
+"round": 1,
+"status": "ok"
+},
+"Esto está pasando, según la prensa. Investigar un caso concreto da mejores respuestas.": {
+"round": 1,
+"status": "ok"
+},
+"Guarda las sanciones ambientales que quedaron firmes. Dice si hubo problemas antes.": {
+"candidate": "Guarda as sanções ambientais que ficaram firmes. Indica se houve problemas antes.",
+"es": "Guarda las sanciones ambientales que quedaron firmes. Dice si hubo problemas antes.",
+"problem": "certificador: Language mismatch: Source is Spanish, Candidate is Portuguese.",
+"status": "review"
+},
+"Hay datos a favor y en contra.": {
+"round": 1,
+"status": "ok"
+},
+"Hay datos en los dos sentidos": {
+"round": 1,
+"status": "ok"
+},
+"Hay más audiencias de las que revisé.": {
+"round": 1,
+"status": "ok"
+},
+"Hay más sanciones de las que revisé.": {
+"round": 1,
+"status": "ok"
+},
+"Hay noticias sin fecha comprobable, que no usé: {0}": {
+"round": 1,
+"status": "ok"
+},
+"InfoLobby": {
+"round": 1,
+"status": "ok"
+},
+"InfoLobby ↗": {
+"round": 1,
+"status": "ok"
+},
+"Investiga el tema en general": {
+"round": 2,
+"status": "ok"
+},
+"Investigar este caso": {
+"round": 1,
+"status": "ok"
+},
+"Juntar las piezas y comprobarlas": {
+"round": 1,
+"status": "ok"
+},
+"La IA no pudo responder ahora.": {
+"round": 1,
+"status": "ok"
+},
+"La fecha": {
+"candidate": "A data",
+"es": "La fecha",
+"problem": "certificador: Language mismatch: Source is Spanish, Candidate is Portuguese.",
+"status": "review"
+},
+"La fecha está escrita en la frase:": {
+"candidate": "A data está escrita na frase:",
+"es": "La fecha está escrita en la frase:",
+"problem": "certificador: Language mismatch: Source is Spanish, Candidate is Portuguese.",
+"status": "review"
+},
+"La fuente no lo da por seguro. No pierdas esta palabra:": {
+"candidate": "A fonte não tem certeza. Não perca esta palavra:",
+"es": "La fuente no lo da por seguro. No pierdas esta palabra:",
+"problem": "certificador: Language mismatch: Source is Spanish, Candidate is Portuguese.",
+"status": "review"
+},
+"La ley lo permite o tiene un vacío que nadie ha corregido.": {
+"round": 1,
+"status": "ok"
+},
+"Las autoridades deben anotar con quién se reúnen y de qué hablan. Reunirse es legal.": {
+"candidate": "As autoridades devem anotar com quem se reúnem e sobre o que falam. Reunir-se é legal.",
+"es": "Las autoridades deben anotar con quién se reúnen y de qué hablan. Reunirse es legal.",
+"problem": "certificador: Language mismatch: Source is Spanish, Candidate is Portuguese.",
+"status": "review"
+},
+"Las autoridades también deben registrar sus viajes y los regalos que reciben. Se pueden revisar en InfoLobby.": {
+"round": 1,
+"status": "ok"
+},
+"Las fuentes no trajeron datos con esas palabras. Eso no prueba que no exista: prueba con otras palabras o con otro enfoque.": {
+"round": 1,
+"status": "ok"
+},
+"Las fuentes no trajeron datos para este enfoque.": {
+"round": 1,
+"status": "ok"
+},
+"Las noticias no nombran empresas ni leyes que seguir.": {
+"round": 1,
+"status": "ok"
+},
+"Las noticias: {0}": {
+"round": 1,
+"status": "ok"
+},
+"Leer qué pasó y cuándo": {
+"round": 1,
+"status": "ok"
+},
+"Leyendo antes de opinar": {
+"round": 1,
+"status": "ok"
+},
+"Leí el motivo de las más cercanas al caso:": {
+"round": 1,
+"status": "ok"
+},
+"Leí las noticias de tu tema:": {
+"round": 1,
+"status": "ok"
+},
+"Leí las noticias, pero no salió una hipótesis concreta. Estas sirven para cualquier caso: escribe la tuya si puedes.": {
+"round": 1,
+"status": "ok"
+},
+"Lo busqué en el registro de lobby y no aparece.": {
+"round": 1,
+"status": "ok"
+},
+"Lo busqué en el registro de lobby. Reuniones de": {
+"round": 1,
+"status": "ok"
+},
+"Lo dice o lo hizo:": {
+"candidate": "Ele/ela diz ou fez:",
+"es": "Lo dice o lo hizo:",
+"problem": "certificador: Target language is Portuguese, not English.",
+"status": "review"
+},
+"Lo encontrado ayuda a entender el tema, pero no inclina la balanza.": {
+"round": 1,
+"status": "ok"
+},
+"Lo encontrado va a favor de tu hipótesis, pero no la prueba.": {
+"round": 1,
+"status": "ok"
+},
+"Lo encontrado va en contra de tu hipótesis.": {
+"round": 1,
+"status": "ok"
+},
+"Lo que aparece": {
+"round": 1,
+"status": "ok"
+},
+"Lo que aparece al juntar las fuentes": {
+"round": 1,
+"status": "ok"
+},
+"Lo que dejé fuera porque no trata claramente del tema": {
+"round": 1,
+"status": "ok"
+},
+"Lo que encontraste": {
+"round": 1,
+"status": "ok"
+},
+"Lo que falta saber:": {
+"round": 1,
+"status": "ok"
+},
+"Lo que leí": {
+"round": 1,
+"status": "ok"
+},
+"Lo que no se sabe:": {
+"round": 1,
+"status": "ok"
+},
+"Lo que pasó": {
+"round": 2,
+"status": "ok"
+},
+"Los hechos, en orden: {0}": {
+"round": 1,
+"status": "ok"
+},
+"Mapa de ideas": {
+"round": 2,
+"status": "ok"
+},
+"Mientras eliges, ya estoy leyendo las noticias.": {
+"round": 1,
+"status": "ok"
+},
+"Mientras tanto, te cuento cómo voy a trabajar.": {
+"candidate": "Enquanto isso, te conto como vou trabalhar",
+"es": "Mientras tanto, te cuento cómo voy a trabajar.",
+"problem": "certificador: Target language is Portuguese, not English; also missing accent on 'como'.",
+"status": "review"
+},
+"Mira el tiempo que pasó": {
+"candidate": "Veja o tempo que passou",
+"es": "Mira el tiempo que pasó",
+"problem": "certificador: Language mismatch: Source is Spanish, Candidate is Portuguese.",
+"status": "review"
+},
+"Mira las fechas: ¿actuó antes o después de que estallara el problema?": {
+"candidate": "Veja as datas: atuou antes ou depois de o problema estourar?",
+"es": "Mira las fechas: ¿actuó antes o después de que estallara el problema?",
+"problem": "certificador: Language mismatch: Source is Spanish, Candidate is Portuguese.",
+"status": "review"
+},
+"Mira tres cosas: la fecha, quién lo firma y qué recomienda o decide. Lo tercero te dice a quién preguntarle después.": {
+"round": 2,
+"status": "ok"
+},
+"Mirar tu hipótesis desde otro lado": {
+"round": 1,
+"status": "ok"
+},
+"Nace de esto:": {
+"round": 1,
+"status": "ok"
+},
+"No encontramos qué responde la parte señalada. Dilo cuando lo cuentes: falta escuchar un lado.": {
+"candidate": "Não encontramos o que responde a parte indicada. Diga quando contar: falta ouvir um lado.",
+"es": "No encontramos qué responde la parte señalada. Dilo cuando lo cuentes: falta escuchar un lado.",
+"problem": "certificador: Language mismatch: Source is Spanish, Candidate is Portuguese.",
+"status": "review"
+},
+"No encontré información pública que lo responda": {
+"round": 2,
+"status": "ok"
+},
+"No encontré noticias con esas palabras. Escribe un caso o sigue sin prensa.": {
+"round": 1,
+"status": "ok"
+},
+"No encontré noticias con fecha sobre esto": {
+"round": 1,
+"status": "ok"
+},
+"No encontré noticias recientes sobre esto. Eso no prueba que no pase: puede ser algo de tu barrio que la prensa no ha contado.": {
+"round": 2,
+"status": "ok"
+},
+"No encontré qué hizo la autoridad. Puedes preguntarlo por Ley de Transparencia: tienen 20 días hábiles para responder.": {
+"candidate": "Não encontrei o que a autoridade fez. Você pode solicitar pela Lei de Transparência: têm 20 dias úteis para responder.",
+"es": "No encontré qué hizo la autoridad. Puedes preguntarlo por Ley de Transparencia: tienen 20 días hábiles para responder.",
+"problem": "certificador: Language mismatch: Source is Spanish, Candidate is Portuguese.",
+"status": "review"
+},
+"No encontré qué responde la parte señalada. Tenlo en cuenta: falta escuchar un lado.": {
+"round": 2,
+"status": "ok"
+},
+"No encontré un caso que se repita en la prensa. Dime uno, o investigo el tema en general.": {
+"round": 2,
+"status": "ok"
+},
+"No encontré un cruce que valga la pena": {
+"round": 1,
+"status": "ok"
+},
+"No encontré una relación entre fuentes de distinto tipo. Tenlo en cuenta al decidir.": {
+"round": 1,
+"status": "ok"
+},
+"No pude abrir la página. El texto me lo entregó el buscador: ábrela antes de compartir.": {
+"round": 2,
+"status": "ok"
+},
+"No pude leer las noticias, así que estas sirven para cualquier caso. Escribe la tuya o vuelve a intentar.": {
+"round": 1,
+"status": "ok"
+},
+"No pude seguir": {
+"round": 2,
+"status": "ok"
+},
+"No saberlo todavía es una respuesta seria. Ya tienes hechos con fecha y fuente para seguir.": {
+"round": 1,
+"status": "ok"
+},
+"No se cumple": {
+"round": 1,
+"status": "ok"
+},
+"No se sostiene": {
+"round": 1,
+"status": "ok"
+},
+"Noticias: {0}": {
+"round": 1,
+"status": "ok"
+},
+"O escribe la tuya": {
+"round": 1,
+"status": "ok"
+},
+"Ordenar los hechos": {
+"round": 1,
+"status": "ok"
+},
+"Otro caso que conozcas": {
+"round": 1,
+"status": "ok"
+},
+"Palabras con que busco en los registros públicos": {
+"round": 1,
+"status": "ok"
+},
+"Para empezar otra, inicia sesión. Es gratis, y así puedes guardar lo que encuentres.": {
+"round": 1,
+"status": "ok"
+},
+"Para empezar otra, inicia sesión. Es gratis, y con tu clave de Groq tienes tu propio crédito.": {
+"round": 2,
+"status": "ok"
+},
+"Para guardarla, vuelve y pon a prueba tu hipótesis al menos una vez.": {
+"round": 1,
+"status": "ok"
+},
+"Para mirarlo al revés": {
+"round": 1,
+"status": "ok"
+},
+"Parece que no, pero lo dice un solo tipo de fuente": {
+"round": 2,
+"status": "ok"
+},
+"Parece que sí, pero lo dice un solo tipo de fuente": {
+"round": 2,
+"status": "ok"
+},
+"Paso {0} de 5": {
+"round": 1,
+"status": "ok"
+},
+"Pero": {
+"candidate": "Mas",
+"es": "Pero",
+"problem": "certificador: Language mismatch: Source is Spanish, Candidate is Portuguese.",
+"status": "review"
+},
+"Piensa en quien te escucha": {
+"candidate": "Pense em quem te escuta",
+"es": "Piensa en quien te escucha",
+"problem": "certificador: Language mismatch: Source is Spanish, Candidate is Portuguese.",
+"status": "review"
+},
+"Poner a prueba mi hipótesis": {
+"round": 1,
+"status": "ok"
+},
+"Ponla junto a un documento o una medición. ¿Calzan?": {
+"candidate": "Coloque-a junto a um documento ou uma medição. Cabem?",
+"es": "Ponla junto a un documento o una medición. ¿Calzan?",
+"problem": "certificador: Language mismatch: Source is Spanish, Candidate is Portuguese.",
+"status": "review"
+},
+"Por ahora resiste. Investigar bien es dejarla abierta: si aparece algo que la contradiga, vuelve.": {
+"round": 1,
+"status": "ok"
+},
+"Por eso": {
+"candidate": "Por isso",
+"es": "Por eso",
+"problem": "certificador: Language mismatch: Source is Spanish, Candidate is Portuguese.",
+"status": "review"
+},
+"Prefiero decírtelo antes que forzar uno.": {
+"round": 1,
+"status": "ok"
+},
+"Pregúntate de dónde lo sacó: ¿un documento, una persona con nombre o «fuentes»? Mientras más cerca del documento, mejor.": {
+"round": 2,
+"status": "ok"
+},
+"Preséntala como lo que dice una parte, no como un hecho.": {
+"candidate": "Apresente-a como o que diz uma parte, não como um fato.",
+"es": "Preséntala como lo que dice una parte, no como un hecho.",
+"problem": "certificador: Language mismatch: Source is Spanish, Candidate is Portuguese.",
+"status": "review"
+},
+"Publicado el": {
+"round": 1,
+"status": "ok"
+},
+"Puede tardar uno o dos minutos. Si cancelas, conservas lo que ya leí.": {
+"round": 1,
+"status": "ok"
+},
+"Puede tardar uno o dos minutos. Si cancelas, puedes escribir tu propia hipótesis.": {
+"round": 1,
+"status": "ok"
+},
+"Puedes pedirle información a un organismo público por Ley de Transparencia. Tiene 20 días hábiles para responder, y puede sumar 10 más.": {
+"round": 1,
+"status": "ok"
+},
+"Puedes preguntarlo por Ley de Transparencia: tienen 20 días hábiles para responder.": {
+"round": 1,
+"status": "ok"
+},
+"Que Clío no encuentre algo no significa que no exista. Puede estar en papel, en otra palabra o en la memoria de tu barrio.": {
+"round": 1,
+"status": "ok"
+},
+"Que dos cosas pasen cerca no prueba que una causó la otra.": {
+"candidate": "Que duas coisas ocorram perto não prova que uma causou a outra.",
+"es": "Que dos cosas pasen cerca no prueba que una causó la otra.",
+"problem": "certificador: Target language is Portuguese, not English; also 'cerca' (nearby) is mistranslated as 'perto' (close) without context, but primarily the language mismatch violates the 'English reference' constraint i",
+"status": "review"
+},
+"Que dos cosas pasen cerca no prueba que una causó la otra. Es una buena pregunta, no una respuesta.": {
+"round": 1,
+"status": "ok"
+},
+"Que la ley lo permita, ¿lo hace justo?": {
+"round": 1,
+"status": "ok"
+},
+"Quien debía controlarlo no actuó a tiempo.": {
+"round": 1,
+"status": "ok"
+},
+"Quien responde tiene un interés, y eso no significa que mienta. Separa lo que se puede medir de lo que solo es una opinión.": {
+"round": 2,
+"status": "ok"
+},
+"Quien te escuche puede no saber qué significa esta sigla. Dilo con palabras.": {
+"candidate": "Quem te escuta pode não saber o que significa essa sigla. Diga em palavras.",
+"es": "Quien te escuche puede no saber qué significa esta sigla. Dilo con palabras.",
+"problem": "certificador: Language mismatch: Source is Spanish, Candidate is Portuguese.",
+"status": "review"
+},
+"Quién debía controlarlo": {
+"round": 1,
+"status": "ok"
+},
+"Quiénes son los responsables": {
+"round": 1,
+"status": "ok"
+},
+"Qué dice la ley": {
+"round": 1,
+"status": "ok"
+},
+"Relacionando lo que dicen las fuentes…": {
+"round": 1,
+"status": "ok"
+},
+"Responder mi hipótesis": {
+"round": 1,
+"status": "ok"
+},
+"Reuniones de lobby con autoridades:": {
+"round": 1,
+"status": "ok"
+},
+"Reunirse con una autoridad es legal y no prueba nada por sí solo.": {
+"round": 2,
+"status": "ok"
+},
+"Reunirse con una autoridad es legal.": {
+"round": 1,
+"status": "ok"
+},
+"Reunirse con una autoridad es legal. La Ley del Lobby pide que quede registrado con quién se reunió y de qué hablaron.": {
+"round": 1,
+"status": "ok"
+},
+"Reunión de lobby": {
+"round": 1,
+"status": "ok"
+},
+"Revisa este número": {
+"candidate": "Verifique este número",
+"es": "Revisa este número",
+"problem": "certificador: Language mismatch: Source is Spanish, Candidate is Portuguese.",
+"status": "review"
+},
+"Revisado": {
+"round": 1,
+"status": "ok"
+},
+"Revisar reuniones de lobby": {
+"round": 1,
+"status": "ok"
+},
+"Revisé lo que trajeron las fuentes y nada trata de verdad de tu pregunta. Eso también es un resultado: no hay información pública a mano, o está con otras palabras.": {
+"round": 1,
+"status": "ok"
+},
+"Saqué los hechos con su fecha:": {
+"round": 1,
+"status": "ok"
+},
+"Se cumple": {
+"round": 1,
+"status": "ok"
+},
+"Se publicó el": {
+"candidate": "Foi publicado em",
+"es": "Se publicó el",
+"problem": "certificador: Language mismatch: Source is Spanish, Candidate is Portuguese.",
+"status": "review"
+},
+"Se sostiene": {
+"round": 1,
+"status": "ok"
+},
+"Seguir con:": {
+"round": 1,
+"status": "ok"
+},
+"Seguir el hilo:": {
+"round": 1,
+"status": "ok"
+},
+"Seguir investigando": {
+"round": 1,
+"status": "ok"
+},
+"Sepáralas con comas": {
+"round": 1,
+"status": "ok"
+},
+"Si alguien gana con esto, ¿quién tenía el poder de impedirlo?": {
+"round": 1,
+"status": "ok"
+},
+"Si alguien lo sabía antes, pregúntate quién recibió ese aviso.": {
+"candidate": "Se alguém sabia antes, pergunte-se quem recebeu esse aviso.",
+"es": "Si alguien lo sabía antes, pregúntate quién recibió ese aviso.",
+"problem": "certificador: Language mismatch: Source is Spanish, Candidate is Portuguese.",
+"status": "review"
+},
+"Si en la mesa hay un documento que diga lo mismo, prefiere el documento.": {
+"candidate": "Se na mesa houver um documento que diga o mesmo, prefira o documento.",
+"es": "Si en la mesa hay un documento que diga lo mismo, prefiere el documento.",
+"problem": "certificador: Language mismatch: Source is Spanish, Candidate is Portuguese.",
+"status": "review"
+},
+"Si esto viene de antes, ¿por qué nadie lo arregló?": {
+"round": 1,
+"status": "ok"
+},
+"Si tu hipótesis es cierta, esto tendría que haber pasado": {
+"round": 1,
+"status": "ok"
+},
+"Si un organismo no te responde o te niega información, puedes reclamar ante el Consejo para la Transparencia.": {
+"round": 1,
+"status": "ok"
+},
+"Sigue con": {
+"candidate": "Continue com",
+"es": "Sigue con",
+"problem": "certificador: Language mismatch: Source is Spanish, Candidate is Portuguese.",
+"status": "review"
+},
+"Sigue con una investigación completa. Se guardan tu pregunta, tu hipótesis, los enfoques que miraste y cada dato con su enlace.": {
+"round": 1,
+"status": "ok"
+},
+"Sigue el dinero": {
+"round": 1,
+"status": "ok"
+},
+"Siguiendo el hilo": {
+"round": 1,
+"status": "ok"
+},
+"Siguiendo el hilo…": {
+"round": 1,
+"status": "ok"
+},
+"Sin conclusión": {
+"round": 1,
+"status": "ok"
+},
+"Solicitud copiada. Léela antes de enviarla.": {
+"round": 1,
+"status": "ok"
+},
+"T12:00:00Z": {
+"round": 1,
+"status": "ok"
+},
+"También apareció esto": {
+"round": 1,
+"status": "ok"
+},
+"Toca una. Clío sigue el hilo en las noticias y en los registros públicos, y te dice si pasó.": {
+"round": 1,
+"status": "ok"
+},
+"Todavía estoy buscando: el mapa va a crecer.": {
+"round": 2,
+"status": "ok"
+},
+"Todavía no había nada que mostrar.": {
+"round": 1,
+"status": "ok"
+},
+"Todavía no hay un resultado que mostrar. «No lo sé» también es una respuesta honesta.": {
+"round": 1,
+"status": "ok"
+},
+"Todavía no lo sé": {
+"round": 1,
+"status": "ok"
+},
+"Trae un número. Cópialo tal cual y di de cuándo es.": {
+"candidate": "Traga um número. Copie-o exatamente e diga de quando é.",
+"es": "Trae un número. Cópialo tal cual y di de cuándo es.",
+"problem": "certificador: Language mismatch: Source is Spanish, Candidate is Portuguese.",
+"status": "review"
+},
+"Tratan de este tema:": {
+"round": 1,
+"status": "ok"
+},
+"Tu respuesta": {
+"round": 1,
+"status": "ok"
+},
+"Un buen truco de periodista: anota quién dijo qué y en qué fecha. Muchas historias aparecen solo al ordenarlas en el tiempo.": {
+"round": 1,
+"status": "ok"
+},
+"Un caso que conozcas": {
+"round": 1,
+"status": "ok"
+},
+"Un documento es una base firme. ¿Dice qué se decidió o solo qué se pidió?": {
+"candidate": "Um documento é uma base firme. Diz o que foi decidido ou só o que foi pedido?",
+"es": "Un documento es una base firme. ¿Dice qué se decidió o solo qué se pidió?",
+"problem": "certificador: Language mismatch: Source is Spanish, Candidate is Portuguese.",
+"status": "review"
+},
+"Un estudio explica el problema en general. Ayuda a saber si una explicación tiene sentido.": {
+"candidate": "Um estudo explica o problema em geral. Ajuda a saber se uma explicação faz sentido?",
+"es": "Un estudio explica el problema en general. Ayuda a saber si una explicación tiene sentido.",
+"problem": "cambio la cantidad de signos de pregunta",
+"status": "review"
+},
+"Un registro dice que algo quedó anotado, no por qué pasó. Fíjate en la fecha, en los nombres y en el motivo escrito. Lo que no está anotado también puede haber ocurrido.": {
+"round": 3,
+"status": "ok"
+},
+"Un registro muestra que ya había pasado algo. ¿Es sobre lo mismo?": {
+"round": 1,
+"status": "ok"
+},
+"Una buena hipótesis nombra algo concreto y podría resultar falsa.": {
+"round": 1,
+"status": "ok"
+},
+"Una coincidencia dice que dos registros hablan de lo mismo por esos días. No prueba que una cosa haya causado la otra.": {
+"round": 2,
+"status": "ok"
+},
+"Una noticia prueba que un medio lo publicó, no que sea cierto. Por eso conviene mirar más de una.": {
+"candidate": "Uma notícia que prova que um meio a publicou, não que seja verdadeira. Por isso convém olhar mais de uma.",
+"es": "Una noticia prueba que un medio lo publicó, no que sea cierto. Por eso conviene mirar más de una.",
+"problem": "certificador: The candidate is in Portuguese, not English.",
+"status": "review"
+},
+"Unas responden antes que otras. No espero a la más lenta.": {
+"round": 1,
+"status": "ok"
+},
+"Varias hablaban de un mismo caso:": {
+"round": 1,
+"status": "ok"
+},
+"Ver la ficha": {
+"round": 1,
+"status": "ok"
+},
+"Ver los datos y las fuentes": {
+"round": 1,
+"status": "ok"
+},
+"Ver qué casos cuentan": {
+"round": 1,
+"status": "ok"
+},
+"Ver si venía de antes": {
+"round": 1,
+"status": "ok"
+},
+"Volver a lo que apareció": {
+"round": 1,
+"status": "ok"
+},
+"Volver a tu respuesta": {
+"round": 1,
+"status": "ok"
+},
+"Y a quien debía vigilar, ¿quién lo vigila?": {
+"round": 1,
+"status": "ok"
+},
+"Y de esto:": {
+"round": 1,
+"status": "ok"
+},
+"Ya hiciste tu primera investigación": {
+"round": 1,
+"status": "ok"
+},
+"Ya lo pensé": {
+"round": 1,
+"status": "ok"
+},
+"Ya se usó la investigación sin cuenta desde esta conexión. Inicia sesión para seguir: es gratis.": {
+"round": 1,
+"status": "ok"
+},
+"consultando…": {
+"round": 1,
+"status": "ok"
+},
+"las crisis ambientales": {
+"round": 1,
+"status": "ok"
+},
+"¿A quién le duele más esto, y quién casi no lo nota?": {
+"round": 1,
+"status": "ok"
+},
+"¿A quién se lo vas a contar?": {
+"round": 1,
+"status": "ok"
+},
+"¿A quiénes daña, dónde y cuánto?": {
+"round": 1,
+"status": "ok"
+},
+"¿Cuándo empezó y qué ha cambiado?": {
+"round": 1,
+"status": "ok"
+},
+"¿De qué caso hablamos?": {
+"round": 1,
+"status": "ok"
+},
+"¿Está permitido? ¿Qué se intentó cambiar?": {
+"round": 1,
+"status": "ok"
+},
+"¿Hablamos de uno de estos casos? Con un caso concreto llego más lejos.": {
+"round": 1,
+"status": "ok"
+},
+"¿Midió este lugar u otro parecido? No es lo mismo.": {
+"round": 1,
+"status": "ok"
+},
+"¿Pasó esto?": {
+"round": 1,
+"status": "ok"
+},
+"¿Por dónde quieres mirarlo?": {
+"round": 1,
+"status": "ok"
+},
+"¿Por qué aquí?": {
+"round": 3,
+"status": "ok"
+},
+"¿Por qué crece el crimen organizado?": {
+"round": 1,
+"status": "ok"
+},
+"¿Por qué es tan difícil tener una vivienda?": {
+"round": 1,
+"status": "ok"
+},
+"¿Por qué falta el agua?": {
+"round": 1,
+"status": "ok"
+},
+"¿Por qué hay que esperar tanto para atenderse en un hospital?": {
+"round": 1,
+"status": "ok"
+},
+"¿Quién decidió y quién estaba a cargo?": {
+"round": 1,
+"status": "ok"
+},
+"¿Quién gana con mis cotizaciones para la pensión?": {
+"round": 1,
+"status": "ok"
+},
+"¿Quién gana, quién paga y cuánto?": {
+"round": 1,
+"status": "ok"
+},
+"¿Quién pudo haber dicho que no, y no lo hizo?": {
+"round": 1,
+"status": "ok"
+},
+"¿Quién responde por la basura y la contaminación?": {
+"round": 1,
+"status": "ok"
+},
+"¿Qué hizo": {
+"round": 1,
+"status": "ok"
+},
+"¿Qué hizo la autoridad?": {
+"round": 1,
+"status": "ok"
+},
+"¿Qué organismo debía actuar y qué hizo?": {
+"round": 1,
+"status": "ok"
+},
+"¿Qué pasó?": {
+"round": 1,
+"status": "ok"
+},
+"¿Qué quieres saber?": {
+"round": 1,
+"status": "ok"
+},
+"¿Qué responde la parte señalada?": {
+"round": 1,
+"status": "ok"
+},
+"¿Qué respondes ahora?": {
+"round": 1,
+"status": "ok"
+},
+"¿Te falta un dato que no está publicado?": {
+"round": 1,
+"status": "ok"
+},
+"Última:": {
+"round": 1,
+"status": "ok"
+},
+"Úsalo para poner a prueba una explicación, no para culpar a alguien.": {
+"round": 1,
+"status": "ok"
+},
+"← Cambiar el caso": {
+"round": 1,
+"status": "ok"
+}
+}
