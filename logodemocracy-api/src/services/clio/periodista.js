@@ -403,7 +403,8 @@ function leerRedactar(j, hilo, tema) {
   if (!out.length) return null; hilo.filter(e => !usadas.has(e.id)).forEach(e => out.push({ texto: literal(e), piezas: [e.id], literal: true }));
   return { parrafos: out };
 }
-const PARA = { familia: 'su familia: palabras de todos los días, sin siglas', vecinos: 'sus vecinos: palabras de todos los días, sin siglas', periodista: 'un periodista: preciso, con fechas y fuentes', redes: 'sus redes: frases cortas, sin exagerar' };
+// La pantalla le cuenta a la persona qué cambia con cada uno (PUBLICO, en clio-fichas.js).
+const PARA = { familia: 'su familia: palabras de todos los días, sin siglas. Si una pieza dice cómo afecta a la casa, a la salud o al bolsillo, parte su párrafo por eso', vecinos: 'sus vecinos: palabras de todos los días, sin siglas. Parte cada párrafo por lo que pasa en el lugar: qué, dónde y desde cuándo', periodista: 'un periodista: preciso. Parte cada párrafo por el dato, y di siempre la fuente y la fecha', redes: 'sus redes: muy corto, una o dos frases por pieza, sin exagerar' };
 const literales = r => r.parrafos.filter(p => p.literal).length / r.parrafos.length;
 // Si más de un tercio quedó copiado, se intenta una vez más y se guarda el mejor. El texto de una persona no debería leerse como un recorte.
 // Lo que no pasó la revisión se pide otra vez, solo eso: la mayoría de las veces falla una palabra, no todo el texto.
@@ -457,7 +458,7 @@ async function evaluar(b, solo) {
   return { semaforo: s.luces, dudas: s.dudas, revisado: s.revisado, segunda: segunda && segunda.dudas, culpa_ia: segunda ? segunda.culpa : [], pregunta_acusa: preg, observaciones: [re && { tipo: 'error', ficha: H[H.length - 1].id, texto: re, fija: true }, dos && { tipo: 'error', ficha: dos.ficha, texto: dos.texto, fija: true }, pe && !s.luces.some(x => x.ficha === pe.id || x.ademas && x.ademas.ficha === pe.id) && { tipo: 'falta', ficha: pe.id, texto: pesaDice(pe), fija: true }].filter(Boolean) };
 }
 // Lo que la persona cambió a mano en el borrador, justo antes de copiarlo. Sin IA: solo mira si quedó una acusación sin pieza.
-function repaso(b) { if (b.luces) return evaluar(b, true); const H = hiloDe(b).concat(eventosDe(b.fuera)); return { acusa: [...new Set(String(b.texto || '').slice(0, 6000).split(/\n+/).filter(t => !/https?:\/\//.test(t)).flatMap(t => Cuidado.frases(limpio(t, 3000))).filter(t => Segunda.acusa(t, H).length))].slice(0, 5).map(t => ({ frase: limpio(t, 220), palabras: Segunda.acusa(t, H) })) }; }
+function repaso(b) { if (b.luces) return evaluar(b, true); const H = hiloDe(b).concat(eventosDe(b.fuera)); return { acusa: [...new Set(String(b.texto || '').slice(0, 6000).split(/\n+/).filter(t => !/https?:\/\//.test(t)).flatMap(t => Cuidado.frases(limpio(t, 3000))).filter(t => Segunda.acusa(t, H).length || Semaforo.opinaDe(t, H)))].slice(0, 5).map(t => ({ frase: limpio(t, 220), palabras: Segunda.acusa(t, H) })) }; }
 /* ---------- Un segundo lector (IA): no escribe, solo dice si una frase se entiende y es fiel ----------
    El 29 de diciembre de 2026 un gancho decía que «la distribución eléctrica de tu vivienda se publicó el 23 de diciembre»: lo publicado era un informe. Ninguna regla de palabras lo nota. */
 async function fieles(frases, hasta) {

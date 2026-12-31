@@ -37,7 +37,7 @@ Por cada duda:
 - "frase": el código de la frase.
 - "pieza": el código de la pieza que te hizo dudar.
 - "cita": de 3 a 25 palabras COPIADAS EXACTAMENTE de esa pieza.
-- "duda": una pregunta amable y concreta para la persona, de 6 a 22 palabras. Tutéala. Sin acusar a nadie.
+- "duda": una pregunta amable y concreta para la persona, de 6 a 22 palabras. Tutéala en español de Chile: «tienes», «puedes», «cambia»; nunca «tenés» ni «podés». Sin acusar a nadie.
 - "sugiere": la frase de la persona, con sus mismas palabras, cambiando solo lo necesario. No agregues datos nuevos.
 Una "sugiere" que repite la misma causa, la misma acusación o el mismo hecho no comprobado con otras palabras no sirve: si no puedes arreglarla con lo que dicen las piezas, déjala vacía.
 No dudes de una cifra o una fecha que sí está en alguna pieza: búscala en todas antes.
@@ -47,12 +47,15 @@ Aparte, en "culpa" pon los códigos de las frases que culpan a una persona, una 
 Responde SOLO con JSON: {"dudas":[{"frase":"F1","pieza":"E2","cita":"...","duda":"¿...?","sugiere":"..."}],"culpa":[]}`;
 const llano = s => plano(s).replace(/[^a-z0-9ñ%]+/g, ' ').trim(), VISTO = /(?<![a-z])(es (?:verdad|verdader[oa]|ciert[oa]|correct[oa])|esta (?:bien|correct[oa])|confirmad|aprobad)/;
 const cifras = s => (String(s).replace(/(\d)\.(?=\d{3})/g, '$1').match(/\d+(?:,\d+)?/g) || []), nombres = s => (String(s).slice(1).match(/(?<!\p{L})\p{Lu}\p{L}{2,}/gu) || []).map(plano);
+// La IA escribió «¿Tenés…?». Aquí se habla de tú.
+const VOS = { tenés: 'tienes', podés: 'puedes', querés: 'quieres', sabés: 'sabes', decís: 'dices', hacés: 'haces', creés: 'crees', debés: 'debes', sos: 'eres', vos: 'tú', escribís: 'escribes', contás: 'cuentas', afirmás: 'afirmas', mencionás: 'mencionas', basás: 'basas', referís: 'refieres', estás: 'estás' };
+const tuteo = s => String(s == null ? '' : s).replace(/\p{L}+/gu, w => { const r = VOS[w.toLowerCase()]; return !r || r === w.toLowerCase() ? w : /^\p{Lu}/u.test(w) ? r[0].toUpperCase() + r.slice(1) : r; });
 // Lo que devuelve la IA, comprobado. Una duda sin su cita exacta no se muestra: sería otra opinión.
 function comprobar(j, frases, piezas) {
   const out = []; if (!j || !Array.isArray(j.dudas)) return null;
   for (const d of j.dudas.slice(0, 5)) {
     const f = frases.find(x => x.k === String(d && d.frase)), e = piezas.find(x => x.id === String(d && d.pieza)); if (!f || !e || out.some(x => x.dice === f.dice)) continue;
-    const cita = limpio(String(d.cita || '').replace(/^[«"“]+|[»"”.]+$/g, ''), 260), duda = limpio(d.duda, 200), T = llano(textoDe(e)); if (llano(cita).length < 10 || !T.includes(llano(cita)) || !/^¿[^?]{14,}\?$/.test(duda.replace(/^[^¿]*(?=¿)/, '')) || acusa(duda, piezas).length || VISTO.test(plano(duda)) && !/ya |realmente/.test(plano(duda))) continue;
+    d.duda = tuteo(d.duda); d.sugiere = tuteo(d.sugiere); const cita = limpio(String(d.cita || '').replace(/^[«"“]+|[»"”.]+$/g, ''), 260), duda = limpio(d.duda, 200), T = llano(textoDe(e)); if (llano(cita).length < 10 || !T.includes(llano(cita)) || !/^¿[^?]{14,}\?$/.test(duda.replace(/^[^¿]*(?=¿)/, '')) || acusa(duda, piezas).length || VISTO.test(plano(duda)) && !/ya |realmente/.test(plano(duda))) continue;
     if (llano(cita).includes(llano(f.dice))) continue;   // dice exactamente lo mismo que su pieza: no hay nada que dudar
     let s = limpio(d.sugiere, 260).replace(/^[«"“]+|[»"”]+$/g, '').replace(/[.\s]+$/, ''); const base = f.dice + ' . ' + textoDe(e) + ' . ' + medioDe(e), b = plano(base), si = iguala(s, base), hayN = new Set(cifras(base));
     if (s.length < 12 || llano(s) === llano(f.dice) || acusa(s, piezas).length || cifras(si).some(n => !hayN.has(n)) || nombres(si).some(n => !b.includes(n.slice(0, 6)))) s = '';

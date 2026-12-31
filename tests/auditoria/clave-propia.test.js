@@ -110,7 +110,7 @@ test('al borrarla deja de usarse', async () => {
 
 test('la guía está en cada página con IA, y es la misma pieza', () => {
   const fs = require('fs'), path = require('path'), leer = p => fs.readFileSync(path.join(__dirname, '..', '..', p), 'utf8');
-  for (const p of ['sophia', 'logos', 'clio', 'en-que-se-parece', 'archive-template', 'lector-libros', 'principia', 'rey-filosofo', 'agora']) assert.match(leer(`pages/${p}.html`), /ClavePropia\.js\?v=6/, p);
+  for (const p of ['sophia', 'logos', 'clio', 'en-que-se-parece', 'archive-template', 'lector-libros', 'principia', 'rey-filosofo', 'agora']) assert.match(leer(`pages/${p}.html`), /ClavePropia\.js\?v=7/, p);
   assert.equal(leer('assets/js/platform/ui/ClavePropia.js'), leer('public/assets/js/platform/ui/ClavePropia.js')); assert.match(leer('pages/rey-filosofo.html'), /data-view="mi-clave"/);
   for (const n of [1, 2, 3, 4, 5, 6, 7]) assert.ok(fs.statSync(path.join(__dirname, '..', '..', `public/assets/clave/groq-${n}.webp`)).size > 1000);
 });

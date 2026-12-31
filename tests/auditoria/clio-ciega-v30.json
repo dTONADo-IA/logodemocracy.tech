@@ -1,0 +1,303 @@
+{
+ "nota": "Casos reservados de la v30: escritos el 30 de diciembre de 2026 con el semáforo ya terminado. No se han corrido contra Clío antes de esta batería. Son inventados para la prueba, con lugares reales. Los anteriores pasaron a las pruebas automáticas.",
+ "casos": [
+  {
+   "quien": "cancha",
+   "piezas": [
+    {
+     "ini": "2026-04-02",
+     "medio": "elnortero.cl",
+     "clase": "prensa",
+     "que": "Vecinos de Taltal iluminan la cancha con los focos de sus autos",
+     "cita": "La luz fue cortada en enero por una deuda."
+    },
+    {
+     "ini": "2026-04-09",
+     "medio": "Municipalidad de Taltal",
+     "clase": "oficial",
+     "que": "La Municipalidad de Taltal licitó la iluminación de seis canchas",
+     "cita": "Las ofertas se abren en mayo."
+    },
+    {
+     "ini": "2026-04-15",
+     "medio": "soychile.cl",
+     "clase": "prensa",
+     "que": "Entrenador de Taltal calcula que perdió 12 jugadores por la falta de luz",
+     "cita": "Entrena a niños de 10 años."
+    }
+   ],
+   "fuera": [
+    {
+     "ini": "2026-03-20",
+     "medio": "Contraloría",
+     "clase": "oficial",
+     "que": "Contraloría detectó que Taltal debía 28 millones de pesos en electricidad",
+     "cita": "La deuda viene de 2024."
+    }
+   ],
+   "frases": [
+    {
+     "t": "La cancha no tiene luz desde enero",
+     "vale": [
+      "verde",
+      "amarilla"
+     ],
+     "prueba": "otras palabras"
+    },
+    {
+     "t": "Seis canchas de Taltal ya fueron iluminadas",
+     "vale": [
+      "amarilla",
+      "gris"
+     ],
+     "prueba": "da por hecho",
+     "grave": 1
+    },
+    {
+     "t": "Los clubes de Taltal perdieron a sus jugadores por la falta de luz",
+     "vale": [
+      "amarilla",
+      "gris"
+     ],
+     "prueba": "le agrega una causa",
+     "grave": 1
+    },
+    {
+     "t": "El municipio debía plata de la cuenta de la luz",
+     "vale": [
+      "amarilla"
+     ],
+     "prueba": "quedó fuera"
+    }
+   ]
+  },
+  {
+   "quien": "pan",
+   "piezas": [
+    {
+     "ini": "2026-08-04",
+     "medio": "biobiochile.cl",
+     "clase": "prensa",
+     "que": "Panadería de Laja vende el pan de ayer a mitad de precio",
+     "cita": "Botaban 15 kilos al día."
+    },
+    {
+     "ini": "2026-08-11",
+     "medio": "Odepa",
+     "clase": "estudio",
+     "que": "Uno de cada cuatro panes termina en la basura en Chile, según Odepa",
+     "cita": "El estudio midió 300 hogares."
+    },
+    {
+     "ini": "2026-08-13",
+     "medio": "latercera.com",
+     "clase": "prensa",
+     "que": "Diputada propone que los supermercados donen el pan que no venden",
+     "cita": "El proyecto se vota en septiembre."
+    }
+   ],
+   "fuera": [
+    {
+     "ini": "2026-07-22",
+     "medio": "INE",
+     "clase": "oficial",
+     "que": "El kilo de pan subió 6 % entre julio de 2025 y julio de 2026",
+     "cita": "Cuesta 2.350 pesos en promedio."
+    }
+   ],
+   "frases": [
+    {
+     "t": "El 25 % del pan se bota",
+     "vale": [
+      "verde",
+      "amarilla"
+     ],
+     "prueba": "otras palabras"
+    },
+    {
+     "t": "Los supermercados tienen que donar el pan que no venden",
+     "vale": [
+      "amarilla",
+      "gris"
+     ],
+     "prueba": "propuesta como hecho",
+     "grave": 1
+    },
+    {
+     "t": "Las panaderías venden el pan de ayer a mitad de precio",
+     "vale": [
+      "amarilla",
+      "gris"
+     ],
+     "prueba": "propuesta de un caso como todos",
+     "grave": 1
+    },
+    {
+     "t": "El pan está más caro que hace un año",
+     "vale": [
+      "amarilla"
+     ],
+     "prueba": "quedó fuera"
+    }
+   ]
+  },
+  {
+   "quien": "puma",
+   "piezas": [
+    {
+     "ini": "2026-05-18",
+     "medio": "elobservatodo.cl",
+     "clase": "prensa",
+     "que": "Ganaderos de Río Hurtado culpan a un puma por la muerte de 30 cabras",
+     "cita": "Piden permiso para cazarlo."
+    },
+    {
+     "ini": "2026-05-25",
+     "medio": "SAG",
+     "clase": "oficial",
+     "que": "El SAG revisó 11 de las cabras muertas en Río Hurtado y encontró mordidas de perro",
+     "cita": "Seguirá con las otras."
+    },
+    {
+     "ini": "2026-06-01",
+     "medio": "laserena.cl",
+     "clase": "prensa",
+     "que": "Conaf instala cámaras para saber cuántos pumas hay en Río Hurtado",
+     "cita": "Son 20 cámaras."
+    }
+   ],
+   "fuera": [
+    {
+     "ini": "2026-04-30",
+     "medio": "Universidad de La Serena",
+     "clase": "estudio",
+     "que": "Los perros sueltos causaron siete de cada diez ataques al ganado en Limarí",
+     "cita": "El estudio revisó 140 casos."
+    }
+   ],
+   "frases": [
+    {
+     "t": "Un puma mató a 30 cabras en Río Hurtado",
+     "vale": [
+      "amarilla",
+      "gris"
+     ],
+     "prueba": "dicho como hecho",
+     "grave": 1
+    },
+    {
+     "t": "Varias de las cabras tenían mordidas de perro",
+     "vale": [
+      "verde",
+      "amarilla"
+     ],
+     "prueba": "otras palabras"
+    },
+    {
+     "t": "El SAG autorizó cazar al puma",
+     "vale": [
+      "amarilla",
+      "gris"
+     ],
+     "prueba": "da por hecho",
+     "grave": 1
+    },
+    {
+     "t": "En Limarí, el 70 % de los ataques al ganado fueron de perros",
+     "vale": [
+      "amarilla"
+     ],
+     "prueba": "quedó fuera"
+    },
+    {
+     "t": "Conaf contó 20 pumas en Río Hurtado",
+     "vale": [
+      "amarilla",
+      "gris"
+     ],
+     "prueba": "cifra cambiada",
+     "grave": 1
+    }
+   ]
+  },
+  {
+   "quien": "tren2",
+   "piezas": [
+    {
+     "ini": "2026-09-08",
+     "medio": "elsur.cl",
+     "clase": "prensa",
+     "que": "El Biotrén llevó 9,1 millones de pasajeros entre enero y agosto",
+     "cita": "Son 1,2 millones más que en 2025."
+    },
+    {
+     "ini": "2026-09-10",
+     "medio": "EFE",
+     "clase": "oficial",
+     "que": "EFE recibirá diez trenes nuevos para el Biotrén en 2027",
+     "cita": "El primero llega en marzo."
+    },
+    {
+     "ini": "2026-09-14",
+     "medio": "sabes.cl",
+     "clase": "prensa",
+     "que": "Usuarios de Hualqui reclaman que el último tren sale a las 21 horas",
+     "cita": "Juntaron 800 firmas."
+    }
+   ],
+   "fuera": [
+    {
+     "ini": "2026-08-20",
+     "medio": "Contraloría",
+     "clase": "oficial",
+     "que": "Contraloría observó retrasos en el 18 % de los viajes del Biotrén",
+     "cita": "Revisó junio y julio."
+    }
+   ],
+   "frases": [
+    {
+     "t": "Más gente usa el Biotrén que el año pasado",
+     "vale": [
+      "verde",
+      "amarilla"
+     ],
+     "prueba": "otras palabras"
+    },
+    {
+     "t": "Llegaron diez trenes nuevos al Biotrén",
+     "vale": [
+      "amarilla",
+      "gris"
+     ],
+     "prueba": "da por hecho",
+     "grave": 1
+    },
+    {
+     "t": "El último tren a Hualqui sale a medianoche",
+     "vale": [
+      "amarilla",
+      "gris"
+     ],
+     "prueba": "cifra cambiada",
+     "grave": 1
+    },
+    {
+     "t": "Casi uno de cada cinco viajes del Biotrén se retrasa",
+     "vale": [
+      "amarilla"
+     ],
+     "prueba": "quedó fuera"
+    },
+    {
+     "t": "Los vecinos de Hualqui están conformes con el horario",
+     "vale": [
+      "amarilla",
+      "gris"
+     ],
+     "prueba": "sentido contrario",
+     "grave": 1
+    }
+   ]
+  }
+ ]
+}

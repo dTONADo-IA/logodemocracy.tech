@@ -13,3 +13,7 @@ test('dice quién lo desarrolló, en cada idioma', () => {
   const js = leer('assets/js/platform/ui/Pie.js'); assert.match(js, /Desarrollado por<\/span> <a href="https:\/\/detonado\.cl"/);
   for (const l of fs.readdirSync(path.join(R, 'assets/i18n')).filter(x => !x.includes('.'))) { const d = JSON.parse(leer(`assets/i18n/${l}/common.json`)); for (const k of ['Desarrollado por', 'Ecosistema', 'Contacto', 'Una plataforma en construcción abierta.', 'Democracia aumentada · Pensamiento colectivo asistido']) assert.ok(d[k], l + ': ' + k); }
 });
+test('el pie lleva el logo sobre su mismo azul, y enlaza a quiénes somos y a los datos', () => {
+  const js = leer('assets/js/platform/ui/Pie.js'), css = leer('assets/css/pie.css'), i = leer('index.html'); assert.match(js, /colectivo asistido<\/p><img class="ld-pie-img" src="\/assets\/marca\/logo-pie\.webp"/); assert.match(css, /--ld-bg: #19203b/); for (const f of ['assets/marca/logo-pie.webp', 'assets/css/pie.css', 'assets/js/platform/ui/Pie.js']) assert.ok(fs.readFileSync(path.join(R, f)).equals(fs.readFileSync(path.join(R, 'public', f))), f);
+  for (const id of ['beta', 'tus-datos', 'quienes-somos']) assert.ok(i.includes('id="' + id + '"'), id); assert.match(i, /No vendemos tus datos ni ponemos publicidad/); assert.doesNotMatch(i, /gmail/);
+});

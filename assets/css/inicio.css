@@ -363,3 +363,18 @@ h1, h2, h3 { font-family: var(--ld-ti); font-weight: 800; letter-spacing: -.028e
 
 /* Árabe: el tutor sigue a la derecha, así que el texto de la demostración se corre a la izquierda */
 @media (min-width: 900px) { [dir="rtl"] .ix-demo-doc { margin-right: 420px; } }
+
+/* beta: cómo funciona, tus datos y quiénes somos */
+.ix-beta { background: var(--ld-amarillo); color: var(--ld-tinta); font-size: 16px; line-height: 1.35; }
+.ix-beta a { display: flex; align-items: center; gap: 10px; max-width: 1216px; min-height: 44px; margin: 0 auto; padding: 8px 24px; }
+.ix-beta b { padding: 2px 8px; background: var(--ld-tinta); color: var(--ld-blanco); font-size: 14px; }
+.ix-beta span { text-decoration: underline; text-underline-offset: 3px; }
+#beta h3 { font-size: clamp(24px, 2.6vw, 32px); line-height: 1.1; margin-bottom: 14px; }
+.ix-llave { display: grid; grid-template-columns: 1fr 1fr; gap: 32px 56px; align-items: start; margin-bottom: 56px; }
+.ix-llave .ix-cta { margin-top: 20px; }
+.ix-somos { padding-top: 28px; border-top: 4px solid var(--ld-text); }
+.ix-somos p { max-width: 40em; }
+.ix-somos ul { list-style: none; margin: 20px 0 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 20px 56px; }
+.ix-somos li b { display: block; font: 800 22px/1.2 var(--ld-ti); }
+.ix-somos li span { color: var(--ld-muted); }
+@media (max-width: 860px) { .ix-beta a { padding: 8px 16px; } .ix-llave, .ix-somos ul { grid-template-columns: 1fr; } }

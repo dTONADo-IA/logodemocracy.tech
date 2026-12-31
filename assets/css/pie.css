@@ -1,5 +1,6 @@
 /* Pie de página común (assets/js/platform/ui/Pie.js). Igual en todas: las reglas no dependen de la página que lo contiene. */
-footer.ld-pie { box-sizing: border-box; width: 100%; margin: 0; padding: 48px 0 28px; border-top: 1px solid var(--ld-border); background: var(--ld-bg); color: var(--ld-muted); font: 400 16px/1.5 var(--ld-ui, system-ui, sans-serif); text-align: start; letter-spacing: 0; }
+/* Siempre del azul del logo (#19203b), con cualquier color de página: la imagen se funde con el fondo. */
+footer.ld-pie { --ld-bg: #19203b; --ld-text: #fffdea; --ld-muted: #ccd5de; --ld-border: #46507a; --ld-focus: #fffdea; box-sizing: border-box; width: 100%; margin: 0; padding: 48px 0 28px; border-top: 0; background: var(--ld-bg); color: var(--ld-muted); font: 400 16px/1.5 var(--ld-ui, system-ui, sans-serif); text-align: start; letter-spacing: 0; }
 .ld-pie .ld-pie-w { box-sizing: border-box; display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 28px; width: 100%; max-width: 1216px; margin: 0 auto; padding: 0 24px; }
 .ld-pie .ld-pie-w > * { min-width: 0; }
 .ld-pie nav { display: block; background: none; border: 0; padding: 0; margin: 0; }
@@ -11,3 +12,4 @@ footer.ld-pie { box-sizing: border-box; width: 100%; margin: 0; padding: 48px 0 
 .ld-pie .ld-pie-c { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 20px; padding-inline-end: 72px; padding-top: 16px; border-top: 1px solid var(--ld-border); font-size: 15px; }
 .ld-pie .ld-pie-c a { display: inline-flex; font-size: 15px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
 @media (max-width: 700px) { .ld-pie .ld-pie-w { grid-template-columns: 1fr; padding: 0 16px; } }
+.ld-pie .ld-pie-img { display: block; width: 100%; max-width: 230px; height: auto; margin: 20px 0 0; border: 0; border-radius: 0; box-shadow: none; }

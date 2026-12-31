@@ -34,6 +34,7 @@
       '.lk h2,.lk-t{font:800 24px/1.15 var(--ld-ti,system-ui,sans-serif);letter-spacing:-.015em;margin:0 0 10px;color:inherit}.lk p{margin:0 0 12px}.lk h2:focus{outline:none}' +
       '.lk-img{box-sizing:border-box;display:block;width:100%;height:auto;margin:0 0 14px;border:1px solid var(--ld-border,#ccc);background:#fff}' +
       '.lk-l{margin:0;padding-left:22px}.lk-l li{margin:0 0 8px}.lk-l li::marker{font-weight:800}.lk .lk-pie{position:sticky;bottom:-24px;margin:0 -20px -24px;padding:12px 20px 20px;background:var(--ld-bg,#fff);border-top:1px solid var(--ld-border,#ccc)}.lk label{display:block;margin:0 0 6px;font-weight:600;font-size:16px}' +
+      '.lk-q{margin:0 0 12px}.lk-q summary{min-height:44px;display:flex;align-items:center;font-weight:600;text-decoration:underline;text-underline-offset:4px;cursor:pointer}' +
       '.lk-ac{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 0}' +
       '.lk-b{box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:10px 20px;border:2px solid var(--ld-text,#15161b);background:transparent;color:var(--ld-text,#15161b);font:600 17px/1.25 var(--ld-ui,system-ui,sans-serif);text-decoration:none;cursor:pointer}' +
       '.lk-b--1{background:var(--ld-accent,#15161b);border-color:var(--ld-accent,#15161b);color:var(--ld-on-accent,#fff)}.lk-b:focus-visible,.lk input:focus-visible{outline:3px solid var(--ld-focus,#2a5bd7);outline-offset:2px}.lk-b[disabled]{opacity:.55;cursor:default}' +
@@ -126,7 +127,7 @@
       function toca(q, fn) { var b = c.querySelector('[data-lk="' + q + '"]'); if (b) b.addEventListener('click', fn); }
       function inicio() {
         var x = CASOS[o.sesion && caso === 'persona' ? 'invitado' : caso];
-        poner('<h2>' + x[0] + '</h2><p>' + x[1] + '</p>' + (o.sesion && caso === 'persona' ? '' : '<p class="lk-ch">Es gratis y no pide tarjeta. Entras con tu cuenta de Google, creas la clave y la pegas aquí.</p>') +
+        poner('<h2>' + x[0] + '</h2><p>' + x[1] + '</p>' + (o.sesion && caso === 'persona' ? '' : '<details class="lk-q"><summary>¿Qué es esa clave?</summary><p>Es como abrir una cuenta gratis en ChatGPT. Ahí conversas tú con la inteligencia artificial; aquí la plataforma conversa con ella por ti.</p><p>No es tu contraseña: no abre tu correo ni tu banco. La guardamos cifrada, no se la mostramos a nadie y la borras cuando quieras.</p></details><p class="lk-ch">Es gratis y no pide tarjeta. Entras con tu cuenta de Google, creas la clave y la pegas aquí.</p>') +
           '<div class="lk-ac">' + (caso === 'llena' ? '<button type="button" class="lk-b lk-b--1" data-lk="otra">Reintentar</button>' : '') +
           (o.sesion && caso === 'persona' ? '<button type="button" class="lk-b lk-b--1" data-lk="seguir">Iniciar sesión</button>' : '<button type="button" class="lk-b' + (caso === 'llena' ? '' : ' lk-b--1') + '" data-lk="seguir">Seguir con mi clave</button>') +
           '<button type="button" class="lk-b" data-lk="no">' + (caso === 'llena' || caso === 'propia' || caso === 'clave' ? 'Ahora no' : 'Volver mañana') + '</button></div>');

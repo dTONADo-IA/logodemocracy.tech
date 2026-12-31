@@ -15,7 +15,8 @@
 const Segunda = require('./segunda'), Cuidado = require('./cuidado'), Calce = require('./calce'), Fiel = require('./fiel');
 const plano = s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 const limpio = (s, n) => String(s == null ? '' : s).replace(/[<>\u0000-\u001f]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n);
-const textoDe = e => [e.que, e.cita, e.quien, e.texto].filter(Boolean).join(' . '), medioDe = e => e.medio || e.fuente || '';
+const { atribuye, sinFuente, COMO_OPINA } = require('./atribuye');
+const textoDe = e => { const t = [e.que, e.cita, e.quien, e.texto].filter(Boolean).join(' . '); return t + enCien(t); }, medioDe = e => e.medio || e.fuente || '';
 
 /* ---------- 1. separar en frases ---------- */
 const DUDA = /(?<!\p{L})((?<!(?:la|una|por|de) )faltan? (?:por )?(?:saber|conocer|averiguar|ver|confirmar|revisar|investigar|entender|determinar|aclarar|encontrar|comprobar|datos|informaci[óo]n|detalles|evidencia|pruebas?)|no (?:se )?(?:sab|conoc|hay|tengo|encontr)\p{L}*|desconoc\p{L}*|sospech\p{L}*|quiz[áa]s?|tal vez|podr[íi]a\p{L}*|me pregunto|queda(?:n)? por)(?!\p{L})/iu;
@@ -35,7 +36,7 @@ function partes(veo) {
     if (DUDA.test(f0) && !/,\s/.test(f0)) { dudas++; aparte.push(f0); continue; } const f = f0.replace(ENTRADA, ''); let l = [f];
     for (const c of CORTES) l = l.flatMap(x => x.split(c));
     // Un pedazo muy corto no dice nada solo: vuelve con el anterior, tal como estaba escrito.
-    const j = []; let resto = f; for (const x of l) { const i = resto.indexOf(x); const antes = resto.slice(0, i); resto = resto.slice(i + x.length); if (j.length && (palabras(x.replace(CONECTA, '')) < 4 || palabras(j[j.length - 1]) < 3 || !TIENE_VERBO.test(x.replace(CONECTA, '')) || /^(?:que |y )?(?:seg[úu]n|especialmente|sobre todo|en especial|incluyendo|incluid[oa]s?|como)(?!\p{L})/iu.test(x) || !TIENE_VERBO.test(j[j.length - 1]))) j[j.length - 1] += antes + x; else j.push(x); }
+    const TRAS = /^(?:(?:una?|dos|tres|cuatro|cinco|seis|siete|diez|quince|\d+) (?:d[íi]as?|semanas?|mes(?:es)?|años?) (?:despu[ée]s|antes)|(?:despu[ée]s|antes) de) /iu, j = []; let resto = f; for (const x of l) { const i = resto.indexOf(x); const antes = resto.slice(0, i); resto = resto.slice(i + x.length); if (j.length && (j.length === 1 && TRAS.test(j[0]) || palabras(x.replace(CONECTA, '')) < 4 || palabras(j[j.length - 1]) < 3 || !TIENE_VERBO.test(x.replace(CONECTA, '')) || /^(?:que |y )?(?:seg[úu]n|especialmente|sobre todo|en especial|incluyendo|incluid[oa]s?|como)(?!\p{L})/iu.test(x) || !TIENE_VERBO.test(j[j.length - 1]))) j[j.length - 1] += antes + x; else j.push(x); }
     for (const x0 of j) { const x = x0.trim().replace(CONECTA, '').replace(/[,;\s]+(?:sin embargo|adem[áa]s|que|y)$/iu, '').replace(/[,;]?\s+(?:seg[úu]n (?:las |los |la |el |mis |lo )[^,;\d]{4,90})$/iu, '').replace(/^[\s,;:]+|[\s.,;:]+$/g, ''); if (palabras(x) < 2) continue; if (alInicio(DUDA, x) || alInicio(PIDE, x)) { dudas++; aparte.push(x); continue; } out.push(x); }
   }
   return { l: out.slice(0, 10), dudas, aparte };
@@ -65,11 +66,30 @@ function cita(frase, e) {
 }
 // Un informe de la Cámara no es una decisión de la Cámara: estos hechos tienen que estar dichos en la pieza.
 // Cifras escritas con letras: «cinco veces por semana» no es «tres veces por semana».
-const LETRAS = { dos: 2, tres: 3, cuatro: 4, cinco: 5, seis: 6, siete: 7, ocho: 8, nueve: 9, diez: 10, once: 11, doce: 12, quince: 15, veinte: 20, treinta: 30, cuarenta: 40, cincuenta: 50, cien: 100 }, DECIR = new RegExp('(?<![a-zñ])(' + Object.keys(LETRAS).join('|') + '|\\d{1,3})(?: de cada (?:' + Object.keys(LETRAS).join('|') + '|\\d+))? ([a-zñ]{4,})', 'g');
+const LETRAS = { dos: 2, tres: 3, cuatro: 4, cinco: 5, seis: 6, siete: 7, ocho: 8, nueve: 9, diez: 10, once: 11, doce: 12, quince: 15, veinte: 20, treinta: 30, cuarenta: 40, cincuenta: 50, cien: 100 }, DECIR = new RegExp('(?<![a-zñ])(' + Object.keys(LETRAS).join('|') + '|\\d{1,3})(?: de (?:cada|sus|los|las) (?:' + Object.keys(LETRAS).join('|') + '|\\d+))? ([a-zñ]{4,})', 'g');
 const conNombre = t => [...plano(t).replace(/(?<![a-z])una (?:sola )?vez(?= (?:al|a la|por|cada))/g, '1 veces').matchAll(DECIR)].map(m => ({ n: LETRAS[m[1]] || +m[1], de: m[2].slice(0, 5) }));
-const DE_CADA = new RegExp('(?<![a-zñ])(' + Object.keys(LETRAS).join('|') + '|una?|\\d+) de cada (' + Object.keys(LETRAS).join('|') + '|\\d+)');
-const proporcion = (frase, texto) => { const m = plano(frase).match(DE_CADA); if (!m) return ''; const v = 100 * (/^una?$/.test(m[1]) ? 1 : LETRAS[m[1]] || +m[1]) / (LETRAS[m[2]] || +m[2]), l = [...String(texto).matchAll(/(\d{1,3}(?:[.,]\d+)?) ?%/g)].map(x => +x[1].replace(',', '.')); return !l.length ? '' : l.some(x => Math.abs(x - v) <= 4) ? 'bien' : 'mal'; };
-const otraCuenta = (frase, texto) => { const pr = proporcion(frase, texto); if (pr) return pr === 'mal'; const T = conNombre(texto); return conNombre(frase).some(x => { const l = T.filter(y => y.de === x.de); return l.length && !l.some(y => y.n === x.n); }); };
+// «6 de las 9 salas» y «siete de cada diez» también son un porcentaje: se agrega al final para poder comparar, sin mostrarlo.
+const PARTE = new RegExp('(?<![a-zñ\\d.,])(' + Object.keys(LETRAS).join('|') + '|un[oa]?|\\d+) de (?:cada|sus|los|las) (' + Object.keys(LETRAS).join('|') + '|\\d+)(?![\\d.,]\\d)', 'g'), nro = x => (/^un[oa]?$/.test(x) ? 1 : LETRAS[x] || +x);
+function enCien(t) { return [...plano(t).matchAll(PARTE)].map(m => [nro(m[1]), nro(m[2])]).filter(x => x[0] > 0 && x[1] > 1 && x[0] <= x[1]).map(x => ' . ' + Math.round(100 * x[0] / x[1]) + ' %').join(''); }
+/* Una cuenta que sale de los números de una pieza: «nueve puntos» de 97 % y 88 %, «100 pesos más» de 900 y 800, «casi pagada» de 95 y 110 millones. */
+const CORRE = /(?<![a-zñ])(sub\w*|aument\w*|crec\w*|mas (?:alt|car|grand)\w*|(?:pesos|puntos|personas|casos) mas)(?![a-zñ])/, CAE = /(?<![a-zñ])(baj\w*|cay\w*|dismin\w*|reduj\w*|mas (?:barat|chic)\w*|menos)(?![a-zñ])/;
+function cuenta(frase, e) {
+  const f = plano(frase), t = plano([e.que, e.cita].filter(Boolean).join(' . ')).replace(/(\d)\.(?=\d{3})/g, '$1'), de = u => [...t.matchAll(u)].map(m => +m[1].replace(',', '.')), miles = x => String(x).replace('.', ',').replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+  const l = de(/(?<!\d)(\d+(?:,\d+)?) ?(?:%|por ciento)/g), hay = [...t.matchAll(/(?<![\d,])(\d+(?:,\d+)?)(?![\d,]|\s*(?:%|de (?:ene|feb|mar|abr|may|jun|jul|ago|sep|oct|nov|dic)))/g)].map(m => +m[1].replace(',', '.')).filter(x => !(x > 1899 && x < 2100) && x > 31);
+  const m = f.match(new RegExp('(?<![a-zñ\\d])(' + Object.keys(LETRAS).join('|') + '|\\d+(?:[.,]\\d+)?) (puntos|pesos)(?![a-zñ])'));
+  if (m && (CORRE.test(f) || CAE.test(f)) && !(CORRE.test(f) && CAE.test(f))) {
+    const [a, b] = m[2] === 'puntos' ? l : hay.concat(), n = LETRAS[m[1]] || +m[1].replace(/\.(?=\d{3})/g, '').replace(',', '.'); if ((m[2] === 'puntos' ? l : hay).length !== 2 || Math.abs(Math.abs(a - b) - n) > .5 || (a > b) !== CORRE.test(f)) return null;
+    return a > b ? `${miles(a)} − ${miles(b)} = ${miles(n)}` : `${miles(b)} − ${miles(a)} = ${miles(n)}`;
+  }
+  const v = f.match(/(?<![a-zñ])de (\d+(?:[.,]\d+)?) a (\d+(?:[.,]\d+)?)(?!\d)/); if (v && CORRE.test(f) !== CAE.test(f)) { const [a, b] = [v[1], v[2]].map(x => +x.replace(/\.(?=\d{3})/g, '').replace(',', '.')), T = numeros(t).map(val); if (a !== b && a < b === CORRE.test(f) && T.includes(a) && T.includes(b)) return `${miles(a)} → ${miles(b)}`; return null; }
+  if (/(?<![a-zñ])casi (?:tod[oa] )?pagad[oa]/.test(f) && /(?<![a-zñ])pago(?![a-zñ])/.test(t) && /(?<![a-zñ])(contrato|total|cuesta|costo|precio)/.test(t) && hay.length === 2) { const r = hay[0] / hay[1]; if (r >= .8 && r < 1) return `${miles(hay[0])} de ${miles(hay[1])}: ${Math.round(100 * r)} %`; }
+  return null;
+}
+const DE_CADA = new RegExp('(?<![a-zñ])(' + Object.keys(LETRAS).join('|') + '|un[oa]?|\\d+) de cada (' + Object.keys(LETRAS).join('|') + '|\\d+)');
+const proporcion = (frase, texto) => { const m = plano(frase).match(DE_CADA); if (!m) return ''; const v = 100 * (/^un[oa]?$/.test(m[1]) ? 1 : LETRAS[m[1]] || +m[1]) / (LETRAS[m[2]] || +m[2]), l = [...String(texto).matchAll(/(\d{1,3}(?:[.,]\d+)?) ?%/g)].map(x => +x[1].replace(',', '.')); return !l.length ? '' : l.some(x => Math.abs(x - v) <= 4) ? 'bien' : 'mal'; };
+// «Seis canchas» no lo respalda una pieza que habla de «la cancha».
+const unaSola = (t, f, de) => { const m = f.match(new RegExp('(?<![a-zñ])(' + de + '[a-zñ]*s)(?![a-zñ])')); if (!m) return false; const r = m[1].replace(/(?<=[^aeiou])es$|s$/, ''); return new RegExp('(?<![a-zñ])(?:el|la|un|una|su) ' + r + '(?![a-zñ])').test(t) && !new RegExp('(?<![a-zñ])' + r + '(?:s|es)(?![a-zñ])').test(t); };
+const otraCuenta = (frase, texto) => { const pr = proporcion(frase, texto); if (pr) return pr === 'mal'; const T = conNombre(texto); return conNombre(frase).some(x => { const l = T.filter(y => y.de === x.de); return l.length ? !l.some(y => y.n === x.n) : x.n > 1 && unaSola(plano(texto), plano(frase), x.de); }); };
 // Un resultado que la pieza no cuenta: «ya ganó la demanda» no lo dice quien informa que se presentó.
 const RESULTADO = /(?<![a-zñ])(gano|ganaron|perdio|perdieron|logro|lograron|cumplio|cumplieron|termino|terminaron|cerro|cerraron|elimino|eliminaron|autorizo|autorizaron|prohibio|prohibieron|detuvo|detuvieron|clausuro|clausuraron|consiguio|consiguieron|fracaso|fracasaron)(?![a-zñ])/;
 // «Ya mandó camiones» da algo por hecho: la pieza tiene que decir que pasó, no que alguien lo pidió.
@@ -115,7 +135,18 @@ const porque = (frase, texto) => PORQUE.test(plano(frase)) && !EXPLICA.test(plan
 // «Tres locatarios botaron basura» no respalda «los locatarios botan basura». Y si la pieza no habla de ninguna empresa, «una empresa lo hizo» lo agregó la frase.
 const comoTodos = (frase, texto) => { const m = plano(frase).match(/^(?:todos |todas )?(?:los|las) ([a-zñ]{4,}s)(?![a-zñ])/); return !!m && new RegExp('(?<![a-zñ])(?:un|una|algun[oa]s|vari[oa]s|' + Object.keys(LETRAS).join('|') + '|\\d{1,2}) ' + m[1].slice(0, -2)).test(plano(texto)) && !conNombre(frase).length || unoPorTodos(frase, texto); };
 // «En los liceos de Chile», y la pieza habla de «un liceo de Ñuñoa».
-const unoPorTodos = (frase, texto) => { const t = plano(texto); return !/(?<![a-zñ])(algun[oa]s|vari[oa]s|un|una|dos|tres|cuatro|cinco)(?![a-zñ])/.test(plano(frase)) && [...plano(frase).matchAll(/(?<![a-zñ])(?:todos |todas )?(?:los|las) ([a-zñ]{4,}s)(?![a-zñ])/g)].some(m => { const r = m[1].replace(/(?:es|s)$/, '').slice(0, 7); return new RegExp('(?<![a-zñ])(?:un|una) ' + r + '[a-zñ]*').test(t) && !new RegExp('(?<![a-zñ])(?:los|las|\\d+) ' + r).test(t); }); };
+// El examen de la v30 dejó pasar «Las panaderías venden…» con una pieza que hablaba de «Panadería de Laja»: un caso sin artículo también es uno.
+const unoSolo = (t, r) => new RegExp('(?:^|[.»] +)' + r + '[a-zñ]*(?<!s)(?= )').test(t), unoPorTodos = (frase, texto) => { const t = plano(texto); return !/(?<![a-zñ])(algun[oa]s|vari[oa]s|un|una|dos|tres|cuatro|cinco)(?![a-zñ])/.test(plano(frase)) && [...plano(frase).matchAll(/(?<![a-zñ])(?:todos |todas )?(?:los|las) ([a-zñ]{4,}s)(?![a-zñ])/g)].some(m => { const r = m[1].replace(/(?:es|s)$/, '').slice(0, 7); return (new RegExp('(?<![a-zñ])(?:un|una) ' + r + '[a-zñ]*').test(t) || unoSolo(t, r)) && !new RegExp('(?<![a-zñ])(?:los|las|\\d+) ' + r).test(t); }); };
+// «Tuvo ocupadas todas sus camas» no es 97 %.
+const noTodas = (frase, texto) => /(?<![a-zñ])(?:tod[oa]s (?:sus|los|las)|la totalidad)(?![a-zñ])/.test(plano(frase)) && !/(?<![a-zñ])(tod[oa]s|100 ?%|totalidad)/.test(plano(texto)) && /(?<!\d)\d{1,2}(?:,\d+)? ?%/.test(texto);
+/* Lo que todavía no ocurre. No se mira qué verbo usó la persona: se mira el tiempo. Si todo lo que la pieza dice de eso está en futuro
+   y ella lo cuenta en pasado, no es lo mismo: «Llegaron diez trenes» y la pieza dice «recibirá diez trenes en 2027». */
+const FUTURO = /(?<!\p{L})(?!par[áa]|ser[áa]n?(?!\p{L}) (?:el|la) mism)(?:\p{L}{2,}(?:ar|er|ir|dr|br|rr|podr)(?:á|án)|va(?:n)? a \p{L}+r)(?!\p{L})/iu, HECHO = /(?<!\p{L})(\p{L}{2,}(?:ó|aron|ieron)|hizo|hicieron|fue|fueron|tuvo|dio|dieron|puso|vino|vinieron)(?!\p{L})/giu, VOZ = /^(?:dij|anunci|inform|confirm|asegur|afirm|promet|declar|explic|adelant|coment|comprometi|indic|senal|aprob|acord|decid|orden|autoriz|resolv|firm)/;
+const pasados = t => [...String(t).matchAll(HECHO)].map(m => m[1]).filter(w => !VOZ.test(plano(w)));
+// «Gobierno retira el proyecto» sí respalda «retiró», aunque la misma frase cuente también lo que hará después.
+const mismoHoy = (frase, t) => pasados(frase).some(v => { const r = plano(v).replace(/(?:aron|ieron|o)$/, '').slice(0, 5); return r.length > 2 && (String(t).toLowerCase().match(/\p{L}+/gu) || []).some(w => plano(w).startsWith(r) && !/(?:á|án|ar|er|ir)$/.test(w)); });
+const todaviaNo = (frase, texto) => { if (FUTURO.test(frase) || VOZ.test(plano(frase).split(' ').slice(-1)[0]) || !pasados(frase).length) return false;
+  const W = contenido(frase), l = Cuidado.frases(texto.replace(/ \. /g, '. ')).map(t => ({ t, n: W.filter(w => tiene(raicesDe(t), w)).length })).filter(x => x.n), max = Math.max(0, ...l.map(x => x.n)), m = l.filter(x => x.n === max); return m.length > 0 && m.every(x => FUTURO.test(x.t) && !pasados(x.t).length && !mismoHoy(frase, x.t)); };
 const unoNuevo = (frase, texto) => { const m = plano(frase).match(/^(?:una?|algun|alguna) (empresa|fabrica|minera|persona|vecin|funcionari|autoridad|constructora)/); return !!m && !plano(texto).includes(m[1].slice(0, 6)); };
 // «Cierran ferias por falta de baños» no respalda «instaló baños». Y si la pieza no compara, no respalda «cayeron» ni «subieron».
 const noHay = (frase, texto) => !/(?<![a-zñ])(falt\w*|sin|no|ni|carec\w*|escas\w*|nunca)(?![a-zñ])/.test(plano(frase)) && [...plano(texto).matchAll(/(?<![a-zñ])(?:falta de|sin|no (?:hay|tiene|tienen|tenia|tenian)) ([a-zñ]{4,})/g)].some(m => !VACIAS.test(m[1]) && plano(frase).includes(m[1].slice(0, 5)));
@@ -128,7 +159,7 @@ function peros(frase, e) {
   // Subió o bajó se mira en la parte de la pieza que habla de eso: «los retrasos bajan, pero las cirugías aumentaron».
   const W0 = contenido(frase).filter(w => !SUBE.test(w) && !BAJA.test(w)), P = textoDe(e).split(/[,;:.]\s| pero | aunque | mientras /).map(t => ({ t, n: W0.filter(w => tiene(raicesDe(t), w)).length })).filter(x => x.n && (SUBE.test(x.t) || BAJA.test(x.t))).sort((a, b) => b.n - a.n)[0]; if (P && (SUBE.test(frase) && !BAJA.test(frase) && !SUBE.test(P.t) || BAJA.test(frase) && !SUBE.test(frase) && !BAJA.test(P.t))) out.push('sentido'); else if (!P && (BAJA.test(frase) && !SUBE.test(frase) && SUBE.test(textoDe(e)) && !BAJA.test(textoDe(e)) || SUBE.test(frase) && !BAJA.test(frase) && BAJA.test(textoDe(e)) && !SUBE.test(textoDe(e)))) out.push('sentido');
   const c = cita(frase, e); if (NOES.test(frase) ? !NOES.test(c) : NIEGA.test(frase) !== NIEGA.test(c)) out.push('niega');
-  if (distinta(frase, e)) out.push('palabra'); if (FUERTE.some(g => g.test(plano(frase)) && !g.test(T)) || sinResultado(frase, textoDe(e)) || yaPaso(frase, textoDe(e)) || delito(frase, textoDe(e)) || pedido(frase, textoDe(e)) || haceQue(frase, textoDe(e)) || hacedor(frase, textoDe(e)) || porque(frase, textoDe(e)) || noHay(frase, textoDe(e)) || sinCompara(frase, textoDe(e)) || promesa(frase, textoDe(e)) || sinHacer(frase, textoDe(e)) || aunNo(frase, textoDe(e)) || alReves2(frase, textoDe(e)) || porSaberse(frase, textoDe(e)) || /(?<![a-zñ])(pidi|exigi|solicit)/.test(plano(frase)) && !PEDIR.test(plano(textoDe(e))) && !/(reclam|orden|instruy|obliga|demand|denunci|recurso|quiere|llama)/.test(plano(textoDe(e)))) out.push('hecho'); if (casiCopia(frase, c) || comoTodos(frase, textoDe(e))) out.push('cambio'); if (unoNuevo(frase, textoDe(e))) out.push('quien');
+  if (distinta(frase, e)) out.push('palabra'); if (FUERTE.some(g => g.test(plano(frase)) && !g.test(T)) || sinResultado(frase, textoDe(e)) || yaPaso(frase, textoDe(e)) || delito(frase, textoDe(e)) || pedido(frase, textoDe(e)) || haceQue(frase, textoDe(e)) || hacedor(frase, textoDe(e)) || porque(frase, textoDe(e)) || noHay(frase, textoDe(e)) || sinCompara(frase, textoDe(e)) || promesa(frase, textoDe(e)) || sinHacer(frase, textoDe(e)) || aunNo(frase, textoDe(e)) || todaviaNo(frase, textoDe(e)) || noTodas(frase, textoDe(e)) || alReves2(frase, textoDe(e)) || porSaberse(frase, textoDe(e)) || /(?<![a-zñ])(pidi|exigi|solicit)/.test(plano(frase)) && !PEDIR.test(plano(textoDe(e))) && !/(reclam|orden|instruy|obliga|demand|denunci|recurso|quiere|llama)/.test(plano(textoDe(e)))) out.push('hecho'); if (casiCopia(frase, c) || comoTodos(frase, textoDe(e))) out.push('cambio'); if (unoNuevo(frase, textoDe(e))) out.push('quien');
   if (Fiel.alReves(frase, textoDe(e)) || Fiel.otroActor(frase, textoDe(e))) out.push('quien'); if (Fiel.pierdeVoz(frase, textoDe(e)) || creencia(frase, textoDe(e))) out.push('dicho'); return out;
 }
 // «Solución ácida» y la pieza dice «solución tratada»: la misma cosa, con otra palabra al lado.
@@ -173,6 +204,7 @@ function motor(frase0, piezas, fuera) {
   // Todas las palabras y cifras están en una sola pieza, y nada en contra: no hace falta preguntarle a nadie.
   const entera = l => l.map(e => ({ e, c: cuantas(frase, e) })).filter(x => x.c.de > 2 && x.c.n === x.c.de && !peros(frase, x.e).length)[0];
   const a = entera(piezas); if (a) return { luz: 'verde', tipo: 'dice', como: 'motor', ...pieza(a.e, frase) };
+  const saca = piezas.map(e => ({ e, c: cuenta(frase, e) })).filter(x => x.c && !peros(frase, x.e).some(p => /nombre|quien|dicho/.test(p)))[0]; if (saca) return { luz: 'verde', tipo: 'cuenta', como: 'motor', cuenta: saca.c, ...pieza(saca.e, frase) };
   // Una cifra que solo está en una pieza que dejó fuera, o en ninguna.
   const suelta = numeros(frase).filter(n => !/^(19|20)\d\d$/.test(n) && !(+n < 11 && !/[,%]/.test(n + frase.slice(frase.indexOf(n) + n.length, frase.indexOf(n) + n.length + 2))) && !piezas.some(e => calza(frase, n, textoDe(e))));
   if (suelta.length) { const f = fuera.find(e => numEn(suelta[0], textoDe(e)) && cuantas(frase, e).n > 0); if (f) return { luz: 'amarilla', tipo: 'fuera', ...pieza(f, frase) }; const casi = piezas.map(e => ({ e, n: cuantas(frase, e).n })).filter(x => x.n > 2 && numeros(textoDe(x.e)).length).sort((x, y) => y.n - x.n)[0]; return casi ? { luz: 'amarilla', tipo: 'cifra', ...pieza(casi.e, frase) } : { luz: 'gris', tipo: 'nada' }; }
@@ -218,22 +250,30 @@ function comprobar(frase0, r, piezas, fuera) {
   const p = peros(frase, e), d = distinta(frase, e);
   const poco = c.n < 2 && c.n / Math.max(1, c.de) < .34;   // si casi ninguna palabra coincide, la persona compara
   if (igual && !poco && !p.length && !ademas.ademas) return { luz: 'verde', tipo: 'dice', ...pieza(e, frase) };
-  return { luz: 'amarilla', tipo: p.includes('cifra') || p.includes('sentido') ? 'cifra' : p.includes('quien') ? 'quien' : p.includes('dicho') ? 'dicho' : !igual || d || p.includes('hecho') ? 'distinto' : poco || p.includes('niega') || p.includes('cambio') ? 'mira' : 'parte', ...pieza(e, frase), ...(d ? { contra: { mia: d.junto + ' ' + d.palabra, suya: d.junto + ' ' + d.otra } } : {}), ...ademas };
+  return { luz: 'amarilla', ...(igual ? { igual: true } : {}), tipo: p.includes('cifra') || p.includes('sentido') ? 'cifra' : p.includes('quien') ? 'quien' : p.includes('dicho') ? 'dicho' : !igual || d || p.includes('hecho') ? 'distinto' : poco || p.includes('niega') || p.includes('cambio') ? 'mira' : 'parte', ...pieza(e, frase), ...(d ? { contra: { mia: d.junto + ' ' + d.palabra, suya: d.junto + ' ' + d.otra } } : {}), ...ademas };
 }
+// Decir que alguien hizo algo sin una pieza que lo diga: ni como opinión. La raíz corta alcanza a «pagó» y «pagaron».
+const dijo = (t, v) => { const T = raicesDe(t), r = v.replace(/(?:aron|ieron|aba|aban|o)$/, ''); return tiene(T, v) || r.length > 2 && new RegExp('(?<![a-zñ])' + r.slice(0, 5)).test(plano(t)); };
+const hace = x => { const a = x.luz === 'verde' && atribuye(x.dice); return a ? { ...x, hace: a.quien } : x; };
+const enElAire = (x, piezas) => (x.luz === 'gris' || x.luz === 'sin' || x.luz === 'amarilla' && !x.igual) && sinFuente(x.dice, piezas, dijo);
 /* veo: la conclusión · piezas: las que usó · fuera: las que Clío le mostró y no usó */
 const memoria = new Map(), VIGE = 15 * 6e4;
 async function mirar(veo, piezas, fuera = [], hasta = Date.now() + 45000) {
   const { l, dudas, aparte } = partes(veo), id = (x, p, i) => ({ ...x, id: x.id || p + (i + 1) }); piezas = piezas.map((x, i) => id(x, 'E', i)); fuera = fuera.slice(0, 24).map((x, i) => id(x, 'X', i)); 
   // «Sospecho que el alcalde robó» sigue siendo una acusación: lo que se aparta como duda también pasa por aquí.
   const rojas = piezas.length ? aparte.map(t => ({ dice: t.replace(/[.\s]+$/, ''), c: Segunda.acusa(t, piezas.concat(fuera)) })).filter(x => x.c.length).map(x => ({ dice: x.dice, luz: 'roja', tipo: 'culpa', cuida: x.c })) : [];
+  // «Yo creo que el dirigente se quedó con las cuotas» lo culpa igual: decir «creo» no cambia lo que se dice de él.
+  for (const t of piezas.length ? aparte : []) { const dice = t.replace(/[.\s]+$/, ''), a = !rojas.some(x => x.dice === dice) && sinFuente(dice, piezas.concat(fuera), dijo); if (a && !a.vago) rojas.push({ dice, luz: 'gris', tipo: 'nada', alguien: a.quien }); }
   if (!l.length || !piezas.length) return { luces: rojas, dudas: dudas - rojas.length, revisado: !l.length && dudas > 0 };
   const k = JSON.stringify([veo, piezas.map(p => [p.id, textoDe(p)]), fuera.map(p => p.id)]), m = memoria.get(k); if (m && Date.now() - m.t < VIGE) return m.r;
   const L = l.map((dice, i) => ({ k: 'F' + (i + 1), dice, r: motor(dice, piezas, fuera) })), faltan = L.filter(x => !x.r); let j = {}, fallo = false;
   if (faltan.length) j = hasta - Date.now() > 4000 ? await apuntar(faltan, piezas, fuera, hasta).catch(() => null) : null; if (!j) { fallo = true; j = {}; }
-  const luces = L.map(x => ({ dice: x.dice, ...(x.r || (j[x.k] ? comprobar(x.dice, j[x.k], piezas, fuera) : { luz: 'sin', tipo: 'sin' })) })).concat(rojas), r = { luces, dudas: dudas - rojas.length, revisado: !fallo && luces.every(x => x.luz !== 'sin'), ia: faltan.length };
+  const luces = L.map(x => ({ dice: x.dice, ...(x.r || (j[x.k] ? comprobar(x.dice, j[x.k], piezas, fuera) : { luz: 'sin', tipo: 'sin' })) })).map(x => { const a = enElAire(x, piezas); return a && (x.luz !== 'amarilla' || !a.vago) ? { ...x, alguien: a.quien } : hace(x); }).concat(rojas), r = { luces, dudas: dudas - rojas.length, revisado: !fallo && luces.every(x => x.luz !== 'sin'), ia: faltan.length };
   if (r.revisado) { if (memoria.size > 60) memoria.clear(); memoria.set(k, { t: Date.now(), r }); } return r;
 }
 const contar = r => ({ verde: r.luces.filter(x => x.luz === 'verde').length, amarilla: r.luces.filter(x => x.luz === 'amarilla').length, gris: r.luces.filter(x => x.luz === 'gris').length, roja: r.luces.filter(x => x.luz === 'roja').length, sin: r.luces.filter(x => x.luz === 'sin').length, de: r.luces.length });
 // Si no se pudo revisar ni una sola frase, es una falla: la pantalla vuelve a intentar.
 const nada = r => r.luces.length > 0 && r.luces.every(x => x.luz === 'sin'), FALLA = () => Object.assign(new Error('La IA no respondió. Prueba de nuevo en un minuto.'), { status: 502 });
-module.exports = { nada, FALLA, mirar, contar, partes, motor, comprobar, peros, distinta, cita, sinPieza, tiempoBien, _tiene: tiene };
+// «Yo creo que la empresa…» agregado a mano en el texto final, sin una pieza que lo diga.
+const opinaDe = (t, piezas) => { const a = COMO_OPINA.test(plano(t)) && sinFuente(t, piezas, dijo); return !!a && !a.vago; };
+module.exports = { opinaDe, cuenta, nada, FALLA, mirar, contar, partes, motor, comprobar, peros, distinta, cita, sinPieza, tiempoBien, _tiene: tiene };

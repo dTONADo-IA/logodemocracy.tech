@@ -27,3 +27,30 @@ test('si la persona juntó dos piezas y el motor no ve qué las une, se lo pregu
 test('no salen preguntas de molde', () => { const c = D8.casos.find(x => x.id === 'ruta'), p = pz(c.piezas); for (const t of ['¿En qué organismos, el Ministerio y la Contraloría, se concentran los casos como este?', '¿Cada cuánto se actualiza esa cifra y qué deja fuera?']) assert.ok(P._cruce.reparoPregunta(t, p[0], p[1], c.tema, -7), t); });
 test('ninguna luz pasa sola: la verde pide comparar, y al final la persona responde si culpa a alguien', () => { const f = fs.readFileSync(R + '/assets/js/clio-fichas.js', 'utf8'); assert.match(f, /x\.luz === 'verde' \? marca\(x\) === 'igual'/); assert.match(f, /¿Tu fuente dice esto mismo\?/); assert.match(f, /return culpaDicha\(\) && /); assert.match(f, /Lo que Clío no puede saber/); });
 test('el examen no repite casos que el motor ya conoce', () => { const E = require(R + '/tools/clio/equipo.json'); assert.ok(!E.casos.some(c => D8.casos.some(d => d.id === c.id))); });
+
+/* ---------- v31: por la forma de la frase, no por una lista de palabras (examen real de la v30) ---------- */
+const D30 = require('./clio-equipo-v30.json'), S31 = require(R + '/logodemocracy-api/src/services/clio/semaforo'), { atribuye } = require(R + '/logodemocracy-api/src/services/clio/atribuye'), conId = l => l.map((e, i) => ({ ...e, id: 'E' + (i + 1) }));
+const sinIA = async (veo, piezas) => (await S31.mirar(veo, conId(piezas), [], Date.now())).luces;
+test('decir que alguien hizo algo sin una pieza no pasa, ni con «yo creo que»', async () => {
+  for (const t of [...D30.acusa.si, ...D8.acusa.si, ...D.acusa.si]) for (const q of ['', 'Yo creo que ']) { const s = q ? q + t[0].toLowerCase() + t.slice(1) : t, l = await sinIA(s + '.', D30.casos[4].piezas); assert.ok(l.some(x => x.luz === 'roja' || x.alguien), s); }
+});
+test('las opiniones, las preguntas y los problemas sin un responsable sí pasan', async () => {
+  for (const t of ['La obra está casi lista', 'El puente se cayó a pedazos', 'El municipio debería explicar esto', 'Es injusto que los niños esperen', '¿Quién le paga a los fiscalizadores?', 'La carretera se hundió', 'A la gente del valle le va a costar años recuperarse', 'Quilpué necesita más áreas verdes']) { assert.equal(atribuye(t), null, t); assert.ok(!(await sinIA(t + (/\?$/.test(t) ? '' : '.'), D30.casos[4].piezas)).some(x => x.alguien), t); }
+});
+test('lo que la pieza sí dice de alguien no queda trabado', async () => { for (const [t, p] of [['La Municipalidad pagó 95 millones por la reparación', D30.casos[0].piezas], ['Los pescadores sacan menos truchas', D30.casos[7].piezas]]) assert.ok(!(await sinIA(t + '.', p)).some(x => x.alguien), t); });
+test('las cuentas que hace una persona salen con los números de la pieza', () => {
+  const v = (t, ...c) => S31.motor(t, conId(c.map(x => ({ que: x[0], cita: x[1] || '', medio: 'x.cl' }))), []) || {};
+  const camas = ['El hospital de Angol tuvo ocupadas el 97 % de sus camas en junio de 2026', 'En junio de 2025 fue el 88 %.'], taxi = ['La nueva tarifa de los colectivos es de 900 pesos', 'Hoy cuesta 800.'];
+  assert.equal(v('En un año, la ocupación de camas subió nueve puntos', camas).cuenta, '97 − 88 = 9'); assert.notEqual(v('En un año, la ocupación de camas bajó nueve puntos', camas).luz, 'verde'); assert.notEqual(v('En un año, la ocupación de camas subió doce puntos', camas).luz, 'verde');
+  assert.equal(v('La tarifa quedó 100 pesos más alta', taxi).luz, 'verde'); assert.notEqual(v('La tarifa quedó 300 pesos más alta', taxi).luz, 'verde'); assert.equal(v('La reparación está casi pagada', ['La Municipalidad pagó 95 millones por la reparación', 'El contrato es por 110 millones.']).luz, 'verde'); assert.notEqual(v('La reparación está casi pagada', ['La Municipalidad pagó 30 millones por la reparación', 'El contrato es por 110 millones.']).luz, 'verde');
+});
+test('lo que va a ocurrir no respalda lo que ya ocurrió, sea cual sea el verbo', () => {
+  const e = { id: 'E1', medio: 'x', que: 'EFE recibirá diez trenes nuevos para el Biotrén en 2027', cita: 'El primero llega en marzo.' }; assert.ok(S31.peros('Llegaron diez trenes nuevos al Biotrén', e).length); assert.ok(!S31.peros('El Biotrén tendrá diez trenes nuevos', e).includes('hecho'));
+  assert.ok(!S31.peros('El Gobierno retiró el proyecto de Ley de Pesca', { id: 'E1', medio: 'x', que: 'Gobierno retira proyecto de Ley de Pesca y apostará por otra reforma', cita: '' }).includes('hecho'));
+  assert.ok(S31.peros('Las panaderías venden el pan de ayer a mitad de precio', { id: 'E1', medio: 'x', que: 'Panadería de Laja vende el pan de ayer a mitad de precio', cita: '' }).length); assert.ok(S31.peros('Tuvo ocupadas todas sus camas', { id: 'E1', medio: 'x', que: 'Tuvo ocupadas el 97 % de sus camas', cita: '' }).length);
+});
+test('una tarifa no es plata pagada', () => { const C = require(R + '/logodemocracy-api/src/services/clio/choque'); const f = Object.values(C).find(x => typeof x === 'function'); assert.ok(f); assert.match(leer31('logodemocracy-api/src/services/clio/choque.js'), /PRECIO\.test\(t\) && !PAGO\.test\(t\)/); });
+test('la pantalla no ofrece dejar como opinión lo que alguien hizo, y explica qué cambia con cada público', () => {
+  const F = leer31('assets/js/clio-fichas.js'); assert.match(F, /x\.alguien \? false/); assert.match(F, /data-pe-rev/); assert.equal((F.match(/'Tu texto (?:parte|queda)/g) || []).length, 4); assert.match(F, /otroPublico\(\) && R\.txt\.txt === R\.txt\.ia/); assert.match(leer31('assets/js/clio-luces.js'), /ni como opinión/);
+});
+function leer31(f) { return require('fs').readFileSync(R + '/' + f, 'utf8'); }

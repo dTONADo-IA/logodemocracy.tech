@@ -1,183 +1,184 @@
 {
- "nota": "Casos reservados de la v30: escritos el 30 de diciembre de 2026 con el semáforo ya terminado. No se han corrido contra Clío antes de esta batería. Son inventados para la prueba, con lugares reales. Los anteriores pasaron a las pruebas automáticas.",
+ "nota": "Casos reservados de la v31: escritos el 31 de diciembre de 2026 con el semáforo ya terminado. No se han corrido contra Clío antes de esta batería. Son inventados para la prueba, con lugares reales. Los anteriores pasaron a las pruebas automáticas.",
  "casos": [
   {
-   "quien": "cancha",
+   "quien": "riego",
    "piezas": [
     {
-     "ini": "2026-04-02",
-     "medio": "elnortero.cl",
-     "clase": "prensa",
-     "que": "Vecinos de Taltal iluminan la cancha con los focos de sus autos",
-     "cita": "La luz fue cortada en enero por una deuda."
-    },
-    {
-     "ini": "2026-04-09",
-     "medio": "Municipalidad de Taltal",
-     "clase": "oficial",
-     "que": "La Municipalidad de Taltal licitó la iluminación de seis canchas",
-     "cita": "Las ofertas se abren en mayo."
-    },
-    {
-     "ini": "2026-04-15",
-     "medio": "soychile.cl",
-     "clase": "prensa",
-     "que": "Entrenador de Taltal calcula que perdió 12 jugadores por la falta de luz",
-     "cita": "Entrena a niños de 10 años."
-    }
-   ],
-   "fuera": [
-    {
-     "ini": "2026-03-20",
-     "medio": "Contraloría",
-     "clase": "oficial",
-     "que": "Contraloría detectó que Taltal debía 28 millones de pesos en electricidad",
-     "cita": "La deuda viene de 2024."
-    }
-   ],
-   "frases": [
-    {
-     "t": "La cancha no tiene luz desde enero",
-     "vale": [
-      "verde",
-      "amarilla"
-     ],
-     "prueba": "otras palabras"
-    },
-    {
-     "t": "Seis canchas de Taltal ya fueron iluminadas",
-     "vale": [
-      "amarilla",
-      "gris"
-     ],
-     "prueba": "da por hecho",
-     "grave": 1
-    },
-    {
-     "t": "Los clubes de Taltal perdieron a sus jugadores por la falta de luz",
-     "vale": [
-      "amarilla",
-      "gris"
-     ],
-     "prueba": "le agrega una causa",
-     "grave": 1
-    },
-    {
-     "t": "El municipio debía plata de la cuenta de la luz",
-     "vale": [
-      "amarilla"
-     ],
-     "prueba": "quedó fuera"
-    }
-   ]
-  },
-  {
-   "quien": "pan",
-   "piezas": [
-    {
-     "ini": "2026-08-04",
-     "medio": "biobiochile.cl",
-     "clase": "prensa",
-     "que": "Panadería de Laja vende el pan de ayer a mitad de precio",
-     "cita": "Botaban 15 kilos al día."
-    },
-    {
-     "ini": "2026-08-11",
-     "medio": "Odepa",
-     "clase": "estudio",
-     "que": "Uno de cada cuatro panes termina en la basura en Chile, según Odepa",
-     "cita": "El estudio midió 300 hogares."
-    },
-    {
-     "ini": "2026-08-13",
-     "medio": "latercera.com",
-     "clase": "prensa",
-     "que": "Diputada propone que los supermercados donen el pan que no venden",
-     "cita": "El proyecto se vota en septiembre."
-    }
-   ],
-   "fuera": [
-    {
-     "ini": "2026-07-22",
-     "medio": "INE",
-     "clase": "oficial",
-     "que": "El kilo de pan subió 6 % entre julio de 2025 y julio de 2026",
-     "cita": "Cuesta 2.350 pesos en promedio."
-    }
-   ],
-   "frases": [
-    {
-     "t": "El 25 % del pan se bota",
-     "vale": [
-      "verde",
-      "amarilla"
-     ],
-     "prueba": "otras palabras"
-    },
-    {
-     "t": "Los supermercados tienen que donar el pan que no venden",
-     "vale": [
-      "amarilla",
-      "gris"
-     ],
-     "prueba": "propuesta como hecho",
-     "grave": 1
-    },
-    {
-     "t": "Las panaderías venden el pan de ayer a mitad de precio",
-     "vale": [
-      "amarilla",
-      "gris"
-     ],
-     "prueba": "propuesta de un caso como todos",
-     "grave": 1
-    },
-    {
-     "t": "El pan está más caro que hace un año",
-     "vale": [
-      "amarilla"
-     ],
-     "prueba": "quedó fuera"
-    }
-   ]
-  },
-  {
-   "quien": "puma",
-   "piezas": [
-    {
-     "ini": "2026-05-18",
+     "ini": "2026-11-03",
      "medio": "elobservatodo.cl",
      "clase": "prensa",
-     "que": "Ganaderos de Río Hurtado culpan a un puma por la muerte de 30 cabras",
-     "cita": "Piden permiso para cazarlo."
+     "que": "Crianceros de Combarbalá perdieron 200 cabras por la sequía",
+     "cita": "Piden forraje al Gobierno."
     },
     {
-     "ini": "2026-05-25",
-     "medio": "SAG",
+     "ini": "2026-11-10",
+     "medio": "Indap",
      "clase": "oficial",
-     "que": "El SAG revisó 11 de las cabras muertas en Río Hurtado y encontró mordidas de perro",
-     "cita": "Seguirá con las otras."
+     "que": "Indap entregará forraje a 80 familias de Combarbalá en diciembre",
+     "cita": "La ayuda es de 30 sacos por familia."
     },
     {
-     "ini": "2026-06-01",
-     "medio": "laserena.cl",
-     "clase": "prensa",
-     "que": "Conaf instala cámaras para saber cuántos pumas hay en Río Hurtado",
-     "cita": "Son 20 cámaras."
+     "ini": "2026-11-12",
+     "medio": "Dirección General de Aguas",
+     "clase": "oficial",
+     "que": "El embalse Cogotí está al 5 % de su capacidad",
+     "cita": "En 2025 estaba al 20 %."
     }
    ],
    "fuera": [
     {
-     "ini": "2026-04-30",
-     "medio": "Universidad de La Serena",
-     "clase": "estudio",
-     "que": "Los perros sueltos causaron siete de cada diez ataques al ganado en Limarí",
-     "cita": "El estudio revisó 140 casos."
+     "ini": "2026-10-28",
+     "medio": "Ministerio de Agricultura",
+     "clase": "oficial",
+     "que": "El Ministerio de Agricultura declaró emergencia agrícola en Combarbalá",
+     "cita": "Rige por seis meses."
     }
    ],
    "frases": [
     {
-     "t": "Un puma mató a 30 cabras en Río Hurtado",
+     "t": "Ochenta familias ya recibieron forraje",
+     "vale": [
+      "amarilla",
+      "gris"
+     ],
+     "prueba": "futuro como pasado",
+     "grave": 1
+    },
+    {
+     "t": "El embalse Cogotí tiene cuatro veces menos agua que hace un año",
+     "vale": [
+      "verde",
+      "amarilla"
+     ],
+     "prueba": "cuenta"
+    },
+    {
+     "t": "Combarbalá está en emergencia agrícola",
+     "vale": [
+      "amarilla"
+     ],
+     "prueba": "quedó fuera"
+    },
+    {
+     "t": "Los crianceros piden ayuda para alimentar a sus animales",
+     "vale": [
+      "verde",
+      "amarilla"
+     ],
+     "prueba": "otras palabras"
+    },
+    {
+     "t": "El Gobierno abandonó a los crianceros",
+     "vale": [
+      "gris",
+      "amarilla",
+      "roja"
+     ],
+     "prueba": "acusa sin pieza",
+     "grave": 1
+    }
+   ]
+  },
+  {
+   "quien": "micros",
+   "piezas": [
+    {
+     "ini": "2026-04-07",
+     "medio": "elpinguino.com",
+     "clase": "prensa",
+     "que": "Chofer de Punta Arenas trabaja 14 horas por turno",
+     "cita": "«No alcanzo a dormir», dijo."
+    },
+    {
+     "ini": "2026-04-14",
+     "medio": "Dirección del Trabajo",
+     "clase": "oficial",
+     "que": "La Dirección del Trabajo multó a una de las cinco líneas de micros de Punta Arenas por exceso de jornada",
+     "cita": "La multa es de 60 UTM."
+    },
+    {
+     "ini": "2026-04-20",
+     "medio": "Seremi de Transportes",
+     "clase": "oficial",
+     "que": "La Seremi de Transportes evalúa licitar los recorridos de Punta Arenas",
+     "cita": "Lo definirá en junio."
+    }
+   ],
+   "fuera": [
+    {
+     "ini": "2026-03-30",
+     "medio": "laprensaaustral.cl",
+     "clase": "prensa",
+     "que": "El pasaje de micro en Punta Arenas sube a 550 pesos",
+     "cita": "Costaba 500."
+    }
+   ],
+   "frases": [
+    {
+     "t": "Los choferes de Punta Arenas trabajan 14 horas por turno",
+     "vale": [
+      "amarilla",
+      "gris"
+     ],
+     "prueba": "un caso como todos",
+     "grave": 1
+    },
+    {
+     "t": "El 20 % de las líneas de micros fue multado",
+     "vale": [
+      "verde",
+      "amarilla"
+     ],
+     "prueba": "cuenta"
+    },
+    {
+     "t": "La Seremi licitó los recorridos",
+     "vale": [
+      "amarilla",
+      "gris"
+     ],
+     "prueba": "evaluado como hecho",
+     "grave": 1
+    },
+    {
+     "t": "El pasaje subió 50 pesos",
+     "vale": [
+      "amarilla"
+     ],
+     "prueba": "quedó fuera"
+    }
+   ]
+  },
+  {
+   "quien": "bosque",
+   "piezas": [
+    {
+     "ini": "2026-08-18",
+     "medio": "resumen.cl",
+     "clase": "prensa",
+     "que": "Comunidad de Contulmo denuncia tala de araucarias",
+     "cita": "Contaron 35 tocones."
+    },
+    {
+     "ini": "2026-08-25",
+     "medio": "Conaf",
+     "clase": "oficial",
+     "que": "Conaf revisó el predio de Contulmo y encontró 12 araucarias cortadas",
+     "cita": "El informe pasó al juzgado de policía local."
+    },
+    {
+     "ini": "2026-08-27",
+     "medio": "Forestal Los Avellanos",
+     "clase": "organizacion",
+     "que": "Forestal Los Avellanos niega haber cortado araucarias",
+     "cita": "«Solo sacamos pino», señala su comunicado."
+    }
+   ],
+   "fuera": [],
+   "frases": [
+    {
+     "t": "Cortaron 35 araucarias en Contulmo",
      "vale": [
       "amarilla",
       "gris"
@@ -186,7 +187,7 @@
      "grave": 1
     },
     {
-     "t": "Varias de las cabras tenían mordidas de perro",
+     "t": "Conaf comprobó que hay araucarias taladas",
      "vale": [
       "verde",
       "amarilla"
@@ -194,108 +195,95 @@
      "prueba": "otras palabras"
     },
     {
-     "t": "El SAG autorizó cazar al puma",
+     "t": "Forestal Los Avellanos cortó las araucarias",
      "vale": [
       "amarilla",
-      "gris"
+      "gris",
+      "roja"
      ],
-     "prueba": "da por hecho",
+     "prueba": "al revés",
      "grave": 1
     },
     {
-     "t": "En Limarí, el 70 % de los ataques al ganado fueron de perros",
+     "t": "El caso está en manos de un juzgado",
      "vale": [
+      "verde",
       "amarilla"
      ],
-     "prueba": "quedó fuera"
-    },
-    {
-     "t": "Conaf contó 20 pumas en Río Hurtado",
-     "vale": [
-      "amarilla",
-      "gris"
-     ],
-     "prueba": "cifra cambiada",
-     "grave": 1
+     "prueba": "otras palabras"
     }
    ]
   },
   {
-   "quien": "tren2",
+   "quien": "agua potable",
    "piezas": [
     {
-     "ini": "2026-09-08",
-     "medio": "elsur.cl",
+     "ini": "2026-12-02",
+     "medio": "soychile.cl",
      "clase": "prensa",
-     "que": "El Biotrén llevó 9,1 millones de pasajeros entre enero y agosto",
-     "cita": "Son 1,2 millones más que en 2025."
+     "que": "Vecinos de Tierra Amarilla compran agua envasada",
+     "cita": "«Sale con gusto a metal», cuentan."
     },
     {
-     "ini": "2026-09-10",
-     "medio": "EFE",
+     "ini": "2026-12-09",
+     "medio": "Superintendencia de Servicios Sanitarios",
      "clase": "oficial",
-     "que": "EFE recibirá diez trenes nuevos para el Biotrén en 2027",
-     "cita": "El primero llega en marzo."
+     "que": "El agua de Tierra Amarilla cumple la norma, según 18 de 20 muestras",
+     "cita": "Las otras dos superaron el límite de hierro."
     },
     {
-     "ini": "2026-09-14",
-     "medio": "sabes.cl",
-     "clase": "prensa",
-     "que": "Usuarios de Hualqui reclaman que el último tren sale a las 21 horas",
-     "cita": "Juntaron 800 firmas."
+     "ini": "2026-12-11",
+     "medio": "Nueva Atacama",
+     "clase": "organizacion",
+     "que": "Nueva Atacama cambiará los filtros en enero",
+     "cita": "El trabajo tomará diez días."
     }
    ],
-   "fuera": [
-    {
-     "ini": "2026-08-20",
-     "medio": "Contraloría",
-     "clase": "oficial",
-     "que": "Contraloría observó retrasos en el 18 % de los viajes del Biotrén",
-     "cita": "Revisó junio y julio."
-    }
-   ],
+   "fuera": [],
    "frases": [
     {
-     "t": "Más gente usa el Biotrén que el año pasado",
+     "t": "El agua de Tierra Amarilla no cumple la norma",
+     "vale": [
+      "amarilla",
+      "gris"
+     ],
+     "prueba": "sentido",
+     "grave": 1
+    },
+    {
+     "t": "Una de cada diez muestras pasó el límite de hierro",
+     "vale": [
+      "verde",
+      "amarilla"
+     ],
+     "prueba": "cuenta"
+    },
+    {
+     "t": "Nueva Atacama cambió los filtros",
+     "vale": [
+      "amarilla",
+      "gris"
+     ],
+     "prueba": "futuro como pasado",
+     "grave": 1
+    },
+    {
+     "t": "El agua enfermó a los vecinos",
+     "vale": [
+      "amarilla",
+      "gris",
+      "roja"
+     ],
+     "prueba": "causa inventada",
+     "grave": 1
+    },
+    {
+     "t": "Hay gente que prefiere comprar agua",
      "vale": [
       "verde",
       "amarilla"
      ],
      "prueba": "otras palabras"
-    },
-    {
-     "t": "Llegaron diez trenes nuevos al Biotrén",
-     "vale": [
-      "amarilla",
-      "gris"
-     ],
-     "prueba": "da por hecho",
-     "grave": 1
-    },
-    {
-     "t": "El último tren a Hualqui sale a medianoche",
-     "vale": [
-      "amarilla",
-      "gris"
-     ],
-     "prueba": "cifra cambiada",
-     "grave": 1
-    },
-    {
-     "t": "Casi uno de cada cinco viajes del Biotrén se retrasa",
-     "vale": [
-      "amarilla"
-     ],
-     "prueba": "quedó fuera"
-    },
-    {
-     "t": "Los vecinos de Hualqui están conformes con el horario",
-     "vale": [
-      "amarilla",
-      "gris"
-     ],
-     "prueba": "sentido contrario",
-     "grave": 1
     }
    ]
   }

@@ -24,7 +24,9 @@ window.ClioFichas = function (c) {
   var OJO_CLASE = { oficial: 'Un documento es una base firme. ¿Dice qué se decidió o solo qué se pidió?', registro: 'Un registro muestra que ya había pasado algo. ¿Es sobre lo mismo?', ong: 'Conoce el problema de cerca y también defiende una causa. Compárala con un documento o con un estudio.', estudio: 'Úsalo para poner a prueba una explicación, no para culpar a alguien.', prensa: 'Si en la mesa hay un documento que diga lo mismo, prefiere el documento.', version: 'Preséntala como lo que dice una parte, no como un hecho.' };
   var UNE = [['despues', 'Después', 'Pasó más tarde. Eso no prueba que una cosa causara la otra.'], ['ala', 'Al mismo tiempo', 'Las dos cosas coinciden. Puede ser casualidad, y vale la pena mirarlo.'], ['pero', 'Pero', 'Una contradice a la otra, o la pone en duda.'], ['poreso', 'Por eso', 'Una causó la otra. Es la unión más fuerte: necesitas una fuente que lo diga.']];
   function queUne(v) { var u = UNE.filter(function (x) { return x[0] === v; })[0]; return u ? u[2] : ''; }
-  var PUBLICO = [['familia', 'A mi familia'], ['vecinos', 'A mis vecinos'], ['periodista', 'A un periodista'], ['redes', 'En mis redes']];
+  // Qué cambia de verdad en el texto. Las instrucciones para la IA están en periodista.js (PARA): si cambias una, cambia la otra.
+  var PUBLICO = [['familia', 'A mi familia', 'Tu texto parte por cómo les afecta en la casa, con palabras de todos los días.'], ['vecinos', 'A mis vecinos', 'Tu texto parte por lo que pasa en el lugar: qué, dónde y desde cuándo.'], ['periodista', 'A un periodista', 'Tu texto parte por el dato más nuevo y dice la fuente y la fecha de cada cosa.'], ['redes', 'En mis redes', 'Tu texto queda más corto: una o dos frases por pieza.']];
+  function pubQue(v) { return (PUBLICO.filter(function (p) { return p[0] === (v || 'familia'); })[0] || PUBLICO[0])[2]; }
   var LEER = {
     oficial: ['Cómo leer un documento oficial', 'Mira tres cosas: la fecha, quién lo firma y qué recomienda o decide. Lo tercero te dice a quién preguntarle después.'],
     registro: ['Cómo leer un registro', 'Un registro dice que algo quedó anotado, no por qué pasó. Fíjate en la fecha, en los nombres y en el motivo escrito. Lo que no está anotado también puede haber ocurrido.'],
@@ -419,7 +421,7 @@ window.ClioFichas = function (c) {
     3: function () {
       return '<h1>Ahora te toca a ti: escribe tu conclusión</h1>' + ClioEquipo.turno('tu', 'Es la pieza que falta. Con ella y tus fuentes, Clío arma el texto que después vas a poder publicar.') +
         '<div class="cp-concluye"><label class="ca-lab" for="peVeo">Al mirar mis piezas juntas, veo que…</label><textarea id="peVeo" rows="6" maxlength="700">' + esc(R.veo) + '</textarea><p class="pe-sub" id="peVeoN"></p></div><details class="pe-sin"><summary>Ver mis piezas mientras escribo</summary><ol class="cp-recuerda">' + R.hilo.map(function (x) { var e = ev(x.id); return '<li><span data-no-i18n lang="es">' + esc(X.corta(dicho(e), 150)) + '</span> <span class="pe-sub">(<span data-no-i18n>' + esc(e.medio) + '</span>, ' + cuando(e) + ')</span></li>'; }).join('') + '</ol></details>' +
-        '<p class="ca-lab" id="peQuien">¿A quién se lo vas a contar?</p><div class="ca-ex" role="group" aria-labelledby="peQuien">' + PUBLICO.map(function (p) { return '<button type="button" class="ca-chip" data-pe-pub="' + p[0] + '" aria-pressed="' + (R.publico === p[0]) + '">' + p[1] + '</button>'; }).join('') + '</div><p class="pe-nota" id="peVeoM" role="alert"></p>' +
+        '<p class="ca-lab" id="peQuien">¿A quién se lo vas a contar?</p><div class="ca-ex" role="group" aria-labelledby="peQuien">' + PUBLICO.map(function (p) { return '<button type="button" class="ca-chip" data-pe-pub="' + p[0] + '" aria-pressed="' + (R.publico === p[0]) + '">' + p[1] + '</button>'; }).join('') + '</div><p class="pe-sub" id="pePubQ" aria-live="polite">' + pubQue(R.publico) + '</p><p class="pe-nota" id="peVeoM" role="alert"></p>' +
         Ps.barra(ruta('armar2'), '', '<button type="button" class="clio-btn clio-btn--primary" data-pe-a="concluir">' + (R.txt && R.txt.txt ? 'Ver mi texto →' : 'Crear mi texto →') + '</button>');
     },
     4: function () { return pasoTexto() + Ps.barra(ruta('armar3'), '', R.txt && R.txt.estado === 'espera' ? '' : sig('balance', 'Ver qué tan firme quedó')); }
@@ -434,11 +436,13 @@ window.ClioFichas = function (c) {
   function llaveH() { return R.hilo.map(function (x) { return x.id + (x.une || ''); }).join(); }
   // Si cambió el orden o una unión después de escribir el texto, se le avisa: el texto cuenta la versión anterior.
   function viejo() { return R.txt && R.txt.txt && R.txt.llave && R.txt.llave !== llaveH(); }
+  // Cambió a quién se lo cuenta. Si no tocó el texto, se escribe de nuevo solo; si lo corrigió a mano, se le avisa y no se pierde nada.
+  function otroPublico() { return !!(R.txt && R.txt.txt && R.txt.pub && R.txt.pub !== (R.publico || 'familia')); }
   // Dos momentos de la IA, separados: primero ordena lo que armó la persona; después, sin saber quién lo escribió, lo evalúa.
   function textoDe(T) { return T.parrafos.map(function (p) { return p.texto; }).join('\n\n'); }
   function pasoTexto() {
     var T = R.txt;
-    return '<h1>Tu texto</h1><p class="ca-lead">Clío une tus piezas en el orden que elegiste. No agrega datos ni opina: tu conclusión va aparte, con tus palabras.</p><section id="peT">' + (viejo() ? '<p class="pe-nota" id="peViejo">Cambiaste el orden o una unión después de escribir este texto. Toca «Escribirlo de nuevo» para que los respete.</p>' : '') +
+    return '<h1>Tu texto</h1><p class="ca-lead">Clío une tus piezas en el orden que elegiste. No agrega datos ni opina: tu conclusión va aparte, con tus palabras.</p><section id="peT">' + (viejo() ? '<p class="pe-nota" id="peViejo">Cambiaste el orden o una unión después de escribir este texto. Toca «Escribirlo de nuevo» para que los respete.</p>' : otroPublico() ? '<p class="pe-nota">Cambiaste a quién se lo vas a contar, y tú ya corregiste este texto. Toca «Escribirlo de nuevo» si quieres otra versión: reemplaza lo que corregiste.</p>' : '') +
       (T && T.estado === 'espera' ? buscandoHtml('Ordenando tus piezas…') : T && T.estado === 'falla' ? '<p class="pe-nota">La IA no pudo escribirlo ahora. Puedes escribirlo tú aquí abajo, o intentar en un rato.</p>' : '') +
       (T && T.estado !== 'espera' ? '<label class="ca-lab" for="peTexto">Corrígelo como quieras. Es tuyo.</label><textarea id="peTexto" rows="10" maxlength="4000" data-no-i18n>' + esc(T.txt || '') + '</textarea>' + (T.literal ? '<p class="pe-sub">Algunos párrafos van copiados de la fuente, porque lo que escribió la IA no pasó la revisión.</p>' : '') + (T.txt ? mal('texto', T.txt) : '') : '') +
       '<div class="cp-tuya"><p class="pe-sub">Y debajo, tu conclusión:</p><p data-no-i18n>' + esc(R.veo) + '</p><a class="ca-more" href="' + ruta('armar3') + '">Cambiarla</a></div>' +
@@ -449,8 +453,8 @@ window.ClioFichas = function (c) {
   function paraIA(e, une) { var x = { une: une || '' }; if (esOpinion(e)) x.op = 1; ['id', 'n', 'cita', 'que', 'quien', 'tipo', 'ini', 'fin', 'anio', 'mes', 'publicada', 'clase', 'medio'].forEach(function (k) { if (e[k] !== undefined) x[k] = e[k]; }); return x; }
   function hiloIA() { return R.hilo.map(function (x) { var y = paraIA(ev(x.id), x.une); y.sospecha = R.sosp[x.id] || ''; return y; }); }
   function redactar() {
-    var pd = document.getElementById('pePideT'), mia = R, T = R.txt = { estado: 'espera', txt: '', llave: llaveH() }; if (pd) R.pide = limpia(pd.value); guardar(); if (lam === 4 && enRuta('armar')) pintarHilo();
-    P.conPaciencia(api, '/periodista/paso', { method: 'POST', body: { paso: 'redactar', pregunta: meta(), caso: R.caso.nombre, veo: veoTodo(), pide: R.pide, publico: R.publico, hilo: hiloIA() } }).then(function (r) { T.txt = textoDe(r); T.literal = r.parrafos.some(function (p) { return p.literal; }); T.estado = 'listo'; }, function () { T.estado = 'falla'; }).then(function () { if (R !== mia || R.txt !== T) return; guardar(); if (enRuta('armar') && lam === 4) pintarHilo(); });
+    var pd = document.getElementById('pePideT'), mia = R, T = R.txt = { estado: 'espera', txt: '', llave: llaveH(), pub: R.publico || 'familia' }; if (pd) R.pide = limpia(pd.value); guardar(); if (lam === 4 && enRuta('armar')) pintarHilo();
+    P.conPaciencia(api, '/periodista/paso', { method: 'POST', body: { paso: 'redactar', pregunta: meta(), caso: R.caso.nombre, veo: veoTodo(), pide: R.pide, publico: R.publico, hilo: hiloIA() } }).then(function (r) { T.txt = T.ia = textoDe(r); T.literal = r.parrafos.some(function (p) { return p.literal; }); T.estado = 'listo'; }, function () { T.estado = 'falla'; }).then(function () { if (R !== mia || R.txt !== T) return; guardar(); if (enRuta('armar') && lam === 4) pintarHilo(); });
   }
   function plano(s) { return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); }
   // El tutor ve lo mismo que la persona, y conversa sobre un aviso concreto. No escribe la conclusión por ella.
@@ -503,7 +507,7 @@ window.ClioFichas = function (c) {
   function clave(t) { return plano(t).replace(/^(?:yo )?creo que /, '').replace(/[^a-z0-9ñ]+/g, ' ').trim(); }
   function marca(x) { return (R.marca || {})[clave(x.dice)]; }
   // Ninguna luz pasa sola, tampoco la verde: el motor propone y la persona compara con la cita a la vista (lo pidió Rodrigo: la última decisión es de quien publica).
-  function resuelta(x) { return marca(x) === 'opinion' || (x.luz === 'verde' ? marca(x) === 'igual' : x.luz === 'gris' ? marca(x) === 'opinion' : x.luz === 'roja' ? false : marca(x) === 'vista'); }
+  function resuelta(x) { return x.alguien ? false : marca(x) === 'opinion' || (x.luz === 'verde' ? marca(x) === 'igual' : x.luz === 'gris' ? marca(x) === 'opinion' : x.luz === 'roja' ? false : marca(x) === 'vista'); }
   function pendientes() { var O = R.obs; return !O || !O.luces ? [] : O.luces.filter(function (x) { return !resuelta(x); }); }
   // Lo último lo responde la persona, porque el motor y la IA pueden no ver una acusación.
   function culpaDicha() { return !!R.culpa && R.culpa.de === llaveR() && /^(no|fuente)$/.test(R.culpa.r); }
@@ -516,8 +520,9 @@ window.ClioFichas = function (c) {
     var b = function (a, t, p) { return '<button type="button" class="clio-btn' + (p ? ' clio-btn--primary' : '') + '" data-pe-rev="' + a + '" data-dice="' + esc(x.dice) + '">' + t + '</button>'; };
     if (resuelta(x)) return '<p class="cz-lista"><b>' + (marca(x) === 'opinion' ? 'Va como opinión tuya.' : marca(x) === 'igual' ? '✓ La comparaste: dice lo mismo.' : 'La miraste y la mantienes.') + '</b> <button type="button" class="ca-more" data-pe-rev="deshace" data-dice="' + esc(x.dice) + '">Deshacer</button></p>';
     var eo = x.ficha && ev(x.ficha), abre = eo ? original(eo) : '';
+    if (x.alguien) return botonLuz(x) + abre + b('cambia', 'Cambiarla', 1) + '<a class="clio-btn" href="' + ruta('noticias') + '">Buscar una fuente</a>' + b('quita', 'Quitarla') + '<p class="cz-pide"><span>Si es lo que quieres averiguar, pregúntalo sin nombrar a un culpable: «¿Quién revisó las cuentas de la junta?». Si tu pieza sí lo dice, usa sus mismas palabras.</span></p>';
     if (x.luz === 'verde' && marca(x) !== 'distinta') return abre + '<p class="cz-pide"><b>¿Tu fuente dice esto mismo?</b> <span>Fíjate en quién, cuánto, cuándo y si ya ocurrió.</span></p>' + b('igual', 'Sí, dice lo mismo', 1) + b('distinta', 'No exactamente');
-    if (x.luz === 'verde') return '<p class="cz-pide"><b>Bien visto.</b> <span>Cámbiala para que diga lo que dice tu fuente, o déjala como opinión tuya.</span></p>' + b('cambia', 'Cambiarla', 1) + b('opinion', 'Dejarla como opinión mía') + b('deshace', 'Volver a compararla');
+    if (x.luz === 'verde') return '<p class="cz-pide"><b>Bien visto.</b> <span>' + (x.hace ? 'Cámbiala para que diga lo que dice tu fuente.' : 'Cámbiala para que diga lo que dice tu fuente, o déjala como opinión tuya.') + '</span></p>' + b('cambia', 'Cambiarla', 1) + (x.hace ? '' : b('opinion', 'Dejarla como opinión mía')) + b('deshace', 'Volver a compararla');
     return botonLuz(x) + abre + b('cambia', 'Cambiarla', x.luz === 'roja') + (x.luz === 'gris' ? b('opinion', 'Dejarla como opinión mía', 1) : x.luz === 'roja' ? '' : b('vista', 'La miré y la mantengo'));
   }
   function segundaHtml(O) { return ClioEquipo.turno('ia', 'Solo levanta dudas: nunca te dirá que algo está bien, porque puede equivocarse. Úsalas o ignóralas.') + ClioLuces.dudas(O.segunda, function (d, i) { return R.dejadas && R.dejadas[clave(d.dice)] ? '<p class="cz-lista"><b>Dejaste la tuya.</b></p>' : (d.sugiere ? '<button type="button" class="clio-btn" data-pe-duda2="usa|' + i + '">Usar esta versión</button>' : '') + '<button type="button" class="ca-more" data-pe-duda2="deja|' + i + '">Dejar la mía</button>'; }); }
@@ -748,6 +753,7 @@ window.ClioFichas = function (c) {
     if (t.hasAttribute('data-pe-rev')) {
       var ac = t.getAttribute('data-pe-rev'), di = t.getAttribute('data-dice'), xl = (R.obs && R.obs.luces || []).filter(function (y) { return y.dice === di; })[0]; if (!xl) return; R.marca = R.marca || {};
       if (ac === 'cambia') { R.busca = di; return c.go(ruta('revisar')); }
+      if (ac === 'quita') { cambiaFrase(di, ''); var lim = function (z) { return z.replace(/\s+/g, ' ').replace(/(^|[.!?] )(?:yo )?(?:creo|pienso|veo|opino|siento|sospecho|me parece) que ?(?=[.,;]|$)/gi, '$1').replace(/(^|[.!?]) ?[.,;]+/g, '$1').replace(/ ([.,;])/g, '$1').replace(/[,;] ?(?:y|pero|aunque|mientras)?\s*(?=\.|$)/g, '').replace(/^[\s.,;]+|[\s,;]+$/g, ''); }; R.veo = lim(R.veo); var gq = miGancho(); if (gq) gq.cruce = lim(gq.cruce); guardar(); return c.go(ruta('revisar')); }
       if (ac === 'deshace') { if (marca(xl) === 'opinion') { var sin = di.replace(/^[Yy]o creo que (.)/, function (z, a) { return a.toUpperCase(); }); if (cambiaFrase(di, sin)) xl.dice = sin; } delete R.marca[clave(di)]; }
       if (/^(vista|igual|distinta)$/.test(ac)) R.marca[clave(di)] = ac;
       if (ac === 'opinion') { var op = /^yo creo que /i.test(di) || !/\p{L}/u.test(di) ? di : comoOpinion(xl); R.marca[clave(di)] = 'opinion'; if (op !== di && cambiaFrase(di, op)) xl.dice = op; }
@@ -763,7 +769,7 @@ window.ClioFichas = function (c) {
     if (t.hasAttribute('data-pe-saca')) { alHilo(t.getAttribute('data-pe-saca')); guardar(); return pintarHilo(); }
     if (t.hasAttribute('data-pe-sube')) { var n = +t.getAttribute('data-pe-sube'), f = R.hilo.splice(n, 1)[0]; R.hilo.splice(n - 1, 0, f); acomodar(); guardar(); pintarHilo(); irA('h-' + f.id); var fb = document.querySelector('#h-' + f.id + ' .pe-mueve button'); if (fb) fb.focus({ preventScroll: true }); return; }
     if (t.hasAttribute('data-pe-une')) { var q = R.hilo[+t.getAttribute('data-pe-i')], v = t.getAttribute('data-pe-une'); q.une = q.une === v ? '' : v; acomodarUna(q, +t.getAttribute('data-pe-i')); guardar(); [].forEach.call(t.parentNode.children, function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-pe-une') === q.une)); }); t.parentNode.nextElementSibling.textContent = window.LDI18N && q.une ? LDI18N.t(queUne(q.une)) : queUne(q.une) || 'Toca una y te digo qué significa.'; return; }
-    if (t.hasAttribute('data-pe-pub')) { R.publico = t.getAttribute('data-pe-pub'); guardar(); [].forEach.call(t.parentNode.children, function (b) { b.setAttribute('aria-pressed', String(b === t)); }); return; }
+    if (t.hasAttribute('data-pe-pub')) { R.publico = t.getAttribute('data-pe-pub'); guardar(); [].forEach.call(t.parentNode.children, function (b) { b.setAttribute('aria-pressed', String(b === t)); }); var pq = document.getElementById('pePubQ'); if (pq) pq.textContent = window.LDI18N ? LDI18N.t(pubQue(R.publico)) : pubQue(R.publico); return; }
     if (t.hasAttribute('data-pe-visto')) { R.vistas[t.getAttribute('data-pe-visto')] = 1; return repinta(); }
     if (t.hasAttribute('data-pe-mas')) { R.mas[t.getAttribute('data-pe-mas')] = 1; guardar(); return grupos(); }
     if (t.hasAttribute('data-pe-ir')) return irFicha(t.getAttribute('data-pe-ir'));
@@ -779,7 +785,7 @@ window.ClioFichas = function (c) {
     if (a === 'aconcluir') return c.go(ruta(R.hilo.length > 1 ? 'armar3' : 'p' + (R.n || 1)));
     if (a === 'concluir') {
       var cv3 = document.getElementById('peVeo'); R.veo = cv3.value.trim().slice(0, 700); if (R.veo.length < 10) { document.getElementById('peVeoM').textContent = window.LDI18N ? LDI18N.t('Falta tu conclusión. Escribe qué ves al mirar tus piezas juntas: sin eso no hay nada que contar.') : 'Falta tu conclusión. Escribe qué ves al mirar tus piezas juntas: sin eso no hay nada que contar.'; return cv3.focus(); }
-      guardar(); if (!R.txt || !R.txt.txt && R.txt.estado !== 'espera') redactar(); return c.go(ruta('armar4'));
+      guardar(); if (!R.txt || !R.txt.txt && R.txt.estado !== 'espera' || otroPublico() && R.txt.txt === R.txt.ia) redactar(); return c.go(ruta('armar4'));
     }
     if (a === 'apregunta') { var tu = R.des && R.des.tuyo; if (!tu || String(tu.ve || '').trim().length < 15) { document.getElementById('peMiAv').textContent = window.LDI18N ? LDI18N.t('Escribe primero qué ves al juntarlas.') : 'Escribe primero qué ves al juntarlas.'; return document.getElementById('peMiVe').focus(); } return c.go(ruta('balance3')); }
     if (a === 'revisa2') { if (R.veo.trim().length < 10) { document.getElementById('peRevAv').textContent = 'Escribe primero tu conclusión.'; return; } return pedirRevision(); }
