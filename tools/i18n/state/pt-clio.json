@@ -7,15 +7,45 @@
 "round": 1,
 "status": "ok"
 },
+"+ Poner en mi hilo": {
+"por": "claude",
+"status": "ok"
+},
 "+ Poner en mi puzzle": {
 "round": 1,
 "status": "ok"
 },
+"1 · El motor": {
+"por": "claude",
+"status": "ok"
+},
+"15 días hábiles. Pueden pedir 15 más.": {
+"por": "claude",
+"status": "ok"
+},
+"2 · La inteligencia artificial": {
+"por": "claude",
+"status": "ok"
+},
+"20 días hábiles.": {
+"por": "claude",
+"status": "ok"
+},
+"20 días. Pueden pedir 10 más.": {
+"por": "claude",
+"status": "ok"
+},
+"3 · Tú": {
+"por": "claude",
+"status": "ok"
+},
 "A favor: {0}": {
-"candidate": "A favor: {0}",
-"es": "A favor: {0}",
-"problem": "certificador: Source is Spanish but candidate is identical to source; no English translation provided.",
-"status": "review"
+"por": "claude",
+"status": "ok"
+},
+"A la inteligencia artificial le parece que esto culpa a alguien:": {
+"por": "claude",
+"status": "ok"
 },
 "A mi familia": {
 "round": 1,
@@ -23,6 +53,10 @@
 },
 "A mis vecinos": {
 "round": 1,
+"status": "ok"
+},
+"A tu ritmo. Tú eliges las preguntas, buscas en cada fuente y llevas tu cuaderno.": {
+"por": "claude",
 "status": "ok"
 },
 "A un periodista": {
@@ -33,32 +67,192 @@
 "round": 1,
 "status": "ok"
 },
+"Abre la fuente antes de publicar, y cuéntanos qué falló: así la vamos calibrando.": {
+"por": "claude",
+"status": "ok"
+},
+"Abre «Instituto Nacional de Estadísticas» en una de tus preguntas: Clío trae la tasa oficial de desempleo.": {
+"por": "claude",
+"status": "ok"
+},
+"Abriendo documentos de los organismos públicos…": {
+"por": "claude",
+"status": "ok"
+},
+"Abrir el documento": {
+"por": "claude",
+"status": "ok"
+},
+"Abrir el estudio": {
+"por": "claude",
+"status": "ok"
+},
 "Abrir el original ↗": {
 "round": 1,
+"status": "ok"
+},
+"Abrir la noticia": {
+"por": "claude",
+"status": "ok"
+},
+"Abrir la página oficial ↗": {
+"por": "claude",
 "status": "ok"
 },
 "Abrí la página: la frase sale de ahí.": {
 "round": 1,
 "status": "ok"
 },
+"Abrí la página: la frase y la fecha salen de ahí.": {
+"por": "claude",
+"status": "ok"
+},
+"Absolución o cierre": {
+"por": "claude",
+"status": "ok"
+},
+"Acusa a alguien y ninguna pieza lo dice. Así no se puede publicar desde Clío.": {
+"por": "claude",
+"status": "ok"
+},
+"Acusa a alguien, y ninguna de tus piezas lo dice:": {
+"por": "claude",
+"status": "ok"
+},
+"Además, mira esto": {
+"por": "claude",
+"status": "ok"
+},
+"Agregarla a mi puzzle": {
+"por": "claude",
+"status": "ok"
+},
+"Agricultores y regantes": {
+"por": "claude",
+"status": "ok"
+},
+"Ahora no pude buscarlo. Intenta de nuevo en un rato.": {
+"por": "claude",
+"status": "ok"
+},
+"Ahora no pude buscarlo. Tu respuesta quedó guardada.": {
+"por": "claude",
+"status": "ok"
+},
+"Ahora no pude compararlo.": {
+"por": "claude",
+"status": "ok"
+},
+"Ahora te toca a ti: escribe tu conclusión": {
+"por": "claude",
+"status": "ok"
+},
 "Ahora tú": {
 "round": 1,
+"status": "ok"
+},
+"Ahora tú: ponla a prueba →": {
+"por": "claude",
+"status": "ok"
+},
+"Ahora úsalo": {
+"por": "claude",
 "status": "ok"
 },
 "Ahí aparecía este nombre:": {
 "round": 1,
 "status": "ok"
 },
+"Ajusta lo que entendí": {
+"por": "claude",
+"status": "ok"
+},
+"Ajustar estos datos": {
+"por": "claude",
+"status": "ok"
+},
+"Al final, un balance de tu investigación": {
+"por": "claude",
+"status": "ok"
+},
+"Al mirar mis piezas juntas, veo que…": {
+"por": "claude",
+"status": "ok"
+},
 "Al mismo tiempo": {
 "round": 1,
+"status": "ok"
+},
+"Al mismo tiempo:": {
+"por": "claude",
 "status": "ok"
 },
 "Alguien gana dinero con que esto siga igual.": {
 "round": 1,
 "status": "ok"
 },
+"Alguien presentó el proyecto.": {
+"por": "claude",
+"status": "ok"
+},
+"Alguien tiene que decidir qué aparece primero. Son reglas fijas, iguales para todos:": {
+"por": "claude",
+"status": "ok"
+},
+"Alguien tiene que decidir qué ves primero. En Clío son reglas fijas, no la opinión de nadie:": {
+"por": "claude",
+"status": "ok"
+},
+"Alguien ya investigó este problema con método.": {
+"por": "claude",
+"status": "ok"
+},
+"Algunas búsquedas fallaron, así que no puedo decirte si hay algo aquí. Puedes escribirlo tú o seguir.": {
+"por": "claude",
+"status": "ok"
+},
+"Algunas búsquedas o lecturas fallaron, así que no puedo decirte si hay algo aquí. Prueba de nuevo en un rato.": {
+"por": "claude",
+"status": "ok"
+},
+"Algunos párrafos van copiados de la fuente, porque lo que escribió la IA no pasó la revisión.": {
+"por": "claude",
+"status": "ok"
+},
+"Amarilla": {
+"por": "claude",
+"status": "ok"
+},
+"Animales y naturaleza": {
+"por": "claude",
+"status": "ok"
+},
+"Anotas tu sospecha y al final te digo cómo comprobarla.": {
+"por": "claude",
+"status": "ok"
+},
 "Antes de compartir, abre la fuente. Un minuto de lectura evita repetir un error.": {
 "round": 1,
+"status": "ok"
+},
+"Antes de esto no hay nada registrado durante:": {
+"por": "claude",
+"status": "ok"
+},
+"Antes de publicar": {
+"por": "claude",
+"status": "ok"
+},
+"Antes de publicar,": {
+"por": "claude",
+"status": "ok"
+},
+"Apoya a": {
+"por": "claude",
+"status": "ok"
+},
+"Aquí empieza tu historia.": {
+"por": "claude",
 "status": "ok"
 },
 "Aquí falta lo que responde la parte señalada.": {
@@ -69,20 +263,116 @@
 "round": 1,
 "status": "ok"
 },
+"Aquí hay un salto": {
+"por": "claude",
+"status": "ok"
+},
 "Aquí puede haber una pieza forzada": {
 "round": 1,
+"status": "ok"
+},
+"Aquí trabaja el equipo completo. Lo que afirmas como un hecho necesita una pieza. Lo que piensas se dice como opinión.": {
+"por": "claude",
+"status": "ok"
+},
+"Argentina": {
+"por": "claude",
+"status": "ok"
+},
+"Arma tu puzzle": {
+"por": "claude",
+"status": "ok"
+},
+"Armar mi hilo": {
+"por": "claude",
 "status": "ok"
 },
 "Armar mi puzzle": {
 "round": 1,
 "status": "ok"
 },
+"Armar mi puzzle →": {
+"por": "claude",
+"status": "ok"
+},
 "Armar mi resultado para compartir": {
 "round": 1,
 "status": "ok"
 },
+"Armas tu puzzle": {
+"por": "claude",
+"status": "ok"
+},
+"Así no puede ir, ni como opinión: escribir «yo creo que» no cambia lo que dices de esa persona o institución.": {
+"por": "claude",
+"status": "ok"
+},
+"Así va tu puzzle": {
+"por": "claude",
+"status": "ok"
+},
+"Así voy a investigar tu caso": {
+"por": "claude",
+"status": "ok"
+},
+"Atrás": {
+"por": "claude",
+"status": "ok"
+},
+"Avanzar o volver": {
+"por": "claude",
+"status": "ok"
+},
+"Avisar de un error": {
+"por": "claude",
+"status": "ok"
+},
+"Aviso": {
+"por": "claude",
+"status": "ok"
+},
 "Avisos": {
 "round": 1,
+"status": "ok"
+},
+"Avisos de error:": {
+"por": "claude",
+"status": "ok"
+},
+"Balance de tu investigación": {
+"por": "claude",
+"status": "ok"
+},
+"Banco Central, a través de mindicador.cl": {
+"por": "claude",
+"status": "ok"
+},
+"Bien visto.": {
+"por": "claude",
+"status": "ok"
+},
+"Bien. Ahora haz el ejercicio más difícil: ¿qué dato te haría cambiar de opinión?": {
+"por": "claude",
+"status": "ok"
+},
+"Borrando…": {
+"por": "claude",
+"status": "ok"
+},
+"Brasil": {
+"por": "claude",
+"status": "ok"
+},
+"Buena pista. A mí también: quién recibió el aviso y qué hizo con él. Muchas veces eso no está publicado y hay que pedirlo.": {
+"por": "claude",
+"status": "ok"
+},
+"Buena respuesta. Pregúntate cuál de los dos se puede medir: por ahí conviene seguir.": {
+"por": "claude",
+"status": "ok"
+},
+"Busca el choque": {
+"por": "claude",
 "status": "ok"
 },
 "Busca el comienzo. Sin esa fecha no sabrás qué vino antes y qué vino después.": {
@@ -109,8 +399,48 @@
 "round": 1,
 "status": "ok"
 },
+"Busca y comprueba": {
+"por": "claude",
+"status": "ok"
+},
+"Buscamos cada respuesta en sitios oficiales y leyes, solo a nivel nacional y con la misma vara para los cuatro países. Revisado el 31 de diciembre de 2026.": {
+"por": "claude",
+"status": "ok"
+},
+"Buscamos cada respuesta en sitios oficiales y leyes. Abrimos los que pudimos. Cuando un sitio no nos dejó entrar, lo decimos y no sacamos conclusiones: a ti puede funcionarte.": {
+"por": "claude",
+"status": "ok"
+},
+"Buscando avisos anteriores…": {
+"por": "claude",
+"status": "ok"
+},
 "Buscando de qué caso se habla…": {
 "round": 1,
+"status": "ok"
+},
+"Buscando en esas fechas…": {
+"por": "claude",
+"status": "ok"
+},
+"Buscando estudios…": {
+"por": "claude",
+"status": "ok"
+},
+"Buscando fuentes sobre lo que escribiste…": {
+"por": "claude",
+"status": "ok"
+},
+"Buscando la respuesta de la parte señalada…": {
+"por": "claude",
+"status": "ok"
+},
+"Buscando otro cruce…": {
+"por": "claude",
+"status": "ok"
+},
+"Buscando piezas…": {
+"por": "claude",
 "status": "ok"
 },
 "Buscando proyectos de ley sobre esto…": {
@@ -121,28 +451,184 @@
 "round": 1,
 "status": "ok"
 },
+"Buscando qué está pasando…": {
+"por": "claude",
+"status": "ok"
+},
+"Buscando qué hicieron los organismos públicos…": {
+"por": "claude",
+"status": "ok"
+},
+"Buscando qué responde la parte señalada…": {
+"por": "claude",
+"status": "ok"
+},
+"Buscando y abriendo cada documento para comprobar su fecha…": {
+"por": "claude",
+"status": "ok"
+},
+"Buscando…": {
+"por": "claude",
+"status": "ok"
+},
+"Buscar a mano en el sitio oficial": {
+"por": "claude",
+"status": "ok"
+},
+"Buscar el caso en las noticias": {
+"por": "claude",
+"status": "ok"
+},
+"Buscar el cruce": {
+"por": "claude",
+"status": "ok"
+},
+"Buscar el cruce otra vez": {
+"por": "claude",
+"status": "ok"
+},
 "Buscar hipótesis que se puedan comprobar": {
 "round": 1,
+"status": "ok"
+},
+"Buscar la pieza que falta": {
+"por": "claude",
 "status": "ok"
 },
 "Buscar lo que contradice tu hipótesis es lo que más la fortalece. Si sobrevive, vale el doble.": {
 "round": 1,
 "status": "ok"
 },
+"Buscar más noticias, atrás o adelante en el tiempo": {
+"por": "claude",
+"status": "ok"
+},
+"Buscar más sobre esto": {
+"por": "claude",
+"status": "ok"
+},
+"Buscar noticias de esa época": {
+"por": "claude",
+"status": "ok"
+},
 "Buscar noticias en la prensa chilena": {
 "round": 1,
+"status": "ok"
+},
+"Buscar otro cruce": {
+"por": "claude",
+"status": "ok"
+},
+"Buscar otros cruces": {
+"por": "claude",
+"status": "ok"
+},
+"Buscar otros dos detalles": {
+"por": "claude",
+"status": "ok"
+},
+"Buscar una fuente": {
+"por": "claude",
+"status": "ok"
+},
+"Buscarlo a mano en el sitio oficial ↗": {
+"por": "claude",
+"status": "ok"
+},
+"Busco avisos, decisiones y nombres que seguir.": {
+"por": "claude",
 "status": "ok"
 },
 "Busco en los registros públicos los nombres que aparecen en las noticias.": {
 "round": 1,
 "status": "ok"
 },
+"Busco esos nombres en el registro público de reuniones.": {
+"por": "claude",
+"status": "ok"
+},
+"Busqué avisos en la prensa de los tres años anteriores y no encontré ninguno con fecha segura. Eso no prueba que no existan.": {
+"por": "claude",
+"status": "ok"
+},
+"Busqué en la prensa y en los organismos públicos y no encontré nada que lo responda. Prueba con otras palabras.": {
+"por": "claude",
+"status": "ok"
+},
 "Busqué en los tres años anteriores y no encontré avisos. Eso no prueba que no existan.": {
 "round": 1,
 "status": "ok"
 },
+"Busqué en:": {
+"por": "claude",
+"status": "ok"
+},
+"Busqué entre": {
+"por": "claude",
+"status": "ok"
+},
+"Busqué la respuesta de la parte señalada y no la encontré. Tenlo en cuenta: falta escuchar un lado.": {
+"por": "claude",
+"status": "ok"
+},
+"Busqué qué medidas se tomaron entre medio y no encontré ninguna. Eso no prueba que no existan.": {
+"por": "claude",
+"status": "ok"
+},
 "Busqué si venía de antes. Hechos anteriores:": {
 "round": 1,
+"status": "ok"
+},
+"Busqué un estudio que haya medido o analizado esto y no lo encontré. Las noticias de universidades no cuentan como estudio.": {
+"por": "claude",
+"status": "ok"
+},
+"Busqué, y eso también es un dato.": {
+"por": "claude",
+"status": "ok"
+},
+"Cada enfoque cruza varias fuentes públicas y te dice qué aporta a tu hipótesis.": {
+"por": "claude",
+"status": "ok"
+},
+"Cada luz llega con la cita de donde sale.": {
+"por": "claude",
+"status": "ok"
+},
+"Cada organismo publica las suyas. Las ambientales se buscan con facilidad en un solo sitio.": {
+"por": "claude",
+"status": "ok"
+},
+"Cada pieza tiene su enlace: cualquiera puede comprobarla.": {
+"por": "claude",
+"status": "ok"
+},
+"Cada pregunta es una pieza. Necesitas elegir al menos dos fuentes para ver una imagen.": {
+"por": "claude",
+"status": "ok"
+},
+"Cada pregunta tiene su color, y sus piezas llevan el mismo. Toca un cuadro para volver a ella.": {
+"por": "claude",
+"status": "ok"
+},
+"Cada puzzle hace sus propias preguntas": {
+"por": "claude",
+"status": "ok"
+},
+"Cada quien responde por lo que declaró. El sitio no lo corrige.": {
+"por": "claude",
+"status": "ok"
+},
+"Cada tema tiene sus propias fuentes.": {
+"por": "claude",
+"status": "ok"
+},
+"Cada tipo de puzzle busca cosas distintas. El tema decide en qué fuentes.": {
+"por": "claude",
+"status": "ok"
+},
+"Cada tipo de puzzle hace preguntas distintas. El tema decide en qué fuentes busco.": {
+"por": "claude",
 "status": "ok"
 },
 "Cada tipo de puzzle mira fuentes distintas.": {
@@ -153,6 +639,22 @@
 "round": 1,
 "status": "ok"
 },
+"Cada una con su idea principal, su frase exacta y su fuente. También las que parecen no tener que ver.": {
+"por": "claude",
+"status": "ok"
+},
+"Cada una con su titular original, su fecha y su fuente. También las que parecen no tener que ver.": {
+"por": "claude",
+"status": "ok"
+},
+"Cada una trae alternativas sacadas de noticias, documentos y registros, con su fecha y su fuente.": {
+"por": "claude",
+"status": "ok"
+},
+"Cambian el lugar de la pieza en tu historia.": {
+"por": "claude",
+"status": "ok"
+},
 "Cambiar el camino": {
 "round": 1,
 "status": "ok"
@@ -161,20 +663,176 @@
 "round": 1,
 "status": "ok"
 },
+"Cambiar lo que escribí": {
+"por": "claude",
+"status": "ok"
+},
+"Cambiarla": {
+"por": "claude",
+"status": "ok"
+},
+"Cambiaste a quién se lo vas a contar, y tú ya corregiste este texto. Toca «Escribirlo de nuevo» si quieres otra versión: reemplaza lo que corregiste.": {
+"por": "claude",
+"status": "ok"
+},
+"Cambiaste algo después de la última revisión. Toca «Revisar de nuevo».": {
+"por": "claude",
+"status": "ok"
+},
+"Cambiaste el orden o una unión después de escribir este texto. Toca «Escribirlo de nuevo» para que los respete.": {
+"por": "claude",
+"status": "ok"
+},
+"Campamentos": {
+"por": "claude",
+"status": "ok"
+},
+"Campamentos y desempleo": {
+"por": "claude",
+"status": "ok"
+},
+"Cargando la lista de fuentes…": {
+"por": "claude",
+"status": "ok"
+},
+"Catastro de Campamentos, Ministerio de Vivienda": {
+"por": "claude",
+"status": "ok"
+},
+"Centro de estudios creado por los sindicatos. Compáralo con uno de otra mirada.": {
+"por": "claude",
+"status": "ok"
+},
+"Centro que estudia las políticas de salud.": {
+"por": "claude",
+"status": "ok"
+},
+"Chile": {
+"por": "claude",
+"status": "ok"
+},
+"Clío busca en varias de estas fuentes por ti y te ayuda a revisar si las piezas calzan. En Chile es donde más alcanza. Argentina, España y Brasil están en prueba.": {
+"por": "claude",
+"status": "ok"
+},
 "Clío busca qué tendría que haber pasado para que sea cierta.": {
 "round": 1,
+"status": "ok"
+},
+"Clío busca sola": {
+"por": "claude",
+"status": "ok"
+},
+"Clío buscó solo en este organismo. Que no aparezca algo no significa que no exista.": {
+"por": "claude",
+"status": "ok"
+},
+"Clío compara cada frase de tu conclusión (o de tu hipótesis, si aún no concluyes) con tus hechos.": {
+"por": "claude",
+"status": "ok"
+},
+"Clío compara cada frase tuya con tus piezas y le pone una luz. Tú decides qué significa y qué cambias.": {
+"por": "claude",
 "status": "ok"
 },
 "Clío comprueba que cada conclusión cite sus datos.": {
 "round": 1,
 "status": "ok"
 },
+"Clío elige dónde buscar y te pasa las piezas. Tú decides cuáles valen y qué historia cuentan.": {
+"por": "claude",
+"status": "ok"
+},
+"Clío está en prueba": {
+"por": "claude",
+"status": "ok"
+},
+"Clío está en prueba y la estamos calibrando. Lo que nos digas aquí decide qué arreglamos primero.": {
+"por": "claude",
+"status": "ok"
+},
+"Clío está en prueba. Si algo está mal, toca «Esto está mal» y lo revisamos.": {
+"por": "claude",
+"status": "ok"
+},
 "Clío está trabajando…": {
 "round": 1,
 "status": "ok"
 },
+"Clío evalúa el resultado como si no supiera quién lo hizo: si dejaste algo fuera, si dos piezas se contradicen o si diste un salto.": {
+"por": "claude",
+"status": "ok"
+},
+"Clío investiga contigo lo que te afecta.": {
+"por": "claude",
+"status": "ok"
+},
+"Clío las consulta sola mientras tú esperas. No tienes que saber que existen ni dónde están.": {
+"por": "claude",
+"status": "ok"
+},
+"Clío mira si calzan.": {
+"por": "claude",
+"status": "ok"
+},
+"Clío no pudo revisar tu texto ahora. Inténtalo de nuevo en un momento.": {
+"por": "claude",
+"status": "ok"
+},
+"Clío no respondió ahora. Tus piezas están guardadas.": {
+"por": "claude",
+"status": "ok"
+},
+"Clío ordena tus piezas en un texto. No agrega datos ni opina: lo que tú ves va aparte, con tus palabras.": {
+"por": "claude",
+"status": "ok"
+},
+"Clío pone de 7 a 9 piezas en la mesa.": {
+"por": "claude",
+"status": "ok"
+},
+"Clío pone las piezas en la mesa.": {
+"por": "claude",
+"status": "ok"
+},
+"Clío pone los ingredientes.": {
+"por": "claude",
+"status": "ok"
+},
+"Clío propone cinco o seis y en qué fuentes buscar cada una. Puedes cambiarlas o escribir las tuyas.": {
+"por": "claude",
+"status": "ok"
+},
+"Clío revisa cada frase de lo que concluyes y le pone una luz: verde si una pieza tuya lo dice, amarilla si hay algo que mirar y gris si ninguna lo dice.": {
+"por": "claude",
+"status": "ok"
+},
+"Clío revisa después.": {
+"por": "claude",
+"status": "ok"
+},
+"Clío solo conoce lo que tú viste: no sabe si falta algo que nadie encontró. Abre las fuentes antes de compartir.": {
+"por": "claude",
+"status": "ok"
+},
 "Clío te pasa las piezas. El rompecabezas lo armas tú.": {
 "round": 1,
+"status": "ok"
+},
+"Clío te trae las fuentes y revisa lo que armes. Usa inteligencia artificial.": {
+"por": "claude",
+"status": "ok"
+},
+"Clío une tus piezas en el orden que elegiste. No agrega datos ni opina: tu conclusión va aparte, con tus palabras.": {
+"por": "claude",
+"status": "ok"
+},
+"Clío usa estos datos para decidir en qué fuentes buscar. Si algo está mal, ajústalo y vuelvo a buscar.": {
+"por": "claude",
+"status": "ok"
+},
+"Clío volverá a buscar con estos datos. Las piezas de tu puzzle se pierden.": {
+"por": "claude",
 "status": "ok"
 },
 "Coincidencia": {
@@ -185,12 +843,28 @@
 "round": 1,
 "status": "ok"
 },
+"Comisión de Naciones Unidas que estudia América Latina. Sirve para comparar con la región.": {
+"por": "claude",
+"status": "ok"
+},
+"Como en todo puzzle, conviene partir por los bordes.": {
+"por": "claude",
+"status": "ok"
+},
 "Como no ha salido en la prensa, no tengo hechos para proponerte algo concreto. La tuya, con el lugar y lo que viste, va a ser mejor que estas.": {
 "round": 1,
 "status": "ok"
 },
 "Compara esta fecha con la del aviso. ¿Cuánto tiempo pasó?": {
 "round": 1,
+"status": "ok"
+},
+"Compara esto con su fuente": {
+"por": "claude",
+"status": "ok"
+},
+"Compara fechas, cifras, nombres y citas.": {
+"por": "claude",
 "status": "ok"
 },
 "Compara la fecha de la reunión con la del trámite más cercano.": {
@@ -201,6 +875,34 @@
 "round": 1,
 "status": "ok"
 },
+"Compara lo que concluyes con tus piezas y te muestra la cita. Tú decides qué cambiar.": {
+"por": "claude",
+"status": "ok"
+},
+"Compara lo que concluyes con tus piezas, te muestra la cita y te hace dudar donde conviene. Tú decides qué cambiar.": {
+"por": "claude",
+"status": "ok"
+},
+"Compara tu conclusión": {
+"por": "claude",
+"status": "ok"
+},
+"Comparamos qué información pública puede revisar cualquier persona en Chile, Argentina, España y Brasil.": {
+"por": "claude",
+"status": "ok"
+},
+"Comparando cada frase con tus hechos…": {
+"por": "claude",
+"status": "ok"
+},
+"Comparando cada frase con tus piezas y con lo que dejaste fuera…": {
+"por": "claude",
+"status": "ok"
+},
+"Comparando explicaciones y revisando cada frase…": {
+"por": "claude",
+"status": "ok"
+},
 "Comparar cifras": {
 "round": 1,
 "status": "ok"
@@ -209,8 +911,40 @@
 "round": 1,
 "status": "ok"
 },
+"Comparo fechas, nombres y reuniones.": {
+"por": "claude",
+"status": "ok"
+},
+"Comparé las fechas y los nombres. Hechos con fecha:": {
+"por": "claude",
+"status": "ok"
+},
+"Compras públicas, presupuesto, mercado financiero, libre competencia y lobby": {
+"por": "claude",
+"status": "ok"
+},
+"Comprueba el RUT: puede haber empresas con nombres parecidos.": {
+"por": "claude",
+"status": "ok"
+},
+"Comprueba que cada cifra, fecha y nombre esté en las piezas, y que no se culpe a nadie. Si algo falla, se lo devuelve.": {
+"por": "claude",
+"status": "ok"
+},
+"Comprueba que cada cosa que dice el cruce esté en las piezas y que no insinúe culpas. Las fechas las pone él. Si algo falla, lo corrige.": {
+"por": "claude",
+"status": "ok"
+},
+"Comprueba que cada cosa que dice el cruce esté en las piezas y que no insinúe culpas. Las fechas las pone él. Te muestra solo el mejor.": {
+"por": "claude",
+"status": "ok"
+},
 "Con IA y fuentes públicas · Clío, LogoDemocracy · Sin revisión": {
 "round": 1,
+"status": "ok"
+},
+"Con dos fichas tienes una coincidencia. Una tercera puede convertirla en una historia: ¿qué pasó entre medio?": {
+"por": "claude",
 "status": "ok"
 },
 "Con dos piezas tienes una coincidencia. Una tercera puede convertirla en una historia: ¿qué pasó entre medio?": {
@@ -221,32 +955,280 @@
 "round": 1,
 "status": "ok"
 },
+"Con estos datos no alcanzo a proponerte explicaciones con respaldo. Mira las fichas y saca tu propia conclusión.": {
+"por": "claude",
+"status": "ok"
+},
+"Con las piezas que elegiste vas a contar una historia. Son tres pasos.": {
+"por": "claude",
+"status": "ok"
+},
+"Con lo que encontré, estas explicaciones compiten. Ninguna está probada.": {
+"por": "claude",
+"status": "ok"
+},
 "Con lo que viste, ¿estás más seguro o menos seguro que antes?": {
 "round": 1,
+"status": "ok"
+},
+"Con piezas:": {
+"por": "claude",
 "status": "ok"
 },
 "Con qué compararla": {
 "round": 1,
 "status": "ok"
 },
+"Con tu propia clave gratuita de Groq usas tu crédito. La clave no se muestra ni se comparte.": {
+"por": "claude",
+"status": "ok"
+},
+"Con tus palabras, y eliges tu pregunta. Solo tú sabes por qué importa.": {
+"por": "claude",
+"status": "ok"
+},
+"Con una frase basta. Dila como se la contarías a un vecino.": {
+"por": "claude",
+"status": "ok"
+},
+"Con una sola ficha no hay hilo. Elige al menos otra.": {
+"por": "claude",
+"status": "ok"
+},
+"Con una sola pieza no se ve ninguna imagen. Elige al menos otra.": {
+"por": "claude",
+"status": "ok"
+},
+"Con ↑ Subir y ↓ Bajar decides qué se cuenta primero.": {
+"por": "claude",
+"status": "ok"
+},
+"Condena": {
+"por": "claude",
+"status": "ok"
+},
+"Conectada a las bases de datos públicas de Chile": {
+"por": "claude",
+"status": "ok"
+},
+"Conoce el problema de cerca y también defiende una causa. Compárala con un documento o con un estudio.": {
+"por": "claude",
+"status": "ok"
+},
+"Conoces el lugar y a la gente, y sabes por qué te importa.": {
+"por": "claude",
+"status": "ok"
+},
+"Construye y mantiene las carreteras federales.": {
+"por": "claude",
+"status": "ok"
+},
 "Consultando las fuentes…": {
 "round": 1,
+"status": "ok"
+},
+"Contarla después →": {
+"por": "claude",
+"status": "ok"
+},
+"Contradice a": {
+"por": "claude",
+"status": "ok"
+},
+"Contratos y subvenciones públicas, BOE, Tribunal de Cuentas, AIReF y Congreso": {
+"por": "claude",
+"status": "ok"
+},
+"Controla a las empresas que cotizan en la bolsa.": {
+"por": "claude",
+"status": "ok"
+},
+"Controla a los tribunales y publica sus estadísticas.": {
+"por": "claude",
+"status": "ok"
+},
+"Controla carreteras y trenes concesionados.": {
+"por": "claude",
+"status": "ok"
+},
+"Controla los medicamentos y los alimentos.": {
+"por": "claude",
+"status": "ok"
+},
+"Controla por dentro al Gobierno federal y sanciona a empresas.": {
+"por": "claude",
+"status": "ok"
+},
+"Conversarlo con el Rey Filósofo": {
+"por": "claude",
 "status": "ok"
 },
 "Copia del registro oficial hecha el {0}": {
 "round": 1,
 "status": "ok"
 },
+"Copia la parte que responde tu pregunta y, si puedes, el enlace.": {
+"por": "claude",
+"status": "ok"
+},
 "Copiar una solicitud lista": {
 "round": 1,
+"status": "ok"
+},
+"Corregir esto": {
+"por": "claude",
+"status": "ok"
+},
+"Corrige lo que entendí": {
+"por": "claude",
+"status": "ok"
+},
+"Corrupción y probidad": {
+"por": "claude",
+"status": "ok"
+},
+"Corrígelo como quieras. Es tuyo.": {
+"por": "claude",
+"status": "ok"
+},
+"Cosas que no eran de mi tema": {
+"por": "claude",
+"status": "ok"
+},
+"Costo de la vida": {
+"por": "claude",
+"status": "ok"
+},
+"Crear mi contenido": {
+"por": "claude",
+"status": "ok"
+},
+"Crear mi texto →": {
+"por": "claude",
+"status": "ok"
+},
+"Cruza y pregunta": {
+"por": "claude",
+"status": "ok"
+},
+"Cualquier persona o institución puede pedir una corrección, con el enlace a su fuente. Si tiene razón, lo cambiamos y ponemos la nueva fecha.": {
+"por": "claude",
+"status": "ok"
+},
+"Cualquier persona o institución puede pedir una corrección. Escríbenos con el enlace a la fuente. Si tienes razón, lo cambiamos y ponemos la nueva fecha de revisión.": {
+"por": "claude",
+"status": "ok"
+},
+"Cuando la tengas, pide «Analizar lo reunido»: Clío te dice si tus hechos alcanzan para concluirlo.": {
+"por": "claude",
+"status": "ok"
+},
+"Cuando lo armas, mira contigo si las piezas calzan.": {
+"por": "claude",
+"status": "ok"
+},
+"Cuando un sitio no nos dejó entrar, lo decimos y no sacamos conclusiones: a ti puede funcionarte.": {
+"por": "claude",
+"status": "ok"
+},
+"Cuatro maneras de unir tus piezas": {
+"por": "claude",
+"status": "ok"
+},
+"Cuenta": {
+"por": "claude",
+"status": "ok"
+},
+"Cuesta": {
+"por": "claude",
 "status": "ok"
 },
 "Cuida esta palabra": {
 "round": 1,
 "status": "ok"
 },
+"Cuida las áreas protegidas.": {
+"por": "claude",
+"status": "ok"
+},
+"Cuándo empezó": {
+"por": "claude",
+"status": "ok"
+},
+"Cuándo empezó, según las fuentes": {
+"por": "claude",
+"status": "ok"
+},
+"Cuánta plata pública recibe una empresa, o a quién le paga un organismo. Es gobierno central.": {
+"por": "claude",
+"status": "ok"
+},
+"Cuánta subvención recibe cada colegio.": {
+"por": "claude",
+"status": "ok"
+},
+"Cuánto contamina cada establecimiento.": {
+"por": "claude",
+"status": "ok"
+},
+"Cuánto subió cada producto.": {
+"por": "claude",
+"status": "ok"
+},
+"Cuántos hay en cada comuna y si aumentaron desde el catastro anterior.": {
+"por": "claude",
+"status": "ok"
+},
+"Cuéntalo con tus palabras. Lo que piensas tú es lo más importante de esta página.": {
+"por": "claude",
+"status": "ok"
+},
+"Cuéntanos por qué": {
+"por": "claude",
+"status": "ok"
+},
+"Cámara de Diputadas y Diputados": {
+"por": "claude",
+"status": "ok"
+},
+"Cámara, Senado y Biblioteca del Congreso": {
+"por": "claude",
+"status": "ok"
+},
+"Cámara, Senado, Biblioteca del Congreso, urgencias, votaciones y lobby": {
+"por": "claude",
+"status": "ok"
+},
+"Cámbiala arriba.": {
+"por": "claude",
+"status": "ok"
+},
+"Cámbiala para que diga lo que dice tu fuente, o déjala como opinión tuya.": {
+"por": "claude",
+"status": "ok"
+},
+"Cámbiala para que diga lo que dice tu fuente.": {
+"por": "claude",
+"status": "ok"
+},
 "Cómo afecta a las personas": {
 "round": 1,
+"status": "ok"
+},
+"Cómo comprobarla.": {
+"por": "claude",
+"status": "ok"
+},
+"Cómo funciona": {
+"por": "claude",
+"status": "ok"
+},
+"Cómo funciona Clío": {
+"por": "claude",
+"status": "ok"
+},
+"Cómo leer a una organización social": {
+"por": "claude",
 "status": "ok"
 },
 "Cómo leer un documento oficial": {
@@ -258,35 +1240,139 @@
 "status": "ok"
 },
 "Cómo leer un registro": {
-"candidate": "Como ler um registro",
-"es": "Cómo leer un registro",
-"problem": "certificador: Target language is Portuguese, not English; also missing accent on 'Como'.",
-"status": "review"
+"por": "claude",
+"status": "ok"
 },
 "Cómo leer una noticia": {
-"candidate": "Como ler uma notícia",
-"es": "Cómo leer una noticia",
-"problem": "certificador: Target language is Portuguese, not English; also missing accent on 'Como'.",
-"status": "review"
+"por": "claude",
+"status": "ok"
 },
 "Cómo leer una versión": {
-"candidate": "Como ler uma versão",
-"es": "Cómo leer una versión",
-"problem": "certificador: Target language is Portuguese, not English; also missing accent on 'Como'.",
-"status": "review"
+"por": "claude",
+"status": "ok"
 },
 "Cómo leerla": {
-"candidate": "Como lê‑la",
-"es": "Cómo leerla",
-"problem": "certificador: Target language is Portuguese, not English; also missing accent on 'Como'.",
-"status": "review"
+"por": "claude",
+"status": "ok"
 },
 "Cómo lo calculé": {
 "round": 1,
 "status": "ok"
 },
+"Cómo lo revisamos": {
+"por": "claude",
+"status": "ok"
+},
+"Cómo quieres investigar": {
+"por": "claude",
+"status": "ok"
+},
+"Cómo se eligen las alternativas": {
+"por": "claude",
+"status": "ok"
+},
+"Cómo se une con la anterior": {
+"por": "claude",
+"status": "ok"
+},
+"Cómo te fue": {
+"por": "claude",
+"status": "ok"
+},
+"Darles sentido. El motor puede comparar y la inteligencia artificial puede preguntar, pero ninguno sabe por qué esto te importa.": {
+"por": "claude",
+"status": "ok"
+},
+"Datos de bases oficiales:": {
+"por": "claude",
+"status": "ok"
+},
+"Datos que tendrías que mirar tú": {
+"por": "claude",
+"status": "ok"
+},
+"Datos que todavía tienes que mirar tú": {
+"por": "claude",
+"status": "ok"
+},
+"De cualquier página, documento o registro.": {
+"por": "claude",
+"status": "ok"
+},
+"De la autoridad se muestra una acción de cada clase: cargos, paralizaciones, medidas, Contraloría.": {
+"por": "claude",
+"status": "ok"
+},
 "De qué hablaron": {
 "round": 2,
+"status": "ok"
+},
+"De todo lo que reuniste, esto es lo que más puede interesarle a la gente. Cada frase sale de una pieza, o de dos con sus fechas, siempre con su fuente.": {
+"por": "claude",
+"status": "ok"
+},
+"De todo lo que reuniste, esto es lo que más puede interesarle a la gente. Cada frase sale de una sola pieza, con su fuente.": {
+"por": "claude",
+"status": "ok"
+},
+"De un delito, un engaño, un abuso o un favor.": {
+"por": "claude",
+"status": "ok"
+},
+"Decides": {
+"por": "claude",
+"status": "ok"
+},
+"Defiende a las personas como consumidoras.": {
+"por": "claude",
+"status": "ok"
+},
+"Deja de 7 a 9 piezas. Algunas entran siempre, aunque la IA no las elija: por ejemplo, una reunión de lobby muy cercana al hecho que no lo menciona.": {
+"por": "claude",
+"status": "ok"
+},
+"Dejar la mía": {
+"por": "claude",
+"status": "ok"
+},
+"Dejarla como opinión mía": {
+"por": "claude",
+"status": "ok"
+},
+"Dejarlo así": {
+"por": "claude",
+"status": "ok"
+},
+"Dejaste esto fuera": {
+"por": "claude",
+"status": "ok"
+},
+"Dejaste fuera una pieza que habla de esto. Compárala.": {
+"por": "claude",
+"status": "ok"
+},
+"Dejaste la tuya.": {
+"por": "claude",
+"status": "ok"
+},
+"Denuncia": {
+"por": "claude",
+"status": "ok"
+},
+"Deporte, cultura y medios": {
+"por": "claude",
+"status": "ok"
+},
+"Derechos y apoyo social": {
+"por": "claude",
+"status": "ok"
+},
+"Descartadas:": {
+"por": "claude",
+"status": "ok"
+},
+"Descartar": {
+"por": "claude",
 "status": "ok"
 },
 "Descartar una idea también es avanzar. Hoy sabes algo que antes solo suponías.": {
@@ -297,8 +1383,36 @@
 "round": 1,
 "status": "ok"
 },
+"Desde el aviso hasta que empezó el problema pasaron:": {
+"por": "claude",
+"status": "ok"
+},
+"Desempleo": {
+"por": "claude",
+"status": "ok"
+},
+"Deshacer": {
+"por": "claude",
+"status": "ok"
+},
+"Desliza hacia el lado para ver las demás": {
+"por": "claude",
+"status": "ok"
+},
+"Desliza hacia el lado para ver los demás países": {
+"por": "claude",
+"status": "ok"
+},
 "Después": {
 "round": 1,
+"status": "ok"
+},
+"Después:": {
+"por": "claude",
+"status": "ok"
+},
+"Detrás de cada caso hay personas. ¿De quién se habla poco?": {
+"por": "claude",
 "status": "ok"
 },
 "Detuviste la investigación": {
@@ -309,8 +1423,148 @@
 "round": 1,
 "status": "ok"
 },
+"Di qué relación tiene cada pieza con la anterior.": {
+"por": "claude",
+"status": "ok"
+},
+"Diario Oficial": {
+"por": "claude",
+"status": "ok"
+},
+"Dice a qué pregunta responde cada una. No dice cuál es más importante ni escribe datos.": {
+"por": "claude",
+"status": "ok"
+},
+"Dice en qué gasta el Gobierno federal y quién recibe.": {
+"por": "claude",
+"status": "ok"
+},
+"Dice que falta algo que sí está": {
+"por": "claude",
+"status": "ok"
+},
+"Dices que alguien hizo algo, y ninguna de tus piezas lo dice.": {
+"por": "claude",
+"status": "ok"
+},
+"Dices que una cosa causó la otra. ¿Cuál de tus fichas lo demuestra?": {
+"por": "claude",
+"status": "ok"
+},
+"Dices que una cosa causó la otra. ¿Cuál de tus piezas lo demuestra?": {
+"por": "claude",
+"status": "ok"
+},
+"Diputados publica un acta por cada votación, con el nombre y el voto de cada uno.": {
+"por": "claude",
+"status": "ok"
+},
+"Diputados tiene un sitio de proyectos.": {
+"por": "claude",
+"status": "ok"
+},
+"Dirige la salud pública, que en Brasil se llama SUS.": {
+"por": "claude",
+"status": "ok"
+},
+"Documento oficial": {
+"por": "claude",
+"status": "ok"
+},
+"Documento propio": {
+"por": "claude",
+"status": "ok"
+},
+"Documentos de los organismos a cargo del tema: fiscalizaciones, medidas y resoluciones.": {
+"por": "claude",
+"status": "ok"
+},
+"Dos cifras oficiales en vivo: los campamentos de tu comuna y el desempleo del país.": {
+"por": "claude",
+"status": "ok"
+},
+"Dónde busqué": {
+"por": "claude",
+"status": "ok"
+},
+"Dónde estoy buscando": {
+"por": "claude",
+"status": "ok"
+},
+"Dónde parte tu historia cambia lo que se te ofrece después.": {
+"por": "claude",
+"status": "ok"
+},
+"Educación y niñez": {
+"por": "claude",
+"status": "ok"
+},
+"El Congreso no respondió ahora, así que aquí faltan los pasos de tu proyecto. No significa que no existan: vuelve a intentarlo más tarde.": {
+"por": "claude",
+"status": "ok"
+},
+"El Congreso no respondió o no tiene trámites de este proyecto.": {
+"por": "claude",
+"status": "ok"
+},
+"El Congreso publica las votaciones por día, en archivos que se descargan. Están desde 2011.": {
+"por": "claude",
+"status": "ok"
+},
+"El Congreso también discutió estos. Pueden completar tu historia.": {
+"por": "claude",
+"status": "ok"
+},
+"El Gobierno central no tiene un registro obligatorio de grupos de interés. Uno se creó por decreto el 25 de agosto de 2026 y el Congreso lo derogó el 16 de septiembre.": {
+"por": "claude",
+"status": "ok"
+},
+"El Gobierno federal publica en un solo sitio los compromisos de sus autoridades. Es obligatorio desde octubre de 2022.": {
+"por": "claude",
+"status": "ok"
+},
+"El Presidente lo firmó como ley.": {
+"por": "claude",
+"status": "ok"
+},
+"El Presidente pidió apurarlo.": {
+"por": "claude",
+"status": "ok"
+},
+"El Presidente propuso cambios de última hora.": {
+"por": "claude",
+"status": "ok"
+},
+"El Rey Filósofo, tu tutor.": {
+"por": "claude",
+"status": "ok"
+},
+"El Senado bloqueó las consultas automáticas de Clío, así que parte de sus votos los tomamos de la Biblioteca del Congreso.": {
+"por": "claude",
+"status": "ok"
+},
+"El Servicio Electoral publica planillas con los aportes a cada candidatura.": {
+"por": "claude",
+"status": "ok"
+},
+"El análisis.": {
+"por": "claude",
+"status": "ok"
+},
+"El balance": {
+"por": "claude",
+"status": "ok"
+},
+"El balance y las observaciones": {
+"por": "claude",
+"status": "ok"
+},
 "El buscador dice esta fecha, y no pude confirmarla en la página:": {
 "round": 1,
+"status": "ok"
+},
+"El buscador rechazó nuestra visita, así que no comprobamos si se puede buscar por persona. No alcanzamos a revisar el Senado.": {
+"por": "claude",
 "status": "ok"
 },
 "El camino": {
@@ -321,6 +1575,34 @@
 "round": 1,
 "status": "ok"
 },
+"El caso y el total": {
+"por": "claude",
+"status": "ok"
+},
+"El comienzo sale de las fechas que las fuentes dan como inicio. Pesa más un documento oficial, y siempre se ofrecen también los avisos anteriores.": {
+"por": "claude",
+"status": "ok"
+},
+"El cruce": {
+"por": "claude",
+"status": "ok"
+},
+"El cruce,": {
+"por": "claude",
+"status": "ok"
+},
+"El cruce: tres que trabajan en equipo": {
+"por": "claude",
+"status": "ok"
+},
+"El documento me da la prueba.": {
+"por": "claude",
+"status": "ok"
+},
+"El hecho y la sanción": {
+"por": "claude",
+"status": "ok"
+},
 "El hilo que seguí": {
 "round": 1,
 "status": "ok"
@@ -329,36 +1611,376 @@
 "round": 1,
 "status": "ok"
 },
+"El mismo día": {
+"por": "claude",
+"status": "ok"
+},
+"El motivo escrito no menciona tu tema.": {
+"por": "claude",
+"status": "ok"
+},
+"El motor": {
+"por": "claude",
+"status": "ok"
+},
+"El motor busca dos detalles que llamen la atención, y la inteligencia artificial prepara preguntas…": {
+"por": "claude",
+"status": "ok"
+},
+"El motor compara cada frase tuya con tus piezas y le pone una luz. Después, la inteligencia artificial la lee por segunda vez y te muestra sus dudas.": {
+"por": "claude",
+"status": "ok"
+},
+"El motor compara cada frase y después la inteligencia artificial la lee por segunda vez…": {
+"por": "claude",
+"status": "ok"
+},
+"El motor comparó cada frase con tus piezas. Tú decides qué significa y qué cambias.": {
+"por": "claude",
+"status": "ok"
+},
+"El motor determinista": {
+"por": "claude",
+"status": "ok"
+},
+"El motor los puso juntos, pero no sabe si importan ni qué significan. Escríbelo como se lo contarías a un vecino.": {
+"por": "claude",
+"status": "ok"
+},
+"El motor no sabe qué une a estas dos. Tú las pusiste juntas: ¿qué ves?": {
+"por": "claude",
+"status": "ok"
+},
+"El motor pone una luz a cada frase, la inteligencia artificial te muestra sus dudas y tú resuelves.": {
+"por": "claude",
+"status": "ok"
+},
+"El motor propone": {
+"por": "claude",
+"status": "ok"
+},
+"El motor reunió estas piezas y copió sus frases tal cual. No sabe cuál importa en tu caso: eso lo decides tú.": {
+"por": "claude",
+"status": "ok"
+},
+"El motor revisa tu texto…": {
+"por": "claude",
+"status": "ok"
+},
+"El navegador no dejó pegar con el botón. Mantén el dedo apretado en el cuadro y elige «Pegar».": {
+"por": "claude",
+"status": "ok"
+},
+"El número dice cuántas fuentes elegiste para cada pregunta. Falta la pieza más importante: tu conclusión.": {
+"por": "claude",
+"status": "ok"
+},
+"El número o el sentido no calza con tu pieza.": {
+"por": "claude",
+"status": "ok"
+},
+"El patrimonio y los intereses que declara cada autoridad.": {
+"por": "claude",
+"status": "ok"
+},
+"El portal no respondió el día de la revisión, así que no confirmamos hasta qué año llegan.": {
+"por": "claude",
+"status": "ok"
+},
+"El programa": {
+"por": "claude",
+"status": "ok"
+},
+"El programa arma la mesa.": {
+"por": "claude",
+"status": "ok"
+},
+"El programa compara y la IA solo apunta a qué hecho mirar. Puede equivocarse: abre la fuente antes de decidir.": {
+"por": "claude",
+"status": "ok"
+},
+"El programa te entrevista.": {
+"por": "claude",
+"status": "ok"
+},
+"El puzzle": {
+"por": "claude",
+"status": "ok"
+},
+"El registro abierto de lobby llega con semanas de retraso: todavía no trae reuniones posteriores al comienzo del problema. Puede haberlas.": {
+"por": "claude",
+"status": "ok"
+},
+"El registro abierto no trae pasos posteriores. No significa que el proyecto esté detenido: puede haber avances que esta fuente no tiene.": {
+"por": "claude",
+"status": "ok"
+},
+"El registro de esta reunión no menciona el problema. Eso no prueba que lo hablaran, ni que no lo hablaran.": {
+"por": "claude",
+"status": "ok"
+},
+"El registro de lobby llega con semanas de retraso.": {
+"por": "claude",
+"status": "ok"
+},
+"El registro de lobby no respondió ahora, así que aquí pueden faltar reuniones. Vuelve a intentarlo más tarde.": {
+"por": "claude",
+"status": "ok"
+},
+"El registro de lobby no respondió ahora. Muestro la copia que Clío guardó el": {
+"por": "claude",
+"status": "ok"
+},
 "El registro de lobby no respondió.": {
 "round": 1,
+"status": "ok"
+},
+"El registro de pagos del Estado no respondió ahora. Aquí pueden faltar datos.": {
+"por": "claude",
+"status": "ok"
+},
+"El registro no menciona el problema.": {
+"por": "claude",
+"status": "ok"
+},
+"El registro oficial de lobby llega con semanas de retraso. Puede haber reuniones que todavía no aparecen.": {
+"por": "claude",
+"status": "ok"
+},
+"El resumen": {
+"por": "claude",
+"status": "ok"
+},
+"El rompecabezas armado": {
+"por": "claude",
+"status": "ok"
+},
+"El tema dice dónde": {
+"por": "claude",
 "status": "ok"
 },
 "El tema en general": {
 "round": 1,
 "status": "ok"
 },
+"El texto o la imagen para compartir": {
+"por": "claude",
+"status": "ok"
+},
+"El tipo de puzzle dice qué se busca": {
+"por": "claude",
+"status": "ok"
+},
+"El tipo de puzzle dice qué se pregunta": {
+"por": "claude",
+"status": "ok"
+},
+"El video": {
+"por": "claude",
+"status": "ok"
+},
+"Elegida": {
+"por": "claude",
+"status": "ok"
+},
+"Elegir": {
+"por": "claude",
+"status": "ok"
+},
+"Elegir mi pregunta →": {
+"por": "claude",
+"status": "ok"
+},
+"Elige de esa lista. Nunca escribe un dato.": {
+"por": "claude",
+"status": "ok"
+},
+"Elige de qué época leer": {
+"por": "claude",
+"status": "ok"
+},
+"Elige la pregunta que más te interesa.": {
+"por": "claude",
+"status": "ok"
+},
 "Elige la que más te interese comprobar. Son sospechas, no hechos: vamos a ponerla a prueba, también a descartarla.": {
 "round": 1,
+"status": "ok"
+},
+"Elige la respuesta que te haga más sentido. Es tu hipótesis: vamos a ponerla a prueba, también a descartarla.": {
+"por": "claude",
+"status": "ok"
+},
+"Elige las fichas que te llamen la atención.": {
+"por": "claude",
+"status": "ok"
+},
+"Elige las piezas que te llamen la atención.": {
+"por": "claude",
 "status": "ok"
 },
 "Elige un camino. Después puedes volver y probar otro.": {
 "round": 1,
 "status": "ok"
 },
+"Elige una o varias. Míralas hacia el lado: primero van las oficiales.": {
+"por": "claude",
+"status": "ok"
+},
+"Elige una o varias. Primero van las fuentes oficiales.": {
+"por": "claude",
+"status": "ok"
+},
+"Elige una o varias. Van en orden de fecha.": {
+"por": "claude",
+"status": "ok"
+},
 "Elige una pregunta o escribe la tuya, con tus palabras.": {
 "round": 1,
+"status": "ok"
+},
+"Elige una. Van en orden de fecha.": {
+"por": "claude",
+"status": "ok"
+},
+"Elige una. Van en orden de fecha. Míralas hacia el lado.": {
+"por": "claude",
+"status": "ok"
+},
+"Eliges cómo investigar.": {
+"por": "claude",
+"status": "ok"
+},
+"Eliges el cruce, cambias la pregunta y resuelves si lo publicas.": {
+"por": "claude",
+"status": "ok"
+},
+"Eliges la fuente y las palabras. Cada resultado trae su fecha, su enlace y su límite.": {
+"por": "claude",
+"status": "ok"
+},
+"Eliges una pregunta o escribes la tuya, y resuelves si lo publicas.": {
+"por": "claude",
+"status": "ok"
+},
+"Eliges, concluyes y decides qué publicar.": {
+"por": "claude",
+"status": "ok"
+},
+"Eliges, dudas o lo escribes con tus palabras. Nadie decide por ti.": {
+"por": "claude",
+"status": "ok"
+},
+"Eliges, lo escribes con tus palabras o dices que todavía no lo sabes. No hay respuestas correctas.": {
+"por": "claude",
+"status": "ok"
+},
+"Eliges, ordenas y dices qué ves. Para eso eres mejor que una máquina.": {
+"por": "claude",
+"status": "ok"
+},
+"Eliges, unes y sospechas. Para eso eres mejor que una máquina.": {
+"por": "claude",
+"status": "ok"
+},
+"Eligiendo lo que más puede interesar…": {
+"por": "claude",
+"status": "ok"
+},
+"Empezar": {
+"por": "claude",
+"status": "ok"
+},
+"Empezar a leer →": {
+"por": "claude",
 "status": "ok"
 },
 "Empezar de nuevo": {
 "round": 1,
 "status": "ok"
 },
+"Empleo, precios, población y seguridad, desde los boletines más recientes.": {
+"por": "claude",
+"status": "ok"
+},
+"Empresa o institución": {
+"por": "claude",
+"status": "ok"
+},
+"Empresas u organismos (hasta dos, separados por comas)": {
+"por": "claude",
+"status": "ok"
+},
+"En 2023, el Consejo de Transparencia dio la razón a una persona que había pedido la lista completa.": {
+"por": "claude",
+"status": "ok"
+},
+"En algunas compras, como las de Cenabast, el registro no muestra quién recibe el pago.": {
+"por": "claude",
+"status": "ok"
+},
 "En contra: {0}": {
 "round": 1,
 "status": "ok"
 },
+"En duda": {
+"por": "claude",
+"status": "ok"
+},
+"En duda:": {
+"por": "claude",
+"status": "ok"
+},
+"En el puzzle eliges cómo se relaciona cada pieza con la anterior. Clío escribe el texto respetando tu orden y tus uniones.": {
+"por": "claude",
+"status": "ok"
+},
+"En la portada de Presupuesto Abierto no encontramos una búsqueda por quien recibe el dinero.": {
+"por": "claude",
+"status": "ok"
+},
 "En mis redes": {
 "round": 1,
+"status": "ok"
+},
+"En parte.": {
+"por": "claude",
+"status": "ok"
+},
+"En prueba. Clío ya busca sola en la prensa y en los sitios oficiales de este país. Todavía no consulta sus reuniones con autoridades, sus sanciones ni la historia de sus leyes.": {
+"por": "claude",
+"status": "ok"
+},
+"En prueba. Clío ya busca sola en la prensa, en los sitios oficiales y en el registro nacional de contratos de Brasil. Las fuentes vienen en portugués y así te las muestra. Todavía no consulta reuniones con autoridades ni sanciones.": {
+"por": "claude",
+"status": "ok"
+},
+"En qué coinciden tus hechos, en qué se contradicen, qué falta y qué buscar después. También te dice si tu conclusión va más lejos que tus pruebas.": {
+"por": "claude",
+"status": "ok"
+},
+"En qué etapa está, según esta fuente:": {
+"por": "claude",
+"status": "ok"
+},
+"En qué parte vas": {
+"por": "claude",
+"status": "ok"
+},
+"En tu hilo falta la respuesta de la parte señalada, y está en la mesa.": {
+"por": "claude",
+"status": "ok"
+},
+"En tu puzzle falta la respuesta de la parte señalada, y está en la mesa.": {
+"por": "claude",
+"status": "ok"
+},
+"En tu puzzle falta la respuesta de la parte señalada, y está entre las opciones que no elegiste.": {
+"por": "claude",
+"status": "ok"
+},
+"En un par de minutos revisa registros públicos, documentos, estudios y prensa que hoy están repartidos en decenas de sitios.": {
+"por": "claude",
 "status": "ok"
 },
 "Encontré datos sobre tu tema, pero no alcanzan para sacar una conclusión con respaldo. Míralos abajo.": {
@@ -369,30 +1991,228 @@
 "round": 1,
 "status": "ok"
 },
+"Encontré otros proyectos sobre lo mismo. Ninguno registra votaciones.": {
+"por": "claude",
+"status": "ok"
+},
+"Encontró algo que mirar:": {
+"por": "claude",
+"status": "ok"
+},
+"Encuentra los dos detalles que llaman la atención al ponerlos juntos: una meta y su resultado, un pago y lo que se hizo, lo que alguien dijo y lo que quedó anotado.": {
+"por": "claude",
+"status": "ok"
+},
+"Enfoques revisados: {0} de {1}": {
+"por": "claude",
+"status": "ok"
+},
+"Enlace a la página o al documento": {
+"por": "claude",
+"status": "ok"
+},
 "Entender tu pregunta": {
 "round": 1,
+"status": "ok"
+},
+"Entiende el lenguaje, relaciona y sugiere.": {
+"por": "claude",
+"status": "ok"
+},
+"Entiende tu inquietud": {
+"por": "claude",
 "status": "ok"
 },
 "Entiendo que te preocupa esto": {
 "round": 2,
 "status": "ok"
 },
+"Entre los dos": {
+"por": "claude",
+"status": "ok"
+},
+"Entre los dos pasaron:": {
+"por": "claude",
+"status": "ok"
+},
 "Entre medio": {
-"candidate": "Entre meio",
-"es": "Entre medio",
-"problem": "certificador: Target language is Portuguese, not English. 'Entre medio' is not standard Spanish (should be 'A medio' or 'Entre medias' depending on context, but 'Entre medio' is a common error). The candidate 'Entr",
-"status": "review"
+"por": "claude",
+"status": "ok"
+},
+"Entre una pieza y otra, elige cómo se relacionan.": {
+"por": "claude",
+"status": "ok"
+},
+"Enviar este aviso": {
+"por": "claude",
+"status": "ok"
+},
+"Enviar mis respuestas": {
+"por": "claude",
+"status": "ok"
+},
+"Eres parte de un equipo de tres": {
+"por": "claude",
+"status": "ok"
 },
 "Es algo que no ha salido en la prensa": {
 "round": 1,
+"status": "ok"
+},
+"Es el titular original. Abre la página para leer el resto.": {
+"por": "claude",
+"status": "ok"
+},
+"Es el titular. Abre el original para leer el resto.": {
+"por": "claude",
+"status": "ok"
+},
+"Es la corte más alta del país. Publica sus fallos.": {
+"por": "claude",
+"status": "ok"
+},
+"Es la parte que nadie más puede hacer.": {
+"por": "claude",
+"status": "ok"
+},
+"Es la pieza que falta. Con ella y tus fuentes, Clío arma el texto que después vas a poder publicar.": {
+"por": "claude",
+"status": "ok"
+},
+"Es la respuesta de la autoridad nombrada en estas piezas.": {
+"por": "claude",
+"status": "ok"
+},
+"Es largo: se guardará en varias partes, sin cortar frases. Partes: {0}": {
+"por": "claude",
+"status": "ok"
+},
+"Es muy largo. Deja solo la parte que responde tu pregunta.": {
+"por": "claude",
 "status": "ok"
 },
 "Es otro caso": {
 "round": 2,
 "status": "ok"
 },
+"Es otro proyecto sobre el mismo tema. El registro no dice si uno reemplazó al otro.": {
+"por": "claude",
+"status": "ok"
+},
+"Es un programa de reglas fijas, como una calculadora: con los mismos datos, da siempre el mismo resultado.": {
+"por": "claude",
+"status": "ok"
+},
+"Es una cita textual de la fuente": {
+"por": "claude",
+"status": "ok"
+},
+"Es una noticia de una universidad, no un estudio. Puede llevarte a quien investigó.": {
+"por": "claude",
+"status": "ok"
+},
+"Escribe con tus palabras qué imagen ves.": {
+"por": "claude",
+"status": "ok"
+},
+"Escribe ese choque en una frase clara y propone tres preguntas.": {
+"por": "claude",
+"status": "ok"
+},
+"Escribe primero qué imagen ves.": {
+"por": "claude",
+"status": "ok"
+},
+"Escribe primero qué ves al juntar las fichas.": {
+"por": "claude",
+"status": "ok"
+},
+"Escribe primero qué ves al juntarlas.": {
+"por": "claude",
+"status": "ok"
+},
+"Escribe primero tu conclusión.": {
+"por": "claude",
+"status": "ok"
+},
+"Escribe qué ves y una pregunta, con al menos unas palabras cada una.": {
+"por": "claude",
+"status": "ok"
+},
+"Escribe tu hipótesis o tu conclusión, y Clío comparará cada frase con tus hechos.": {
+"por": "claude",
+"status": "ok"
+},
+"Escribe tu idea": {
+"por": "claude",
+"status": "ok"
+},
+"Escribes lo que concluyes y Clío lo compara con tus piezas, frase por frase. Así se ve:": {
+"por": "claude",
+"status": "ok"
+},
+"Escribes qué ves": {
+"por": "claude",
+"status": "ok"
+},
+"Escribir mi conclusión": {
+"por": "claude",
+"status": "ok"
+},
+"Escribirlo de nuevo": {
+"por": "claude",
+"status": "ok"
+},
+"Escribiste una palabra que tus fichas no dicen. Unos cargos o una denuncia no significan que alguien sea culpable.": {
+"por": "claude",
+"status": "ok"
+},
+"Escribiste una palabra que tus piezas no dicen. Unos cargos o una denuncia no significan que alguien sea culpable.": {
+"por": "claude",
+"status": "ok"
+},
+"Escríbelo como se lo dirías a un amigo. Clío no te dará la razón ni te la quitará: te dirá cómo comprobarlo.": {
+"por": "claude",
+"status": "ok"
+},
+"Escuchar este lado no es darle la razón. Busca algo que lo ponga a prueba.": {
+"por": "claude",
+"status": "ok"
+},
+"Escuchar este lado no es darle la razón. Busca en la mesa algo que lo ponga a prueba.": {
+"por": "claude",
+"status": "ok"
+},
+"Escuchaste también a la parte señalada.": {
+"por": "claude",
+"status": "ok"
+},
+"Ese enlace no está completo: tiene que empezar con https://": {
+"por": "claude",
+"status": "ok"
+},
+"Eso no prueba que no hiciera nada, pero es una buena pregunta.": {
+"por": "claude",
+"status": "ok"
+},
 "Eso no prueba que no pase. Puede ser algo de tu barrio o de tu comuna que la prensa no ha contado. Cambia las palabras o ponla a prueba en los registros públicos.": {
 "round": 1,
+"status": "ok"
+},
+"Eso no prueba que no pase. Puede ser algo de tu barrio o de tu comuna que la prensa no ha contado. Cambia las palabras o ponla a prueba más abajo.": {
+"por": "claude",
+"status": "ok"
+},
+"Eso no prueba que no reciban plata pública.": {
+"por": "claude",
+"status": "ok"
+},
+"Eso no prueba que no se publicara nada: el buscador no tiene todas las noticias antiguas.": {
+"por": "claude",
+"status": "ok"
+},
+"España": {
+"por": "claude",
 "status": "ok"
 },
 "Esta es la fecha en que se publicó:": {
@@ -403,12 +2223,160 @@
 "round": 1,
 "status": "ok"
 },
+"Esta fecha no calza": {
+"por": "claude",
+"status": "ok"
+},
 "Esta fuente no lo da por seguro: usa palabras como «presunto» o «habría». Cuida que se note cuando lo cuentes.": {
 "round": 3,
 "status": "ok"
 },
+"Esta investigación está guardada": {
+"por": "claude",
+"status": "ok"
+},
+"Esta palabra no deja espacio a excepciones. ¿Tus fichas alcanzan para decirla?": {
+"por": "claude",
+"status": "ok"
+},
+"Esta palabra no deja espacio a excepciones. ¿Tus piezas alcanzan para decirla?": {
+"por": "claude",
+"status": "ok"
+},
+"Esta pieza la pones tú": {
+"por": "claude",
+"status": "ok"
+},
+"Esta pieza no estaba en tu puzzle.": {
+"por": "claude",
+"status": "ok"
+},
+"Esta pieza quedó en la mesa": {
+"por": "claude",
+"status": "ok"
+},
+"Esta pieza quedó sin elegir": {
+"por": "claude",
+"status": "ok"
+},
+"Esta vez no hay dos datos que valga la pena juntar. Prefiero decírtelo antes que forzarlo.": {
+"por": "claude",
+"status": "ok"
+},
+"Estadísticas oficiales": {
+"por": "claude",
+"status": "ok"
+},
+"Estas dos piezas se tocan. ¿Qué ves tú?": {
+"por": "claude",
+"status": "ok"
+},
+"Estas explicaciones compiten. Ninguna está probada.": {
+"por": "claude",
+"status": "ok"
+},
+"Estas fichas de otras fuentes pueden servirte. Decide tú si la confirman o la contradicen.": {
+"por": "claude",
+"status": "ok"
+},
+"Estas piezas de otras fuentes pueden servirte. Decide tú si la confirman o la contradicen.": {
+"por": "claude",
+"status": "ok"
+},
+"Estas piezas no calzan": {
+"por": "claude",
+"status": "ok"
+},
+"Estas piezas nombran a una autoridad y no encontré qué respondió. Búscalo antes de contarlo: falta escuchar un lado.": {
+"por": "claude",
+"status": "ok"
+},
+"Estas preguntas quedaron abiertas. Si tienes una fuente que las responda, puedes seguir desde aquí.": {
+"por": "claude",
+"status": "ok"
+},
+"Estas son las preguntas de tu investigación rápida. Quita las que ya no te sirvan y agrega las que quieras profundizar.": {
+"por": "claude",
+"status": "ok"
+},
+"Estas son las preguntas que intenta responder:": {
+"por": "claude",
+"status": "ok"
+},
+"Estas son sus preguntas. La de estudios aparece solo si encontré uno:": {
+"por": "claude",
+"status": "ok"
+},
+"Este análisis es de una versión anterior de Clío. Pídelo de nuevo y verás cada frase con su luz.": {
+"por": "claude",
+"status": "ok"
+},
+"Este cruce es tuyo": {
+"por": "claude",
+"status": "ok"
+},
+"Este no llegó a votarse, pero estos sobre lo mismo sí.": {
+"por": "claude",
+"status": "ok"
+},
+"Este número no aparece en ninguna de tus fichas. ¿De dónde salió?": {
+"por": "claude",
+"status": "ok"
+},
+"Este número no aparece en ninguna de tus piezas. ¿De dónde salió?": {
+"por": "claude",
+"status": "ok"
+},
+"Este proyecto entró el": {
+"por": "claude",
+"status": "ok"
+},
+"Este registro se busca por el nombre de la empresa o de la faena, no por el río o la comuna.": {
+"por": "claude",
+"status": "ok"
+},
+"Esto acusa a alguien, y ninguna de tus fuentes lo dice. Cámbialo para poder copiarlo.": {
+"por": "claude",
+"status": "ok"
+},
+"Esto acusa a alguien, y ninguna de tus piezas lo dice. Cámbialo para poder copiarlo.": {
+"por": "claude",
+"status": "ok"
+},
+"Esto aparece al juntarlas": {
+"por": "claude",
+"status": "ok"
+},
+"Esto cree quien investigó. No está probado. ¿Te convence? Anota por qué: quedará en tu cuaderno.": {
+"por": "claude",
+"status": "ok"
+},
+"Esto encontré. Mira si te da la razón o no.": {
+"por": "claude",
+"status": "ok"
+},
+"Esto es lo más importante que dejan los datos. Todavía no tiene respuesta.": {
+"por": "claude",
+"status": "ok"
+},
+"Esto es lo que dice la ley. No medimos cuánto demoran de verdad.": {
+"por": "claude",
+"status": "ok"
+},
 "Esto es lo que encontraron las fuentes, sin conclusiones.": {
 "round": 1,
+"status": "ok"
+},
+"Esto es lo que encontré entre medio:": {
+"por": "claude",
+"status": "ok"
+},
+"Esto es lo que entendí. Si algo está mal, corrígelo: de aquí dependen las fuentes.": {
+"por": "claude",
+"status": "ok"
+},
+"Esto es lo que vas a firmar. Léelo y cámbialo si quieres. Después lo revisa el equipo completo.": {
+"por": "claude",
 "status": "ok"
 },
 "Esto es lo que ya había encontrado. Todavía no lo comparé ni lo comprobé.": {
@@ -419,15 +2387,229 @@
 "round": 1,
 "status": "ok"
 },
+"Esto está mal": {
+"por": "claude",
+"status": "ok"
+},
 "Esto está pasando, según la prensa. Investigar un caso concreto da mejores respuestas.": {
 "round": 1,
 "status": "ok"
 },
+"Esto se contradice": {
+"por": "claude",
+"status": "ok"
+},
+"Estos dos detalles llaman la atención. ¿Qué ves tú?": {
+"por": "claude",
+"status": "ok"
+},
+"Estos se parecen a lo que buscas. Elige uno.": {
+"por": "claude",
+"status": "ok"
+},
+"Estos son los ingredientes. Léelos y pon en tu hilo los que te llamen la atención. No hace falta usarlos todos.": {
+"por": "claude",
+"status": "ok"
+},
+"Está en un sitio oficial, se puede buscar y no pide tus datos.": {
+"por": "claude",
+"status": "ok"
+},
+"Está, pero repartido, incompleto, en archivos sueltos o a cambio de tus datos.": {
+"por": "claude",
+"status": "ok"
+},
+"Están guardadas solo en este equipo. Si inicias sesión, quedan también en tu cuenta.": {
+"por": "claude",
+"status": "ok"
+},
+"Están pensados para programas. No comprobamos si además hay un buscador sencillo.": {
+"por": "claude",
+"status": "ok"
+},
+"Evaluación ex post del Congreso:": {
+"por": "claude",
+"status": "ok"
+},
+"Evaluar mi investigación": {
+"por": "claude",
+"status": "ok"
+},
+"Evaluar otra vez": {
+"por": "claude",
+"status": "ok"
+},
+"Evalúa tu trabajo, no a las personas del caso. Son cuatro cuadros:": {
+"por": "claude",
+"status": "ok"
+},
+"Evalúa tu trabajo, no a las personas del caso. Úsalo para mejorarlo antes de compartir.": {
+"por": "claude",
+"status": "ok"
+},
+"Falta pegar o escribir lo que encontraste.": {
+"por": "claude",
+"status": "ok"
+},
+"Falta tu conclusión. Escribe qué ves al mirar tus piezas juntas: sin eso no hay nada que contar.": {
+"por": "claude",
+"status": "ok"
+},
+"Falta:": {
+"por": "claude",
+"status": "ok"
+},
+"Familias": {
+"por": "claude",
+"status": "ok"
+},
+"Fichas:": {
+"por": "claude",
+"status": "ok"
+},
+"Fija las tarifas de la luz y controla a las distribuidoras.": {
+"por": "claude",
+"status": "ok"
+},
+"Firmantes:": {
+"por": "claude",
+"status": "ok"
+},
+"Fiscaliza a los seguros privados de salud.": {
+"por": "claude",
+"status": "ok"
+},
+"Fiscaliza el ambiente y multa a las empresas.": {
+"por": "claude",
+"status": "ok"
+},
+"Fiscaliza las minas y sus represas.": {
+"por": "claude",
+"status": "ok"
+},
+"Formalización": {
+"por": "claude",
+"status": "ok"
+},
+"Frase": {
+"por": "claude",
+"status": "ok"
+},
+"Frase exacta": {
+"por": "claude",
+"status": "ok"
+},
+"Frase por frase": {
+"por": "claude",
+"status": "ok"
+},
+"Frases que no se entienden": {
+"por": "claude",
+"status": "ok"
+},
+"Fuente": {
+"por": "claude",
+"status": "ok"
+},
+"Fuente oficial": {
+"por": "claude",
+"status": "ok"
+},
+"Fuente oficial: registro público": {
+"por": "claude",
+"status": "ok"
+},
+"Fuente: Dirección de Presupuestos, Presupuesto Abierto. Solo incluye al gobierno central.": {
+"por": "claude",
+"status": "ok"
+},
+"Fuente: {0}": {
+"por": "claude",
+"status": "ok"
+},
+"Fuentes en tensión": {
+"por": "claude",
+"status": "ok"
+},
+"Fuentes oficiales": {
+"por": "claude",
+"status": "ok"
+},
+"Fuentes oficiales:": {
+"por": "claude",
+"status": "ok"
+},
+"Fuentes propias de este puzzle": {
+"por": "claude",
+"status": "ok"
+},
+"Fácil": {
+"por": "claude",
+"status": "ok"
+},
+"Fíjate en la cifra, en la fecha y en comparación con qué.": {
+"por": "claude",
+"status": "ok"
+},
+"Fíjate en quién, cuánto, cuándo y si ya ocurrió.": {
+"por": "claude",
+"status": "ok"
+},
+"Gobierno del estado.": {
+"por": "claude",
+"status": "ok"
+},
+"Gracias, lo vamos a revisar.": {
+"por": "claude",
+"status": "ok"
+},
+"Gracias. Tu respuesta ayuda a decidir qué arreglamos primero.": {
+"por": "claude",
+"status": "ok"
+},
+"Gris": {
+"por": "claude",
+"status": "ok"
+},
+"Guarda las leyes federales y publica los anuncios del Presidente.": {
+"por": "claude",
+"status": "ok"
+},
 "Guarda las sanciones ambientales que quedaron firmes. Dice si hubo problemas antes.": {
-"candidate": "Guarda as sanções ambientais que ficaram firmes. Indica se houve problemas antes.",
-"es": "Guarda las sanciones ambientales que quedaron firmes. Dice si hubo problemas antes.",
-"problem": "certificador: Language mismatch: Source is Spanish, Candidate is Portuguese.",
-"status": "review"
+"por": "claude",
+"status": "ok"
+},
+"Guardar en mi cuaderno": {
+"por": "claude",
+"status": "ok"
+},
+"Guardar y buscar fuentes": {
+"por": "claude",
+"status": "ok"
+},
+"Guardar y elegirla": {
+"por": "claude",
+"status": "ok"
+},
+"Guardar y poner en mi puzzle": {
+"por": "claude",
+"status": "ok"
+},
+"Hacer una imagen con esto": {
+"por": "claude",
+"status": "ok"
+},
+"Hacer una publicación con esto": {
+"por": "claude",
+"status": "ok"
+},
+"Hacienda publica información sobre las empresas que no pueden contratar con el Estado.": {
+"por": "claude",
+"status": "ok"
+},
+"Hallazgo": {
+"por": "claude",
+"status": "ok"
 },
 "Hay datos a favor y en contra.": {
 "round": 1,
@@ -435,6 +2617,10 @@
 },
 "Hay datos en los dos sentidos": {
 "round": 1,
+"status": "ok"
+},
+"Hay investigaciones guardadas con una cuenta en este equipo. Si es tuya, inicia sesión para verlas.": {
+"por": "claude",
 "status": "ok"
 },
 "Hay más audiencias de las que revisé.": {
@@ -449,6 +2635,70 @@
 "round": 1,
 "status": "ok"
 },
+"Hay otro proyecto sobre lo mismo que sí avanzó. Seguirlo puede completar tu historia.": {
+"por": "claude",
+"status": "ok"
+},
+"Hay plazo": {
+"por": "claude",
+"status": "ok"
+},
+"Hay que buscar dos veces y sumar por tu cuenta.": {
+"por": "claude",
+"status": "ok"
+},
+"Hay que saber qué día se votó. No revisamos el Senado.": {
+"por": "claude",
+"status": "ok"
+},
+"Hay tres clases de fuente: oficiales, investigación y noticias. Siempre busco en las tres y te digo si alguna no trajo nada.": {
+"por": "claude",
+"status": "ok"
+},
+"Hay un registro obligatorio de audiencias, viajes y donativos. Se busca por nombre de la autoridad o de quien pidió la reunión.": {
+"por": "claude",
+"status": "ok"
+},
+"Hay un registro público y gratuito de empleadores con sanciones laborales.": {
+"por": "claude",
+"status": "ok"
+},
+"Haz una investigación a fondo": {
+"por": "claude",
+"status": "ok"
+},
+"Hechos a favor:": {
+"por": "claude",
+"status": "ok"
+},
+"Hechos en contra:": {
+"por": "claude",
+"status": "ok"
+},
+"Hoy es la Ley": {
+"por": "claude",
+"status": "ok"
+},
+"Hubo tiempo para actuar": {
+"por": "claude",
+"status": "ok"
+},
+"Hueco": {
+"por": "claude",
+"status": "ok"
+},
+"Incluye al menos un estudio, no solo noticias.": {
+"por": "claude",
+"status": "ok"
+},
+"Incluyes un estudio, no solo noticias.": {
+"por": "claude",
+"status": "ok"
+},
+"Indicaciones, si quieres": {
+"por": "claude",
+"status": "ok"
+},
 "InfoLobby": {
 "round": 1,
 "status": "ok"
@@ -457,52 +2707,432 @@
 "round": 1,
 "status": "ok"
 },
+"Insignias por investigar bien.": {
+"por": "claude",
+"status": "ok"
+},
+"Instituto público que estudia la economía y las políticas del Gobierno.": {
+"por": "claude",
+"status": "ok"
+},
+"Instituto público que investiga en salud y produce vacunas.": {
+"por": "claude",
+"status": "ok"
+},
+"Instituto que mide la deforestación de la Amazonía.": {
+"por": "claude",
+"status": "ok"
+},
+"Integrantes:": {
+"por": "claude",
+"status": "ok"
+},
+"Investiga delitos federales y defiende derechos colectivos.": {
+"por": "claude",
+"status": "ok"
+},
 "Investiga el tema en general": {
 "round": 2,
+"status": "ok"
+},
+"Investiga los delitos en ese estado.": {
+"por": "claude",
+"status": "ok"
+},
+"Investigaciones a fondo": {
+"por": "claude",
+"status": "ok"
+},
+"Investigaciones que midieron o analizaron el problema.": {
+"por": "claude",
+"status": "ok"
+},
+"Investigaciones rápidas": {
+"por": "claude",
+"status": "ok"
+},
+"Investigación": {
+"por": "claude",
+"status": "ok"
+},
+"Investigación a fondo": {
+"por": "claude",
+"status": "ok"
+},
+"Investigación a fondo, a tu ritmo": {
+"por": "claude",
+"status": "ok"
+},
+"Investigación pública · en prueba": {
+"por": "claude",
+"status": "ok"
+},
+"Investigación rápida, paso a paso": {
+"por": "claude",
+"status": "ok"
+},
+"Investigación:": {
+"por": "claude",
+"status": "ok"
+},
+"Investigar con Clío": {
+"por": "claude",
+"status": "ok"
+},
+"Investigar esta también": {
+"por": "claude",
 "status": "ok"
 },
 "Investigar este caso": {
 "round": 1,
 "status": "ok"
 },
+"Investigar este tema": {
+"por": "claude",
+"status": "ok"
+},
+"Ir": {
+"por": "claude",
+"status": "ok"
+},
+"Ir a un mes": {
+"por": "claude",
+"status": "ok"
+},
+"Ir pregunta por pregunta": {
+"por": "claude",
+"status": "ok"
+},
+"Juicio o acusación": {
+"por": "claude",
+"status": "ok"
+},
+"Junta noticias, documentos oficiales, reuniones de lobby y estudios, y te muestra lo que no calza.": {
+"por": "claude",
+"status": "ok"
+},
+"Juntando las piezas…": {
+"por": "claude",
+"status": "ok"
+},
+"Juntando los datos…": {
+"por": "claude",
+"status": "ok"
+},
+"Juntar dos datos": {
+"por": "claude",
+"status": "ok"
+},
 "Juntar las piezas y comprobarlas": {
 "round": 1,
+"status": "ok"
+},
+"La Biblioteca del Congreso publica cómo votó cada senador en la sala.": {
+"por": "claude",
+"status": "ok"
+},
+"La Biblioteca del Congreso reúne la historia de cada ley, con sus debates e informes.": {
+"por": "claude",
+"status": "ok"
+},
+"La Biblioteca del Congreso, que publica las votaciones del Senado, no respondió. La Cámara no registra ninguna. Vuelve a intentarlo más tarde: no puedo decirte que no haya.": {
+"por": "claude",
+"status": "ok"
+},
+"La Cámara no respondió ahora. Muestro la ficha guardada de este proyecto, que no incluye votaciones: vuelve a intentarlo más tarde para saber si se votó.": {
+"por": "claude",
+"status": "ok"
+},
+"La Cámara no respondió ahora: muestro la última copia guardada. Puede faltar lo más reciente.": {
+"por": "claude",
+"status": "ok"
+},
+"La Cámara publica el voto de cada diputado en cada proyecto. El Senado publica los suyos aparte.": {
+"por": "claude",
+"status": "ok"
+},
+"La Cámara y el Senado no se pusieron de acuerdo y buscaron un texto común.": {
+"por": "claude",
+"status": "ok"
+},
+"La Cámara y el Senado ofrecen sus votaciones como datos abiertos, y en el Senado se pueden pedir por senador.": {
+"por": "claude",
+"status": "ok"
+},
+"La Cámara y la Biblioteca del Congreso no registran votaciones de este proyecto. Las del Senado están publicadas desde 2004, así que las anteriores pueden faltar.": {
+"por": "claude",
+"status": "ok"
+},
+"La Dirección de Presupuestos publica cada pago que registra el gobierno central: quién paga, a quién y por qué. Recibir plata del Estado es legal.": {
+"por": "claude",
+"status": "ok"
+},
+"La IA entiende tu inquietud.": {
+"por": "claude",
+"status": "ok"
+},
+"La IA entiende tu pregunta.": {
+"por": "claude",
+"status": "ok"
+},
+"La IA no pudo escribirlo ahora. Puedes escribirlo tú aquí abajo, o intentar en un rato.": {
+"por": "claude",
 "status": "ok"
 },
 "La IA no pudo responder ahora.": {
 "round": 1,
 "status": "ok"
 },
+"La IA no respondió, así que esta vez ordené las piezas por palabras y por fecha. Puede haber alguna menos útil.": {
+"por": "claude",
+"status": "ok"
+},
+"La IA no respondió, así que estas respuestas sirven para cualquier tema. Escribe la tuya si quieres algo más preciso.": {
+"por": "claude",
+"status": "ok"
+},
+"La IA no respondió, así que este balance sale solo de reglas fijas.": {
+"por": "claude",
+"status": "ok"
+},
+"La IA no respondió, así que repartí las noticias por palabras y por fecha. Puede haber alguna en una pregunta que no es.": {
+"por": "claude",
+"status": "ok"
+},
+"La IA no respondió. Prueba de nuevo en un minuto.": {
+"por": "claude",
+"status": "ok"
+},
+"La IA ordena tu texto y, aparte, lo evalúa.": {
+"por": "claude",
+"status": "ok"
+},
+"La IA reparte las noticias.": {
+"por": "claude",
+"status": "ok"
+},
+"La IA señala las que mejor responden.": {
+"por": "claude",
+"status": "ok"
+},
+"La Justicia Electoral muestra, por cada candidatura, quién donó y en qué se gastó.": {
+"por": "claude",
+"status": "ok"
+},
+"La base de datos": {
+"por": "claude",
+"status": "ok"
+},
+"La cuenta sale con los números de tu pieza:": {
+"por": "claude",
+"status": "ok"
+},
+"La explicación": {
+"por": "claude",
+"status": "ok"
+},
 "La fecha": {
-"candidate": "A data",
-"es": "La fecha",
-"problem": "certificador: Language mismatch: Source is Spanish, Candidate is Portuguese.",
-"status": "review"
+"por": "claude",
+"status": "ok"
 },
 "La fecha está escrita en la frase:": {
-"candidate": "A data está escrita na frase:",
-"es": "La fecha está escrita en la frase:",
-"problem": "certificador: Language mismatch: Source is Spanish, Candidate is Portuguese.",
-"status": "review"
+"por": "claude",
+"status": "ok"
+},
+"La fecha está mal": {
+"por": "claude",
+"status": "ok"
+},
+"La fuente": {
+"por": "claude",
+"status": "ok"
 },
 "La fuente no lo da por seguro. No pierdas esta palabra:": {
-"candidate": "A fonte não tem certeza. Não perca esta palavra:",
-"es": "La fuente no lo da por seguro. No pierdas esta palabra:",
-"problem": "certificador: Language mismatch: Source is Spanish, Candidate is Portuguese.",
-"status": "review"
+"por": "claude",
+"status": "ok"
+},
+"La hiciste con tu cuenta. Inicia sesión para seguir donde quedaste.": {
+"por": "claude",
+"status": "ok"
+},
+"La hipótesis todavía no está probada: léela como una explicación posible.": {
+"por": "claude",
+"status": "ok"
+},
+"La historia de una ley": {
+"por": "claude",
+"status": "ok"
+},
+"La historia de una ley y el registro de reuniones todavía no están conectados para este país.": {
+"por": "claude",
+"status": "ok"
+},
+"La imagen": {
+"por": "claude",
+"status": "ok"
+},
+"La imagen y el video están en pausa.": {
+"por": "claude",
+"status": "ok"
+},
+"La inteligencia artificial": {
+"por": "claude",
+"status": "ok"
+},
+"La inteligencia artificial está buscando qué aparece al juntar tus piezas…": {
+"por": "claude",
+"status": "ok"
+},
+"La inteligencia artificial necesita un minuto más. Vuelve a buscar.": {
+"por": "claude",
+"status": "ok"
+},
+"La inteligencia artificial no encontró nada que preguntarte. Eso no significa que esté todo bien.": {
+"por": "claude",
+"status": "ok"
+},
+"La inteligencia artificial no encontró un cruce que pasara la revisión. Estas dos piezas las juntó el motor, y la pregunta es solo un punto de partida.": {
+"por": "claude",
+"status": "ok"
+},
+"La inteligencia artificial no logró contarlo sin equivocarse. Prefiero decírtelo antes que mostrarte algo falso.": {
+"por": "claude",
+"status": "ok"
+},
+"La inteligencia artificial no pudo hacer la segunda lectura ahora. Nadie más ha dudado de tu texto: léelo otra vez con calma.": {
+"por": "claude",
+"status": "ok"
+},
+"La inteligencia artificial no respondió, así que el motor revisó solo. Las frases «sin revisar» te toca compararlas a ti.": {
+"por": "claude",
+"status": "ok"
+},
+"La inteligencia artificial no respondió. Tus piezas están guardadas.": {
+"por": "claude",
+"status": "ok"
+},
+"La inteligencia artificial propone": {
+"por": "claude",
+"status": "ok"
+},
+"La inteligencia artificial propuso cruces, pero ninguno se sostiene con tus piezas. Prefiero decírtelo antes que mostrarte algo flojo.": {
+"por": "claude",
+"status": "ok"
+},
+"La inteligencia artificial reconoce el tema y los nombres. Puedes ajustarlo.": {
+"por": "claude",
+"status": "ok"
+},
+"La ley dice cuánto pueden demorar en responderte.": {
+"por": "claude",
+"status": "ok"
 },
 "La ley lo permite o tiene un vacío que nadie ha corregido.": {
 "round": 1,
 "status": "ok"
 },
+"La ley obliga a declarar los aportes, y el medio Chequeado describe una plataforma pública de la Justicia Electoral para consultarlos.": {
+"por": "claude",
+"status": "ok"
+},
+"La ley vale también para estados y municipios.": {
+"por": "claude",
+"status": "ok"
+},
+"La miraste y la mantienes.": {
+"por": "claude",
+"status": "ok"
+},
+"La miré y la mantengo": {
+"por": "claude",
+"status": "ok"
+},
+"La noticia": {
+"por": "claude",
+"status": "ok"
+},
+"La noticia y la reunión": {
+"por": "claude",
+"status": "ok"
+},
+"La pobreza y los ingresos, según la encuesta Casen.": {
+"por": "claude",
+"status": "ok"
+},
+"La pone en tu puzzle, como parte de tu respuesta.": {
+"por": "claude",
+"status": "ok"
+},
+"La pregunta que queda": {
+"por": "claude",
+"status": "ok"
+},
+"La pregunta sobre estudios aparece solo si encontré alguno.": {
+"por": "claude",
+"status": "ok"
+},
+"La pregunta y la conclusión son mías, y comparé con sus fuentes lo que afirmo. Un motor de reglas comparó los datos y una IA me ayudó a buscar y a dudar. Hecho con Clío, LogoDemocracy. Nadie más lo ha revisado. www.logodemocracy.tech": {
+"por": "claude",
+"status": "ok"
+},
+"La pregunta y la conclusión son mías. Un motor de reglas comparó los datos y una IA me ayudó a buscar y a dudar. Hecho con Clío, LogoDemocracy. Nadie más lo ha revisado. www.logodemocracy.tech": {
+"por": "claude",
+"status": "ok"
+},
+"La pregunta. Cámbiala si quieres decirla de otra forma.": {
+"por": "claude",
+"status": "ok"
+},
+"La prensa cuenta; el documento prueba. Por eso fui a los organismos públicos y a los registros.": {
+"por": "claude",
+"status": "ok"
+},
+"La prensa me da la pista.": {
+"por": "claude",
+"status": "ok"
+},
+"La primera investigación rápida se puede hacer sin cuenta.": {
+"por": "claude",
+"status": "ok"
+},
+"La saca de tu puzzle. No se pierde: sigue en su pregunta.": {
+"por": "claude",
+"status": "ok"
+},
+"La segunda lectura": {
+"por": "claude",
+"status": "ok"
+},
+"La tasa de cada mes y cómo cambió.": {
+"por": "claude",
+"status": "ok"
+},
+"La tasa de cada mes, cómo cambió y cuánto afecta a los jóvenes.": {
+"por": "claude",
+"status": "ok"
+},
+"Las aterriza en tu caso. No escribe lo que significa: eso no le toca.": {
+"por": "claude",
+"status": "ok"
+},
 "Las autoridades deben anotar con quién se reúnen y de qué hablan. Reunirse es legal.": {
-"candidate": "As autoridades devem anotar com quem se reúnem e sobre o que falam. Reunir-se é legal.",
-"es": "Las autoridades deben anotar con quién se reúnen y de qué hablan. Reunirse es legal.",
-"problem": "certificador: Language mismatch: Source is Spanish, Candidate is Portuguese.",
-"status": "review"
+"por": "claude",
+"status": "ok"
 },
 "Las autoridades también deben registrar sus viajes y los regalos que reciben. Se pueden revisar en InfoLobby.": {
 "round": 1,
+"status": "ok"
+},
+"Las cuentas las hace el programa, no la inteligencia artificial. Y un segundo lector revisa cada comentario antes de mostrártelo.": {
+"por": "claude",
+"status": "ok"
+},
+"Las de los diputados están en la ficha de cada uno. Las de los altos cargos del Gobierno salen en el Boletín Oficial.": {
+"por": "claude",
+"status": "ok"
+},
+"Las dos cosas coinciden. Puede ser casualidad, y vale la pena mirarlo.": {
+"por": "claude",
 "status": "ok"
 },
 "Las fuentes no trajeron datos con esas palabras. Eso no prueba que no exista: prueba con otras palabras o con otro enfoque.": {
@@ -513,20 +3143,168 @@
 "round": 1,
 "status": "ok"
 },
+"Las ideas principales y cómo se relacionan. Toca una para ver su ficha.": {
+"por": "claude",
+"status": "ok"
+},
+"Las listas de espera de cada Servicio de Salud.": {
+"por": "claude",
+"status": "ok"
+},
+"Las multas firmes de cada empresa.": {
+"por": "claude",
+"status": "ok"
+},
+"Las multas y las empresas condenadas por prácticas antisindicales.": {
+"por": "claude",
+"status": "ok"
+},
 "Las noticias no nombran empresas ni leyes que seguir.": {
 "round": 1,
+"status": "ok"
+},
+"Las noticias ordenadas": {
+"por": "claude",
+"status": "ok"
+},
+"Las noticias que leí": {
+"por": "claude",
+"status": "ok"
+},
+"Las noticias salen de una lista de medios chilenos. Según el tipo de puzzle, se suman la Contraloría, el Congreso, el registro de lobby y los pagos del Estado.": {
+"por": "claude",
 "status": "ok"
 },
 "Las noticias: {0}": {
 "round": 1,
 "status": "ok"
 },
+"Las piezas": {
+"por": "claude",
+"status": "ok"
+},
+"Las piezas de cada pregunta. Las de tu puzzle llevan su número. Toca una para ver su ficha.": {
+"por": "claude",
+"status": "ok"
+},
+"Las piezas vienen de fuentes distintas.": {
+"por": "claude",
+"status": "ok"
+},
+"Las preguntas de esta investigación": {
+"por": "claude",
+"status": "ok"
+},
+"Las preguntas que me hizo": {
+"por": "claude",
+"status": "ok"
+},
+"Las preguntas que respondiste": {
+"por": "claude",
+"status": "ok"
+},
+"Las preguntas sin respuesta son el mejor lugar para seguir.": {
+"por": "claude",
+"status": "ok"
+},
+"Las que ya viste en las preguntas:": {
+"por": "claude",
+"status": "ok"
+},
+"Las residencias y expulsiones de cada año.": {
+"por": "claude",
+"status": "ok"
+},
+"Las reuniones cercanas al comienzo aparecen siempre, aunque el registro no mencione el problema.": {
+"por": "claude",
+"status": "ok"
+},
+"Las uniste con «Al mismo tiempo», pero sus fechas están a más de un mes y medio de distancia. Quizás calza mejor «Después».": {
+"por": "claude",
+"status": "ok"
+},
+"Las votaciones estrechas y los rechazos cuentan más que las unánimes.": {
+"por": "claude",
+"status": "ok"
+},
+"Le pone una luz a cada frase": {
+"por": "claude",
+"status": "ok"
+},
+"Lee lo que quedó en la mesa, busca qué aparece al juntar las piezas y propone una pregunta.": {
+"por": "claude",
+"status": "ok"
+},
+"Lee lo que quedó en la mesa, propone varios cruces y una pregunta para cada uno.": {
+"por": "claude",
+"status": "ok"
+},
+"Leer cada luz y decidir. El motor solo sabe si tus palabras calzan con tus piezas, no si es verdad.": {
+"por": "claude",
+"status": "ok"
+},
+"Leer cada luz y decidir. El motor solo sabe si tus palabras se parecen a tus piezas. Si dicen lo mismo, lo decides tú.": {
+"por": "claude",
+"status": "ok"
+},
+"Leer el documento original": {
+"por": "claude",
+"status": "ok"
+},
+"Leer el estudio completo": {
+"por": "claude",
+"status": "ok"
+},
+"Leer el original ↗": {
+"por": "claude",
+"status": "ok"
+},
+"Leer la noticia completa": {
+"por": "claude",
+"status": "ok"
+},
+"Leer la publicación completa": {
+"por": "claude",
+"status": "ok"
+},
 "Leer qué pasó y cuándo": {
 "round": 1,
 "status": "ok"
 },
+"Leo las noticias de los medios de Chile sobre tu tema.": {
+"por": "claude",
+"status": "ok"
+},
 "Leyendo antes de opinar": {
 "round": 1,
+"status": "ok"
+},
+"Leyendo las noticias más recientes…": {
+"por": "claude",
+"status": "ok"
+},
+"Leyendo las noticias…": {
+"por": "claude",
+"status": "ok"
+},
+"Leyendo noticias, documentos y registros. Suele tardar menos de un minuto.": {
+"por": "claude",
+"status": "ok"
+},
+"Leyendo tu hilo completo para ver si algo se contradice…": {
+"por": "claude",
+"status": "ok"
+},
+"Leyendo tu investigación completa…": {
+"por": "claude",
+"status": "ok"
+},
+"Leyendo tu resultado, tus piezas y lo que dejaste fuera…": {
+"por": "claude",
+"status": "ok"
+},
+"Leyes y votaciones": {
+"por": "claude",
 "status": "ok"
 },
 "Leí el motivo de las más cercanas al caso:": {
@@ -541,6 +3319,10 @@
 "round": 1,
 "status": "ok"
 },
+"Llegó a votarse.": {
+"por": "claude",
+"status": "ok"
+},
 "Lo busqué en el registro de lobby y no aparece.": {
 "round": 1,
 "status": "ok"
@@ -549,11 +3331,33 @@
 "round": 1,
 "status": "ok"
 },
+"Lo comparé con textos de estas fuentes:": {
+"por": "claude",
+"status": "ok"
+},
+"Lo cuenta y pregunta": {
+"por": "claude",
+"status": "ok"
+},
+"Lo demás está en «Ver más opciones» y en «Más noticias».": {
+"por": "claude",
+"status": "ok"
+},
 "Lo dice o lo hizo:": {
-"candidate": "Ele/ela diz ou fez:",
-"es": "Lo dice o lo hizo:",
-"problem": "certificador: Target language is Portuguese, not English.",
-"status": "review"
+"por": "claude",
+"status": "ok"
+},
+"Lo dice una pieza que dejaste fuera.": {
+"por": "claude",
+"status": "ok"
+},
+"Lo dices tú": {
+"por": "claude",
+"status": "ok"
+},
+"Lo dices tú:": {
+"por": "claude",
+"status": "ok"
 },
 "Lo encontrado ayuda a entender el tema, pero no inclina la balanza.": {
 "round": 1,
@@ -567,6 +3371,62 @@
 "round": 1,
 "status": "ok"
 },
+"Lo escribo yo": {
+"por": "claude",
+"status": "ok"
+},
+"Lo escribí con mis palabras": {
+"por": "claude",
+"status": "ok"
+},
+"Lo estoy comparando con las otras fuentes…": {
+"por": "claude",
+"status": "ok"
+},
+"Lo hace el programa, contando tus piezas, tus luces y tus preguntas sin responder. La inteligencia artificial no opina sobre tu trabajo.": {
+"por": "claude",
+"status": "ok"
+},
+"Lo lograste": {
+"por": "claude",
+"status": "ok"
+},
+"Lo mira desde afuera": {
+"por": "claude",
+"status": "ok"
+},
+"Lo más potente para tus redes": {
+"por": "claude",
+"status": "ok"
+},
+"Lo ordenado y lo que ocurre": {
+"por": "claude",
+"status": "ok"
+},
+"Lo prometieron, ¿lo cumplieron?": {
+"por": "claude",
+"status": "ok"
+},
+"Lo que Clío no puede hacer": {
+"por": "claude",
+"status": "ok"
+},
+"Lo que Clío no puede saber": {
+"por": "claude",
+"status": "ok"
+},
+"Lo que Clío te sugiere revisar": {
+"por": "claude",
+"status": "ok"
+},
+"Lo que Clío ve en tu puzzle": {
+"por": "claude",
+"status": "ok"
+},
+"Lo que afirmas como un hecho necesita una pieza. Lo que piensas se publica como opinión. Una acusación sin fuente no se publica.": {
+"por": "claude",
+"status": "ok"
+},
 "Lo que aparece": {
 "round": 1,
 "status": "ok"
@@ -575,20 +3435,120 @@
 "round": 1,
 "status": "ok"
 },
+"Lo que aparece al juntarlas": {
+"por": "claude",
+"status": "ok"
+},
+"Lo que concluiste:": {
+"por": "claude",
+"status": "ok"
+},
+"Lo que concluye quien investigó": {
+"por": "claude",
+"status": "ok"
+},
+"Lo que cuenta pudo pasar antes. Revisa el original si la fecha es importante para tu hilo.": {
+"por": "claude",
+"status": "ok"
+},
+"Lo que cuenta pudo pasar antes. Revisa el original si la fecha es importante para tu puzzle.": {
+"por": "claude",
+"status": "ok"
+},
+"Lo que declaran los funcionarios solo lo ven los organismos de control.": {
+"por": "claude",
+"status": "ok"
+},
 "Lo que dejé fuera porque no trata claramente del tema": {
 "round": 1,
+"status": "ok"
+},
+"Lo que dice el registro": {
+"por": "claude",
+"status": "ok"
+},
+"Lo que dicen los estudios": {
+"por": "claude",
+"status": "ok"
+},
+"Lo que dicen quienes usan Clío": {
+"por": "claude",
+"status": "ok"
+},
+"Lo que dices tú, sin fuente": {
+"por": "claude",
 "status": "ok"
 },
 "Lo que encontraste": {
 "round": 1,
 "status": "ok"
 },
+"Lo que encontró el motor": {
+"por": "claude",
+"status": "ok"
+},
+"Lo que entendí": {
+"por": "claude",
+"status": "ok"
+},
+"Lo que entendí de tu caso": {
+"por": "claude",
+"status": "ok"
+},
+"Lo que escribieron": {
+"por": "claude",
+"status": "ok"
+},
+"Lo que está débil": {
+"por": "claude",
+"status": "ok"
+},
+"Lo que está firme": {
+"por": "claude",
+"status": "ok"
+},
+"Lo que falta": {
+"por": "claude",
+"status": "ok"
+},
+"Lo que falta responder": {
+"por": "claude",
+"status": "ok"
+},
 "Lo que falta saber:": {
 "round": 1,
 "status": "ok"
 },
+"Lo que hizo la autoridad": {
+"por": "claude",
+"status": "ok"
+},
 "Lo que leí": {
 "round": 1,
+"status": "ok"
+},
+"Lo que no aparece en el acta también es una pieza. ¿Qué esperabas que dijera?": {
+"por": "claude",
+"status": "ok"
+},
+"Lo que no dice": {
+"por": "claude",
+"status": "ok"
+},
+"Lo que no está probado, falta o depende de una sola fuente.": {
+"por": "claude",
+"status": "ok"
+},
+"Lo que no está publicado se puede pedir por Ley de Transparencia.": {
+"por": "claude",
+"status": "ok"
+},
+"Lo que no está publicado se puede pedir por Ley de Transparencia. Te dejo una solicitud lista al compartir.": {
+"por": "claude",
+"status": "ok"
+},
+"Lo que no se dice, lo que huele raro y lo que falta lo ves tú mejor que una máquina.": {
+"por": "claude",
 "status": "ok"
 },
 "Lo que no se sabe:": {
@@ -599,12 +3559,212 @@
 "round": 2,
 "status": "ok"
 },
+"Lo que planteas como duda no lleva luz. Decir «falta saber esto» también es investigar bien.": {
+"por": "claude",
+"status": "ok"
+},
+"Lo que planteas como duda o como algo que debería hacerse no lleva luz: eso es tuyo.": {
+"por": "claude",
+"status": "ok"
+},
+"Lo que puedes averiguar": {
+"por": "claude",
+"status": "ok"
+},
+"Lo que responde la parte señalada": {
+"por": "claude",
+"status": "ok"
+},
+"Lo que se dijo y lo que quedó anotado": {
+"por": "claude",
+"status": "ok"
+},
+"Lo que se puede averiguar": {
+"por": "claude",
+"status": "ok"
+},
+"Lo que se puede concluir": {
+"por": "claude",
+"status": "ok"
+},
+"Lo que se puede rebatir": {
+"por": "claude",
+"status": "ok"
+},
+"Lo que se ve desde afuera": {
+"por": "claude",
+"status": "ok"
+},
+"Lo que te llevas": {
+"por": "claude",
+"status": "ok"
+},
+"Lo que te pueden rebatir": {
+"por": "claude",
+"status": "ok"
+},
+"Lo que tiene una fuente que cualquiera puede abrir.": {
+"por": "claude",
+"status": "ok"
+},
+"Lo que todavía tienes que mirar tú:": {
+"por": "claude",
+"status": "ok"
+},
+"Lo que veo al juntarlas": {
+"por": "claude",
+"status": "ok"
+},
+"Lo que ves al juntarlas": {
+"por": "claude",
+"status": "ok"
+},
+"Lo que viste al cruzar": {
+"por": "claude",
+"status": "ok"
+},
+"Lo recomendado y lo decidido": {
+"por": "claude",
+"status": "ok"
+},
+"Lo último": {
+"por": "claude",
+"status": "ok"
+},
+"Lo último lo respondes tú": {
+"por": "claude",
+"status": "ok"
+},
+"Los bienes de quienes fueron candidatos se pueden ver. Los funcionarios federales, ministros incluidos, también declaran.": {
+"por": "claude",
+"status": "ok"
+},
+"Los bordes": {
+"por": "claude",
+"status": "ok"
+},
+"Los contratos están en un sitio y las subvenciones en otro. El de subvenciones publica además la lista de quienes más reciben cada año.": {
+"por": "claude",
+"status": "ok"
+},
+"Los delitos por comuna, año a año.": {
+"por": "claude",
+"status": "ok"
+},
+"Los documentos oficiales": {
+"por": "claude",
+"status": "ok"
+},
+"Los dos miran además la prensa chilena y centros de estudios.": {
+"por": "claude",
+"status": "ok"
+},
 "Los hechos, en orden: {0}": {
 "round": 1,
 "status": "ok"
 },
+"Los partidos comunican las donaciones grandes al Tribunal de Cuentas, que después las fiscaliza en informes.": {
+"por": "claude",
+"status": "ok"
+},
+"Los proyectos que aún se discuten se siguen en la Cámara y el Senado.": {
+"por": "claude",
+"status": "ok"
+},
+"Los proyectos que ganaron los Fondos de Cultura.": {
+"por": "claude",
+"status": "ok"
+},
+"Los que sí se votaron": {
+"por": "claude",
+"status": "ok"
+},
+"Los siniestros de tránsito, con su mapa.": {
+"por": "claude",
+"status": "ok"
+},
+"Los subsidios pagados cada año.": {
+"por": "claude",
+"status": "ok"
+},
+"Los titulares van tal como se publicaron, con su fecha y el enlace para leerlos completos.": {
+"por": "claude",
+"status": "ok"
+},
+"Los tres": {
+"por": "claude",
+"status": "ok"
+},
+"Los trámites de cada proyecto y cómo votó cada parlamentario.": {
+"por": "claude",
+"status": "ok"
+},
 "Mapa de ideas": {
 "round": 2,
+"status": "ok"
+},
+"Mapa de la mesa": {
+"por": "claude",
+"status": "ok"
+},
+"Mapa del caso": {
+"por": "claude",
+"status": "ok"
+},
+"Me convence más el primero": {
+"por": "claude",
+"status": "ok"
+},
+"Me convence más el segundo": {
+"por": "claude",
+"status": "ok"
+},
+"Me falta un dato": {
+"por": "claude",
+"status": "ok"
+},
+"Me huele raro": {
+"por": "claude",
+"status": "ok"
+},
+"Me huele raro:": {
+"por": "claude",
+"status": "ok"
+},
+"Medioambiente y recursos": {
+"por": "claude",
+"status": "ok"
+},
+"Mejorar mi puzzle": {
+"por": "claude",
+"status": "ok"
+},
+"Mercado Público": {
+"por": "claude",
+"status": "ok"
+},
+"Meta y realidad": {
+"por": "claude",
+"status": "ok"
+},
+"Mi pregunta": {
+"por": "claude",
+"status": "ok"
+},
+"Mide el empleo, los precios, la población y otras cifras oficiales.": {
+"por": "claude",
+"status": "ok"
+},
+"Mide la deforestación y los incendios con satélites.": {
+"por": "claude",
+"status": "ok"
+},
+"Mide la educación.": {
+"por": "claude",
+"status": "ok"
+},
+"Mide y regula el agua y el saneamiento.": {
+"por": "claude",
 "status": "ok"
 },
 "Mientras eliges, ya estoy leyendo las noticias.": {
@@ -612,43 +3772,247 @@
 "status": "ok"
 },
 "Mientras tanto, te cuento cómo voy a trabajar.": {
-"candidate": "Enquanto isso, te conto como vou trabalhar",
-"es": "Mientras tanto, te cuento cómo voy a trabajar.",
-"problem": "certificador: Target language is Portuguese, not English; also missing accent on 'como'.",
-"status": "review"
+"por": "claude",
+"status": "ok"
+},
+"Migración y relaciones exteriores": {
+"por": "claude",
+"status": "ok"
+},
+"Ministerios, comunidades autónomas, Tribunal de Cuentas, Defensor del Pueblo y Congreso": {
+"por": "claude",
+"status": "ok"
 },
 "Mira el tiempo que pasó": {
-"candidate": "Veja o tempo que passou",
-"es": "Mira el tiempo que pasó",
-"problem": "certificador: Language mismatch: Source is Spanish, Candidate is Portuguese.",
-"status": "review"
+"por": "claude",
+"status": "ok"
+},
+"Mira esto antes de concluir": {
+"por": "claude",
+"status": "ok"
+},
+"Mira esto: tu pieza dice «solución tratada». También sale cuando lo dice una pieza que dejaste fuera.": {
+"por": "claude",
+"status": "ok"
+},
+"Mira la fecha, quiénes fueron y qué quedó escrito. También lo que no quedó.": {
+"por": "claude",
+"status": "ok"
 },
 "Mira las fechas: ¿actuó antes o después de que estallara el problema?": {
-"candidate": "Veja as datas: atuou antes ou depois de o problema estourar?",
-"es": "Mira las fechas: ¿actuó antes o después de que estallara el problema?",
-"problem": "certificador: Language mismatch: Source is Spanish, Candidate is Portuguese.",
-"status": "review"
+"por": "claude",
+"status": "ok"
+},
+"Mira los tiempos: ¿se detuvo?, ¿de pronto se apuró?": {
+"por": "claude",
+"status": "ok"
+},
+"Mira si lo que pasó responde a lo prometido o a otra cosa.": {
+"por": "claude",
+"status": "ok"
+},
+"Mira solo las fuentes elegidas para ese tema, revisa la fecha en la propia página y copia el titular tal cual.": {
+"por": "claude",
+"status": "ok"
+},
+"Mira solo las fuentes elegidas para ese tema, revisa la fecha en la propia página y copia el titular y las frases tal cual.": {
+"por": "claude",
+"status": "ok"
 },
 "Mira tres cosas: la fecha, quién lo firma y qué recomienda o decide. Lo tercero te dice a quién preguntarle después.": {
 "round": 2,
+"status": "ok"
+},
+"Mira tu hipótesis desde otro lado": {
+"por": "claude",
+"status": "ok"
+},
+"Mirando tu puzzle completo para ver si algo no calza…": {
+"por": "claude",
+"status": "ok"
+},
+"Mirar otra vez": {
+"por": "claude",
 "status": "ok"
 },
 "Mirar tu hipótesis desde otro lado": {
 "round": 1,
 "status": "ok"
 },
+"Mirarla de cerca": {
+"por": "claude",
+"status": "ok"
+},
+"Muestra el gasto federal, no el de estados y municipios.": {
+"por": "claude",
+"status": "ok"
+},
+"Muestra qué pasó. Falta comprobar por qué pasó.": {
+"por": "claude",
+"status": "ok"
+},
+"Muestro las más recientes. Hay más: acorta el período o usa palabras más precisas.": {
+"por": "claude",
+"status": "ok"
+},
+"Municipalidad de Río de Janeiro.": {
+"por": "claude",
+"status": "ok"
+},
+"Municipalidad de São Paulo.": {
+"por": "claude",
+"status": "ok"
+},
+"Muéstrame el resultado": {
+"por": "claude",
+"status": "ok"
+},
+"Más adelante →": {
+"por": "claude",
+"status": "ok"
+},
+"Más corto, o parte por el informe": {
+"por": "claude",
+"status": "ok"
+},
+"Más fuentes que Clío consulta sola": {
+"por": "claude",
+"status": "ok"
+},
+"Más noticias": {
+"por": "claude",
+"status": "ok"
+},
+"Más noticias: aquí la investigación se vuelve tuya": {
+"por": "claude",
+"status": "ok"
+},
+"Más opciones": {
+"por": "claude",
+"status": "ok"
+},
+"Más piezas:": {
+"por": "claude",
+"status": "ok"
+},
 "Nace de esto:": {
 "round": 1,
 "status": "ok"
 },
+"Nada": {
+"por": "claude",
+"status": "ok"
+},
+"Nada en especial": {
+"por": "claude",
+"status": "ok"
+},
+"Nadie más ha revisado esta investigación. Pídele a alguien que piense distinto que la lea.": {
+"por": "claude",
+"status": "ok"
+},
+"Ninguna de tus piezas dice esto:": {
+"por": "claude",
+"status": "ok"
+},
+"Ninguna lleva una marca de favorita.": {
+"por": "claude",
+"status": "ok"
+},
+"Ninguna norma nacional vigente obliga a publicarlo así.": {
+"por": "claude",
+"status": "ok"
+},
+"Ninguna pieza lleva marca de favorita. Lo demás está en «Ver más opciones» y en «Más noticias».": {
+"por": "claude",
+"status": "ok"
+},
+"Ninguno": {
+"por": "claude",
+"status": "ok"
+},
+"Niños y estudiantes": {
+"por": "claude",
+"status": "ok"
+},
+"No aparece entre los mayores proveedores ni entre los organismos del gobierno central:": {
+"por": "claude",
+"status": "ok"
+},
+"No cuadra:": {
+"por": "claude",
+"status": "ok"
+},
+"No dice quién es culpable. Una denuncia no es una condena.": {
+"por": "claude",
+"status": "ok"
+},
 "No encontramos qué responde la parte señalada. Dilo cuando lo cuentes: falta escuchar un lado.": {
-"candidate": "Não encontramos o que responde a parte indicada. Diga quando contar: falta ouvir um lado.",
-"es": "No encontramos qué responde la parte señalada. Dilo cuando lo cuentes: falta escuchar un lado.",
-"problem": "certificador: Language mismatch: Source is Spanish, Candidate is Portuguese.",
-"status": "review"
+"por": "claude",
+"status": "ok"
+},
+"No encontramos un buscador único de donantes.": {
+"por": "claude",
+"status": "ok"
+},
+"No encontramos un lugar que las reúna todas.": {
+"por": "claude",
+"status": "ok"
+},
+"No encontré a nadie que sostenga lo contrario sobre este punto. Eso no significa que todos estén de acuerdo.": {
+"por": "claude",
+"status": "ok"
+},
+"No encontré a quién le afecta. Puede que nadie se lo haya preguntado todavía.": {
+"por": "claude",
+"status": "ok"
+},
+"No encontré cifras de avance. Puedes pedirlas por Ley de Transparencia: tienen 20 días hábiles para responder.": {
+"por": "claude",
+"status": "ok"
+},
+"No encontré decisiones de la autoridad sobre esto.": {
+"por": "claude",
+"status": "ok"
+},
+"No encontré documentos ni registros que digan qué hizo quien debía controlar. Puedes preguntarlo por Ley de Transparencia: tienen 20 días hábiles para responder.": {
+"por": "claude",
+"status": "ok"
+},
+"No encontré en la prensa quién está a favor o en contra.": {
+"por": "claude",
+"status": "ok"
+},
+"No encontré en tu conclusión una frase que se pueda comparar con tus piezas.": {
+"por": "claude",
+"status": "ok"
+},
+"No encontré fuentes oficiales sobre este caso.": {
+"por": "claude",
+"status": "ok"
+},
+"No encontré fuentes sobre eso. Puedes dejarlo igual: quedará como algo que dices tú.": {
+"por": "claude",
+"status": "ok"
 },
 "No encontré información pública que lo responda": {
 "round": 2,
+"status": "ok"
+},
+"No encontré investigación sobre este caso ni sobre el problema en general.": {
+"por": "claude",
+"status": "ok"
+},
+"No encontré nada nuevo.": {
+"por": "claude",
+"status": "ok"
+},
+"No encontré ninguna pieza que lo diga.": {
+"por": "claude",
+"status": "ok"
+},
+"No encontré ninguna pieza que lo diga. No significa que sea falso: busca de dónde sacarlo o dilo como opinión tuya.": {
+"por": "claude",
 "status": "ok"
 },
 "No encontré noticias con esas palabras. Escribe un caso o sigue sin prensa.": {
@@ -663,14 +4027,60 @@
 "round": 2,
 "status": "ok"
 },
+"No encontré noticias sobre este caso.": {
+"por": "claude",
+"status": "ok"
+},
+"No encontré otro aviso además del que elegiste para empezar tu historia.": {
+"por": "claude",
+"status": "ok"
+},
+"No encontré otro cruce que se sostenga con tus piezas.": {
+"por": "claude",
+"status": "ok"
+},
+"No encontré otros hechos de las mismas personas cerca de esa fecha.": {
+"por": "claude",
+"status": "ok"
+},
+"No encontré proyectos con esas palabras. Prueba con otras o escribe el número de boletín.": {
+"por": "claude",
+"status": "ok"
+},
+"No encontré quién lo decidió. Puedes preguntarlo por Ley de Transparencia: tienen 20 días hábiles para responder.": {
+"por": "claude",
+"status": "ok"
+},
+"No encontré quién recibe la plata. Los contratos del Estado se pueden buscar en Mercado Público.": {
+"por": "claude",
+"status": "ok"
+},
+"No encontré quién recibe la plata. Los pagos del Estado se pueden mirar en Presupuesto Abierto, y sus contratos en Mercado Público.": {
+"por": "claude",
+"status": "ok"
+},
+"No encontré qué hizo la autoridad entre": {
+"por": "claude",
+"status": "ok"
+},
 "No encontré qué hizo la autoridad. Puedes preguntarlo por Ley de Transparencia: tienen 20 días hábiles para responder.": {
-"candidate": "Não encontrei o que a autoridade fez. Você pode solicitar pela Lei de Transparência: têm 20 dias úteis para responder.",
-"es": "No encontré qué hizo la autoridad. Puedes preguntarlo por Ley de Transparencia: tienen 20 días hábiles para responder.",
-"problem": "certificador: Language mismatch: Source is Spanish, Candidate is Portuguese.",
-"status": "review"
+"por": "claude",
+"status": "ok"
+},
+"No encontré qué responde la parte señalada ni un estudio que haya medido esto. Tenlo en cuenta: falta escuchar un lado.": {
+"por": "claude",
+"status": "ok"
 },
 "No encontré qué responde la parte señalada. Tenlo en cuenta: falta escuchar un lado.": {
 "round": 2,
+"status": "ok"
+},
+"No encontré reuniones registradas sobre este proyecto. Puede haber otras con otro nombre.": {
+"por": "claude",
+"status": "ok"
+},
+"No encontré reuniones registradas. El registro solo guarda las que la ley obliga a anotar.": {
+"por": "claude",
 "status": "ok"
 },
 "No encontré un caso que se repita en la prensa. Dime uno, o investigo el tema en general.": {
@@ -681,20 +4091,156 @@
 "round": 1,
 "status": "ok"
 },
+"No encontré un estudio que haya medido o analizado esto. Las noticias de universidades no cuentan como estudio.": {
+"por": "claude",
+"status": "ok"
+},
+"No encontré un estudio que haya medido o analizado esto. Las noticias de universidades no cuentan como investigación.": {
+"por": "claude",
+"status": "ok"
+},
+"No encontré una fecha": {
+"por": "claude",
+"status": "ok"
+},
+"No encontré una fecha de comienzo. Hay problemas que no empezaron un día: se arrastran. Escribe desde cuándo lo ves tú.": {
+"por": "claude",
+"status": "ok"
+},
+"No encontré una promesa con fecha o con cifra. Sin eso no se puede medir si se cumplió.": {
+"por": "claude",
+"status": "ok"
+},
 "No encontré una relación entre fuentes de distinto tipo. Tenlo en cuenta al decidir.": {
 "round": 1,
+"status": "ok"
+},
+"No encontré votaciones de sala de este proyecto.": {
+"por": "claude",
+"status": "ok"
+},
+"No entiende lo que lee.": {
+"por": "claude",
+"status": "ok"
+},
+"No es de mi tema": {
+"por": "claude",
+"status": "ok"
+},
+"No es verdad": {
+"por": "claude",
+"status": "ok"
+},
+"No están entre los mayores proveedores del Estado este año:": {
+"por": "claude",
+"status": "ok"
+},
+"No exactamente": {
+"por": "claude",
+"status": "ok"
+},
+"No falta nada, no sobra nada y no encontró datos que choquen.": {
+"por": "claude",
+"status": "ok"
+},
+"No guardamos tu nombre, tu cuenta ni tu conexión. No escribas datos personales.": {
+"por": "claude",
+"status": "ok"
+},
+"No hay nada copiado todavía.": {
+"por": "claude",
+"status": "ok"
+},
+"No hay ninguna fuente oficial en tu puzzle.": {
+"por": "claude",
+"status": "ok"
+},
+"No hay ningún estudio que respalde tu explicación.": {
+"por": "claude",
+"status": "ok"
+},
+"No hay nota ni ranking. Cada país se organiza distinto y ocho preguntas no alcanzan para decir cuál es más transparente.": {
+"por": "claude",
+"status": "ok"
+},
+"No hay nota ni ranking. Cada país se organiza distinto y ocho preguntas no alcanzan para decir cuál es más transparente. Revisado el 31 de diciembre de 2026. Miramos solo el nivel nacional.": {
+"por": "claude",
+"status": "ok"
+},
+"No hay una respuesta correcta. Según dónde partas, cuentas una historia distinta.": {
+"por": "claude",
+"status": "ok"
+},
+"No hay votaciones porque este proyecto no llegó a votarse en la sala. En los registros abiertos solo aparece su ingreso.": {
+"por": "claude",
+"status": "ok"
+},
+"No incluye al Congreso, a los tribunales ni a los estados.": {
+"por": "claude",
+"status": "ok"
+},
+"No lo encontré escrito en las noticias": {
+"por": "claude",
+"status": "ok"
+},
+"No lo mencionaste y puede ser lo más importante. Entre tu primera y tu última ficha pasaron:": {
+"por": "claude",
+"status": "ok"
+},
+"No lo mencionaste y puede ser lo más importante. Entre tu primera y tu última pieza pasaron:": {
+"por": "claude",
+"status": "ok"
+},
+"No me quedó claro": {
+"por": "claude",
 "status": "ok"
 },
 "No pude abrir la página. El texto me lo entregó el buscador: ábrela antes de compartir.": {
 "round": 2,
 "status": "ok"
 },
+"No pude buscar qué medidas se tomaron entre medio.": {
+"por": "claude",
+"status": "ok"
+},
+"No pude comparar tu conclusión con tus piezas ahora. Este balance sale solo de reglas fijas.": {
+"por": "claude",
+"status": "ok"
+},
+"No pude comparar tus frases con las piezas ahora. Prueba de nuevo en un minuto. Mientras, esto lo revisé con reglas fijas.": {
+"por": "claude",
+"status": "ok"
+},
+"No pude confirmar la fecha de esta ficha. Abre el original antes de usarla como «antes» o «después».": {
+"por": "claude",
+"status": "ok"
+},
+"No pude confirmar la fecha de esta pieza. Abre el original antes de usarla como «antes» o «después».": {
+"por": "claude",
+"status": "ok"
+},
 "No pude leer las noticias, así que estas sirven para cualquier caso. Escribe la tuya o vuelve a intentar.": {
 "round": 1,
 "status": "ok"
 },
+"No pude revisar ahora. Tu texto está guardado: prueba de nuevo en un minuto.": {
+"por": "claude",
+"status": "ok"
+},
 "No pude seguir": {
 "round": 2,
+"status": "ok"
+},
+"No pudimos verlo en el sitio oficial. No significa que no exista.": {
+"por": "claude",
+"status": "ok"
+},
+"No revisamos en qué casos pueden alargarlo.": {
+"por": "claude",
+"status": "ok"
+},
+"No revisamos los registros de las comunidades autónomas ni las agendas que publica cada ministerio.": {
+"por": "claude",
 "status": "ok"
 },
 "No saberlo todavía es una respuesta seria. Ya tienes hechos con fecha y fuente para seguir.": {
@@ -705,8 +4251,76 @@
 "round": 1,
 "status": "ok"
 },
+"No se entiende": {
+"por": "claude",
+"status": "ok"
+},
+"No se pierden: al final Clío mira si alguna contradice lo que concluyes.": {
+"por": "claude",
+"status": "ok"
+},
 "No se sostiene": {
 "round": 1,
+"status": "ok"
+},
+"No supe qué hacer": {
+"por": "claude",
+"status": "ok"
+},
+"No tengo otras que no hayas visto. Ve más atrás o más adelante y busco nuevas.": {
+"por": "claude",
+"status": "ok"
+},
+"No tiene ninguna fuente oficial.": {
+"por": "claude",
+"status": "ok"
+},
+"No tiene ningún estudio que respalde la explicación.": {
+"por": "claude",
+"status": "ok"
+},
+"No tiene todas las noticias antiguas. Si no encuentra algo, no significa que no pasó.": {
+"por": "claude",
+"status": "ok"
+},
+"No veo nada más que revisar. Eso no prueba que tu conclusión sea cierta: abre las fuentes antes de compartir.": {
+"por": "claude",
+"status": "ok"
+},
+"No, con lo que tengo.": {
+"por": "claude",
+"status": "ok"
+},
+"Nombres de tu cuaderno": {
+"por": "claude",
+"status": "ok"
+},
+"Notas en tu cuaderno:": {
+"por": "claude",
+"status": "ok"
+},
+"Noticia": {
+"por": "claude",
+"status": "ok"
+},
+"Noticia: habla la parte señalada": {
+"por": "claude",
+"status": "ok"
+},
+"Noticias": {
+"por": "claude",
+"status": "ok"
+},
+"Noticias nuevas:": {
+"por": "claude",
+"status": "ok"
+},
+"Noticias, documentos, respuestas y estudios, cada uno con su idea principal y su fuente.": {
+"por": "claude",
+"status": "ok"
+},
+"Noticias:": {
+"por": "claude",
 "status": "ok"
 },
 "Noticias: {0}": {
@@ -717,16 +4331,164 @@
 "round": 1,
 "status": "ok"
 },
+"O escribe la tuya:": {
+"por": "claude",
+"status": "ok"
+},
+"Ordena": {
+"por": "claude",
+"status": "ok"
+},
+"Ordena las fichas y di cómo se une cada una con la anterior.": {
+"por": "claude",
+"status": "ok"
+},
+"Ordena las piezas y di cómo se une cada una con la anterior.": {
+"por": "claude",
+"status": "ok"
+},
+"Ordena tu hilo por la fecha en que pasó, no por la de la noticia.": {
+"por": "claude",
+"status": "ok"
+},
+"Ordena tu puzzle por la fecha en que pasó, no por la de la noticia.": {
+"por": "claude",
+"status": "ok"
+},
+"Ordena tu texto y, aparte, te dice qué dejaste fuera o qué no calza.": {
+"por": "claude",
+"status": "ok"
+},
+"Ordenando tus piezas…": {
+"por": "claude",
+"status": "ok"
+},
+"Ordenar en un texto": {
+"por": "claude",
+"status": "ok"
+},
 "Ordenar los hechos": {
 "round": 1,
+"status": "ok"
+},
+"Ordenas las piezas, las unes y dices qué imagen ves.": {
+"por": "claude",
+"status": "ok"
+},
+"Organismo público": {
+"por": "claude",
+"status": "ok"
+},
+"Organismos públicos": {
+"por": "claude",
+"status": "ok"
+},
+"Organismos que controlan, Auditoría General, Defensoría del Pueblo, fiscales y Congreso": {
+"por": "claude",
+"status": "ok"
+},
+"Organismos que controlan, Tribunal de Contas, Ministério Público y pedidos de información de los diputados": {
+"por": "claude",
+"status": "ok"
+},
+"Organismos que fiscalizan, sanciones, Contraloría, Cámara y lobby": {
+"por": "claude",
+"status": "ok"
+},
+"Organismos:": {
+"por": "claude",
+"status": "ok"
+},
+"Organización ambiental. Estudia y también defiende una causa.": {
+"por": "claude",
+"status": "ok"
+},
+"Organización católica que acompaña a los pueblos indígenas.": {
+"por": "claude",
+"status": "ok"
+},
+"Organización de consumidores.": {
+"por": "claude",
+"status": "ok"
+},
+"Organización de derechos humanos. Estudia y también litiga.": {
+"por": "claude",
+"status": "ok"
+},
+"Organización por la transparencia.": {
+"por": "claude",
+"status": "ok"
+},
+"Organización que defiende a los pueblos indígenas y el ambiente.": {
+"por": "claude",
+"status": "ok"
+},
+"Organización que estudia y propone cambios en la educación.": {
+"por": "claude",
+"status": "ok"
+},
+"Organización que publica estudios de agua y saneamiento, con empresas del sector entre sus socios.": {
+"por": "claude",
+"status": "ok"
+},
+"Organización social": {
+"por": "claude",
+"status": "ok"
+},
+"Otra cosa": {
+"por": "claude",
+"status": "ok"
+},
+"Otras piezas": {
+"por": "claude",
 "status": "ok"
 },
 "Otro caso que conozcas": {
 "round": 1,
 "status": "ok"
 },
+"Otro proyecto sobre lo mismo, el boletín": {
+"por": "claude",
+"status": "ok"
+},
+"Otros proyectos sobre lo mismo": {
+"por": "claude",
+"status": "ok"
+},
+"Pacientes": {
+"por": "claude",
+"status": "ok"
+},
+"Pagos del Estado": {
+"por": "claude",
+"status": "ok"
+},
+"Pagos del Estado, compras públicas, Contraloría, Cámara y lobby": {
+"por": "claude",
+"status": "ok"
+},
 "Palabras con que busco en los registros públicos": {
 "round": 1,
+"status": "ok"
+},
+"Palabras con que voy a buscar": {
+"por": "claude",
+"status": "ok"
+},
+"Para armar:": {
+"por": "claude",
+"status": "ok"
+},
+"Para comparar lo que se dijo con lo que se hizo.": {
+"por": "claude",
+"status": "ok"
+},
+"Para comprobar tu sospecha": {
+"por": "claude",
+"status": "ok"
+},
+"Para cuando algo salió mal y alguien tenía que evitarlo.": {
+"por": "claude",
 "status": "ok"
 },
 "Para empezar otra, inicia sesión. Es gratis, y así puedes guardar lo que encuentres.": {
@@ -737,12 +4499,48 @@
 "round": 2,
 "status": "ok"
 },
+"Para esta parte necesito el modelo de IA más completo y ahora no tiene cupo. Prefiero decírtelo antes que mostrarte algo flojo. Tus fichas siguen aquí.": {
+"por": "claude",
+"status": "ok"
+},
 "Para guardarla, vuelve y pon a prueba tu hipótesis al menos una vez.": {
 "round": 1,
 "status": "ok"
 },
+"Para mirar encuentros, fechas y silencios.": {
+"por": "claude",
+"status": "ok"
+},
 "Para mirarlo al revés": {
 "round": 1,
+"status": "ok"
+},
+"Para opinar y decidir hay que poder mirar. Buscamos la respuesta a ocho preguntas en Chile, Argentina, España y Brasil, como lo haría cualquier persona.": {
+"por": "claude",
+"status": "ok"
+},
+"Para proponerte explicaciones necesito el modelo de IA más completo y ahora no tiene cupo. Prefiero decírtelo antes que mostrarte algo flojo.": {
+"por": "claude",
+"status": "ok"
+},
+"Para que no tengas que creerle a nadie: puedes comprobarlo tú.": {
+"por": "claude",
+"status": "ok"
+},
+"Para saber quién paga, quién recibe y quién lo decidió.": {
+"por": "claude",
+"status": "ok"
+},
+"Para tu hilo:": {
+"por": "claude",
+"status": "ok"
+},
+"Para ver cómo pasó por el Congreso y quién estuvo detrás.": {
+"por": "claude",
+"status": "ok"
+},
+"Para ver una declaración tienes que dar tu nombre y tu documento.": {
+"por": "claude",
 "status": "ok"
 },
 "Parece que no, pero lo dice un solo tipo de fuente": {
@@ -753,58 +4551,368 @@
 "round": 2,
 "status": "ok"
 },
+"Parte": {
+"por": "claude",
+"status": "ok"
+},
+"Parte de lo que dices no tiene fuente. Muéstralo como opinión tuya.": {
+"por": "claude",
+"status": "ok"
+},
+"Parte señalada": {
+"por": "claude",
+"status": "ok"
+},
+"Parto por la prensa. Me dice qué pasó y a quién nombrar. Es la pista, no la prueba.": {
+"por": "claude",
+"status": "ok"
+},
+"Paso 3: cuenta": {
+"por": "claude",
+"status": "ok"
+},
 "Paso {0} de 5": {
 "round": 1,
 "status": "ok"
 },
+"Pasos 1 y 2: ordena y une": {
+"por": "claude",
+"status": "ok"
+},
+"Pasó en esos mismos días": {
+"por": "claude",
+"status": "ok"
+},
+"Pasó más tarde. Eso no prueba que una cosa causara la otra.": {
+"por": "claude",
+"status": "ok"
+},
+"País": {
+"por": "claude",
+"status": "ok"
+},
+"Pedir la evaluación": {
+"por": "claude",
+"status": "ok"
+},
+"Pedir la revisión": {
+"por": "claude",
+"status": "ok"
+},
+"Pedir una corrección": {
+"por": "claude",
+"status": "ok"
+},
+"Pedirle a Clío que lo revise": {
+"por": "claude",
+"status": "ok"
+},
+"Pedirle a Clío que mire si calzan": {
+"por": "claude",
+"status": "ok"
+},
+"Pedirle el texto a Clío": {
+"por": "claude",
+"status": "ok"
+},
+"Pega aquí lo que encontraste": {
+"por": "claude",
+"status": "ok"
+},
+"Pegar lo que encontré": {
+"por": "claude",
+"status": "ok"
+},
+"Pegas el texto, dices si es una cita o son tus palabras, y Clío reconoce la fuente por el enlace. Lo que escribas no se pierde si cambias de página.": {
+"por": "claude",
+"status": "ok"
+},
+"Pensando en posibles respuestas a tu pregunta…": {
+"por": "claude",
+"status": "ok"
+},
+"Pequeños negocios": {
+"por": "claude",
+"status": "ok"
+},
+"Periodista con inteligencia artificial": {
+"por": "claude",
+"status": "ok"
+},
 "Pero": {
-"candidate": "Mas",
-"es": "Pero",
-"problem": "certificador: Language mismatch: Source is Spanish, Candidate is Portuguese.",
-"status": "review"
+"por": "claude",
+"status": "ok"
+},
+"Pero el tema no quedó ahí: otros proyectos sobre lo mismo sí avanzaron.": {
+"por": "claude",
+"status": "ok"
+},
+"Pero:": {
+"por": "claude",
+"status": "ok"
+},
+"Personas mayores": {
+"por": "claude",
+"status": "ok"
+},
+"Personas migrantes": {
+"por": "claude",
+"status": "ok"
+},
+"Pidiendo las cifras oficiales…": {
+"por": "claude",
+"status": "ok"
 },
 "Piensa en quien te escucha": {
-"candidate": "Pense em quem te escuta",
-"es": "Piensa en quien te escucha",
-"problem": "certificador: Language mismatch: Source is Spanish, Candidate is Portuguese.",
-"status": "review"
+"por": "claude",
+"status": "ok"
+},
+"Pieza": {
+"por": "claude",
+"status": "ok"
+},
+"Piezas de tu puzzle:": {
+"por": "claude",
+"status": "ok"
+},
+"Piezas:": {
+"por": "claude",
+"status": "ok"
+},
+"Plata y resultado": {
+"por": "claude",
+"status": "ok"
+},
+"Podría responderla:": {
+"por": "claude",
+"status": "ok"
+},
+"Podrías escribir:": {
+"por": "claude",
+"status": "ok"
+},
+"Política y uso de la plata pública": {
+"por": "claude",
+"status": "ok"
+},
+"Pon a prueba tu conclusión": {
+"por": "claude",
+"status": "ok"
+},
+"Pon juntas dos posiciones que choquen y busca un dato que ayude a decidir.": {
+"por": "claude",
+"status": "ok"
+},
+"Pon juntos estos dos datos y mira qué ves. Después te digo qué veo yo.": {
+"por": "claude",
+"status": "ok"
+},
+"Pon primero lo que pasó primero, o lo que tú quieras contar primero.": {
+"por": "claude",
+"status": "ok"
+},
+"Pone a prueba a": {
+"por": "claude",
+"status": "ok"
 },
 "Poner a prueba mi hipótesis": {
 "round": 1,
 "status": "ok"
 },
 "Ponla junto a un documento o una medición. ¿Calzan?": {
-"candidate": "Coloque-a junto a um documento ou uma medição. Cabem?",
-"es": "Ponla junto a un documento o una medición. ¿Calzan?",
-"problem": "certificador: Language mismatch: Source is Spanish, Candidate is Portuguese.",
-"status": "review"
+"por": "claude",
+"status": "ok"
 },
 "Por ahora resiste. Investigar bien es dejarla abierta: si aparece algo que la contradiga, vuelve.": {
 "round": 1,
 "status": "ok"
 },
+"Por ahora solo pude revisar fechas, lados y palabras. Para buscar contradicciones necesito el modelo de IA más completo, y no está disponible en este momento.": {
+"por": "claude",
+"status": "ok"
+},
+"Por ahora solo pude revisar fechas, lados y palabras. Para buscar sesgos y contradicciones necesito el modelo de IA más completo, y no está disponible en este momento.": {
+"por": "claude",
+"status": "ok"
+},
+"Por cada hipótesis, qué dato la respaldaría y cuál mostraría que está equivocada.": {
+"por": "claude",
+"status": "ok"
+},
+"Por ejemplo: Cenabast": {
+"por": "claude",
+"status": "ok"
+},
 "Por eso": {
-"candidate": "Por isso",
-"es": "Por eso",
-"problem": "certificador: Language mismatch: Source is Spanish, Candidate is Portuguese.",
-"status": "review"
+"por": "claude",
+"status": "ok"
+},
+"Por eso:": {
+"por": "claude",
+"status": "ok"
+},
+"Por respaldar: falta el enlace": {
+"por": "claude",
+"status": "ok"
+},
+"Portal de Transparencia ↗": {
+"por": "claude",
+"status": "ok"
 },
 "Prefiero decírtelo antes que forzar uno.": {
 "round": 1,
+"status": "ok"
+},
+"Pregunta anterior": {
+"por": "claude",
+"status": "ok"
+},
+"Preguntas respondidas:": {
+"por": "claude",
+"status": "ok"
+},
+"Preguntas sin responder:": {
+"por": "claude",
+"status": "ok"
+},
+"Preguntas:": {
+"por": "claude",
+"status": "ok"
+},
+"Pregunté a la Cámara y a la Biblioteca del Congreso, y ninguna registra una votación en la sala. Puede haber avanzado solo en comisión, o haberse votado junto con otro proyecto.": {
+"por": "claude",
+"status": "ok"
+},
+"Pregúntame por lo que tienes en pantalla. Recibo tus piezas, tu conclusión y lo que Clío te avisó, pero no tus documentos.": {
+"por": "claude",
 "status": "ok"
 },
 "Pregúntate de dónde lo sacó: ¿un documento, una persona con nombre o «fuentes»? Mientras más cerca del documento, mejor.": {
 "round": 2,
 "status": "ok"
 },
+"Pregúntate dos cosas: qué midió o vio directamente, y qué está pidiendo. Las dos valen, pero no son lo mismo.": {
+"por": "claude",
+"status": "ok"
+},
+"Presidencia, ministerios, Presupuestos, Contraloría y Transparencia": {
+"por": "claude",
+"status": "ok"
+},
+"Presupuesto Abierto": {
+"por": "claude",
+"status": "ok"
+},
+"Presupuesto Abierto no muestra a quién le paga este organismo:": {
+"por": "claude",
+"status": "ok"
+},
+"Presupuesto Abierto no tiene una página de pagos para:": {
+"por": "claude",
+"status": "ok"
+},
+"Presupuesto Abierto, Dirección de Presupuestos": {
+"por": "claude",
+"status": "ok"
+},
+"Presupuesto, compras del Estado, Boletín Oficial, Auditoría General y Congreso": {
+"por": "claude",
+"status": "ok"
+},
 "Preséntala como lo que dice una parte, no como un hecho.": {
-"candidate": "Apresente-a como o que diz uma parte, não como um fato.",
-"es": "Preséntala como lo que dice una parte, no como un hecho.",
-"problem": "certificador: Language mismatch: Source is Spanish, Candidate is Portuguese.",
-"status": "review"
+"por": "claude",
+"status": "ok"
+},
+"Primero en las fuentes oficiales, después en la investigación y al final en las noticias. Toca cada una para ver la lista.": {
+"por": "claude",
+"status": "ok"
+},
+"Primero las fuentes oficiales, después la investigación y al final las noticias. Si hay de más de una clase, ves al menos una de cada una.": {
+"por": "claude",
+"status": "ok"
+},
+"Primero los registros y las cifras oficiales, después los estudios y al final las noticias. Si hay de más de una clase, ves al menos una de cada una.": {
+"por": "claude",
+"status": "ok"
+},
+"Primero van las oficiales, después la investigación y al final las noticias. Si hay de más de una clase, ves al menos una de cada una.": {
+"por": "claude",
+"status": "ok"
+},
+"Profundizar en este tema": {
+"por": "claude",
+"status": "ok"
+},
+"Propone preguntas": {
+"por": "claude",
+"status": "ok"
+},
+"Proyecto": {
+"por": "claude",
+"status": "ok"
+},
+"Prueba con su nombre legal.": {
+"por": "claude",
+"status": "ok"
+},
+"Próximamente": {
+"por": "claude",
+"status": "ok"
+},
+"Publica las elecciones y quién aportó a las campañas.": {
+"por": "claude",
+"status": "ok"
+},
+"Publica las leyes, los decretos, los nombramientos y los contratos federales.": {
+"por": "claude",
+"status": "ok"
+},
+"Publica los contratos de todo el Estado.": {
+"por": "claude",
+"status": "ok"
+},
+"Publica los datos de la economía y controla a los bancos.": {
+"por": "claude",
+"status": "ok"
+},
+"Publica los proyectos, las votaciones y las sesiones.": {
+"por": "claude",
+"status": "ok"
+},
+"Publica qué compra el Estado, a quién y a qué precio.": {
+"por": "claude",
+"status": "ok"
+},
+"Publica sus fallos.": {
+"por": "claude",
+"status": "ok"
 },
 "Publicado el": {
 "round": 1,
+"status": "ok"
+},
+"Puede equivocarse con mucha seguridad.": {
+"por": "claude",
+"status": "ok"
+},
+"Puede equivocarse en una fecha, dejar algo fuera o decir que falta un dato que sí está.": {
+"por": "claude",
+"status": "ok"
+},
+"Puede llegar alguna más…": {
+"por": "claude",
+"status": "ok"
+},
+"Puede no tener nada que ver. Mira las fechas, las personas y lo que no se dice.": {
+"por": "claude",
+"status": "ok"
+},
+"Puede que tengan relación o puede que no. Si solo están cerca en el tiempo, dilo así.": {
+"por": "claude",
+"status": "ok"
+},
+"Puede tardar entre uno y cuatro minutos. Si cancelas, conservas lo encontrado.": {
+"por": "claude",
 "status": "ok"
 },
 "Puede tardar uno o dos minutos. Si cancelas, conservas lo que ya leí.": {
@@ -815,6 +4923,18 @@
 "round": 1,
 "status": "ok"
 },
+"Puedes borrar cualquiera de tus investigaciones, también las publicadas, desde la portada o desde «Mis investigaciones».": {
+"por": "claude",
+"status": "ok"
+},
+"Puedes empezar aquí o pasar desde una rápida, sin perder tus piezas.": {
+"por": "claude",
+"status": "ok"
+},
+"Puedes marcar varias.": {
+"por": "claude",
+"status": "ok"
+},
 "Puedes pedirle información a un organismo público por Ley de Transparencia. Tiene 20 días hábiles para responder, y puede sumar 10 más.": {
 "round": 1,
 "status": "ok"
@@ -823,26 +4943,124 @@
 "round": 1,
 "status": "ok"
 },
+"Puedes saltarte las que quieras.": {
+"por": "claude",
+"status": "ok"
+},
+"Puedes seguir con una investigación completa, con tu cuaderno y todas las fuentes.": {
+"por": "claude",
+"status": "ok"
+},
+"Puedes tocar cualquier dato para profundizar y pedirme otra cosa cuando quieras.": {
+"por": "claude",
+"status": "ok"
+},
+"Pusiste esto como consecuencia de la ficha anterior, pero pasó antes.": {
+"por": "claude",
+"status": "ok"
+},
+"Pusiste esto como consecuencia de la pieza anterior, pero pasó antes.": {
+"por": "claude",
+"status": "ok"
+},
+"Pusiste esto después de la ficha anterior, pero pasó antes. Revisa el orden.": {
+"por": "claude",
+"status": "ok"
+},
+"Pusiste esto después de la pieza anterior, pero pasó antes. Revisa el orden.": {
+"por": "claude",
+"status": "ok"
+},
+"Pídele otra cosa al periodista": {
+"por": "claude",
+"status": "ok"
+},
 "Que Clío no encuentre algo no significa que no exista. Puede estar en papel, en otra palabra o en la memoria de tu barrio.": {
 "round": 1,
 "status": "ok"
 },
+"Que alguien reciba cargos o una denuncia no significa que sea culpable.": {
+"por": "claude",
+"status": "ok"
+},
 "Que dos cosas pasen cerca no prueba que una causó la otra.": {
-"candidate": "Que duas coisas ocorram perto não prova que uma causou a outra.",
-"es": "Que dos cosas pasen cerca no prueba que una causó la otra.",
-"problem": "certificador: Target language is Portuguese, not English; also 'cerca' (nearby) is mistranslated as 'perto' (close) without context, but primarily the language mismatch violates the 'English reference' constraint i",
-"status": "review"
+"por": "claude",
+"status": "ok"
 },
 "Que dos cosas pasen cerca no prueba que una causó la otra. Es una buena pregunta, no una respuesta.": {
 "round": 1,
+"status": "ok"
+},
+"Que dos fichas digan cosas distintas es una buena pista: ponlas juntas con un «pero».": {
+"por": "claude",
+"status": "ok"
+},
+"Que dos piezas digan cosas distintas es una buena pista: ponlas juntas con un «pero».": {
+"por": "claude",
+"status": "ok"
+},
+"Que explique más simple": {
+"por": "claude",
 "status": "ok"
 },
 "Que la ley lo permita, ¿lo hace justo?": {
 "round": 1,
 "status": "ok"
 },
+"Que se equivoque menos": {
+"por": "claude",
+"status": "ok"
+},
+"Que se presente una sola empresa es legal. Vale la pena preguntarse por qué.": {
+"por": "claude",
+"status": "ok"
+},
+"Que sea más rápida": {
+"por": "claude",
+"status": "ok"
+},
+"Que tenga menos pasos": {
+"por": "claude",
+"status": "ok"
+},
+"Que traiga mejores fuentes": {
+"por": "claude",
+"status": "ok"
+},
+"Que una cosa venga antes no prueba nada": {
+"por": "claude",
+"status": "ok"
+},
+"Que una decisión venga después de una reunión no prueba que una causó la otra.": {
+"por": "claude",
+"status": "ok"
+},
+"Queda como algo que dices tú. Clío buscará fuentes que lo apoyen o lo contradigan.": {
+"por": "claude",
+"status": "ok"
+},
+"Quedaron preguntas sin responder.": {
+"por": "claude",
+"status": "ok"
+},
+"Quien aporta poco puede pedir que su nombre no se publique.": {
+"por": "claude",
+"status": "ok"
+},
 "Quien debía controlarlo no actuó a tiempo.": {
 "round": 1,
+"status": "ok"
+},
+"Quien debía controlarlo, ¿qué hizo en ese tiempo?": {
+"por": "claude",
+"status": "ok"
+},
+"Quien investigó no dejó una explicación escrita. ¿Cuál es la tuya?": {
+"por": "claude",
+"status": "ok"
+},
+"Quien investigó respondió todas sus preguntas. ¿Cuál harías tú?": {
+"por": "claude",
 "status": "ok"
 },
 "Quien responde tiene un interés, y eso no significa que mienta. Separa lo que se puede medir de lo que solo es una opinión.": {
@@ -850,29 +5068,199 @@
 "status": "ok"
 },
 "Quien te escuche puede no saber qué significa esta sigla. Dilo con palabras.": {
-"candidate": "Quem te escuta pode não saber o que significa essa sigla. Diga em palavras.",
-"es": "Quien te escuche puede no saber qué significa esta sigla. Dilo con palabras.",
-"problem": "certificador: Language mismatch: Source is Spanish, Candidate is Portuguese.",
-"status": "review"
+"por": "claude",
+"status": "ok"
+},
+"Quitar": {
+"por": "claude",
+"status": "ok"
+},
+"Quitarla": {
+"por": "claude",
+"status": "ok"
+},
+"Quién aportó a cada campaña.": {
+"por": "claude",
+"status": "ok"
 },
 "Quién debía controlarlo": {
 "round": 1,
+"status": "ok"
+},
+"Quién está a cargo": {
+"por": "claude",
+"status": "ok"
+},
+"Quién hace qué": {
+"por": "claude",
+"status": "ok"
+},
+"Quién se reunió con quién, cuándo y para qué.": {
+"por": "claude",
+"status": "ok"
+},
+"Quiénes fueron:": {
+"por": "claude",
+"status": "ok"
+},
+"Quiénes lo estudian:": {
+"por": "claude",
 "status": "ok"
 },
 "Quiénes son los responsables": {
 "round": 1,
 "status": "ok"
 },
+"Quiénes votaron distinto": {
+"por": "claude",
+"status": "ok"
+},
 "Qué dice la ley": {
 "round": 1,
+"status": "ok"
+},
+"Qué empresas e instituciones reciben plata pública, y cuánta.": {
+"por": "claude",
+"status": "ok"
+},
+"Qué está pasando": {
+"por": "claude",
+"status": "ok"
+},
+"Qué hace cada botón": {
+"por": "claude",
+"status": "ok"
+},
+"Qué hallazgo mostrar": {
+"por": "claude",
+"status": "ok"
+},
+"Qué hizo quien debía controlar": {
+"por": "claude",
+"status": "ok"
+},
+"Qué pasó y a quién nombrar.": {
+"por": "claude",
+"status": "ok"
+},
+"Qué puedes buscar ahora y dónde está.": {
+"por": "claude",
+"status": "ok"
+},
+"Qué responden y qué dicen los estudios": {
+"por": "claude",
+"status": "ok"
+},
+"Qué significa cada luz": {
+"por": "claude",
+"status": "ok"
+},
+"Qué significa cada marca": {
+"por": "claude",
+"status": "ok"
+},
+"Qué tan firme quedó": {
+"por": "claude",
+"status": "ok"
+},
+"Qué te podrían discutir, o qué se podría entender mal al publicarlo.": {
+"por": "claude",
+"status": "ok"
+},
+"Rechazó nuestra visita, así que no pudimos comprobar qué muestra.": {
+"por": "claude",
+"status": "ok"
+},
+"Recibir plata del Estado es legal. El registro dice cuánto y por qué, no si estuvo bien.": {
+"por": "claude",
+"status": "ok"
+},
+"Recibir plata del Estado es legal. Lo que importa es cómo se decidió.": {
+"por": "claude",
+"status": "ok"
+},
+"Recibir un contrato es legal. Lo que importa es cómo se decidió.": {
+"por": "claude",
+"status": "ok"
+},
+"Reconoce el tema y los nombres. Puedes corregirla.": {
+"por": "claude",
+"status": "ok"
+},
+"Reconoce el tema, los nombres y desde cuándo pasa. Puedes corregirla.": {
+"por": "claude",
+"status": "ok"
+},
+"Recuperé lo que estabas anotando.": {
+"por": "claude",
+"status": "ok"
+},
+"Red de universidades y organizaciones que mide con satélites cómo cambia el territorio.": {
+"por": "claude",
+"status": "ok"
+},
+"Registra cada paso del proyecto en el Congreso.": {
+"por": "claude",
+"status": "ok"
+},
+"Registra cómo se votó en la sala.": {
+"por": "claude",
+"status": "ok"
+},
+"Registro de lobby (InfoLobby)": {
+"por": "claude",
+"status": "ok"
+},
+"Registro de lobby, Evaluación Ambiental, Diario Oficial, Congreso y declaraciones de intereses": {
+"por": "claude",
+"status": "ok"
+},
+"Registro nacional de contratos, Portal da Transparência, Diário Oficial, Tribunal de Contas y Congreso": {
+"por": "claude",
+"status": "ok"
+},
+"Registro público": {
+"por": "claude",
+"status": "ok"
+},
+"Reglas iguales para todos": {
+"por": "claude",
 "status": "ok"
 },
 "Relacionando lo que dicen las fuentes…": {
 "round": 1,
 "status": "ok"
 },
+"Reparte el dinero de las escuelas, los libros y la alimentación escolar.": {
+"por": "claude",
+"status": "ok"
+},
+"Responde a:": {
+"por": "claude",
+"status": "ok"
+},
+"Responde al menos una pregunta.": {
+"por": "claude",
+"status": "ok"
+},
+"Responde la pregunta para seguir": {
+"por": "claude",
+"status": "ok"
+},
 "Responder mi hipótesis": {
 "round": 1,
+"status": "ok"
+},
+"Respondes y sospechas": {
+"por": "claude",
+"status": "ok"
+},
+"Resumen. Toca una pregunta para leer el detalle.": {
+"por": "claude",
+"status": "ok"
+},
+"Reuniones con autoridades": {
+"por": "claude",
 "status": "ok"
 },
 "Reuniones de lobby con autoridades:": {
@@ -891,41 +5279,217 @@
 "round": 1,
 "status": "ok"
 },
+"Reunirse con una autoridad es legal. Una fecha cercana es una pregunta, no una prueba.": {
+"por": "claude",
+"status": "ok"
+},
 "Reunión de lobby": {
 "round": 1,
 "status": "ok"
 },
+"Revisa cómo se gasta el dinero federal.": {
+"por": "claude",
+"status": "ok"
+},
 "Revisa este número": {
-"candidate": "Verifique este número",
-"es": "Revisa este número",
-"problem": "certificador: Language mismatch: Source is Spanish, Candidate is Portuguese.",
-"status": "review"
+"por": "claude",
+"status": "ok"
+},
+"Revisa la fecha": {
+"por": "claude",
+"status": "ok"
+},
+"Revisa la lógica": {
+"por": "claude",
+"status": "ok"
+},
+"Revisa la mesa": {
+"por": "claude",
+"status": "ok"
+},
+"Revisa las que quieras, de la época que quieras. Dos personas con las mismas piezas pueden llegar a historias distintas.": {
+"por": "claude",
+"status": "ok"
+},
+"Revisa quién hizo qué: tu pieza lo cuenta al revés.": {
+"por": "claude",
+"status": "ok"
+},
+"Revisada y publicada ·": {
+"por": "claude",
+"status": "ok"
+},
+"Revisadas:": {
+"por": "claude",
+"status": "ok"
 },
 "Revisado": {
 "round": 1,
+"status": "ok"
+},
+"Revisan antes de publicar": {
+"por": "claude",
+"status": "ok"
+},
+"Revisando los pagos que registra el Estado (puede tardar hasta un minuto)…": {
+"por": "claude",
+"status": "ok"
+},
+"Revisar antes de publicar": {
+"por": "claude",
+"status": "ok"
+},
+"Revisar antes de publicar →": {
+"por": "claude",
+"status": "ok"
+},
+"Revisar de nuevo": {
+"por": "claude",
+"status": "ok"
+},
+"Revisar de nuevo →": {
+"por": "claude",
+"status": "ok"
+},
+"Revisar mi texto": {
+"por": "claude",
+"status": "ok"
+},
+"Revisar mi texto →": {
+"por": "claude",
+"status": "ok"
+},
+"Revisar otra vez": {
+"por": "claude",
 "status": "ok"
 },
 "Revisar reuniones de lobby": {
 "round": 1,
 "status": "ok"
 },
+"Revisé": {
+"por": "claude",
+"status": "ok"
+},
 "Revisé lo que trajeron las fuentes y nada trata de verdad de tu pregunta. Eso también es un resultado: no hay información pública a mano, o está con otras palabras.": {
 "round": 1,
+"status": "ok"
+},
+"Revisó tu mesa": {
+"por": "claude",
+"status": "ok"
+},
+"Reúne a investigadores y policías, y publica un anuario de delitos.": {
+"por": "claude",
+"status": "ok"
+},
+"Reúne al Gobierno federal, los ministerios, los estados y las ciudades: anuncios, trámites y documentos.": {
+"por": "claude",
+"status": "ok"
+},
+"Reúne sobre todo sanciones por contratos con el Estado y por corrupción.": {
+"por": "claude",
+"status": "ok"
+},
+"Roja": {
+"por": "claude",
+"status": "ok"
+},
+"Rol, número o nombre del documento": {
+"por": "claude",
+"status": "ok"
+},
+"Sacarla de mi puzzle": {
+"por": "claude",
+"status": "ok"
+},
+"Salud": {
+"por": "claude",
 "status": "ok"
 },
 "Saqué los hechos con su fecha:": {
 "round": 1,
 "status": "ok"
 },
+"Se apoya en:": {
+"por": "claude",
+"status": "ok"
+},
+"Se basa en estos hechos:": {
+"por": "claude",
+"status": "ok"
+},
+"Se busca por asunto, número o autor, y se puede pedir solo lo que sigue en discusión.": {
+"por": "claude",
+"status": "ok"
+},
+"Se busca por nombre de la empresa, por organismo o por monto de la multa.": {
+"por": "claude",
+"status": "ok"
+},
+"Se busca por título, por autor o por palabras, desde el comienzo de cada legislatura.": {
+"por": "claude",
+"status": "ok"
+},
 "Se cumple": {
 "round": 1,
 "status": "ok"
 },
+"Se debatió la idea completa del proyecto.": {
+"por": "claude",
+"status": "ok"
+},
+"Se demoró mucho": {
+"por": "claude",
+"status": "ok"
+},
+"Se escribe cuando tengas dos piezas": {
+"por": "claude",
+"status": "ok"
+},
+"Se guarda sola en este equipo": {
+"por": "claude",
+"status": "ok"
+},
+"Se guarda sola en tu cuenta": {
+"por": "claude",
+"status": "ok"
+},
+"Se guarda sola. La puedes cambiar cuando quieras.": {
+"por": "claude",
+"status": "ok"
+},
+"Se guardan solas en tu cuenta, hasta 30. Puedes seguirlas en otro equipo.": {
+"por": "claude",
+"status": "ok"
+},
 "Se publicó el": {
-"candidate": "Foi publicado em",
-"es": "Se publicó el",
-"problem": "certificador: Language mismatch: Source is Spanish, Candidate is Portuguese.",
-"status": "review"
+"por": "claude",
+"status": "ok"
+},
+"Se publicó: desde ahí es ley.": {
+"por": "claude",
+"status": "ok"
+},
+"Se puede buscar por el nombre de quien recibe el dinero. Se actualiza casi a diario.": {
+"por": "claude",
+"status": "ok"
+},
+"Se puede ver cuánto pagó cada servicio público y a quién.": {
+"por": "claude",
+"status": "ok"
+},
+"Se pueden consultar las declaraciones de funcionarios nacionales, y hay archivos abiertos desde 2012.": {
+"por": "claude",
+"status": "ok"
+},
+"Se revisó artículo por artículo.": {
+"por": "claude",
+"status": "ok"
+},
+"Se revisó si respeta la Constitución.": {
+"por": "claude",
+"status": "ok"
 },
 "Se sostiene": {
 "round": 1,
@@ -935,12 +5499,40 @@
 "round": 1,
 "status": "ok"
 },
+"Seguir donde quedé": {
+"por": "claude",
+"status": "ok"
+},
 "Seguir el hilo:": {
 "round": 1,
 "status": "ok"
 },
 "Seguir investigando": {
 "round": 1,
+"status": "ok"
+},
+"Seguir investigando tu hipótesis": {
+"por": "claude",
+"status": "ok"
+},
+"Seguir sin cruce": {
+"por": "claude",
+"status": "ok"
+},
+"Seguir →": {
+"por": "claude",
+"status": "ok"
+},
+"Segundo tema, si toca dos": {
+"por": "claude",
+"status": "ok"
+},
+"Seguridad y justicia": {
+"por": "claude",
+"status": "ok"
+},
+"Separa los hechos con fuente, tus hipótesis y las preguntas abiertas.": {
+"por": "claude",
 "status": "ok"
 },
 "Sepáralas con comas": {
@@ -952,19 +5544,55 @@
 "status": "ok"
 },
 "Si alguien lo sabía antes, pregúntate quién recibió ese aviso.": {
-"candidate": "Se alguém sabia antes, pergunte-se quem recebeu esse aviso.",
-"es": "Si alguien lo sabía antes, pregúntate quién recibió ese aviso.",
-"problem": "certificador: Language mismatch: Source is Spanish, Candidate is Portuguese.",
-"status": "review"
+"por": "claude",
+"status": "ok"
 },
 "Si en la mesa hay un documento que diga lo mismo, prefiere el documento.": {
-"candidate": "Se na mesa houver um documento que diga o mesmo, prefira o documento.",
-"es": "Si en la mesa hay un documento que diga lo mismo, prefiere el documento.",
-"problem": "certificador: Language mismatch: Source is Spanish, Candidate is Portuguese.",
-"status": "review"
+"por": "claude",
+"status": "ok"
+},
+"Si es lo que quieres averiguar, pregúntalo sin nombrar a un culpable: «¿Quién revisó las cuentas de la junta?». Si tu pieza sí lo dice, usa sus mismas palabras.": {
+"por": "claude",
+"status": "ok"
 },
 "Si esto viene de antes, ¿por qué nadie lo arregló?": {
 "round": 1,
+"status": "ok"
+},
+"Si existe una noticia o un documento que nadie encontró.": {
+"por": "claude",
+"status": "ok"
+},
+"Si la frase no se sostiene, Clío te lo dice y te muestra los dos detalles para que la escribas tú.": {
+"por": "claude",
+"status": "ok"
+},
+"Si ningún cruce se sostiene, Clío te lo dice y te muestra dos piezas para que lo busques tú.": {
+"por": "claude",
+"status": "ok"
+},
+"Si no es exactamente esto, cámbialo con tus palabras: guía todo lo que voy a buscar.": {
+"por": "claude",
+"status": "ok"
+},
+"Si no hay un cruce, Clío te lo dice y te muestra qué falta.": {
+"por": "claude",
+"status": "ok"
+},
+"Si pido un dato, ¿cuánto pueden demorar?": {
+"por": "claude",
+"status": "ok"
+},
+"Si se le pasó una acusación escrita de otra manera.": {
+"por": "claude",
+"status": "ok"
+},
+"Si tu conclusión es justa con las personas que nombras.": {
+"por": "claude",
+"status": "ok"
+},
+"Si tu fuente miente o se equivocó.": {
+"por": "claude",
 "status": "ok"
 },
 "Si tu hipótesis es cierta, esto tendría que haber pasado": {
@@ -975,14 +5603,24 @@
 "round": 1,
 "status": "ok"
 },
+"Si una unión no calza con las fechas, Clío te avisa. Y nunca escribe que una cosa causó la otra: eso lo dices tú.": {
+"por": "claude",
+"status": "ok"
+},
 "Sigue con": {
-"candidate": "Continue com",
-"es": "Sigue con",
-"problem": "certificador: Language mismatch: Source is Spanish, Candidate is Portuguese.",
-"status": "review"
+"por": "claude",
+"status": "ok"
+},
+"Sigue con la investigación a fondo. Te llevas tus piezas, tus sospechas y tu conclusión, y avanzas a tu ritmo.": {
+"por": "claude",
+"status": "ok"
 },
 "Sigue con una investigación completa. Se guardan tu pregunta, tu hipótesis, los enfoques que miraste y cada dato con su enlace.": {
 "round": 1,
+"status": "ok"
+},
+"Sigue donde quedaste": {
+"por": "claude",
 "status": "ok"
 },
 "Sigue el dinero": {
@@ -997,12 +5635,136 @@
 "round": 1,
 "status": "ok"
 },
+"Siguiente pregunta →": {
+"por": "claude",
+"status": "ok"
+},
+"Sin comprobar": {
+"por": "claude",
+"status": "ok"
+},
 "Sin conclusión": {
 "round": 1,
 "status": "ok"
 },
+"Sin enlace queda «por respaldar»: no cuenta para analizar ni para publicar hasta que lo agregues.": {
+"por": "claude",
+"status": "ok"
+},
+"Sin obligación": {
+"por": "claude",
+"status": "ok"
+},
+"Sin razonamiento anotado todavía.": {
+"por": "claude",
+"status": "ok"
+},
+"Sin responder": {
+"por": "claude",
+"status": "ok"
+},
+"Sin respuesta todavía": {
+"por": "claude",
+"status": "ok"
+},
+"Sin revisar": {
+"por": "claude",
+"status": "ok"
+},
+"Sin votaciones registradas.": {
+"por": "claude",
+"status": "ok"
+},
+"Sobra:": {
+"por": "claude",
+"status": "ok"
+},
 "Solicitud copiada. Léela antes de enviarla.": {
 "round": 1,
+"status": "ok"
+},
+"Solo aparece lo que se registró como audiencia.": {
+"por": "claude",
+"status": "ok"
+},
+"Solo con lo que dicen tus hechos. Si un dato es antiguo o de otro lugar, lo aclara.": {
+"por": "claude",
+"status": "ok"
+},
+"Solo cubre lo laboral, y una empresa sale de la lista cuando cumple su plazo.": {
+"por": "claude",
+"status": "ok"
+},
+"Solo después de abrir las fuentes": {
+"por": "claude",
+"status": "ok"
+},
+"Solo evalúa lo que tú viste. No sabe si falta algo que nadie encontró.": {
+"por": "claude",
+"status": "ok"
+},
+"Solo levanta dudas: nunca te dirá que algo está bien, porque puede equivocarse. Úsalas o ignóralas.": {
+"por": "claude",
+"status": "ok"
+},
+"Son documentos separados, sin un buscador común.": {
+"por": "claude",
+"status": "ok"
+},
+"Son dos hechos con su fecha. Que estén cerca no prueba que uno causó el otro.": {
+"por": "claude",
+"status": "ok"
+},
+"Son dos pasos separados, para que no se apruebe a sí misma.": {
+"por": "claude",
+"status": "ok"
+},
+"Son montos de cada año, sin descontar el alza de los precios.": {
+"por": "claude",
+"status": "ok"
+},
+"Son muchas fichas para contarlo en una conversación. ¿Cuáles tres no pueden faltar?": {
+"por": "claude",
+"status": "ok"
+},
+"Son muchas piezas para contarlo en una conversación. ¿Cuáles tres no pueden faltar?": {
+"por": "claude",
+"status": "ok"
+},
+"Son observaciones, no correcciones. Tú decides cuáles te sirven.": {
+"por": "claude",
+"status": "ok"
+},
+"Son observaciones, no correcciones. Tú decides cuáles te sirven. Clío solo puede evaluar lo que tú viste: no sabe si falta algo que nadie encontró.": {
+"por": "claude",
+"status": "ok"
+},
+"Sospechas que anotaste y puedes comprobar:": {
+"por": "claude",
+"status": "ok"
+},
+"Sospechas y respuestas tuyas:": {
+"por": "claude",
+"status": "ok"
+},
+"Su dirección rechazó nuestra visita, así que no la vimos funcionar.": {
+"por": "claude",
+"status": "ok"
+},
+"Sí, dice lo mismo": {
+"por": "claude",
+"status": "ok"
+},
+"Sí, investiga esto": {
+"por": "claude",
+"status": "ok"
+},
+"Sí, y mi fuente lo dice": {
+"por": "claude",
+"status": "ok"
+},
+"Sí, y no tengo fuente": {
+"por": "claude",
 "status": "ok"
 },
 "T12:00:00Z": {
@@ -1013,59 +5775,597 @@
 "round": 1,
 "status": "ok"
 },
+"También busqué aquí y no encontré nada útil:": {
+"por": "claude",
+"status": "ok"
+},
+"También busqué en otras y no encontré nada útil": {
+"por": "claude",
+"status": "ok"
+},
+"También compara cada parte de tu conclusión con tus piezas, y te avisa si algo no calza.": {
+"por": "claude",
+"status": "ok"
+},
+"También lo cuentan:": {
+"por": "claude",
+"status": "ok"
+},
+"También pueden saber qué tema investigué": {
+"por": "claude",
+"status": "ok"
+},
+"También puedes investigar en Argentina, en España y en Brasil. Están en prueba: Clío busca en su prensa y en sus sitios oficiales, y todavía no consulta reuniones, sanciones ni leyes.": {
+"por": "claude",
+"status": "ok"
+},
+"Tampoco encontré otros proyectos parecidos. Puedes preguntarle a la Cámara en qué quedó.": {
+"por": "claude",
+"status": "ok"
+},
+"Te avisa si una fecha no calza, si falta un lado o si algo se contradice.": {
+"por": "claude",
+"status": "ok"
+},
+"Te avisa si una fecha no cuadra, si forzaste una pieza o si queda un hueco.": {
+"por": "claude",
+"status": "ok"
+},
+"Te entrevista": {
+"por": "claude",
+"status": "ok"
+},
+"Te hace preguntas y te muestra dudas.": {
+"por": "claude",
+"status": "ok"
+},
+"Te hace unas seis preguntas y ofrece hasta cuatro alternativas en cada una, con fecha y fuente.": {
+"por": "claude",
+"status": "ok"
+},
+"Te hace unas seis preguntas, con hasta cuatro alternativas en cada una.": {
+"por": "claude",
+"status": "ok"
+},
+"Te hago unas seis preguntas.": {
+"por": "claude",
+"status": "ok"
+},
+"Te lleva a donde la elegiste, para verla entera.": {
+"por": "claude",
+"status": "ok"
+},
+"Te llevas lo que ya hiciste.": {
+"por": "claude",
+"status": "ok"
+},
+"Te muestra de dónde sale, de cuándo es y cómo leerla.": {
+"por": "claude",
+"status": "ok"
+},
+"Te quedan observaciones por mirar.": {
+"por": "claude",
+"status": "ok"
+},
+"Tema": {
+"por": "claude",
+"status": "ok"
+},
+"Temas que cubre:": {
+"por": "claude",
+"status": "ok"
+},
+"Terminar": {
+"por": "claude",
+"status": "ok"
+},
+"Textos revisados:": {
+"por": "claude",
+"status": "ok"
+},
+"Tienes datos oficiales, pero falta una noticia que muestre por qué importan hoy.": {
+"por": "claude",
+"status": "ok"
+},
+"Tienes noticias, pero falta un dato de una base oficial: un pago, una reunión, una sanción, una ley o una estadística.": {
+"por": "claude",
+"status": "ok"
+},
+"Tienes razón: que algo venga antes no prueba que sea la causa. Por eso hay que mirar qué decía el aviso y quién lo recibió.": {
+"por": "claude",
+"status": "ok"
+},
+"Toca escuchar a la parte señalada y a quien estudió el problema. Lo que importa es si se puede comprobar.": {
+"por": "claude",
+"status": "ok"
+},
+"Toca una pieza para volver a su pregunta.": {
+"por": "claude",
+"status": "ok"
+},
+"Toca una y te digo qué significa.": {
+"por": "claude",
+"status": "ok"
+},
 "Toca una. Clío sigue el hilo en las noticias y en los registros públicos, y te dice si pasó.": {
 "round": 1,
+"status": "ok"
+},
+"Todas las ideas que encontramos. Las de tu hilo llevan su número. Toca una para ver su ficha.": {
+"por": "claude",
+"status": "ok"
+},
+"Todas las ideas que encontramos. Las de tu puzzle llevan su número. Toca una para ver su ficha.": {
+"por": "claude",
+"status": "ok"
+},
+"Todas tus fichas son la versión de una de las partes. Agrega una que la ponga a prueba.": {
+"por": "claude",
+"status": "ok"
+},
+"Todas tus piezas son la versión de una de las partes. Agrega una que la ponga a prueba.": {
+"por": "claude",
 "status": "ok"
 },
 "Todavía estoy buscando: el mapa va a crecer.": {
 "round": 2,
 "status": "ok"
 },
+"Todavía no eliges piezas. Vuelve a las preguntas y elige al menos dos.": {
+"por": "claude",
+"status": "ok"
+},
+"Todavía no es un cruce: falta juntar una noticia con un dato de una base oficial.": {
+"por": "claude",
+"status": "ok"
+},
+"Todavía no evalúas tu investigación.": {
+"por": "claude",
+"status": "ok"
+},
 "Todavía no había nada que mostrar.": {
 "round": 1,
+"status": "ok"
+},
+"Todavía no hay en la mesa fichas de otras fuentes para compararla.": {
+"por": "claude",
+"status": "ok"
+},
+"Todavía no hay en la mesa piezas de otras fuentes para compararla.": {
+"por": "claude",
+"status": "ok"
+},
+"Todavía no hay relaciones comprobadas entre estas ideas.": {
+"por": "claude",
+"status": "ok"
+},
+"Todavía no hay un cruce": {
+"por": "claude",
 "status": "ok"
 },
 "Todavía no hay un resultado que mostrar. «No lo sé» también es una respuesta honesta.": {
 "round": 1,
 "status": "ok"
 },
+"Todavía no hay.": {
+"por": "claude",
+"status": "ok"
+},
+"Todavía no le pides a Clío que mire si tus piezas calzan.": {
+"por": "claude",
+"status": "ok"
+},
+"Todavía no le pides a Clío que revise tu hilo.": {
+"por": "claude",
+"status": "ok"
+},
 "Todavía no lo sé": {
 "round": 1,
 "status": "ok"
 },
+"Todavía no lo sé →": {
+"por": "claude",
+"status": "ok"
+},
+"Todavía no pones fichas en tu hilo. Vuelve a la mesa y elige al menos dos.": {
+"por": "claude",
+"status": "ok"
+},
+"Todavía no pones piezas. Vuelve a la mesa y elige al menos dos.": {
+"por": "claude",
+"status": "ok"
+},
+"Todavía no tienes investigaciones a fondo.": {
+"por": "claude",
+"status": "ok"
+},
+"Todavía no tienes un cruce. Puedes publicar igual, o": {
+"por": "claude",
+"status": "ok"
+},
+"Todo queda en tu cuaderno, con su fuente y su fecha.": {
+"por": "claude",
+"status": "ok"
+},
+"Todo se guarda solo. Con tu cuenta, puedes seguir en otro equipo, y Clío no borra tus investigaciones con el tiempo.": {
+"por": "claude",
+"status": "ok"
+},
+"Todo se guarda solo. Con tu cuenta, puedes seguir en otro equipo.": {
+"por": "claude",
+"status": "ok"
+},
+"Todo tu hilo viene de una sola fuente. Busca otra que lo confirme.": {
+"por": "claude",
+"status": "ok"
+},
+"Todo tu puzzle viene de una sola fuente. Busca otra que lo confirme.": {
+"por": "claude",
+"status": "ok"
+},
+"Todos miran además la prensa chilena y centros de estudios.": {
+"por": "claude",
+"status": "ok"
+},
+"Todos miran además la prensa chilena, la Contraloría, el Congreso, el registro de lobby y los pagos del Estado, según el tipo de puzzle.": {
+"por": "claude",
+"status": "ok"
+},
+"Todos miran además la prensa y centros de estudios de": {
+"por": "claude",
+"status": "ok"
+},
+"Trabajadores": {
+"por": "claude",
+"status": "ok"
+},
+"Trabajo y pensiones": {
+"por": "claude",
+"status": "ok"
+},
 "Trae un número. Cópialo tal cual y di de cuándo es.": {
-"candidate": "Traga um número. Copie-o exatamente e diga de quando é.",
-"es": "Trae un número. Cópialo tal cual y di de cuándo es.",
-"problem": "certificador: Language mismatch: Source is Spanish, Candidate is Portuguese.",
-"status": "review"
+"por": "claude",
+"status": "ok"
+},
+"Transporte y obras": {
+"por": "claude",
+"status": "ok"
+},
+"Trata del mismo tema, pero no nombra este proyecto. Es una pista, no una prueba.": {
+"por": "claude",
+"status": "ok"
 },
 "Tratan de este tema:": {
 "round": 1,
+"status": "ok"
+},
+"Tratan del mismo tema. El registro no dice si uno reemplazó al otro.": {
+"por": "claude",
+"status": "ok"
+},
+"Tres cosas que te acompañan": {
+"por": "claude",
+"status": "ok"
+},
+"Tres frases para redes,": {
+"por": "claude",
+"status": "ok"
+},
+"Tu caso": {
+"por": "claude",
+"status": "ok"
+},
+"Tu comuna (opcional)": {
+"por": "claude",
+"status": "ok"
+},
+"Tu conclusión": {
+"por": "claude",
+"status": "ok"
+},
+"Tu conclusión acusa a alguien, y ninguna de tus fuentes lo dice. Cámbiala en tu cuaderno.": {
+"por": "claude",
+"status": "ok"
+},
+"Tu conclusión se sostiene con tus hechos": {
+"por": "claude",
+"status": "ok"
+},
+"Tu conclusión va más lejos que tus hechos": {
+"por": "claude",
+"status": "ok"
+},
+"Tu conclusión, frase por frase": {
+"por": "claude",
+"status": "ok"
+},
+"Tu contenido": {
+"por": "claude",
+"status": "ok"
+},
+"Tu contenido está listo": {
+"por": "claude",
+"status": "ok"
+},
+"Tu cuaderno.": {
+"por": "claude",
+"status": "ok"
+},
+"Tu cuenta y tus investigaciones": {
+"por": "claude",
+"status": "ok"
+},
+"Tu fuente dice": {
+"por": "claude",
+"status": "ok"
+},
+"Tu hilo": {
+"por": "claude",
+"status": "ok"
+},
+"Tu hilo se apoya solo en la prensa. En la mesa hay un documento que podría confirmarlo.": {
+"por": "claude",
+"status": "ok"
+},
+"Tu hipótesis, frase por frase": {
+"por": "claude",
+"status": "ok"
+},
+"Tu historia, en orden": {
+"por": "claude",
+"status": "ok"
+},
+"Tu imagen": {
+"por": "claude",
+"status": "ok"
+},
+"Tu investigación publicada,": {
+"por": "claude",
+"status": "ok"
+},
+"Tu parte": {
+"por": "claude",
+"status": "ok"
+},
+"Tu pieza habla de esto, pero dice algo distinto.": {
+"por": "claude",
+"status": "ok"
+},
+"Tu pieza lo cuenta como algo que alguien dijo, denunció o propuso, no como un hecho.": {
+"por": "claude",
+"status": "ok"
+},
+"Tu pregunta": {
+"por": "claude",
+"status": "ok"
+},
+"Tu pregunta acusa a alguien, y ninguna de tus piezas lo dice:": {
+"por": "claude",
+"status": "ok"
+},
+"Tu publicación parte con ella. Tiene que poder responderse con un documento, un dato o una persona.": {
+"por": "claude",
+"status": "ok"
+},
+"Tu puzzle": {
+"por": "claude",
+"status": "ok"
+},
+"Tu puzzle nombra a una autoridad y le falta su respuesta, que está en la mesa.": {
+"por": "claude",
+"status": "ok"
+},
+"Tu puzzle se apoya solo en la prensa. En la mesa hay un documento que podría confirmarlo.": {
+"por": "claude",
+"status": "ok"
+},
+"Tu puzzle se apoya solo en la prensa. Entre las opciones que no elegiste hay un documento que podría confirmarlo.": {
+"por": "claude",
 "status": "ok"
 },
 "Tu respuesta": {
 "round": 1,
 "status": "ok"
 },
+"Tu sospecha es una buena pregunta, todavía no una respuesta. ¿Qué explicación inocente habría, y qué dato la descartaría?": {
+"por": "claude",
+"status": "ok"
+},
+"Tu texto": {
+"por": "claude",
+"status": "ok"
+},
+"Tu texto parte por cómo les afecta en la casa, con palabras de todos los días.": {
+"por": "claude",
+"status": "ok"
+},
+"Tu texto parte por el dato más nuevo y dice la fuente y la fecha de cada cosa.": {
+"por": "claude",
+"status": "ok"
+},
+"Tu texto parte por lo que pasa en el lugar: qué, dónde y desde cuándo.": {
+"por": "claude",
+"status": "ok"
+},
+"Tu texto queda más corto: una o dos frases por pieza.": {
+"por": "claude",
+"status": "ok"
+},
+"Tu texto,": {
+"por": "claude",
+"status": "ok"
+},
+"Tu video": {
+"por": "claude",
+"status": "ok"
+},
+"Tus búsquedas.": {
+"por": "claude",
+"status": "ok"
+},
+"Tus hechos sostienen una parte de tu conclusión": {
+"por": "claude",
+"status": "ok"
+},
+"Tus piezas no se tocan lo suficiente como para mostrar algo nuevo. Prueba con otra pieza.": {
+"por": "claude",
+"status": "ok"
+},
+"Tus piezas vienen de fuentes distintas:": {
+"por": "claude",
+"status": "ok"
+},
+"Tus preguntas.": {
+"por": "claude",
+"status": "ok"
+},
+"Tus titulares.": {
+"por": "claude",
+"status": "ok"
+},
+"Tú armas el hilo.": {
+"por": "claude",
+"status": "ok"
+},
+"Tú armas.": {
+"por": "claude",
+"status": "ok"
+},
+"Tú buscas, Clío te guía": {
+"por": "claude",
+"status": "ok"
+},
+"Tú decides.": {
+"por": "claude",
+"status": "ok"
+},
+"Tú escribes": {
+"por": "claude",
+"status": "ok"
+},
+"Tú escribiste:": {
+"por": "claude",
+"status": "ok"
+},
+"Tú investigas": {
+"por": "claude",
+"status": "ok"
+},
+"Tú propones. El motor comprueba. La inteligencia artificial te hace dudar a tiempo.": {
+"por": "claude",
+"status": "ok"
+},
+"Tú propones. El motor comprueba. La inteligencia artificial te hace dudar a tiempo. Cada uno cubre lo que a los otros se les escapa, y por eso tu parte es tan importante.": {
+"por": "claude",
+"status": "ok"
+},
+"Tú respondes, dudas y sospechas.": {
+"por": "claude",
+"status": "ok"
+},
+"Tú respondes.": {
+"por": "claude",
+"status": "ok"
+},
+"Tú revisas más noticias.": {
+"por": "claude",
+"status": "ok"
+},
+"Tú revisas, sospechas y unes.": {
+"por": "claude",
+"status": "ok"
+},
+"Tú sacaste la conclusión. Ahora ayúdanos a mejorar Clío.": {
+"por": "claude",
+"status": "ok"
+},
+"Tú tienes la pregunta. Clío va a buscar las piezas.": {
+"por": "claude",
+"status": "ok"
+},
+"Un aviso pesa más si sabes quién lo recibió.": {
+"por": "claude",
+"status": "ok"
+},
+"Un aviso pesa más si sabes quién lo recibió. Búscalo en la mesa.": {
+"por": "claude",
+"status": "ok"
+},
 "Un buen truco de periodista: anota quién dijo qué y en qué fecha. Muchas historias aparecen solo al ordenarlas en el tiempo.": {
 "round": 1,
+"status": "ok"
+},
+"Un buscador reúne más de 122 mil declaraciones de ministros, parlamentarios, alcaldes, jueces y otros cargos.": {
+"por": "claude",
 "status": "ok"
 },
 "Un caso que conozcas": {
 "round": 1,
 "status": "ok"
 },
+"Un cuaderno para lo que encuentres por tu cuenta.": {
+"por": "claude",
+"status": "ok"
+},
+"Un dato equivocado": {
+"por": "claude",
+"status": "ok"
+},
+"Un decreto de 2003 obliga al Gobierno nacional a registrar las audiencias. Hay archivos por año en el portal de datos abiertos.": {
+"por": "claude",
+"status": "ok"
+},
 "Un documento es una base firme. ¿Dice qué se decidió o solo qué se pidió?": {
-"candidate": "Um documento é uma base firme. Diz o que foi decidido ou só o que foi pedido?",
-"es": "Un documento es una base firme. ¿Dice qué se decidió o solo qué se pidió?",
-"problem": "certificador: Language mismatch: Source is Spanish, Candidate is Portuguese.",
-"status": "review"
+"por": "claude",
+"status": "ok"
+},
+"Un documento oficial dice lo que ese organismo afirma. Mira su fecha y si después cambió.": {
+"por": "claude",
+"status": "ok"
 },
 "Un estudio explica el problema en general. Ayuda a saber si una explicación tiene sentido.": {
-"candidate": "Um estudo explica o problema em geral. Ajuda a saber se uma explicação faz sentido?",
-"es": "Un estudio explica el problema en general. Ayuda a saber si una explicación tiene sentido.",
-"problem": "cambio la cantidad de signos de pregunta",
-"status": "review"
+"por": "claude",
+"status": "ok"
+},
+"Un estudio me ayuda a entender.": {
+"por": "claude",
+"status": "ok"
+},
+"Un estudio mide lo que midió, en su lugar y su año. No siempre se puede aplicar a tu caso.": {
+"por": "claude",
+"status": "ok"
+},
+"Un grupo de parlamentarios lo estudió y entregó su informe.": {
+"por": "claude",
+"status": "ok"
+},
+"Un mes. Pueden pedir otro.": {
+"por": "claude",
+"status": "ok"
+},
+"Un periodista siempre pregunta lo mismo: ¿alguien lo sabía antes? Busqué hacia atrás, con los nombres que encontré en la prensa.": {
+"por": "claude",
+"status": "ok"
+},
+"Un periodista siempre pregunta lo mismo: ¿alguien lo sabía antes? Busqué hacia atrás.": {
+"por": "claude",
+"status": "ok"
+},
+"Un programa busca y comprueba.": {
+"por": "claude",
+"status": "ok"
+},
+"Un programa mira si falta una noticia o un dato oficial, si sobra una pieza repetida o de opinión, y si hay fechas o cifras que no cuadran.": {
+"por": "claude",
+"status": "ok"
+},
+"Un programa mira si falta una noticia o un dato oficial, si sobra una pieza y si hay cifras que no cuadran.": {
+"por": "claude",
+"status": "ok"
+},
+"Un programa revisa la fecha en la propia página y copia las frases tal cual.": {
+"por": "claude",
+"status": "ok"
 },
 "Un registro dice que algo quedó anotado, no por qué pasó. Fíjate en la fecha, en los nombres y en el motivo escrito. Lo que no está anotado también puede haber ocurrido.": {
 "round": 3,
@@ -1075,58 +6375,524 @@
 "round": 1,
 "status": "ok"
 },
+"Un sitio muestra quién gasta, en qué y dónde. Para saber a qué empresa se contrató hay que ir a otros dos.": {
+"por": "claude",
+"status": "ok"
+},
+"Un video vertical de menos de 30 segundos, sin sonido, para historias y estados. Se crea en tu equipo y no se sube a ninguna parte.": {
+"por": "claude",
+"status": "ok"
+},
+"Un voto dice qué hizo alguien, no por qué lo hizo.": {
+"por": "claude",
+"status": "ok"
+},
 "Una buena hipótesis nombra algo concreto y podría resultar falsa.": {
 "round": 1,
+"status": "ok"
+},
+"Una causó la otra. Es la unión más fuerte: necesitas una fuente que lo diga.": {
+"por": "claude",
+"status": "ok"
+},
+"Una cifra del país o de una comuna no dice qué pasa en un caso concreto.": {
+"por": "claude",
+"status": "ok"
+},
+"Una cifra oficial no respondió ahora. Aquí puede faltar.": {
+"por": "claude",
 "status": "ok"
 },
 "Una coincidencia dice que dos registros hablan de lo mismo por esos días. No prueba que una cosa haya causado la otra.": {
 "round": 2,
 "status": "ok"
 },
+"Una comisión lo revisó otra vez, con los cambios propuestos.": {
+"por": "claude",
+"status": "ok"
+},
+"Una contradice a la otra, o la pone en duda.": {
+"por": "claude",
+"status": "ok"
+},
+"Una cámara avisó lo que decidió.": {
+"por": "claude",
+"status": "ok"
+},
+"Una de las cifras no respondió. Intenta de nuevo en un rato.": {
+"por": "claude",
+"status": "ok"
+},
+"Una de tus piezas lo dice.": {
+"por": "claude",
+"status": "ok"
+},
+"Una de tus piezas lo dice. No prueba que sea verdad: prueba que tienes de dónde sacarlo.": {
+"por": "claude",
+"status": "ok"
+},
+"Una de tus piezas parece decirlo. Compáralas.": {
+"por": "claude",
+"status": "ok"
+},
+"Una imagen con el logo,": {
+"por": "claude",
+"status": "ok"
+},
+"Una luz para cada frase de tu conclusión": {
+"por": "claude",
+"status": "ok"
+},
+"Una luz para cada frase de tu conclusión, con el hecho que la respalda, y las preguntas que todavía no respondes.": {
+"por": "claude",
+"status": "ok"
+},
+"Una luz puede equivocarse. Por eso trae la cita: abre la fuente antes de decidir.": {
+"por": "claude",
+"status": "ok"
+},
+"Una mirada de afuera": {
+"por": "claude",
+"status": "ok"
+},
+"Una noticia junto a un dato oficial puede mostrar algo que ninguna dice sola.": {
+"por": "claude",
+"status": "ok"
+},
 "Una noticia prueba que un medio lo publicó, no que sea cierto. Por eso conviene mirar más de una.": {
-"candidate": "Uma notícia que prova que um meio a publicou, não que seja verdadeira. Por isso convém olhar mais de uma.",
-"es": "Una noticia prueba que un medio lo publicó, no que sea cierto. Por eso conviene mirar más de una.",
-"problem": "certificador: The candidate is in Portuguese, not English.",
-"status": "review"
+"por": "claude",
+"status": "ok"
+},
+"Una noticia sola ya la publicó el diario. Aquí se junta con una base de datos oficial, para ver qué aparece y qué pregunta deja. El motor encuentra los dos detalles, la inteligencia artificial propone preguntas y tú escribes qué ves.": {
+"por": "claude",
+"status": "ok"
+},
+"Una noticia sola ya la publicó el diario. Aquí se junta con una base de datos oficial, para ver qué aparece y qué pregunta deja. Trabajan tres: el motor revisa, la inteligencia artificial cruza y tú decides.": {
+"por": "claude",
+"status": "ok"
+},
+"Una noticia sola ya la publicó el diario. Clío la junta con las bases de datos públicas para mostrar algo que ninguna decía por separado, y la pregunta que deja.": {
+"por": "claude",
+"status": "ok"
+},
+"Una pieza habla de algo parecido. Compáralas.": {
+"por": "claude",
+"status": "ok"
+},
+"Una pieza tuya lo dice, salvo una parte.": {
+"por": "claude",
+"status": "ok"
+},
+"Una publicación breve, un hilo o un guion de video,": {
+"por": "claude",
+"status": "ok"
+},
+"Una solicitud de Transparencia,": {
+"por": "claude",
+"status": "ok"
 },
 "Unas responden antes que otras. No espero a la más lenta.": {
 "round": 1,
+"status": "ok"
+},
+"Une": {
+"por": "claude",
+"status": "ok"
+},
+"Une tus piezas": {
+"por": "claude",
+"status": "ok"
+},
+"Unes las piezas, sospechas y dices qué ves. Clío lo ordena en un texto y después lo evalúa desde afuera.": {
+"por": "claude",
+"status": "ok"
+},
+"Unes, sospechas y dices qué ves. Clío lo ordena en un texto y después lo evalúa desde afuera.": {
+"por": "claude",
+"status": "ok"
+},
+"Unir mis piezas": {
+"por": "claude",
+"status": "ok"
+},
+"Uniste estas dos fichas con «por eso». Que una venga después de la otra no prueba que la haya causado. ¿Qué ficha lo demuestra?": {
+"por": "claude",
+"status": "ok"
+},
+"Uniste estas dos piezas con «por eso». Que una venga después de la otra no prueba que la haya causado. ¿Qué pieza lo demuestra?": {
+"por": "claude",
+"status": "ok"
+},
+"Uniste piezas con «Por eso». El texto las cuenta en ese orden, pero no afirma que una causó la otra: eso lo dices tú.": {
+"por": "claude",
+"status": "ok"
+},
+"Uniste piezas con «por eso»: necesitas una fuente que diga que una causó la otra.": {
+"por": "claude",
+"status": "ok"
+},
+"Universidad o centro de estudios": {
+"por": "claude",
+"status": "ok"
+},
+"Universidad privada, con estudios de políticas públicas.": {
+"por": "claude",
+"status": "ok"
+},
+"Universidad y centro de estudios de economía y políticas públicas.": {
+"por": "claude",
+"status": "ok"
+},
+"Universidades y centros de estudio": {
+"por": "claude",
+"status": "ok"
+},
+"Unos 5 minutos. Clío busca y te hace unas seis preguntas.": {
+"por": "claude",
+"status": "ok"
+},
+"Unos cinco minutos. Clío busca, tú decides.": {
+"por": "claude",
+"status": "ok"
+},
+"Usa fuentes oficiales, que son la base más difícil de rebatir.": {
+"por": "claude",
+"status": "ok"
+},
+"Usa inteligencia artificial.": {
+"por": "claude",
+"status": "ok"
+},
+"Usa las mismas palabras que tu fuente y nómbrala. «Investigan a» no es «culpable de».": {
+"por": "claude",
+"status": "ok"
+},
+"Usa solo lo que dice la frase exacta, no lo que imaginas que quiso decir.": {
+"por": "claude",
+"status": "ok"
+},
+"Usa solo lo que dice la frase, no lo que imaginas que quiso decir.": {
+"por": "claude",
+"status": "ok"
+},
+"Usamos la misma vara con los cuatro países, Chile incluido.": {
+"por": "claude",
+"status": "ok"
+},
+"Usar": {
+"por": "claude",
+"status": "ok"
+},
+"Usar documentos oficiales, incluir la otra versión, corregir tu conclusión o decir lo que no sabes. Se premia el rigor, no la cantidad.": {
+"por": "claude",
+"status": "ok"
+},
+"Usar esta versión": {
+"por": "claude",
+"status": "ok"
+},
+"Usar mi cruce": {
+"por": "claude",
+"status": "ok"
+},
+"Usar mi cruce →": {
+"por": "claude",
+"status": "ok"
+},
+"Usas al menos una fuente oficial: es la base más difícil de rebatir.": {
+"por": "claude",
+"status": "ok"
+},
+"Usaste todos los viajes en el tiempo de esta investigación.": {
+"por": "claude",
+"status": "ok"
+},
+"Usuarios de un servicio": {
+"por": "claude",
+"status": "ok"
+},
+"Va como opinión tuya.": {
+"por": "claude",
+"status": "ok"
+},
+"Va con tu nombre. Abre cada fuente antes de publicarlo.": {
+"por": "claude",
+"status": "ok"
+},
+"Va con tu nombre. Abre cada fuente una última vez: es lo que nadie puede hacer por ti.": {
+"por": "claude",
+"status": "ok"
+},
+"Vale para los organismos nacionales.": {
+"por": "claude",
+"status": "ok"
+},
+"Vamos a enviar solo esta frase y su fuente:": {
+"por": "claude",
+"status": "ok"
+},
+"Vamos a enviar solo esta frase:": {
+"por": "claude",
+"status": "ok"
+},
+"Van de izquierda a derecha, como las vas a contar. Decide el orden y cómo se une cada una con la anterior.": {
+"por": "claude",
+"status": "ok"
+},
+"Van en orden de fecha, y ninguna lleva una marca de favorita.": {
+"por": "claude",
 "status": "ok"
 },
 "Varias hablaban de un mismo caso:": {
 "round": 1,
 "status": "ok"
 },
+"Vas atrás o adelante en el tiempo, y eliges cuáles valen. Ahí tu investigación se vuelve tuya.": {
+"por": "claude",
+"status": "ok"
+},
+"Ve tus piezas, tu conclusión y lo que Clío te avisó. Primero te responde y después, si sirve, te hace una pregunta. Puedes pedirle un ejemplo, una comparación, la idea general o el paso a paso. La conclusión la escribes tú. No recibe tus documentos.": {
+"por": "claude",
+"status": "ok"
+},
+"Ve tus piezas, tu conclusión y lo que Clío te avisó. Te ayuda a pensar con preguntas y pistas, pero la conclusión la escribes tú. No recibe tus documentos.": {
+"por": "claude",
+"status": "ok"
+},
+"Vecinos y comunas": {
+"por": "claude",
+"status": "ok"
+},
+"Ver el balance de mi investigación": {
+"por": "claude",
+"status": "ok"
+},
+"Ver el detalle": {
+"por": "claude",
+"status": "ok"
+},
+"Ver el mapa de ideas": {
+"por": "claude",
+"status": "ok"
+},
+"Ver el mapa de la mesa": {
+"por": "claude",
+"status": "ok"
+},
+"Ver el mapa del caso": {
+"por": "claude",
+"status": "ok"
+},
+"Ver el registro original": {
+"por": "claude",
+"status": "ok"
+},
+"Ver el resumen": {
+"por": "claude",
+"status": "ok"
+},
+"Ver el rompecabezas armado": {
+"por": "claude",
+"status": "ok"
+},
+"Ver el rompecabezas armado →": {
+"por": "claude",
+"status": "ok"
+},
+"Ver el título completo": {
+"por": "claude",
+"status": "ok"
+},
+"Ver la anterior": {
+"por": "claude",
+"status": "ok"
+},
+"Ver la comparación": {
+"por": "claude",
+"status": "ok"
+},
 "Ver la ficha": {
 "round": 1,
+"status": "ok"
+},
+"Ver la línea de tiempo completa": {
+"por": "claude",
+"status": "ok"
+},
+"Ver la pieza": {
+"por": "claude",
+"status": "ok"
+},
+"Ver la revisión": {
+"por": "claude",
+"status": "ok"
+},
+"Ver la siguiente": {
+"por": "claude",
 "status": "ok"
 },
 "Ver los datos y las fuentes": {
 "round": 1,
 "status": "ok"
 },
+"Ver los montos": {
+"por": "claude",
+"status": "ok"
+},
+"Ver mi hilo": {
+"por": "claude",
+"status": "ok"
+},
+"Ver mi puzzle": {
+"por": "claude",
+"status": "ok"
+},
+"Ver mi texto →": {
+"por": "claude",
+"status": "ok"
+},
+"Ver mis piezas mientras escribo": {
+"por": "claude",
+"status": "ok"
+},
+"Ver más de los registros:": {
+"por": "claude",
+"status": "ok"
+},
+"Ver más fichas:": {
+"por": "claude",
+"status": "ok"
+},
+"Ver más opciones:": {
+"por": "claude",
+"status": "ok"
+},
+"Ver otras. Quedan sin revisar:": {
+"por": "claude",
+"status": "ok"
+},
 "Ver qué casos cuentan": {
 "round": 1,
+"status": "ok"
+},
+"Ver qué tan firme quedó": {
+"por": "claude",
 "status": "ok"
 },
 "Ver si venía de antes": {
 "round": 1,
 "status": "ok"
 },
+"Ver todas las investigaciones a fondo": {
+"por": "claude",
+"status": "ok"
+},
+"Ver todas mis investigaciones": {
+"por": "claude",
+"status": "ok"
+},
+"Verde": {
+"por": "claude",
+"status": "ok"
+},
+"Versión de una de las partes": {
+"por": "claude",
+"status": "ok"
+},
+"Viajes en el tiempo que te quedan en esta investigación:": {
+"por": "claude",
+"status": "ok"
+},
+"Vigila la competencia entre empresas.": {
+"por": "claude",
+"status": "ok"
+},
+"Vino antes que": {
+"por": "claude",
+"status": "ok"
+},
+"Vivienda y ciudad": {
+"por": "claude",
+"status": "ok"
+},
+"Volver a Clío": {
+"por": "claude",
+"status": "ok"
+},
+"Volver a compararla": {
+"por": "claude",
+"status": "ok"
+},
+"Volver a las preguntas": {
+"por": "claude",
+"status": "ok"
+},
 "Volver a lo que apareció": {
 "round": 1,
+"status": "ok"
+},
+"Volver a revisarlas": {
+"por": "claude",
+"status": "ok"
+},
+"Volver a su pregunta": {
+"por": "claude",
 "status": "ok"
 },
 "Volver a tu respuesta": {
 "round": 1,
 "status": "ok"
 },
+"Votos que el registro no dice de quién son:": {
+"por": "claude",
+"status": "ok"
+},
+"Voy a buscarlo. Son unos 20 segundos: puedes seguir leyendo.": {
+"por": "claude",
+"status": "ok"
+},
+"Voy a investigar": {
+"por": "claude",
+"status": "ok"
+},
+"Voy a los organismos públicos y a los registros a comprobarlo.": {
+"por": "claude",
+"status": "ok"
+},
+"Vuelve a revisar": {
+"por": "claude",
+"status": "ok"
+},
+"Vuelve y pégalo aquí. Lo que escribas no se pierde.": {
+"por": "claude",
+"status": "ok"
+},
+"Víctimas": {
+"por": "claude",
+"status": "ok"
+},
 "Y a quien debía vigilar, ¿quién lo vigila?": {
 "round": 1,
 "status": "ok"
 },
+"Y busca en más de 100 sitios confiables": {
+"por": "claude",
+"status": "ok"
+},
 "Y de esto:": {
 "round": 1,
+"status": "ok"
+},
+"Y debajo, tu conclusión:": {
+"por": "claude",
+"status": "ok"
+},
+"Y entre una pieza y otra, di cómo se unen:": {
+"por": "claude",
+"status": "ok"
+},
+"Ya estás en las noticias más nuevas.": {
+"por": "claude",
 "status": "ok"
 },
 "Ya hiciste tu primera investigación": {
@@ -1137,20 +6903,244 @@
 "round": 1,
 "status": "ok"
 },
+"Ya revisaste todas las que tengo. Puedes ir más atrás o más adelante.": {
+"por": "claude",
+"status": "ok"
+},
 "Ya se usó la investigación sin cuenta desde esta conexión. Inicia sesión para seguir: es gratis.": {
 "round": 1,
+"status": "ok"
+},
+"Yendo más adelante…": {
+"por": "claude",
+"status": "ok"
+},
+"Yendo más atrás…": {
+"por": "claude",
+"status": "ok"
+},
+"Yo creo que": {
+"por": "claude",
+"status": "ok"
+},
+"Yo veo lo mismo. La pregunta que sigue es qué se hizo en ese tiempo, y quién debía hacerlo.": {
+"por": "claude",
+"status": "ok"
+},
+"acusa a alguien de un delito o de engañar, y ninguna pieza lo dice. Así no se puede publicar desde Clío.": {
+"por": "claude",
+"status": "ok"
+},
+"apunta qué pieza podría decir lo mismo con otras palabras y hace una segunda lectura: puede levantar dudas, nunca dar el visto bueno. El programa comprueba que cada duda traiga una cita verdadera.": {
+"por": "claude",
+"status": "ok"
+},
+"compara cifras, fechas, nombres y palabras, y copia la cita de tu pieza.": {
+"por": "claude",
 "status": "ok"
 },
 "consultando…": {
 "round": 1,
 "status": "ok"
 },
+"de": {
+"por": "claude",
+"status": "ok"
+},
+"de donde empieza tu historia": {
+"por": "claude",
+"status": "ok"
+},
+"decides si importa, qué significa y qué cambias.": {
+"por": "claude",
+"status": "ok"
+},
+"del comienzo que dan las fuentes": {
+"por": "claude",
+"status": "ok"
+},
+"día antes": {
+"por": "claude",
+"status": "ok"
+},
+"día antes que el tuyo": {
+"por": "claude",
+"status": "ok"
+},
+"día después": {
+"por": "claude",
+"status": "ok"
+},
+"día después que el tuyo": {
+"por": "claude",
+"status": "ok"
+},
+"días antes": {
+"por": "claude",
+"status": "ok"
+},
+"días antes que el tuyo": {
+"por": "claude",
+"status": "ok"
+},
+"días después": {
+"por": "claude",
+"status": "ok"
+},
+"días después que el tuyo": {
+"por": "claude",
+"status": "ok"
+},
+"el motor encontró una pieza que parece decir lo mismo. Puede equivocarse, así que la comparas tú. Y aunque calce, no prueba que sea verdad: prueba que tienes de dónde sacarlo.": {
+"por": "claude",
+"status": "ok"
+},
+"en ese tiempo?": {
+"por": "claude",
+"status": "ok"
+},
+"escribir uno": {
+"por": "claude",
+"status": "ok"
+},
+"escribir uno en el balance": {
+"por": "claude",
+"status": "ok"
+},
+"está en una pieza que dejaste fuera:": {
+"por": "claude",
+"status": "ok"
+},
+"frase que comparaste con su fuente": {
+"por": "claude",
+"status": "ok"
+},
+"frases que comparaste con su fuente": {
+"por": "claude",
+"status": "ok"
+},
 "las crisis ambientales": {
 "round": 1,
 "status": "ok"
 },
+"las más potentes de lo que reuniste. Cada una sale de una sola pieza.": {
+"por": "claude",
+"status": "ok"
+},
+"las más potentes de lo que reuniste. Salen de una pieza, o de dos hechos con sus fechas, y abren tu publicación, tu hilo, tu guion y tu imagen.": {
+"por": "claude",
+"status": "ok"
+},
+"listo para corregir, con todas sus fuentes.": {
+"por": "claude",
+"status": "ok"
+},
+"medios de comunicación": {
+"por": "claude",
+"status": "ok"
+},
+"mira esto: tu pieza dice algo distinto, o lo dice una que dejaste fuera.": {
+"por": "claude",
+"status": "ok"
+},
+"nadie encontró todavía una respuesta con fuente.": {
+"por": "claude",
+"status": "ok"
+},
+"no encontré ninguna pieza que lo diga. No significa que sea falso: busca de dónde sacarlo o dilo como opinión tuya.": {
+"por": "claude",
+"status": "ok"
+},
+"no encontré ninguna pieza que lo diga. No significa que sea falso: busca de dónde sacarlo o dilo como opinión tuya. Si dice que alguien hizo algo, necesita una fuente.": {
+"por": "claude",
+"status": "ok"
+},
+"organismos públicos": {
+"por": "claude",
+"status": "ok"
+},
+"según dónde lo quieras contar.": {
+"por": "claude",
+"status": "ok"
+},
+"si es a fondo y pasa la revisión. Otras personas podrán leerla.": {
+"por": "claude",
+"status": "ok"
+},
+"solo apunta qué pieza podría decir lo mismo con otras palabras. No escribe comentarios, y el programa revisa lo que apunta.": {
+"por": "claude",
+"status": "ok"
+},
+"textos. Ahora me toca preguntarte a ti.": {
+"por": "claude",
+"status": "ok"
+},
+"una de tus piezas lo dice. No prueba que sea verdad: prueba que tienes de dónde sacarlo.": {
+"por": "claude",
+"status": "ok"
+},
+"una noticia junto a un dato de una base oficial, lo que aparece al ponerlos juntos y la pregunta que deja. Es lo que cuentan tu publicación, tu hilo, tu guion y tu imagen.": {
+"por": "claude",
+"status": "ok"
+},
+"universidades, centros de estudio y organizaciones": {
+"por": "claude",
+"status": "ok"
+},
+"vertical o cuadrada, para compartir.": {
+"por": "claude",
+"status": "ok"
+},
+"y": {
+"por": "claude",
+"status": "ok"
+},
+"y la pieza dice": {
+"por": "claude",
+"status": "ok"
+},
+"y los registros abiertos no muestran ningún paso posterior. Por eso no hay votaciones.": {
+"por": "claude",
+"status": "ok"
+},
+"ya redactada, para pedir lo que no está publicado.": {
+"por": "claude",
+"status": "ok"
+},
+"«El alcalde se robó la plata»": {
+"por": "claude",
+"status": "ok"
+},
+"«Esto está mal»": {
+"por": "claude",
+"status": "ok"
+},
+"«La autoridad ordenó medidas urgentes»": {
+"por": "claude",
+"status": "ok"
+},
+"«La empresa vertió solución ácida»": {
+"por": "claude",
+"status": "ok"
+},
+"«Todos lo sabían y callaron»": {
+"por": "claude",
+"status": "ok"
+},
+"¿A quién le afecta?": {
+"por": "claude",
+"status": "ok"
+},
+"¿A quién le conviene que salga, y a quién que no?": {
+"por": "claude",
+"status": "ok"
+},
 "¿A quién le duele más esto, y quién casi no lo nota?": {
 "round": 1,
+"status": "ok"
+},
+"¿A quién le paga el Estado?": {
+"por": "claude",
 "status": "ok"
 },
 "¿A quién se lo vas a contar?": {
@@ -1161,24 +7151,180 @@
 "round": 1,
 "status": "ok"
 },
+"¿Algo está mal o cambió?": {
+"por": "claude",
+"status": "ok"
+},
+"¿Alguien lo advirtió antes?": {
+"por": "claude",
+"status": "ok"
+},
+"¿Alguna decisión quedó cerca de una reunión?": {
+"por": "claude",
+"status": "ok"
+},
+"¿Borrar para siempre?": {
+"por": "claude",
+"status": "ok"
+},
+"¿Borrar para todos?": {
+"por": "claude",
+"status": "ok"
+},
+"¿Con quién se reúnen las autoridades?": {
+"por": "claude",
+"status": "ok"
+},
+"¿Confiarías en este resultado para contárselo a otra persona?": {
+"por": "claude",
+"status": "ok"
+},
 "¿Cuándo empezó y qué ha cambiado?": {
 "round": 1,
+"status": "ok"
+},
+"¿Cuándo, dónde y con qué muestra se hizo este estudio?": {
+"por": "claude",
+"status": "ok"
+},
+"¿Cuánto avanzó?": {
+"por": "claude",
+"status": "ok"
+},
+"¿Cuánto te deja saber tu país?": {
+"por": "claude",
+"status": "ok"
+},
+"¿Cómo debería decir? (opcional)": {
+"por": "claude",
+"status": "ok"
+},
+"¿Cómo empezó y qué ha pasado desde entonces?": {
+"por": "claude",
+"status": "ok"
+},
+"¿Cómo pasó por el Congreso?": {
+"por": "claude",
+"status": "ok"
+},
+"¿Cómo se une con la anterior?": {
+"por": "claude",
+"status": "ok"
+},
+"¿Cómo se une con la de arriba?": {
+"por": "claude",
+"status": "ok"
+},
+"¿Cómo se votó?": {
+"por": "claude",
+"status": "ok"
+},
+"¿Cómo ves ahora tu hipótesis?": {
+"por": "claude",
+"status": "ok"
+},
+"¿Cómo votó cada parlamentario?": {
+"por": "claude",
+"status": "ok"
+},
+"¿De cuándo es esta cifra? Dos números de fechas distintas no se pueden restar así nomás.": {
+"por": "claude",
+"status": "ok"
+},
+"¿De quién son esas palabras?": {
+"por": "claude",
 "status": "ok"
 },
 "¿De qué caso hablamos?": {
 "round": 1,
 "status": "ok"
 },
+"¿Descartar lo que escribiste?": {
+"por": "claude",
+"status": "ok"
+},
+"¿Desde dónde quieres contar esta historia?": {
+"por": "claude",
+"status": "ok"
+},
+"¿Dónde podría comprobar esto otra persona?": {
+"por": "claude",
+"status": "ok"
+},
+"¿Dónde te pasó?": {
+"por": "claude",
+"status": "ok"
+},
+"¿Es el comienzo del problema o una consecuencia? Eso decide dónde va en tu hilo.": {
+"por": "claude",
+"status": "ok"
+},
+"¿Es el comienzo del problema o una consecuencia? Eso decide dónde va.": {
+"por": "claude",
+"status": "ok"
+},
+"¿Es el comienzo del problema, o el día en que se notó?": {
+"por": "claude",
+"status": "ok"
+},
+"¿Este tema te apasiona?": {
+"por": "claude",
+"status": "ok"
+},
+"¿Este tema te apasiona? Profundiza": {
+"por": "claude",
+"status": "ok"
+},
+"¿Esto es lo que quieres investigar?": {
+"por": "claude",
+"status": "ok"
+},
 "¿Está permitido? ¿Qué se intentó cambiar?": {
 "round": 1,
+"status": "ok"
+},
+"¿Están todos los lados?": {
+"por": "claude",
+"status": "ok"
+},
+"¿Fue una ley, un decreto o una empresa? Cada uno tiene un responsable distinto.": {
+"por": "claude",
+"status": "ok"
+},
+"¿Habla la persona afectada, o alguien habla por ella?": {
+"por": "claude",
 "status": "ok"
 },
 "¿Hablamos de uno de estos casos? Con un caso concreto llego más lejos.": {
 "round": 1,
 "status": "ok"
 },
+"¿La promesa tiene fecha y cifra? Si no, anótalo: es parte de la historia.": {
+"por": "claude",
+"status": "ok"
+},
+"¿La reunión se pidió antes o después del problema?, ¿quiénes fueron y de qué se ocupan? Que el registro no lo mencione no prueba que lo hablaran, ni que no lo hablaran.": {
+"por": "claude",
+"status": "ok"
+},
+"¿Lo que escribiste culpa a alguien de algo?": {
+"por": "claude",
+"status": "ok"
+},
+"¿Lo quieres distinto?": {
+"por": "claude",
+"status": "ok"
+},
+"¿Mide lo mismo que se prometió, o cambiaron la forma de contar?": {
+"por": "claude",
+"status": "ok"
+},
 "¿Midió este lugar u otro parecido? No es lo mismo.": {
 "round": 1,
+"status": "ok"
+},
+"¿No tiene enlace? Escribe cómo encontrarlo": {
+"por": "claude",
 "status": "ok"
 },
 "¿Pasó esto?": {
@@ -1187,6 +7333,10 @@
 },
 "¿Por dónde quieres mirarlo?": {
 "round": 1,
+"status": "ok"
+},
+"¿Por dónde quieres partir?": {
+"por": "claude",
 "status": "ok"
 },
 "¿Por qué aquí?": {
@@ -1209,8 +7359,36 @@
 "round": 1,
 "status": "ok"
 },
+"¿Por qué no hay más?": {
+"por": "claude",
+"status": "ok"
+},
+"¿Puedo saber…": {
+"por": "claude",
+"status": "ok"
+},
+"¿Quien decidió gana o pierde con la decisión?": {
+"por": "claude",
+"status": "ok"
+},
+"¿Quién debía controlarlo?": {
+"por": "claude",
+"status": "ok"
+},
 "¿Quién decidió y quién estaba a cargo?": {
 "round": 1,
+"status": "ok"
+},
+"¿Quién dice lo contrario?": {
+"por": "claude",
+"status": "ok"
+},
+"¿Quién financió su campaña?": {
+"por": "claude",
+"status": "ok"
+},
+"¿Quién fue a reunirse?": {
+"por": "claude",
 "status": "ok"
 },
 "¿Quién gana con mis cotizaciones para la pensión?": {
@@ -1221,12 +7399,96 @@
 "round": 1,
 "status": "ok"
 },
+"¿Quién la apoya y quién la rechaza?": {
+"por": "claude",
+"status": "ok"
+},
+"¿Quién lo advirtió antes?": {
+"por": "claude",
+"status": "ok"
+},
+"¿Quién lo decidió?": {
+"por": "claude",
+"status": "ok"
+},
 "¿Quién pudo haber dicho que no, y no lo hizo?": {
 "round": 1,
 "status": "ok"
 },
+"¿Quién recibe la plata?": {
+"por": "claude",
+"status": "ok"
+},
 "¿Quién responde por la basura y la contaminación?": {
 "round": 1,
+"status": "ok"
+},
+"¿Quién sacó la conclusión de tu investigación?": {
+"por": "claude",
+"status": "ok"
+},
+"¿Quién se juntó con quién?": {
+"por": "claude",
+"status": "ok"
+},
+"¿Quién se reunió con quién?": {
+"por": "claude",
+"status": "ok"
+},
+"¿Qué cambió y cuánto?": {
+"por": "claude",
+"status": "ok"
+},
+"¿Qué cambió?": {
+"por": "claude",
+"status": "ok"
+},
+"¿Qué camino siguió una ley?": {
+"por": "claude",
+"status": "ok"
+},
+"¿Qué dato te haría cambiar de opinión? (opcional)": {
+"por": "claude",
+"status": "ok"
+},
+"¿Qué decidió la autoridad?": {
+"por": "claude",
+"status": "ok"
+},
+"¿Qué dice este documento y qué deja sin decir?": {
+"por": "claude",
+"status": "ok"
+},
+"¿Qué dice la investigación?": {
+"por": "claude",
+"status": "ok"
+},
+"¿Qué dicen los estudios?": {
+"por": "claude",
+"status": "ok"
+},
+"¿Qué documento oficial confirma lo que cuenta esta noticia?": {
+"por": "claude",
+"status": "ok"
+},
+"¿Qué empresas fueron sancionadas?": {
+"por": "claude",
+"status": "ok"
+},
+"¿Qué esperabas que dijera, por la fecha y por las personas? Lo que falta también es una pieza.": {
+"por": "claude",
+"status": "ok"
+},
+"¿Qué está mal?": {
+"por": "claude",
+"status": "ok"
+},
+"¿Qué fue lo que más te sirvió?": {
+"por": "claude",
+"status": "ok"
+},
+"¿Qué hiciste tú que Clío no podía hacer?": {
+"por": "claude",
 "status": "ok"
 },
 "¿Qué hizo": {
@@ -1237,12 +7499,60 @@
 "round": 1,
 "status": "ok"
 },
+"¿Qué hizo quien debía controlar?": {
+"por": "claude",
+"status": "ok"
+},
+"¿Qué imagen ves?": {
+"por": "claude",
+"status": "ok"
+},
+"¿Qué le cambiarías primero?": {
+"por": "claude",
+"status": "ok"
+},
+"¿Qué lo explica mejor?": {
+"por": "claude",
+"status": "ok"
+},
+"¿Qué más pasaba en esos días?": {
+"por": "claude",
+"status": "ok"
+},
 "¿Qué organismo debía actuar y qué hizo?": {
 "round": 1,
 "status": "ok"
 },
+"¿Qué pasó después?": {
+"por": "claude",
+"status": "ok"
+},
+"¿Qué pasó justo antes de que el proyecto avanzara o se detuviera?": {
+"por": "claude",
+"status": "ok"
+},
 "¿Qué pasó?": {
 "round": 1,
+"status": "ok"
+},
+"¿Qué patrimonio declaran las autoridades?": {
+"por": "claude",
+"status": "ok"
+},
+"¿Qué pregunta deja?": {
+"por": "claude",
+"status": "ok"
+},
+"¿Qué pregunta queda?": {
+"por": "claude",
+"status": "ok"
+},
+"¿Qué prometieron?": {
+"por": "claude",
+"status": "ok"
+},
+"¿Qué proyecto quieres seguir?": {
+"por": "claude",
 "status": "ok"
 },
 "¿Qué quieres saber?": {
@@ -1253,16 +7563,80 @@
 "round": 1,
 "status": "ok"
 },
+"¿Qué responden y qué dicen los estudios?": {
+"por": "claude",
+"status": "ok"
+},
 "¿Qué respondes ahora?": {
 "round": 1,
+"status": "ok"
+},
+"¿Qué significa y cómo lo mejoro?": {
+"por": "claude",
+"status": "ok"
+},
+"¿Qué te faltó encontrar?": {
+"por": "claude",
+"status": "ok"
+},
+"¿Qué te haría confiar más?": {
+"por": "claude",
+"status": "ok"
+},
+"¿Qué te huele raro?": {
+"por": "claude",
+"status": "ok"
+},
+"¿Qué te molestó o te confundió?": {
+"por": "claude",
+"status": "ok"
+},
+"¿Qué ves al juntarlas?": {
+"por": "claude",
+"status": "ok"
+},
+"¿Qué ves al juntarlos?": {
+"por": "claude",
+"status": "ok"
+},
+"¿Se puede comprobar?": {
+"por": "claude",
 "status": "ok"
 },
 "¿Te falta un dato que no está publicado?": {
 "round": 1,
 "status": "ok"
 },
+"¿Te falta un ingrediente? Pídelo": {
+"por": "claude",
+"status": "ok"
+},
+"¿Te falta una pieza? Pídela": {
+"por": "claude",
+"status": "ok"
+},
+"¿Te lo explico de otra forma?": {
+"por": "claude",
+"status": "ok"
+},
+"¿Te parece normal que haya pasado justo entonces? Si algo te huele raro, márcalo.": {
+"por": "claude",
+"status": "ok"
+},
+"¿Tu fuente dice esto mismo?": {
+"por": "claude",
+"status": "ok"
+},
+"¿Y qué hizo la municipalidad?": {
+"por": "claude",
+"status": "ok"
+},
 "Última:": {
 "round": 1,
+"status": "ok"
+},
+"Último paso registrado": {
+"por": "claude",
 "status": "ok"
 },
 "Úsalo para poner a prueba una explicación, no para culpar a alguien.": {
@@ -1271,6 +7645,78 @@
 },
 "← Cambiar el caso": {
 "round": 1,
+"status": "ok"
+},
+"← Cambiar el tipo de puzzle": {
+"por": "claude",
+"status": "ok"
+},
+"← Cambiar la hipótesis": {
+"por": "claude",
+"status": "ok"
+},
+"← Contarla antes": {
+"por": "claude",
+"status": "ok"
+},
+"← Más atrás": {
+"por": "claude",
+"status": "ok"
+},
+"← Otro tipo de puzzle": {
+"por": "claude",
+"status": "ok"
+},
+"← Resolver lo que falta": {
+"por": "claude",
+"status": "ok"
+},
+"← Volver a la mesa": {
+"por": "claude",
+"status": "ok"
+},
+"← Volver a las preguntas": {
+"por": "claude",
+"status": "ok"
+},
+"← Volver a revisar": {
+"por": "claude",
+"status": "ok"
+},
+"← Volver a tu hilo": {
+"por": "claude",
+"status": "ok"
+},
+"← Volver a tu investigación": {
+"por": "claude",
+"status": "ok"
+},
+"← Volver a tu puzzle": {
+"por": "claude",
+"status": "ok"
+},
+"← Volver al balance": {
+"por": "claude",
+"status": "ok"
+},
+"↑ Subir": {
+"por": "claude",
+"status": "ok"
+},
+"↑ Subir · ↓ Bajar": {
+"por": "claude",
+"status": "ok"
+},
+"↓ Bajar": {
+"por": "claude",
+"status": "ok"
+},
+"✓ Elegida": {
+"por": "claude",
+"status": "ok"
+},
+"✓ La comparaste: dice lo mismo.": {
+"por": "claude",
 "status": "ok"
 }
 }

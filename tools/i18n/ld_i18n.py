@@ -51,7 +51,7 @@ class DailyLimit(Exception): pass
 # para dejar el resto a los usuarios del sitio y a tus pruebas. Cuenta una ventana movil de 24 horas.
 PRESUPUESTO = float(os.environ.get('LD_PRESUPUESTO', '0.6'))
 LIMITE_DEF = int(os.environ.get('LD_TOKENS_DIA', '200000'))          # si el modelo es desconocido (se corrige solo)
-LIMITES_CONOCIDOS = {'gpt-oss-120b': 200000, 'qwen': 500000}         # cuenta gratuita; se corrige solo si Groq informa otro
+LIMITES_CONOCIDOS = {'gpt-oss-120b': 200000, 'qwen': 200000}         # cuenta gratuita; se corrige solo si Groq informa otro
 USO_F = os.path.join(HERE, 'state', 'uso.json')
 
 def _uso(): return jload(USO_F, {'eventos': [], 'limites': {}})
@@ -65,7 +65,8 @@ def limite_modelo(model, u=None):
 
 def usado_24h(model, u=None):
     u = u or _uso(); t0 = time.time() - 86400
-    return sum(t for ts, m, t in u.get('eventos', []) if m == model and ts >= t0)
+    ts_a, otros = (u.get('ajeno') or {}).get(model, [0, 0])                          # lo que gastaron el sitio y los examenes, segun Groq
+    return sum(t for ts, m, t in u.get('eventos', []) if m == model and ts >= t0) + (otros if ts_a >= t0 else 0)
 
 def registrar_uso(model, tokens):
     u = _uso(); t0 = time.time() - 86400
@@ -75,7 +76,10 @@ def registrar_uso(model, tokens):
 def aprender_limite(model, body):
     m = re.search(r'Limit (\d+), Used (\d+)', body or '')
     if m and re.search(r'per day|TPD', body or ''):
-        u = _uso(); u.setdefault('limites', {})[model] = int(m.group(1)); jsave(USO_F, u)
+        u = _uso(); lim, us = int(m.group(1)), int(m.group(2))
+        if lim < 20000: return
+        u.setdefault('limites', {})[model] = lim; u.setdefault('ajeno', {}).pop(model, None)
+        u['ajeno'][model] = [int(time.time()), max(0, us - usado_24h(model, u))]; jsave(USO_F, u)
 
 def revisar_presupuesto(model):
     u = _uso(); lim = limite_modelo(model, u); usado = usado_24h(model, u)
@@ -148,8 +152,9 @@ def chat(model, system, user, key, json_mode=True):
                 if ra:
                     try: wait = max(wait, float(ra))
                     except ValueError: pass
-                if wait > 600 or re.search(r'per day|TPD|RPD', body):
-                    if wait > 120: raise DailyLimit(body[:200])
+                if wait > 600 or re.search(r'per day|TPD|RPD', body):          # es la cuota del dia: seguir de a poco le quitaria a quienes usan el sitio
+                    u = _uso(); lim = limite_modelo(model, u); otros = (u.get('ajeno') or {}).get(model, [0, 0])[1]; tot = usado_24h(model, u)
+                    raise DailyLimit('%s: %d de %d fichas en 24 h; %d las uso este traductor y %d el sitio u otras pruebas' % (model, tot, lim, tot - otros, otros))
                 print('    (limite de uso: espero %.0f s)' % (wait + 1)); time.sleep(wait + 1); continue
             if e.code in (500, 502, 503, 504): time.sleep(10 * (attempt + 1)); continue
             if e.code in (401, 403): sys.exit('ERROR: Groq rechazo la llave (%d). Revisa GROQ_API_KEY.' % e.code)
@@ -165,8 +170,8 @@ def normaliza(got, n):
     Formas: {'0':..}, {'translations': {..}}, {'translations': [..]}, lista directa, claves desde 1."""
     for _ in range(2):
         if isinstance(got, dict) and len(got) == 1:
-            v = next(iter(got.values()))
-            if isinstance(v, (dict, list)): got = v
+            k, v = next(iter(got.items()))
+            if isinstance(v, (dict, list)) and not str(k).isdigit(): got = v          # {'0': {...}} es un lote de un solo texto, no un envoltorio
     if isinstance(got, list):
         got = {str(k): v for k, v in enumerate(got)}
     if not isinstance(got, dict): return {}
@@ -176,7 +181,7 @@ def normaliza(got, n):
     return got
 
 def parse_json(txt):
-    txt = txt.strip()
+    txt = (txt or '').strip()
     txt = re.sub(r'^```(?:json)?|```$', '', txt, flags=re.M).strip()
     try: return json.loads(txt)
     except Exception:
@@ -184,11 +189,27 @@ def parse_json(txt):
         if m:
             try: return json.loads(m.group(0))
             except Exception: pass
-    return None
+    # respuesta cortada a la mitad: se rescatan los textos que alcanzaron a llegar completos
+    got = {}
+    for k, v in re.findall(r'"(\d+)"\s*:\s*("(?:[^"\\]|\\.)*")(?=\s*[,}])', txt):
+        try: got[k] = json.loads(v)
+        except Exception: pass
+    return got or None
 
 # ---------------- compuerta determinista ----------------
 ES_ONLY = ['el', 'los', 'las', 'tu', 'tus', 'una', 'unos', 'unas', 'por', 'que', 'del', 'su', 'sus', 'al', 'más', 'pero', 'cuando', 'donde', 'también', 'sobre']
 ES_SHARED = {'en': set(), 'pt': {'por', 'que', 'su', 'sus', 'pero', 'una', 'del', 'al', 'sobre'}, 'it': {'una', 'che', 'del', 'al', 'su', 'per'}, 'fr': set(), 'de': set()}
+
+# Palabras corrientes del espanol que no existen en portugues con ese sentido. Se buscan sin tildes.
+ES_EN_PT = {'muy', 'pero', 'con', 'sin', 'ley', 'leyes', 'otro', 'otros', 'otra', 'otras', 'hacer', 'puedes', 'tienes', 'dinero', 'gobierno', 'pregunta', 'preguntas', 'quien', 'ciudad', 'hay', 'nadie', 'entonces', 'aqui', 'usted', 'este'} - {'aqui', 'este', 'sin'}
+# Nombre propio de dos o mas palabras (Los Lagos, Diego Ibanez): puede quedar igual en cualquier idioma.
+_MAY = r"[A-Z\u00c1\u00c9\u00cd\u00d3\u00da\u00d1][^\W\d_]+"
+NOMBRE_RE = re.compile(_MAY + r"(?:\s+(?:(?:de|del|la|las|los|el)\s+){0,2}" + _MAY + r")+")
+
+def sin_nombres(sv, tv):
+    for n in sorted(set(NOMBRE_RE.findall(sv)), key=len, reverse=True):
+        tv = tv.replace(n, ' ')
+    return tv
 
 def gate(src, tr, toks, lang, gloss):
     """devuelve lista de problemas (vacia = pasa)"""
@@ -209,15 +230,22 @@ def gate(src, tr, toks, lang, gloss):
     # 3. restos de espanol
     tvc = tv
     for _n in NO_TRANSLATE: tvc = tvc.replace(_n, ' ')
+    tvc = sin_nombres(sv, tvc)
+    if lang == 'pt': tvc = re.sub(r'(?<=[^\W\d_])[-\u2011]l[ao]s?(?!\w)', ' ', tvc)          # revisa-las, ve-los: es portugues
     if re.search('[\u00f1\u00bf\u00a1]', tvc): p.append('caracteres solo del espanol (n, \u00bf, \u00a1)')
-    toks_ = words(tv)
+    toks_ = words(tvc)
     shared = ES_SHARED.get(lang, set())
     hits = [w for w in toks_ if w in ES_ONLY and w not in shared and w not in ('que',)] if lang in ('en', 'fr', 'de', 'pt', 'it') else []
+    if lang == 'pt': hits += [w for w in toks_ if w in ES_EN_PT]
     if len(hits) >= 2 or (len(toks_) <= 4 and len(hits) >= 1 and len(words(sv)) > 1):
         p.append('parece quedar texto en espanol: ' + ', '.join(sorted(set(hits))[:4]))
     # 4. no-traduccion de lo largo
     sl = [w for w in words(sv) if len(w) > 2]
-    if len(sl) >= 4 and fold(sv).strip() == fold(tv).strip(): p.append('es identico al original')
+    # Entre espanol y portugues una frase puede cambiar solo en una tilde (tramite, tramite con circunflejo): eso ya es traducir.
+    # Una lista de nombres tambien puede quedar igual. Lo identico se objeta cuando le quedan palabras corrientes del espanol.
+    if len(sl) >= 4 and sv.strip() == tv.strip():
+        corrientes = [w for w in re.findall(r"[^\W\d_]{4,}", tvc) if w[0].islower()]
+        if hits or (corrientes and lang not in ('pt', 'it')) or len(corrientes) >= 3: p.append('es identico al original')
     # 5. largo (botones y etiquetas cortos)
     ls, lt = len(sv.strip()), len(tv.strip())
     if lang not in ('zh', 'ja'):
@@ -237,23 +265,65 @@ def gate(src, tr, toks, lang, gloss):
     return p
 
 # ---------------- prompts ----------------
+NOTAS = {'pt': ("Portuguese notes: Brazilian spelling. Address the reader as \"voc\u00ea\", never \"tu\". Beware of false friends: presunto (es) -> suposto; todav\u00eda -> ainda; "
+                "largo -> longo; apellido -> sobrenome; oficina -> escrit\u00f3rio; sitio (web) -> site; acta -> ata; demanda (court) -> a\u00e7\u00e3o judicial; pieza (of evidence or puzzle) -> pe\u00e7a. "
+                "Keep all Portuguese accents. The Spanish \u00f1, \u00bf and \u00a1 never appear.\n")}
+
 def sys_trad(lang, gloss):
     g = '\n'.join('  - "%s" -> "%s"' % (a, b) for a, b in gloss.items()) or '  (ninguno)'
     return ("TRADUCTOR. You translate the user interface of a civic-education website from Spanish into %s.\n"
             "Rules:\n"
-            "1. Output ONLY a JSON object: same ids as the input, values = translations.\n"
+            "1. Output ONLY a JSON object: same ids as the input, each value is a plain string with the translation. Never return the input object, never skip an id.\n"
             "2. Keep every marker like \u27e61\u27e7 exactly as is (they stand for HTML tags); keep them around the same words.\n"
             "3. Do not translate these names: %s.\n"
             "4. Use these fixed terms:\n%s\n"
             "5. Natural, clear, neutral register; same tone as the source. Short UI labels stay short (they must fit a button).\n"
             "6. Keep numbers, symbols and emoji unchanged. Do not add explanations.\n"
-            "If an English reference translation is provided it is only to resolve ambiguity; translate from the Spanish.\n"
-            "8. If the text is Markdown, keep its syntax exactly (#, -, >, **, numbered lists, tables, line breaks). In reference lists keep author names, titles of works, journals, URLs and DOIs unchanged.") % (LANG_NAMES.get(lang, lang), ', '.join(NO_TRANSLATE), g)
+            "7. If an item is an object, translate only its \"es\". \"en_ref\" is an English reference to resolve ambiguity. \"previous\" is your earlier translation and \"objection\" is what a reviewer said about it: "
+            "fix it if the reviewer is right; if the reviewer is wrong, return \"previous\" unchanged.\n"
+            "8. If the text is Markdown, keep its syntax exactly (#, -, >, **, numbered lists, tables, line breaks). In reference lists keep author names, titles of works, journals, URLs and DOIs unchanged.\n" + NOTAS.get(lang, '')) % (LANG_NAMES.get(lang, lang), ', '.join(NO_TRANSLATE), g)
 
-SYS_CERT = ("CERTIFICADOR. You check translations of a website interface. For each item you get the Spanish source, an English reference and a candidate translation.\n"
-            "Judge ONLY: (a) meaning preserved, nothing added or dropped, (b) no mistranslation or false friend, (c) fluent and natural for a native reader, (d) same tone. "
-            "Do not penalize legitimate stylistic choices.\n"
-            "Output ONLY a JSON object: {id: {\"ok\": true|false, \"problem\": \"short reason, empty if ok\"}} for every id.")
+SYS_CERT = ("CERTIFICADOR. You check translations of a website interface into %s. For each item you get the Spanish source (es) and a candidate.\n"
+            "Report ONLY real errors: wrong meaning, something important dropped or added, words left in Spanish, or a grammar or spelling mistake. "
+            "Another good way to say the same is NOT an error. If you are not sure, it is ok.\n"
+            "Every error needs proof, or it will be ignored:\n"
+            "- \"wrong\": the exact words copied from the candidate that are wrong (for something dropped, leave it empty)\n"
+            "- \"fix\": the words, in the target language, that should replace them\n"
+            "- \"source\": the exact Spanish words they translate, copied from es\n"
+            "- \"kind\": \"meaning\", \"dropped\", \"spanish\" or \"grammar\"\n"
+            "Output ONLY a JSON object with every id: {\"0\": {\"ok\": true}, \"1\": {\"ok\": false, \"kind\": \"...\", \"wrong\": \"...\", \"fix\": \"...\", \"source\": \"...\"}}")
+
+# ---------------- la objecion se comprueba ----------------
+# El revisor tambien se equivoca. Su objecion vale solo si muestra el error: palabras que de verdad estan en la traduccion y con que cambiarlas.
+def vocabulario(lang, store):
+    """cuantas veces aparece cada palabra en lo ya traducido a este idioma: decide las discusiones de tildes."""
+    import glob, collections
+    c = collections.Counter()
+    for f in glob.glob(os.path.join('assets', 'i18n', lang, '*.json')):
+        for v in (jload(f, {}) or {}).values():
+            if isinstance(v, str): c.update(re.findall(r"[^\W\d_]+", TAG_RE.sub(' ', v).lower()))
+    return c
+
+def _hay(frag, texto): return bool(re.search(r'(?<!\w)' + re.escape(frag) + r'(?!\w)', texto))
+
+def objecion(v, es, cand, voc):
+    """None: esta bien. ('sin_prueba', '') o ('desmentida', '') : no se le hace caso. ('cierta', texto, cambio o None)"""
+    if v.get('ok') is not False: return None
+    t = lambda k: str(v.get(k) or '').strip()
+    kind, mal, bien, origen = t('kind').lower(), t('wrong'), t('fix'), t('source')
+    if kind == 'dropped':
+        limpio = re.sub(r'\s+', ' ', TAG_RE.sub(' ', es))
+        if len(origen) < 4 or fold(origen) not in fold(limpio) or (bien and _hay(bien, cand)): return ('sin_prueba', '')
+        return ('cierta', 'dropped "%s"' % origen[:120], None)
+    if not mal or not bien or mal == bien or not _hay(mal, cand): return ('sin_prueba', '')
+    if TAG_RE.search(mal + bien): return ('sin_prueba', '')
+    if fold(mal) == fold(bien):                                       # solo cambia una tilde o una mayuscula
+        a, b = re.findall(r"[^\W\d_]+", mal.lower()), re.findall(r"[^\W\d_]+", bien.lower())
+        dif = [(x, y) for x, y in zip(a, b) if x != y]
+        if not dif: return ('desmentida', '')
+        if any(voc.get(x, 0) >= max(3, 3 * voc.get(y, 0)) for x, y in dif): return ('desmentida', '')   # la forma objetada es la usual
+    cambio = re.sub(r'(?<!\w)' + re.escape(mal) + r'(?!\w)', lambda m: bien, cand) if kind in ('grammar', 'spanish') and len(bien) <= 3 * len(mal) + 12 else None
+    return ('cierta', '"%s" should be "%s"%s' % (mal[:120], bien[:120], ' (source: "%s")' % origen[:120] if origen else ''), cambio)
 
 def batches(items, size):
     cur, n = [], 0
@@ -328,75 +398,102 @@ def gate_md(src, tr, toks, lang, gloss):
     return p
 
 # ---------------- nucleo de traduccion ----------------
+def pedir_traduccion(lang, key, glossary, todo, ids, prot, nivel=0):
+    """Traduce los textos pedidos. Si el modelo se salta algunos, los vuelve a pedir en grupos mas chicos: no es culpa de la traduccion."""
+    toks_by, payload = {}, {}
+    for n, i in enumerate(ids):
+        d = todo[i]; t, toks = prot(d['es']); toks_by[str(n)] = (i, toks)
+        item = {'es': t}
+        if d['en']: item['en_ref'] = prot(d['en'])[0]
+        if d['fb'] and d['last']: item['previous'] = prot(d['last'])[0] if prot(d['last'])[1] == toks else ''; item['objection'] = d['fb']
+        payload[str(n)] = t if len(item) == 1 else item          # texto simple: con objetos, el modelo a veces devuelve la pregunta
+    raw = chat(MODEL_TRAD, sys_trad(lang, glossary), json.dumps(payload, ensure_ascii=False), key)
+    got = normaliza(parse_json(raw), len(ids)); cand = {}
+    for n, (i, toks) in toks_by.items():
+        v = got.get(n)
+        if isinstance(v, dict): v = next((v[k] for k in ('translation', 'text', 'output', 'target', lang, 'es') if isinstance(v.get(k), str) and v.get(k).strip()), None)
+        if isinstance(v, str) and v.strip():
+            v = restore(v.strip(), toks)
+            if len(words(todo[i]['es'])) >= 6 and v == todo[i]['es'].strip() and isinstance(payload[n], dict): continue      # devolvio la pregunta
+            cand[i] = v
+    faltan = [i for i in ids if i not in cand]
+    if faltan and nivel < 4:
+        if nivel == 0: print('   Groq se salto %d textos: los pido de nuevo en grupos mas chicos' % len(faltan))
+        mitad = (len(faltan) + 1) // 2 if len(faltan) == len(ids) else len(faltan)
+        for parte in (faltan[:mitad], faltan[mitad:]):
+            if parte and (len(parte) < len(ids) or len(ids) == 1 and nivel < 2): cand.update(pedir_traduccion(lang, key, glossary, todo, parte, prot, nivel + 1))
+    return cand
+
+def pedir_revision(lang, key, todo, cand, ids, voc):
+    """{id: objecion comprobada}. Lo que el revisor no contesta o rechaza sin prueba se pregunta una sola vez mas."""
+    res, falta = {}, list(ids)
+    for vuelta in range(2):
+        if not falta: break
+        cp = {str(j): {'es': todo[i]['es'], 'candidate': cand[i]} for j, i in enumerate(falta)}
+        verdict = normaliza(parse_json(chat(MODEL_CERT, SYS_CERT % LANG_NAMES.get(lang, lang), json.dumps(cp, ensure_ascii=False), key)), len(falta) + 1)
+        otra = []
+        for j, i in enumerate(falta):
+            v = verdict.get(str(j))
+            if not isinstance(v, dict): otra.append(i); res[i] = ('sin_respuesta', ''); continue
+            res[i] = objecion(v, todo[i]['es'], cand[i], voc)
+            if res[i] and res[i][0] == 'sin_prueba': otra.append(i)
+        falta = otra
+    return res
+
 def run_units(lang, key, units, store, status, glossary, save, md=False, label=''):
     """units: [(id, es, ref_en)]. store: id->traduccion. status: id->{'status':'review',...}. False si se acabo la cuota."""
-    pending = [(i, e, r) for i, e, r in units if i not in store and status.get(i, {}).get('status') != 'review']
-    nrev = sum(1 for i, _e, _r in units if status.get(i, {}).get('status') == 'review')
-    print('[%s/%s] %d por traducir (%d hechos, %d en revision)' % (lang, label, len(pending), sum(1 for i, _e, _r in units if i in store), nrev))
+    en_rev = lambda i: status.get(i, {}).get('status') == 'review'
+    vieja = lambda i: en_rev(i) and not status[i].get('v')           # la rechazo el revisor anterior, que no daba pruebas: merece otra oportunidad
+    pending = [(i, e, r) for i, e, r in units if i not in store and (not en_rev(i) or vieja(i))]
+    ids_u = {i for i, _e, _r in units}; total = len(units); hechos = lambda: sum(1 for i in ids_u if i in store)
+    print('[%s/%s] %d por traducir (%d hechos, %d en revision)' % (lang, label, len(pending), hechos(), sum(1 for i in ids_u if en_rev(i) and i not in store and not vieja(i))))
     if not pending: return True
     prot, gt = (protect_md, gate_md) if md else (protect, gate)
-    for batch in batches([(i, e, r) for i, e, r in pending], BATCH_CHARS):
-        todo = {i: {'es': e, 'en': r, 'fb': '', 'last': ''} for i, e, r in batch}
+    lotes = list(batches(pending, BATCH_CHARS)); voc = vocabulario(lang, store); cuenta = {'primera': 0, 'arreglo': 0, 'mantenida': 0, 'descartada': 0}
+    for nl, batch in enumerate(lotes):
+        todo = {i: {'es': e, 'en': r, 'fb': '', 'last': '', 'cert': False, 'lista': status[i].get('candidate', '') if vieja(i) else ''} for i, e, r in batch}
         for rnd in range(MAX_ROUNDS):
             ids = list(todo)
-            toks_by = {}; payload = {}
-            for n, i in enumerate(ids):
-                t, toks = prot(todo[i]['es']); toks_by[str(n)] = (i, toks)
-                item = {'es': t}
-                if todo[i]['en']: item['en_ref'] = prot(todo[i]['en'])[0]
-                if todo[i]['fb']: item['fix_this'] = todo[i]['fb']
-                payload[str(n)] = item
             try:
-                raw = chat(MODEL_TRAD, sys_trad(lang, glossary), json.dumps(payload, ensure_ascii=False), key)
-                got = normaliza(parse_json(raw), len(ids))
-                if not any(str(n) in got for n in range(len(ids))):      # nada utilizable: guardar muestra para diagnosticar
-                    try:
-                        with open(os.path.join(HERE, 'state', 'respuesta_rara.txt'), 'a', encoding='utf-8') as df: df.write('--- %s lote de %d ---\n%s\n' % (lang, len(ids), (raw or '')[:700]))
-                    except Exception: pass
-                cand = {}
-                for n, (i, toks) in toks_by.items():
-                    v = got.get(n)
-                    if isinstance(v, dict): v = next((v[k] for k in ('translation', 'text', 'output', 'target', 'en', 'es') if isinstance(v.get(k), str) and v.get(k).strip()), None)   # el modelo a veces devuelve {'es': traduccion}
-                    if isinstance(v, str): cand[i] = restore(v.strip(), toks)
-                fails, passed = {}, {}
-                for n, (i, toks) in toks_by.items():
-                    if i not in cand: fails[i] = 'no devolvio este texto'; continue
-                    probs = gt(todo[i]['es'], cand[i], toks, lang, glossary)
-                    if probs: fails[i] = '; '.join(probs)
-                    else: passed[i] = cand[i]
-                if passed:
-                    cp, idx = {}, {}
-                    for j, (i, tr) in enumerate(passed.items()):
-                        idx[str(j)] = i
-                        cp[str(j)] = {'es': todo[i]['es'], 'candidate': tr}
-                        if todo[i]['en']: cp[str(j)]['en_ref'] = todo[i]['en']
-                    verdict = parse_json(chat(MODEL_CERT, SYS_CERT, json.dumps(cp, ensure_ascii=False), key)) or {}
-                    for j, i in idx.items():
-                        v = verdict.get(j)
-                        if isinstance(v, dict) and v.get('ok') is False:
-                            fails[i] = 'certificador: ' + str(v.get('problem', 'sentido no conservado'))[:200]; passed.pop(i)
-                if fails:
-                    cnt = {}
-                    for w in fails.values():
-                        for part in w.split('; '): cnt[part.split(':')[0][:70]] = cnt.get(part.split(':')[0][:70], 0) + 1
-                    print('   motivos: ' + ' | '.join('%s x%d' % (k, v) for k, v in sorted(cnt.items(), key=lambda x: -x[1])[:3]))
-                for i, tr in passed.items():
-                    store[i] = tr; status[i] = {'status': 'ok', 'round': rnd + 1}; todo.pop(i, None)
+                cand = {i: todo[i]['lista'] for i in ids if rnd == 0 and todo[i]['lista'] and not gt(todo[i]['es'], todo[i]['lista'], prot(todo[i]['es'])[1], lang, glossary)}   # ya traducida: solo falta una revision justa
+                resto = [i for i in ids if i not in cand]
+                if resto: cand.update(pedir_traduccion(lang, key, glossary, todo, resto, prot))
+                fails, passed, porver, motivo = {}, {}, [], {}
+                def falla(i, fb, corto): fails[i] = fb; motivo[corto] = motivo.get(corto, 0) + 1
+                for i in ids:
+                    if i not in cand: falla(i, '', 'Groq no lo devolvio'); continue
+                    probs = gt(todo[i]['es'], cand[i], prot(todo[i]['es'])[1], lang, glossary)
+                    if probs: todo[i]['cert'] = False; falla(i, '; '.join(probs), probs[0].split(':')[0][:60])
+                    elif todo[i]['cert'] and cand[i] == todo[i]['last']: passed[i] = 'mantenida'      # vio la objecion y la sostuvo: dos lecturas contra una
+                    else: porver.append(i)
+                for i, o in (pedir_revision(lang, key, todo, cand, porver, voc) if porver else {}).items():
+                    if o is None: passed[i] = 'primera' if rnd == 0 else 'arreglo'; continue
+                    if o[0] != 'cierta': passed[i] = 'descartada'; continue
+                    if o[2] and o[2] != cand[i] and not gt(todo[i]['es'], o[2], prot(todo[i]['es'])[1], lang, glossary):
+                        cand[i] = o[2]; passed[i] = 'arreglo'; continue                               # un error chico y demostrado se corrige en el acto
+                    todo[i]['cert'] = True; falla(i, o[1], 'el revisor mostro un error')
+                for i, como in passed.items():
+                    store[i] = cand[i]; status[i] = {'status': 'ok', 'round': rnd + 1}; cuenta[como] += 1
+                    if como in ('mantenida', 'descartada'): status[i]['duda'] = todo[i]['fb'] or 'objecion sin prueba'
+                    voc.update(re.findall(r"[^\W\d_]+", TAG_RE.sub(' ', cand[i]).lower())); todo.pop(i, None)
                 for i, why in fails.items():
                     todo[i]['fb'] = why; todo[i]['last'] = cand.get(i, '')
                 save()
-                print('   lote: %d aceptados, %d a reintentar (ronda %d)' % (len(passed), len(fails), rnd + 1))
+                van = hechos()
+                print('   grupo %d de %d%s: %d listos%s. Van %d de %d (%d%%)' % (nl + 1, len(lotes), ', intento %d' % (rnd + 1) if rnd else '', len(passed),
+                      ', %d por corregir (%s)' % (len(fails), '; '.join('%s: %d' % (k, v) for k, v in sorted(motivo.items(), key=lambda x: -x[1])[:2])) if fails else '', van, total, van * 100 // max(1, total)))
                 if not todo: break
             except DailyLimit as e:
                 save()
                 if str(e).startswith('PRESUPUESTO'):
-                    print('\n*** Llegue al %d%% de la cuota diaria (%s). El resto queda para tus usuarios y tus pruebas. Lo hecho quedo guardado; se retoma manana. ***' % (round(PRESUPUESTO * 100), str(e)[13:]))
+                    print('\n*** Llegué al %d%% de la cuota diaria (%s). El resto queda para tus usuarios y tus pruebas. Lo hecho quedó guardado; se retoma mañana. ***' % (round(PRESUPUESTO * 100), str(e)[13:]))
                 else:
-                    print('\n*** Se acabo la cuota diaria de Groq. Lo hecho quedo guardado y se retoma en la proxima corrida. ***')
+                    print('\n*** Se acabó la cuota diaria de Groq (%s). Lo hecho quedó guardado. Se va liberando de a poco durante 24 horas: retómalo mañana. ***' % str(e))
                 return False
         for i, d in todo.items():
-            status[i] = {'status': 'review', 'problem': d['fb'], 'candidate': d['last'], 'es': d['es'][:300]}
+            status[i] = {'status': 'review', 'v': 2, 'problem': d['fb'] or 'Groq no lo devolvio', 'candidate': d['last'], 'es': d['es'][:300]}
         save()
+    print('   Aceptados al primer intento: %d. Corregidos: %d. Objeciones del revisor sin prueba o que no se sostuvieron: %d' % (cuenta['primera'], cuenta['arreglo'], cuenta['descartada'] + cuenta['mantenida']))
     return True
 
 # ---------------- rutas ----------------
