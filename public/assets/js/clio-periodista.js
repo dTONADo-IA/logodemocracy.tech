@@ -56,7 +56,7 @@
   // o: { api, pregunta, caso: { nombre, empresas }, puzzle, ley, ficha, hoy(n), aviso(E), sigue(), sanciones, previo }
   function gruposDe(E) { return Puzzles.tipo(E.puzzle).grupos.map(function (x) { return x[0]; }); }
   function investigar(o) {
-    var T = Puzzles.tipo(o.puzzle), GRUPOS = T.grupos.map(function (x) { return x[0]; }), F = o.ficha || {};
+    var T = Puzzles.tipo(o.puzzle), PQ = o.pais && window.ClioPaquetes ? window.ClioPaquetes.de(o.pais) : null, DIRECTAS = PQ ? ['datos'] : T.directas, GRUPOS = T.grupos.map(function (x) { return x[0]; }), F = o.ficha || {};
     var E = { puzzle: T.id, temas: [], sitios: {}, ley: o.ley || null, caso: o.puzzle === 'ley' && o.ley ? o.ley.titulo.replace(/[.\s]+$/, '').slice(0, 90) : o.caso && o.caso.nombre || '', empresas: o.puzzle === 'ley' ? [] : o.caso && o.caso.empresas || [], docs: [], eventos: [], grupos: {}, bandeja: [], comienzo: '', claves: {}, pedidos: [], tramos: [], ampliaciones: 0, busquedas: 0, consultas: 0, vistas: 0, noPude: [], fin: false };
     GRUPOS.forEach(function (k) { E.grupos[k] = { estado: 'espera', fichas: [], mas: [] }; });
     if (o.previo) E = o.previo;   // al recargar se retoma lo encontrado, sin gastar de nuevo
@@ -178,7 +178,7 @@
       });
     }
     function lobby() {
-      if (T.directas.indexOf('lobby') < 0 || T.id === 'ley') return Promise.resolve(); if (!('Registro de lobby' in E.sitios)) E.sitios['Registro de lobby'] = 0;
+      if (DIRECTAS.indexOf('lobby') < 0 || T.id === 'ley') return Promise.resolve(); if (!('Registro de lobby' in E.sitios)) E.sitios['Registro de lobby'] = 0;
       if (!E.empresas.length) return E.claves.organismo ? lobbyDe(E.claves.organismo) : Promise.resolve();
       return Promise.all(E.empresas.slice(0, 2).map(function (nom) {
         var i = inicio(), centro = i && !i.aprox && dias(i.ini, o.hoy(0)) > 170 ? i.ini : o.hoy(180);
@@ -200,7 +200,7 @@
     }
     /* ---------- la plata del Estado, sin buscador ---------- */
     function pagos() {
-      if (T.directas.indexOf('pagos') < 0) return Promise.resolve(); E.sitios['Presupuesto Abierto'] = E.sitios['Presupuesto Abierto'] || 0;
+      if (DIRECTAS.indexOf('pagos') < 0) return Promise.resolve(); E.sitios['Presupuesto Abierto'] = E.sitios['Presupuesto Abierto'] || 0;
       var org = E.claves.organismo && !/contralor|superint|fiscal|sernac|tribunal/i.test(E.claves.organismo) ? E.claves.organismo : ''; if (!E.empresas.length && !org) return Promise.resolve();
       return corto(o.api('/periodista/dinero', { method: 'POST', body: { empresas: E.empresas.slice(0, 2), organismo: org, otros: E.claves.otros || [] } }), 58000).then(function (x) {
         if (!x) throw new Error('tarde'); var out = [];
@@ -213,7 +213,7 @@
     }
     /* ---------- cifras propias del tema ---------- */
     function datos() {
-      var l = E.temas.reduce(function (a, t) { return a.concat((Temas.tema(t) || {}).datos || []); }, []).filter(function (x) { return x !== 'sanciones'; }); if (l.indexOf('desempleo') >= 0 && /j[oó]ven|juvenil|juventud/i.test(o.pregunta)) l.unshift('desempleo_juvenil'); if (!l.length || T.id === 'ley') return Promise.resolve();
+      var l = E.temas.reduce(function (a, t) { return a.concat((PQ ? PQ.temas[t] : Temas.tema(t) || {}).datos || []); }, []).filter(function (x) { return x !== 'sanciones'; }); if (l.indexOf('desempleo') >= 0 && /j[oó]ven|juvenil|juventud/i.test(o.pregunta)) l.unshift('desempleo_juvenil'); if (!l.length || T.id === 'ley') return Promise.resolve();
       return corto(o.api('/periodista/datos', { method: 'POST', body: { datos: l, lugar: E.claves.lugar || '' } }), 20000).then(function (r) {
         if (!r) throw new Error('tarde'); if ((r.fallas || []).length) E.noPude.push('datos');
         reservar((r.datos || []).map(function (x) { var n = E.docs.push({ titulo: x.que, url: x.url, medio: x.medio, clase: 'registro', porque: x.porque, fecha: x.fecha, confirmada: true, abierta: true, orden: 0 }) - 1; E.docs[n].n = n; return sumar({ n: n, grupo: hay('afecta') || 'paso', visto: true, que: x.que, cita: x.cita, dice: x.dice, quien: '', tipo: 'hecho', anio: !!x.anio, ini: x.fecha, fin: x.anio ? x.fecha.slice(0, 4) + '-12-31' : x.fecha }); }), 1);
@@ -297,7 +297,7 @@
         var x = r && r.ficha || {}; if (!r) E.sinEntender = true;
         // Lo que corrigió la persona manda sobre lo que entendió la IA.
         ['empresa', 'organismo', 'lugar'].forEach(function (k) { if (F[k] !== undefined) x[k] = F[k]; }); E.temas = F.temas && F.temas.length ? F.temas : x.temas && x.temas.length ? x.temas : Temas.reconocer(tema);
-        if (!x.organismo && F.organismo === undefined) x.organismo = Temas.organismo(E.temas, tema); E.claves = x; if (T.id === 'ley') return;
+        if (!x.organismo && F.organismo === undefined) x.organismo = PQ ? window.ClioPaquetes.organismo(PQ.id, E.temas, tema) : Temas.organismo(E.temas, tema); E.claves = x; if (T.id === 'ley') return;
         if (F.empresa !== undefined) E.empresas = F.empresa ? [F.empresa] : []; else if (x.empresa && !E.empresas.length) E.empresas = [x.empresa];
         var c = Ent.comienzos(E)[0]; E.comienzo = c ? c.x.f : ''; di();
       });
@@ -322,7 +322,7 @@
     var listo = antesLey.then(function () { return Promise.all([buscar('prensa'), T.id === 'ley' && E.ley ? congreso().then(hermanos) : null]); }).then(function (x) {
       var l = x[0]; return entender(l).then(function () {
         piezas(l); di(); if (!sigue()) return null; var i = inicio(), viejas = l.map(function (d) { return d.fecha; }).sort();
-        return Promise.all(T.busca.map(function (b) { return buscar(b, b === 'antes' ? { hasta: i ? i.ini : viejas[0] || o.hoy(45) } : null).then(function (d) { piezas(d); di(); }); }).concat([T.directas.indexOf('sanciones') >= 0 ? sanciones() : null, lobby(), pagos(), datos()]));
+        return Promise.all(T.busca.map(function (b) { return buscar(b, b === 'antes' ? { hasta: i ? i.ini : viejas[0] || o.hoy(45) } : null).then(function (d) { piezas(d); di(); }); }).concat([DIRECTAS.indexOf('sanciones') >= 0 ? sanciones() : null, lobby(), pagos(), datos()]));
       });
     }).then(function () {
       // «¿A quién le afecta?» también se responde con estudios. Si los que llegaron no lo dicen, se busca una vez más.

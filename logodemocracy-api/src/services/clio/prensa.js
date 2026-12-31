@@ -19,7 +19,7 @@ const MEDIOS_CL = ['latercera.com', 'emol.com', 'biobiochile.cl', 'cooperativa.c
 // GDELT: su API de documentos no garantiza un archivo completo hacia atrás. Se consulta desde 2017 y, si no
 // encuentra nada, se dice que puede no cubrir esas fechas: la falta de resultados no prueba que no hubo noticias.
 const DESDE_COBERTURA = '2017-01-01';
-const cache = new Map();
+const cache = new Map(), Pais = require('./pais'), medios = () => (Pais.actual() || {}).prensa || MEDIOS_CL, nombrePais = () => (Pais.actual() || {}).nombre || 'Chile';
 
 const dt = (iso, fin) => iso.replace(/-/g, '') + (fin ? '235959' : '000000');
 function sumarDias(iso, n) { const d = new Date(iso + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); }
@@ -29,7 +29,7 @@ function consulta(terminos) {
   const t = terminos.map(x => String(x).replace(/["()]/g, '').trim()).filter(x => x.length > 2).slice(0, 5)
     .map(x => (/\s/.test(x) ? `"${x}"` : x));
   if (!t.length) return null;
-  return (t.length > 1 ? '(' + t.join(' OR ') + ')' : t[0]) + ' sourcecountry:chile sourcelang:spanish';
+  return (t.length > 1 ? '(' + t.join(' OR ') + ')' : t[0]) + ' sourcecountry:' + ((Pais.actual() || {}).gdelt || 'chile') + ' sourcelang:spanish';
 }
 
 function busquedasGuiadas(terminos, desde, hasta) {
@@ -37,15 +37,15 @@ function busquedasGuiadas(terminos, desde, hasta) {
   const md = iso => { const [y, m, d] = iso.split('-'); return `${+m}/${+d}/${y}`; };
   return [
     { nombre: 'Google (solo esas fechas)', url: `https://www.google.com/search?q=${encodeURIComponent(q)}&tbs=cdr:1,cd_min:${encodeURIComponent(md(desde))},cd_max:${encodeURIComponent(md(hasta))}` },
-    { nombre: 'Biblioteca Nacional Digital (usa su buscador)', url: 'https://www.bibliotecanacionaldigital.gob.cl/' },
-    { nombre: 'Historia de la ley (BCN)', url: `https://www.bcn.cl/historiadelaley/` }
+    ...(Pais.actual() ? [] : [{ nombre: 'Biblioteca Nacional Digital (usa su buscador)', url: 'https://www.bibliotecanacionaldigital.gob.cl/' },
+    { nombre: 'Historia de la ley (BCN)', url: `https://www.bcn.cl/historiadelaley/` }])
   ];
 }
 
 /* ---------- Fecha de publicación cuando el buscador no la trae ----------
    Se toma del enlace (/2019/03/13/) o de los metadatos que el propio medio publica en la noticia.
    Solo se abren páginas de los medios de la lista, también si redirigen. */
-const deMedioChileno = m => MEDIOS_CL.some(d => m === d || m.endsWith('.' + d));
+const deMedioChileno = m => medios().some(d => m === d || m.endsWith('.' + d));
 function hostPermitido(url) { try { const u = new URL(url); return u.protocol === 'https:' && !u.port && deMedioChileno(u.hostname.replace(/^www\./, '')); } catch (e) { return false; } }
 function fechaReal(a, m, d) {
   const iso = `${a}-${m}-${d}`, x = new Date(iso + 'T12:00:00Z');
@@ -60,7 +60,7 @@ function fechaDePagina(html) {
   const v = m[1].trim(), p = v.match(/^(\d{4})-(\d{2})-(\d{2})/); if (!p) return null;
   // Con zona horaria, se expresa en el día de Chile: una noticia de la noche no debe quedar al día siguiente.
   if (/T.*(Z|[+-]\d{2}:?\d{2})$/.test(v) && !isNaN(new Date(v))) {
-    const cl = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Santiago', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(v)).split('-');
+    const cl = new Intl.DateTimeFormat('en-CA', { timeZone: Pais.huso(), year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(v)).split('-');
     return fechaReal(cl[0], cl[1], cl[2]);
   }
   return fechaReal(p[1], p[2], p[3]);
@@ -97,8 +97,8 @@ async function buscarTavily(terminos, desde, hasta) {
     const r = await fetch(TAVILY, {
       method: 'POST', signal: ctl.signal,
       headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + process.env.TAVILY_API_KEY },
-      body: JSON.stringify({ query: terminos.join(' ') + ' Chile', search_depth: 'basic', topic: 'general', max_results: 20,
-        start_date: desde, end_date: hasta, include_domains: MEDIOS_CL, include_answer: false, include_raw_content: false })
+      body: JSON.stringify({ query: terminos.join(' ') + ' ' + nombrePais(), search_depth: 'basic', topic: 'general', max_results: 20,
+        start_date: desde, end_date: hasta, include_domains: medios(), include_answer: false, include_raw_content: false })
     });
     const txt = await r.text();
     if (r.status === 401 || r.status === 403) throw new Error('la clave de Tavily no es válida');
@@ -118,7 +118,7 @@ async function buscarPrensa({ terminos, fecha, dias = 45, permitirTavily = async
   const desde = sumarDias(fecha, -dias), hasta = sumarDias(fecha, dias);
   const guiadas = busquedasGuiadas(terminos, desde, hasta);
   if (!terminos.length) throw Object.assign(new Error('Faltan palabras para buscar'), { status: 400 });
-  const clave = terminos.join('|') + desde + hasta; const c = cache.get(clave);
+  const clave = nombrePais() + terminos.join('|') + desde + hasta; const c = cache.get(clave);
   if (c && Date.now() - c.t < 24 * 3600e3) return c.v;
   // 1) Tavily (si hay clave): rango exacto de fechas y solo medios chilenos
   let avisoTavily = null;
@@ -128,7 +128,7 @@ async function buscarPrensa({ terminos, fecha, dias = 45, permitirTavily = async
       const vistos = new Set();
       const hallados = (await buscarTavily(terminos, desde, hasta))
         .filter(a => a.titulo && /^https?:\/\//.test(a.url || '') && deMedioChileno(a.medio))                 // solo medios de la lista
-        .filter(a => !/elpais\.com$/.test(a.medio) || a.medio === 'elpais.com' && (/\/chile\//.test(a.url) || /chile/i.test(a.titulo + ' ' + a.extracto)))   // El País de España: solo lo que trata de Chile
+        .filter(a => (Pais.actual() ? !Pais.actual().fuera.test(a.url) : 0) || !Pais.actual() && (!/elpais\.com$/.test(a.medio) || a.medio === 'elpais.com' && (/\/chile\//.test(a.url) || /chile/i.test(a.titulo + ' ' + a.extracto))))   // El País de España: solo lo que trata de Chile
         .filter(a => !vistos.has(a.url) && vistos.add(a.url));
       await fecharArticulos(hallados);
       const articulos = hallados.filter(a => !a.fecha || (a.fecha >= desde && a.fecha <= hasta))               // fecha dentro del período
@@ -178,4 +178,4 @@ function soloDelTema(v, q, comuna) {
   const articulos = v.articulos.filter(sirve), sin_fecha = (v.sin_fecha || []).filter(sirve), fuera = v.articulos.length - articulos.length + (v.sin_fecha || []).length - sin_fecha.length;
   return { ...v, articulos, sin_fecha, ...(fuera ? { fuera_de_tema: fuera } : {}), aviso: !articulos.length && !sin_fecha.length && fuera ? 'El buscador trajo noticias, pero ninguna trata de lo que buscas. Prueba con otras palabras u otro período.' : v.aviso };
 }
-module.exports = { soloDelTema, buscarPrensa, MEDIOS_CL, TAVILY, sumarDias, fecharArticulos, _fechaDeEnlace: fechaDeEnlace, _fechaDePagina: fechaDePagina, _hostPermitido: hostPermitido, _consulta: consulta };
+module.exports = { medios, soloDelTema, buscarPrensa, MEDIOS_CL, TAVILY, sumarDias, fecharArticulos, _fechaDeEnlace: fechaDeEnlace, _fechaDePagina: fechaDePagina, _hostPermitido: hostPermitido, _consulta: consulta };

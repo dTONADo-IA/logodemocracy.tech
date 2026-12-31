@@ -56,8 +56,8 @@ window.ClioTema = function (c) {
     q = String(q || '').replace(/\s+/g, ' ').trim().slice(0, 400);
     if (!q) return c.go('#');
     var previo = null, viene = null; try { previo = JSON.parse(sessionStorage.getItem('clio-guia')); viene = JSON.parse(sessionStorage.getItem('clio-traspaso')); } catch (e) {}
-    if (viene && viene.q === q && esChile(pais) && !(previo && previo.inquietud === q && previo.trae)) {
-      borrador = { inquietud: q, pais: pais, origen: 'rapida', terminos: viene.terminos && viene.terminos.length ? viene.terminos : claves(q), trae: viene, preguntas: viene.preguntas.map(function (p) { return { id: p.id, base: null, texto: p.texto, fuentes: p.fuentes, si: true }; }) };
+    if (viene && viene.q === q && (esChile(pais) || !!window.ClioPaquetes.de(pais)) && !(previo && previo.inquietud === q && previo.trae)) {
+      borrador = { inquietud: q, pais: pais, origen: 'rapida', terminos: viene.terminos && viene.terminos.length ? viene.terminos : claves(q), trae: viene, preguntas: viene.preguntas.map(function (p) { return { id: p.id, base: null, texto: p.texto, fuentes: esChile(pais) ? p.fuentes : porDefecto(pais), si: true }; }) };
       guardarBorrador(); return cargarFuentes().then(pintarElegir).catch(function (e) { c.fallo(e, '#'); });
     }
     if (borrador && borrador.inquietud === q) previo = borrador;

@@ -66,9 +66,15 @@ const POR_UNIVERSIDAD = 'Es una noticia publicada por una universidad, no un est
 const ES_ESTUDIO = /doi\.org|issn|(?<!\p{L})(metodolog[ií]a|abstract|tesis|memoria para optar|tomaron muestras|muestras (de|tomadas)|se (midi|analiz)\p{L}+|(estudio|investigaci[oó]n|art[ií]culo) (\p{L}+ ){0,3}(publicad|realizad|revel|midi|mostr|concluy|determin|encontr))/iu;
 const esEstudio = (url, t) => /\/\/(repositorio|revistas|bibliotecadigital|tesis|www\.scielo|scielo|oa)\./i.test(url) || (!/\/\/(www\.)?(radio|diario|noticias)\./i.test(url) && ES_ESTUDIO.test(String(t).slice(0, 12000)));
 const POR_PRENSA = 'La prensa cuenta qué pasó y a quién nombrar. Es la pista, no la prueba.';
+// Las fuentes del país que se investiga. Sin país en la solicitud, las de Chile.
+const Paquetes = require('../../../../assets/js/clio-paquetes'), Pais = require('./pais'), paquete = Pais.actual, oficialesDe = () => (paquete() || {}).oficiales || OFICIALES, estudiosDe = () => (paquete() || {}).estudios || ESTUDIOS, mediosDe = () => prensa.medios();
+const mezclaDe = (ids, campo, n) => (paquete() ? Pais.mezcla(ids, campo, n) : Temas.mezcla(ids, campo, n)), organismoDe = (ids, q) => (paquete() ? Paquetes.organismo(paquete().id, ids, q) : Temas.organismo(ids, q));
+// Un organismo con nombre propio, como la CNMC o el INDEC, también es una autoridad.
+const autoridadDe = t => esAutoridad(t) || !!paquete() && Object.values(paquete().oficiales).some(o => plano(o[0]).trim() === plano(t).trim());
 function fuenteDe(url) {
   let h = ''; try { h = new URL(url).hostname.replace(/^www\./, '').toLowerCase(); } catch (e) { return null; }
-  const de = t => Object.keys(t).filter(d => h === d || h.endsWith('.' + d)).sort((a, b) => b.length - a.length)[0], o = de(OFICIALES), e = de(ESTUDIOS);
+  const de = t => Object.keys(t).filter(d => h === d || h.endsWith('.' + d)).sort((a, b) => b.length - a.length)[0], OF = oficialesDe(), ES = estudiosDe(), x = paquete(), o = de(OF), e = de(ES);
+  if (x) { if (x.fuera.test(url)) return null; if (o) return { clase: 'oficial', medio: OF[o][0], porque: OF[o][1] }; if (e) return { clase: ES[e][2] || 'estudio', medio: ES[e][0], porque: ES[e][1] || POR_ESTUDIO }; return mediosDe().some(d => h === d || h.endsWith('.' + d)) ? { clase: 'prensa', medio: h, porque: POR_PRENSA } : null; }
   // La edición española de El País cuenta otro país: solo sirve su sección de Chile.
   if (/(^|\.)elpais\.com$/.test(h) && !/^https?:\/\/(www\.)?elpais\.com\/(chile|noticias\/chile)\//.test(url)) return null;
   if (o) return { clase: 'oficial', medio: OFICIALES[o][0], porque: OFICIALES[o][1] };
@@ -142,7 +148,8 @@ function boletinINE(t) { const m = String(t).slice(0, 4000).match(/BOLET[IÍ]N E
 function fraseINE(texto, pregunta) { const joven = /j[oó]ven|juvenil/i.test(pregunta), l = Entrevista.oraciones(String(texto).replace(/[■•▪]+/g, '. ')).map(x => x.trim().replace(/^.{0,90}?\s(?=(?:Según|En el trimestre|La estimación|La tasa) )/u, '')).filter(x => x.length > 45 && x.length < 300 && /\d(?:,\d+)? ?%/.test(x) && /^\p{Lu}/u.test(x)), v = x => (joven && /15 ?- ?24/.test(x) ? 3 : 0) + (/tasa de desocupaci[oó]n nacional/i.test(x) ? 1.5 : 0) + toca(x + ' ' + delINE(x), claveDe(pregunta)); return l.map((x, i) => ({ x, p: v(x) - i / 40 })).filter(o => o.p > .5).sort((a, b) => b.p - a.p).map(o => o.x)[0] || ''; }
 // Un estudio sobre estudiantes de la Ciudad de México no responde por Chile.
 const PAIS = /(?<!\p{L})(m[eé]xico|argentina|per[uú]|colombia|ecuador|bolivia|brasil|espa[ñn]a|uruguay|paraguay|venezuela|guatemala|costa rica|honduras|cuba|panam[aá]|nicaragua|estados unidos|portugal|italia|francia)(?!\p{L})/iu;
-const otroPais = (titulo, pregunta) => { const m = String(titulo).match(PAIS); return !!m && !/chile/i.test(titulo) && !PAIS.test(pregunta); };
+// En otro país, lo ajeno es lo que habla de un tercero. Que un título nombre su propio país es lo normal.
+const otroPais = (titulo, pregunta) => { const x = paquete(); if (x) { const l = (String(titulo).match(new RegExp(PAIS.source + '|(?<!\\p{L})chile(?!\\p{L})', 'giu')) || []).map(plano); return l.length > 0 && !l.some(y => plano(y).trim() === plano(x.nombre).trim()) && !PAIS.test(pregunta) && !/chile/i.test(pregunta); } const m = String(titulo).match(PAIS); return !!m && !/chile/i.test(titulo) && !PAIS.test(pregunta); };
 // Los restos de una lista o de una página mal copiada no son parte de la frase.
 const limpiaCita = t => { t = String(t || '').replace(/^\s*\d{1,2}\s*[-–.)]+\s*/, '').replace(/(\p{Ll}{2,})-\s+(\p{Ll}{2,})/gu, '$1$2'); const f = t.split(/(?<=\p{Ll}[.!?])\s+(?=\p{Ll})/u); return f.length > 1 && f[0].length > 45 ? f[0] : t; };
 const PLAN = {
@@ -178,6 +185,7 @@ const SITIOS = { contraloria: ['contraloria.cl'], compras: ['mercadopublico.cl',
 // El plan de una búsqueda: las comunes a todos los puzzles, o las propias del tipo elegido.
 function planDe(b) {
   const t = String(b && b.tipo); if (t === 'sitio') return Object.hasOwn(SITIOS, String(b.sitio)) ? { ...PLAN.sitio, sitios: SITIOS[b.sitio] } : null; if (Object.hasOwn(PLAN, t)) return PLAN[t];
+  const x = paquete(); if (x) { const z = x.puzzles[String(b && b.puzzle)]; return z && /^base2?$/.test(t) ? { sitios: z[t], elige: t === 'base' && b.puzzle === 'control', suma: t === 'base' && b.puzzle === 'dinero' ? 5 : 0, arma: c => [c.empresa || c.organismo, c.caso, z.palabras[t === 'base' ? 0 : 1]], medios: 'propios', n: 9, trata: true } : null; }
   const z = Object.hasOwn(PUZZLES, String(b && b.puzzle)) && PUZZLES[b.puzzle]; return z && Object.hasOwn(z, t) ? { ...z[t], medios: 'propios', n: 9, trata: true } : null;
 }
 // El lugar que nombró la persona también manda: por «los campamentos en Viña del Mar» llegaban noticias de San Antonio.
@@ -224,16 +232,16 @@ async function buscar(b, { permitir = async () => true, hoy = new Date().toISOSt
   if (b.tipo === 'pedido' && pedido.length < 4) throw mal('Escribe qué quieres que busque.');
   if (!process.env.TAVILY_API_KEY) throw Object.assign(new Error('El buscador no está configurado.'), { status: 503 });
   if (!await permitir()) throw Object.assign(new Error('Se agotaron las búsquedas de este mes. Vuelven el día 1.'), { status: 429 });
-  const deLey = b.puzzle === 'ley' && !!caso, clave = claveDe(deLey ? caso : pregunta), comuna = comunaDe(pregunta + ' . ' + caso), nucleo = !caso ? pregunta : deLey || toca(caso, clave) ? caso : caso + ' ' + pregunta, k = b.claves && typeof b.claves === 'object' ? b.claves : {}, c = { caso: nucleo, empresa: empresa || limpio(k.empresa, 60), faena: limpio(k.faena, 60), lugar: limpio(k.lugar, 60), organismo: limpio(k.organismo, 80), materias: (Array.isArray(k.materias) ? k.materias : []).slice(0, 3).map(x => limpio(x, 30)).join(' ') };
+  const deLey = b.puzzle === 'ley' && !!caso, clave = claveDe(deLey ? caso : pregunta), comuna = paquete() ? '' : comunaDe(pregunta + ' . ' + caso), nucleo = !caso ? pregunta : deLey || toca(caso, clave) ? caso : caso + ' ' + pregunta, k = b.claves && typeof b.claves === 'object' ? b.claves : {}, c = { caso: nucleo, empresa: empresa || limpio(k.empresa, 60), faena: limpio(k.faena, 60), lugar: limpio(k.lugar, 60), organismo: limpio(k.organismo, 80), materias: (Array.isArray(k.materias) ? k.materias : []).slice(0, 3).map(x => limpio(x, 30)).join(' ') };
   const q = palabras((P.arma ? P.arma(c) : [contiene(nucleo, empresa) ? '' : empresa, b.tipo === 'pedido' ? pedido : '', nucleo, P.cola]).filter(Boolean).join(' '), 18), tema = [pregunta, caso, c.empresa, c.faena, c.lugar, c.materias, pedido].join(' '), nombres = propios([c.lugar, c.faena, c.empresa, b.claves ? '' : caso.replace(/^\S+\s*/, '')]), raices = [...new Set(_tokens(pregunta + ' ' + caso))];
   // La historia de una ley puede tener años: la prensa de los últimos meses casi nunca la cuenta.
   if (b.tipo === 'prensa' && b.puzzle === 'ley') P = { ...P, atras: 3000, arma: c => ['proyecto de ley', c.caso, 'Senado Cámara votación rechazo apoyo'] };
-  const alDelINE = b.tipo === 'sitio' && String(b.sitio) === 'estadisticas', pide = pregunta + ' ' + caso, enINE = alINE(pide);
-  const temas = temasDe(b, [pregunta, caso].join(' ')), suyos = Temas.mezcla(temas, 'sitios', P.suma || 8);
+  const alDelINE = b.tipo === 'sitio' && String(b.sitio) === 'estadisticas', pide = pregunta + ' ' + caso, enINE = paquete() ? '' : alINE(pide);
+  const temas = temasDe(b, [pregunta, caso].join(' ')), suyos = mezclaDe(temas, 'sitios', P.suma || 8);
   if (P.elige && suyos.length) P = { ...P, sitios: suyos }; else if (P.suma) P = { ...P, sitios: P.sitios.slice(0, 3).concat(suyos.length ? suyos : P.sitios.slice(3)) };
-  const saben = Temas.mezcla(temas, 'saben', 9);
-  const hasta = b.tipo === 'antes' && real(String(b.hasta)) && b.hasta < hoy ? b.hasta : hoy, INVESTIGA = [...new Set((saben.length ? saben : Object.keys(ESTUDIOS)).concat(['scielo.cl', 'uchile.cl', 'uc.cl', 'udec.cl', 'usach.cl', 'cepal.org']))];
-  const dominios = P.medios === 'prensa' ? prensa.MEDIOS_CL : P.medios === 'saben' ? (saben.length ? saben : INVESTIGA) : P.medios === 'propios' ? P.sitios : [...new Set(prensa.MEDIOS_CL.concat(Object.keys(OFICIALES)))], vistos = new Set();
+  const saben = mezclaDe(temas, 'saben', 9), fuera = !!paquete();
+  const hasta = b.tipo === 'antes' && real(String(b.hasta)) && b.hasta < hoy ? b.hasta : hoy, INVESTIGA = [...new Set((saben.length ? saben : Object.keys(estudiosDe())).concat(fuera ? Object.keys(estudiosDe()) : ['scielo.cl', 'uchile.cl', 'uc.cl', 'udec.cl', 'usach.cl', 'cepal.org']))];
+  const dominios = P.medios === 'prensa' ? mediosDe() : P.medios === 'saben' ? (saben.length ? saben : INVESTIGA) : P.medios === 'propios' ? P.sitios : [...new Set(mediosDe().concat(Object.keys(oficialesDe())))], vistos = new Set();
   // Una ronda: buscar en unos sitios, abrir cada página y quedarse con lo que trata del caso. «amplio» acepta lo que habla del problema aunque no nombre el caso.
   const ronda = async (q, dominios, admite, amplio) => {
   const crudos = await tavily({ q, dominios, n: P.n, ...(P.atras ? { desde: prensa.sumarDias(hoy, -P.atras), hasta } : {}) });
@@ -271,9 +279,9 @@ async function buscar(b, { permitir = async () => true, hoy = new Date().toISOSt
   let docs;
   if (P.medios === 'propios') {
     // Las fuentes oficiales se buscan solas: junto a la prensa, que publica mucho más, casi no aparecían. Si no traen nada, se pregunta por el problema en general.
-    const dePrensa = b.tipo === 'base2' && !b.aFondo && b.puzzle !== 'ley' ? permitir().then(si => (si ? ronda(q, prensa.MEDIOS_CL, /prensa/) : [])).catch(() => []) : Promise.resolve([]);
+    const dePrensa = b.tipo === 'base2' && !b.aFondo && b.puzzle !== 'ley' ? permitir().then(si => (si ? ronda(q, mediosDe(), /prensa/) : [])).catch(() => []) : Promise.resolve([]);
     docs = await ronda(alDelINE && enINE ? palabras(enINE + ' boletín estadístico ' + hoy.slice(0, 4), 16) : q, P.sitios, /oficial/); if (!docs.length) docs = await otra([c.organismo, b.tipo === 'sitio' ? nucleo : pregunta], P.sitios, /oficial/);
-    docs = docs.concat(await dePrensa); if (!docs.length && b.puzzle === 'ley') docs = await otra([c.caso, 'proyecto de ley a favor en contra'], prensa.MEDIOS_CL, /prensa/);
+    docs = docs.concat(await dePrensa); if (!docs.length && b.puzzle === 'ley') docs = await otra([c.caso, 'proyecto de ley a favor en contra'], mediosDe(), /prensa/);
   } else {
     docs = await ronda(q, dominios, P.medios === 'saben' ? /estudio|ong/ : null);
     // Que nadie haya estudiado este caso no significa que nadie haya estudiado el problema.
@@ -287,7 +295,7 @@ async function buscar(b, { permitir = async () => true, hoy = new Date().toISOSt
   if (P.medios === 'saben') { const v = +hoy.slice(0, 4) - 15; docs = docs.filter(d => +d.fecha.slice(0, 4) >= v).concat(docs.filter(d => +d.fecha.slice(0, 4) < v)); }
   // Dónde se buscó, para decirlo en pantalla aunque no haya nada.
   const sitios = P.medios === 'propios' ? P.sitios : P.medios === 'saben' ? saben : [];
-  return { q, sitios: [...new Set(sitios.map(d => (OFICIALES[d] || ESTUDIOS[d])[0]))], docs: docs.map((d, i) => ({ ...d, orden: i })) };
+  return { q, sitios: [...new Set(sitios.map(d => (oficialesDe()[d] || estudiosDe()[d])[0]))], docs: docs.map((d, i) => ({ ...d, orden: i })) };
 }
 
 /* ---------- Lo común de los pasos ---------- */
@@ -324,7 +332,7 @@ function leerEntender(j, docs, tema, puzzle) {
   if (!j || typeof j !== 'object') return null; const ia = [...new Set((Array.isArray(j.temas) ? j.temas : []).map(String))].filter(x => Temas.IDS.includes(x)), propios = Temas.reconocer(tema), temas = [...new Set((propios.length ? [propios[0]] : []).concat(ia, propios))].slice(0, 2);
   // Quien compra o reparte es el Estado: ahí se mira a quién le paga, no cuánto cobra.
   let org = copia(j.organismo, 80), empresa = H._empresas([j.empresa], todo, medios)[0] || ''; if (empresa && COMPRA.test(empresa)) { if (puzzle === 'dinero') org = empresa; empresa = ''; }
-  const r = { temas, empresa, faena: copia(j.faena, 60), lugar: copia(j.lugar, 60), organismo: org && (esAutoridad(org) || COMPRA.test(org)) ? org : Temas.organismo(temas, tema), materias: (Array.isArray(j.materias) ? j.materias : []).map(x => copia(x, 30)).filter(Boolean).slice(0, 3),
+  const r = { temas, empresa, faena: copia(j.faena, 60), lugar: copia(j.lugar, 60), organismo: org && (autoridadDe(org) || !paquete() && COMPRA.test(org)) ? org : organismoDe(temas, tema), materias: (Array.isArray(j.materias) ? j.materias : []).map(x => copia(x, 30)).filter(Boolean).slice(0, 3),
     // Un nombre que propone la IA nunca se muestra solo: sirve si un registro lo tiene (dinero.js).
     otros: puzzle === 'dinero' ? [...new Set((Array.isArray(j.otros) ? j.otros : []).map(x => limpio(x, 60)))].filter(x => x.length > 3 && /^[\p{L}\d .,&-]+$/u.test(x)).slice(0, 3) : [] };
   return r;
@@ -557,7 +565,7 @@ Responde SOLO con JSON: {"destacados":[{"pieza":"E1","gancho":"...","porque":"..
 // El cruce: la noticia con la base de datos, y la pregunta que nace de ahí (cruce.js). «destacar» queda para las páginas abiertas con la versión anterior.
 const Cruce = require('./cruce')({ reparo: reparoGancho, limpia: limpiaGancho, textual, pedir, fieles, linea, sana, ajenos, sabida, siglas: conSiglas, limpio });
 const lista = (x, n) => (Array.isArray(x) ? x.filter(y => typeof y === 'string').slice(0, n) : []);
-const hoyCL = () => new Date().toLocaleDateString('en-CA', { timeZone: 'America/Santiago' });
+const hoyCL = () => Pais.hoy();
 const cruzar = b => { const h = hiloDe(b); if (h.length < 2) throw mal('Pon al menos dos piezas en tu puzzle.'); return Cruce.cruzar(h, fueraDe(b, h).slice(0, 30), temaDe(b), b.veo, hoyCL(), lista(b.evita, 40).filter(x => /^\w{1,12}\+\w{1,12}$/.test(x)), lista(b.antes, 16).map(x => limpio(x, 260))); };
 const mesa = b => { const h = hiloDe(b); return Cruce.mesa(h, fueraDe(b, h).slice(0, 30), temaDe(b), hoyCL()); };
 const PASOS = { entender, clasificar, redactar, evaluar, balance, destacar, cruzar };

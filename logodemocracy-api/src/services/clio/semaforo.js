@@ -72,11 +72,11 @@ const conNombre = t => [...plano(t).replace(/(?<![a-z])una (?:sola )?vez(?= (?:a
 const PARTE = new RegExp('(?<![a-zñ\\d.,])(' + Object.keys(LETRAS).join('|') + '|un[oa]?|\\d+) de (?:cada|sus|los|las) (' + Object.keys(LETRAS).join('|') + '|\\d+)(?![\\d.,]\\d)', 'g'), nro = x => (/^un[oa]?$/.test(x) ? 1 : LETRAS[x] || +x);
 function enCien(t) { return [...plano(t).matchAll(PARTE)].map(m => [nro(m[1]), nro(m[2])]).filter(x => x[0] > 0 && x[1] > 1 && x[0] <= x[1]).map(x => ' . ' + Math.round(100 * x[0] / x[1]) + ' %').join(''); }
 /* Una cuenta que sale de los números de una pieza: «nueve puntos» de 97 % y 88 %, «100 pesos más» de 900 y 800, «casi pagada» de 95 y 110 millones. */
-const CORRE = /(?<![a-zñ])(sub\w*|aument\w*|crec\w*|mas (?:alt|car|grand)\w*|(?:pesos|puntos|personas|casos) mas)(?![a-zñ])/, CAE = /(?<![a-zñ])(baj\w*|cay\w*|dismin\w*|reduj\w*|mas (?:barat|chic)\w*|menos)(?![a-zñ])/;
+const CORRE = /(?<![a-zñ])(sub\w*|aument\w*|crec\w*|mas (?:alt|car|grand)\w*|(?:pesos|euros|puntos|personas|casos) mas)(?![a-zñ])/, CAE = /(?<![a-zñ])(baj\w*|cay\w*|dismin\w*|reduj\w*|mas (?:barat|chic)\w*|menos)(?![a-zñ])/;
 function cuenta(frase, e) {
   const f = plano(frase), t = plano([e.que, e.cita].filter(Boolean).join(' . ')).replace(/(\d)\.(?=\d{3})/g, '$1'), de = u => [...t.matchAll(u)].map(m => +m[1].replace(',', '.')), miles = x => String(x).replace('.', ',').replace(/\B(?=(\d{3})+(?!\d))/g, '.');
   const l = de(/(?<!\d)(\d+(?:,\d+)?) ?(?:%|por ciento)/g), hay = [...t.matchAll(/(?<![\d,])(\d+(?:,\d+)?)(?![\d,]|\s*(?:%|de (?:ene|feb|mar|abr|may|jun|jul|ago|sep|oct|nov|dic)))/g)].map(m => +m[1].replace(',', '.')).filter(x => !(x > 1899 && x < 2100) && x > 31);
-  const m = f.match(new RegExp('(?<![a-zñ\\d])(' + Object.keys(LETRAS).join('|') + '|\\d+(?:[.,]\\d+)?) (puntos|pesos)(?![a-zñ])'));
+  const m = f.match(new RegExp('(?<![a-zñ\\d])(' + Object.keys(LETRAS).join('|') + '|\\d+(?:[.,]\\d+)?) (puntos|pesos|euros)(?![a-zñ])'));
   if (m && (CORRE.test(f) || CAE.test(f)) && !(CORRE.test(f) && CAE.test(f))) {
     const [a, b] = m[2] === 'puntos' ? l : hay.concat(), n = LETRAS[m[1]] || +m[1].replace(/\.(?=\d{3})/g, '').replace(',', '.'); if ((m[2] === 'puntos' ? l : hay).length !== 2 || Math.abs(Math.abs(a - b) - n) > .5 || (a > b) !== CORRE.test(f)) return null;
     return a > b ? `${miles(a)} − ${miles(b)} = ${miles(n)}` : `${miles(b)} − ${miles(a)} = ${miles(n)}`;

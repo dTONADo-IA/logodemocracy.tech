@@ -3,6 +3,7 @@
 const express = require('express');
 const crypto = require('crypto');
 const router = express.Router();
+router.use((req, res, next) => require('../services/clio/pais').medio(req, res, next));
 const { requireAuth, optionalAuth } = require('../middlewares/auth');
 const { enLista } = require('../utils/correoConfirmado');
 const { mongooseServerless } = require('../config/mongooseServerless');
@@ -18,7 +19,8 @@ const { buscarLobby } = require('../services/clio/lobby');
 const { limitar, clientIp, num } = require('../middlewares/rateLimit');
 const LIMITE_DIARIO_IA = parseInt(process.env.CLIO_LIMITE_IA || '150', 10);
 const clavePropia = require('../../../modules/clavePropia');
-const hoyChile = () => new Date(Date.now() - 3 * 3600e3).toISOString().slice(0, 10);
+const Pais = require('../services/clio/pais');
+const hoyChile = () => (Pais.actual() ? Pais.hoy() : new Date(Date.now() - 3 * 3600e3).toISOString().slice(0, 10));
 
 const db = [mongooseServerless, requireAuth];
 const err = (res, e) => res.status(e.status || 500).json({ error: e.message || 'Error interno', ...(e.code ? { code: e.code } : {}), ...(e.motivo ? { motivo: e.motivo } : {}), ...(e.segundos ? { segundos: e.segundos } : {}) });
@@ -81,7 +83,7 @@ router.post('/guia', db, conClave, async (req, res) => {
 /* ---------- Salud (sí o no, y cuánto espacio queda; nunca muestra claves) ---------- */
 router.get('/salud', async (req, res) => {
   res.set('Cache-Control', 'no-store');
-  res.json({ rapida: 6, version: 32, clave: clavePropia.disponible(), groq: !!process.env.GROQ_API_KEY, tavily: !!process.env.TAVILY_API_KEY, mongo: !!(process.env.MONGODB_URI || process.env.MONGO_URI), indice: (() => { try { return require('../services/clio/data/indice-proyectos.json').proyectos.length; } catch (e) { return 0; } })(), espacio: await require('../services/clio/espacio').espacio() });
+  res.json({ rapida: 6, version: 33, clave: clavePropia.disponible(), groq: !!process.env.GROQ_API_KEY, tavily: !!process.env.TAVILY_API_KEY, mongo: !!(process.env.MONGODB_URI || process.env.MONGO_URI), indice: (() => { try { return require('../services/clio/data/indice-proyectos.json').proyectos.length; } catch (e) { return 0; } })(), espacio: await require('../services/clio/espacio').espacio() });
 });
 
 /* ---------- Fuentes en vivo (sin base de datos) ---------- */

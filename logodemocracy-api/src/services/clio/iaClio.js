@@ -6,6 +6,7 @@
 // El registro anota la etapa, el modelo y el tipo de rechazo, nunca los textos.
 'use strict';
 async function pedirJSON({ etapa, mensajes, leer, maxTokens = 1500, ms = 12000, hasta = Date.now() + 50000, esfuerzo = 'low', espera = 0, tarea = '', modelosFijos = null, pareja = false }) {
+  mensajes = require('./pais').instruir(mensajes);
   const { conPresupuesto } = require('../../../../modules/presupuestoIA');
   const groq = process.env.GROQ_API_KEY, gemini = require('../../../../modules/geminiActivo')() ? process.env.GEMINI_API_KEY : null, intentos = [];
   const G = 'openai/gpt-oss-120b', C = 'openai/gpt-oss-20b', modelos = modelosFijos || (tarea === 'simple' ? [C, G] : tarea === 'escribir' ? [G, C] : tarea === 'principal' ? [G] : [process.env.CLIO_GROQ_MODEL, G, C].filter(Boolean));
