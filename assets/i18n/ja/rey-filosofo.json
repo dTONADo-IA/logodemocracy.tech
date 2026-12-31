@@ -640,5 +640,15 @@
 "Escribir en tu conclusión qué falta por saber.": "まだわかっていないことを結論に書く。",
 "Responder todas las preguntas, sin nada en tu conclusión que tus piezas no digan.": "すべての問いに答え、ピースにないことを結論に書かない。",
 "Del hueso al cálculo": "骨から微積分へ",
-"Completar las seis etapas de la Historia de los números.": "「数の歴史」の6つの段階をすべて終える。"
+"Completar las seis etapas de la Historia de los números.": "「数の歴史」の6つの段階をすべて終える。",
+"Tu curiosidad por el origen de las ideas": "アイデアの起源への好奇心",
+"Te interesa de dónde vienen las ideas, no solo cómo se usan.": "あなたは、アイデアの使い方だけでなく、それがどこから来たのかに関心があります。",
+"Parece que te interesa de dónde vienen las ideas, no solo cómo se usan.": "あなたは、アイデアの使い方だけでなく、それがどこから来たのかにも関心があるようです。",
+"Es una señal de curiosidad: no mide cuánto sabes de matemática.": "これは好奇心のしるしであり、数学の知識の量を測るものではありません。",
+"El {0} completaste {1} de las {2} etapas de la Historia de los números.": "{0}に「数の歴史」の{2}段階のうち{1}段階を終えました。",
+"Es un recorrido opcional: lo hiciste porque quisiste.": "これは任意の道のりです。あなたがやりたいと思って進みました。",
+"Por eso el Rey Filósofo puede partir por el origen de una idea cuando te explica.": "そのため、哲人王は説明するとき、アイデアの起源から始めることがあります。",
+"Completaste la etapa {0} de la Historia de los números (Principia).": "「数の歴史」の第{0}段階を終えました（Principia）。",
+"Lo que despierta tu curiosidad": "あなたの好奇心を呼び起こすもの",
+"Viene de la Historia de los números. No es una nota ni cuenta como dominio: solo dice qué te atrae.": "「数の歴史」に基づいています。成績でも習熟度でもなく、何に惹かれるかだけを示します。"
 }

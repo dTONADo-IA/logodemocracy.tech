@@ -640,5 +640,15 @@
 "Escribir en tu conclusión qué falta por saber.": "Написать в выводе, что ещё неизвестно.",
 "Responder todas las preguntas, sin nada en tu conclusión que tus piezas no digan.": "Ответить на все вопросы и не писать в выводе того, чего нет в твоих фрагментах.",
 "Del hueso al cálculo": "От кости к анализу",
-"Completar las seis etapas de la Historia de los números.": "Пройти все шесть этапов «Истории чисел»."
+"Completar las seis etapas de la Historia de los números.": "Пройти все шесть этапов «Истории чисел».",
+"Tu curiosidad por el origen de las ideas": "Твой интерес к происхождению идей",
+"Te interesa de dónde vienen las ideas, no solo cómo se usan.": "Тебе интересно, откуда берутся идеи, а не только как их применяют.",
+"Parece que te interesa de dónde vienen las ideas, no solo cómo se usan.": "Похоже, тебе интересно, откуда берутся идеи, а не только как их применяют.",
+"Es una señal de curiosidad: no mide cuánto sabes de matemática.": "Это признак любопытства: он не измеряет твои знания по математике.",
+"El {0} completaste {1} de las {2} etapas de la Historia de los números.": "{0}: пройдено этапов «Истории чисел» — {1} из {2}.",
+"Es un recorrido opcional: lo hiciste porque quisiste.": "Это необязательный маршрут: ты прошёл его по собственному желанию.",
+"Por eso el Rey Filósofo puede partir por el origen de una idea cuando te explica.": "Поэтому Царь-философ может начинать объяснение с происхождения идеи.",
+"Completaste la etapa {0} de la Historia de los números (Principia).": "Пройден этап {0} «Истории чисел» (Principia).",
+"Lo que despierta tu curiosidad": "Что пробуждает твоё любопытство",
+"Viene de la Historia de los números. No es una nota ni cuenta como dominio: solo dice qué te atrae.": "Это взято из «Истории чисел». Это не оценка и не показатель мастерства: здесь видно только то, что тебя привлекает."
 }

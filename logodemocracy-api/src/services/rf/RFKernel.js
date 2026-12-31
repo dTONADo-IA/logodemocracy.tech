@@ -109,6 +109,9 @@ function explainAdaptation(rf, pedagogy) {
       ') dice que así entras mejor. Si no te representa, puedes cuestionarla en tu perfil.'
     );
   }
+  if (pedagogy.curiosidad_origen && RFResponseGenerator.MODOS_ORIGEN.indexOf(rf.mode) !== -1) {
+    partes.push('Tuve en cuenta que te interesa de dónde vienen las ideas.');
+  }
   return partes.join(' ');
 }
 
@@ -131,6 +134,7 @@ const RFKernel = {
       ctx.sophiaAudit = externalContext.metadata?.sophiaAudit || externalContext.metadata || externalContext;
       const lector = externalContext.metadata && externalContext.metadata.modulo === 'lectura';
       const clio = externalContext.metadata && externalContext.metadata.modulo === 'clio';
+      ctx.enPrincipia = !!(externalContext.metadata && externalContext.metadata.modulo === 'principia');
       if ((isAcademia(externalContext) || lector || clio) && externalContext.asset) {
         const separado = documentText.separar(externalContext);
         ctx.cognitiveAsset = separado.asset;
@@ -153,7 +157,7 @@ const RFKernel = {
 
     // 3. Hipótesis vigente → pedagogía para esta respuesta.
     let pedagogy = hypothesisEngine.pedagogyFor(null, null);
-    if ((academia || ctx.enClio) && owner) {
+    if ((academia || ctx.enClio || ctx.enPrincipia) && owner) {
       try {
         const evidence = await evidenceRecorder.load(owner);
         pedagogy = hypothesisEngine.pedagogyFor(hypothesisEngine.build(evidence), doc.documentId);

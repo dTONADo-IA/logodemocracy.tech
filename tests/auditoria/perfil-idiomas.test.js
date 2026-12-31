@@ -61,7 +61,7 @@ function casos() {
   L.push([1, 2, 3].map(() => ses({ formato: 'ilustrado' })), [ses({ formato: 'ilustrado' }), ref()]);
   for (const mode of ['pregunta', 'pista', 'apoyo', 'seguimiento', 'explicacion', 'otro']) for (const doc of [null, '7']) L.push([ev('tutor_interaccion', { mode }, { documentTitle: doc })]);
   for (const verdict of ['logrado', 'parcial', 'no_logrado', 'x']) for (const doc of [null, '7']) L.push([ev('tutor_reformulacion', { verdict }, { documentTitle: doc })]);
-  L.push([ev('cuestionamiento_retirado')], [ev('matematica_autoexplicacion')], [ev('otra')], [ev('matematica_diagnostico', { intentos: M.CAPS.map(c => ({ cap: c.id, ok: true })) })]);
+  L.push([ev('cuestionamiento_retirado')], [ev('matematica_autoexplicacion')], [ev('otra')], [ev('curiosidad_historia', { etapa: 'contar' })], ['contar', 'significar', 'crisis'].map(etapa => ev('curiosidad_historia', { etapa })), [ev('matematica_diagnostico', { intentos: M.CAPS.map(c => ({ cap: c.id, ok: true })) })]);
   return L;
 }
 function textos() {

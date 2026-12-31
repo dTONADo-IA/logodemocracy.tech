@@ -153,6 +153,8 @@ function describe(ev) {
     }
     case 'matematica_autoexplicacion':
       return 'Explicaste con tus palabras una idea matemática en Principia.';
+    case 'curiosidad_historia':
+      return 'Completaste la etapa ' + (require('./curiosityHypothesis').ETAPAS.indexOf(o.etapa) + 1) + ' de la Historia de los números (Principia).';
     case 'parecido_comparacion': {
       const N = { 1: 'superficie', 2: 'estructura', 3: 'pauta que conecta' };
       return 'Comparaste «' + (o.a || '') + '» con «' + (o.b || '') + '» en ¿En qué se parece?' +

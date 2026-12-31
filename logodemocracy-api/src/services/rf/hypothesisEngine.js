@@ -18,10 +18,11 @@
 
 'use strict';
 
-var RULE_VERSION = 'hipotesis-1.3.0';
+var RULE_VERSION = 'hipotesis-1.4.0';
 var mathHypothesis = require('./mathHypothesis');
 var comparisonHypothesis = require('./comparisonHypothesis');
 var readingHypothesis = require('./readingHypothesis');
+var curiosityHypothesis = require('./curiosityHypothesis');
 
 // ─────────────────────────────────────────────────────────────
 // Catálogo de dimensiones (alineado con la metadata de Microtests)
@@ -594,7 +595,8 @@ function build(evidence) {
       .concat(buildZdpHypotheses(episodes))
       .concat(mathHypothesis.build(evs, { fecha: fecha, zoneByMajority: zoneByMajority, ZONES: ZONES, uniq: uniq }))
       .concat(comparisonHypothesis.build(evs, { fecha: fecha, ZONES: ZONES, uniq: uniq }))
-      .concat(readingHypothesis.build(evs, { fecha: fecha, uniq: uniq })),
+      .concat(readingHypothesis.build(evs, { fecha: fecha, uniq: uniq }))
+      .concat(curiosityHypothesis.build(evs, { fecha: fecha, uniq: uniq })),
     evs
   ).map(function (h) {
     var out = Object.assign({}, h);
@@ -629,6 +631,9 @@ function pedagogyFor(result, documentId) {
     : null;
   var zdpLectura = list.filter(function (h) { return h.key === 'zdp:lectura'; })[0];
 
+  // La curiosidad solo cuenta si varias evidencias coinciden: una etapa suelta puede ser casualidad.
+  var curiosidad = list.filter(function (h) { return h.key === 'curiosidad:origen'; })[0];
+
   var entradaUsable = usable(entrada) ? entrada : null;
   var entradaIndicador = null;
   if (entradaUsable) {
@@ -645,7 +650,8 @@ function pedagogyFor(result, documentId) {
       : null,
     entrada_estado: entradaUsable ? entradaUsable.estado : null,
     zona_documento: usable(zdpDoc) ? zdpDoc.zona : null,
-    zona_lectura: usable(zdpLectura) ? zdpLectura.zona : null
+    zona_lectura: usable(zdpLectura) ? zdpLectura.zona : null,
+    curiosidad_origen: !!(curiosidad && curiosidad.estado === 'sostenida')
   };
 }
 

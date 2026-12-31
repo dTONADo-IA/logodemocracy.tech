@@ -144,11 +144,22 @@
     if (id === 'cero') S.dict['0'] = PALABRAS.cero;
     K.guardar();
     K.evidencia('historia', { etapa: id });
+    informar();
     premiar();
     if (refrescar) refrescar();
     K.actualizarLateral();
   }
   /* otorgar no repite una insignia ya ganada: se puede pedir cada vez que se abre la sección */
+  /* Rey Filósofo lo anota como signo de curiosidad, nunca de dominio. Cada etapa se informa una vez;
+     las que se completaron antes de existir este registro se informan al volver. */
+  function informar() {
+    var h = H(); h.enviadas = h.enviadas || {};
+    ETAPAS.forEach(function (e) {
+      if (!h.hechas[e.id] || h.enviadas[e.id]) return;
+      h.enviadas[e.id] = true;
+      K.enviar({ tipo: 'historia', etapa: e.id });
+    });
+  }
   function premiar() { if (completas() === ETAPAS.length && window.LDInsignias) window.LDInsignias.otorgar('principia-historia-numeros'); }
   var PALABRAS = {
     raiz: _('«raíz de dos»: el número que multiplicado por sí mismo da 2; mide la diagonal de un cuadrado de lado 1'),
@@ -451,5 +462,5 @@
     pieFuentes(c);
   }
 
-  window.PrincipiaHistoria = { abrir: abrir, numeros: numeros, completas: completas, total: ETAPAS.length, _etapas: ETAPAS, _numeros: NUMEROS, _mitos: MITOS };
+  window.PrincipiaHistoria = { abrir: abrir, numeros: numeros, informar: informar, completas: completas, total: ETAPAS.length, _etapas: ETAPAS, _numeros: NUMEROS, _mitos: MITOS };
 })();

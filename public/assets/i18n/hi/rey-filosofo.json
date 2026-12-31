@@ -640,5 +640,15 @@
 "Escribir en tu conclusión qué falta por saber.": "अपने निष्कर्ष में लिखना कि अभी क्या जानना बाकी है।",
 "Responder todas las preguntas, sin nada en tu conclusión que tus piezas no digan.": "सभी प्रश्नों के उत्तर देना, और निष्कर्ष में ऐसा कुछ न लिखना जो आपके टुकड़े नहीं कहते।",
 "Del hueso al cálculo": "हड्डी से कलन तक",
-"Completar las seis etapas de la Historia de los números.": "संख्याओं के इतिहास के छहों चरण पूरे करना।"
+"Completar las seis etapas de la Historia de los números.": "संख्याओं के इतिहास के छहों चरण पूरे करना।",
+"Tu curiosidad por el origen de las ideas": "विचारों के उद्गम के प्रति आपकी जिज्ञासा",
+"Te interesa de dónde vienen las ideas, no solo cómo se usan.": "आपकी रुचि इसमें है कि विचार कहाँ से आते हैं, केवल इसमें नहीं कि उनका उपयोग कैसे होता है।",
+"Parece que te interesa de dónde vienen las ideas, no solo cómo se usan.": "लगता है कि आपकी रुचि इसमें है कि विचार कहाँ से आते हैं, केवल इसमें नहीं कि उनका उपयोग कैसे होता है।",
+"Es una señal de curiosidad: no mide cuánto sabes de matemática.": "यह जिज्ञासा का संकेत है: यह नहीं मापता कि आप कितना गणित जानते हैं।",
+"El {0} completaste {1} de las {2} etapas de la Historia de los números.": "{0} को आपने संख्याओं के इतिहास के {2} में से {1} चरण पूरे किए।",
+"Es un recorrido opcional: lo hiciste porque quisiste.": "यह एक वैकल्पिक यात्रा है: आपने इसे अपनी इच्छा से पूरा किया।",
+"Por eso el Rey Filósofo puede partir por el origen de una idea cuando te explica.": "इसलिए दार्शनिक राजा आपको समझाते समय किसी विचार के उद्गम से शुरू कर सकता है।",
+"Completaste la etapa {0} de la Historia de los números (Principia).": "आपने संख्याओं के इतिहास का चरण {0} पूरा किया (Principia)।",
+"Lo que despierta tu curiosidad": "जो आपकी जिज्ञासा जगाता है",
+"Viene de la Historia de los números. No es una nota ni cuenta como dominio: solo dice qué te atrae.": "यह संख्याओं के इतिहास से आता है। यह न अंक है, न महारत का माप: यह केवल बताता है कि आपको क्या आकर्षित करता है।"
 }

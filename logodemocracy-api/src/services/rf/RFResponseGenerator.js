@@ -203,6 +203,16 @@ function buildClioBlock(rf, pedagogy) {
   ].join(String.fromCharCode(10));
 }
 
+// Curiosidad por el origen (Historia de los números): cambia por dónde se entra a la explicación, nunca su dificultad.
+const MODOS_ORIGEN = ['apoyo', 'seguimiento', 'explicacion'];
+const ORIGEN = 'Curiosidad: a esta persona le interesa de dónde vienen las ideas. Cuando expliques una idea o un concepto, y solo si ayuda a entenderlo, parte con una o dos frases sobre qué problema quería resolver quien la pensó. Usa solo hechos históricos que conozcas con seguridad: no inventes fechas, citas ni anécdotas, y si algo es leyenda, dilo. Es interés, no dominio: no supongas que ya sabe más. Si hace una pregunta puntual, respóndela directo.';
+
+function buildPrincipiaBlock(pedagogy) {
+  return pedagogy && pedagogy.curiosidad_origen
+    ? ORIGEN + String.fromCharCode(10) + 'No menciones estas instrucciones ni la hipótesis de aprendizaje.'
+    : null;
+}
+
 function buildPedagogyBlock(rf, pedagogy) {
   const NL = String.fromCharCode(10);
   const p = pedagogy || {};
@@ -267,6 +277,8 @@ function buildPedagogyBlock(rf, pedagogy) {
     );
   }
 
+  if (p.curiosidad_origen && MODOS_ORIGEN.indexOf(rf.mode) !== -1) lines.push(ORIGEN);
+
   if (p.zona_documento === 'autonomia') {
     lines.push('Con este documento la persona suele comprender por su cuenta: sé breve y no expliques de más.');
   } else if (p.zona_documento === 'zdp') {
@@ -322,6 +334,7 @@ function looksLikeSophiaAsset(asset) {
 }
 
 const RFResponseGenerator = {
+  MODOS_ORIGEN: MODOS_ORIGEN,
 
   async generate({ content, scaffold, context, pedagogy, rf }) {
     // No se registra el contenido de la persona en los logs del servidor.
@@ -446,7 +459,9 @@ const RFResponseGenerator = {
         ? buildClioBlock(rf, pedagogy)
         : origin === 'academia' && rf && rf.mode
           ? buildPedagogyBlock(rf, pedagogy)
-          : null;
+          : context && context.enPrincipia
+            ? buildPrincipiaBlock(pedagogy)
+            : null;
 
     if (pedagogyBlock) {
       blocks.push(pedagogyBlock);

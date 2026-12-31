@@ -1681,6 +1681,7 @@
     app = document.getElementById('pmApp');
     if (!app) return;
     aplicarPrefs();
+    if (window.PrincipiaHistoria) window.PrincipiaHistoria.informar();
     irA(location.hash === '#historia' && window.PrincipiaHistoria ? window.PrincipiaHistoria.abrir : portada);
     vaciar();
   }
@@ -1691,7 +1692,7 @@
     version: '1.0.0',
     _gen: GEN, _caps: CAPS, _parseNum: parseNum,
     _kit: { rnd: rnd, pick: pick, shuffle: shuffle, T: T, tx: tx, par: par, gcd: gcd, opcion: opcion, PALABRAS: PALABRAS, esc: esc, fmtTex: fmtTex, fmt: fmt, poly: poly, igual: igual,
-      S: S, guardar: guardar, ronda: ronda, irA: irA, capitulo: capitulo, subirNivel: subirNivel, marcarRacha: marcarRacha, CAPS: CAPS, portada: portada, evidencia: evidencia, actualizarLateral: actualizarLateral },
+      S: S, guardar: guardar, ronda: ronda, irA: irA, capitulo: capitulo, subirNivel: subirNivel, marcarRacha: marcarRacha, CAPS: CAPS, portada: portada, evidencia: evidencia, enviar: enviar, actualizarLateral: actualizarLateral },
     evidencias: function () { return S.evidencias.slice(); },
     estado: function () { return JSON.parse(JSON.stringify(S)); }
   };

@@ -104,6 +104,14 @@ Función nueva `rf-crecimiento`; reglas en `services/rf/crecimiento.js`. Son tre
 
 Se guarda como `microtest_resultado` con `testId` `repaso_*`, `vuelta`, `razon` y `counts`. El servidor calcula los indicadores y nunca los envía al navegador. Rutas: `GET` y `POST /aprendizaje/crecimiento`.
 
+### 4.6 Curiosidad por el origen de las ideas (`hipotesis-1.4.0`)
+
+Reglas en `services/rf/curiosityHypothesis.js`. Evidencia: `curiosidad_historia` (`source: principia`, `observation.etapa`), una por cada etapa completada de la Historia de los números.
+
+- Es un signo de **interés, nunca de dominio**: no tiene zona, no entra en `zdp:matematica` y su texto lo dice.
+- 1 o 2 etapas → `inicial` (solo se muestra). 3 o más → `sostenida`, y el tutor recibe `curiosidad_origen`: puede partir por el origen de una idea al explicarla.
+- Se puede cuestionar y borrar como cualquier otra.
+
 ## 5. Del perfil a la respuesta
 
 `pedagogyFor(hipótesis, documento)` entrega al tutor solo hipótesis no cuestionadas:

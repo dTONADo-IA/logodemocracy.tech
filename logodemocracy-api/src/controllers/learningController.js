@@ -144,6 +144,7 @@ exports.deleteAll = async (req, res, next) => {
 // guarda; la hipótesis se recalcula siempre desde la evidencia.
 // ─────────────────────────────────────────────────────────────
 const mathHypothesis = require('../services/rf/mathHypothesis');
+const ETAPAS_HISTORIA = require('../services/rf/curiosityHypothesis').ETAPAS;
 const MATH_IDS = mathHypothesis.CAPS.map(function (c) { return c.id; });
 const OBJETIVOS = ['entender', 'universidad', 'recuperar', 'acompanar', 'disfrutar'];
 
@@ -186,6 +187,12 @@ exports.recordPrincipia = async (req, res, next) => {
       const texto = recorder.clip(b.texto, 600);
       if (!texto) return res.status(400).json({ error: 'Texto vacío.' });
       data = { kind: 'matematica_autoexplicacion', observation: { cap: b.cap, texto: texto } };
+    } else if (b.tipo === 'historia') {
+      // Signo de curiosidad, no de dominio. Cada etapa se anota una sola vez por persona.
+      if (ETAPAS_HISTORIA.indexOf(b.etapa) === -1) return res.status(400).json({ error: 'Etapa desconocida.' });
+      const antes = await LearningEvidence.findOne(Object.assign({ kind: 'curiosidad_historia', 'observation.etapa': b.etapa }, recorder.ownerQuery(owner))).select('_id').lean();
+      if (antes) return res.json({ ok: true, id: String(antes._id), repetida: true });
+      data = { kind: 'curiosidad_historia', observation: { etapa: b.etapa } };
     } else {
       return res.status(400).json({ error: 'Tipo de evidencia desconocido.' });
     }

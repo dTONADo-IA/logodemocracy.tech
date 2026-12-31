@@ -232,8 +232,9 @@
     var comps = hip.filter(function (h) { return h.ambito === 'comparacion'; });
     var mats = hip.filter(function (h) { return h.ambito === 'matematica'; });
     var lecturas = hip.filter(function (h) { return h.ambito === 'lectura_libre'; });
+    var curs = hip.filter(function (h) { return h.ambito === 'curiosidad'; });
     var zonas = d.zonas || {};
-    var porModulo = { academia: zdps.length + lecturas.length, principia: mats.length, parecido: comps.length };
+    var porModulo = { academia: zdps.length + lecturas.length, principia: mats.length + curs.length, parecido: comps.length };
 
     var html = '<div class="rf-hip">' +
       '<p class="rf-hip-lead">Tu perfil reúne lo que haces en cada módulo de LogoDemocracy. Ninguno pesa más que otro: cada uno muestra una forma distinta de pensar. Cada afirmación trae su porqué, y si algo no te representa, lo puedes decir.</p>';
@@ -275,7 +276,11 @@
 
     html += seccionModulo(MODULOS[1],
       '<p>El diagnóstico abre la hipótesis y cada ejercicio que resuelves (sin ayuda, con pistas o viendo la solución) la confirma o la corrige.</p>' +
-      (mats.length ? mats.map(hypothesisCard).join('') : emptyState('Se llena cuando haces el diagnóstico o practicas en Principia Matemática.')));
+      (mats.length ? mats.map(hypothesisCard).join('') : emptyState('Se llena cuando haces el diagnóstico o practicas en Principia Matemática.')) +
+      (curs.length
+        ? '<h3 class="rf-hip-h3" id="rf-curiosidad">Lo que despierta tu curiosidad</h3>' +
+          '<p>Viene de la Historia de los números. No es una nota ni cuenta como dominio: solo dice qué te atrae.</p>' + curs.map(hypothesisCard).join('')
+        : ''));
 
     html += seccionModulo(MODULOS[2],
       '<p>Se compara el nivel al que llegas por tu cuenta (tu intuición, antes del análisis) con el que alcanzas con apoyo (tu formulación final). Los niveles son tres: superficie, estructura y la pauta que conecta.</p>' +

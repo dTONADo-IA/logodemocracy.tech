@@ -48,6 +48,7 @@ const learningEvidenceSchema = new mongoose.Schema({
       'matematica_diagnostico',
       'matematica_ejercicio',
       'matematica_autoexplicacion',
+      'curiosidad_historia',
       'parecido_comparacion',
       'parecido_formulacion',
       'lectura_sesion',
