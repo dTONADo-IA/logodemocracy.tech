@@ -153,9 +153,10 @@ body button:focus-visible, body a:focus-visible, body input:focus-visible, body 
 
 /* ---- Franja con el color de cada herramienta: <body data-banda="…"> ---- */
 body[data-banda] { --md-banda: var(--ld-celeste); --md-banda-tx: var(--ld-tinta); }
+body[data-banda="rf"] { --md-banda: #cbb8ff; }
 body[data-banda="sophia"] { --md-banda: var(--ld-naranja); }
-body[data-banda="parecido"] { --md-banda: var(--ld-amarillo); }
-body[data-banda="agora"] { --md-banda: var(--ld-verde); --md-banda-tx: var(--ld-blanco); }
+body[data-banda="parecido"] { --md-banda: #ffb8cd; }
+body[data-banda="agora"] { --md-banda: #7d1f45; --md-banda-tx: var(--ld-blanco); }
 body:is([data-banda="principia"], [data-banda="aletheia"]) { --md-banda: var(--ld-cobalto); --md-banda-tx: var(--ld-blanco); }
 body[data-banda] .md-main > .document-header {
   max-width: none; margin: -24px -32px 32px !important; padding: 40px max(32px, calc((100% - 936px) / 2)) 28px !important;

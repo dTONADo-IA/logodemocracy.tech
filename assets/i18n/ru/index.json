@@ -154,5 +154,7 @@
 "<a href=\"#agora\"><span class=\"ix-idx-q\">Quiero aprender a pensar y conversar mejor con otros</span> <span class=\"ix-idx-m\">Ágora</span></a>": "<a href=\"#agora\"><span class=\"ix-idx-q\">Хочу научиться лучше думать и беседовать с другими</span> <span class=\"ix-idx-m\">Ágora</span></a>",
 "<a href=\"#rey-filosofo\"><span class=\"ix-idx-q\">Quiero descubrir cómo aprendo mejor</span> <span class=\"ix-idx-m\">Perfil de aprendizaje</span></a>": "<a href=\"#rey-filosofo\"><span class=\"ix-idx-q\">Хочу узнать, как мне лучше учиться</span> <span class=\"ix-idx-m\">Профиль обучения</span></a>",
 "<a class=\"ix-btn pri\" href=\"/pages/archive-template.html\">Leer cinco minutos</a>": "<a class=\"ix-btn pri\" href=\"/pages/archive-template.html\">Почитать пять минут</a>",
-"<a class=\"ix-btn\" href=\"/pages/archive-template.html#espacio=crear\">Crear mi recorrido de aprendizaje</a>": "<a class=\"ix-btn\" href=\"/pages/archive-template.html#espacio=crear\">Создать мой учебный маршрут</a>"
+"<a class=\"ix-btn\" href=\"/pages/archive-template.html#espacio=crear\">Crear mi recorrido de aprendizaje</a>": "<a class=\"ix-btn\" href=\"/pages/archive-template.html#espacio=crear\">Создать мой учебный маршрут</a>",
+"<a href=\"#rey-filosofo\"><span class=\"ix-idx-q\">Quiero descubrir cómo aprendo mejor</span> <span class=\"ix-idx-m\">Rey Filósofo</span></a>": "<a href=\"#rey-filosofo\"><span class=\"ix-idx-q\">Хочу узнать, как мне лучше учиться</span> <span class=\"ix-idx-m\">Царь-философ</span></a>",
+"Rey Filósofo": "Царь-философ"
 }

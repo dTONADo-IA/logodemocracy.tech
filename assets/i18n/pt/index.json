@@ -154,5 +154,7 @@
 "<a href=\"#agora\"><span class=\"ix-idx-q\">Quiero aprender a pensar y conversar mejor con otros</span> <span class=\"ix-idx-m\">Ágora</span></a>": "<a href=\"#agora\"><span class=\"ix-idx-q\">Quero aprender a pensar e conversar melhor com os outros</span> <span class=\"ix-idx-m\">Ágora</span></a>",
 "<a href=\"#rey-filosofo\"><span class=\"ix-idx-q\">Quiero descubrir cómo aprendo mejor</span> <span class=\"ix-idx-m\">Perfil de aprendizaje</span></a>": "<a href=\"#rey-filosofo\"><span class=\"ix-idx-q\">Quero descobrir como aprendo melhor</span> <span class=\"ix-idx-m\">Perfil de aprendizagem</span></a>",
 "<a class=\"ix-btn pri\" href=\"/pages/archive-template.html\">Leer cinco minutos</a>": "<a class=\"ix-btn pri\" href=\"/pages/archive-template.html\">Ler por cinco minutos</a>",
-"<a class=\"ix-btn\" href=\"/pages/archive-template.html#espacio=crear\">Crear mi recorrido de aprendizaje</a>": "<a class=\"ix-btn\" href=\"/pages/archive-template.html#espacio=crear\">Criar meu percurso de aprendizagem</a>"
+"<a class=\"ix-btn\" href=\"/pages/archive-template.html#espacio=crear\">Crear mi recorrido de aprendizaje</a>": "<a class=\"ix-btn\" href=\"/pages/archive-template.html#espacio=crear\">Criar meu percurso de aprendizagem</a>",
+"<a href=\"#rey-filosofo\"><span class=\"ix-idx-q\">Quiero descubrir cómo aprendo mejor</span> <span class=\"ix-idx-m\">Rey Filósofo</span></a>": "<a href=\"#rey-filosofo\"><span class=\"ix-idx-q\">Quero descobrir como aprendo melhor</span> <span class=\"ix-idx-m\">Rei Filósofo</span></a>",
+"Rey Filósofo": "Rei Filósofo"
 }

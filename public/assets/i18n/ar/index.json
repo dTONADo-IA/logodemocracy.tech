@@ -154,5 +154,7 @@
 "<a href=\"#agora\"><span class=\"ix-idx-q\">Quiero aprender a pensar y conversar mejor con otros</span> <span class=\"ix-idx-m\">Ágora</span></a>": "<a href=\"#agora\"><span class=\"ix-idx-q\">أريد أن أتعلّم التفكير والحوار مع الآخرين على نحو أفضل</span> <span class=\"ix-idx-m\">Ágora</span></a>",
 "<a href=\"#rey-filosofo\"><span class=\"ix-idx-q\">Quiero descubrir cómo aprendo mejor</span> <span class=\"ix-idx-m\">Perfil de aprendizaje</span></a>": "<a href=\"#rey-filosofo\"><span class=\"ix-idx-q\">أريد أن أكتشف كيف أتعلّم على نحو أفضل</span> <span class=\"ix-idx-m\">ملف التعلّم</span></a>",
 "<a class=\"ix-btn pri\" href=\"/pages/archive-template.html\">Leer cinco minutos</a>": "<a class=\"ix-btn pri\" href=\"/pages/archive-template.html\">اقرأ خمس دقائق</a>",
-"<a class=\"ix-btn\" href=\"/pages/archive-template.html#espacio=crear\">Crear mi recorrido de aprendizaje</a>": "<a class=\"ix-btn\" href=\"/pages/archive-template.html#espacio=crear\">إنشاء مسار تعلّمي</a>"
+"<a class=\"ix-btn\" href=\"/pages/archive-template.html#espacio=crear\">Crear mi recorrido de aprendizaje</a>": "<a class=\"ix-btn\" href=\"/pages/archive-template.html#espacio=crear\">إنشاء مسار تعلّمي</a>",
+"<a href=\"#rey-filosofo\"><span class=\"ix-idx-q\">Quiero descubrir cómo aprendo mejor</span> <span class=\"ix-idx-m\">Rey Filósofo</span></a>": "<a href=\"#rey-filosofo\"><span class=\"ix-idx-q\">أريد أن أكتشف كيف أتعلّم على نحو أفضل</span> <span class=\"ix-idx-m\">الملك الفيلسوف</span></a>",
+"Rey Filósofo": "الملك الفيلسوف"
 }

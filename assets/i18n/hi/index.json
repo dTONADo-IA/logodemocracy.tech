@@ -154,5 +154,7 @@
 "<a href=\"#agora\"><span class=\"ix-idx-q\">Quiero aprender a pensar y conversar mejor con otros</span> <span class=\"ix-idx-m\">Ágora</span></a>": "<a href=\"#agora\"><span class=\"ix-idx-q\">मैं दूसरों के साथ बेहतर सोचना और बातचीत करना सीखना चाहता हूँ</span> <span class=\"ix-idx-m\">Ágora</span></a>",
 "<a href=\"#rey-filosofo\"><span class=\"ix-idx-q\">Quiero descubrir cómo aprendo mejor</span> <span class=\"ix-idx-m\">Perfil de aprendizaje</span></a>": "<a href=\"#rey-filosofo\"><span class=\"ix-idx-q\">मैं जानना चाहता हूँ कि मैं सबसे अच्छा कैसे सीखता हूँ</span> <span class=\"ix-idx-m\">सीखने की प्रोफ़ाइल</span></a>",
 "<a class=\"ix-btn pri\" href=\"/pages/archive-template.html\">Leer cinco minutos</a>": "<a class=\"ix-btn pri\" href=\"/pages/archive-template.html\">पाँच मिनट पढ़िए</a>",
-"<a class=\"ix-btn\" href=\"/pages/archive-template.html#espacio=crear\">Crear mi recorrido de aprendizaje</a>": "<a class=\"ix-btn\" href=\"/pages/archive-template.html#espacio=crear\">मेरी सीखने की यात्रा बनाइए</a>"
+"<a class=\"ix-btn\" href=\"/pages/archive-template.html#espacio=crear\">Crear mi recorrido de aprendizaje</a>": "<a class=\"ix-btn\" href=\"/pages/archive-template.html#espacio=crear\">मेरी सीखने की यात्रा बनाइए</a>",
+"<a href=\"#rey-filosofo\"><span class=\"ix-idx-q\">Quiero descubrir cómo aprendo mejor</span> <span class=\"ix-idx-m\">Rey Filósofo</span></a>": "<a href=\"#rey-filosofo\"><span class=\"ix-idx-q\">मैं जानना चाहता हूँ कि मैं सबसे अच्छा कैसे सीखता हूँ</span> <span class=\"ix-idx-m\">दार्शनिक राजा</span></a>",
+"Rey Filósofo": "दार्शनिक राजा"
 }

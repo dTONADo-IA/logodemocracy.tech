@@ -26,8 +26,10 @@ const pagos = (o, ms = 20000) => traer(direccion(o), ms).then(l => { if (!Array.
 async function guardado(clave, dias, hacer) {
   const c = memoria.get(clave); if (c && Date.now() - c.t < dias * 864e5) return c.v;
   const BD = bd(); if (BD) { const g = await BD.findOne({ clave }).lean().catch(() => null); if (g && g.valor && Date.now() - g.valor.t < dias * 864e5) { memoria.set(clave, g.valor); return g.valor.v; } }
-  const valor = { t: Date.now(), v: await hacer() }; if (valor.v === null || valor.v && valor.v.falta) return valor.v; if (memoria.size > 300) memoria.clear(); memoria.set(clave, valor);
-  if (BD) await BD.updateOne({ clave }, { $set: { valor, hasta: new Date(Date.now() + dias * 864e5) } }, { upsert: true }).catch(() => {});
+  // El 30 y el 31 de diciembre de 2026 la lista de pagos de Cenabast no llegó a tiempo. Si el sitio oficial no responde, sirve la última copia: cada dato dice hasta qué mes llega.
+  let vieja = c || null, v; try { if (!vieja && BD) vieja = ((await BD.findOne({ clave }).lean().catch(() => null)) || {}).valor || null; v = await hacer(); } catch (e) { if (vieja && vieja.v && Date.now() - vieja.t < 60 * 864e5) return vieja.v; throw e; }
+  const valor = { t: Date.now(), v }; if (valor.v === null || valor.v && valor.v.falta) return valor.v; if (memoria.size > 300) memoria.clear(); memoria.set(clave, valor);
+  if (BD) await BD.updateOne({ clave }, { $set: { valor, hasta: new Date(Date.now() + Math.max(dias, 60) * 864e5) } }, { upsert: true }).catch(() => {});
   return valor.v;
 }
 
@@ -77,7 +79,7 @@ async function deOrganismo(nombre, anio) {
   let o = elegirOrganismo(nombre, lista); const sg = plano(nombre).split(' ').find(x => Object.hasOwn(CODIGO, x)) || (/central.*abastec/.test(plano(nombre)) ? 'cenabast' : '');
   if (!o && sg) { const [pa, ca] = CODIGO[sg]; o = lista.find(x => +x.partida === pa && +x.capitulo === ca) || (await pagos({ por: ['partida', 'capitulo'], donde: { partida: pa, capitulo: ca, periodo: anio }, n: 1 }).catch(() => []))[0] || null; }
   if (!o) { const w0 = w.map(y => y.slice(0, 6)); return { falta: 'no_figura', parecidos: lista.filter(x => w0.some(y => plano(x.nombre_capitulo).includes(y))).slice(0, 6).map(x => x.nombre_capitulo) }; }
-  const donde = { partida: o.partida, capitulo: o.capitulo, periodo: anio }, [l0, m] = await Promise.all([pagos({ por: ['beneficiario'], donde: { ...donde, proveedor: true, intraestado: false }, n: 12 }), pagos({ por: ['mes'], donde }).catch(() => [])]);
+  const donde = { partida: o.partida, capitulo: o.capitulo, periodo: anio }, [l0, m] = await Promise.all([pagos({ por: ['beneficiario'], donde: { ...donde, proveedor: true, intraestado: false }, n: 12 }, 30000), pagos({ por: ['mes'], donde }).catch(() => [])]);
   // Si no hay nada marcado como proveedor, se mira a todos los que recibieron.
   const l = resumir(l0).length ? l0 : await pagos({ por: ['beneficiario'], donde, n: 20 }).catch(() => []); const p = resumir(l).filter(x => x[2] > 0).slice(0, 8); return p.length ? { nombre: o.nombre_capitulo, anio, total: Math.round(o.sum), hasta: m.length ? Math.max(...m.map(x => x.mes)) : null, proveedores: p.map(x => ({ rut: x[0], nombre: x[1], total: x[2] })), url: SITIO + 'institutions/' + o.partida + '/' + o.capitulo + '?view=providers' } : { falta: 'sin_proveedores', nombre: o.nombre_capitulo, total: Math.round(o.sum) || null, url: SITIO + 'institutions/' + o.partida + '/' + o.capitulo };
 }

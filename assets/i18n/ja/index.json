@@ -154,5 +154,7 @@
 "<a href=\"#agora\"><span class=\"ix-idx-q\">Quiero aprender a pensar y conversar mejor con otros</span> <span class=\"ix-idx-m\">Ágora</span></a>": "<a href=\"#agora\"><span class=\"ix-idx-q\">他の人とよりよく考え、対話することを学びたい</span> <span class=\"ix-idx-m\">Ágora</span></a>",
 "<a href=\"#rey-filosofo\"><span class=\"ix-idx-q\">Quiero descubrir cómo aprendo mejor</span> <span class=\"ix-idx-m\">Perfil de aprendizaje</span></a>": "<a href=\"#rey-filosofo\"><span class=\"ix-idx-q\">自分に合った学び方を見つけたい</span> <span class=\"ix-idx-m\">学習プロフィール</span></a>",
 "<a class=\"ix-btn pri\" href=\"/pages/archive-template.html\">Leer cinco minutos</a>": "<a class=\"ix-btn pri\" href=\"/pages/archive-template.html\">5分間読む</a>",
-"<a class=\"ix-btn\" href=\"/pages/archive-template.html#espacio=crear\">Crear mi recorrido de aprendizaje</a>": "<a class=\"ix-btn\" href=\"/pages/archive-template.html#espacio=crear\">自分の学びの道のりをつくる</a>"
+"<a class=\"ix-btn\" href=\"/pages/archive-template.html#espacio=crear\">Crear mi recorrido de aprendizaje</a>": "<a class=\"ix-btn\" href=\"/pages/archive-template.html#espacio=crear\">自分の学びの道のりをつくる</a>",
+"<a href=\"#rey-filosofo\"><span class=\"ix-idx-q\">Quiero descubrir cómo aprendo mejor</span> <span class=\"ix-idx-m\">Rey Filósofo</span></a>": "<a href=\"#rey-filosofo\"><span class=\"ix-idx-q\">自分に合った学び方を見つけたい</span> <span class=\"ix-idx-m\">哲人王</span></a>",
+"Rey Filósofo": "哲人王"
 }

@@ -24,21 +24,27 @@ h1, h2, h3 { font-family: var(--ld-ti); font-weight: 800; letter-spacing: -.028e
 .ix-cta { display: flex; flex-wrap: wrap; gap: 12px; }
 .ix-note { margin-top: 14px; font-size: 15px; color: var(--ld-muted); }
 
-/* color de cada herramienta: el mismo en su puerta y en su sección */
-.np-academia, .np-parecido, #academia, #parecido { --np: var(--ld-amarillo); }
+/* color de cada herramienta: uno propio, el mismo en su puerta y en su sección, y distinto del que va antes y del que viene después.
+   Los tres nuevos también están en modulos-v2.css, para la franja de cada página. */
+:root { --ld-rosa: #ffb8cd; --ld-vino: #7d1f45; --ld-lila: #cbb8ff; }
+.np-academia, #academia { --np: var(--ld-amarillo); }
+.np-tutor, #tutor { --np: var(--ld-tinta); }
 .np-sophia, #sophia { --np: var(--ld-naranja); }
-.np-logos, .np-rey-filosofo, #logos, #rey-filosofo, #atencion { --np: var(--ld-celeste); }
-.np-clio, .np-agora, #clio, #agora { --np: var(--ld-verde); }
-.np-tutor { --np: var(--ld-tinta); }
+.np-logos, #logos, #atencion { --np: var(--ld-celeste); }
+.np-clio, #clio { --np: var(--ld-verde); }
 .np-principia, #principia, .ix-hero, .ix-close { --np: var(--ld-cobalto); }
+.np-parecido, #parecido { --np: var(--ld-rosa); }
+.np-agora, #agora { --np: var(--ld-vino); }
+.np-rey-filosofo, #rey-filosofo { --np: var(--ld-lila); }
+#tutor { background: var(--np); }
 /* sobre un color lleno, todo se escribe en tinta o en blanco */
 #academia, #sophia, #atencion,
-:is(#parecido, #logos, #rey-filosofo) .ix-mx, .ix-idx :is(.np-academia, .np-parecido, .np-sophia, .np-logos, .np-rey-filosofo) {
+:is(#parecido, #logos, #rey-filosofo) .ix-m, .ix-idx :is(.np-academia, .np-parecido, .np-sophia, .np-logos, .np-rey-filosofo) {
   --ld-text: var(--ld-tinta); --ld-muted: var(--ld-tinta); --ld-border: var(--ld-tinta); --ld-accent: var(--ld-tinta); --ld-on-accent: var(--ld-blanco); --ld-accent-hover: var(--ld-cobalto);
   --ld-accent-soft: var(--ld-tinta); --ld-accent-soft-text: var(--ld-blanco); --ld-card: transparent; --ld-surface: transparent; --ld-focus: var(--ld-tinta);
   background: var(--np); color: var(--ld-text);
 }
-:is(#clio, #agora, #principia) .ix-mx, .ix-idx :is(.np-clio, .np-agora, .np-principia, .np-tutor), .ix-hero, .ix-close {
+:is(#clio, #agora, #principia) .ix-m, #tutor .ix-wrap > :not(.ix-demo), .ix-idx :is(.np-clio, .np-agora, .np-principia, .np-tutor), .ix-hero, .ix-close {
   --ld-text: var(--ld-blanco); --ld-muted: var(--ld-blanco); --ld-border: var(--ld-blanco); --ld-accent: var(--ld-amarillo); --ld-on-accent: var(--ld-tinta); --ld-accent-hover: var(--ld-blanco);
   --ld-accent-soft: var(--ld-amarillo); --ld-accent-soft-text: var(--ld-tinta); --ld-card: transparent; --ld-surface: transparent; --ld-focus: var(--ld-blanco);
   background: var(--np); color: var(--ld-text);
@@ -378,3 +384,4 @@ h1, h2, h3 { font-family: var(--ld-ti); font-weight: 800; letter-spacing: -.028e
 .ix-somos li b { display: block; font: 800 22px/1.2 var(--ld-ti); }
 .ix-somos li span { color: var(--ld-muted); }
 @media (max-width: 860px) { .ix-beta a { padding: 8px 16px; } .ix-llave, .ix-somos ul { grid-template-columns: 1fr; } }
+.ix-somos li span { display: block; }
