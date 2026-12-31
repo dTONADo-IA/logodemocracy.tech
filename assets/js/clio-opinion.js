@@ -17,11 +17,13 @@
   function aviso() { return '<aside class="op-beta"><b>Clío está en prueba</b> <span>Puede equivocarse en una fecha, dejar algo fuera o decir que falta un dato que sí está.</span> <span>Abre la fuente antes de publicar, y cuéntanos qué falló: así la vamos calibrando.</span></aside>'; }
 
   /* ---------- la encuesta ---------- */
+  // Una pregunta a la vez, hacia el lado.
+  function enFila(l) { return g.ClioPasos ? g.ClioPasos.carril('opinion', l.map(function (x) { return '<li>' + x + '</li>'; }), 'Pregunta') : l.join(''); }
   function formulario(modo) {
-    return '<h2>¿Cómo te fue?</h2><p>Clío está en prueba y la estamos calibrando. Lo que nos digas aquí decide qué arreglamos primero.</p><form class="op-f" data-op-f="' + modo + '">' + PREGUNTAS.map(function (p, n) {
+    return '<h2>¿Cómo te fue?</h2><p>Clío está en prueba y la estamos calibrando. Lo que nos digas aquí decide qué arreglamos primero.</p><form class="op-f" data-op-f="' + modo + '">' + enFila(PREGUNTAS.map(function (p, n) {
       return '<fieldset class="op-p"><legend><span data-no-i18n>' + (n + 1) + '.</span> <span>' + p[1] + '</span></legend>' + (p[3] ? '<p class="ca-help">Puedes marcar varias.</p>' : '') + '<div class="op-a">' + p[2].map(function (o) { return '<label><input type="' + (p[3] ? 'checkbox' : 'radio') + '" name="' + p[0] + '" value="' + o[0] + '"> <span>' + o[1] + '</span></label>'; }).join('') + '</div>' +
         '<label class="op-l" for="op-' + modo + '-' + p[0] + '">' + p[4] + '</label><textarea id="op-' + modo + '-' + p[0] + '" name="t_' + p[0] + '" maxlength="500" rows="2"></textarea></fieldset>';
-    }).join('') + '<label class="op-tema"><input type="checkbox" name="contema"> <span>También pueden saber qué tema investigué</span></label><p class="ca-help">No guardamos tu nombre, tu cuenta ni tu conexión. No escribas datos personales.</p>' +
+    })) + '<label class="op-tema"><input type="checkbox" name="contema"> <span>También pueden saber qué tema investigué</span></label><p class="ca-help">No guardamos tu nombre, tu cuenta ni tu conexión. No escribas datos personales.</p>' +
       '<div class="ca-actions"><button class="clio-btn clio-btn--primary" type="submit">Enviar mis respuestas</button></div><p class="ca-save" aria-live="polite"></p></form>';
   }
   var dadas = {}, temas = {};
