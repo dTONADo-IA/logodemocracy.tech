@@ -1,7 +1,8 @@
 /* =========================================================
-   Clío · Las fuentes de Perú, Ecuador, Colombia, Uruguay, Paraguay y Venezuela (1 de enero de 2027)
+   Clío · Las fuentes de Perú, Ecuador, Colombia, Uruguay, Paraguay, República Dominicana y Venezuela (1 de enero de 2027)
    Mismo formato que clio-paquetes.js, que las suma a su lista. Va en su propio archivo para que se pueda leer.
    Cada país lleva además «todavia»: lo que Clío no consulta ahí, dicho en la pantalla antes de empezar.
+   «desdeFuera»: se investiga solo desde fuera de ese país, y lo publicado no lleva el nombre de quien investigó.
    ========================================================= */
 (function (g) {
   'use strict';
@@ -206,7 +207,8 @@
   };
 
   var VE = {
-    id: 'VE', nombre: 'Venezuela', gdelt: 'venezuela', huso: 'America/Caracas', iso3: 'VEN',
+    id: 'VE', nombre: 'Venezuela', gdelt: 'venezuela', huso: 'America/Caracas', iso3: 'VEN', desdeFuera: true,
+    cuidado: ['Tu nombre no aparece en lo que publiques sobre Venezuela.', 'No escribas nombres ni datos de familiares, amigos o personas que te cuentan algo desde allá.', 'No les pidas que busquen documentos ni que pregunten por ti.'],
     prensa: ['efectococuyo.com', 'armando.info', 'elpitazo.net', 'talcualdigital.com', 'runrun.es', 'cronica.uno', 'eldiario.com', 'elnacional.com', 'eluniversal.com', 'ultimasnoticias.com.ve', 'bancaynegocios.com', 'finanzasdigital.com', 'elimpulso.com', 'correodelcaroni.com', 'lanacionweb.com', 'contrapunto.com', 'caraotadigital.net', 'versionfinal.com.ve', 'laverdad.com', 'telesurtv.net', 'globovision.com', '2001online.com', 'elcarabobeno.com', 'primicia.com.ve', 'cotejo.info', 'espaja.com', 'prodavinci.com', 'elestimulo.com', 'infobae.com', 'monitoreamos.com', 'radiofeyalegrianoticias.com', 'eltiempove.com', 'mongabay.com', 'connectas.org'],
     fuera: /infobae\.com\/(?!venezuela\/)|(elnacional|eluniversal|globovision|elimpulso)\.com\/(mundo|internacional)\//,
     oficiales: {
@@ -238,8 +240,44 @@
       corrupcion: { sitios: ['mp.gob.ve', 'cgr.gob.ve', 'tsj.gob.ve', 'asambleanacional.gob.ve'], saben: ['transparenciave.org', 'transparencia.org.ve', 'accesoalajusticia.org', 'ucab.edu.ve'], organismos: [[T, 'Ministerio Público']] }
     },
     pedir: { ley: 'Ley de Transparencia y Acceso a la Información de Interés Público', plazo: 'los organismos tienen 20 días hábiles para responder, y pueden pedir 20 más', sitio: 'https://espaciopublico.ong', nombre: 'Espacio Público, organización que ayuda a pedir información' },
-    todavia: 'En prueba. Clío ya busca sola en la prensa, en los sitios oficiales y en los centros de estudio de Venezuela. Muchos datos oficiales no se publican o no se pueden abrir: aquí la prensa y las organizaciones pesan más, y conviene comparar dos.'
+    todavia: 'En prueba. Clío ya busca sola en la prensa, en los sitios oficiales y en los centros de estudio de Venezuela. Se investiga solo desde fuera del país. Muchos datos oficiales no se publican o no se pueden abrir: aquí la prensa y las organizaciones pesan más, y conviene comparar dos.'
   };
-  var api = { PE: PE, EC: EC, CO: CO, UY: UY, PY: PY, VE: VE };
+  var DO = {
+    id: 'DO', nombre: 'República Dominicana', gdelt: 'dominicanrepublic', huso: 'America/Santo_Domingo', iso3: 'DOM',
+    prensa: ['listindiario.com', 'diariolibre.com', 'hoy.com.do', 'elcaribe.com.do', 'acento.com.do', 'elnuevodiario.com.do', 'elnacional.com.do', 'eldia.com.do', 'noticiassin.com', 'eldinero.com.do', 'almomento.net', 'n.com.do', 'cdn.com.do', 'z101digital.com', 'ensegundos.do', 'lainformacion.com.do', 'diariodigital.com.do', 'proceso.com.do', 'eljaya.com', 'teleantillas.com.do', 'diariosalud.do', 'livio.com', 'elmitin.do', 'infobae.com', 'mongabay.com', 'connectas.org'],
+    fuera: /infobae\.com\/(?!(america\/)?(republica-dominicana|rep-dominicana|dominicana)\/)|(listindiario|diariolibre)\.com\/(las-mundiales|mundo|el-mundo|internacional)\/|(hoy|elcaribe|acento|elnuevodiario|elnacional|eldia)\.com\.do\/(el-mundo|mundo|internacionales|internacional|panorama\/internacionales)\//,
+    oficiales: {
+      'gob.do': ['Sitio oficial gob.do', H.gobierno], 'gov.do': ['Sitio oficial gov.do', H.gobierno], 'presidencia.gob.do': ['Presidencia de la República', H.gobierno], 'consultoria.gov.do': ['Consultoría Jurídica', H.norma], 'senadord.gob.do': ['Senado', H.congreso], 'camaradediputados.gob.do': ['Cámara de Diputados', H.congreso], 'camaradecuentas.gob.do': ['Cámara de Cuentas', H.gasto], 'contraloria.gob.do': ['Contraloría General de la República', H.gasto], 'dgcp.gob.do': ['Dirección General de Contrataciones Públicas', H.compras], 'digeig.gob.do': ['DIGEIG', 'Vigila la ética y la transparencia en el gobierno.'], 'defensordelpueblo.gob.do': ['Defensor del Pueblo', H.pueblo], 'pgr.gob.do': ['Procuraduría General de la República', H.fiscal], 'poderjudicial.gob.do': ['Poder Judicial', H.tribunales], 'tribunalconstitucional.gob.do': ['Tribunal Constitucional', H.fallos], 'jce.gob.do': ['Junta Central Electoral', H.votos],
+      'one.gob.do': ['Oficina Nacional de Estadística', H.cifras], 'bancentral.gov.do': ['Banco Central', H.banco], 'sb.gob.do': ['Superintendencia de Bancos', H.bancos], 'simv.gob.do': ['Superintendencia del Mercado de Valores', H.bolsa], 'hacienda.gob.do': ['Ministerio de Hacienda', H.hacienda], 'digepres.gob.do': ['Dirección General de Presupuesto', 'Prepara el presupuesto y publica cómo se gasta.'], 'dgii.gov.do': ['DGII', H.impuestos], 'aduanas.gob.do': ['Dirección General de Aduanas', H.impuestos], 'proconsumidor.gob.do': ['Pro Consumidor', H.consumo], 'procompetencia.gob.do': ['ProCompetencia', H.competencia], 'uaf.gob.do': ['Unidad de Análisis Financiero', H.lavado],
+      'msp.gob.do': ['Ministerio de Salud Pública', H.salud], 'sns.gob.do': ['Servicio Nacional de Salud', 'Administra los hospitales públicos.'], 'sisalril.gob.do': ['Sisalril', H.seguros], 'sipen.gob.do': ['Superintendencia de Pensiones', 'Controla a las administradoras de pensiones.'], 'tss.gob.do': ['Tesorería de la Seguridad Social', H.segsocial], 'mt.gob.do': ['Ministerio de Trabajo', H.trabajo], 'ministeriodeeducacion.gob.do': ['Ministerio de Educación', H.educacion], 'mescyt.gob.do': ['Ministerio de Educación Superior', H.educacion], 'mived.gob.do': ['Ministerio de Vivienda', H.vivienda], 'mopc.gob.do': ['Ministerio de Obras Públicas', H.obras], 'intrant.gob.do': ['Intrant', H.transito],
+      'ambiente.gob.do': ['Ministerio de Medio Ambiente', H.fiscambiente], 'indrhi.gob.do': ['Indrhi', H.agua], 'inapa.gob.do': ['Inapa', H.empresaagua], 'caasd.gob.do': ['CAASD', H.empresaagua], 'mem.gob.do': ['Ministerio de Energía y Minas', H.minas], 'sie.gob.do': ['Superintendencia de Electricidad', H.luz], 'mip.gob.do': ['Ministerio de Interior y Policía', H.interior], 'policianacional.gob.do': ['Policía Nacional', H.policia], 'migracion.gob.do': ['Dirección General de Migración', H.migracion], 'mirex.gob.do': ['Ministerio de Relaciones Exteriores', H.exterior], 'superate.gob.do': ['Supérate', H.social], 'cultura.gob.do': ['Ministerio de Cultura', H.cultura], 'adn.gob.do': ['Alcaldía del Distrito Nacional', H.municipio]
+    },
+    estudios: {
+      'uasd.edu.do': ['Universidad Autónoma de Santo Domingo'], 'intec.edu.do': ['INTEC'], 'pucmm.edu.do': ['Pontificia Universidad Católica Madre y Maestra'], 'unphu.edu.do': ['Universidad Nacional Pedro Henríquez Ureña'], 'unapec.edu.do': ['Universidad APEC'], 'unibe.edu.do': ['Universidad Iberoamericana'], 'scielo.org': SC, 'cepal.org': CEPAL,
+      'crees.org.do': ['CREES', 'Centro de estudios económicos favorable al libre mercado. Compáralo con uno de otra mirada.'], 'finjus.org.do': ['Finjus', 'Organización que estudia las leyes y los tribunales.', 'ong'], 'pciudadana.org': ['Participación Ciudadana', TR, 'ong'], 'educa.org.do': ['Educa', 'Organización que estudia la educación. La crearon empresarios.', 'ong'], 'ciudadalternativa.org.do': ['Ciudad Alternativa', 'Organización que trabaja por la vivienda y el territorio.', 'ong'], 'obmica.org': ['Obmica', 'Observatorio que estudia la migración en el Caribe.', 'ong'], 'grupojaragua.org.do': ['Grupo Jaragua', AMB, 'ong'], 'profamilia.org.do': ['Profamilia', 'Organización de salud sexual y reproductiva. Estudia y también defiende una causa.', 'ong']
+    },
+    puzzles: {
+      control: { fuentes: 'Organismos que controlan, Cámara de Cuentas, Procuraduría, tribunales y Congreso', base: ['gob.do', 'ambiente.gob.do', 'camaradecuentas.gob.do', 'msp.gob.do', 'sie.gob.do', 'proconsumidor.gob.do'], base2: ['camaradecuentas.gob.do', 'pgr.gob.do', 'senadord.gob.do', 'camaradediputados.gob.do', 'poderjudicial.gob.do'], palabras: ['sanción multa inspección investigación', 'auditoría denuncia informe sentencia'] },
+      dinero: { fuentes: 'Contrataciones Públicas, Presupuesto, Cámara de Cuentas y Congreso', base: ['dgcp.gob.do', 'digepres.gob.do', 'gob.do', 'camaradecuentas.gob.do'], base2: ['camaradecuentas.gob.do', 'senadord.gob.do', 'camaradediputados.gob.do', 'consultoria.gov.do', 'hacienda.gob.do'], palabras: ['presupuesto licitación adjudicación millones de pesos', 'decreto resolución auditoría quién decidió'] }
+    },
+    temas: {
+      seguridad: { sitios: ['mip.gob.do', 'policianacional.gob.do', 'pgr.gob.do', 'gob.do'], saben: ['intec.edu.do', 'uasd.edu.do', 'finjus.org.do'], organismos: [[/c[aá]rcel|preso|penitenci/i, 'Procuraduría General de la República'], [T, 'Ministerio de Interior y Policía']] },
+      salud: { sitios: ['msp.gob.do', 'sns.gob.do', 'sisalril.gob.do'], saben: ['uasd.edu.do', 'intec.edu.do', 'profamilia.org.do', 'scielo.org'], organismos: [[/hospital/i, 'Servicio Nacional de Salud'], [/seguro|\bars\b/i, 'Sisalril'], [T, 'Ministerio de Salud Pública']] },
+      trabajo: { sitios: ['mt.gob.do', 'bancentral.gov.do', 'one.gob.do', 'sipen.gob.do'], saben: ['intec.edu.do', 'crees.org.do', 'uasd.edu.do', 'cepal.org'], organismos: [[/pensi|jubil|\bafp\b/i, 'Superintendencia de Pensiones'], [T, 'Ministerio de Trabajo']], datos: ['desempleo'] },
+      educacion: { sitios: ['ministeriodeeducacion.gob.do', 'mescyt.gob.do', 'gob.do'], saben: ['educa.org.do', 'intec.edu.do', 'uasd.edu.do', 'pucmm.edu.do'], organismos: [[/universi/i, 'Ministerio de Educación Superior'], [T, 'Ministerio de Educación']] },
+      costo: { sitios: ['bancentral.gov.do', 'one.gob.do', 'sie.gob.do', 'proconsumidor.gob.do'], saben: ['crees.org.do', 'intec.edu.do', 'pucmm.edu.do'], organismos: [[/luz|el[eé]ctric|apag[oó]n/i, 'Superintendencia de Electricidad'], [/agua/i, 'Inapa'], [/banco|cr[eé]dito|tarjeta/i, 'Superintendencia de Bancos'], [T, 'Pro Consumidor']] },
+      vivienda: { sitios: ['mived.gob.do', 'one.gob.do', 'adn.gob.do'], saben: ['ciudadalternativa.org.do', 'intec.edu.do', 'uasd.edu.do'], organismos: [[T, 'Ministerio de Vivienda']] },
+      ambiente: { sitios: ['ambiente.gob.do', 'indrhi.gob.do', 'mem.gob.do', 'gob.do'], saben: ['intec.edu.do', 'uasd.edu.do', 'grupojaragua.org.do', 'unphu.edu.do'], organismos: [[/miner[ií]a|minas|relave/i, 'Ministerio de Energía y Minas'], [/agua|r[ií]o|presa/i, 'Indrhi'], [T, 'Ministerio de Medio Ambiente']] },
+      transporte: { sitios: ['intrant.gob.do', 'mopc.gob.do', 'adn.gob.do'], saben: ['intec.edu.do', 'uasd.edu.do', 'pucmm.edu.do'], organismos: [[/carretera|puente|obra/i, 'Ministerio de Obras Públicas'], [T, 'Intrant']] },
+      politica: { sitios: ['senadord.gob.do', 'camaradediputados.gob.do', 'jce.gob.do', 'camaradecuentas.gob.do'], saben: ['pciudadana.org', 'finjus.org.do', 'pucmm.edu.do'], organismos: [[/elecci|campa[ñn]a|partido/i, 'Junta Central Electoral'], [T, 'Cámara de Cuentas']] },
+      exterior: { sitios: ['mirex.gob.do', 'migracion.gob.do', 'one.gob.do'], saben: ['obmica.org', 'uasd.edu.do', 'intec.edu.do', 'cepal.org'], organismos: [[/migra|extranjer|deport|hait/i, 'Dirección General de Migración'], [T, 'Ministerio de Relaciones Exteriores']] },
+      derechos: { sitios: ['defensordelpueblo.gob.do', 'superate.gob.do', 'one.gob.do'], saben: ['obmica.org', 'profamilia.org.do', 'intec.edu.do', 'uasd.edu.do'], organismos: [[T, 'Defensor del Pueblo']] },
+      cultura: { sitios: ['cultura.gob.do', 'gob.do'], saben: ['uasd.edu.do', 'unphu.edu.do'], organismos: [[T, 'Ministerio de Cultura']] },
+      corrupcion: { sitios: ['pgr.gob.do', 'camaradecuentas.gob.do', 'digeig.gob.do', 'dgcp.gob.do'], saben: ['pciudadana.org', 'finjus.org.do', 'intec.edu.do'], organismos: [[T, 'Procuraduría General de la República']] }
+    },
+    pedir: { ley: 'Ley General de Libre Acceso a la Información Pública', plazo: 'los organismos tienen 15 días hábiles para responder, y pueden pedir 10 más', sitio: 'https://saip.gob.do', nombre: 'Portal Único de Solicitud de Acceso a la Información' },
+    todavia: 'En prueba. Clío ya busca sola en la prensa, en los sitios oficiales y en los centros de estudio de República Dominicana. Todavía no consulta contratos, reuniones con autoridades, sanciones ni la historia de sus leyes.'
+  };
+  var api = { PE: PE, EC: EC, CO: CO, UY: UY, PY: PY, DO: DO, VE: VE };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else g.ClioPaquetesSur = api;
 })(typeof window !== 'undefined' ? window : this);

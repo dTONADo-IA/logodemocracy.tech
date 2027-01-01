@@ -771,3 +771,10 @@ ul.cr-fu { display: flex; flex-wrap: wrap; gap: 4px 18px; font-size: 15px; }
 .ca .cz small, .ca .cz-tu small { display: block; margin: 0 0 2px; font: 600 14px/1.3 var(--ld-ui); color: var(--ld-muted); }
 .ca .cz-pide { flex-basis: 100%; margin: 6px 0 4px; } .cz-pide > * { display: block; } .cp-cierre { margin-top: 24px; } .ca .cp-cierre h2 { margin: 0 0 8px; font: 800 21px/1.2 var(--ld-ti); } .cp-cierre .clio-btn[aria-pressed="true"] { background: var(--ld-text); color: var(--ld-bg); }
 .cp-nosabe { display: grid; gap: 6px; margin: 0; padding-inline-start: 22px; } .cp-espera { margin-inline-start: auto; font-size: 15px; font-weight: 600; text-align: end; line-height: 1.3; }
+
+/* Cada país en su página */
+.pp-lista { list-style: none; margin: 18px 0; padding: 0; } .pp-lista a { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 14px; padding: 14px 2px; border-top: 1px solid var(--ld-border); color: var(--ld-text) !important; text-decoration: none; } .pp-lista a:hover b { text-decoration: underline; text-underline-offset: 3px; } .pp-lista a > span { color: var(--ld-muted); }
+.pp-cuida { max-width: 60ch; margin: 18px 0; padding: 14px 16px; border: 1px solid currentColor; line-height: 1.45; } .pp-cuida p { margin: 0 0 8px; } .pp-cuida p:last-child { margin: 8px 0 0; } .pp-cuida ul { margin: 0; padding-left: 20px; } .pp-cuida li { margin: 4px 0; } .cl-cab .pp-cuida .ca-muted { color: inherit; }
+.pp-ley strong, .pp-ley span { display: block; } .pp-ley span { margin-top: 4px; } .pp-ley i { font-style: normal; }
+.pp-nav { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 26px; padding-top: 16px; border-top: 1px solid var(--ld-border); }
+.cl-puertas[hidden] { display: none; }

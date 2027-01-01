@@ -50,6 +50,7 @@ function vista(inv, conSnapshot) {
   const o = inv.toObject ? inv.toObject() : inv;
   const out = { ...o, id: String(o._id), checklist: revisar(o), config: estante.validarConfig(o.config || estante.configPorDefecto()) };
   delete out._id; delete out.__v;
+  if (o.pais) out.autorNombre = Pais.firma(o.pais, o.autorNombre);
   if (!conSnapshot) delete out.snapshot;
   if (out.analisis) out.analisis = { ...out.analisis, al_dia: out.analisis.huella === analisis.huella(o, !!out.analisis.con_documentos) };
   return out;
@@ -83,7 +84,7 @@ router.post('/guia', db, conClave, async (req, res) => {
 /* ---------- Salud (sí o no, y cuánto espacio queda; nunca muestra claves) ---------- */
 router.get('/salud', async (req, res) => {
   res.set('Cache-Control', 'no-store');
-  res.json({ rapida: 6, version: 38, clave: clavePropia.disponible(), groq: !!process.env.GROQ_API_KEY, tavily: !!process.env.TAVILY_API_KEY, mongo: !!(process.env.MONGODB_URI || process.env.MONGO_URI), indice: (() => { try { return require('../services/clio/data/indice-proyectos.json').proyectos.length; } catch (e) { return 0; } })(), espacio: await require('../services/clio/espacio').espacio() });
+  res.json({ rapida: 6, version: 39, clave: clavePropia.disponible(), groq: !!process.env.GROQ_API_KEY, tavily: !!process.env.TAVILY_API_KEY, mongo: !!(process.env.MONGODB_URI || process.env.MONGO_URI), indice: (() => { try { return require('../services/clio/data/indice-proyectos.json').proyectos.length; } catch (e) { return 0; } })(), espacio: await require('../services/clio/espacio').espacio() });
 });
 
 /* ---------- Fuentes en vivo (sin base de datos) ---------- */
@@ -224,11 +225,18 @@ router.get('/votacion/:id', async (req, res) => {
 });
 
 /* ---------- Investigaciones publicadas (lectura pública) ---------- */
+const PAISES = require('../../../assets/js/clio-paises');
+router.get('/desde/:pais', (req, res) => { res.set('Cache-Control', 'no-store'); const no = Pais.desdeAdentro(req, req.params.pais); res.json({ puede: !no, ...(no ? { aviso: Pais.AVISO } : {}) }); });
+// Cuántas investigaciones publicadas hay de cada país.
+router.get('/paises', mongooseServerless, async (req, res) => {
+  try { const n = {}; for (const x of await Inv.aggregate([{ $match: { estado: 'publicada' } }, { $group: { _id: '$pais', n: { $sum: 1 } } }])) { const p = PAISES.de(x._id); n[p] = (n[p] || 0) + x.n; } res.json(n); } catch (e) { err(res, e); }
+});
 router.get('/publicadas', mongooseServerless, async (req, res) => {
   try {
-    const l = await Inv.find({ estado: 'publicada' }).sort({ publicadaAt: -1 }).limit(60)
+    const pais = PAISES.valido(req.query.pais) ? req.query.pais : '';
+    const l = await Inv.find({ estado: 'publicada', ...(pais ? { pais: pais === PAISES.BASE ? { $in: [pais, null] } : pais } : {}) }).sort({ publicadaAt: -1 }).limit(60)
       .select('titulo pregunta boletin pais guia.inquietud tituloProyecto autorNombre publicadaAt hash').lean();
-    res.json(l.map(x => ({ ...x, id: String(x._id), _id: undefined })));
+    res.json(l.map(x => ({ ...x, autorNombre: Pais.firma(x.pais, x.autorNombre), id: String(x._id), _id: undefined })));
   } catch (e) { err(res, e); }
 });
 router.get('/publicadas/:id', mongooseServerless, async (req, res) => {
@@ -266,6 +274,7 @@ const notasDe = l => l.slice(0, 120).filter(n => n && String(n.texto || '').trim
 router.post('/investigaciones', db, async (req, res) => {
   try {
     const pais = req.body.boletin ? 'CL' : guia.PAISES.de(req.body.pais);
+    if (Pais.desdeAdentro(req, pais)) return res.status(403).json({ error: Pais.AVISO, adentro: true });
     const deTema = !req.body.boletin && req.body.guia ? guia.validarGuia(req.body.guia, pais) : null;
     if (!req.body.boletin && req.body.guia && !deTema) return res.status(400).json({ error: 'Elige o escribe al menos una pregunta.' });
     const b = deTema ? null : fuentes.normalizarBoletin(req.body.boletin);
@@ -275,7 +284,7 @@ router.post('/investigaciones', db, async (req, res) => {
     if (n >= 30) return res.status(400).json({ error: 'Tienes 30 investigaciones abiertas. Cierra o borra alguna antes de empezar otra.' });
     const hip = deTema ? guia.limpio(req.body.hipotesis, 600) : '';
     const notas = (hip ? [{ id: crypto.randomUUID(), capa: 'HIPOTESIS', texto: hip, contraste: '' }] : []).concat(deTema && Array.isArray(req.body.notas) ? notasDe(req.body.notas) : []);
-    const inv = await Inv.create({ userId: req.user._id, autorNombre: req.user.display_name || req.user.name, boletin, pais, ...(deTema ? { guia: deTema, pregunta: deTema.inquietud, ...(notas.length ? { notas } : {}), ...(req.body.conclusion ? { conclusion: corto(req.body.conclusion, 4000) } : {}) } : { tituloProyecto: corto(req.body.tituloProyecto, 600) }) });
+    const inv = await Inv.create({ userId: req.user._id, autorNombre: Pais.firma(pais, req.user.display_name || req.user.name), boletin, pais, ...(deTema ? { guia: deTema, pregunta: deTema.inquietud, ...(notas.length ? { notas } : {}), ...(req.body.conclusion ? { conclusion: corto(req.body.conclusion, 4000) } : {}) } : { tituloProyecto: corto(req.body.tituloProyecto, 600) }) });
     res.status(201).json(vista(inv));
   } catch (e) { err(res, e); }
 });
@@ -294,6 +303,7 @@ router.get('/parecidas/:id', db, async (req, res) => {
     if (!inv) return res.status(404).json({ error: 'No encontrada' });
     const l = await Inv.find({ estado: 'publicada', userId: { $ne: req.user._id }, pais: !inv.pais || inv.pais === 'CL' ? { $in: ['CL', null] } : inv.pais }).sort({ publicadaAt: -1 }).limit(500)
       .select('titulo pregunta boletin guia.inquietud guia.terminos tituloProyecto autorNombre publicadaAt').lean();
+    l.forEach(x => { x.autorNombre = Pais.firma(inv.pais, x.autorNombre); });
     res.json({ parecidas: require('../services/clio/parecidas').parecidas(inv, l) });
   } catch (e) { err(res, e); }
 });
