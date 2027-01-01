@@ -1,4 +1,4 @@
-/* Nave Ulises · motor: reglas del juego y de la medición. Sin IA, sin azar y sin reloj: lo mismo entra, lo mismo sale.
+/* Rey Filósofo · motor de los viajes: reglas del juego y de la medición. Sin IA, sin azar y sin reloj: lo mismo entra, lo mismo sale.
    Lleva dos estimaciones de nivel (1 a 5), cada una como un reparto de creencias:
      solo   lo que la persona logra sin ayuda (solo el primer intento, sin pistas)
      ayuda  lo que logra con pistas o en un segundo intento
@@ -24,34 +24,36 @@ function rango(q) {
 }
 function predice(q, nivel) { return q.reduce(function (a, v, i) { return a + v * prob(i + 1, nivel); }, 0); }
 
-function crear(inicio) { var q = INICIOS[inicio] || INICIOS[1]; return { v: 1, inicio: inicio, solo: q.slice(), ayuda: q.slice(), puntos: 0, hechos: [], saltos: [], ajustes: [] }; }
+function crear(inicio) { var q = INICIOS[inicio] || INICIOS[1]; return { v: 1, inicio: inicio, solo: q.slice(), ayuda: q.slice(), puntos: 0, hechos: [], saltos: [] }; }
 
-/* El siguiente problema: capítulo por capítulo, siempre del nivel 1 al 5. El mismo orden para todos permite comparar un viaje con el siguiente. */
+/* El siguiente problema: el primero de la secuencia que falta (contenido.js decide el orden). */
 function elegir(est, problemas) {
   var vistos = {}; est.hechos.concat(est.saltos).forEach(function (h) { vistos[h.id] = true; });
-  var libres = problemas.filter(function (p) { return !vistos[p.id]; }); if (!libres.length) return null;
-  var cap = Math.min.apply(null, libres.map(function (p) { return p.c; }));
-  return libres.filter(function (p) { return p.c === cap; }).sort(function (a, b) { return a.n - b.n; })[0];
+  return problemas.filter(function (p) { return !vistos[p.id]; })[0] || null;
 }
 /* Pasar un problema no cuenta ni a favor ni en contra. */
 function saltar(est, p) { var e = JSON.parse(JSON.stringify(est)); e.saltos.push({ id: p.id, n: p.n }); return e; }
 
-/* r: { id, n, ok (primer intento), pri (esa primera respuesta), pistas (antes de responder), tot (pistas en total), apuesta (0-2), okFinal, intentos, seg, min (minutos seguidos de juego) } */
+/* r: { id, n, ok (primer intento), pri (esa primera respuesta), pistas (peldaños de ayuda antes de responder, 0-3), tot (peldaños en total), forma (cómo pidió la segunda ayuda),
+   aparte (trampa que vuelve de otra habilidad: no mueve el nivel de este viaje), apuesta (0-2), okFinal, intentos, seg, min (minutos seguidos de juego) } */
 function registrar(est, r) {
   var e = JSON.parse(JSON.stringify(est)), sola = !r.pistas, a = APUESTAS[r.apuesta], logro = r.ok && sola, peso = !r.ok && r.min > 40 ? 0.5 : 1;
   var antes = predice(e.solo, r.n);
+  if (!r.aparte) {
   if (sola) { e.solo = actualiza(e.solo, r.n, r.ok, peso); if (r.ok) e.ayuda = actualiza(e.ayuda, r.n, true); }
   if (!logro) e.ayuda = actualiza(e.ayuda, r.n, !!r.okFinal);
+  }
   var gana = (r.ok ? a.paga[0] : a.paga[1]) + (logro ? r.n : r.okFinal ? 1 : 0);
   e.puntos = Math.max(0, e.puntos + gana);
-  e.hechos.push({ id: r.id, n: r.n, ok: !!r.ok, pistas: r.pistas, apuesta: r.apuesta, okFinal: !!r.okFinal, pri: r.pri === undefined ? null : r.pri, tot: r.tot || r.pistas || 0, intentos: r.intentos, seg: r.seg, min: r.min || 0, rey: Math.round(antes * 100) / 100, puntos: gana });
+  var hecho = { id: r.id, n: r.n, ok: !!r.ok, pistas: r.pistas, apuesta: r.apuesta, okFinal: !!r.okFinal, pri: r.pri === undefined ? null : r.pri, tot: r.tot || r.pistas || 0, intentos: r.intentos, seg: r.seg, min: r.min || 0, rey: Math.round(antes * 100) / 100, puntos: gana };
+  if (r.forma) hecho.forma = r.forma;
+  if (r.aparte) hecho.aparte = true;
+  e.hechos.push(hecho);
   return e;
 }
-/* «No me representa»: la palabra de la persona mueve la creencia, sin borrar la evidencia. */
-function ajustar(est, hacia) { var e = JSON.parse(JSON.stringify(est)); e.solo = norma(e.solo.map(function (v, i) { return v * Math.exp(0.5 * hacia * (i + 1)); })); e.ajustes.push({ hacia: hacia, tras: e.hechos.length }); return e; }
 
 function resumen(est) {
-  var h = est.hechos, solos = h.filter(function (x) { return !x.pistas; }), s = moda(est.solo), con = h.filter(function (x) { return x.okFinal && (x.pistas || !x.ok); });
+  var h = est.hechos.filter(function (x) { return !x.aparte; }), solos = h.filter(function (x) { return !x.pistas; }), s = moda(est.solo), con = h.filter(function (x) { return x.okFinal && (x.pistas || !x.ok); });
   /* «Con ayuda llegas a…» exige al menos dos logros con ayuda, y nunca pasa del nivel que de verdad resolvió así. */
   var a = con.length < 2 ? s : Math.max(s, Math.min(moda(est.ayuda), Math.max.apply(null, con.map(function (x) { return x.n; }))));
   var dicho = h.length ? h.reduce(function (t, x) { return t + APUESTAS[x.apuesta].p; }, 0) / h.length : 0, real = h.length ? h.filter(function (x) { return x.ok; }).length / h.length : 0;
@@ -60,6 +62,6 @@ function resumen(est) {
     corrige: h.filter(function (x) { return !x.ok; }).length, corregidos: h.filter(function (x) { return !x.ok && x.okFinal; }).length,
     sorpresas: h.filter(function (x) { return x.ok && !x.pistas && x.rey < 0.5; }).length };
 }
-var api = { NOMBRES: NOMBRES, APUESTAS: APUESTAS, AZAR: AZAR, prob: prob, media: media, moda: moda, rango: rango, predice: predice, crear: crear, elegir: elegir, registrar: registrar, saltar: saltar, ajustar: ajustar, resumen: resumen };
+var api = { NOMBRES: NOMBRES, APUESTAS: APUESTAS, AZAR: AZAR, prob: prob, media: media, moda: moda, rango: rango, predice: predice, crear: crear, elegir: elegir, registrar: registrar, saltar: saltar, resumen: resumen };
 if (typeof module !== 'undefined' && module.exports) module.exports = api; else raiz.Motor = api;
 })(this);

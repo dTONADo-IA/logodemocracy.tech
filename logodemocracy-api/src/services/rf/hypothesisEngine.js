@@ -18,12 +18,13 @@
 
 'use strict';
 
-var RULE_VERSION = 'hipotesis-1.5.0';
+var RULE_VERSION = 'hipotesis-1.7.0';
 var mathHypothesis = require('./mathHypothesis');
 var comparisonHypothesis = require('./comparisonHypothesis');
 var readingHypothesis = require('./readingHypothesis');
 var curiosityHypothesis = require('./curiosityHypothesis');
 var viajeHypothesis = require('./viajeHypothesis');
+var zona = require('./zona');
 
 // ─────────────────────────────────────────────────────────────
 // Catálogo de dimensiones (alineado con la metadata de Microtests)
@@ -265,7 +266,8 @@ function buildEpisodes(evs) {
       documentTitle: ep.documentTitle,
       level: level,
       types: types,
-      outcome: outcome
+      outcome: outcome,
+      fallo: lastFailure
     };
   });
 }
@@ -348,8 +350,12 @@ function buildFormaHypotheses(evs, episodes) {
   var clio = practicaClio(evs);
   Object.keys(clio.counts).forEach(function (k) { practiceCounts[k] = (practiceCounts[k] || 0) + clio.counts[k]; });
   practiceIds = practiceIds.concat(clio.ids);
+  // En los viajes: pidió la pista en una forma y con ella lo resolvió.
+  var viaje = viajeHypothesis.formas(evs);
+  Object.keys(viaje.counts).forEach(function (k) { practiceCounts[k] = (practiceCounts[k] || 0) + viaje.counts[k]; });
+  practiceIds = practiceIds.concat(viaje.ids);
   var suma = function (c) { return Object.keys(c).reduce(function (s, k) { return s + c[k]; }, 0); };
-  var practiceTotal = suma(practiceCounts), academiaTotal = suma(academiaCounts), clioTotal = suma(clio.counts);
+  var practiceTotal = suma(practiceCounts), academiaTotal = suma(academiaCounts), clioTotal = suma(clio.counts), viajeTotal = suma(viaje.counts);
 
   var result = [];
 
@@ -397,6 +403,7 @@ function buildFormaHypotheses(evs, episodes) {
       var veces = function (n) { return n + ' ' + (n === 1 ? 'vez' : 'veces'); };
       var mejor = function (c) { return joinY(topSet(c).map(function (k) { return dim.indicadores[k]; })); };
       if (clioTotal) porque.push('En Clío, de ' + veces(clioTotal) + ' que tu conclusión mejoró después de pedir un tipo de explicación, lo que más te sirvió fue entrar ' + mejor(clio.counts) + '.');
+      if (viajeTotal) porque.push('En los viajes, de ' + veces(viajeTotal) + ' que resolviste algo después de pedir una pista, lo que más te sirvió fue entrar ' + mejor(viaje.counts) + '.');
       var practiceText = !academiaTotal ? '' :
         'En la Academia, de ' + veces(academiaTotal) +
         ' que lograste explicar una idea con tus palabras después de pedir un tipo de ayuda, ' +
@@ -609,7 +616,14 @@ function build(evidence) {
 
   var abiertos = episodes.filter(function (ep) { return !ep.outcome; }).length;
 
+  // Cómo le fue en cada lectura, en orden: con cuánta ayuda lo logró, o con cuánta no bastó (lo usa zona.js).
+  var lecturas = episodes.filter(function (ep) { return ep.outcome || ep.fallo; }).map(function (ep) {
+    var ok = !!(ep.outcome && ep.outcome.verdict === 'logrado');
+    return { documentId: ep.documentId, titulo: ep.documentTitle, nivel: ok ? ep.outcome.level : ep.level, ok: ok, t: ok ? ep.outcome.t : ep.fallo.t };
+  }).sort(function (a, b) { return a.t - b.t; }).slice(-60);
+
   return {
+    lecturas: lecturas,
     rule_version: RULE_VERSION,
     total_evidencia: evs.length,
     episodios: {
@@ -653,6 +667,8 @@ function pedagogyFor(result, documentId) {
     entrada_estado: entradaUsable ? entradaUsable.estado : null,
     zona_documento: usable(zdpDoc) ? zdpDoc.zona : null,
     zona_lectura: usable(zdpLectura) ? zdpLectura.zona : null,
+    partida: zona.leer(result, documentId),
+    matematica: zona.matematica(result),
     curiosidad_origen: !!(curiosidad && curiosidad.estado === 'sostenida')
   }, viajeHypothesis.paraTutor(list));
 }

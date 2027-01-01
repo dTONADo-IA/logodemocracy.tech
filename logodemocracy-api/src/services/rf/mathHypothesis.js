@@ -195,6 +195,7 @@ function build(evs, util) {
       : 'Tu zona de desarrollo próximo en matemática está en «' + CAPS[frontera].titulo +
         '»: lo anterior ya lo resuelves; esto lo logras con un poco de ayuda.',
     capitulo: meta ? null : CAPS[frontera].id,
+    capitulo_titulo: meta ? null : CAPS[frontera].titulo,
     estado: estado,
     porque: porque,
     evidencia_ids: uniq(ids),

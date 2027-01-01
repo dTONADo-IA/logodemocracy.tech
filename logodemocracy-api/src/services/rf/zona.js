@@ -1,0 +1,100 @@
+// logodemocracy-api/src/services/rf/zona.js
+//
+// La regla común de toda la plataforma: la menor ayuda que le sirve a esta persona, ahora, en esta habilidad.
+// Zona de desarrollo próximo (Vygotsky): lo que hoy logra con apoyo, mañana lo logra sola. Por eso la ayuda
+// parte un peldaño por debajo de la última que necesitó, y se retira cuando deja de hacer falta.
+//
+// Función pura y determinista, sin IA. Trabaja por habilidad: nadie tiene «un nivel» único.
+// Solo usa hipótesis que la persona no cuestionó.
+
+'use strict';
+
+var DIA = 864e5;
+var DIAS_PARA_RETOMAR = 2;      // se vuelve a probar sin ayuda cuando ya no es solo memoria inmediata
+var COMPARAR = { 1: 'la superficie', 2: 'la estructura', 3: 'la pauta que conecta' };
+
+function usable(h) { return !!h && h.estado !== 'cuestionada'; }
+function buscar(r, key) { return ((r && r.hipotesis) || []).filter(function (h) { return h.key === key; })[0]; }
+
+/**
+ * Con cuánta ayuda partir. intentos: [{ nivel: 0-3, ok }] en orden, el más reciente al final.
+ * Peldaños: 0 lo intenta sin pista · 1 pista · 2 apoyo guiado. La explicación completa siempre se puede pedir.
+ */
+function partida(intentos) {
+  var n = (intentos || []).length, u = n ? intentos[n - 1] : null, a = n > 1 ? intentos[n - 2] : null;
+  if (!u) return { peldano: 1, razon: 'sin_datos' };
+  if (!u.ok) return u.nivel === 0 ? { peldano: 1, razon: 'vuelve' } : { peldano: 2, razon: 'mas' };
+  if (u.nivel >= 3) return { peldano: 2, razon: 'mas' };
+  if (u.nivel === 2) return { peldano: 1, razon: 'menos' };
+  if (u.nivel === 0 || (a && a.ok && a.nivel <= 1)) return { peldano: 0, razon: 'retiro' };
+  return { peldano: 1, razon: 'igual' };
+}
+
+/** Lectura: manda lo que pasó con este documento; si es nuevo, lo que pasó con los anteriores. */
+function leer(r, documentId) {
+  var todas = (r && r.lecturas) || [];
+  var suyas = documentId ? todas.filter(function (x) { return x.documentId === documentId; }) : [];
+  if (suyas.length && usable(buscar(r, 'zdp:doc:' + documentId) || {})) return partida(suyas);
+  return usable(buscar(r, 'zdp:lectura') || {}) ? partida(todas) : partida([]);
+}
+
+function enlaceLectura(id) {
+  var lib = /^lib:\/\/([a-f0-9]{24})\/([1-5])$/i.exec(id || '');
+  if (lib) return '/pages/archive-template.html#lib=' + lib[1] + '/' + lib[2];
+  return /^[\w-][\w.-]*\.md$/.test(id || '') ? '/pages/archive-template.html#doc=' + encodeURIComponent(id) : null;
+}
+function dia(h) { var p = String((h && h.actualizada) || '').split('-'); return p.length === 3 ? Date.UTC(+p[2], +p[1] - 1, +p[0]) : 0; }
+
+/**
+ * El próximo desafío: algo que está justo a su alcance. Primero, retirar la ayuda de lo que ya logró con ella.
+ * Después, la habilidad que lleva más tiempo sin trabajar. ahora: milisegundos (se recibe, para que la función sea pura).
+ */
+function desafio(r, ahora) {
+  var ultimo = {}, orden = [];
+  ((r && r.lecturas) || []).forEach(function (x) { if (!x.documentId) return; if (!ultimo[x.documentId]) orden.push(x.documentId); ultimo[x.documentId] = x; });
+  var pendiente = orden.map(function (k) { return ultimo[k]; }).filter(function (x) {
+    return x.ok && x.nivel >= 1 && ahora - x.t >= DIAS_PARA_RETOMAR * DIA && enlaceLectura(x.documentId) && usable(buscar(r, 'zdp:doc:' + x.documentId) || {});
+  }).sort(function (a, b) { return a.t - b.t; })[0];
+  if (pendiente) {
+    return { tipo: 'sin_ayuda', habilidad: 'leer', titulo: 'Ahora, sin ayuda',
+      texto: 'Hace unos días explicaste «' + (pendiente.titulo || 'un texto') + '» con apoyo del tutor. Creo que hoy puedes hacerlo por tu cuenta. Repásalo y cuéntalo con tus palabras.',
+      boton: 'Volver al texto', enlace: enlaceLectura(pendiente.documentId) };
+  }
+  var lista = [], mat = buscar(r, 'zdp:matematica'), comp = buscar(r, 'zdp:comparacion');
+  if (usable(mat) && mat.capitulo) {
+    lista.push({ _t: dia(mat), tipo: 'siguiente', habilidad: 'matematica', titulo: 'Un paso más en matemática',
+      texto: 'Lo que está justo a tu alcance es «' + mat.capitulo_titulo + '». Lo anterior ya lo resuelves, y esto lo puedes lograr con un poco de ayuda.',
+      boton: 'Ir a Principia', enlace: '/pages/principia.html' });
+  }
+  if (usable(comp) && comp.nivel_solo >= 1 && comp.nivel_solo < 3) {
+    lista.push({ _t: dia(comp), tipo: 'siguiente', habilidad: 'comparar', titulo: 'Un paso más al comparar',
+      texto: 'Por tu cuenta ya llegas a ' + COMPARAR[comp.nivel_solo] + '. Lo que sigue es ' + COMPARAR[comp.nivel_solo + 1] + '. Prueba con dos cosas que conozcas bien.',
+      boton: 'Comparar dos cosas', enlace: '/pages/en-que-se-parece.html' });
+  }
+  lista.sort(function (a, b) { return a._t - b._t; });
+  if (!lista.length) return null;
+  delete lista[0]._t;
+  return lista[0];
+}
+
+/** Lo que cada módulo le dice a la IA. Un solo texto para toda la plataforma. */
+var PRINCIPIO = 'AUTONOMÍA (principio de toda la plataforma): tu éxito es que la persona te necesite menos. Responde lo que pregunta; cuando se trate de algo que puede resolver, da la menor ayuda que la haga avanzar y deja para ella el paso que ya puede dar. Si pide más ayuda, dásela sin reparos. Nunca la hagas sentir examinada.';
+
+function matematica(r) {
+  var h = buscar(r, 'zdp:matematica');
+  return usable(h) && h.capitulo ? { titulo: h.capitulo_titulo } : null;
+}
+function comparar(r) {
+  var h = buscar(r, 'zdp:comparacion');
+  return usable(h) && h.nivel_solo ? { solo: h.nivel_solo, apoyo: h.nivel_con_apoyo || null } : null;
+}
+/** Instrucción para la conversación de «¿En qué se parece?». */
+function indicacionComparar(z) {
+  if (!z) return '';
+  if (z.solo >= 3) return 'Por su cuenta esta persona ya llega a la pauta que conecta: no le expliques los niveles; plantéale un caso que ponga a prueba su pauta.';
+  var sigue = z.solo + 1;
+  return 'Por su cuenta esta persona llega a ' + COMPARAR[z.solo] + ' (nivel ' + z.solo + '). El paso que está a su alcance es ' + COMPARAR[sigue] + ' (nivel ' + sigue + '): ' +
+    (z.apoyo && z.apoyo > z.solo ? 'con apoyo ya lo logró, así que dale solo una pista y déjala darlo.' : 'todavía no lo logra ni con apoyo, así que muéstrale un ejemplo de otro tema y pídele que lo intente con el suyo.');
+}
+
+module.exports = { partida: partida, leer: leer, desafio: desafio, matematica: matematica, comparar: comparar, indicacionComparar: indicacionComparar, enlaceLectura: enlaceLectura, PRINCIPIO: PRINCIPIO, DIAS_PARA_RETOMAR: DIAS_PARA_RETOMAR };

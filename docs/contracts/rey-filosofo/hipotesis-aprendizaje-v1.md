@@ -114,13 +114,37 @@ Reglas en `services/rf/curiosityHypothesis.js`. Evidencia: `curiosidad_historia`
 
 ### 4.7 Cómo examina las ideas (`hipotesis-1.5.0`)
 
+> Desde `hipotesis-1.7.0` esto vale para cualquier viaje y habilidad. Ver `viajes-v1.md`. La forma en que la persona pide la pista, y con cuál resuelve, alimenta «Cómo abordas un contenido».
+
 Viene de «El rey sin reino» (`pages/viaje.html`): 25 problemas, 5 situaciones por 5 niveles (ver, separar, dudar, conectar, crear).
 
 - **Evidencia:** `viaje_problema` (respuesta cruda del primer intento, pistas, apuesta, intentos) y `viaje_palabra` (si la persona se reconoce). El navegador manda lo que se respondió; el servidor decide si acertó. Cada problema cuenta una vez por viaje.
-- **Regla:** `viajeHypothesis.js` rehace el viaje con el mismo motor del juego y lo lee con `viaje/lectura.js`. El juego y el perfil dicen exactamente lo mismo. Sin IA.
-- **Estados:** nada con menos de 8 problemas; `inicial` desde 8; `sostenida` desde 20. Ritmo y cambio durante el viaje quedan siempre en `inicial`.
+- **Regla:** `viajeHypothesis.js` rehace cada viaje con el mismo motor del juego y lo lee con `viaje/lectura.js`. El juego y el perfil dicen exactamente lo mismo. Sin IA.
+- **Cuándo aparece:** solo al terminar el viaje y con 8 o más problemas respondidos. Ni el juego ni el perfil adelantan nada antes, para no alterar lo que falta por medir.
+- **Estados:** nivel y confianza quedan `sostenida` desde 20 problemas, porque usan el viaje entero. Todo lo demás sale de unos cinco problemas y queda en `inicial` hasta que otro viaje lo confirme.
+- **Palabra de la persona:** se guarda y se muestra, pero no modifica el nivel medido.
 - **Uso:** el tutor recibe el nivel y la confianza solo si están sostenidos y no cuestionados.
 - **Límites:** los niveles no se han calibrado con viajes reales y solo mide una habilidad. No es una prueba psicológica.
+
+## 4 bis. La regla común: la menor ayuda que sirve (`zona.js`, `hipotesis-1.6.0`)
+
+Toda la plataforma acompaña desde la zona de desarrollo próximo y busca autonomía. Una sola función pura decide, sin IA.
+
+**Con cuánta ayuda se parte** (modo `pregunta`), según el último intento con ese documento o, si es nuevo, con los anteriores:
+
+| Última vez | Ahora parte con |
+|---|---|
+| Sin datos | 1 · una pista |
+| Necesitó la explicación completa, o no lo logró con ayuda | 2 · apoyo guiado |
+| Lo logró con apoyo guiado | 1 · una pista |
+| Lo logró con una pista, dos veces seguidas, o sin ayuda | 0 · lo intenta por su cuenta, **y se le dice** |
+| Lo intentó por su cuenta y no salió | 1 · una pista |
+
+- Pedir más ayuda siempre es posible y nunca se niega. El nivel registrado es el que de verdad se entregó.
+- El apoyo que elige el sistema no se registra como preferencia de la persona.
+- **Próximo desafío** (Inicio de Rey Filósofo): primero, repetir sin ayuda lo que se logró con ayuda hace dos días o más; si no hay, lo que sigue en matemática o al comparar.
+- **En la IA:** el principio de autonomía va en todos los módulos con tutor. Principia recibe el capítulo que está en su zona; «¿En qué se parece?», el nivel que sigue; Clío, Sophia y Logos, cómo examina ideas. Ágora es conversación entre personas: ahí solo actúa el tutor si lo llaman.
+- **Límites:** los umbrales (dos logros, dos días) son valores iniciales, sin calibrar. Si una explicación captó la idea lo juzga la IA.
 
 ## 5. Del perfil a la respuesta
 

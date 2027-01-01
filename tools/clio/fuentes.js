@@ -54,7 +54,7 @@ function pagina() {
   <link rel="stylesheet" href="/assets/css/clio.css?v=20261226">
   <link rel="stylesheet" href="/assets/css/clio-app.css?v=20270208">
   <link rel="stylesheet" href="/assets/css/clio-transparencia.css?v=5">
-  <script src="/assets/js/platform/datosCuenta.js?v=2"></script>
+  <script src="/assets/js/platform/datosCuenta.js?v=3"></script>
   <script src="/assets/js/theme.js?v=20261216_231207"></script>
   <meta name="ld-i18n" content="common,clio">
   <script src="/assets/js/i18n.js?v=20261223" defer></script>

@@ -9,6 +9,7 @@
 const LearningEvidence = require('../models/LearningEvidence');
 const recorder = require('../services/rf/evidenceRecorder');
 const hypothesisEngine = require('../services/rf/hypothesisEngine');
+const zona = require('../services/rf/zona');
 
 function ownerFrom(req) {
   const sid = (req.query && req.query.sessionId) || (req.body && req.body.sessionId) || null;
@@ -31,7 +32,7 @@ exports.getHypothesis = async (req, res, next) => {
     const owner = await requireOwner(req, res);
     if (!owner) return;
     const result = await recorder.hypothesisFor(owner);
-    res.json(Object.assign({ ok: true, zonas: hypothesisEngine.ZONES }, result));
+    res.json(Object.assign({ ok: true, zonas: hypothesisEngine.ZONES, desafio: zona.desafio(result, Date.now()) }, result));
   } catch (error) {
     next(error);
   }
@@ -81,7 +82,7 @@ exports.contest = async (req, res, next) => {
     });
 
     const result = await recorder.hypothesisFor(owner);
-    res.json(Object.assign({ ok: true, zonas: hypothesisEngine.ZONES }, result));
+    res.json(Object.assign({ ok: true, zonas: hypothesisEngine.ZONES, desafio: zona.desafio(result, Date.now()) }, result));
   } catch (error) {
     next(error);
   }
@@ -103,7 +104,7 @@ exports.withdrawContest = async (req, res, next) => {
     });
 
     const result = await recorder.hypothesisFor(owner);
-    res.json(Object.assign({ ok: true, zonas: hypothesisEngine.ZONES }, result));
+    res.json(Object.assign({ ok: true, zonas: hypothesisEngine.ZONES, desafio: zona.desafio(result, Date.now()) }, result));
   } catch (error) {
     next(error);
   }
@@ -271,7 +272,7 @@ exports.recordLectura = async (req, res, next) => {
 
 // «El rey sin reino» (pages/viaje.html). El navegador manda lo que la persona respondió, no si acertó:
 // el servidor lo corrige con los mismos problemas. Cada problema se anota una sola vez por viaje.
-const VIAJE = require('../services/rf/viaje/problemas');
+const VIAJES = require('../services/rf/viaje/todo');
 const viajeHypothesis = require('../services/rf/viajeHypothesis');
 
 function respuestaViaje(p, r) {
@@ -285,20 +286,22 @@ exports.recordViaje = async (req, res, next) => {
   try {
     const owner = await requireOwner(req, res);
     if (!owner) return;
-    const b = req.body || {}, base = { viaje: viajeHypothesis.ACTUAL };
+    const b = req.body || {}, V = VIAJES.viaje(b.viaje === undefined ? 1 : b.viaje);
+    if (!V || (b.viaje !== undefined && !Number.isInteger(b.viaje))) return res.status(400).json({ error: 'Viaje desconocido.' });
+    const base = { viaje: V.num };
     let data = null, unico = null;
     if (b.tipo === 'problema') {
-      const p = VIAJE.P.find(function (x) { return x.id === b.id; });
+      const p = VIAJES.problema(V, b.id);
       if (!p) return res.status(400).json({ error: 'Problema desconocido.' });
       let obs = Object.assign(base, { id: p.id, n: p.n, c: p.c });
       if (b.salto === true) obs.salto = true;
       else {
         const primera = respuestaViaje(p, b.primera), final = respuestaViaje(p, b.final);
         if (primera === null) return res.status(400).json({ error: 'Falta la respuesta.' });
-        const pistas = entero(b.pistas, 0, 2);
+        const pistas = entero(b.pistas, 0, 3);
         obs = Object.assign(obs, {
-          primera: primera, ok: VIAJE.revisar(p, primera).ok, okFinal: final !== null && VIAJE.revisar(p, final).ok,
-          pistas: pistas, pistasTot: Math.max(pistas, entero(b.pistasTot, 0, 2)), apuesta: entero(b.apuesta, 0, 2),
+          primera: primera, ok: VIAJES.revisar(p, primera).ok, okFinal: final !== null && VIAJES.revisar(p, final).ok,
+          pistas: pistas, pistasTot: Math.max(pistas, entero(b.pistasTot, 0, 3)), forma: VIAJES.FORMAS.some(function (f) { return f[0] === b.forma; }) ? b.forma : null, apuesta: entero(b.apuesta, 0, 2),
           intentos: entero(b.intentos, 1, 50), seg: entero(b.seg, 0, 36000), min: entero(b.min, 0, 1440)
         });
       }
@@ -327,14 +330,14 @@ exports.getViaje = async (req, res, next) => {
     const owner = await requireOwner(req, res);
     if (!owner) return;
     const evs = (await recorder.load(owner)).slice().reverse();
-    const v = viajeHypothesis.rehacer(evs.filter(function (e) { return e.kind === 'viaje_problema' || e.kind === 'viaje_palabra'; }));
+    const suyos = evs.filter(function (e) { return e.kind === 'viaje_problema' || e.kind === 'viaje_palabra'; });
+    const de = function (num) {
+      const v = viajeHypothesis.rehacer(suyos, num);
+      return { viaje: num, hechos: v.lista.map(function (e) { return e.observation; }), eco: v.eco ? v.eco.observation.eco : null,
+        inicio: v.lista.length ? v.lista[0].createdAt : null, ultimo: v.lista.length ? v.lista[v.lista.length - 1].createdAt : null };
+    };
     res.set('Cache-Control', 'no-store');
-    res.json({
-      ok: true, viaje: viajeHypothesis.ACTUAL,
-      hechos: v.lista.map(function (e) { return e.observation; }),
-      eco: v.eco ? v.eco.observation.eco : null,
-      inicio: v.lista.length ? v.lista[0].createdAt : null, ultimo: v.lista.length ? v.lista[v.lista.length - 1].createdAt : null
-    });
+    res.json(Object.assign({ ok: true, viajes: VIAJES.lista().map(function (v) { return de(v.num); }).filter(function (x) { return x.hechos.length; }) }, de(1)));
   } catch (error) {
     next(error);
   }

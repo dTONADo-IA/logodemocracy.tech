@@ -8,6 +8,7 @@ const { mongooseServerless } = require('../config/mongooseServerless');
 const motor = require('../services/parecido/bateson');
 const ia = require('../services/parecido/proveedores');
 const recorder = require('../services/rf/evidenceRecorder');
+const zona = require('../services/rf/zona');
 const comparacion = require('../services/rf/comparisonHypothesis');
 const { limitar, consumir, clientIp, num } = require('../middlewares/rateLimit');
 const { conClaveO } = require('../middlewares/cupoIA');
@@ -61,6 +62,14 @@ async function registrar(req, data) {
   }
 }
 
+// Dónde está la persona al comparar: el chat le propone el paso que sigue, no el que ya domina (rf/zona.js).
+async function zonaDe(req) {
+  try {
+    const owner = recorder.resolveOwner(req, req.body && req.body.sessionId);
+    return owner ? zona.indicacionComparar(zona.comparar(await recorder.hypothesisFor(owner))) : '';
+  } catch (e) { return ''; }
+}
+
 // La prueba de proveedores gasta IA, así que descuenta del cupo diario de quien la pide.
 router.get('/estado', (req, res, next) => (req.query.probar === '1' ? next() : next('route')), conIdentidad, async (req, res) => {
   try { res.json({ version: motor.VERSION, proveedores: ia.configurados(), prueba: await ia.probar() }); } catch (e) { err(res, e); }
@@ -108,7 +117,7 @@ router.post('/conversar', conIdentidad, async (req, res) => {
         ? 'Llegaste al máximo de preguntas para esta comparación. Puedes empezar una comparación nueva.'
         : 'Llegaste al máximo de preguntas sin cuenta. Inicia sesión para seguir conversando.', limite: true, conCuenta: !!req.user });
     }
-    const r = await motor.conversar({ mensaje: b.mensaje, historial, comparacion: b.comparacion });
+    const r = await motor.conversar({ mensaje: b.mensaje, historial, comparacion: b.comparacion, zona: await zonaDe(req) });
     res.json(Object.assign(r, { quedan: Math.max(0, max - usadas - 1), conCuenta: !!req.user }));
   } catch (e) { err(res, e); }
 });

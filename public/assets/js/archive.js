@@ -532,7 +532,9 @@ document.addEventListener("DOMContentLoaded", () => {
   // Enlace directo: /pages/archive-template.html#lib=<libraryId>/<orden>
   (function () {
     var m = String(window.location.hash || '').match(/^#lib=([a-f0-9]{24})\/([1-5])$/i);
-    loadDocument(m ? 'lib://' + m[1] + '/' + m[2] : "intro.md");
+    // «#doc=nombre.md»: un documento de la Academia (lo usa el próximo desafío de Rey Filósofo). Solo nombres simples, sin rutas.
+    var d = String(window.location.hash || '').match(/^#doc=([\w-][\w.-]*\.md)$/);
+    loadDocument(m ? 'lib://' + m[1] + '/' + m[2] : d ? d[1] : "intro.md");
   })();
 });
 

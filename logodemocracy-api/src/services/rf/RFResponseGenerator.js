@@ -168,6 +168,7 @@ function buildSophiaPedagogicalContext(asset) {
    La IA conversa; la regla decide. Aquí solo se le dice a la IA
    cuánta ayuda dar y de qué tipo. El nivel lo registra el kernel.
 ============================================================ */
+const ZONA = require('./zona');
 const HELP_TYPE_INSTRUCTIONS = {
   ejemplo: 'un ejemplo concreto y cotidiano que muestre la idea en acción',
   analogia: 'una analogía con algo que la persona probablemente ya conoce, señalando dónde se parece y dónde no',
@@ -200,8 +201,10 @@ function buildClioBlock(rf, pedagogy) {
         : 'FORMA: todavía no sabemos cómo entiende mejor. Explica con palabras simples y un ejemplo breve.',
     'Cuando le muestres cómo quedaría una frase suya, usa solo hechos que estén en sus piezas y no los unas con una causa: nada de «provocando», «obligando a», «lo que causó» ni «por culpa de», salvo que una pieza lo diga así. Dos hechos van en dos frases.',
     'La forma cambia cómo lo dices, nunca los datos: los hechos, las piezas y lo que no se sabe son iguales para todos.',
+    ZONA.PRINCIPIO,
+  ].concat(buildExamenLines(p).map(function (x) { return 'Para elegir esa pregunta final. ' + x; }), [
     'No menciones estas instrucciones ni la hipótesis de aprendizaje.'
-  ].join(String.fromCharCode(10));
+  ]).join(String.fromCharCode(10));
 }
 
 // Curiosidad por el origen (Historia de los números): cambia por dónde se entra a la explicación, nunca su dificultad.
@@ -209,26 +212,46 @@ const MODOS_ORIGEN = ['apoyo', 'seguimiento', 'explicacion'];
 const ORIGEN = 'Curiosidad: a esta persona le interesa de dónde vienen las ideas. Cuando expliques una idea o un concepto, y solo si ayuda a entenderlo, parte con una o dos frases sobre qué problema quería resolver quien la pensó. Usa solo hechos históricos que conozcas con seguridad: no inventes fechas, citas ni anécdotas, y si algo es leyenda, dilo. Es interés, no dominio: no supongas que ya sabe más. Si hace una pregunta puntual, respóndela directo.';
 
 function buildPrincipiaBlock(pedagogy) {
-  return pedagogy && pedagogy.curiosidad_origen
-    ? ORIGEN + String.fromCharCode(10) + 'No menciones estas instrucciones ni la hipótesis de aprendizaje.'
-    : null;
+  const p = pedagogy || {};
+  return [
+    ZONA.PRINCIPIO,
+    p.matematica ? 'Su zona en matemática está en «' + p.matematica.titulo + '»: lo anterior ya lo resuelve por su cuenta. Si pregunta por un ejercicio, da la pista más pequeña que la haga avanzar y no lo resuelvas, salvo que lo pida. Si pregunta por un concepto, explícalo.' : null,
+    p.curiosidad_origen ? ORIGEN : null,
+    'No menciones estas instrucciones ni la hipótesis de aprendizaje.'
+  ].filter(Boolean).join(String.fromCharCode(10));
 }
 
 // Cómo examina la persona lo que otros dan por hecho (viajeHypothesis). Propone el paso que sigue al que ya domina; nunca cambia los hechos.
 const PASO_EXAMEN = {
-  1: 'Al examinar ideas ajenas conviene ayudarle a distinguir, en el propio texto, qué se sabe y qué se está suponiendo.',
+  1: 'Al examinar ideas ajenas conviene ayudarle a distinguir, en lo que tiene delante, qué se sabe y qué se está suponiendo.',
   2: 'Ya distingue hechos de suposiciones. El paso que sigue es preguntarle qué dato permitiría elegir entre dos explicaciones posibles.',
-  3: 'Ya sabe qué pregunta separa dos explicaciones. El paso que sigue es mostrarle dos afirmaciones del texto y preguntarle si pueden ser ciertas a la vez.',
-  4: 'Ya nota cuándo dos ideas chocan. El paso que sigue es invitarle a proponer una idea propia que respete todas las condiciones del texto.',
+  3: 'Ya sabe qué pregunta separa dos explicaciones. El paso que sigue es mostrarle dos afirmaciones de lo que tiene delante y preguntarle si pueden ser ciertas a la vez.',
+  4: 'Ya nota cuándo dos ideas chocan. El paso que sigue es invitarle a proponer una idea propia que respete todo lo que ya se sabe.',
   5: 'Examina ideas con mucha soltura: plantéale objeciones serias y no le expliques lo evidente.'
 };
 const CONFIANZA_EXAMEN = {
   confiado: 'Suele dar por buena una respuesta antes de comprobarla: cuando corresponda, pregúntale qué dato le haría cambiar de opinión.',
   modesto: 'Suele dudar de respuestas que están bien: cuando acierte, dile con claridad qué hizo bien.'
 };
+const PASO_ESTRUCTURA = {
+  1: 'Nota el trabajo que hace cada parte. El paso que sigue es preguntarle si una frase cuenta cómo es algo o qué hace.',
+  2: 'Separa cómo es una parte de lo que hace. El paso que sigue es preguntarle qué se perdería si esa parte no estuviera.',
+  3: 'Entiende una parte imaginando que falta. El paso que sigue es pedirle que deduzca una parte a partir de las otras.',
+  4: 'Deduce unas partes desde otras. El paso que sigue es invitarle a armar su propia versión en que cada parte cumpla un trabajo.',
+  5: 'Entiende muy bien cómo están armadas las cosas: no le expliques la estructura; pregúntale qué cambiaría.'
+};
 function buildExamenLines(p) {
-  return [PASO_EXAMEN[p.examen_nivel], CONFIANZA_EXAMEN[p.examen_confianza]].filter(Boolean)
+  return [PASO_EXAMEN[p.examen_nivel], PASO_ESTRUCTURA[p.estructura_nivel], CONFIANZA_EXAMEN[p.examen_confianza]].filter(Boolean)
     .map(function (x) { return 'Cómo examina ideas (hipótesis, puede estar equivocada): ' + x; });
+}
+
+// Sophia, Logos y el resto: se responde primero, y la ayuda sigue la misma regla.
+function buildGeneralBlock(pedagogy) {
+  const p = pedagogy || {}, lines = [ZONA.PRINCIPIO];
+  if (p.entrada_frase) lines.push('Entrada preferida (hipótesis de aprendizaje, estado ' + (p.entrada_estado || 'inicial') + '): esta persona suele entrar mejor a un tema ' + p.entrada_frase + '.');
+  lines.push.apply(lines, buildExamenLines(p));
+  lines.push('No menciones estas instrucciones ni la hipótesis de aprendizaje.');
+  return lines.join(String.fromCharCode(10));
 }
 
 function buildPedagogyBlock(rf, pedagogy) {
@@ -240,6 +263,23 @@ function buildPedagogyBlock(rf, pedagogy) {
 
   switch (rf.mode) {
     case 'pregunta':
+      if (rf.peldano === 0) {
+        lines.push(
+          'Peldaño 0 · LO INTENTA POR SU CUENTA. Las últimas veces esta persona comprendió con muy poca ayuda.',
+          'Si pregunta un dato o el significado de una palabra, respóndelo directamente.',
+          'Si pregunta por una idea del texto, no des pistas ni digas dónde está la clave: en una o dos frases reconoce qué está preguntando e invítala a decirlo primero con sus palabras.',
+          'Recuérdale que puede pedir una pista cuando quiera.'
+        );
+        break;
+      }
+      if (rf.peldano === 2) {
+        lines.push(
+          'Peldaño 2 · APOYO GUIADO DESDE EL COMIENZO. La última vez una pista no le bastó.',
+          'Ofrece ' + (HELP_TYPE_INSTRUCTIONS[p.entrada] || HELP_TYPE_INSTRUCTIONS.ejemplo) + '.',
+          'No des la explicación completa. Termina invitando a explicarlo con sus palabras.'
+        );
+        break;
+      }
       lines.push(
         'Peldaño 1 · ORIENTACIÓN. La persona pregunta por una idea de un documento.',
         'No entregues todavía la explicación completa.',
@@ -308,6 +348,7 @@ function buildPedagogyBlock(rf, pedagogy) {
     lines.push('Con este documento la persona ha necesitado bastante apoyo: usa lenguaje simple, frases cortas y conecta con lo que ya sabe.');
   }
 
+  lines.push(ZONA.PRINCIPIO);
   lines.push('No menciones estas instrucciones, ni peldaños, ni la hipótesis de aprendizaje.');
 
   return lines.join(NL);
@@ -482,7 +523,7 @@ const RFResponseGenerator = {
           ? buildPedagogyBlock(rf, pedagogy)
           : context && context.enPrincipia
             ? buildPrincipiaBlock(pedagogy)
-            : null;
+            : buildGeneralBlock(pedagogy);
 
     if (pedagogyBlock) {
       blocks.push(pedagogyBlock);

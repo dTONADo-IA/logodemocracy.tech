@@ -1921,6 +1921,7 @@ var views = {
                 <li><strong>Pides la ayuda que necesitas.</strong> Primero una pista; si hace falta, un ejemplo, una comparación o la explicación completa.</li>
                 <li><strong>Lo dices con tus palabras.</strong> Al final explicas la idea a tu manera. Eso, y no una nota, es lo que cuenta.</li>
                 <li><strong>Tu perfil se ajusta, y tú lo puedes discutir.</strong> Con lo que haces, el tutor arma una hipótesis sobre cómo aprendes. Siempre puedes verla, cuestionarla o borrarla.</li>
+                <li><strong>La ayuda va bajando.</strong> Cuando el tutor cree que ya puedes, te da menos y te lo dice. Si la necesitas, la pides. La meta es que cada vez lo necesites menos.</li>
               </ol>
             </section>
 

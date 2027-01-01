@@ -6,36 +6,32 @@ const fs = require('fs');
 const path = require('path');
 const { inyectar, cargar } = require('./_dobles');
 const R = path.join(__dirname, '../..'), S = 'logodemocracy-api/src/services/rf/';
-const V = require(path.join(R, S, 'viaje/problemas')), M = require(path.join(R, S, 'viaje/motor')), L = require(path.join(R, S, 'viaje/lectura'));
+const C = require(path.join(R, S, 'viaje/todo')), V = C.viaje(1), M = require(path.join(R, S, 'viaje/motor')), L = require(path.join(R, S, 'viaje/lectura'));
 const H = require(path.join(R, S, 'viajeHypothesis')), motor = require(path.join(R, S, 'hypothesisEngine'));
 
-// Una solución de cada problema, encontrada por fuerza bruta: nada se da por bueno a mano.
-function salidas(p) {
-  const n = p.o.length, out = [];
-  if (p.tipo === 'uno') return p.o.map((_, i) => i).filter(i => V.revisar(p, i).ok);
-  if (p.tipo === 'ordena') { (function f(a) { if (a.length === n) { if (V.revisar(p, a).ok) out.push(a); return; } for (let i = 0; i < n; i++) if (!a.includes(i)) f(a.concat(i)); })([]); return out; }
-  for (let m = 0; m < 1 << n; m++) { const r = p.o.map((_, i) => m >> i & 1), k = r.reduce((a, b) => a + b);
-    if (p.tipo === 'grupos' && !p.g.every(g => r.slice(g[1], g[2]).reduce((a, b) => a + b) === 1)) continue;
-    if (p.tipo === 'elige' && k !== p.k) continue;
-    if (V.revisar(p, r).ok) out.push(r); }
-  return out;
-}
 const mala = p => p.tipo === 'uno' ? p.o.findIndex((_, i) => i !== p.ok) : p.tipo === 'separa' ? p.ok.map((v, i) => i < 2 ? 1 - v : v) : null;
 function evidencia(fn) {
   return V.P.map((p, i) => ({ _id: 'e' + i, kind: 'viaje_problema', source: 'viaje', judge: 'regla', createdAt: new Date(Date.UTC(2027, 0, 1, 0, i)),
     observation: Object.assign({ viaje: 1, id: p.id, n: p.n, primera: null, ok: true, okFinal: true, pistas: 0, pistasTot: 0, apuesta: 1, intentos: 1, seg: 40, min: 1 }, fn(p)) }));
 }
 
-test('hay 25 problemas, cinco por nivel, y cada uno tiene una única salida', () => {
+test('todos los viajes pasan la revisión: una sola salida, cinco niveles por capítulo y cada error explicado', () => {
+  assert.ok(C.lista().length >= 2);
+  C.lista().forEach(v => assert.deepEqual(C.validar(v), [], v.id));
   assert.equal(V.P.length, 25);
-  for (let n = 1; n <= 5; n++) assert.equal(V.P.filter(p => p.n === n).length, 5);
-  V.P.forEach(p => assert.equal(salidas(p).length, 1, p.id));
 });
-test('el navegador y el servidor usan los mismos problemas, motor y lectura', () => {
-  ['problemas', 'motor', 'lectura'].forEach(f => assert.equal(fs.readFileSync(path.join(R, 'assets/js/viaje', f + '.js'), 'utf8'), fs.readFileSync(path.join(R, S, 'viaje', f + '.js'), 'utf8'), f));
+test('la revisión rechaza un viaje mal hecho', () => {
+  const malo = Object.assign({}, V, { id: 'malo', P: V.P.map(p => p.id === '1a' ? Object.assign({}, p, { ok: 1 }) : p.id === '1e' ? Object.assign({}, p, { r: p.r.slice(0, 1) }) : p) });
+  const x = C.validar(malo); assert.ok(x.some(t => /1a no explica cada error/.test(t))); assert.ok(x.some(t => /1e tiene \d+ salidas/.test(t)));
 });
-test('cada error de los niveles 3 y 4 dice qué revela', () => {
-  V.P.filter(p => p.n === 3 || p.n === 4).forEach(p => { assert.equal(p.err.length, p.o.length, p.id); p.err.forEach((e, i) => assert.equal(e === 0, i === p.ok, p.id + ' ' + i)); });
+test('la pantalla y el motor no saben de ninguna historia', () => {
+  const js = fs.readFileSync(path.join(R, 'assets/js/viaje/viaje.js'), 'utf8') + ['motor', 'contenido', 'lectura'].map(f => fs.readFileSync(path.join(R, S, 'viaje', f + '.js'), 'utf8')).join('');
+  C.lista().flatMap(v => v.capitulos).filter(c => c.t !== 'Ítaca').forEach(c => assert.ok(!js.includes(c.t), c.t));   // Ítaca es el mundo de todos los viajes
+  Object.keys(C.habilidades).forEach(h => assert.ok(!js.includes("'" + h + "'"), h));
+});
+test('el navegador y el servidor usan los mismos archivos', () => {
+  const O = path.join(R, S, 'viaje'), lista = ['contenido.js', 'motor.js', 'lectura.js'].concat(...['habilidades', 'viajes'].map(d => fs.readdirSync(path.join(O, d)).map(f => d + '/' + f)));
+  lista.forEach(f => ['assets', 'public/assets'].forEach(d => assert.equal(fs.readFileSync(path.join(R, d, 'js/viaje', f), 'utf8'), fs.readFileSync(path.join(O, f), 'utf8'), d + ' ' + f)));
 });
 test('con pocos problemas el Rey no afirma nada', () => {
   let e = M.crear(4); V.P.slice(0, 7).forEach(p => { e = M.registrar(e, { id: p.id, n: p.n, ok: true, okFinal: true, intentos: 1, apuesta: 1, seg: 30, min: 1 }); });
@@ -73,12 +69,80 @@ test('si jura y falla, no se le dice que va parejo aunque el promedio lo parezca
   const c = hs.find(h => h.key === 'examinar:confianza');
   assert.equal(c.calibra, 'confiado'); assert.match(c.afirmacion, /juraste y no era/); assert.doesNotMatch(c.afirmacion, /parejos/);
 });
+test('no se adelanta nada antes de terminar el viaje', () => {
+  const todo = evidencia(p => p.n === 4 ? { ok: false, primera: mala(p) } : {});
+  const ver = e => motor.build(e, {}).hipotesis.filter(h => h.ambito === 'examen').length;
+  assert.equal(ver(todo.slice(0, 24)), 0); assert.ok(ver(todo) > 3);
+  assert.ok(ver(todo.slice(1)) > 3, 'borrar una evidencia recalcula, no borra el perfil');
+  const js = fs.readFileSync(path.join(R, 'assets/js/viaje/viaje.js'), 'utf8');
+  assert.match(js, /dice\(K\.entre\)/); assert.match(js, /!S\.fin\?/);
+});
+test('la palabra de la persona queda a la vista, pero no mueve lo medido', () => {
+  const e = evidencia(p => p.n > 3 ? { ok: false, primera: mala(p) } : {});
+  const con = eco => motor.build(e.concat([{ _id: 'eco', kind: 'viaje_palabra', source: 'viaje', createdAt: new Date(Date.UTC(2027, 0, 2)), observation: { viaje: 1, eco } }]), {}).hipotesis.find(h => h.key === 'examinar:nivel');
+  const [a, b, c] = [0, 1, 2].map(con);
+  assert.equal(a.nivel, b.nivel); assert.equal(b.nivel, c.nivel); assert.equal(a.afirmacion, c.afirmacion);
+  assert.match(b.porque.join(' '), /que puedes más/); assert.match(c.porque.join(' '), /te queda grande/);
+});
+test('solo lo que usa el viaje entero queda sostenido', () => {
+  const hs = motor.build(evidencia(p => p.n >= 3 ? { ok: false, primera: mala(p) } : {}), {}).hipotesis.filter(h => h.ambito === 'examen');
+  hs.forEach(h => assert.equal(h.estado, ['examinar:nivel', 'examinar:confianza'].includes(h.key) ? 'sostenida' : 'inicial', h.key));
+});
 test('el tutor lo usa, y deja de usarlo si la persona lo cuestiona', () => {
   const hs = motor.build(evidencia(p => p.n <= 2 ? {} : { ok: false, primera: mala(p), okFinal: false, apuesta: 2 }), {}).hipotesis.filter(h => h.ambito === 'examen');
   const t = H.paraTutor(hs);
   assert.ok(t.examen_nivel >= 1 && t.examen_nivel <= 3); assert.equal(t.examen_confianza, 'confiado');
   const no = H.paraTutor(hs.map(h => Object.assign({}, h, { estado: 'cuestionada' })));
-  assert.deepEqual(no, { examen_nivel: null, examen_confianza: null });
+  assert.deepEqual(no, { examen_nivel: null, examen_confianza: null, estructura_nivel: null });
+});
+
+// ── El segundo viaje: otra historia, otra habilidad, el mismo motor ──
+const T2 = C.viaje(2);
+function segundo(fn, previo) {
+  return C.secuencia(T2, previo || { nivel: 3 }).map((p, i) => ({ _id: 's' + i, kind: 'viaje_problema', source: 'viaje', judge: 'regla', createdAt: new Date(Date.UTC(2027, 1, 1, 0, i)),
+    observation: Object.assign({ viaje: 2, id: p.id, n: p.n, primera: null, ok: true, okFinal: true, pistas: 0, pistasTot: 0, apuesta: 1, intentos: 1, seg: 40, min: 1 }, fn ? fn(p) : {}) }));
+}
+test('dos trampas vuelven, en el borde de la persona, y no se anuncian', () => {
+  const de = n => C.secuencia(T2, { nivel: n }).filter(p => p.hab).map(p => p.n).sort();
+  assert.deepEqual([1, 2, 3, 4, 5].map(de), [[1, 2], [2, 3], [3, 4], [4, 5], [4, 5]]);
+  assert.equal(C.secuencia(T2, null).length, 17); assert.equal(C.secuencia(V, null).length, 25);
+});
+test('el perfil separa las habilidades y dice si lo que costaba ya no cuesta', () => {
+  const uno = evidencia(p => p.n >= 3 ? { ok: false, primera: mala(p), pistasTot: 1 } : {}), hs = motor.build(uno.concat(segundo()), {}).hipotesis.filter(h => h.ambito === 'examen');
+  const de = k => hs.find(h => h.key === k);
+  assert.equal(de('examinar:nivel').nivel, motor.build(uno, {}).hipotesis.find(h => h.key === 'examinar:nivel').nivel, 'el segundo viaje no cambia la medida del primero');
+  assert.ok(de('estructurar:nivel').nivel >= 4); assert.equal(de('estructurar:nivel').estado, 'inicial', 'es un viaje corto');
+  assert.match(de('examinar:vuelta').afirmacion, /Las viste sin ayuda/); assert.equal(de('examinar:vuelta').habilidad, 'examinar');
+  assert.equal(new Set(hs.map(h => h.key)).size, hs.length);
+});
+test('las trampas que vuelven no mueven el nivel de la habilidad nueva', () => {
+  const nivel = e => JSON.stringify(H.rehacer(e, 2).est.solo);
+  assert.equal(nivel(segundo()), nivel(segundo(p => p.hab ? { ok: false } : {})));
+});
+test('la zona se mueve cuando la misma trampa deja de necesitar ayuda', () => {
+  const l = L.leer(H.rehacer(evidencia(p => p.n === 3 && p.c === 0 ? { ok: false, okFinal: true, primera: mala(p) } : {})).est, V);
+  assert.match(l.cartas.find(c => c.id === 'movio').porque[0], /Una sola pregunta.*volvió 4 veces/);
+});
+test('la forma de ayuda que sirve se aprende de lo que hizo, y llega a «Cómo abordas un contenido»', () => {
+  const e = evidencia(p => p.n === 4 ? { ok: false, okFinal: true, primera: mala(p), pistasTot: 2, forma: 'analogia' } : {}), r = motor.build(e, {});
+  assert.match(r.hipotesis.find(h => h.key === 'examinar:ayuda').afirmacion, /una comparación/);
+  const f = r.hipotesis.find(h => h.key === 'forma:entrada_al_contenido'); assert.match(f.porque.join(' '), /En los viajes, de 5 veces/); assert.match(f.afirmacion, /compar/);
+});
+test('el Rey recuerda algo que de verdad pasó', () => {
+  const e = H.rehacer(evidencia(p => p.id === '4c' ? { ok: false, okFinal: true, primera: mala(p) } : {})).est;
+  assert.match(L.recuerdo(e, V), /«Por qué se quedan».*no te fuiste/); assert.doesNotMatch(L.recuerdo(null, null), /undefined/);
+});
+
+// ── El sistema vivo (Gobernar Ítaca): preparado, todavía sin pantalla ──
+const SV = require(path.join(R, S, 'viaje/sistema')), I = require(path.join(R, S, 'viaje/sistemas/itaca'));
+test('Ítaca tiene vueltas, nadie la sostiene repitiendo una decisión, y existe un camino', () => {
+  assert.deepEqual(SV.validar(I), []); assert.equal(SV.vueltas(I).length, 5);
+  assert.ok(SV.validar(Object.assign({}, I, { lazos: [] })).some(t => /no tiene vueltas/.test(t)));
+});
+test('se mide cómo pensó: qué previó donde no buscaba y si corrigió', () => {
+  let e = SV.crear(I); e = SV.avanzar(I, e, 'pozo', { agua: 'sube', energia: 'sube' }); e = SV.avanzar(I, e, 'telar', { energia: 'sube', trabajo: 'baja' });
+  const r = SV.leer(e); assert.deepEqual([r.previo, r.previoBien, r.otros, r.otrosBien, r.sorpresas, r.corrigio], [4, 3, 2, 1, 1, 1]);
+  assert.deepEqual(SV.avanzar(I, SV.crear(I), 'pozo'), SV.avanzar(I, SV.crear(I), 'pozo'));
 });
 
 // ── El servidor corrige: no confía en lo que diga el navegador ──
@@ -95,9 +159,9 @@ function conControlador(fn) {
 }
 test('el servidor corrige por su cuenta, guarda una vez y devuelve el viaje en orden', () => conControlador(async (pide, base) => {
   const p = V.P.find(x => x.tipo === 'uno'), q = V.P.find(x => x.tipo === 'ordena');
-  let r = await pide('recordViaje', { tipo: 'problema', id: p.id, primera: mala(p), final: p.ok, ok: true, apuesta: 9, seg: -4, pistas: 7 });
+  let r = await pide('recordViaje', { tipo: 'problema', id: p.id, primera: mala(p), final: p.ok, ok: true, apuesta: 9, seg: -4, pistas: 7, forma: 'inventada' });
   assert.equal(r.code, 200); const o = base[0].observation;
-  assert.deepEqual([o.ok, o.okFinal, o.apuesta, o.seg, o.pistas], [false, true, 2, 0, 2]);
+  assert.deepEqual([o.ok, o.okFinal, o.apuesta, o.seg, o.pistas, o.forma], [false, true, 2, 0, 3, null]);
   r = await pide('recordViaje', { tipo: 'problema', id: p.id, primera: p.ok, final: p.ok });
   assert.equal(r.body.repetida, true); assert.equal(base.length, 1);
   assert.equal((await pide('recordViaje', { tipo: 'problema', id: q.id, primera: [0, 0, 0, 0] })).code, 400);
@@ -106,6 +170,11 @@ test('el servidor corrige por su cuenta, guarda una vez y devuelve el viaje en o
   assert.equal((await pide('recordViaje', { tipo: 'palabra', eco: '1' })).code, 400);
   await pide('recordViaje', { tipo: 'problema', id: q.id, salto: true });
   await pide('recordViaje', { tipo: 'palabra', eco: 1 });
+  assert.equal((await pide('recordViaje', { viaje: 9, tipo: 'problema', id: p.id, primera: 0 })).code, 400);
+  assert.equal((await pide('recordViaje', { viaje: 2, tipo: 'problema', id: p.id, primera: 0 })).code, 400);
+  await pide('recordViaje', { viaje: 2, tipo: 'problema', id: 'v1', primera: 1, final: 1, forma: 'ejemplo' });
+  assert.equal(base[3].observation.viaje, 2); assert.equal(base[3].observation.ok, true); assert.equal(base[3].observation.forma, 'ejemplo');
   r = await pide('getViaje');
   assert.deepEqual(r.body.hechos.map(x => x.id), [p.id, q.id]); assert.equal(r.body.eco, 1);
+  assert.deepEqual(r.body.viajes.map(x => [x.viaje, x.hechos.length]), [[1, 2], [2, 1]]);
 }));

@@ -224,6 +224,12 @@
       inner + '</section>';
   }
 
+  function porHabilidad(lista) {
+    var g = [], por = {};
+    lista.forEach(function (h) { var k = h.habilidad || 'examinar'; if (!por[k]) { por[k] = []; g.push(k); } por[k].push(h); });
+    return g.map(function (k) { return '<h4 class="rf-hip-h3" data-i18n-partes>' + frases(por[k][0].habilidad_nombre || 'Cómo examinas las ideas') + '</h4>' + por[k].map(hypothesisCard).join(''); }).join('');
+  }
+
   function renderPerfil(root) {
     var d = state.data;
     var hip = d.hipotesis || [];
@@ -258,11 +264,11 @@
 
     // «El rey sin reino»: cómo examina la persona lo que otros dan por hecho.
     html += '<section class="rf-hip-section rf-step-section" id="rf-examen" data-modulo="viaje">' +
-      '<h3 class="rf-hip-h3">Cómo examinas las ideas</h3>' +
+      '<h3 class="rf-hip-h3">Lo que muestran tus viajes</h3>' +
       (examen.length
-        ? '<p>Viene de tu viaje en la nave Ulises. El tutor lo usa para elegir qué preguntarte; si algo no te representa, dilo y deja de usarlo.</p>' + examen.map(hypothesisCard).join('') +
+        ? '<p>Viene de tu viaje en la nave Ulises. El tutor lo usa para elegir qué preguntarte; si algo no te representa, dilo y deja de usarlo.</p>' + porHabilidad(examen) +
           '<div class="rf-hip-actions"><a class="rf2-btn" href="/pages/viaje.html">Volver al viaje</a></div>'
-        : '<p class="rf-hip-small">Aparece cuando resuelves al menos ocho problemas de «El rey sin reino», un viaje de cinco capítulos.</p>' +
+        : '<p class="rf-hip-small">Aparece al terminar «El rey sin reino», un viaje de cinco capítulos. Antes no, porque saberlo cambiaría cómo juegas.</p>' +
           '<div class="rf-hip-actions"><a class="rf2-btn" href="/pages/viaje.html">Ir al viaje</a></div>') +
     '</section>';
 
@@ -321,7 +327,12 @@
     var hechos = mt && mt.hechos ? mt.hechos.length : null;
     var titulo, texto, botones;
 
-    if (!data && hechos === null) {
+    var d = data && data.desafio;
+    if (d && /^\/pages\/[a-z-]+\.html(#|$)/.test(d.enlace || '')) {   // algo justo a su alcance (zona.js)
+      titulo = esc(d.titulo);
+      texto = frases(d.texto);
+      botones = '<a class="rf2-btn rf2-btn--primary" href="' + esc(d.enlace) + '">' + esc(d.boton) + ' →</a><button class="rf2-btn" data-rf-nav="perfil-aprendizaje">Ver mi perfil</button>';
+    } else if (!data && hechos === null) {
       titulo = 'Por dónde seguir';
       texto = 'Lee un texto en la Academia y conversa con el tutor, o revisa tu perfil de aprendizaje.';
       botones = '<a class="rf2-btn rf2-btn--primary" href="' + ACADEMIA_URL + '">Ir a la Academia →</a><button class="rf2-btn" data-rf-nav="perfil-aprendizaje">Ver mi perfil</button>';
@@ -340,7 +351,7 @@
     }
     el.innerHTML = '<div class="rf-next-label">Tu siguiente paso</div>' +
       '<div class="rf-next-title">' + titulo + '</div>' +
-      '<p class="rf-next-text">' + texto + '</p>' +
+      '<p class="rf-next-text" data-i18n-partes>' + texto + '</p>' +
       '<div class="rf2-actions">' + botones + '</div>';
   }
 

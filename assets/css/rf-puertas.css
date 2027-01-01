@@ -39,7 +39,7 @@ body[data-banda="rf"] #viewContent :is(.rf2-link, .rf-hip-link) { min-height: 44
 
 /* ---- Tu siguiente paso: la acción principal de la página ---- */
 body[data-banda="rf"] #viewContent .rf-next { margin: 0 0 8px; padding: 26px 28px 28px; border: 0; background: var(--ld-cobalto); }
-body[data-banda="rf"] #viewContent .rf-next :is(.rf-next-label, .rf-next-title, .rf-next-text, .mt-hint) { color: var(--ld-blanco) !important; }
+body[data-banda="rf"] #viewContent .rf-next :is(.rf-next-label, .rf-next-title, .rf-next-text, .rf-next-text span, .mt-hint) { color: var(--ld-blanco) !important; }
 body[data-banda="rf"] #viewContent .rf-next-title { margin: 4px 0 8px; font: 800 clamp(24px, 3.4vw, 32px)/1.1 var(--ld-ti); letter-spacing: -.02em; }
 body[data-banda="rf"] #viewContent .rf-next-text { font-size: 17px; line-height: 1.5; }
 body[data-banda="rf"] #viewContent .rf-next .rf2-btn { border-color: var(--ld-blanco) !important; color: var(--ld-blanco) !important; }

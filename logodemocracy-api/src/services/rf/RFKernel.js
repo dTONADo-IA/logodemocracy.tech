@@ -88,12 +88,18 @@ function extractVerdict(text) {
   return { text: text.replace(VERDICT_RE, '').trim(), verdict: verdict };
 }
 
+const PARTIDA = {
+  0: 'Te dejé intentarlo sin pistas, porque las últimas veces te bastó con muy poca ayuda.',
+  1: 'Te di una orientación y una pista, no la respuesta completa, para que puedas intentarlo tú primero.',
+  2: 'Partí con más apoyo, porque la última vez una pista no bastó.'
+};
+
 // "Por qué te respondí así" — explicación determinista para la persona.
 function explainAdaptation(rf, pedagogy) {
   if (!rf.mode) return null;
   const partes = [];
   const modoTexto = {
-    pregunta: 'Te di una orientación y una pista, no la respuesta completa, para que puedas intentarlo tú primero.',
+    pregunta: PARTIDA[rf.peldano] || PARTIDA[1],
     pista: 'Te di solo una pista, como pediste.',
     apoyo: 'Te di el tipo de apoyo que pediste, sin resolverlo todo.',
     seguimiento: 'Respondí tu duda concreta sin resolver por ti la idea completa.',
@@ -159,8 +165,9 @@ const RFKernel = {
     }
 
     // 3. Hipótesis vigente → pedagogía para esta respuesta.
+    // En todos los módulos: la ayuda sale de la zona de la persona.
     let pedagogy = hypothesisEngine.pedagogyFor(null, null);
-    if ((academia || ctx.enClio || ctx.enPrincipia) && owner) {
+    if (owner) {
       try {
         const evidence = await evidenceRecorder.load(owner);
         pedagogy = hypothesisEngine.pedagogyFor(hypothesisEngine.build(evidence), doc.documentId);
@@ -168,6 +175,10 @@ const RFKernel = {
         console.error('[RF KERNEL] No se pudo calcular la hipótesis:', error.message);
       }
     }
+
+    // Una pregunta nueva parte con la menor ayuda que le sirve (zona.js). Las demás las pide la persona.
+    if (rf.mode === 'pregunta') rf.peldano = pedagogy.partida.peldano;
+    const nivelAyuda = rf.mode === 'pregunta' ? rf.peldano : LEVEL_BY_MODE[rf.mode];
 
     // 4. Estado de la conversación (solo eventos declarados).
     const detectedEvents = EventDetector.detect({
@@ -222,7 +233,7 @@ const RFKernel = {
           kind: 'tutor_interaccion',
           judge: 'regla',
           context: evContext,
-          help_level: LEVEL_BY_MODE[rf.mode],
+          help_level: nivelAyuda,
           help_type: rf.help_type,
           observation: {
             mode: rf.mode,
@@ -248,8 +259,9 @@ const RFKernel = {
       rf: rf.mode === 'clio' ? { mode: 'clio', adaptacion: explainAdaptation(rf, pedagogy) } : rf.mode ? {
         mode: rf.mode,
         episode_id: rf.episode_id,
-        help_level: LEVEL_BY_MODE[rf.mode],
+        help_level: nivelAyuda,
         verdict: verdict,
+        aviso: rf.peldano === 0 ? 'Esta vez te doy menos ayuda, porque creo que ya puedes. Si la necesitas, pídela.' : null,
         adaptacion: explainAdaptation(rf, pedagogy),
         rule_version: hypothesisEngine.RULE_VERSION
       } : null

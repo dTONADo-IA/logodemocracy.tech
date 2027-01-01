@@ -1130,6 +1130,8 @@ function renderSpeechText(content, messageIndex) {
                       <div style="font-size:.74rem;font-weight:600;margin-bottom:6px;opacity:.95;">
                         ${escapeHtml(VERDICT_LABELS[m.rf.verdict] || '')}
                       </div>` : ''}
+                    ${isAssistant && m.rf && m.rf.aviso ? `
+                      <div style="font-size:.95em;font-weight:600;margin-bottom:8px;">${escapeHtml(m.rf.aviso)}</div>` : ''}
                     <div>${messageContent}</div>
                     ${speechControls}
                     ${isAssistant && m.rf && m.rf.adaptacion ? `

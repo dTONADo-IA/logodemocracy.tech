@@ -33,6 +33,7 @@ body{margin:0;background:var(--ld-bg);color:var(--ld-text);font:400 17px/1.55 va
 .vj .cita,.vj .caja,.vj .hip div,.vj .datos li.mal{color:var(--ld-tinta)}
 .vj .cita{display:grid;gap:3px;padding:12px 14px;font-size:19px;background:var(--ld-celeste)}.vj .cita span:nth-child(2){font-size:16px}
 .vj .caja{padding:15px 16px;display:grid;gap:9px;background:var(--ld-celeste)}.vj .caja.bien{background:var(--ld-amarillo)}.vj .caja.mal{background:#ffd9cc}#pan .caja .quien{color:var(--ld-cobalto)}
+.vj .caja.dato{background:#cbb8ff;gap:12px;padding:20px 18px}#pan .caja.dato h2{font-size:27px}
 .vj .hip{display:grid;grid-template-columns:1fr 1fr;gap:9px}.vj .hip div{background:#cbb8ff;padding:11px;text-align:center;line-height:1.3;font-weight:600}
 .vj .datos{display:grid;margin:0;padding:0;list-style:none;border:2px solid var(--linea)}.vj .datos li{padding:10px 14px;line-height:1.4}.vj .datos li+li{border-top:2px solid var(--linea)}.vj .datos li.mal{background:#ffd9cc}.vj .datos li.mal::after{content:" No se cumple.";font-weight:600}
 .vj .sep{display:grid;gap:8px;padding:11px 12px;background:var(--ld-surface)}#pan .sep .dos button{padding:9px;min-height:46px;font-size:17px}
