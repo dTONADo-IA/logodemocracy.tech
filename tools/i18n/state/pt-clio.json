@@ -123,6 +123,14 @@
 "por": "claude",
 "status": "ok"
 },
+"Administra los hospitales públicos.": {
+"por": "claude",
+"status": "ok"
+},
+"Agencia de Acceso a la Información Pública": {
+"por": "claude",
+"status": "ok"
+},
 "Agregarla a mi puzzle": {
 "por": "claude",
 "status": "ok"
@@ -316,6 +324,10 @@
 "status": "ok"
 },
 "Atrás": {
+"por": "claude",
+"status": "ok"
+},
+"Autoridad independiente que evalúa el gasto público.": {
 "por": "claude",
 "status": "ok"
 },
@@ -703,6 +715,70 @@
 "por": "claude",
 "status": "ok"
 },
+"Centro de estudios de Cáritas sobre la pobreza y la exclusión.": {
+"por": "claude",
+"status": "ok"
+},
+"Centro de estudios de economía y políticas públicas.": {
+"por": "claude",
+"status": "ok"
+},
+"Centro de estudios de economía, financiado por grandes empresas y el Banco de España.": {
+"por": "claude",
+"status": "ok"
+},
+"Centro de estudios de impuestos y gasto público.": {
+"por": "claude",
+"status": "ok"
+},
+"Centro de estudios de las cajas de ahorros.": {
+"por": "claude",
+"status": "ok"
+},
+"Centro de estudios de los bancos. Compáralo con uno de otra mirada.": {
+"por": "claude",
+"status": "ok"
+},
+"Centro de estudios de política internacional.": {
+"por": "claude",
+"status": "ok"
+},
+"Centro de estudios de políticas públicas.": {
+"por": "claude",
+"status": "ok"
+},
+"Centro de estudios financiado por empresas. Compáralo con uno de otra mirada.": {
+"por": "claude",
+"status": "ok"
+},
+"Centro de estudios que calcula su propia inflación.": {
+"por": "claude",
+"status": "ok"
+},
+"Centro de estudios sobre las escuelas.": {
+"por": "claude",
+"status": "ok"
+},
+"Centro de estudios sobre seguridad y conflicto, creado por empresarios.": {
+"por": "claude",
+"status": "ok"
+},
+"Centro de estudios sociales. Hace encuestas y estudios propios.": {
+"por": "claude",
+"status": "ok"
+},
+"Centro de investigación en salud y biología.": {
+"por": "claude",
+"status": "ok"
+},
+"Centro público de investigación en salud.": {
+"por": "claude",
+"status": "ok"
+},
+"Centro que estudia el campo y el agronegocio. También defiende una causa.": {
+"por": "claude",
+"status": "ok"
+},
 "Centro que estudia las políticas de salud.": {
 "por": "claude",
 "status": "ok"
@@ -835,6 +911,14 @@
 "por": "claude",
 "status": "ok"
 },
+"Cobra los impuestos y controla las aduanas.": {
+"por": "claude",
+"status": "ok"
+},
+"Cobra los impuestos.": {
+"por": "claude",
+"status": "ok"
+},
 "Coincidencia": {
 "round": 1,
 "status": "ok"
@@ -916,6 +1000,18 @@
 "status": "ok"
 },
 "Comparé las fechas y los nombres. Hechos con fecha:": {
+"por": "claude",
+"status": "ok"
+},
+"Compras Estatales, ministerios, Tribunal de Cuentas y Parlamento": {
+"por": "claude",
+"status": "ok"
+},
+"Compras del Estado, Ministerio de Economía, El Peruano, Contraloría y Congreso": {
+"por": "claude",
+"status": "ok"
+},
+"Compras públicas, Ministerio de Economía, Registro Oficial, Contraloría y Asamblea": {
 "por": "claude",
 "status": "ok"
 },
@@ -1019,7 +1115,15 @@
 "por": "claude",
 "status": "ok"
 },
+"Conocida por su Observatorio de la Deuda Social, que mide la pobreza.": {
+"por": "claude",
+"status": "ok"
+},
 "Construye y mantiene las carreteras federales.": {
+"por": "claude",
+"status": "ok"
+},
+"Construye y mantiene las carreteras nacionales.": {
 "por": "claude",
 "status": "ok"
 },
@@ -1043,6 +1147,10 @@
 "por": "claude",
 "status": "ok"
 },
+"Controla a los bancos y a los seguros.": {
+"por": "claude",
+"status": "ok"
+},
 "Controla a los tribunales y publica sus estadísticas.": {
 "por": "claude",
 "status": "ok"
@@ -1051,11 +1159,63 @@
 "por": "claude",
 "status": "ok"
 },
+"Controla el tránsito y el transporte.": {
+"por": "claude",
+"status": "ok"
+},
+"Controla la entrada, la salida y las residencias.": {
+"por": "claude",
+"status": "ok"
+},
+"Controla la extracción de petróleo y gas.": {
+"por": "claude",
+"status": "ok"
+},
+"Controla la luz, el agua y los combustibles.": {
+"por": "claude",
+"status": "ok"
+},
+"Controla las carreteras, los puertos y los aeropuertos concesionados.": {
+"por": "claude",
+"status": "ok"
+},
+"Controla las declaraciones de bienes y la ética de los funcionarios.": {
+"por": "claude",
+"status": "ok"
+},
+"Controla los alimentos, los animales y los agroquímicos.": {
+"por": "claude",
+"status": "ok"
+},
+"Controla los alimentos.": {
+"por": "claude",
+"status": "ok"
+},
+"Controla los cultivos, las semillas y los agroquímicos.": {
+"por": "claude",
+"status": "ok"
+},
 "Controla los medicamentos y los alimentos.": {
 "por": "claude",
 "status": "ok"
 },
+"Controla los medicamentos.": {
+"por": "claude",
+"status": "ok"
+},
+"Controla por dentro a los organismos del Gobierno.": {
+"por": "claude",
+"status": "ok"
+},
 "Controla por dentro al Gobierno federal y sanciona a empresas.": {
+"por": "claude",
+"status": "ok"
+},
+"Controlaba a las empresas de electricidad. En 2026 se unió con Enargas en un solo ente, el ENRGE.": {
+"por": "claude",
+"status": "ok"
+},
+"Controlaba a las empresas de gas. En 2026 se unió con el ENRE en un solo ente, el ENRGE.": {
 "por": "claude",
 "status": "ok"
 },
@@ -1139,6 +1299,10 @@
 "por": "claude",
 "status": "ok"
 },
+"Cuenta las investigaciones y las acusaciones de los fiscales.": {
+"por": "claude",
+"status": "ok"
+},
 "Cuesta": {
 "por": "claude",
 "status": "ok"
@@ -1148,6 +1312,10 @@
 "status": "ok"
 },
 "Cuida las áreas protegidas.": {
+"por": "claude",
+"status": "ok"
+},
+"Cuida los bosques y la fauna.": {
 "por": "claude",
 "status": "ok"
 },
@@ -1439,6 +1607,10 @@
 "por": "claude",
 "status": "ok"
 },
+"Dice en qué gasta el Gobierno nacional.": {
+"por": "claude",
+"status": "ok"
+},
 "Dice que falta algo que sí está": {
 "por": "claude",
 "status": "ok"
@@ -1463,7 +1635,75 @@
 "por": "claude",
 "status": "ok"
 },
+"Dirige carreteras, obras públicas y transporte.": {
+"por": "claude",
+"status": "ok"
+},
+"Dirige carreteras, trenes, puertos y aeropuertos.": {
+"por": "claude",
+"status": "ok"
+},
+"Dirige la policía y la seguridad.": {
+"por": "claude",
+"status": "ok"
+},
+"Dirige la policía, las cárceles y el tráfico, y publica las cifras de delitos.": {
+"por": "claude",
+"status": "ok"
+},
+"Dirige la política cultural.": {
+"por": "claude",
+"status": "ok"
+},
+"Dirige la política de ambiente, agua y energía.": {
+"por": "claude",
+"status": "ok"
+},
+"Dirige la política de ambiente, minas y energía. Desde 2025 es un solo ministerio.": {
+"por": "claude",
+"status": "ok"
+},
+"Dirige la política de ambiente.": {
+"por": "claude",
+"status": "ok"
+},
+"Dirige la política de educación.": {
+"por": "claude",
+"status": "ok"
+},
+"Dirige la política de empleo y fiscaliza a los empleadores.": {
+"por": "claude",
+"status": "ok"
+},
+"Dirige la política de empleo y la Inspección de Trabajo.": {
+"por": "claude",
+"status": "ok"
+},
+"Dirige la política de minas y energía.": {
+"por": "claude",
+"status": "ok"
+},
+"Dirige la política de pensiones y migraciones.": {
+"por": "claude",
+"status": "ok"
+},
+"Dirige la política de vivienda.": {
+"por": "claude",
+"status": "ok"
+},
 "Dirige la salud pública, que en Brasil se llama SUS.": {
+"por": "claude",
+"status": "ok"
+},
+"Dirige la salud pública.": {
+"por": "claude",
+"status": "ok"
+},
+"Dirige las escuelas y los liceos públicos.": {
+"por": "claude",
+"status": "ok"
+},
+"Dirige las relaciones con otros países.": {
 "por": "claude",
 "status": "ok"
 },
@@ -1903,7 +2143,23 @@
 "por": "claude",
 "status": "ok"
 },
+"Empresa del Estado que entrega el agua.": {
+"por": "claude",
+"status": "ok"
+},
+"Empresa del Estado que entrega la luz.": {
+"por": "claude",
+"status": "ok"
+},
+"Empresa del Estado que refina y vende combustibles.": {
+"por": "claude",
+"status": "ok"
+},
 "Empresa o institución": {
+"por": "claude",
+"status": "ok"
+},
+"Empresa petrolera del Estado.": {
 "por": "claude",
 "status": "ok"
 },
@@ -1951,7 +2207,19 @@
 "por": "claude",
 "status": "ok"
 },
+"En prueba. Clío ya busca sola en la prensa, en los sitios oficiales y en el registro nacional de contrataciones de Paraguay. Todavía no consulta reuniones con autoridades, sanciones ni la historia de sus leyes.": {
+"por": "claude",
+"status": "ok"
+},
 "En prueba. Clío ya busca sola en la prensa, en los sitios oficiales y en el registro nacional de contratos de Brasil. Las fuentes vienen en portugués y así te las muestra. Todavía no consulta reuniones con autoridades ni sanciones.": {
+"por": "claude",
+"status": "ok"
+},
+"En prueba. Clío ya busca sola en la prensa, en los sitios oficiales y en el registro nacional de contratos de Colombia. Todavía no consulta reuniones con autoridades, sanciones ni la historia de sus leyes.": {
+"por": "claude",
+"status": "ok"
+},
+"En prueba. Clío ya busca sola en la prensa, en los sitios oficiales y en los centros de estudio de Venezuela. Muchos datos oficiales no se publican o no se pueden abrir: aquí la prensa y las organizaciones pesan más, y conviene comparar dos.": {
 "por": "claude",
 "status": "ok"
 },
@@ -2003,6 +2271,10 @@
 "por": "claude",
 "status": "ok"
 },
+"Encuesta de universidades que mide la pobreza y las condiciones de vida.": {
+"por": "claude",
+"status": "ok"
+},
 "Enfoques revisados: {0} de {1}": {
 "por": "claude",
 "status": "ok"
@@ -2040,6 +2312,14 @@
 "status": "ok"
 },
 "Entre una pieza y otra, elige cómo se relacionan.": {
+"por": "claude",
+"status": "ok"
+},
+"Entrega las ayudas sociales.": {
+"por": "claude",
+"status": "ok"
+},
+"Entrega los permisos de las minas y las fiscaliza.": {
 "por": "claude",
 "status": "ok"
 },
@@ -2208,6 +2488,10 @@
 "status": "ok"
 },
 "Eso no prueba que no se publicara nada: el buscador no tiene todas las noticias antiguas.": {
+"por": "claude",
+"status": "ok"
+},
+"Espacio Público, organización que ayuda a pedir información": {
 "por": "claude",
 "status": "ok"
 },
@@ -2411,6 +2695,18 @@
 "por": "claude",
 "status": "ok"
 },
+"Está a cargo de la limpieza de la cuenca Matanza-Riachuelo.": {
+"por": "claude",
+"status": "ok"
+},
+"Está a cargo de la política para los pueblos indígenas.": {
+"por": "claude",
+"status": "ok"
+},
+"Está a cargo de las cárceles.": {
+"por": "claude",
+"status": "ok"
+},
 "Está en un sitio oficial, se puede buscar y no pide tus datos.": {
 "por": "claude",
 "status": "ok"
@@ -2439,11 +2735,19 @@
 "por": "claude",
 "status": "ok"
 },
+"Evalúa los permisos ambientales de los proyectos.": {
+"por": "claude",
+"status": "ok"
+},
 "Evalúa tu trabajo, no a las personas del caso. Son cuatro cuadros:": {
 "por": "claude",
 "status": "ok"
 },
 "Evalúa tu trabajo, no a las personas del caso. Úsalo para mejorarlo antes de compartir.": {
+"por": "claude",
+"status": "ok"
+},
+"Fala.BR": {
 "por": "claude",
 "status": "ok"
 },
@@ -2475,11 +2779,27 @@
 "por": "claude",
 "status": "ok"
 },
+"Fiscaliza a las empresas de luz, agua, gas y aseo.": {
+"por": "claude",
+"status": "ok"
+},
+"Fiscaliza a las obras sociales y las prepagas.": {
+"por": "claude",
+"status": "ok"
+},
 "Fiscaliza a los seguros privados de salud.": {
 "por": "claude",
 "status": "ok"
 },
+"Fiscaliza a los seguros y a los centros de salud.": {
+"por": "claude",
+"status": "ok"
+},
 "Fiscaliza el ambiente y multa a las empresas.": {
+"por": "claude",
+"status": "ok"
+},
+"Fiscaliza la electricidad, los combustibles y las minas.": {
 "por": "claude",
 "status": "ok"
 },
@@ -2555,6 +2875,34 @@
 "por": "claude",
 "status": "ok"
 },
+"GOV.CO": {
+"por": "claude",
+"status": "ok"
+},
+"Gaceta Oficial, Banco Central, Transparencia Soberana, Contraloría y Asamblea": {
+"por": "claude",
+"status": "ok"
+},
+"Gobierno autonómico.": {
+"por": "claude",
+"status": "ok"
+},
+"Gobierno de la Ciudad.": {
+"por": "claude",
+"status": "ok"
+},
+"Gobierno de la ciudad.": {
+"por": "claude",
+"status": "ok"
+},
+"Gobierno de la provincia.": {
+"por": "claude",
+"status": "ok"
+},
+"Gobierno de la región.": {
+"por": "claude",
+"status": "ok"
+},
 "Gobierno del estado.": {
 "por": "claude",
 "status": "ok"
@@ -2575,6 +2923,10 @@
 "por": "claude",
 "status": "ok"
 },
+"Guarda las leyes y los decretos nacionales.": {
+"por": "claude",
+"status": "ok"
+},
 "Guarda las sanciones ambientales que quedaron firmes. Dice si hubo problemas antes.": {
 "por": "claude",
 "status": "ok"
@@ -2592,6 +2944,14 @@
 "status": "ok"
 },
 "Guardar y poner en mi puzzle": {
+"por": "claude",
+"status": "ok"
+},
+"Hace la encuesta ENCOVI, que mide la pobreza.": {
+"por": "claude",
+"status": "ok"
+},
+"Hace las encuestas de opinión del Estado.": {
 "por": "claude",
 "status": "ok"
 },
@@ -2715,7 +3075,23 @@
 "por": "claude",
 "status": "ok"
 },
+"Instituto público que investiga el agro.": {
+"por": "claude",
+"status": "ok"
+},
 "Instituto público que investiga en salud y produce vacunas.": {
+"por": "claude",
+"status": "ok"
+},
+"Instituto público que investiga la selva.": {
+"por": "claude",
+"status": "ok"
+},
+"Instituto que investiga la biodiversidad.": {
+"por": "claude",
+"status": "ok"
+},
+"Instituto que investiga los mares y las costas.": {
 "por": "claude",
 "status": "ok"
 },
@@ -2731,11 +3107,27 @@
 "por": "claude",
 "status": "ok"
 },
+"Investiga el lavado de dinero.": {
+"por": "claude",
+"status": "ok"
+},
 "Investiga el tema en general": {
 "round": 2,
 "status": "ok"
 },
 "Investiga los delitos en ese estado.": {
+"por": "claude",
+"status": "ok"
+},
+"Investiga los delitos y publica una memoria cada año.": {
+"por": "claude",
+"status": "ok"
+},
+"Investiga los delitos.": {
+"por": "claude",
+"status": "ok"
+},
+"Investiga y sanciona las faltas de los funcionarios.": {
 "por": "claude",
 "status": "ok"
 },
@@ -2825,6 +3217,10 @@
 },
 "Juntar las piezas y comprobarlas": {
 "round": 1,
+"status": "ok"
+},
+"Juzga los crímenes del conflicto armado.": {
+"por": "claude",
 "status": "ok"
 },
 "La Biblioteca del Congreso publica cómo votó cada senador en la sala.": {
@@ -3275,6 +3671,38 @@
 "por": "claude",
 "status": "ok"
 },
+"Ley Orgánica de Transparencia y Acceso a la Información Pública": {
+"por": "claude",
+"status": "ok"
+},
+"Ley de Acceso a la Información": {
+"por": "claude",
+"status": "ok"
+},
+"Ley de Acceso a la Información Pública": {
+"por": "claude",
+"status": "ok"
+},
+"Ley de Libre Acceso Ciudadano a la Información Pública": {
+"por": "claude",
+"status": "ok"
+},
+"Ley de Transparencia": {
+"por": "claude",
+"status": "ok"
+},
+"Ley de Transparencia y Acceso a la Información Pública": {
+"por": "claude",
+"status": "ok"
+},
+"Ley de Transparencia y Acceso a la Información de Interés Público": {
+"por": "claude",
+"status": "ok"
+},
+"Ley de Transparencia y derecho de petición": {
+"por": "claude",
+"status": "ok"
+},
 "Leyendo antes de opinar": {
 "round": 1,
 "status": "ok"
@@ -3320,6 +3748,10 @@
 "status": "ok"
 },
 "Llegó a votarse.": {
+"por": "claude",
+"status": "ok"
+},
+"Lleva el registro de las empresas que contratan con el Estado.": {
 "por": "claude",
 "status": "ok"
 },
@@ -3699,6 +4131,10 @@
 "por": "claude",
 "status": "ok"
 },
+"Maneja los impuestos y propone el presupuesto.": {
+"por": "claude",
+"status": "ok"
+},
 "Mapa de ideas": {
 "round": 2,
 "status": "ok"
@@ -3751,7 +4187,15 @@
 "por": "claude",
 "status": "ok"
 },
+"Mide el clima, los ríos y la calidad del aire.": {
+"por": "claude",
+"status": "ok"
+},
 "Mide el empleo, los precios, la población y otras cifras oficiales.": {
+"por": "claude",
+"status": "ok"
+},
+"Mide el empleo, los precios, la pobreza y la población.": {
 "por": "claude",
 "status": "ok"
 },
@@ -3776,6 +4220,14 @@
 "status": "ok"
 },
 "Migración y relaciones exteriores": {
+"por": "claude",
+"status": "ok"
+},
+"Ministerios, Contraloría, Ministerio Público, Tribunal Supremo y Asamblea": {
+"por": "claude",
+"status": "ok"
+},
+"Ministerios, Tribunal de Cuentas, Jutep, Ursea, Poder Judicial y Parlamento": {
 "por": "claude",
 "status": "ok"
 },
@@ -4335,6 +4787,10 @@
 "por": "claude",
 "status": "ok"
 },
+"Obliga a los organismos a entregar información pública.": {
+"por": "claude",
+"status": "ok"
+},
 "Ordena": {
 "por": "claude",
 "status": "ok"
@@ -4379,6 +4835,10 @@
 "por": "claude",
 "status": "ok"
 },
+"Organismo que financia y publica investigación.": {
+"por": "claude",
+"status": "ok"
+},
 "Organismos públicos": {
 "por": "claude",
 "status": "ok"
@@ -4387,7 +4847,19 @@
 "por": "claude",
 "status": "ok"
 },
+"Organismos que controlan, Contraloría, Defensoría del Pueblo, Fiscalía y Asamblea": {
+"por": "claude",
+"status": "ok"
+},
+"Organismos que controlan, Contraloría, Defensoría del Pueblo, fiscales y Congreso": {
+"por": "claude",
+"status": "ok"
+},
 "Organismos que controlan, Tribunal de Contas, Ministério Público y pedidos de información de los diputados": {
+"por": "claude",
+"status": "ok"
+},
+"Organismos que fiscalizan, Contraloría, Defensoría del Pueblo, fiscales y Congreso": {
 "por": "claude",
 "status": "ok"
 },
@@ -4399,11 +4871,19 @@
 "por": "claude",
 "status": "ok"
 },
+"Organiza las elecciones y publica sus resultados.": {
+"por": "claude",
+"status": "ok"
+},
 "Organización ambiental. Estudia y también defiende una causa.": {
 "por": "claude",
 "status": "ok"
 },
 "Organización católica que acompaña a los pueblos indígenas.": {
+"por": "claude",
+"status": "ok"
+},
+"Organización contra la desigualdad.": {
 "por": "claude",
 "status": "ok"
 },
@@ -4415,7 +4895,19 @@
 "por": "claude",
 "status": "ok"
 },
+"Organización por el derecho a la vivienda.": {
+"por": "claude",
+"status": "ok"
+},
+"Organización por la libertad de expresión y el acceso a la información.": {
+"por": "claude",
+"status": "ok"
+},
 "Organización por la transparencia.": {
+"por": "claude",
+"status": "ok"
+},
+"Organización que cuenta las protestas.": {
 "por": "claude",
 "status": "ok"
 },
@@ -4423,11 +4915,35 @@
 "por": "claude",
 "status": "ok"
 },
+"Organización que estudia el conflicto armado y la política.": {
+"por": "claude",
+"status": "ok"
+},
+"Organización que estudia las leyes y los tribunales.": {
+"por": "claude",
+"status": "ok"
+},
 "Organización que estudia y propone cambios en la educación.": {
 "por": "claude",
 "status": "ok"
 },
+"Organización que litiga por derechos y transparencia.": {
+"por": "claude",
+"status": "ok"
+},
+"Organización que mide la luz, el agua y el gas con encuestas.": {
+"por": "claude",
+"status": "ok"
+},
 "Organización que publica estudios de agua y saneamiento, con empresas del sector entre sus socios.": {
+"por": "claude",
+"status": "ok"
+},
+"Organización que trabaja en asentamientos y hace sus propios relevamientos.": {
+"por": "claude",
+"status": "ok"
+},
+"Organización que vigila las elecciones.": {
 "por": "claude",
 "status": "ok"
 },
@@ -4456,6 +4972,30 @@
 "status": "ok"
 },
 "Pacientes": {
+"por": "claude",
+"status": "ok"
+},
+"Paga con dinero público a las aseguradoras de salud.": {
+"por": "claude",
+"status": "ok"
+},
+"Paga las jubilaciones, las pensiones y las asignaciones.": {
+"por": "claude",
+"status": "ok"
+},
+"Paga las pensiones y atiende la salud de quienes cotizan.": {
+"por": "claude",
+"status": "ok"
+},
+"Paga las pensiones y las bajas.": {
+"por": "claude",
+"status": "ok"
+},
+"Paga las pensiones.": {
+"por": "claude",
+"status": "ok"
+},
+"Paga los tratamientos médicos de alto costo.": {
 "por": "claude",
 "status": "ok"
 },
@@ -4679,6 +5219,10 @@
 "por": "claude",
 "status": "ok"
 },
+"Planifica y evalúa el gasto y los proyectos del Estado.": {
+"por": "claude",
+"status": "ok"
+},
 "Plata y resultado": {
 "por": "claude",
 "status": "ok"
@@ -4755,7 +5299,23 @@
 "por": "claude",
 "status": "ok"
 },
+"Portal Nacional de Transparencia": {
+"por": "claude",
+"status": "ok"
+},
+"Portal abierto en 2026 sobre el uso de dos fondos del petróleo.": {
+"por": "claude",
+"status": "ok"
+},
+"Portal de Acceso a la Información Pública": {
+"por": "claude",
+"status": "ok"
+},
 "Portal de Transparencia ↗": {
+"por": "claude",
+"status": "ok"
+},
+"Portal de la Transparencia": {
 "por": "claude",
 "status": "ok"
 },
@@ -4859,11 +5419,71 @@
 "por": "claude",
 "status": "ok"
 },
+"Publica contratos, sueldos y agendas del Gobierno.": {
+"por": "claude",
+"status": "ok"
+},
+"Publica las ayudas públicas y quién las recibe.": {
+"por": "claude",
+"status": "ok"
+},
+"Publica las cifras de delitos.": {
+"por": "claude",
+"status": "ok"
+},
+"Publica las compras del Estado nacional.": {
+"por": "claude",
+"status": "ok"
+},
+"Publica las compras del Estado.": {
+"por": "claude",
+"status": "ok"
+},
+"Publica las elecciones y los aportes a las campañas.": {
+"por": "claude",
+"status": "ok"
+},
 "Publica las elecciones y quién aportó a las campañas.": {
 "por": "claude",
 "status": "ok"
 },
+"Publica las leyes en trámite y las preguntas al Gobierno.": {
+"por": "claude",
+"status": "ok"
+},
+"Publica las leyes en trámite, las votaciones y las preguntas al Gobierno.": {
+"por": "claude",
+"status": "ok"
+},
+"Publica las leyes y los decretos. Hay números que no están en su sitio.": {
+"por": "claude",
+"status": "ok"
+},
+"Publica las leyes, los decretos, los nombramientos y las contrataciones.": {
+"por": "claude",
+"status": "ok"
+},
 "Publica las leyes, los decretos, los nombramientos y los contratos federales.": {
+"por": "claude",
+"status": "ok"
+},
+"Publica las leyes, los decretos, los nombramientos y los contratos.": {
+"por": "claude",
+"status": "ok"
+},
+"Publica las licitaciones de obra pública.": {
+"por": "claude",
+"status": "ok"
+},
+"Publica las licitaciones y a quién se le adjudican.": {
+"por": "claude",
+"status": "ok"
+},
+"Publica las listas de espera y dirige la política de salud.": {
+"por": "claude",
+"status": "ok"
+},
+"Publica los anuncios y los acuerdos del Gobierno.": {
 "por": "claude",
 "status": "ok"
 },
@@ -4875,11 +5495,27 @@
 "por": "claude",
 "status": "ok"
 },
+"Publica los datos de la economía y supervisa a los bancos.": {
+"por": "claude",
+"status": "ok"
+},
+"Publica los datos de la economía. En 2026 volvió a publicar la inflación.": {
+"por": "claude",
+"status": "ok"
+},
+"Publica los fallos de los tribunales.": {
+"por": "claude",
+"status": "ok"
+},
 "Publica los proyectos, las votaciones y las sesiones.": {
 "por": "claude",
 "status": "ok"
 },
 "Publica qué compra el Estado, a quién y a qué precio.": {
+"por": "claude",
+"status": "ok"
+},
+"Publica sentencias y estadísticas de los tribunales.": {
 "por": "claude",
 "status": "ok"
 },
@@ -5171,6 +5807,14 @@
 "por": "claude",
 "status": "ok"
 },
+"Recibe quejas y pide explicaciones a las administraciones.": {
+"por": "claude",
+"status": "ok"
+},
+"Recibe reclamos y pide explicaciones a los organismos.": {
+"por": "claude",
+"status": "ok"
+},
 "Recibir plata del Estado es legal. El registro dice cuánto y por qué, no si estuvo bien.": {
 "por": "claude",
 "status": "ok"
@@ -5195,6 +5839,10 @@
 "por": "claude",
 "status": "ok"
 },
+"Red de universidades que estima los homicidios.": {
+"por": "claude",
+"status": "ok"
+},
 "Red de universidades y organizaciones que mide con satélites cómo cambia el territorio.": {
 "por": "claude",
 "status": "ok"
@@ -5207,11 +5855,23 @@
 "por": "claude",
 "status": "ok"
 },
+"Registra y repara a las víctimas del conflicto armado.": {
+"por": "claude",
+"status": "ok"
+},
 "Registro de lobby (InfoLobby)": {
 "por": "claude",
 "status": "ok"
 },
 "Registro de lobby, Evaluación Ambiental, Diario Oficial, Congreso y declaraciones de intereses": {
+"por": "claude",
+"status": "ok"
+},
+"Registro nacional de contrataciones, Ministerio de Economía, Contraloría y Congreso": {
+"por": "claude",
+"status": "ok"
+},
+"Registro nacional de contratos (SECOP), Hacienda, Planeación, Contraloría y Congreso": {
 "por": "claude",
 "status": "ok"
 },
@@ -5232,6 +5892,14 @@
 "status": "ok"
 },
 "Reparte el dinero de las escuelas, los libros y la alimentación escolar.": {
+"por": "claude",
+"status": "ok"
+},
+"Reparte tierras a familias campesinas.": {
+"por": "claude",
+"status": "ok"
+},
+"Represa de Paraguay y Brasil. Publica sus gastos sociales.": {
 "por": "claude",
 "status": "ok"
 },
@@ -5287,6 +5955,10 @@
 "round": 1,
 "status": "ok"
 },
+"Revisa cómo gastan y cómo trabajan los organismos nacionales.": {
+"por": "claude",
+"status": "ok"
+},
 "Revisa cómo se gasta el dinero federal.": {
 "por": "claude",
 "status": "ok"
@@ -5304,6 +5976,10 @@
 "status": "ok"
 },
 "Revisa la mesa": {
+"por": "claude",
+"status": "ok"
+},
+"Revisa las cuentas del sector público y de los partidos.": {
 "por": "claude",
 "status": "ok"
 },
@@ -5383,7 +6059,15 @@
 "por": "claude",
 "status": "ok"
 },
+"Reúne a los ministerios y organismos nacionales: anuncios, trámites y resoluciones.": {
+"por": "claude",
+"status": "ok"
+},
 "Reúne al Gobierno federal, los ministerios, los estados y las ciudades: anuncios, trámites y documentos.": {
+"por": "claude",
+"status": "ok"
+},
+"Reúne los datos abiertos de los organismos públicos.": {
 "por": "claude",
 "status": "ok"
 },
@@ -5679,6 +6363,10 @@
 "por": "claude",
 "status": "ok"
 },
+"Solicitar acceso a la información pública": {
+"por": "claude",
+"status": "ok"
+},
 "Solicitud copiada. Léela antes de enviarla.": {
 "round": 1,
 "status": "ok"
@@ -5751,6 +6439,14 @@
 "por": "claude",
 "status": "ok"
 },
+"Superintendencias, Contraloría, Procuraduría, Defensoría del Pueblo y Congreso": {
+"por": "claude",
+"status": "ok"
+},
+"Supervisa la bolsa y a las empresas que cotizan.": {
+"por": "claude",
+"status": "ok"
+},
 "Sí, dice lo mismo": {
 "por": "claude",
 "status": "ok"
@@ -5792,6 +6488,10 @@
 "status": "ok"
 },
 "También pueden saber qué tema investigué": {
+"por": "claude",
+"status": "ok"
+},
+"También puedes investigar en Argentina, Brasil, Colombia, Ecuador, España, Paraguay, Perú, Uruguay y Venezuela. Están en prueba: Clío busca en su prensa y en sus sitios oficiales, y en Brasil, Colombia y Paraguay también en el registro de contratos.": {
 "por": "claude",
 "status": "ok"
 },
@@ -6511,6 +7211,10 @@
 "por": "claude",
 "status": "ok"
 },
+"Unidad de Acceso a la Información Pública": {
+"por": "claude",
+"status": "ok"
+},
 "Unir mis piezas": {
 "por": "claude",
 "status": "ok"
@@ -6803,7 +7507,27 @@
 "por": "claude",
 "status": "ok"
 },
+"Vigila a las empresas y sus quiebras.": {
+"por": "claude",
+"status": "ok"
+},
 "Vigila la competencia entre empresas.": {
+"por": "claude",
+"status": "ok"
+},
+"Vigila la competencia y defiende a las personas como consumidoras.": {
+"por": "claude",
+"status": "ok"
+},
+"Vigila la competencia y los mercados de luz, gas y telecomunicaciones.": {
+"por": "claude",
+"status": "ok"
+},
+"Vigila las centrales nucleares.": {
+"por": "claude",
+"status": "ok"
+},
+"Vigila las enfermedades y publica sus cifras.": {
 "por": "claude",
 "status": "ok"
 },
@@ -7019,6 +7743,10 @@
 "por": "claude",
 "status": "ok"
 },
+"las administraciones tienen un mes para responder, y pueden pedir otro": {
+"por": "claude",
+"status": "ok"
+},
 "las crisis ambientales": {
 "round": 1,
 "status": "ok"
@@ -7032,6 +7760,34 @@
 "status": "ok"
 },
 "listo para corregir, con todas sus fuentes.": {
+"por": "claude",
+"status": "ok"
+},
+"los organismos nacionales tienen 15 días hábiles para responder, y pueden pedir 15 más": {
+"por": "claude",
+"status": "ok"
+},
+"los organismos tienen 10 días hábiles para responder un pedido de información": {
+"por": "claude",
+"status": "ok"
+},
+"los organismos tienen 10 días hábiles para responder, y si no alcanzan deben avisarte la nueva fecha": {
+"por": "claude",
+"status": "ok"
+},
+"los organismos tienen 10 días para responder, y pueden pedir 5 más": {
+"por": "claude",
+"status": "ok"
+},
+"los organismos tienen 15 días hábiles para responder": {
+"por": "claude",
+"status": "ok"
+},
+"los organismos tienen 20 días hábiles para responder, y pueden pedir 20 más": {
+"por": "claude",
+"status": "ok"
+},
+"los organismos tienen 20 días para responder, y pueden pedir 10 más": {
 "por": "claude",
 "status": "ok"
 },

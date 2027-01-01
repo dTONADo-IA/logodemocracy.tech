@@ -74,7 +74,7 @@ const autoridadDe = t => esAutoridad(t) || !!paquete() && Object.values(paquete(
 function fuenteDe(url) {
   let h = ''; try { h = new URL(url).hostname.replace(/^www\./, '').toLowerCase(); } catch (e) { return null; }
   const de = t => Object.keys(t).filter(d => h === d || h.endsWith('.' + d)).sort((a, b) => b.length - a.length)[0], OF = oficialesDe(), ES = estudiosDe(), x = paquete(), o = de(OF), e = de(ES);
-  if (x) { if (x.fuera.test(url)) return null; if (o) return { clase: 'oficial', medio: OF[o][0], porque: OF[o][1] }; if (e) return { clase: ES[e][2] || 'estudio', medio: ES[e][0], porque: ES[e][1] || POR_ESTUDIO }; return mediosDe().some(d => h === d || h.endsWith('.' + d)) ? { clase: 'prensa', medio: h, porque: POR_PRENSA } : null; }
+  if (x) { if (x.fuera.test(url)) return null; if (o && !(e && e.length > o.length)) return { clase: 'oficial', medio: OF[o][0], porque: OF[o][1] }; if (e) return { clase: ES[e][2] || 'estudio', medio: ES[e][0], porque: ES[e][1] || POR_ESTUDIO }; return mediosDe().some(d => h === d || h.endsWith('.' + d)) ? { clase: 'prensa', medio: h, porque: POR_PRENSA } : null; }
   // La edición española de El País cuenta otro país: solo sirve su sección de Chile.
   if (/(^|\.)elpais\.com$/.test(h) && !/^https?:\/\/(www\.)?elpais\.com\/(chile|noticias\/chile)\//.test(url)) return null;
   if (o) return { clase: 'oficial', medio: OFICIALES[o][0], porque: OFICIALES[o][1] };
@@ -301,6 +301,7 @@ async function buscar(b, { permitir = async () => true, hoy = new Date().toISOSt
     docs = await ronda(alDelINE && enINE ? palabras(enINE + ' boletín estadístico ' + hoy.slice(0, 4), 16) : q, P.sitios, /oficial/); if (!docs.length) docs = await otra([c.organismo, b.tipo === 'sitio' ? nucleo : pregunta], P.sitios, /oficial/);
     if (fuera) { const v = +hoy.slice(0, 4) - 6, viejas = docs, nuevas = d => +d.fecha.slice(0, 4) >= v && !VAGO.test(d.titulo); if (viejas.filter(nuevas).length < 2) { P = { ...P, atras: 2190 }; docs = docs.concat(await otra([nucleo, hoy.slice(0, 4)], P.sitios, /oficial/)); } docs = vigentes(docs, hoy); }
     if (enBrasil() && b.tipo === 'base') docs = (await require('./brasil').registros({ q: nucleo, puzzle: b.puzzle, clave, hoy })).concat(docs);
+    else if (fuera && b.tipo === 'base') docs = (await require('./sudamerica').registros(paquete().id, { q: nucleo, puzzle: b.puzzle, clave, hoy })).concat(docs);
     docs = docs.concat(await dePrensa); if (!docs.length && b.puzzle === 'ley') docs = await otra([c.caso, 'proyecto de ley a favor en contra'], mediosDe(), /prensa/);
   } else {
     docs = await ronda(q, dominios, P.medios === 'saben' ? /estudio|ong/ : null);

@@ -33,4 +33,4 @@ async function registros({ q, puzzle, clave, hoy }) {
   const pt = Puente.alPortugues(q).split(' ').slice(0, 7).join(' '), l = await Promise.allSettled([puzzle === 'dinero' ? contratos({ pt, clave, hoy }) : null, camara({ pt, clave, hoy, tipos: puzzle === 'control' ? ['RIC', 'PL'] : ['PL'] })].filter(Boolean));
   return l.flatMap(x => (x.status === 'fulfilled' ? x.value : []));
 }
-module.exports = { registros, _contratos: contratos, _camara: camara, _nombre: nombre };
+module.exports = { _limpio: limpio, _traer: traer, _di: di, _frase: frase, _trata: trata, _pide: pide, _fecha: fecha, _doc: doc, registros, _contratos: contratos, _camara: camara, _nombre: nombre };
