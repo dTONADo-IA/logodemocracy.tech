@@ -116,6 +116,7 @@ function leerHtml(html, sinNotas) {
     const t = txt.replace(/[ \t\r\n]+/g, ' ').replace(/ ?\u2028 ?/g, '\n').replace(/_([^_]*)_/g, cursiva).replace(/ +([,.;:])(?= |$)/g, '$1').replace(/ {2,}/g, ' ').trim();
     txt = '';
     if (!t || /^[\s\-–—_.*·]+$/.test(t)) return;
+    if (/^(?:[IVXLC]+\s*[-–—·|]\s*){2,}[IVXLC]*$/.test(t)) return; // índice de capítulos: «I - II - III»
     if (enNotas) notas.push({ n: ++num, t: t.replace(/^↑\s*/, ''), en: bloques.length }); else bloques.push({ h: titulo, t: t });
   }
   partes.forEach(function (x) {
@@ -189,7 +190,7 @@ function armar(o, htmls) {
     });
     if (actual.p.length) secciones.push(actual);
   });
-  if (secciones.length && !secciones[0].t) secciones[0].t = 'Inicio';
+  if (secciones.length && !secciones[0].t) secciones[0].t = secciones.length > 1 ? 'Inicio' : o.title;
   if (notas.length) secciones.push({ t: 'Notas', p: notas });
   secciones = gutenberg.partir(secciones);
   return {

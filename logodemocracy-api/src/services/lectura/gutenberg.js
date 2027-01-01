@@ -253,14 +253,17 @@ function partir(secciones) {
     if (total <= PALABRAS_SECCION * 1.3) { final.push(s); return; }
     const partes = Math.ceil(total / PALABRAS_SECCION);
     let cuenta = 0, trozo = [], n = 1;
+    const trozos = [];
     s.p.forEach(function (p) {
       trozo.push(p); cuenta += palabras(p);
       if (cuenta >= PALABRAS_SECCION && n < partes) {
-        final.push({ t: (s.t || 'Parte') + ' (' + n + '/' + partes + ')', p: trozo });
+        trozos.push(trozo);
         trozo = []; cuenta = 0; n++;
       }
     });
-    if (trozo.length) final.push({ t: (s.t || 'Parte') + ' (' + n + '/' + partes + ')', p: trozo });
+    if (trozo.length) trozos.push(trozo);
+    // El total se cuenta al final: con párrafos muy largos salen menos partes que las previstas.
+    trozos.forEach(function (p, i) { final.push({ t: (s.t || 'Parte') + (trozos.length > 1 ? ' (' + (i + 1) + '/' + trozos.length + ')' : ''), p: p }); });
   });
   final.forEach(function (s, i) { if (!s.t) s.t = 'Parte ' + (i + 1); });
   return final;

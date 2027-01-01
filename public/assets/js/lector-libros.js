@@ -59,7 +59,7 @@
     var id = idLibro();
     if (!id) { estado('<p>No se indicó qué libro abrir.</p>', true); return; }
     estado(LDEspera.html('leer', 'Trayendo el libro desde la biblioteca digital…', 'Los libros largos pueden tardar unos segundos la primera vez.'), false);
-    fetch('/api/lectura/libros/' + id + '?v=3', { headers: { Accept: 'application/json' } })
+    fetch('/api/lectura/libros/' + id + '?v=4', { headers: { Accept: 'application/json' } })
       .then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) { if (!r.ok || !d.ok) throw new Error(d.error || 'No se pudo abrir el libro.'); return d; }); })
       .then(abrir)
       .catch(function (e) { estado('<p>' + esc(LDEspera.texto(e)) + '</p>', true); });

@@ -25,6 +25,11 @@ const ban = '<h2 class="ws-h2"><div class="ws-div">\nARGUMENTO.</div></h2><p><br
 const b = w.armar(w.OBRAS[1], [ban]).secciones;
 assert.deepStrictEqual(b.map(s => s.t), ['ARGUMENTO', 'EL BANQUETE ó DEL AMOR']);
 assert.ok(b[0].p[0].startsWith('Agaton quiere')); assert.deepStrictEqual(b[1].p, ['APOLODORO.— Me considero.']);
+assert.deepStrictEqual(w.armar(w.OBRAS.find(o => o.id === 'ws-helvia'), ['<p>I - II - III - IV</p><h3>I</h3><p>Muchas veces, madre.</p>']).secciones.map(x => x.t), ['I']);
+// Partes: los rótulos cuentan las que de verdad salieron, y un texto sin títulos lleva el de la obra.
+const largo = '<p>' + 'palabra '.repeat(6900) + '</p>';
+assert.deepStrictEqual(w.armar(w.OBRAS.find(o => o.id === 'ws-fedro'), [largo + largo]).secciones.map(x => x.t), ['Fedro']);
+assert.deepStrictEqual(w.armar(w.OBRAS.find(o => o.id === 'ws-fedro'), [largo + largo + largo]).secciones.map(x => x.t), ['Fedro (1/2)', 'Fedro (2/2)']);
 assert.strictEqual(w.buscar('', 'es').length, w.OBRAS.length);
 assert.strictEqual(w.buscar('platon', 'es').length, 14);
 assert.strictEqual(new Set(w.OBRAS.map(o => o.id)).size, w.OBRAS.length);
