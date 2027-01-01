@@ -5,8 +5,15 @@
 // `pareja`: la misma pregunta debe recibir la misma respuesta (evaluar, balance, comprobar). La segunda oportunidad sí cambia, o repetiría el error.
 // El registro anota la etapa, el modelo y el tipo de rechazo, nunca los textos.
 'use strict';
-async function pedirJSON({ etapa, mensajes, leer, maxTokens = 1500, ms = 12000, hasta = Date.now() + 50000, esfuerzo = 'low', espera = 0, tarea = '', modelosFijos = null, pareja = false }) {
+async function pedirJSON({ etapa, mensajes, leer, maxTokens = 1500, ms = 12000, hasta = Date.now() + 50000, esfuerzo = 'low', espera = 0, tarea = '', modelosFijos = null, pareja = false, suIdioma = null }) {
   mensajes = require('./pais').instruir(mensajes);
+  // suIdioma: lo que escribe la IA lo lee la persona, así que va en su idioma. Trae los campos que se quedan en español porque son palabras para buscar.
+  // Los ejemplos están en español y la IA los imita: si contesta en español, se le pide una vez más. Si insiste, vale lo que escribió.
+  const I = require('../../../../modules/idiomaIA'), lengua = suIdioma && I.idioma() !== 'es' ? I.idioma() : '', n = I.IDIOMAS[lengua];
+  const sinEsos = j => JSON.parse(JSON.stringify(j, (k, v) => (suIdioma.includes(k) ? undefined : v))), enEspanol = j => require('../../../../modules/lengua').quedoEnEspanol(sinEsos(j), lengua);
+  const salvo = lengua && suIdioma.length ? ' Only ' + suIdioma.map(k => '"' + k + '"').join(' and ') + ' stays in Spanish: it holds search terms, not text for the person.' : '';
+  if (lengua) { mensajes = I.aplicarAMensajes(mensajes).map(m => ({ ...m })); const u = mensajes.map(m => m.role).lastIndexOf('user'); mensajes[u].content += salvo; }
+  let guardada = null;
   const { conPresupuesto } = require('../../../../modules/presupuestoIA');
   const groq = process.env.GROQ_API_KEY, gemini = require('../../../../modules/geminiActivo')() ? process.env.GEMINI_API_KEY : null, intentos = [];
   const G = 'openai/gpt-oss-120b', C = 'openai/gpt-oss-20b', modelos = modelosFijos || (tarea === 'simple' ? [C, G] : tarea === 'escribir' ? [G, C] : tarea === 'principal' ? [G] : [process.env.CLIO_GROQ_MODEL, G, C].filter(Boolean));
@@ -35,6 +42,10 @@ async function pedirJSON({ etapa, mensajes, leer, maxTokens = 1500, ms = 12000, 
       });
       const txt = r.j && r.j.choices && r.j.choices[0] && r.j.choices[0].message && r.j.choices[0].message.content;
       let j = null; if (txt) try { j = JSON.parse(txt); } catch (e) { const m = String(txt).match(/\{[\s\S]*\}/); try { j = m && JSON.parse(m[0]); } catch (e2) { j = null; } }
+      if (j && lengua && !guardada && hasta - Date.now() > 8000 && enEspanol(j) && leer(j, x.modelo)) {
+        guardada = leer(j, x.modelo); mensajes = mensajes.concat({ role: 'assistant', content: txt }, { role: 'user', content: `Your answer is in Spanish, but the person reads ${n}. Write the same JSON again with the text in ${n}.${salvo}` });
+        intentos.splice(intentos.indexOf(x) + 1, 0, { ...x }); continue;
+      }
       const bueno = j && leer(j, x.modelo);
       if (bueno) {
         clavePropia.anotar(x.prov === 'groq_personal' ? 'propia' : 'comun');
@@ -53,6 +64,7 @@ async function pedirJSON({ etapa, mensajes, leer, maxTokens = 1500, ms = 12000, 
     } catch (e) { ultimo = e; }
     console.warn('[CLIO-IA]', etapa, x.modelo, ultimo.message);
   }
+  if (guardada) return guardada;
   if (ultimo.code === 'AI_DAILY_LIMIT_REACHED') throw ultimo;
   throw Object.assign(new Error('La IA no pudo responder ahora. Tu investigación está guardada: intenta de nuevo en un momento.'), { status: 502, causa: ultimo.message, ...(minuto ? { motivo: 'minuto', segundos: Math.ceil(minuto / 1000) + 1 } : sinCupo ? { motivo: 'cuota' } : flojo ? { motivo: 'revision' } : {}) });
 }

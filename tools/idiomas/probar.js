@@ -35,7 +35,7 @@ async function pantalla(l, m) {
 async function responde(m, l) {
   if (m.obliga && !SESION) return { salta: 'necesita la cuenta del examen: corre antes «examen» una vez' };
   const t = T[l], o = { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-LD-Lang': l, ...(m.id === 'clio' && PAIS[l] ? { 'X-Clio-Pais': PAIS[l] } : {}), ...(m.cuenta && SESION ? { Authorization: 'Bearer ' + SESION } : {}) }, body: JSON.stringify(m.cuerpo(t, l)) };
-  let r; for (const v of [0, 1]) { r = await json(m.ruta, o).catch(e => ({ s: 0, j: { error: e.message } })); if (r.s === 200 || (r.s && r.s < 429) || /diario|cupo|sin cuenta/i.test((r.j || {}).error || '') || v) break; await dormir(25000); }
+  let r; for (const v of [0, 1, 2]) { r = await json(m.ruta, o).catch(e => ({ s: 0, j: { error: e.message } })); if (r.s === 200 || (r.s && r.s < 429) || /diario|cupo|sin cuenta/i.test((r.j || {}).error || '') || v > 1) break; await dormir(v ? 65000 : 25000); }
   if (r.s !== 200) return { falla: ((r.j || {}).error || 'el sitio respondió ' + r.s).slice(0, 160) };
   const esta = catalogo(await dic(l, 'common'), await dic(l, m.id)), c = { bien: 0, es: [], otro: [] };
   for (const x of m.lee(r.j || {})) {
