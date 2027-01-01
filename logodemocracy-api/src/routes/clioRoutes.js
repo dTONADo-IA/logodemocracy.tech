@@ -84,7 +84,7 @@ router.post('/guia', db, conClave, async (req, res) => {
 /* ---------- Salud (sí o no, y cuánto espacio queda; nunca muestra claves) ---------- */
 router.get('/salud', async (req, res) => {
   res.set('Cache-Control', 'no-store');
-  res.json({ rapida: 6, version: 41, clave: clavePropia.disponible(), groq: !!process.env.GROQ_API_KEY, tavily: !!process.env.TAVILY_API_KEY, mongo: !!(process.env.MONGODB_URI || process.env.MONGO_URI), indice: (() => { try { return require('../services/clio/data/indice-proyectos.json').proyectos.length; } catch (e) { return 0; } })(), espacio: await require('../services/clio/espacio').espacio() });
+  res.json({ rapida: 6, version: 42, clave: clavePropia.disponible(), groq: !!process.env.GROQ_API_KEY, tavily: !!process.env.TAVILY_API_KEY, mongo: !!(process.env.MONGODB_URI || process.env.MONGO_URI), indice: (() => { try { return require('../services/clio/data/indice-proyectos.json').proyectos.length; } catch (e) { return 0; } })(), espacio: await require('../services/clio/espacio').espacio() });
 });
 
 /* ---------- Fuentes en vivo (sin base de datos) ---------- */
@@ -140,7 +140,7 @@ async function permitirTavily() {
   const g = await ClioUsoIA.findOneAndUpdate({ userId: null, dia: 'tavily:' + hoyChile().slice(0, 7) }, { $inc: { n: 1 } }, { upsert: true, new: true }).catch(() => null);
   return !g || g.n <= LIM_TAVILY_MES;
 }
-router.get('/prensa', dbOpcional, async (req, res) => {
+router.get('/prensa', dbOpcional, optionalAuth, (req, res, next) => conFuentes(req, res, next), async (req, res) => {
   try {
     const q = String(req.query.q || '');
     if (q.length > 200) return res.status(400).json({ error: 'Demasiadas palabras: usa como máximo 200 caracteres.' });
@@ -449,6 +449,17 @@ router.post('/ia/titulares/:id', db, ...conIA(async (inv, b) => ({ titulares: aw
 
 /* ---------- Investigación rápida (función `clio-rapida`) ----------
    Con cuenta usa el cupo diario de siempre. Sin cuenta alcanza para una investigación completa por conexión y con holgura. */
+/* ---------- Mis fuentes ----------
+   Cada búsqueda lleva las de la persona y las que sumó la comunidad en ese país. Si la base no responde, Clío busca igual con las suyas. */
+const Mias = require('../services/clio/mias');
+const conFuentes = async (req, res, next) => {
+  const pais = (Pais.actual() || {}).id || 'CL', x = { suyas: [], comunes: [], clave: null, comun: permitirTavily };
+  if (require('mongoose').connection.readyState === 1) {
+    const F = require('../models/ClioFuente'), r = await Promise.allSettled([Mias.comunes(pais, F), req.user ? F.find({ userId: req.user._id, pais }).select('dominio nombre clase').limit(Mias.TOPE).lean().maxTimeMS(2500) : [], req.user && clavePropia.disponible() ? require('../services/userTavilyKey').getForUser(req.user._id) : null]);
+    x.comunes = r[0].value || []; x.suyas = (r[1].value || []).map(f => ({ dominio: f.dominio, nombre: f.nombre, clase: f.clase })); x.clave = r[2].value || null;
+  }
+  Mias.con(x, next);
+};
 const LIM_RAPIDA_INVITADO = num(process.env.CLIO_RAPIDA_INVITADO, 120);
 const cupoInvitado = limitar([{ nombre: 'clio_rapida_ip', ventanaSeg: 86400, max: LIM_RAPIDA_INVITADO, clave: req => clientIp(req) }], 'Ya se usó la investigación sin cuenta desde esta conexión. Inicia sesión para seguir: es gratis.', () => ({ conCuenta: false, ia: true }));
 const conCupo = fn => [dbOpcional, optionalAuth, conClave, (req, res, next) => (req.user ? next() : cupoInvitado(req, res, next)), async (req, res) => {
@@ -469,14 +480,14 @@ router.post('/rapida/pistas', ...conCupo(b => require('../services/clio/rapida')
 router.post('/rapida/enfoque', ...conCupo(b => require('../services/clio/rapida').enfoque(b)));
 // El periodista: el código busca, comprueba y copia; la IA entiende, elige, redacta y evalúa, con una sola tarea en cada petición.
 // Con cuenta, el cupo es de la persona; sin cuenta, de la conexión. Así una redacción o un colegio no comparten uno solo.
-const cupoPeriodista = limitar([{ nombre: 'clio_periodista_cuenta', ventanaSeg: 86400, max: num(process.env.CLIO_PERIODISTA_CUENTA_DIA, 100), clave: req => (req.user ? String(req.user._id || req.user.id) : null) },
+const cupoPeriodista = limitar([{ nombre: 'clio_periodista_cuenta', ventanaSeg: 86400, max: num(process.env.CLIO_PERIODISTA_CUENTA_DIA, 100), clave: req => (req.user && !Mias.propia() ? String(req.user._id || req.user.id) : null) },   // con su propia clave de búsqueda no hay tope de la plataforma
   { nombre: 'clio_periodista_ip', ventanaSeg: 86400, max: num(process.env.CLIO_PERIODISTA_BUSQUEDAS_DIA, 60), clave: req => (req.user ? null : clientIp(req)) }],
 req => (req.user ? 'Usaste todas tus búsquedas de Clío por hoy. No es tu crédito de inteligencia artificial: es un tope para que alcance para todos. Mañana se renueva.' : 'Desde esta conexión ya se usaron las búsquedas de hoy sin cuenta. Inicia sesión para seguir: es gratis.'), req => ({ conCuenta: !!req.user }));
-router.post('/periodista/buscar', dbOpcional, optionalAuth, cupoPeriodista, async (req, res) => { try { res.set('Cache-Control', 'no-store'); res.json(await require('../services/clio/periodista').buscar(req.body || {}, { permitir: permitirTavily, hoy: hoyChile() })); } catch (e) { err(res, e); } });
+router.post('/periodista/buscar', dbOpcional, optionalAuth, conFuentes, cupoPeriodista, async (req, res) => { try { res.set('Cache-Control', 'no-store'); res.json(await require('../services/clio/periodista').buscar(req.body || {}, { permitir: permitirTavily, hoy: hoyChile() })); } catch (e) { err(res, e); } });
 // Los nombres de las fuentes de cada tema, para «Cómo funciona Clío»: salen de las mismas listas que usa el buscador.
 router.get('/periodista/temas', (req, res) => { const P = require('../services/clio/periodista'), T = require('../../../assets/js/clio-temas'); res.set('Cache-Control', 'public, max-age=3600'); res.json({ nombres: Object.fromEntries(T.LISTA.map(t => [t.id, [t.sitios.map(d => P.OFICIALES[d][0]).join(', '), t.saben.map(d => P.ESTUDIOS[d][0]).filter((x, i, z) => z.indexOf(x) === i).join(', ')]])), medios: require('../services/clio/prensa').MEDIOS_CL.filter(d => !/^(camara|senado)\.cl$|elpais/.test(d)) }); });
 // Más atrás o más adelante en el tiempo. Usa el mismo cupo; si el buscador no responde, prensa.js sigue con el archivo abierto de GDELT.
-router.post('/periodista/noticias', dbOpcional, optionalAuth, cupoPeriodista, async (req, res) => { try { res.set('Cache-Control', 'no-store'); res.json(await require('../services/clio/periodista').noticias(req.body || {}, { permitir: permitirTavily, hoy: hoyChile() })); } catch (e) { err(res, e); } });
+router.post('/periodista/noticias', dbOpcional, optionalAuth, conFuentes, cupoPeriodista, async (req, res) => { try { res.set('Cache-Control', 'no-store'); res.json(await require('../services/clio/periodista').noticias(req.body || {}, { permitir: permitirTavily, hoy: hoyChile() })); } catch (e) { err(res, e); } });
 // Otros proyectos sobre lo mismo: por qué uno no avanzó suele estar en otro boletín. Sale del índice de la Cámara, sin red ni IA.
 router.get('/periodista/ley/:boletin', (req, res) => { try { if (!/^\d{1,6}-\d{2}$/.test(req.params.boletin)) return res.status(400).json({ error: 'Número de boletín no válido' }); res.set('Cache-Control', 'public, max-age=3600'); res.json(require('../services/clio/leyes').hermanas(req.params.boletin)); } catch (e) { err(res, e); } });
 // La página de la Cámara necesita el número interno del proyecto: se averigua al momento y se lleva a la persona a la página oficial.
@@ -540,6 +551,50 @@ router.post('/revision/:id', db, soloRevisor, async (req, res) => {
     } else return res.status(400).json({ error: 'Decisión no válida' });
     await inv.save();
     res.json(vista(inv));
+  } catch (e) { err(res, e); }
+});
+
+// ---------- Mis fuentes: la lista de la persona ----------
+const verFuente = f => ({ id: String(f._id), pais: f.pais, dominio: f.dominio, nombre: f.nombre, clase: f.clase, lee: f.lee || '', propuesta: f.propuesta && f.propuesta.estado !== 'no' ? { estado: f.propuesta.estado, porque: f.propuesta.porque || '', respuesta: f.propuesta.respuesta || '' } : null });
+const Fte = () => require('../models/ClioFuente'), paisDe = v => (v === 'CL' || require('../../../assets/js/clio-paquetes').de(v) ? String(v) : ''), idValido = v => /^[a-f0-9]{24}$/.test(String(v));
+const cupoFuentes = limitar([{ nombre: 'clio_fuentes', ventanaSeg: 3600, max: num(process.env.CLIO_FUENTES_HORA, 30), clave: req => String(req.user._id) }], 'Demasiados cambios seguidos. Intenta de nuevo en un rato.');
+router.get('/fuentes/comunidad/:pais', dbOpcional, async (req, res) => { try { const p = paisDe(req.params.pais); res.set('Cache-Control', 'public, max-age=300'); res.json(p && require('mongoose').connection.readyState === 1 ? await Mias.comunes(p, Fte()) : []); } catch (e) { err(res, e); } });
+router.get('/fuentes', db, async (req, res) => { try { res.set('Cache-Control', 'no-store'); res.json({ tope: Mias.TOPE, fuentes: (await Fte().find({ userId: req.user._id }).sort({ pais: 1, nombre: 1 }).limit(300).lean()).map(verFuente) }); } catch (e) { err(res, e); } });
+router.post('/fuentes', db, cupoFuentes, async (req, res) => {
+  try {
+    const pais = paisDe(req.body && req.body.pais); if (!pais) return res.status(400).json({ error: 'Elige un país conectado a Clío.' });
+    const f = Mias.revisar(req.body, pais), M = Fte(); if (await M.countDocuments({ userId: req.user._id, pais }) >= Mias.TOPE) return res.status(400).json({ error: 'Ya tienes 10 fuentes en este país. Quita alguna para agregar otra.' });
+    if ((await Mias.comunes(pais, M).catch(() => [])).some(x => x.dominio === f.dominio)) return res.status(409).json({ error: 'Clío ya busca ahí: otra persona la propuso y fue aprobada.' });
+    // Se abre la portada para avisar si Clío no puede leerla. Aunque no pueda, queda: el buscador a veces sí la conoce.
+    let lee = 'no'; try { await require('../services/clio/enlace').leer('https://' + f.dominio); lee = 'si'; } catch (e) { if (['vacia', 'documento'].includes(e.codigo)) lee = 'si'; else { try { await require('../services/clio/enlace').leer('https://www.' + f.dominio); lee = 'si'; } catch (e2) { if (['vacia', 'documento'].includes(e2.codigo)) lee = 'si'; } } }
+    try { res.status(201).json(verFuente(await M.create({ userId: req.user._id, pais, ...f, lee }))); } catch (e) { if (e.code === 11000) return res.status(409).json({ error: 'Ya la tienes en tu lista.' }); throw e; }
+  } catch (e) { err(res, e); }
+});
+router.delete('/fuentes/:id', db, async (req, res) => {
+  try {
+    if (!idValido(req.params.id)) return res.status(404).json({ error: 'No encontrada' }); const M = Fte(), f = await M.findOne({ _id: req.params.id, userId: req.user._id }); if (!f) return res.status(404).json({ error: 'No encontrada' });
+    if (f.propuesta && f.propuesta.estado === 'aprobada') return res.status(409).json({ error: 'Esta fuente ya es de todos, así que no se puede quitar desde aquí.' });
+    await M.deleteOne({ _id: f._id }); res.json({ ok: true });
+  } catch (e) { err(res, e); }
+});
+router.post('/fuentes/:id/proponer', db, cupoFuentes, async (req, res) => {
+  try {
+    if (!idValido(req.params.id)) return res.status(404).json({ error: 'No encontrada' }); const f = await Fte().findOne({ _id: req.params.id, userId: req.user._id }); if (!f) return res.status(404).json({ error: 'No encontrada' });
+    if (!Mias.PROPONE.includes(f.clase)) return res.status(400).json({ error: 'Los medios de prensa quedan en tu lista: cada persona elige los suyos.' });
+    if (['pendiente', 'aprobada'].includes(f.propuesta && f.propuesta.estado)) return res.status(409).json({ error: 'Ya la propusiste.' });
+    const porque = Mias.limpio(req.body && req.body.porque, 400); if (porque.length < 20) return res.status(400).json({ error: 'Cuenta en una o dos frases quién está detrás y por qué sirve.' });
+    f.propuesta = { estado: 'pendiente', porque, fecha: new Date() }; await f.save(); res.json(verFuente(f));
+  } catch (e) { err(res, e); }
+});
+// Las decide una persona del equipo. Nunca se aprueba por cantidad de votos: un grupo organizado podría sumar propaganda.
+router.get('/propuestas', db, soloRevisor, async (req, res) => { try { res.json((await Fte().find({ 'propuesta.estado': 'pendiente' }).sort({ 'propuesta.fecha': 1 }).limit(100).lean()).map(verFuente)); } catch (e) { err(res, e); } });
+router.post('/propuestas/:id', db, soloRevisor, async (req, res) => {
+  try {
+    const d = req.body && req.body.decision, respuesta = Mias.limpio(req.body && req.body.respuesta, 400); if (!idValido(req.params.id) || !['aprobar', 'rechazar'].includes(d)) return res.status(400).json({ error: 'Decisión no válida' });
+    if (d === 'rechazar' && respuesta.length < 10) return res.status(400).json({ error: 'Explica por qué no, en una frase.' });
+    const f = await Fte().findOne({ _id: req.params.id, 'propuesta.estado': 'pendiente' }); if (!f) return res.status(404).json({ error: 'No encontrada' });
+    const clase = req.body.clase; if (d === 'aprobar' && Mias.PROPONE.includes(clase)) f.clase = clase;   // quien revisa puede corregir el tipo
+    f.propuesta.estado = d === 'aprobar' ? 'aprobada' : 'rechazada'; f.propuesta.respuesta = respuesta; f.propuesta.revisadaAt = new Date(); await f.save(); Mias.olvidar(); res.json({ ok: true });
   } catch (e) { err(res, e); }
 });
 

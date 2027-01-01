@@ -120,6 +120,13 @@ const userSchema = new mongoose.Schema({
     authTag: { type: String, select: false },
     lastFour: { type: String },
     updatedAt: { type: Date }
+  },
+  personalTavilyKey: {
+    ciphertext: { type: String, select: false },
+    iv: { type: String, select: false },
+    authTag: { type: String, select: false },
+    lastFour: { type: String },
+    updatedAt: { type: Date }
   }
 }, { timestamps: true });
 

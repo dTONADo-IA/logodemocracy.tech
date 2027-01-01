@@ -19,7 +19,7 @@ const MEDIOS_CL = ['latercera.com', 'emol.com', 'biobiochile.cl', 'cooperativa.c
 // GDELT: su API de documentos no garantiza un archivo completo hacia atrás. Se consulta desde 2017 y, si no
 // encuentra nada, se dice que puede no cubrir esas fechas: la falta de resultados no prueba que no hubo noticias.
 const DESDE_COBERTURA = '2017-01-01';
-const cache = new Map(), Pais = require('./pais'), medios = () => (Pais.actual() || {}).prensa || MEDIOS_CL, nombrePais = () => (Pais.actual() || {}).nombre || 'Chile';
+const cache = new Map(), Pais = require('./pais'), Mias = require('./mias'), medios = () => ((Pais.actual() || {}).prensa || MEDIOS_CL).concat(Mias.dominios(['prensa'])), nombrePais = () => (Pais.actual() || {}).nombre || 'Chile';
 
 const dt = (iso, fin) => iso.replace(/-/g, '') + (fin ? '235959' : '000000');
 function sumarDias(iso, n) { const d = new Date(iso + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); }
@@ -94,12 +94,8 @@ async function fecharArticulos(articulos) {
 async function buscarTavily(terminos, desde, hasta) {
   const ctl = new AbortController(); const tm = setTimeout(() => ctl.abort(), 25000);
   try {
-    const r = await fetch(TAVILY, {
-      method: 'POST', signal: ctl.signal,
-      headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + process.env.TAVILY_API_KEY },
-      body: JSON.stringify({ query: terminos.join(' ') + ' ' + nombrePais(), search_depth: 'basic', topic: 'general', max_results: 20,
-        start_date: desde, end_date: hasta, include_domains: medios(), include_answer: false, include_raw_content: false })
-    });
+    const r = await Mias.pedirTavily(TAVILY, { query: terminos.join(' ') + ' ' + nombrePais(), search_depth: 'basic', topic: 'general', max_results: 20,
+        start_date: desde, end_date: hasta, include_domains: medios(), include_answer: false, include_raw_content: false }, ctl.signal);
     const txt = await r.text();
     if (r.status === 401 || r.status === 403) throw new Error('la clave de Tavily no es válida');
     if (r.status === 429 || r.status === 432 || r.status === 433) throw new Error('se agotaron los créditos de Tavily de este mes');
@@ -118,12 +114,12 @@ async function buscarPrensa({ terminos, fecha, dias = 45, permitirTavily = async
   const desde = sumarDias(fecha, -dias), hasta = sumarDias(fecha, dias);
   const guiadas = busquedasGuiadas(terminos, desde, hasta);
   if (!terminos.length) throw Object.assign(new Error('Faltan palabras para buscar'), { status: 400 });
-  const clave = nombrePais() + terminos.join('|') + desde + hasta; const c = cache.get(clave);
+  const clave = nombrePais() + Mias.huella() + terminos.join('|') + desde + hasta; const c = cache.get(clave);
   if (c && Date.now() - c.t < 24 * 3600e3) return c.v;
   // 1) Tavily (si hay clave): rango exacto de fechas y solo medios chilenos
   let avisoTavily = null;
-  if (process.env.TAVILY_API_KEY && !(await permitirTavily())) avisoTavily = 'Se alcanzó el tope mensual de búsquedas con Tavily; uso el archivo de respaldo.';
-  else if (process.env.TAVILY_API_KEY) {
+  if (Mias.claveDe() && !(Mias.propia() || await permitirTavily())) avisoTavily = 'Se alcanzó el tope mensual de búsquedas con Tavily; uso el archivo de respaldo.';
+  else if (Mias.claveDe()) {
     try {
       const vistos = new Set();
       const hallados = (await buscarTavily(terminos, desde, hasta))

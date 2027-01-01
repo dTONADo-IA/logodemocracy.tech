@@ -18,6 +18,7 @@ function de(id) {
   const o = Object.entries(x.oficiales).map(([d, y]) => [y[0], d]), es = e.filter(y => y[1][2] !== 'ong').map(([d, y]) => [y[0], d]), ong = e.filter(y => y[1][2] === 'ong').map(([d, y]) => [y[0], d]), ya = new Set([...o, ...es, ...ong].map(y => y[1])), prensa = x.prensa.filter(d => !ya.has(d)).map(d => ['', d]);
   return { id, nombre: x.nombre, vivo: VIVO[id] || [], oficiales: o, estudios: es, ong, prensa, total: o.length + es.length + ong.length + prensa.length };
 }
+const REGLAS = (() => { const w = {}; new Function('window', fs.readFileSync(path.join(R, 'assets/js/clio-mias.js'), 'utf8'))(w); return w.ClioMias.REGLAS; })();   // las mismas que se ven en «Mis fuentes»
 const IDS = L.LUGARES.flatMap(c => c[2]).flatMap(r => r[2]), F = Object.fromEntries(IDS.map(i => [i, de(i)])), UNICAS = new Set(IDS.flatMap(i => [...F[i].oficiales, ...F[i].estudios, ...F[i].ong, ...F[i].prensa].map(y => y[1]))).size;
 const CLASES = [['oficiales', 'Sitios oficiales', 'Gobierno, Congreso, tribunales y organismos que controlan.'], ['estudios', 'Universidades y centros de estudio', 'Quienes investigan el tema con método.'], ['ong', 'Organizaciones sociales', 'Estudian y a veces también defienden una causa. Clío lo avisa.'], ['prensa', 'Medios de comunicación', 'Nacionales, regionales y de investigación.']];
 function pagina() {
@@ -32,6 +33,7 @@ function pagina() {
     <h2 tabindex="-1">${f.nombre}</h2>
     <p class="cf-total">${n(f.total)} <span>fuentes donde Clío busca</span></p>${i === 'CL' ? '' : '\n    <p>En prueba. Estamos revisando que cada sitio responda bien desde Clío.</p>'}${f.vivo.length ? `
     <h3>Registros que consulta en vivo</h3><ul class="cf-v">${f.vivo.map(([t, u]) => `<li><a href="${esc(u)}" target="_blank" rel="noopener" data-no-i18n>${esc(t)}</a></li>`).join('')}</ul>` : ''}
+    <div class="cf-com" data-com="${i}"></div>
     <h3>Sitios donde busca</h3>${CLASES.map(([k, t, d]) => lista(f[k], t, d)).join('')}
     ${barra('paises', '/pages/clio-transparencia.html#p-' + i.toLowerCase(), 'Cuánto te deja saber este país')}
   </div></section>`; }).join('');
@@ -48,7 +50,7 @@ function pagina() {
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700..800&family=Instrument+Sans:ital,wght@0,400..700;1,400..700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/assets/css/themes.css?v=20261226">
   <link rel="stylesheet" href="/assets/css/clio.css?v=20261226">
-  <link rel="stylesheet" href="/assets/css/clio-app.css?v=20270207">
+  <link rel="stylesheet" href="/assets/css/clio-app.css?v=20270208">
   <link rel="stylesheet" href="/assets/css/clio-transparencia.css?v=5">
   <script src="/assets/js/platform/datosCuenta.js?v=1"></script>
   <script src="/assets/js/theme.js?v=20261216_231207"></script>
@@ -83,6 +85,11 @@ ${paises}
       <li><b>No es todo lo que existe.</b> <span>Si Clío no encuentra algo, no significa que no pasó.</span></li>
       <li><b>Más fuentes no es mejor país.</b> <span>El número dice dónde busca Clío, no cuánta información entrega el Estado.</span></li>
     </ul>
+    <h3>Cómo se suma una fuente para todos</h3>
+    <p>Cualquier persona con cuenta puede agregar las suyas y proponer las oficiales y de investigación. Una persona del equipo las revisa con estas reglas:</p>
+    <ul>${REGLAS.map(r => `<li>${r}</li>`).join('')}</ul>
+    <p>No se decide por cantidad de votos, para que un grupo organizado no pueda sumar propaganda. La prensa queda en la lista de cada persona.</p>
+    <p><a class="clio-btn" href="/pages/clio.html#mis-fuentes">Agregar mis fuentes</a></p>
     <p class="cf-pie">Una fuente es un sitio donde Clío busca. Los que sirven para varios países se cuentan una sola vez en el total. Lista del ${REVISADO}.</p>
     <p><a class="clio-btn" href="mailto:contacto@logodemocracy.tech?subject=Una%20fuente%20para%20Cl%C3%ADo">Proponer o corregir una fuente</a></p>
     ${barra('paises', '/pages/clio.html', 'Investigar con Clío')}
@@ -91,6 +98,10 @@ ${paises}
 <footer id="ldPie" class="ld-pie"></footer>
 <script src="/assets/js/clio-pasos.js?v=1"></script>
 <script src="/assets/js/clio-lado.js?v=3"></script>
+<script>
+// Lo que propuso la comunidad y fue aprobado, al momento.
+(function () { var ya = {}; function ve() { var m = location.hash.match(/^#f-([a-z]{2})$/), p = m && m[1].toUpperCase(), d = p && document.querySelector('[data-com="' + p + '"]'); if (!d || ya[p]) return; ya[p] = 1; fetch('/api/clio/fuentes/comunidad/' + p).then(function (r) { return r.ok ? r.json() : []; }).then(function (l) { if (!l.length) return; var h = document.createElement('h3'), u = document.createElement('ul'); h.textContent = 'Sumadas por la comunidad'; u.className = 'cf-l'; u.setAttribute('data-no-i18n', ''); l.forEach(function (x) { var i = document.createElement('li'); i.textContent = x.nombre + ' (' + x.dominio + ')'; u.appendChild(i); }); d.appendChild(h); d.appendChild(u); }).catch(function () {}); } window.addEventListener('hashchange', ve); ve(); })();
+</script>
 </body>
 </html>
 `;

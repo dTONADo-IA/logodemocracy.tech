@@ -2,7 +2,8 @@
      Colombia   SECOP II, en datos.gov.co: qué se contrató, a quién y por cuánto              comprobado el 1 de enero de 2027
      Paraguay   Dirección Nacional de Contrataciones Públicas: qué se adjudicó y a quién       comprobado el 1 de enero de 2027
      Ecuador    Sercop, datos abiertos de compras públicas                                     no se pudo abrir ese día: se usa solo si la respuesta viene completa
-     Perú       proyectos de ley del Congreso                                                  no se pudo comprobar ese día: se usa solo si la respuesta viene completa
+     Perú       proyectos de ley del Congreso, período 2026-2031                               dirección nueva, por comprobar desde el sitio: se usa solo si responde completa
+     Paraguay   proyectos de ley, datos abiertos del Congreso Nacional                          responde desde el 1 de enero de 2027
    Si uno no responde, la investigación sigue sin él: nunca se inventa ni se rellena.
    Un contrato con una persona natural se cuenta sin su nombre. En Colombia el registro a veces anota a una persona como empresa: se nombra solo lo que se reconoce como empresa o institución. */
 'use strict';
@@ -55,16 +56,30 @@ async function ecuador({ q, clave, hoy }) {
   return unoPorProveedor((await porPartes(q, pedirlo)).map(x => ({ x, a: limpio(x.suppliers, 120), que: limpio(x.description || x.title, 420), f: fecha(x.date, hoy), monto: +x.amount })).filter(o => o.f && o.a && o.que && o.monto > 0 && o.x.buyer && /^ocds-[\w-]{6,90}$/.test(String(o.x.ocid))).map(o => ({ ...o, n: trata(o.que, clave) })).filter(o => o.n >= pide(clave)).sort((x, y) => y.n - x.n || y.monto - x.monto)).slice(0, 3)
     .map(o => contrato({ org: nombre(o.x.buyer), donde: o.x.locality ? ` (${nombre(o.x.locality, 40)})` : '', a: o.a, monto: o.monto, moneda: 'dólares', url: 'https://datosabiertos.compraspublicas.gob.ec/PLATAFORMA/api/record?ocid=' + encodeURIComponent(o.x.ocid), medio: 'Sercop, compras públicas', pais: 'Ecuador', f: o.f, que: frase(o.que) }));
 }
-async function peru({ q, clave, hoy }) {
-  const pedirlo = async t => {
-    const r = await fetch('https://wb2server.congreso.gob.pe/spley-portal-service/proyecto-ley/lista-con-filtro', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'User-Agent': 'LogoDemocracy-Clio/1.0' }, body: JSON.stringify({ perParId: +hoy.slice(0, 4) >= 2026 && hoy >= '2026-07-27' ? 2026 : 2021, palabras: t.join(' '), pageSize: 20, rowStart: 0 }), signal: AbortSignal.timeout(12000) });
-    if (!r.ok) throw new Error(String(r.status)); const j = await r.json(); return j && j.data && Array.isArray(j.data.proyectos) ? j.data.proyectos : [];
-  };
-  return (await porPartes(q, pedirlo)).map(x => ({ x, f: fecha(x.fecPresentacion, hoy), que: frase(x.titulo), n: trata(x.titulo, clave) })).filter(o => o.f && o.que && o.n >= pide(clave) && Number.isInteger(+o.x.perParId) && Number.isInteger(+o.x.pleyNum) && o.x.proyectoLey).sort((a, b) => b.n - a.n || b.f.localeCompare(a.f)).slice(0, 2).map(({ x, f, que }) => {
-    const num = limpio(x.proyectoLey, 30), corto = que.length > 130 ? que.slice(0, 128).replace(/\s+\S*$/, '') + '…' : que.replace(/\.$/, '');
-    return doc({ titulo: di(`Proyecto de ley presentado en el Congreso (${num}): ${corto}`, `Projeto de lei apresentado no Congresso (${num}): ${corto}`), url: `https://wb2server.congreso.gob.pe/spley-portal/#/congreso/expediente/${+x.perParId}/${+x.pleyNum}`, medio: 'Congreso de la República', clase: 'oficial', porque: di('Es lo que se presentó, no lo que se aprobó.', 'É o que foi apresentado, não o que foi aprovado.'), fecha: f, texto: que, frase: que });
+// El Congreso entrega la lista completa del período y no busca por palabras: Clío elige los que tratan del tema. Se guarda una hora.
+const listas = new Map();
+async function guardada(k, pedirla) { const m = listas.get(k); if (m && Date.now() - m.t < 36e5) return m.v; const v = await pedirla(); if (v.length) listas.set(k, { t: Date.now(), v }); return v; }
+const corto = t => (t.length > 130 ? t.slice(0, 128).replace(/\s+\S*$/, '') + '…' : t.replace(/\.$/, ''));
+const proyecto = ({ num, que, url, medio, f }) => doc({ titulo: di(`Proyecto de ley presentado en el Congreso (${num}): ${corto(que)}`, `Projeto de lei apresentado no Congresso (${num}): ${corto(que)}`), url, medio, clase: 'oficial', porque: di('Es lo que se presentó, no lo que se aprobó.', 'É o que foi apresentado, não o que foi aprovado.'), fecha: f, texto: que, frase: que });
+const mejores = (l, clave) => l.filter(o => o.f && o.que && o.n >= Math.max(pide(clave), Math.min(2, clave.length))).sort((a, b) => b.n - a.n || b.f.localeCompare(a.f)).slice(0, 2);
+async function peru({ clave, hoy }) {
+  const per = hoy >= '2026-07-27' ? 2026 : 2021, l = await guardada('PE' + per, async () => {
+    const r = await fetch('https://api.congreso.gob.pe/spley-portal-service/proyecto-ley/lista-con-filtro', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'User-Agent': 'LogoDemocracy-Clio/1.0' }, body: JSON.stringify({ perParId: per, first: 0, rows: 3000 }), signal: AbortSignal.timeout(15000) });
+    if (!r.ok) throw new Error(String(r.status)); const j = await r.json(), p = j && j.data && j.data.proyectos; return Array.isArray(p) ? p.map(x => x && ({ num: limpio(x.proyectoLey, 30), n: +x.pleyNum, f: String(x.fecPresentacion || '').slice(0, 10), t: limpio(x.titulo, 420) })).filter(x => x && x.num && Number.isInteger(x.n) && x.t) : [];
   });
+  // Desde el 27 de julio de 2026 hay dos cámaras, y cada una numera los suyos.
+  return mejores(l.map(x => ({ x, f: fecha(x.f, hoy), que: frase(x.t), n: trata(x.t, clave) })), clave).map(({ x, f, que }) => proyecto({ num: x.num, que, f, medio: 'Congreso de la República', url: `https://wb2server.congreso.gob.pe/spley-portal/#/${/-CD$/i.test(x.num) ? 'diputados' : /-(S|CS|SR)$/i.test(x.num) ? 'senado' : 'congreso'}/expediente/${per}/${x.n}` }));
 }
-const REGISTRO = { CO: { dinero: colombia }, PY: { dinero: paraguay }, EC: { dinero: ecuador }, PE: { dinero: peru, control: peru } };
+async function paraguayLeyes({ clave, hoy }) {
+  const l = await guardada('PY', async () => {
+    const r = await Promise.allSettled([1, 2, 3, 4, 5, 6, 7, 8].map(p => traer(`https://datos.congreso.gov.py/opendata/api/data/proyecto?offset=${p}&limit=50`, 14000))); if (r.every(x => x.status === 'rejected')) throw r[0].reason;
+    return r.flatMap(x => (Array.isArray(x.value) ? x.value : [])).filter(x => x && x.acapite && /ley/i.test(String(x.tipoProyecto || ''))).map(x => { const m = String(x.fechaIngresoExpediente || '').match(/^(\d\d)\/(\d\d)\/(\d{4})/); return { num: limpio(x.expedienteCamara, 24), id: +x.idProyecto, f: m ? `${m[3]}-${m[2]}-${m[1]}` : '', t: limpio(x.acapite, 420), ley: limpio(x.estadoProyecto, 60) }; }).filter(x => x.num && Number.isInteger(x.id));
+  });
+  const ya = new Set(); return mejores(l.filter(x => !ya.has(x.id) && ya.add(x.id)).map(x => ({ x, f: fecha(x.f, hoy), que: nombreFrase(x.t), n: trata(x.t, clave) })), clave).map(({ x, f, que }) => proyecto({ num: x.num, que, f, medio: 'Congreso Nacional', url: 'http://silpy.congreso.gov.py/expediente/' + x.id }));
+}
+// El registro escribe todo en mayúsculas.
+const nombreFrase = t => { t = limpio(t, 420).replace(/^["“'\s]+|["”'\s]+$/g, ''); if (t === t.toUpperCase()) t = t[0] + t.slice(1).toLowerCase(); return frase(t); };
+const conLeyes = (a, b) => async x => { const r = await Promise.allSettled([a(x), b(x)]); return r.flatMap(y => y.value || []); };
+const REGISTRO = { CO: { dinero: colombia }, PY: { dinero: conLeyes(paraguay, paraguayLeyes), control: paraguayLeyes }, EC: { dinero: ecuador }, PE: { dinero: peru, control: peru } };
 async function registros(pais, { q, puzzle, clave, hoy }) { const f = (REGISTRO[pais] || {})[puzzle]; if (!f) return []; try { return await f({ q, clave, hoy }); } catch (e) { return []; } }
-module.exports = { registros, _paises: REGISTRO, _terminos: terminos, _esEmpresa: esEmpresa, _plata: plata };
+module.exports = { registros, _olvidar: () => listas.clear(), _paises: REGISTRO, _terminos: terminos, _esEmpresa: esEmpresa, _plata: plata };

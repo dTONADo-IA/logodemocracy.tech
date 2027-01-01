@@ -25,4 +25,9 @@ router.get('/groq', h(async req => disponible() ? Object.assign({ disponible: tr
 router.put('/groq', (req, res, next) => disponible() ? next() : res.status(404).json({ error: 'Función no disponible.' }), limite,
   h(req => servicio.saveForUser(id(req), req.body && req.body.clave)));
 router.delete('/groq', h(req => servicio.deleteForUser(id(req))));
+// La clave de Tavily, para las búsquedas de Clío. Mismas reglas.
+const tavily = require('../services/userTavilyKey'), siHay = (req, res, next) => disponible() ? next() : res.status(404).json({ error: 'Función no disponible.' });
+router.get('/tavily', h(async req => disponible() ? Object.assign({ disponible: true }, await tavily.statusForUser(id(req))) : { disponible: false }));
+router.put('/tavily', siHay, limite, h(req => tavily.saveForUser(id(req), req.body && req.body.clave)));
+router.delete('/tavily', h(req => tavily.deleteForUser(id(req))));
 module.exports = router;

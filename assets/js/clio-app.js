@@ -91,7 +91,7 @@
     var n = document.getElementById('clioSideNav'); if (!n) return;
     var h = location.hash.split('/')[0];
     function a(href, txt, extra) { var cur = (href === '#' ? (h === '' || h === '#') : h === href) ? ' aria-current="page"' : ''; return '<a href="' + href + '"' + cur + '>' + txt + (extra || '') + '</a>'; }
-    n.innerHTML = a('#', 'Inicio de Clío') + (token() ? a('#mis', 'Mis investigaciones') : '') + (S.yo && S.yo.revisor ? a('#revision', 'Revisión') : '');
+    n.innerHTML = a('#', 'Inicio de Clío') + (token() ? a('#mis', 'Mis investigaciones') : '') + a('#mis-fuentes', 'Mis fuentes') + (S.yo && S.yo.revisor ? a('#revision', 'Revisión') : '');
   }
 
   function origen(x) { return (x.boletin ? '<span>Boletín ' + esc(x.boletin) + '</span>' : '<span>Investigación desde una pregunta</span>') + (x.pais && x.pais !== LDPaises.BASE ? ' · <span data-no-i18n>' + esc(Pais.nombre(x.pais)) + '</span>' : ''); }
@@ -114,7 +114,7 @@
     var d = document.getElementById('caPais'); if (!d || !Pais.activa()) return;
     var p = Pais.actual(), chile = p === LDPaises.BASE, sola = !!ClioPaquetes.de(p), r = document.getElementById('caRapida'), foco = document.activeElement && document.activeElement.id === 'caPaisS';
     d.innerHTML = '<label for="caPaisS">País que quieres investigar</label><select id="caPaisS">' + Pais.porRegion(p) + '</select>' +
-      '<p class="cp-cuantas"><a href="/pages/clio-fuentes.html#f-' + p.toLowerCase() + '"><b data-no-i18n>' + (ClioCuantas.paises[p] || '') + '</b> <span>fuentes en este país</span></a></p>' + (chile ? '' : '<details class="cp-det"><summary>Qué alcanza Clío en este país</summary>' + '<p class="ca-help" role="status">' + (chile ? '' : p === 'BR' ? 'En prueba. Clío ya busca sola en la prensa, en los sitios oficiales y en el registro nacional de contratos de Brasil. Las fuentes vienen en portugués y así te las muestra. Todavía no consulta reuniones con autoridades ni sanciones.' : sola && ClioPaquetes.de(p).todavia ? ClioPaquetes.de(p).todavia : sola ? 'En prueba. Clío ya busca sola en la prensa y en los sitios oficiales de este país. Todavía no consulta sus reuniones con autoridades, sus sanciones ni la historia de sus leyes.' : 'Clío todavía no busca sola en este país. Te lleva a sitios internacionales y tú guardas lo que encuentres. No verás datos de Chile.') + '</p>' + '</details>') + PorPais.cuidado(p);
+      '<p class="cp-cuantas"><a href="/pages/clio-fuentes.html#f-' + p.toLowerCase() + '"><b data-no-i18n>' + (ClioCuantas.paises[p] || '') + '</b> <span>fuentes en este país</span></a> <a href="#mis-fuentes">Agregar las mías</a></p>' + (chile ? '' : '<details class="cp-det"><summary>Qué alcanza Clío en este país</summary>' + '<p class="ca-help" role="status">' + (chile ? '' : p === 'BR' ? 'En prueba. Clío ya busca sola en la prensa, en los sitios oficiales y en el registro nacional de contratos de Brasil. Las fuentes vienen en portugués y así te las muestra. Todavía no consulta reuniones con autoridades ni sanciones.' : sola && ClioPaquetes.de(p).todavia ? ClioPaquetes.de(p).todavia : sola ? 'En prueba. Clío ya busca sola en la prensa y en los sitios oficiales de este país. Todavía no consulta sus reuniones con autoridades, sus sanciones ni la historia de sus leyes.' : 'Clío todavía no busca sola en este país. Te lleva a sitios internacionales y tú guardas lo que encuentres. No verás datos de Chile.') + '</p>' + '</details>') + PorPais.cuidado(p);
     if (r) r.hidden = !chile && !sola || !LDModulos.activo('clio-rapida');
     // Un país que solo se investiga desde fuera: si la conexión es de adentro, las puertas se cierran con su explicación.
     var ps = document.querySelector('#caBuscarF .cl-puertas'); if (ps) ps.hidden = false;
@@ -1179,7 +1179,7 @@
     yo().then(function (u) {
       if (!u || !u.revisor) { root.innerHTML = '<div class="ca"><a class="ca-back" href="#">← Clío</a><h1>Revisión</h1><div class="ca-note">Esta sección es solo para revisores de Clío.</div></div>'; return; }
       return api('/revision').then(function (l) {
-        root.innerHTML = '<div class="ca"><a class="ca-back" href="#">← Clío</a><h1>Revisión</h1><p class="ca-lead">Investigaciones esperando tu decisión, de la más antigua a la más nueva.</p>' + (LDModulos.activo('clio-rapida') ? '<p><a href="#opiniones">Ver opiniones sobre la investigación rápida</a></p>' : '') +
+        root.innerHTML = '<div class="ca"><a class="ca-back" href="#">← Clío</a><h1>Revisión</h1><p class="ca-lead">Investigaciones esperando tu decisión, de la más antigua a la más nueva.</p>' + (LDModulos.activo('clio-rapida') ? '<p><a href="#opiniones">Ver opiniones sobre la investigación rápida</a></p>' : '') + '<p><a href="#propuestas">Ver las fuentes propuestas</a></p>' +
           (l.length ? '<ul class="ca-list">' + l.map(function (i) { return '<li><a class="ca-item" href="#rev/' + esc(i.id) + '"><span class="ca-item-t">' + esc(i.titulo) + '</span><span class="ca-item-m">' + esc(i.autorNombre || '') + ' · ' + origen(i) + ' · enviada ' + fecha(i.enviadaAt) + '</span></a></li>'; }).join('') + '</ul>' : '<p class="ca-muted">No hay investigaciones pendientes.</p>') + '</div>';
       });
     }).catch(function (e) { fallo(e, '#'); });
@@ -1205,6 +1205,8 @@
 
   var PorPais = window.ClioPorPais({ api: api, esc: esc, fecha: fecha, root: root, go: go, cargando: cargando, fallo: fallo, nombre: Pais.nombre, elegir: Pais.elegir, caso: CASO_AGUA, lista: function () { return LDPaises.lista(idioma()); } });
 
+  var Mias = window.ClioMias({ api: api, esc: esc, root: root, tr: tr, token: token, pedirSesion: pedirSesion, cargando: cargando, fallo: fallo, pais: Pais.actual, porRegion: Pais.porRegion, nombre: Pais.nombre });
+
   /* ---------- enrutador ---------- */
   function render() {
     var h = decodeURIComponent(location.hash.replace(/^#/, ''));
@@ -1212,6 +1214,8 @@
     if (r !== 'exp' && r !== 'inv') { Material.limpiar(); S.inv = null; S.exp = null; S.tab = 'exp'; S.abiertas = {}; S.senadoForm = false; S.senadoPrev = null; S.senadoManual = false; S.senadoPaso = 1; S.cv = null; S.prensa = null; S.lobby = null; S.textos = null; S.par = null; }
     if (r === 'buscar') vBuscar(arg);
     else if (r === 'paises') PorPais.lista();
+    else if (r === 'mis-fuentes') Mias.ver();
+    else if (r === 'propuestas') Mias.revisar();
     else if (r === 'pais') PorPais.ver(arg);
     else if (r === 'tema') PorPais.paso(Pais.actual(), function () { Tema.vTema(arg); });
     else if (r === 'investigar' || r === 'rapida' || r === 'caminos' || r === 'opiniones') { cargando(); LDModulos.listo.then(function () { if (location.hash === aqui) r === 'investigar' ? PorPais.paso(ClioPaquetes.enTexto(arg.replace(/\/~[a-z]+\d*$/, '')), function () { Fichas.ver(arg); }) : r === 'opiniones' ? Rapida.opiniones() : location.replace(arg ? '#investigar/' + encodeURIComponent(arg.replace(/\/~[a-z]+$/, '')) : '#'); }); }
@@ -1236,6 +1240,6 @@
   });
   window.addEventListener('hashchange', function () { window.scrollTo(0, 0); render(); });
   window.addEventListener('storage', function (e) { if (e.key && e.key.indexOf('clio-') === 0) return;   // otra pestaña guardó una investigación: no se vuelve a pintar esta
-    S.yo = null; render(); });
+    S.yo = null; Mias.olvida(); render(); });
   if (root) render();
 })();
