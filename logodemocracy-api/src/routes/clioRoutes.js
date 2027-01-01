@@ -85,7 +85,7 @@ router.post('/guia', db, conClave, async (req, res) => {
 /* ---------- Salud (sí o no, y cuánto espacio queda; nunca muestra claves) ---------- */
 router.get('/salud', async (req, res) => {
   res.set('Cache-Control', 'no-store');
-  res.json({ rapida: 6, version: 50, clave: clavePropia.disponible(), groq: !!process.env.GROQ_API_KEY, tavily: !!process.env.TAVILY_API_KEY, mongo: !!(process.env.MONGODB_URI || process.env.MONGO_URI), indice: (() => { try { return require('../services/clio/data/indice-proyectos.json').proyectos.length; } catch (e) { return 0; } })(), espacio: await require('../services/clio/espacio').espacio() });
+  res.json({ rapida: 6, version: 51, clave: clavePropia.disponible(), groq: !!process.env.GROQ_API_KEY, tavily: !!process.env.TAVILY_API_KEY, mongo: !!(process.env.MONGODB_URI || process.env.MONGO_URI), indice: (() => { try { return require('../services/clio/data/indice-proyectos.json').proyectos.length; } catch (e) { return 0; } })(), espacio: await require('../services/clio/espacio').espacio() });
 });
 
 /* ---------- Fuentes en vivo (sin base de datos) ---------- */
@@ -485,7 +485,9 @@ router.post('/rapida/enfoque', ...conCupo(b => require('../services/clio/rapida'
 const cupoPeriodista = limitar([{ nombre: 'clio_periodista_cuenta', ventanaSeg: 86400, max: num(process.env.CLIO_PERIODISTA_CUENTA_DIA, 100), clave: req => (req.user && !Mias.propia() ? String(req.user._id || req.user.id) : null) },   // con su propia clave de búsqueda no hay tope de la plataforma
   { nombre: 'clio_periodista_ip', ventanaSeg: 86400, max: num(process.env.CLIO_PERIODISTA_BUSQUEDAS_DIA, 60), clave: req => (req.user ? null : clientIp(req)) }],
 req => (req.user ? 'Usaste todas tus búsquedas de Clío por hoy. No es tu crédito de inteligencia artificial: es un tope para que alcance para todos. Mañana se renueva.' : 'Desde esta conexión ya se usaron las búsquedas de hoy sin cuenta. Inicia sesión para seguir: es gratis.'), req => ({ conCuenta: !!req.user }));
-router.post('/periodista/buscar', dbOpcional, optionalAuth, conFuentes, cupoPeriodista, async (req, res) => { try { res.set('Cache-Control', 'no-store'); res.json(await require('../services/clio/periodista').buscar(req.body || {}, { permitir: permitirTavily, hoy: hoyChile() })); } catch (e) { err(res, e); } });
+// Los registros públicos se consultan directo y no gastan el buscador: llevan su propio tope, más amplio.
+const cupoRegistros = limitar([{ nombre: 'clio_registros', ventanaSeg: 86400, max: num(process.env.CLIO_REGISTROS_DIA, 200), clave: req => (req.user ? String(req.user._id || req.user.id) : clientIp(req)) }], 'Consultaste muchas veces los registros públicos hoy. Mañana se renueva.');
+router.post('/periodista/buscar', dbOpcional, optionalAuth, conFuentes, (req, res, next) => (req.body && req.body.tipo === 'registros' ? cupoRegistros : cupoPeriodista)(req, res, next), async (req, res) => { try { res.set('Cache-Control', 'no-store'); res.json(await require('../services/clio/periodista').buscar(req.body || {}, { permitir: permitirTavily, hoy: hoyChile() })); } catch (e) { err(res, e); } });
 // Los nombres de las fuentes de cada tema, para «Cómo funciona Clío»: salen de las mismas listas que usa el buscador.
 router.get('/periodista/temas', (req, res) => { const P = require('../services/clio/periodista'), T = require('../../../assets/js/clio-temas'); res.set('Cache-Control', 'public, max-age=3600'); res.json({ nombres: Object.fromEntries(T.LISTA.map(t => [t.id, [t.sitios.map(d => P.OFICIALES[d][0]).join(', '), t.saben.map(d => P.ESTUDIOS[d][0]).filter((x, i, z) => z.indexOf(x) === i).join(', ')]])), medios: require('../services/clio/prensa').MEDIOS_CL.filter(d => !/^(camara|senado)\.cl$|elpais/.test(d)) }); });
 // Más atrás o más adelante en el tiempo. Usa el mismo cupo; si el buscador no responde, prensa.js sigue con el archivo abierto de GDELT.

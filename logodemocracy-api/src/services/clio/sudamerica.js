@@ -7,7 +7,7 @@
    Si uno no responde, la investigación sigue sin él: nunca se inventa ni se rellena.
    Un contrato con una persona natural se cuenta sin su nombre. En Colombia el registro a veces anota a una persona como empresa: se nombra solo lo que se reconoce como empresa o institución. */
 'use strict';
-const { _limpio: limpio, _traer: traer, _di: di, _frase: frase, _trata: trata, _pide: pide, _fecha: fecha, _doc: doc } = require('./brasil');
+const { _limpio: limpio, _traer: traer, _di: di, _frase: frase, _trata: trata, _pide: pide, _fecha: fecha, _doc: doc } = require('./brasil'), { _tokens } = require('./buscador');
 const EMPRESA = /(?<!\p{L})(s\.? ?a\.? ?s?\.?|s\.?r\.?l\.?|inc|corp|u\.?t\.?)\s*$|(?<!\p{L})(s\.a\.s?|ltda|limitada|e\.?i\.?r\.?l|e\.?s\.?[pe]|consorcio|uni[oó]n temporal|fundaci[oó]n|corporaci[oó]n|asociaci[oó]n|cooperativa|empresa|compa[ñn][ií]a|c[ií]a|sociedad|municipio|alcald[ií]a|gobernaci[oó]n|departamento|universidad|hospital|instituto|caja|banco|grupo|constructora|servicios|comercial|industrias?|laboratorios?)(?!\p{L})/iu;
 // «DEPARTAMENTO DEL META» se lee mejor como «Departamento del Meta». No se agregan tildes que el registro no trae.
 const SIGLA = /^(S\.?A\.?S?\.?|SAS|LTDA\.?|S\.?R\.?L\.?|E\.?S\.?[PE]\.?|E\.?I\.?R\.?L\.?|INC|IPS|EPS|PAE|[A-Z]{1,2}|II|III|IV)$/;
@@ -61,7 +61,9 @@ const listas = new Map();
 async function guardada(k, pedirla) { const m = listas.get(k); if (m && Date.now() - m.t < 36e5) return m.v; const v = await pedirla(); if (v.length) listas.set(k, { t: Date.now(), v }); return v; }
 const corto = t => (t.length > 130 ? t.slice(0, 128).replace(/\s+\S*$/, '') + '…' : t.replace(/\.$/, ''));
 const proyecto = ({ num, que, url, medio, f }) => doc({ titulo: di(`Proyecto de ley presentado en el Congreso (${num}): ${corto(que)}`, `Projeto de lei apresentado no Congresso (${num}): ${corto(que)}`), url, medio, clase: 'oficial', porque: di('Es lo que se presentó, no lo que se aprobó.', 'É o que foi apresentado, não o que foi aprovado.'), fecha: f, texto: que, frase: que });
-const mejores = (l, clave) => l.filter(o => o.f && o.que && o.n >= Math.max(pide(clave), Math.min(2, clave.length))).sort((a, b) => b.n - a.n || b.f.localeCompare(a.f)).slice(0, 2);
+const mejores = (l, clave, principal = []) => { const o = l.filter(x => x.f && x.que).sort((a, b) => b.n - a.n || b.f.localeCompare(a.f)), dos = o.filter(x => x.n >= Math.max(pide(clave), Math.min(2, clave.length)));
+  // Si ninguno junta dos palabras de la pregunta, valen los que llevan en su título la principal: «medicamentos», «extorsión».
+  return (dos.length ? dos : principal.length ? o.filter(x => trata(x.que, principal) > 0) : []).slice(0, 2); };
 // El 1 de enero de 2027 aceptó páginas de 50 contadas desde una fila, no más grandes.
 const unaPE = async (per, desde, mas) => {
   const r = await fetch('https://api.congreso.gob.pe/spley-portal-service/proyecto-ley/lista-con-filtro', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'User-Agent': 'LogoDemocracy-Clio/1.0' }, body: JSON.stringify({ perParId: per, pageSize: 50, rowStart: desde, ...mas }), signal: AbortSignal.timeout(9000) });
@@ -75,7 +77,7 @@ async function peru({ q, clave, hoy }) {
     const r = await Promise.allSettled([...(nuevo ? [unaPE(2026, 0)] : []), ...[0, 50, 100, 150].map(d => unaPE(2021, d))]); if (r.every(x => x.status === 'rejected')) throw r[0].reason; return r.flatMap(x => x.value || []);
   }), t ? unaPE(2021, 0, { palabras: t }).catch(() => []) : []]);
   const ya = new Set(), de = (x, c) => c.test(x.num);
-  return mejores([...l, ...b].filter(x => !ya.has(x.num) && ya.add(x.num)).map(x => ({ x, f: fecha(x.f, hoy), que: nombreFrase(x.t), n: trata(x.t, clave) })), clave).map(({ x, f, que }) => proyecto({ num: x.num, que, f, medio: 'Congreso de la República', url: `https://wb2server.congreso.gob.pe/spley-portal/#/${de(x, /-CD$/i) ? 'diputados' : de(x, /-(S|CS|SR)$/i) ? 'senado' : 'congreso'}/expediente/${x.per}/${x.n}` }));
+  return mejores([...l, ...b].filter(x => !ya.has(x.num) && ya.add(x.num)).map(x => ({ x, f: fecha(x.f, hoy), que: nombreFrase(x.t), n: trata(x.t, clave) })), clave, t && t.length > 7 ? _tokens(t) : []).map(({ x, f, que }) => proyecto({ num: x.num, que, f, medio: 'Congreso de la República', url: `https://wb2server.congreso.gob.pe/spley-portal/#/${de(x, /-CD$/i) ? 'diputados' : de(x, /-(S|CS|SR)$/i) ? 'senado' : 'congreso'}/expediente/${x.per}/${x.n}` }));
 }
 async function paraguayLeyes({ clave, hoy }) {
   const l = await guardada('PY', async () => {
@@ -88,5 +90,5 @@ async function paraguayLeyes({ clave, hoy }) {
 const nombreFrase = t => { t = limpio(t, 420).replace(/^["“'\s]+|["”'\s]+$/g, ''); if (t === t.toUpperCase()) t = t[0] + t.slice(1).toLowerCase(); return frase(t); };
 const conLeyes = (a, b) => async x => { const r = await Promise.allSettled([a(x), b(x)]); return r.flatMap(y => y.value || []); };
 const REGISTRO = { CO: { dinero: colombia }, PY: { dinero: conLeyes(paraguay, paraguayLeyes), control: paraguayLeyes }, EC: { dinero: ecuador }, PE: { dinero: peru, control: peru } };
-async function registros(pais, { q, puzzle, clave, hoy }) { const f = (REGISTRO[pais] || {})[puzzle]; if (!f) return []; try { return await f({ q, clave, hoy }); } catch (e) { return []; } }
+async function registros(pais, { q, puzzle, clave, hoy, falla }) { const f = (REGISTRO[pais] || {})[puzzle]; if (!f) return []; try { return await f({ q, clave, hoy }); } catch (e) { if (falla) falla(); return []; } }
 module.exports = { registros, _olvidar: () => listas.clear(), _paises: REGISTRO, _terminos: terminos, _esEmpresa: esEmpresa, _plata: plata };

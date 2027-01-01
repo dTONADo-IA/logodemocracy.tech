@@ -10,7 +10,10 @@ const di = (es, pt) => (idiomaIA.idioma() === 'pt' ? pt : es), reales = v => 'R$
 // «INSTITUTO FEDERAL DE EDUCACAO» se lee mejor como «Instituto Federal de Educacao». No se agregan tildes que el registro no trae.
 const nombre = (s, n = 90) => limpio(s, n).split(' ').map((w, i) => (w !== w.toUpperCase() || /^(LTDA|S\/A|SA|ME|EPP|EIRELI|SUS|INSS)$/.test(w) ? w : i && /^(DE|DA|DO|DAS|DOS|E|EM|PARA)$/.test(w) ? w.toLowerCase() : w[0] + w.slice(1).toLowerCase())).join(' ');
 const frase = s => { const t = limpio(s, 420); const x = t.length > 20 && t === t.toUpperCase() ? t[0] + t.slice(1).toLowerCase() : t; return x.length > 300 ? x.slice(0, 298).replace(/\s+\S*$/, '') : x; };
-const trata = (texto, clave) => { const w = new Set(_tokens(texto)); return clave.filter(x => w.has(x)).length; }, pide = clave => Math.max(1, Math.round(clave.length / 2)), fecha = (s, hoy) => { const f = String(s || '').slice(0, 10); return /^20\d\d-\d\d-\d\d$/.test(f) && f <= hoy ? f : null; };
+// «Transportistas» y «transporte», «hospitales» y «hospitalario»: la persona y el registro casi nunca usan la misma forma de la palabra (1 de enero de 2027, Perú).
+const igualesHasta = (a, b) => { let i = 0; while (i < a.length && a[i] === b[i]) i++; return i; };
+const familia = (a, b) => { if (a === b) return true; const n = igualesHasta(a, b), m = Math.min(a.length, b.length); return (n >= 7 && m - n <= 1) || (n >= 8 && m - n <= 3); };
+const trata = (texto, clave) => { const w = [...new Set(_tokens(texto))]; return clave.filter(x => w.some(y => familia(x, y))).length; }, pide = clave => Math.max(1, Math.round(clave.length / 2)), fecha = (s, hoy) => { const f = String(s || '').slice(0, 10); return /^20\d\d-\d\d-\d\d$/.test(f) && f <= hoy ? f : null; };
 const doc = x => ({ nombra: true, anio: false, confirmada: true, abierta: true, aclara: '', etapa: '', ...x });
 
 async function contratos({ pt, clave, hoy }) {
@@ -29,8 +32,9 @@ async function camara({ pt, clave, hoy, tipos }) {
     return doc({ titulo: x.siglaTipo === 'RIC' ? di(`Pedido de información de un diputado al Gobierno (${num}): ${corto}`, `Pedido de informação de um deputado ao Governo (${num}): ${corto}`) : di(`Proyecto de ley presentado en la Cámara (${num}): ${corto}`, `Projeto de lei apresentado na Câmara (${num}): ${corto}`), url: 'https://www.camara.leg.br/propostas-legislativas/' + x.id, medio: 'Câmara dos Deputados', clase: 'oficial', porque: di('Es lo que se presentó, no lo que se aprobó.', 'É o que foi apresentado, não o que foi aprovado.'), fecha: f, texto: que, frase: que });
   });
 }
-async function registros({ q, puzzle, clave, hoy }) {
+async function registros({ q, puzzle, clave, hoy, falla }) {
   const pt = Puente.alPortugues(q).split(' ').slice(0, 7).join(' '), l = await Promise.allSettled([puzzle === 'dinero' ? contratos({ pt, clave, hoy }) : null, camara({ pt, clave, hoy, tipos: puzzle === 'control' ? ['RIC', 'PL'] : ['PL'] })].filter(Boolean));
+  if (falla && l.some(x => x.status === 'rejected')) falla();
   return l.flatMap(x => (x.status === 'fulfilled' ? x.value : []));
 }
-module.exports = { _limpio: limpio, _traer: traer, _di: di, _frase: frase, _trata: trata, _pide: pide, _fecha: fecha, _doc: doc, registros, _contratos: contratos, _camara: camara, _nombre: nombre };
+module.exports = { _familia: familia, _limpio: limpio, _traer: traer, _di: di, _frase: frase, _trata: trata, _pide: pide, _fecha: fecha, _doc: doc, registros, _contratos: contratos, _camara: camara, _nombre: nombre };

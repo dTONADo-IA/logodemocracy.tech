@@ -64,5 +64,5 @@ async function contratosFR({ q, clave, hoy }) {
 }
 const juntos = (...f) => async b => (await Promise.allSettled(f.map(x => x(b)))).flatMap(x => x.value || []);
 const REGISTRO = { US: { dinero: juntos(gastoUS, normasUS), control: normasUS }, GB: { dinero: juntos(contratosGB, proyectosGB), control: proyectosGB }, AU: { dinero: leyesAU, control: leyesAU }, FR: { dinero: contratosFR } };
-async function registros(pais, b) { const f = (REGISTRO[pais] || {})[b.puzzle]; if (!f) return []; try { return await f(b); } catch (e) { return []; } }
+async function registros(pais, b) { const f = (REGISTRO[pais] || {})[b.puzzle]; if (!f) return []; try { return await f(b); } catch (e) { if (b.falla) b.falla(); return []; } }
 module.exports = { registros, _paises: REGISTRO, _esEmpresa: esEmpresa };

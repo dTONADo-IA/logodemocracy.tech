@@ -34,3 +34,21 @@ test('los registros públicos responden sin buscador, y si uno falla no se cae l
   await assert.rejects(Per.buscar({ tipo: 'registros', pregunta: 'el agua del río' }, { hoy: '2027-01-01' }), /no existe/);
 });
 test('ya no se dice que fuera de Chile no busca sola', () => { assert.doesNotMatch(leer('assets/js/clio-alcance.js'), /investigación a fondo todavía no busca/); assert.match(leer('assets/js/clio-tema.js'), /Clío busca sola en las fuentes de este país/); });
+// Lo que mostró la prueba en el sitio real la tarde del 1 de enero de 2027.
+const peru = async (titulos, q) => { const S = require('../../logodemocracy-api/src/services/clio/sudamerica'), antes = global.fetch; S._olvidar(); global.fetch = async (u, o) => { const b = JSON.parse(o.body); return { ok: true, json: async () => ({ data: { proyectos: b.palabras ? titulos.map((t, i) => ({ proyectoLey: (12000 + i) + '/2025-CR', pleyNum: 12000 + i, fecPresentacion: '2025-10-' + (10 + i), titulo: t })) : [] } }) }; };
+  try { return await enPais('PE', () => Per.buscar({ tipo: 'registros', pregunta: q, caso: q }, { hoy: '2027-01-01' })); } finally { global.fetch = antes; S._olvidar(); } };
+test('«transportistas» encuentra las leyes que dicen «transporte»', async () => {
+  const r = await peru(['PROYECTO DE LEY QUE MODIFICA EL IMPUESTO A LA RENTA POR EXTORSIÓN', 'PROYECTO DE LEY CONTRA LA EXTORSIÓN Y EL SICARIATO EN EL TRANSPORTE PÚBLICO URBANO', 'LEY QUE CONDENA LA EXTORSIÓN EN PARADEROS DE TRANSPORTE'], TEMA.PE); assert.equal(r.docs.length, 2); assert.ok(r.docs.every(d => /transporte/i.test(d.titulo)));
+  assert.equal((await peru(['LEY QUE GARANTIZA EL ABASTECIMIENTO DE MEDICAMENTOS', 'LEY QUE CREA EL DISTRITO DE TACA'], 'la falta de medicamentos')).docs.length, 1);
+  const { _familia: f } = require('../../logodemocracy-api/src/services/clio/brasil'); for (const [a, b] of [['hospital', 'hospitalario'], ['contaminacion', 'contaminante'], ['electricidad', 'electrico']]) assert.ok(f(a, b), a); for (const [a, b] of [['internacional', 'internado'], ['electrico', 'electronico'], ['universal', 'universidad'], ['agua', 'aguacate'], ['constitucion', 'construccion']]) assert.ok(!f(a, b), a);
+});
+test('si el registro no respondió, se dice: no es lo mismo que no haya nada', async () => {
+  const antes = global.fetch; require('../../logodemocracy-api/src/services/clio/sudamerica')._olvidar(); global.fetch = async () => { throw new Error('caído'); }; let r; try { r = await enPais('PE', () => Per.buscar({ tipo: 'registros', pregunta: TEMA.PE }, { hoy: '2027-01-01' })); } finally { global.fetch = antes; }
+  assert.equal(r.estado, 'no_respondio'); assert.equal((await peru(['LEY QUE CREA EL DISTRITO DE TACA'], TEMA.PE)).estado, undefined);
+});
+test('las capturas de la policía no son plata pública ni leyes, y el parlamento no es un organismo de control', () => {
+  const d = (titulo, url, frase = '') => ({ titulo, url, frase }), pol = d('PNP captura a integrantes de Los Malditos por extorsión a transportistas', 'https://elperuano.pe/noticia/1'), ley = d('Ley contra la extorsión y sicariato en el transporte público', 'https://congreso.gob.pe/1'), plata = d('Destinan S/ 20 millones para patrullaje', 'https://www.gob.pe/2');
+  assert.deepEqual(Per._deSuGrupo('x_normas', [pol, ley]), [ley]); assert.deepEqual(Per._deSuGrupo('x_gasto', [pol, plata]), [plata]); assert.equal(Per._deSuGrupo('x_control', [pol]).length, 1);
+  assert.equal(Per._deSuGrupo('x_normas', [d('Autoridad de Cuenca Matanza Riachuelo', 'https://www.infoleg.gob.ar/x')]).length, 1);
+  for (const p of Pq.IDS) assert.ok(!guia.sitiosDe(p, 'x_control').some(x => guia.sitiosDe(p, 'x_normas').includes(x)), p);
+});

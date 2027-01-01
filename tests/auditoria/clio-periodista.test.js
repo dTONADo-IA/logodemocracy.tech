@@ -177,7 +177,8 @@ test('una reunión anterior al problema no «calla» el problema, y un registro 
   assert.equal(antes.eventos.find(e => e.reunion).silencio, false); assert.equal(antes.lobbyAtrasado, true); assert.equal(despues.eventos.find(e => e.reunion).silencio, true); assert.ok(!despues.lobbyAtrasado);
 });
 test('el cupo es de la persona cuando tiene cuenta', () => {
-  for (const r of ['buscar', 'noticias']) assert.match(leer('logodemocracy-api/src/routes/clioRoutes.js'), new RegExp("periodista\\/" + r + "', dbOpcional, optionalAuth, conFuentes, cupoPeriodista"));
+  const rutas = leer('logodemocracy-api/src/routes/clioRoutes.js'), cupo = { buscar: "(req, res, next) => (req.body && req.body.tipo === 'registros' ? cupoRegistros : cupoPeriodista)(req, res, next)", noticias: 'cupoPeriodista' };
+  for (const r of ['buscar', 'noticias']) assert.ok(rutas.includes(`periodista/${r}', dbOpcional, optionalAuth, conFuentes, ${cupo[r]},`), r);
 });
 test('cada tema tiene fuentes que existen, dice qué dato falta y se reconoce por palabras completas', () => {
   const Z = require(path.join(raiz, 'assets/js/clio-temas.js')); assert.equal(Z.LISTA.length, 13);

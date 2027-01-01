@@ -56,7 +56,8 @@ const unicosDe = l => [...new Set(l)], DUROS = ['registros', 'x_cifras', 'cifras
 // Los sitios de cada grupo, en un país.
 function sitiosDe(pais, id) {
   const x = Paquetes.de(pais); if (!x) return []; const de = re => Object.entries(x.oficiales).filter(([, y]) => re.test(y[0] + '. ' + y[1])).map(([d]) => d);
-  if (id === 'x_control') return unicosDe(x.puzzles.control.base2); if (id === 'x_gasto') return unicosDe(x.puzzles.dinero.base.concat(x.puzzles.dinero.base2));
+  if (id === 'x_control') { const leyes = sitiosDe(pais, 'x_normas'); return unicosDe(x.puzzles.control.base2).filter(d => !leyes.includes(d)); }   // el parlamento ya tiene su propia fuente
+  if (id === 'x_gasto') return unicosDe(x.puzzles.dinero.base.concat(x.puzzles.dinero.base2));
   if (id === 'x_normas') return de(/las leyes|los decretos|diario oficial|^(Cámara|Senado|Congreso|Asamblea|Parlamento|Câmara|Diário|Federal Register|GovInfo|Gaceta|Registro Oficial)/i).filter(d => !/cuentas|contralor/i.test(x.oficiales[d][0])).slice(0, 6);
   if (id === 'x_cifras') return de(/^(Mide el|INDEC|IBGE|DANE|INEI|INSEE)|\. Mide (el empleo|la poblaci|los precios)|estad[ií]stica/i).filter(d => !/judicial|justi|tribunal/i.test(x.oficiales[d][0])).slice(0, 5);
   return [];
