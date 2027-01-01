@@ -94,6 +94,7 @@
           '<button type="submit" class="rf2-btn">Buscar</button>' +
         '</form>' +
         '<div id="rf-clasicos"></div>' +
+        '<div id="rf-autores" hidden></div>' +
         '<div class="rf-shelf-grid" id="rf-libros-grid" aria-live="polite"></div>' +
         '<div class="rf-shelf-more" id="rf-libros-mas"></div>' +
         '<h3 class="rf-book-t">Gracias a las bibliotecas que hacen esto posible</h3>' +
@@ -235,12 +236,27 @@
 
   function nombreLengua(l) { var x = LENGUAS_LIBROS.filter(function (y) { return y[0] === l; })[0]; return x ? x[1] : ''; }
 
+  // Autores independientes: libros que publicaron sus propios autores (pages/autores.html). Si el módulo está en pausa, no se ve.
+  function cargarAutores(s, token) {
+    var caja = root.querySelector('#rf-autores');
+    api('/api/autores/libros?lang=' + s.lang + (s.q ? '&q=' + encodeURIComponent(s.q) : '')).then(function (d) {
+      if (token !== s.token || !root) return;
+      var l = d.libros || []; if (s.q && !l.length) { caja.hidden = true; return; }
+      caja.innerHTML = '<h3 class="rf-book-t">Autores independientes</h3><p class="rf-hip-small">Libros que sus propios autores comparten gratis.</p>' +
+        (l.length ? '<div class="rf-shelf-grid">' + l.slice(0, 6).map(tarjetaLibro).join('') + '</div>' : '<p>Todavía no hay libros aquí. El primero puede ser el tuyo.</p>') +
+        '<div class="rf-shelf-more">' + (l.length > 6 ? '<button type="button" class="rf2-btn">Ver más libros</button> ' : '') + '<a class="rf2-btn" href="/pages/autores.html">Publica tu libro</a></div>';
+      var b = caja.querySelector('button'); if (b) b.onclick = function () { caja.querySelector('.rf-shelf-grid').insertAdjacentHTML('beforeend', l.slice(6).map(tarjetaLibro).join('')); b.remove(); };
+      caja.style.marginBottom = '24px'; caja.hidden = false;
+    }).catch(function () { if (token === s.token && root) caja.hidden = true; });
+  }
+
   function cargarLibros(mas) {
     var s = st.libros, grid = root.querySelector('#rf-libros-grid'), masEl = root.querySelector('#rf-libros-mas');
     var clasEl = root.querySelector('#rf-clasicos');
     if (!mas) { s.page = 1; s.items = []; clasEl.innerHTML = ''; clasEl.style.marginBottom = ''; cargando(grid); }
     masEl.innerHTML = '';
     var token = ++s.token;
+    if (!mas) cargarAutores(s, token);
     api('/api/lectura/libros?v=5&lang=' + s.lang + '&page=' + s.page + (s.q ? '&q=' + encodeURIComponent(s.q) : ''))
       .then(function (d) {
         if (token !== s.token || !root) return;

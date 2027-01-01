@@ -10,7 +10,7 @@ const DIAS = 7;
 // Sophia, Logos, el tutor y los cursos se registran juntos: el módulo se reconoce por la etapa.
 function moduloDe(modulo, etapa) {
   const m = String(modulo || ''), e = String(etapa || '');
-  if (['clio', 'agora', 'parecido'].includes(m)) return m;
+  if (['clio', 'agora', 'parecido', 'autores'].includes(m)) return m;
   if (/^reyfilosofo_libreria_/.test(e)) return 'cursos';
   if (/^reyfilosofo/.test(e)) return 'tutor';
   if (/^(reconstruction_|relational_analysis|synthesis)/.test(e)) return 'logos';

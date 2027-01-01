@@ -44,7 +44,7 @@
       .catch(function (e) { b.disabled = false; estado.textContent = e.message; });
   });
   /* Gasto y proveedores de IA */
-  var cajaIA = document.getElementById('ia'), MODULOS_IA = { sophia: 'Sophia', logos: 'Logos', tutor: 'Tutor', cursos: 'Cursos', clio: 'Clío', agora: 'Ágora', parecido: '¿En qué se parece?', otros: 'Otros' };
+  var cajaIA = document.getElementById('ia'), MODULOS_IA = { sophia: 'Sophia', logos: 'Logos', tutor: 'Tutor', cursos: 'Cursos', clio: 'Clío', agora: 'Ágora', parecido: '¿En qué se parece?', autores: 'Autores independientes', otros: 'Otros' };
   function usd(n) { return 'US$ ' + Number(n || 0).toLocaleString(document.documentElement.lang || 'es', { minimumFractionDigits: 2, maximumFractionDigits: n && n < 0.1 ? 4 : 2 }); }
   function cuando(f) { return new Date(f).toLocaleString(document.documentElement.lang || 'es', { dateStyle: 'medium', timeStyle: 'short' }); }
   function pintarIA(d, prueba) {

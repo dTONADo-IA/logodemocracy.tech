@@ -1,0 +1,33 @@
+/* Publica tu libro · usa la base de control.css. La franja lleva el amarillo de la Academia. */
+body:has(main.au){--ct-b:var(--ld-amarillo);--ct-tx:var(--ld-tinta)}
+.au h1+p{font-size:1.15rem;max-width:38rem}
+.au [hidden]{display:none!important}
+.au ol,.au ul.au-l{padding-inline-start:1.3em}
+.au li{margin:.35em 0}
+.au .ct-btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;box-sizing:border-box}
+.au .au-2{background:none;color:inherit;border:2px solid currentColor}
+.au .au-2:not(:disabled):hover{background:var(--ld-surface)}
+.au-campo{margin:22px 0}
+.au-campo label,.au-campo legend{display:block;font-weight:600;padding:0;margin-bottom:6px}
+.au-campo input:not([type=checkbox]):not([type=file]),.au-campo select,.au-campo textarea{width:100%;min-height:48px;box-sizing:border-box;padding:10px 12px;font:inherit;color:inherit;background:var(--ld-bg);border:2px solid var(--ld-muted);border-radius:var(--ld-r)}
+.au-campo input[type=file]{max-width:100%;font:inherit;min-height:48px}
+.au-campo input[type=file]::file-selector-button{min-height:48px;padding:0 18px;margin-inline-end:14px;font:inherit;font-weight:600;color:var(--ld-on-accent);background:var(--ld-accent);border:0;border-radius:var(--ld-r);cursor:pointer}
+.au-check{display:grid;grid-template-columns:28px minmax(0,1fr);gap:12px;align-items:start;margin:14px 0;min-height:44px;cursor:pointer}
+.au-check input{width:24px;height:24px;margin:2px 0 0;accent-color:var(--ld-accent)}
+.au-par{display:grid;grid-template-columns:1fr 1fr;gap:0 18px}
+.au-vista{max-height:24rem;overflow:auto;border:2px solid var(--ld-border);padding:0 18px;margin:16px 0}
+.au-vista details{border-bottom:1px solid var(--ld-border)}
+.au-vista summary{min-height:48px;padding:12px 0;box-sizing:border-box;font-weight:600;cursor:pointer}
+.au-vista summary small{font-weight:400;color:var(--ld-muted)}
+.au-vista p{white-space:pre-line;margin:.5em 0}
+.au-portada{width:120px;height:auto;display:block;margin-top:12px;border:1px solid var(--ld-border)}
+.au-mios{list-style:none;padding:0!important;margin:0;border-top:1px solid var(--ld-border)}
+.au-mios li{padding:18px 0;margin:0;border-bottom:1px solid var(--ld-border)}
+.au-mios b{font-size:1.1rem}
+.au-mios p{margin:.3em 0}
+.au-acc{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.au-acc .ct-btn{min-height:44px;padding:0 16px}
+.au-estado{font-weight:600}
+.au-cita{border-inline-start:3px solid var(--ld-muted);padding-inline-start:12px;color:var(--ld-muted)}
+.au-msg{min-height:1.6em;font-weight:600}
+@media(max-width:480px){.au-par{grid-template-columns:1fr}.au .ct-btn{width:100%}.au-acc .ct-btn{width:auto}}

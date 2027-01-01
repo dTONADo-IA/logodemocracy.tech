@@ -26,7 +26,7 @@
     });
   }
   function palabras(s) { var m = String(s).match(/\S+/g); return m ? m.length : 0; }
-  function fuente() { return libro.meta.biblioteca === 'Wikisource' ? 'wikisource' : 'gutenberg'; }
+  function fuente() { return libro.meta.independiente ? 'autores' : libro.meta.biblioteca === 'Wikisource' ? 'wikisource' : 'gutenberg'; }
   function registrar(b) { if (window.LDLectura) window.LDLectura.registrar(b); }
 
   // ───────── Ajustes ─────────
@@ -45,7 +45,7 @@
   function idLibro() {
     var p = new URLSearchParams(location.search);
     var v = p.get('libro') || '', id = parseInt(v, 10);
-    return /^ws-[a-z0-9-]{1,40}$/.test(v) ? v : id > 0 ? id : null;
+    return /^(ws-[a-z0-9-]{1,40}|au-[a-f0-9]{24})$/.test(v) ? v : id > 0 ? id : null;
   }
 
   function estado(html, conBoton) {
@@ -59,7 +59,10 @@
     var id = idLibro();
     if (!id) { estado('<p>No se indicó qué libro abrir.</p>', true); return; }
     estado(LDEspera.html('leer', 'Trayendo el libro desde la biblioteca digital…', 'Los libros largos pueden tardar unos segundos la primera vez.'), false);
-    fetch('/api/lectura/libros/' + id + '?v=6', { headers: { Accept: 'application/json' } })
+    // Un libro de autor independiente sin publicar solo lo abren quien lo escribió y el equipo: por eso va la sesión.
+    var propio = /^au-/.test(id), h = { Accept: 'application/json' }, tk = null; try { tk = localStorage.getItem('platform_token'); } catch (e) { /* sin sesión */ }
+    if (propio && tk) h.Authorization = 'Bearer ' + tk;
+    fetch(propio ? '/api/autores/libros/' + id.slice(3) : '/api/lectura/libros/' + id + '?v=6', { headers: h })
       .then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) { if (!r.ok || !d.ok) throw new Error(d.error || 'No se pudo abrir el libro.'); return d; }); })
       .then(abrir)
       .catch(function (e) { estado('<p>' + esc(LDEspera.texto(e)) + '</p>', true); });
@@ -74,10 +77,11 @@
     document.title = m.title + ' — Lector · LogoDemocracy';
     $('lbTitulo').textContent = m.title;
     if (m.lang) flow.setAttribute('lang', m.lang);
-    $('lbCredito').innerHTML = 'Texto de dominio público, cortesía de <a href="' + esc(m.fuente) + '" target="_blank" rel="noopener">' + esc(m.biblioteca || 'Project Gutenberg') + '</a>' +
+    var horas = (total < 20000 ? 'Unos ' + Math.max(5, Math.round(total / 230 / 5) * 5) + ' minutos' : 'Unas ' + Math.round(total / 230 / 60) + ' horas') + ' de lectura.';
+    if (m.independiente) $('lbCredito').innerHTML = '<span data-no-i18n>' + esc(m.authors.join(', ')) + '</span>. <span>Publicado gratis por su autor, que conserva todos sus derechos.</span> ' + horas + ' <a href="/pages/autores.html#denunciar=' + esc(m.id) + '">Denunciar este libro</a>';
+    else $('lbCredito').innerHTML = 'Texto de dominio público, cortesía de <a href="' + esc(m.fuente) + '" target="_blank" rel="noopener">' + esc(m.biblioteca || 'Project Gutenberg') + '</a>' +
       (m.biblioteca === 'Wikisource' ? ' (transcripción con licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-SA 4.0</a>)' : '') +
-      (m.authors.length ? ' · ' + esc(m.authors.join(', ')) : '') + (m.original ? '. Escrito en español, ' + Number(m.anio) : m.traductor && !m.anio ? '. Traducción de ' + esc(m.traductor) : m.anio ? '. Traducción ' + (m.traductor ? 'de ' + esc(m.traductor) : 'anónima') + ', ' + Number(m.anio) : '') + (m.nota ? '. ' + esc(m.nota) : '') + '. ' +
-      (total < 20000 ? 'Unos ' + Math.max(5, Math.round(total / 230 / 5) * 5) + ' minutos' : 'Unas ' + Math.round(total / 230 / 60) + ' horas') + ' de lectura.';
+      (m.authors.length ? ' · ' + esc(m.authors.join(', ')) : '') + (m.original ? '. Escrito en español, ' + Number(m.anio) : m.traductor && !m.anio ? '. Traducción de ' + esc(m.traductor) : m.anio ? '. Traducción ' + (m.traductor ? 'de ' + esc(m.traductor) : 'anónima') + ', ' + Number(m.anio) : '') + (m.nota ? '. ' + esc(m.nota) : '') + '. ' + horas;
     $('lbToc').innerHTML = d.secciones.map(function (s, i) {
       return '<li><button type="button" data-sec="' + i + '"><span>' + esc(s.t) + '</span><small>' + Math.round(acum[i] / Math.max(1, total) * 100) + '%</small></button></li>';
     }).join('');
@@ -132,6 +136,7 @@
     sec = Math.max(0, Math.min(libro.secciones.length - 1, i));
     var s = libro.secciones[sec];
     var m = libro.meta, aviso = sec === 0 && m.biblioteca && !m.original ? '<p class="lb-small">Traducción ' + (m.traductor ? 'de ' + esc(m.traductor) : 'anónima') + (m.anio ? ' (' + Number(m.anio) + ')' : '') + '.' + (m.antigua ? ' Conserva la ortografía de su época.' : '') + (m.nota ? ' ' + esc(m.nota) + '.' : '') + '</p>' : '';
+    if (m.independiente && sec === 0) aviso = (m.estado !== 'publicado' ? '<p class="lb-small">Este libro todavía no está publicado. Solo lo ven su autor y el equipo.</p>' : '') + (m.fuerte ? '<p class="lb-small">Este libro trata temas fuertes.</p>' : '');
     flow.innerHTML = '<h2 class="lb-h">' + esc(s.t) + '</h2>' + aviso + s.p.map(parrafo).join('') + finDeSeccion(sec);
     $('lbSeccion').textContent = s.t;
     seccionesVistas[sec] = true;
@@ -324,7 +329,8 @@
   }
   window.LDLector = {
     activo: function () {
-      if (!libro) return null;
+      // Si su autor no lo permite, el tutor no recibe el texto.
+      if (!libro || (libro.meta.independiente && !libro.meta.tutor)) return null;
       return {
         title: libro.meta.title, authors: (libro.meta.authors || []).join(', '), module: 'lectura', page: location.pathname,
         get section() { return libro.secciones[sec].t; },

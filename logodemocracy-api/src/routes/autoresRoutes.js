@@ -1,0 +1,21 @@
+// Montado en /api/autores. Leer y denunciar no piden cuenta; publicar, sí.
+'use strict';
+const express = require('express');
+const { requireAuth, optionalAuth } = require('../middlewares/auth');
+const { limitar, clientIp, num } = require('../middlewares/rateLimit');
+const A = require('../controllers/autoresController');
+const r = express.Router(), DIA = 86400, deCuenta = q => String(q.user._id);
+const envios = limitar([{ nombre: 'autores-envio', max: num(process.env.AUTORES_ENVIOS_DIA, 6), ventanaSeg: DIA, clave: deCuenta }], 'Llegaste al máximo de envíos por hoy. Vuelve mañana.');
+const denuncias = limitar([{ nombre: 'autores-denuncia', max: 5, ventanaSeg: DIA, clave: clientIp }], 'Ya recibimos varias denuncias desde esta conexión. Vuelve mañana.');
+r.get('/libros', A.catalogo);
+r.get('/libros/:id', optionalAuth, A.leer);
+r.get('/portada/:id', A.portada);
+r.post('/denuncias', denuncias, A.denunciar);
+r.get('/mios', requireAuth, A.mios);
+r.post('/mios', requireAuth, envios, A.enviar);
+r.post('/mios/:id/revisar', requireAuth, envios, A.repetir);
+r.post('/mios/:id/apelar', requireAuth, A.apelar);
+r.delete('/mios/:id', requireAuth, A.retirar);
+r.get('/equipo', requireAuth, A.soloEquipo, A.cola);
+r.post('/equipo/:id', requireAuth, A.soloEquipo, A.resolver);
+module.exports = r;

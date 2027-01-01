@@ -95,7 +95,7 @@ function crearModelo(nombre, schema) {
     const set = tieneOps ? (upd.$set || {}) : upd;
     for (const [k, v] of Object.entries(set)) asignar(d, k, clon(v));
     for (const [k, v] of Object.entries(upd.$inc || {})) asignar(d, k, (valor(d, k) || 0) + v);
-    for (const [k, v] of Object.entries(upd.$push || {})) { const a = valor(d, k) || []; a.push(clon(v)); asignar(d, k, a); }
+    for (const [k, v] of Object.entries(upd.$push || {})) { let a = valor(d, k) || []; if (v && v.$each) { a = a.concat(clon(v.$each)); if (v.$slice) a = a.slice(v.$slice); } else a.push(clon(v)); asignar(d, k, a); }
     if (esNuevo) for (const [k, v] of Object.entries(upd.$setOnInsert || {})) asignar(d, k, clon(v));
     if (ts) d.updatedAt = new Date();
   }

@@ -7,6 +7,7 @@
 const MODULOS = [
   { id: 'academia', nombre: 'Academia', detalle: 'Lecturas, libros, cuentos y cursos propios.',
     paginas: ['archive-template', 'lector-libros', 'cuento', 'academy-intro'], api: ['/api/lectura', '/api/reyfilosofo/library', '/api/sophia/academy', '/api/sophia/analysis'] },
+  { id: 'autores', nombre: 'Autores independientes', detalle: 'Cualquier persona con cuenta publica su libro gratis en la Biblioteca digital. Revisa una IA; lo dudoso y lo denunciado espera tu decisión en este panel. En pausa no se sube ni se lee ninguno. Gasta IA.', paginas: ['autores'], api: ['/api/autores'] },
   { id: 'sophia', nombre: 'Sophia', detalle: 'Análisis de un argumento. Incluye la página Aletheia.', paginas: ['sophia', 'aletheia'], api: ['/api/sophia'] },
   { id: 'logos', nombre: 'Logos', detalle: 'Comparación de dos posiciones.', paginas: ['logos'], api: ['/api/logos'] },
   { id: 'clio', nombre: 'Clío', detalle: 'Investigaciones con fuentes públicas.', paginas: ['clio', 'clio-caso'], api: ['/api/clio'] },

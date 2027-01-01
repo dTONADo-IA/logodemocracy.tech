@@ -223,6 +223,8 @@ app.use("/api/agora", agoraRoutes);
 // Municipal: problemas del barrio y preguntas al municipio (función nueva)
 app.use("/api/municipal", require("./logodemocracy-api/src/routes/municipalRoutes"));
 
+// Autores independientes: libros que publica su propio autor en la Biblioteca digital
+app.use("/api/autores", mongooseServerless, require("./logodemocracy-api/src/routes/autoresRoutes"));
 const lecturaRoutes = require("./logodemocracy-api/src/routes/lecturaRoutes");
 app.use("/api/lectura", lecturaRoutes);
 

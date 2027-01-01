@@ -101,7 +101,8 @@ test('ningún archivo del servidor llama a Gemini o Groq fuera del control', () 
   // userGroqKey solo valida la clave personal pidiendo la lista de modelos, que no gasta IA.
   const valida = SRC + 'userGroqKey.js';
   assert.deepEqual(fs.readFileSync(path.join(RAIZ, valida), 'utf8').match(/api\.groq\.com[^'"`]*/g), ['api.groq.com/openai/v1/models']);
-  const permitidos = ['modules/vertexClient.js', SRC + 'parecido/proveedores.js', SRC + 'clio/asistente.js', SRC + 'clio/iaClio.js', valida];
+  const permitidos = ['modules/vertexClient.js', SRC + 'parecido/proveedores.js', SRC + 'clio/asistente.js', SRC + 'clio/iaClio.js', SRC + 'autores/revisorIA.js', valida];
+  assert.match(fs.readFileSync(path.join(RAIZ, SRC + 'autores/revisorIA.js'), 'utf8'), /conPresupuesto\(\{ modulo: 'autores'/);
   const hallados = [];
   const ver = dir => {
     for (const f of fs.readdirSync(path.join(RAIZ, dir), { withFileTypes: true })) {
