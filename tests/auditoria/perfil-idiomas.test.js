@@ -71,7 +71,7 @@ function textos() {
   for (const c of casos()) {
     for (const h of H.build(c).hipotesis) for (const t of [h.titulo, h.zona_nombre, h.afirmacion, ...h.porque]) if (t) T.add(t);
     const Z = require(path.join(RF, 'zona')), R = H.build(c), r = Z.retrato(R, H.DIMENSIONS.entrada_al_contenido.indicadores), d = Z.desafio(R, Date.UTC(2030, 0, 1));
-    for (const t of [...r.frases, ...r.habilidades.flatMap(h => [h.nombre, h.estado, h.texto]), ...(d ? [d.titulo, d.texto, d.boton] : [])]) if (t) T.add(t);
+    for (const t of [...r.frases, ...r.habilidades.flatMap(h => [h.nombre, h.estado, h.texto, h.boton]), ...(d ? [d.titulo, d.texto, d.boton] : [])]) if (t) T.add(t);
     for (const e of c) T.add(describe(e));
   }
   for (const z of Object.values(H.ZONES)) T.add(z.nombre).add(z.texto);
@@ -105,6 +105,12 @@ test('las pantallas de Inicio, perfil y progreso están en los 12 idiomas', () =
   const claves = new Set(['Juega a conocerte', 'Anterior', 'Siguiente', 'Pantallas', 'Tus viajes', 'Tus insignias', 'Terminado', 'Sin empezar', 'Vas en {0} de {1}', '← Todas las insignias', 'Elegir un viaje']);
   for (const m of zona.matchAll(/>([^<>'+]*[a-záéíóúñ]{3}[^<>'+]*)</g)) claves.add(m[1].trim());
   for (const m of zona.matchAll(/frases\('([^']+)'\)/g)) frases(m[1]).forEach(f => claves.add(f));
+  const viva = leer('assets/js/rf-viva.js');
+  for (const m of viva.matchAll(/>([^<>'+]*[a-záéíóúñ]{2}[^<>'+]*)</g)) claves.add(m[1].trim());
+  for (const m of viva.matchAll(/(?:corto|nombre): '([^']+)'/g)) claves.add(m[1]);
+  for (const m of viva.matchAll(/ensena: '([^']+)'/g)) frases(m[1]).forEach(f => claves.add(f));
+  for (const m of viva.matchAll(/H2\('([^']+)'\)|\? '([A-Z][^']+:)'/g)) claves.add(m[1] || m[2]);
+  ['Sin información', 'Primera señal', 'Confirmado', 'Todavía no tenemos información', 'Confirmado con varias evidencias', 'En revisión: lo nuevo no coincide', 'Terminar esta historia.'].forEach(k => claves.add(k));
   claves.delete('interpretado por el tutor (IA)');
   assert.ok(claves.size > 30, String(claves.size));
   for (const l of JSON.parse(leer('assets/i18n/ready.json')).ready || ['en', 'pt', 'fr', 'de', 'it', 'ru', 'ar', 'hi', 'ja', 'zh', 'sw', 'zu']) { if (l === 'es') continue; const d = dic(l); for (const k of claves) assert.ok(d[k], l + ': ' + k); }

@@ -54,23 +54,34 @@ function toma(v){V=null;S=lee(v);const a=anterior(v);V=v;CAPS=v.capitulos;H=C.ha
  if(S&&S.act&&!P.some(p=>p.id===S.act.id))S.act=null}
 /* ——— Pantallas ——— */
 const clase=c=>{$('#todo').className='vj '+(c||'');encuadre()};
-function pinta(h,c){clase(c);const p=$('#pan');p.innerHTML=h;scrollTo(0,c?$('#todo').offsetTop:0);p.focus({preventScroll:true})}
+function pinta(h,c){clase(c);const p=$('#pan');p.innerHTML=h;scrollTo(0,c&&c!=='lista-h'?$('#todo').offsetTop:0);p.focus({preventScroll:true})}
 const al=(s,f)=>{const b=$(s);if(b)b.onclick=f};
 const dice=t=>`<p class="quien">El Rey Filósofo, por transmisión</p><p class="narra">${t}</p>`;
 const paso=(h,b,f,c)=>{pinta(h+`<button class="sigue" id="ok">${b}</button>`,c);al('#ok',f)};
 const barra=(c,act)=>{const x=hechos(c),i=P.filter(p=>p.c===c).findIndex(p=>p.id===act);return `<div class="barra"><span><b>${CAPS[c].t}</b>, capítulo ${c+1} de ${CAPS.length}</span><span class="pasos" role="img" aria-label="${x.filter(Boolean).length} de ${x.length} problemas">${x.map((h,k)=>`<i class="${k===i?'a':h}"></i>`).join('')}</span><button id="bit">Bitácora</button></div>`};
 const fecha=t=>new Date(t).toLocaleDateString('es',{day:'numeric',month:'long'});
 
-/* Elegir viaje: uno por pantalla, hacia el lado. Se abre en el que está a medias o, si no hay, en el primero sin jugar. */
-function elige(i){const T=C.lista(),n=T.length;
- if(i==null){const pide=new URLSearchParams(location.search).get('viaje'),e=T.map(lee);i=T.findIndex(v=>v.id===pide);
-  if(i<0){let m=-1;e.forEach((s,k)=>{if(s&&!s.fin&&(m<0||(s.ult||0)>(e[m].ult||0)))m=k});i=m>=0?m:Math.max(0,e.findIndex(s=>!s))}}
- enPortada=true;toma(T[i]);escena();rey(false);itaca(0);luz(.55);avisos(0);visita(V.cara||0,'aqui');
- const est=!S?'':S.fin?'Terminado':`Vas en ${van()} de ${P.length}`;
- pinta(`<div class="barra"><span>${n>1?`Viaje ${i+1} de ${n}`:'Viaje'}</span><span class="pasos" aria-hidden="true">${T.map((_,k)=>`<i class="${k===i?'a':''}"></i>`).join('')}</span>${est?`<b class="est">${est}</b>`:''}</div><h1>${V.titulo}</h1><p class="narra">${V.portada.narra}</p><p class="nota">Se trata de ${H.entrena}. ${V.portada.dura}</p>
- <button class="sigue" id="ok">${!S?'Jugar este viaje':S.fin?'Ver lo que pasó':'Seguir este viaje'}</button>${n>1?`<div class="dos"><button id="an">Anterior</button><button id="si">Siguiente</button></div>`:''}`,'elige');
- const ve=d=>elige((i+d+n)%n);al('#ok',()=>{enPortada=false;S?abre():quien()});al('#an',()=>ve(-1));al('#si',()=>ve(1));
- let x0=null;const t=$('#todo');t.ontouchstart=e=>{x0=e.touches[0].clientX};t.ontouchend=e=>{if(x0==null||!t.classList.contains('elige'))return;const d=e.changedTouches[0].clientX-x0;x0=null;if(Math.abs(d)>70&&n>1)ve(d<0?1:-1)}}
+/* La entrada del juego: todas las historias juntas, de a cuatro, y el progreso arriba. Se eligen en cualquier orden. */
+const SERV={ganadas:{},avances:{}},DEJUEGO=()=>{const I=window.LDInsignias,m=I&&I.catalogo.find(x=>x.id==='juego');return m?m.insignias:[]};
+const estado=v=>{const s=lee(v);if(!s)return ['Sin empezar','',0];const n=s.est.hechos.length+s.est.saltos.length,t=C.secuencia(v,null).length;return s.fin?['Terminada','t',1]:[`Vas en ${Math.min(n,t)} de ${t}`,'m',Math.min(1,n/t)]};
+const carril=(v,t)=>`<span class="carril" role="img" aria-label="${t}"><i style="width:${Math.round(100*v)}%"></i></span>`;
+let hoja=0;
+function inicio(k){enPortada=true;V=S=null;const T=C.lista(),n=Math.ceil(T.length/4),fin=T.filter(v=>(lee(v)||{}).fin).length,I=DEJUEGO(),g=I.filter(i=>SERV.ganadas[i.id]).length;hoja=Math.max(0,Math.min(n-1,k==null?hoja:k));
+ pinta(`<h1>Juega a conocerte</h1><button class="avance" id="pro"><span><b>Mi progreso</b><em>${fin} de ${T.length} historias${I.length?`, ${g} de ${I.length} insignias`:''}</em></span>${carril(fin/T.length,`${fin} de ${T.length} historias terminadas`)}</button>
+ <h2>Elige una historia</h2><div class="historias">${T.slice(hoja*4,hoja*4+4).map(v=>{const e=estado(v);return `<button data-v="${v.id}"><span class="mini${v.imagen.llena?' llena':''}"><img src="${ARTE}${v.imagen.archivo}.webp" alt=""></span><span class="txt"><b>${v.titulo}</b><span>Se trata de ${C.habilidades[v.habilidad].entrena}.</span><em class="${e[1]}">${e[0]}</em>${e[1]==='m'?carril(e[2],e[0]):''}</span></button>`}).join('')}</div>
+ ${n>1?`<div class="dos"><button id="an"${hoja?'':' disabled'}>Anterior</button><button id="si"${hoja<n-1?'':' disabled'}>Siguiente</button></div>`:''}`,'lista-h');
+ $$('.historias button').forEach(b=>b.onclick=()=>entra(C.lista().find(v=>v.id===b.dataset.v)));al('#pro',progreso);al('#an',()=>inicio(hoja-1));al('#si',()=>inicio(hoja+1))}
+/* Lo logrado jugando. Las insignias de los demás módulos son piezas de la hipótesis y viven en el perfil. */
+function progreso(){enPortada=true;V=S=null;const I=DEJUEGO(),L=C.lista().map(lee).filter(Boolean),h=L.flatMap(s=>s.est.hechos),solo=h.filter(x=>x.ok&&!x.pistas).length;
+ pinta(`<h1>Mi progreso</h1>${h.length?`<div class="cifras"><div><b>${h.length}</b><span>${h.length===1?'problema pensado':'problemas pensados'}</span></div><div><b>${solo}</b><span>sin ayuda, al primer intento</span></div></div>`:'<p class="narra">Todavía no juegas ninguna historia. Aquí verás lo que vas logrando.</p>'}
+ ${I.length?`<h2>Insignias del juego</h2><ul class="logros">${I.map(i=>{const f=SERV.ganadas[i.id],a=SERV.avances[i.id];return `<li class="${f?'on':''}">${LDInsignias.medalla(!!f,'juego')}<div><b>${i.nombre}</b><span>${i.como}</span>${!f&&a?carril(a.van/a.meta,`${a.van} de ${a.meta}`)+`<em>${a.van} de ${a.meta}</em>`:''}</div></li>`}).join('')}</ul>`:''}
+ <button class="sigue" id="ok">Ver las historias</button><a class="boton" href="/pages/rey-filosofo.html#perfil-aprendizaje">Ver mi perfil de aprendizaje</a>`,'lista-h');al('#ok',()=>inicio())}
+async function premios(){const I=window.LDInsignias;if(!I)return;try{SERV.ganadas=await I.recargar();DEJUEGO().forEach(i=>{const a=I.avance(i.id);if(a)SERV.avances[i.id]=a;else delete SERV.avances[i.id]})}catch(e){}}
+/* Una historia por dentro: si es nueva se presenta; si no, sigue donde quedó. */
+function entra(v){toma(v);escena();rey(false);itaca(0);luz(.55);avisos(0);visita(V.cara||0,'aqui');
+ if(S){enPortada=false;return abre()}
+ pinta(`<h1>${V.titulo}</h1><p class="narra">${V.portada.narra}</p><p class="nota">Se trata de ${H.entrena}. ${V.portada.dura}</p><button class="sigue" id="ok">Jugar esta historia</button><button id="todos">Ver todas las historias</button>`);
+ al('#ok',()=>{enPortada=false;quien()});al('#todos',()=>inicio())}
 function quien(){const ant=C.lista().map(lee).filter(Boolean).pop();
  pinta(`<h2>${V.quien.t}</h2><label>Tu nombre, si quieres<input id="nom" maxlength="24" autocomplete="off" enterkeyhint="done" value="${esc(ant&&ant.nombre||'')}"></label><p class="nota">Juégalo hoy o de a poco: se guarda solo. Lo que respondas le sirve al Rey Filósofo para conocer cómo aprendes, y lo puedes borrar cuando quieras.</p><button class="sigue" id="ok">${V.quien.boton}</button>`);
  al('#ok',()=>{S={v:1,viaje:V.num,nombre:$('#nom').value.trim(),est:M.crear(4),caps:[],act:null,inicio:Date.now()};pulso();guarda();prologo(0)})}
@@ -131,7 +142,7 @@ function salida(c){const K=CAPS[c],ult=c===CAPS.length-1;luz(1);avisos(0);rey(fa
  paso(`<h2>${K.t}: capítulo completo</h2><p class="narra">${costo(c)?K.finMal:K.fin}</p><p class="nota">En el mito: ${eco}</p>`,K.dato?'Seguir':'Escuchar al Rey',()=>dato(K,()=>{rey(true);
   if(ult)return final();
   pinta(`${dice(K.entre)}<button class="sigue" id="ok">Seguir a «${CAPS[c+1].t}»</button><button id="pausa">Parar aquí por hoy</button>`);
-  al('#ok',sigue);al('#pausa',()=>{rey(false);pinta('<h2>Buen lugar para parar.</h2><p class="narra">Tu viaje quedó guardado. Cuando vuelvas, todo estará donde lo dejaste.</p><p class="nota">Ya puedes cerrar esta página.</p><button class="sigue" id="ok">Seguir jugando</button><button id="todos">Ver todos los viajes</button>');al('#ok',sigue);al('#todos',()=>elige(C.lista().indexOf(V)))})}))}
+  al('#ok',sigue);al('#pausa',()=>{rey(false);pinta('<h2>Buen lugar para parar.</h2><p class="narra">Tu viaje quedó guardado. Cuando vuelvas, todo estará donde lo dejaste.</p><p class="nota">Ya puedes cerrar esta página.</p><button class="sigue" id="ok">Seguir jugando</button><button id="todos">Ver todas las historias</button>');al('#ok',sigue);al('#todos',()=>inicio())})}))}
 /* Un dato de la vida real que conversa con el capítulo. Es opcional y no se evalúa. */
 function dato(K,f){if(!K.dato)return f();paso(`<div class="caja dato"><p class="quien">Esto pasó de verdad</p><h2>${K.dato.t}</h2>${K.dato.p.map(t=>`<p>${t}</p>`).join('')}</div>`,'Escuchar al Rey',f,'lectura')}
 /* La hipótesis completa, en cuatro pantallas que avanzan hacia el lado. */
@@ -147,9 +158,9 @@ function final(k){k=k||0;if(!S.fin){S.fin=Date.now();guarda()}rey(true);luz(1);a
  $$('#re button').forEach((b,i)=>{b.setAttribute('aria-pressed',S.eco===i);b.disabled=S.eco!=null;b.onclick=()=>{S.eco=i;manda({tipo:'palabra',eco:i});guarda();$$('#re button').forEach((x,q)=>{x.setAttribute('aria-pressed',q===i);x.disabled=true});$('#rr').textContent=i?'Lo anoté aparte. No cambia lo que medí: la diferencia entre lo que ves tú y lo que vi yo es justo lo que pondremos a prueba en el próximo viaje.':'Lo anoté. Partiremos de aquí la próxima vez.'}});
  al('#an',()=>final(k-1));al('#ok',()=>k<3?final(k+1):cerrado())}
 function cerrado(){rey(false);luz(1);avisos(0);visita(CAPS.length-1,'aqui');const queda=C.lista().some(v=>v!==V&&!(lee(v)||{}).fin);
- pinta(`<h1>Este viaje terminó.</h1><p class="narra">${V.cierre.narra}</p><p>${V.cierre.misterio}</p><p class="nota">${queda?'Te esperan otras historias, en el orden que quieras.':'Jugaste todos los viajes que existen por ahora. Vendrán más.'}</p>
- <button class="sigue" id="otro">${queda?'Elegir otro viaje':'Ver todos los viajes'}</button><button id="ok">Volver a ver mi hipótesis</button><button id="bit">Abrir mi bitácora</button><a class="boton" href="/pages/rey-filosofo.html#perfil-aprendizaje">Ver mi perfil</a>`);
- al('#otro',()=>{history.replaceState(null,'',location.pathname);const T=C.lista(),k=T.findIndex(v=>v!==V&&!(lee(v)||{}).fin);elige(k<0?T.indexOf(V):k)});al('#ok',()=>final(0));al('#bit',()=>bitacora())}
+ pinta(`<h1>Este viaje terminó.</h1><p class="narra">${V.cierre.narra}</p><p>${V.cierre.misterio}</p><p class="nota">${queda?'Te esperan otras historias, en el orden que quieras.':'Jugaste todas las historias que existen por ahora. Vendrán más.'}</p>
+ <button class="sigue" id="otro">${queda?'Elegir otra historia':'Ver todas las historias'}</button><button id="ok">Volver a ver mi hipótesis</button><button id="bit">Abrir mi bitácora</button><a class="boton" href="/pages/rey-filosofo.html#perfil-aprendizaje">Ver mi perfil</a>`);
+ al('#otro',()=>{history.replaceState(null,'',location.pathname);inicio()});vacia().then(()=>{if(window.LDInsignias)LDInsignias.revisar();premios()});al('#ok',()=>final(0));al('#bit',()=>bitacora())}
 /* ——— Bitácora ——— */
 const pun=c=>`<i class="pun ${c}" role="img" aria-label="${c==='t'?'sin ayuda':c==='m'?'con ayuda':'viste la salida'}"></i>`;
 function bitacora(){const l=lectura(),r=l.resumen;rey(false);
@@ -177,13 +188,13 @@ async function trae(){await vacia();if(cola())return;const {s,t}=quienEs();
   /* Solo si en otro equipo se avanzó más, y mientras la persona no haya empezado a jugar aquí. */
   if(!enPortada||!Array.isArray(d.viajes))return;let nuevo=false;const nombre=S&&S.nombre||'';
   d.viajes.forEach(x=>{const v=C.viaje(x.viaje),mio=v&&lee(v);if(!v||x.hechos.length<=(mio?mio.est.hechos.length+mio.est.saltos.length:0))return;try{localStorage.setItem(clave(v),JSON.stringify(rehace(v,x,mio?mio.nombre:nombre)));nuevo=true}catch(e){}});
-  if(nuevo&&enPortada)elige(C.lista().indexOf(V))}catch(e){}}
+  await premios();if(enPortada&&$('.lista-h .historias'))inicio()}catch(e){}}
 /* ——— Al abrir ——— */
 let enPortada=true;
 function abre(){if(!S)return quien();if(S.fin)return cerrado();const v=Date.now()-(S.ult||S.inicio)>30*DIA;ambiente(Math.min(CAPS.length-1,Math.max(0,...S.caps)));
- pinta(`<h1>${S.nombre?esc(S.nombre)+', «':'«'}${V.titulo}» sigue donde lo dejaste.</h1><p class="narra">Llevas ${van()} de ${P.length} problemas.</p>${v?'<p class="nota">Pasó más de un mes. Tus primeras respuestas hablan de otro momento.</p>':''}<button class="sigue" id="ok">Seguir el viaje</button><button id="bit">Abrir mi bitácora</button><button id="todos">Ver todos los viajes</button>`);al('#todos',()=>elige(C.lista().indexOf(V)));al('#ok',()=>{pulso();guarda();S.caps.length?sigue():prologo(0)});al('#bit',()=>bitacora())}
+ pinta(`<h1>${S.nombre?esc(S.nombre)+', «':'«'}${V.titulo}» sigue donde lo dejaste.</h1><p class="narra">Llevas ${van()} de ${P.length} problemas.</p>${v?'<p class="nota">Pasó más de un mes. Tus primeras respuestas hablan de otro momento.</p>':''}<button class="sigue" id="ok">Seguir el viaje</button><button id="bit">Abrir mi bitácora</button><button id="todos">Ver todas las historias</button>`);al('#todos',()=>inicio());al('#ok',()=>{pulso();guarda();S.caps.length?sigue():prologo(0)});al('#bit',()=>bitacora())}
 /* Los viajes se cargan desde su lista: sumar uno no toca este archivo. */
 const carga=f=>new Promise((si,no)=>{const e=document.createElement('script');e.src='/assets/js/viaje/'+f+'.js?'+QUE;e.onload=si;e.onerror=no;document.head.appendChild(e)});
-Promise.all(ViajesLista.habilidades.map(h=>carga('habilidades/'+h)).concat(ViajesLista.viajes.map(v=>carga('viajes/'+v)))).then(()=>{elige();trae()})
+Promise.all(ViajesLista.habilidades.map(h=>carga('habilidades/'+h)).concat(ViajesLista.viajes.map(v=>carga('viajes/'+v)))).then(()=>{const q=new URLSearchParams(location.search),v=C.lista().find(x=>x.id===q.get('viaje'));V=null;q.get('ver')==='progreso'?premios().then(progreso):v?entra(v):inicio();trae()})
  .catch(()=>{$('#pan').innerHTML='<h1>No se pudo cargar el viaje</h1><p class="narra">Revisa tu conexión y vuelve a abrir la página. Lo que llevabas está guardado.</p>'});
 })();

@@ -89,6 +89,7 @@ var VUELVEN = [
   h:['Descarta primero a quien no puede ir de ninguna forma.','Sin Euriclea no hay piloto. Entonces, ¿quién repara?'], w:'Eumeo y la técnica. La condición más molesta te ahorró casi todo el trabajo.', mal:'Se lo propones, y uno de los dos dice que no.' }
 ];
 var V = C.registrar({ id: 'telar', num: 2, titulo: 'El telar', habilidad: 'estructurar', capitulos: CAPS, P: P, vuelven: VUELVEN, vuelvenEn: ['t2c', 't3c'],
+  imagen: { archivo: 'telar' },
   portada: { narra: 'Ítaca tiene luz, aire y gente. Nadie sabe qué los mantiene. Alguien lo sabe, y de noche lo deshace.', dura: 'Son 3 capítulos de unos 12 minutos.', avisos: 0 },
   quien: { t: '¿Quién sale al vacío?', boton: 'Ponerme el casco' },
   prologo: [

@@ -439,81 +439,6 @@ const MICROTESTS = [
   }
 ];
 
-/* Progreso: reúne los logros de todos los módulos. Solo muestra lo registrado; no inventa avances. */
-const RFProgreso = (function () {
-  const esc = x => String(x == null ? '' : x).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  const I = () => window.LDInsignias;
-  const cuenta = (m, g) => m.insignias.filter(i => g[i.id]).length;
-  const ORDEN = ['academia', 'conversar', 'sophia', 'logos', 'principia', 'parecido', 'clio', 'agora', 'perfil'];
-
-  function con(ok, mal) {
-    const listo = () => I().ganadas().then(ok).catch(() => ok({}));
-    if (I()) return listo();
-    const sc = document.createElement('script');
-    sc.src = '/assets/js/platform/insignias.js?v=20261231h';
-    sc.onload = listo; sc.onerror = () => mal && mal();
-    document.head.appendChild(sc);
-  }
-  function anillo(n, m) {
-    const largo = 2 * Math.PI * 20, hecho = largo * n / m;
-    return '<svg class="rf-anillo" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="20"/>' +
-      (n ? '<circle class="on" cx="24" cy="24" r="20" stroke-dasharray="' + hecho.toFixed(1) + ' ' + largo.toFixed(1) + '" transform="rotate(-90 24 24)"/>' : '') +
-      (n === m ? '<path class="on" d="M16 24.5l5.5 5.5L32 19"/>' : '') + '</svg>';
-  }
-  /* Insignias que ya no se pueden ganar (eran de los microtests): las ve solo quien las tiene. */
-  const ANTIGUAS = ['perfil-intuicion', 'conversa-segunda-vuelta'];
-  const deHoy = (m, g) => m.insignias.filter(i => g[i.id] || ANTIGUAS.indexOf(i.id) < 0);
-  function recorrido(g) {
-    return '<ul class="rf-rec">' + I().catalogo.map(m => {
-      const n = cuenta(m, g), t = deHoy(m, g).length;
-      return '<li><button type="button" class="rf-rec-a' + (n ? ' is-on' : '') + '" data-rf-mod="' + m.id + '">' + anillo(n, t) +
-        '<span><b class="rf-rec-n">' + esc(m.nombre) + '</b><span class="rf-rec-c">' + n + '/' + t + '</span></span></button></li>';
-    }).join('') + '</ul>';
-  }
-  /* Primero los módulos ya empezados (el más avanzado antes) y después los que faltan por conocer. */
-  function cercanas(g) {
-    const pos = m => ORDEN.indexOf(m.id);
-    return I().catalogo.filter(m => cuenta(m, g) < deHoy(m, g).length)
-      .sort((a, b) => (cuenta(b, g) > 0) - (cuenta(a, g) > 0) || cuenta(b, g) / deHoy(b, g).length - cuenta(a, g) / deHoy(a, g).length || pos(a) - pos(b))
-      .map(m => ({ m: m, i: deHoy(m, g).find(x => !g[x.id]) }));
-  }
-  function insignia(i, f, extra) {
-    return '<li class="rf-ins' + (f ? ' is-on' : '') + '">' + I().medalla(!!f) + '<div><p class="rf-ins-n">' + esc(i.nombre) + '</p><p class="rf-ins-c">' + esc(i.como) + '</p>' +
-      (f ? '<p class="rf-ins-date">Lograda el ' + esc(String(f).slice(0, 10).split('-').reverse().join('-')) + '</p>' : '') + (extra || '') + '</div></li>';
-  }
-  const H2 = t => '<h2 class="rf-hip-h2">' + t + '</h2>';
-  function viajes(lista) {
-    const P = [];
-    for (let k = 0; k < lista.length; k += 4) P.push(H2('Tus viajes') + '<ul class="rf-hab">' + lista.slice(k, k + 4).map(v =>
-      '<li><a href="/pages/viaje.html?viaje=' + encodeURIComponent(v.id) + '"' + (v.hechos ? ' class="is-on"' : '') + '><strong>' + esc(v.titulo) + '</strong><span data-i18n-partes>' +
-      (v.terminado ? 'Terminado' : v.hechos ? 'Vas en ' + v.hechos + ' de ' + v.total : 'Sin empezar') + '</span></a></li>').join('') + '</ul>');
-    return P;
-  }
-  /* Lo que la persona ya hizo: sus viajes, su antes y ahora, la insignia más cercana y todas las demás. Quién es y cómo piensa está en su perfil. */
-  function pantallas(root, g, d, antes) {
-    const cat = I().catalogo, total = cat.reduce((a, m) => a + deHoy(m, g).length, 0), n = cat.reduce((a, m) => a + cuenta(m, g), 0);
-    const ult = Object.keys(g).filter(id => I().porId[id]).sort((a, b) => String(g[b]).localeCompare(String(g[a])))[0], c = cercanas(g)[0];
-    const P = viajes(d || []);
-    if (antes) P.push(antes);
-    if (c) {
-      const a = I().avance(c.i.id);
-      P.push(H2('Lo que tienes más cerca') + '<ul class="rf-ins-lista">' + insignia(c.i, null, (a && a.van ? '<p class="rf-ins-c">Llevas ' + a.van + ' de ' + a.meta + '</p>' : '') + '<a class="rf-mod-link" href="' + (c.m.id === 'perfil' ? '#perfil-aprendizaje" data-rf-nav="perfil-aprendizaje' : c.m.url) + '">Ir al módulo →</a>') + '</ul>' +
-        (ult ? '<h3 class="rf-hip-h3">Lo último que lograste</h3><ul class="rf-ins-lista">' + insignia(I().porId[ult], g[ult]) + '</ul>' : ''));
-    }
-    P.push(H2('Tus insignias') + '<p class="rf-ins-total"><strong>' + n + '</strong> de ' + total + ' insignias logradas.</p>' + recorrido(g));
-    RFPantallas.montar(root, P, 'progreso');
-    root.onclick = ev => {
-      const b = ev.target.closest('[data-rf-mod],[data-rf-todas]'); if (!b) return;
-      if (b.hasAttribute('data-rf-todas')) { pantallas(root, g, d, antes); return; }
-      const m = cat.find(x => x.id === b.getAttribute('data-rf-mod')), L = deHoy(m, g), Q = [];
-      for (let k = 0; k < L.length; k += 4) Q.push(H2(esc(m.nombre)) + '<ul class="rf-ins-lista">' + L.slice(k, k + 4).map(i => insignia(i, g[i.id])).join('') + '</ul>');
-      root.innerHTML = '<button type="button" class="rf2-link" data-rf-todas>← Todas las insignias</button><div></div>';
-      RFPantallas.olvidar('modulo'); RFPantallas.montar(root.lastChild, Q, 'modulo');
-    };
-  }
-  return { con: con, pantallas: pantallas };
-})();
-
 const MT_FINAL_MESSAGE = `Gracias por dedicar este tiempo. Con esto se abre tu perfil de aprendizaje: una primera intuición sobre cómo prefieres aprender. Se irá ajustando con lo que hagas al leer en la Academia, y siempre podrás verlo y cuestionarlo.`;
 
 const MT_DESCRIPTIONS = {
@@ -1804,6 +1729,8 @@ function updateAuthStatusLabel() {
 function navigateTo(viewName) {
   // Crear documentos y la biblioteca viven ahora en la Academia.
   // Los microtests terminaron: hoy el Rey Filósofo conoce a la persona jugando y en los módulos.
+  // «Mi progreso» vive en el juego; las insignias son piezas de la hipótesis y se ven en el perfil.
+  if (viewName === 'insignias') { window._rfFocus = 'piezas'; viewName = 'perfil-aprendizaje'; }
   viewName = { microtests: 'perfil-aprendizaje', about: 'inicio' }[viewName] || viewName;
   var mudadas = { biblioteca: 'crear', aprende: 'crear' };
   if (mudadas[viewName]) { window.location.href = '/pages/archive-template.html#espacio=' + mudadas[viewName]; return; }
@@ -2093,22 +2020,6 @@ var views = {
         `;
       }
     },
-  insignias: {
-      title: 'Rey Filósofo — Mi progreso',
-      render: function() {
-        return '<div class="view rf2">' +
-          '<h1 class="view-title">Mi progreso</h1>' +
-          '<div id="rf-ins-root">' + LDEspera.html('cargar', 'Cargando tu progreso…') + '</div>' +
-        '</div>';
-      },
-      onEnter: function() {
-        var root = document.getElementById('rf-ins-root');
-        var sid = null; try { sid = LDIdentityProvider.getSessionId(); } catch (e) { /* sin sesión de invitado */ }
-        var viajes = ApiClient.request({ service: 'reyfilosofo', endpoint: '/aprendizaje/viaje', method: 'GET', query: sid ? { sessionId: sid } : null }).then(function (d) { return d.catalogo || []; }).catch(function () { return []; });
-        var antes = window.RFCrecimiento ? RFCrecimiento.antesYAhora() : Promise.resolve('');
-        RFProgreso.con(function (g) { Promise.all([viajes, antes]).then(function (r) { if (document.body.contains(root)) RFProgreso.pantallas(root, g, r[0], r[1]); }); }, function () { root.innerHTML = '<p class="rf-hip-small">No pudimos cargar tu progreso. Recarga la página.</p>'; });
-      }
-    },
   'perfil-aprendizaje': {
       title: 'Rey Filósofo — Mi perfil de aprendizaje',
       render: function() {
@@ -2353,6 +2264,8 @@ var views = {
     // Establecer la vista inicial (#biblioteca, #perfil-aprendizaje… abren esa pestaña)
     var rfHash = (location.hash || '').replace('#', '');
     navigateTo(['perfil-aprendizaje', 'insignias', 'usuario', 'mi-clave'].indexOf(rfHash) >= 0 ? rfHash : (rfHash === 'biblioteca' ? 'biblioteca' : 'inicio'));
+
+    window.addEventListener('hashchange', function () { if (location.hash === '#insignias') navigateTo('insignias'); });   // el aviso de una pieza nueva
 
     // Exponer funciones necesarias globalmente para interactuar desde el HTML u otros scripts
     window.ReyFilosofo = {

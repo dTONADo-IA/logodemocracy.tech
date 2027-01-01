@@ -196,3 +196,53 @@ button.rf-rec-a > span > * { display: block; line-height: 1.25; }
 body[data-banda="rf"] #viewContent .rf-pan ul.rf-rec { margin: 0; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 4px 10px; }
 body[data-banda="rf"] #viewContent .rf-pan .rf-hip-card { margin: 0 0 14px; }
 body[data-banda="rf"] .md-nav a.pnav-item { box-sizing: border-box; text-decoration: none; }
+
+/* ---- Volver: un botón, no una palabra subrayada ---- */
+body[data-banda="rf"] #viewContent .rf-volver { box-sizing: border-box; min-height: 44px; margin: 0 0 14px; padding: 8px 14px; border: 2px solid var(--ld-text); border-radius: var(--ld-r); background: transparent !important; color: var(--ld-text) !important; font: 600 16px/1.2 var(--ld-ui); cursor: pointer; }
+
+/* ---- Tus habilidades: lo que se sabe, o por dónde empezar ---- */
+body[data-banda="rf"] #viewContent .rf-hab li { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; align-items: center; padding: 9px 0; }
+.rf-hab li > span { font-size: 15px; font-weight: 600; text-align: end; }
+body[data-banda="rf"] #viewContent .rf-hab a.rf-llena { display: inline-flex; grid-row: span 2; align-items: center; min-height: 44px; padding: 6px 12px; border: 2px solid var(--ld-text); border-radius: var(--ld-r); font: 600 15px/1.15 var(--ld-ui); text-align: center; }
+.rf-hab a.rf-llena + small { grid-column: 1; }
+
+/* ---- Tu hipótesis viva: cada pétalo crece con lo que se sabe; cada insignia es una pieza ---- */
+.rf-pet--examinar { --pet: #cbb8ff; } .rf-pet--estructurar { --pet: #ffb08f; } .rf-pet--leer { --pet: #bfe3f5; }
+.rf-pet--comparar { --pet: #ffcb2b; } .rf-pet--matematica { --pet: #b5e3c4; } .rf-pet--explorar { --pet: #ffc4da; }
+.rf-org { position: relative; width: min(100%, 400px); aspect-ratio: 1; margin: 4px auto 10px; }
+.rf-org svg { position: absolute; inset: 0; width: 100%; height: 100%; stroke: var(--ld-text); stroke-width: .5; }
+body[data-banda="rf"] #viewContent :is(.rf-pet, .rf-nuc) { position: absolute; display: grid; place-content: center; gap: 1px; width: 29%; aspect-ratio: 1; margin: 0; padding: 0; transform: translate(-50%, -50%); border: 2px solid var(--ld-text); border-radius: 58% 42% 52% 48% / 48% 56% 44% 52%; text-align: center; cursor: pointer; color: var(--ld-tinta) !important; background: var(--pet) !important; font: 500 15px/1.15 var(--ld-ui); animation: rfVive 8s ease-in-out infinite alternate; }
+body[data-banda="rf"] #viewContent .rf-pet b { font-weight: 700; font-size: 15px; }
+body[data-banda="rf"] #viewContent .rf-pet.b0 { width: 25%; border: 2px dashed var(--ld-muted); background: var(--ld-bg) !important; color: var(--ld-text) !important; }
+body[data-banda="rf"] #viewContent .rf-pet.b1 { background: repeating-linear-gradient(45deg, var(--pet) 0 7px, color-mix(in srgb, var(--pet) 45%, #fff) 7px 14px) !important; }
+body[data-banda="rf"] #viewContent .rf-pet.b2 { width: 33%; }
+body[data-banda="rf"] #viewContent .rf-nuc { left: 50%; top: 50%; width: 24%; background: var(--ld-tinta) !important; color: var(--ld-blanco) !important; border-color: var(--ld-blanco); border-radius: 50%; animation: none; }
+body[data-banda="rf"] #viewContent .rf-nuc b { font: 800 24px/1 var(--ld-ti); }
+body[data-banda="rf"] #viewContent :is(.rf-pet, .rf-nuc, .rf-volver, .rf-pzs button):focus-visible { outline: 3px solid var(--ld-focus); outline-offset: 3px; }
+@keyframes rfVive { from { border-radius: 58% 42% 52% 48% / 48% 56% 44% 52%; } to { border-radius: 44% 56% 46% 54% / 56% 45% 55% 44%; } }
+@media (prefers-reduced-motion: reduce) { body[data-banda="rf"] #viewContent .rf-pet { animation: none; } }
+body[data-banda="rf"] #viewContent .rf-org-l { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 16px; list-style: none; margin: 0; padding: 0; font-size: 15px; }
+.rf-org-l li { display: flex; align-items: center; gap: 7px; }
+.rf-org-l li::before { content: ""; width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--ld-text); box-sizing: border-box; background: #cbb8ff; }
+.rf-org-l li.b0::before { border: 2px dashed var(--ld-muted); background: none; }
+.rf-org-l li.b1::before { background: repeating-linear-gradient(45deg, #cbb8ff 0 3px, #fff 3px 6px); }
+body[data-banda="rf"] #viewContent .rf-est { display: inline-block; margin: 0 0 12px; padding: 5px 12px; border: 2px solid var(--ld-text); background: var(--pet); color: var(--ld-tinta); font-weight: 600; font-size: 15px; }
+body[data-banda="rf"] #viewContent .rf-est.b0 { border: 2px dashed var(--ld-muted); background: none; color: var(--ld-text); }
+.rf-prox { margin-top: 6px; padding: 14px 16px 16px; background: var(--ld-surface); }
+.rf-prox-c { display: grid; grid-template-columns: 64px 1fr; gap: 14px; align-items: center; margin-bottom: 14px; }
+.rf-prox-c .ld-med { width: 64px; height: 64px; } .rf-prox-c strong { font-size: 18px; line-height: 1.2; }
+body[data-banda="rf"] #viewContent .rf-prox-c p { margin: 2px 0 6px; }
+.rf-barra { display: block; height: 10px; margin: 4px 0; border-radius: 5px; background: var(--ld-track); overflow: hidden; }
+.rf-barra i { display: block; height: 100%; border-radius: 5px; background: var(--ld-focus); }
+body[data-banda="rf"] #viewContent .rf-pzs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; list-style: none; margin: 0 0 10px; padding: 0; }
+body[data-banda="rf"] #viewContent .rf-pzs li { margin: 0; padding: 0; }
+body[data-banda="rf"] #viewContent .rf-pzs button { display: grid; justify-items: center; align-content: start; gap: 4px; width: 100%; height: 100%; padding: 6px 2px; border: 2px solid transparent; background: transparent !important; color: var(--ld-muted) !important; font: 500 14px/1.2 var(--ld-ui); text-align: center; cursor: pointer; hyphens: auto; }
+body[data-banda="rf"] #viewContent .rf-pzs button.is-on { color: var(--ld-text) !important; font-weight: 600; }
+body[data-banda="rf"] #viewContent .rf-pzs button[aria-pressed="true"] { border-color: var(--ld-text); }
+body[data-banda="rf"] #viewContent .rf-pz-d { min-height: 66px; margin: 0; padding: 10px 14px; background: var(--ld-surface); }
+body[data-banda="rf"] #viewContent .rf-pz-d p { margin: 0; }
+.rf-pz-d p > * { display: block; }
+body[data-banda="rf"] #viewContent .rf-cam { list-style: none; margin: 4px 0 14px; padding: 0 0 0 26px; border-inline-start: 3px solid var(--ld-text); }
+body[data-banda="rf"] #viewContent .rf-cam li { position: relative; margin: 0 0 16px; padding: 0; line-height: 1.35; }
+.rf-cam li::before { content: ""; position: absolute; inset-inline-start: -38px; top: 2px; width: 20px; height: 20px; box-sizing: border-box; border: 2px solid var(--ld-text); border-radius: 50%; background: var(--pet); }
+.rf-cam small, .rf-cam strong { display: block; } .rf-cam small { color: var(--ld-muted); } .rf-cam strong { font-size: 18px; } .rf-cam-a { font-weight: 600; }

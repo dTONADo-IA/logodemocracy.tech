@@ -8,7 +8,7 @@
 // (assets/js/platform/insignias.js), con el mismo catálogo.
 
 'use strict';
-var motor = require('./hypothesisEngine');
+var motor = require('./hypothesisEngine'), viajes = require('./viaje/todo');
 
 function uniq(a) { return a.filter(function (x, i) { return x != null && a.indexOf(x) === i; }); }
 function t(ev) { var d = new Date(ev.createdAt || ev.t || 0).getTime(); return isNaN(d) ? 0 : d; }
@@ -64,6 +64,13 @@ var REGLAS = {
   // Rey Filósofo · punto de partida
   'perfil-intuicion': function (e) { return enesimoDistinto(e.of('microtest_resultado'), 5, function (ev) { return esRepaso(ev) ? null : ev.observation.testId; }); },
   'perfil-discute': function (e) { return enesimo(e.of('cuestionamiento'), 1); },
+
+  // Juega a conocerte: se premia pensar, tropezar y volver, nunca el tiempo ni la cantidad de visitas.
+  'juego-historia': function (e) { return enesimo(e.historias, 1); },
+  'juego-sin-ayuda': function (e) { return enesimo(e.limpios, 10); },
+  'juego-tropezar': function (e) { return enesimo(e.tropiezos, 3); },
+  'juego-ya-no-cuesta': function (e) { return e.yaNoCuesta; },
+  'juego-dos-historias': function (e) { return enesimo(e.historias, 2); },
 
   // Academia
   'academia-primera-idea': function (e) { return enesimo(e.logradas, 1); },
@@ -123,7 +130,21 @@ function preparar(evidence) {
   var sinAyuda = logradas.filter(function (ev) { return ev.episodeId && conAyuda.indexOf(ev.episodeId) < 0; });
   var episodios = motor._buildEpisodes(evidence).map(function (ep) { return ep.outcome; })
     .filter(function (o) { return o && o.verdict === 'logrado'; }).sort(function (a, b) { return a.t - b.t; });
-  return { of: of, logradas: logradas, sinAyuda: sinAyuda, episodios: episodios };
+  // Una respuesta por problema, como en el perfil.
+  var vistos = {}, juego = of('viaje_problema').filter(function (ev) {
+    var v = viajes.viaje(ev.observation.viaje || 1), k = v && v.num + ':' + ev.observation.id;
+    if (!v || ev.observation.salto || vistos[k] || !viajes.problema(v, ev.observation.id)) return false;
+    ev.hab = viajes.habDe(v, viajes.problema(v, ev.observation.id)); ev.ultimo = v.P[v.P.length - 1].id === ev.observation.id;
+    return (vistos[k] = true);
+  });
+  var limpio = function (ev) { return ev.observation.ok === true && !(ev.observation.pistas > 0); }, caidas = {}, yaNoCuesta = 0;
+  juego.forEach(function (ev) {
+    var k = ev.hab + ev.observation.n;
+    if (!limpio(ev)) caidas[k] = caidas[k] || 1; else if (caidas[k] && ++caidas[k] === 3 && !yaNoCuesta) yaNoCuesta = t(ev);
+  });
+  return { historias: juego.filter(function (ev) { return ev.ultimo; }), limpios: juego.filter(limpio), yaNoCuesta: yaNoCuesta,
+    tropiezos: juego.filter(function (ev) { return ev.observation.ok === false && ev.observation.okFinal === true; }),
+    of: of, logradas: logradas, sinAyuda: sinAyuda, episodios: episodios };
 }
 
 /** → { 'academia-primera-idea': '2026-12-19', … } solo las ganadas. */
@@ -136,4 +157,28 @@ function calcular(evidence, conConversacion) {
   return out;
 }
 
-module.exports = { calcular: calcular, IDS: Object.keys(REGLAS), IDS_CONVERSACION: Object.keys(CONVERSACION) };
+function distintos(lista, clave) { return uniq(lista.map(clave)).length; }
+// Cuánto lleva la persona en las que se ganan juntando: [lo que lleva, la meta].
+var CUENTAS = {
+  'juego-sin-ayuda': function (e) { return [e.limpios.length, 10]; },
+  'juego-tropezar': function (e) { return [e.tropiezos.length, 3]; },
+  'juego-dos-historias': function (e) { return [e.historias.length, 2]; },
+  'academia-cinco-lecturas': function (e) { return [distintos(e.logradas, function (ev) { return ev.context.documentId || ev.context.documentTitle; }), 5]; },
+  'academia-curiosa': function (e) { return [e.of('tutor_interaccion').length, 10]; },
+  'academia-largo-aliento': function (e) { return [e.of('lectura_sesion').reduce(function (a, ev) { return a + (ev.observation.formato === 'ilustrado' ? 0 : parseInt(ev.observation.minutos, 10) || 0); }, 0), 60]; },
+  'academia-lo-que-me-quedo': function (e) { return [e.of('lectura_reflexion').length, 3]; },
+  'academia-en-familia': function (e) { return [distintos(e.of('lectura_sesion').filter(function (ev) { return ev.observation.formato === 'ilustrado'; }), function (ev) { return ev.observation.obraId; }), 3]; },
+  'principia-diez': function (e) { return [e.of('matematica_ejercicio').filter(function (ev) { return ev.observation.ok; }).length, 10]; },
+  'principia-sin-pistas': function (e) { return [e.of('matematica_ejercicio').filter(function (ev) { var o = ev.observation; return o.ok && !(parseInt(o.pistas, 10) > 0) && !o.repaso; }).length, 5]; },
+  'principia-en-voz-alta': function (e) { return [e.of('matematica_autoexplicacion').length, 3]; },
+  'parecido-cinco': function (e) { return [e.of('parecido_comparacion').length, 5]; },
+  'conversa-tres-textos': function (e) { return [distintos(e.of('tutor_interaccion'), function (ev) { return ev.context.documentId; }), 3]; }
+};
+/** → { 'principia-diez': { van: 4, meta: 10 }, … } solo las empezadas y sin terminar. */
+function avances(evidence) {
+  var e = preparar(evidence), out = {};
+  Object.keys(CUENTAS).forEach(function (id) { var c = CUENTAS[id](e); if (c[0] > 0 && c[0] < c[1]) out[id] = { van: c[0], meta: c[1] }; });
+  return out;
+}
+
+module.exports = { calcular: calcular, avances: avances, IDS: Object.keys(REGLAS), IDS_CONVERSACION: Object.keys(CONVERSACION) };

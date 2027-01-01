@@ -86,21 +86,25 @@ var ZONA_LEER = { autonomia: ['Por tu cuenta', 'Explicas las ideas de un texto s
 function retrato(r, indicadores) {
   var de = function (k) { var h = buscar(r, k); return usable(h) ? h : null; };
   var ex = de('examinar:nivel'), es = de('estructurar:nivel'), co = de('zdp:comparacion'), ma = de('zdp:matematica'), le = de('zdp:lectura'), fo = de('forma:entrada_al_contenido'), cf = de('examinar:confianza');
-  var nivel = function (h) { return h && h.puede ? { estado: 'Nivel ' + h.nivel + ' de 5', texto: 'Ya puedes ' + h.puede + '.' } : null; };
+  // Cada línea dice qué tan firme es. Sin evidencia no se dice nada: la pantalla ofrece por dónde empezar.
+  var con = function (h, estado, texto) { return h ? { estado: estado, texto: texto, firmeza: h.estado } : null; };
+  var nivel = function (h) { return h && h.puede ? con(h, 'Nivel ' + h.nivel + ' de 5', 'Ya puedes ' + h.puede + '.') : null; };
   var habilidades = [
-    Object.assign({ id: 'examinar', nombre: 'Examinar ideas', enlace: '/pages/viaje.html?viaje=ulises' }, nivel(ex)),
-    Object.assign({ id: 'estructurar', nombre: 'Ver cómo está armado algo', enlace: '/pages/viaje.html?viaje=telar' }, nivel(es)),
-    Object.assign({ id: 'leer', nombre: 'Leer y comprender', enlace: '/pages/archive-template.html' }, le ? { estado: ZONA_LEER[le.zona][0], texto: ZONA_LEER[le.zona][1] } : null),
-    Object.assign({ id: 'comparar', nombre: 'Comparar', enlace: '/pages/en-que-se-parece.html' }, co && co.nivel_solo ? { estado: 'Nivel ' + co.nivel_solo + ' de 3', texto: 'Por tu cuenta llegas a ' + COMPARAR[co.nivel_solo] + '.' } : null),
-    Object.assign({ id: 'matematica', nombre: 'Razonar con números', enlace: '/pages/principia.html' }, ma ? ma.capitulo ? { estado: 'Con un poco de ayuda', texto: 'Estás aprendiendo «' + ma.capitulo_titulo + '».' } : { estado: 'Por tu cuenta', texto: 'Resuelves toda la ruta de Principia.' } : null)];
-  var frases = [], h = [ex, es].filter(function (x) { return x && x.puede; }).sort(function (a, b) { return dia(b) - dia(a); })[0];
-  if (h) { frases.push('Ya puedes ' + h.puede + '.'); if (h.sigue) frases.push('Ahora estás aprendiendo a ' + h.sigue + '.'); }
-  else if (le) frases.push(ZONA_LEER[le.zona][1]);
-  else if (co && co.nivel_solo) frases.push('Al comparar, por tu cuenta llegas a ' + COMPARAR[co.nivel_solo] + '.');
-  else if (ma && ma.capitulo) frases.push('Lo que está justo a tu alcance es «' + ma.capitulo_titulo + '».');
-  if (fo) { var k = (fo.alternativa && fo.alternativa[0]) || fo.indicadores[0]; if (indicadores && indicadores[k]) frases.push('Entras mejor a un tema ' + indicadores[k] + '.'); }
-  if (cf && frases.length < 4 && cf.calibra === 'confiado') frases.push('A veces la seguridad te llega antes que la prueba.');
-  if (cf && frases.length < 4 && cf.calibra === 'modesto') frases.push('Sabes más de lo que crees.');
+    Object.assign({ id: 'examinar', nombre: 'Examinar ideas', enlace: '/pages/viaje.html?viaje=ulises', boton: 'Jugar una historia' }, nivel(ex)),
+    Object.assign({ id: 'estructurar', nombre: 'Ver cómo está armado algo', enlace: '/pages/viaje.html?viaje=telar', boton: 'Jugar una historia' }, nivel(es)),
+    Object.assign({ id: 'leer', nombre: 'Leer y comprender', enlace: '/pages/archive-template.html', boton: 'Leer un texto' }, le ? con(le, ZONA_LEER[le.zona][0], ZONA_LEER[le.zona][1]) : null),
+    Object.assign({ id: 'comparar', nombre: 'Comparar', enlace: '/pages/en-que-se-parece.html', boton: 'Comparar dos cosas' }, co && co.nivel_solo ? con(co, 'Nivel ' + co.nivel_solo + ' de 3', 'Por tu cuenta llegas a ' + COMPARAR[co.nivel_solo] + '.') : null),
+    Object.assign({ id: 'matematica', nombre: 'Razonar con números', enlace: '/pages/principia.html', boton: 'Resolver un ejercicio' }, ma ? ma.capitulo ? con(ma, 'Con un poco de ayuda', 'Estás aprendiendo «' + ma.capitulo_titulo + '».') : con(ma, 'Por tu cuenta', 'Resuelves toda la ruta de Principia.') : null)];
+  var frases = [], h = [ex, es].filter(function (x) { return x && x.puede; }).sort(function (a, b) { return dia(b) - dia(a); })[0], base = null;
+  var visto = function (x) { return !!x && x.estado !== 'inicial'; };   // con una sola señal no se generaliza
+  if (h) { base = h; frases.push('Ya puedes ' + h.puede + '.'); if (h.sigue) frases.push('Ahora estás aprendiendo a ' + h.sigue + '.'); }
+  else if (le) { base = le; frases.push(ZONA_LEER[le.zona][1]); }
+  else if (co && co.nivel_solo) { base = co; frases.push('Al comparar, por tu cuenta llegas a ' + COMPARAR[co.nivel_solo] + '.'); }
+  else if (ma && ma.capitulo) { base = ma; frases.push('Lo que está justo a tu alcance es «' + ma.capitulo_titulo + '».'); }
+  if (visto(fo)) { var k = (fo.alternativa && fo.alternativa[0]) || fo.indicadores[0]; if (indicadores && indicadores[k]) frases.push('Entras mejor a un tema ' + indicadores[k] + '.'); }
+  if (visto(cf) && frases.length < 4 && cf.calibra === 'confiado') frases.push('A veces la seguridad te llega antes que la prueba.');
+  if (visto(cf) && frases.length < 4 && cf.calibra === 'modesto') frases.push('Sabes más de lo que crees.');
+  if (base && !visto(base)) frases.push('Es una primera señal: falta confirmarla.');
   return { frases: frases, habilidades: habilidades };
 }
 

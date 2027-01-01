@@ -62,3 +62,21 @@ body{margin:0;background:var(--ld-bg);color:var(--ld-text);font:400 17px/1.55 va
 /* Elegir viaje: dos botones a la par para ir hacia el lado. */
 .vj .dos{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 #pan a.boton{text-align:start}
+
+/* Volver al módulo: un botón, no una palabra subrayada. */
+.vj-top a.vj-volver{gap:8px;padding:0 16px;background:var(--ld-tinta);color:var(--ld-blanco);text-decoration:none;font-size:16px}
+.vj-top a.vj-volver:hover{background:var(--ld-cobalto)}
+/* La entrada del juego: la lista de historias y el progreso. Sin escena: las imágenes van en cada historia. */
+.vj.lista-h{display:block;min-height:0}.vj.lista-h #esc{display:none}.vj.lista-h #pan{max-width:720px;padding-top:20px;gap:12px}
+#pan .historias{display:grid;gap:10px}@media(min-width:700px){#pan .historias{grid-template-columns:1fr 1fr}}
+#pan .historias button{display:grid;grid-template-columns:104px minmax(0,1fr);align-items:stretch;padding:0;min-height:112px;transition:transform .15s}
+#pan .historias button:hover{transform:translateY(-2px)}#pan .historias button:active{transform:scale(.985)}
+.vj .mini{background:#15161b;overflow:hidden;display:block;position:relative}.vj .mini img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;padding:6px}.vj .mini.llena img{object-fit:cover;object-position:42% 50%;padding:0}
+.vj .historias .txt{display:grid;gap:3px;align-content:center;padding:10px 14px;font-weight:400;font-size:16px;line-height:1.3}.vj .historias .txt b{font:800 21px/1.15 var(--ld-ti);letter-spacing:-.02em}
+.vj .historias em{font-style:normal;font-weight:600;font-size:15px;color:var(--ld-muted)}.vj .historias em.m,.vj .historias em.t{color:var(--ld-text)}.vj .historias em.t::before{content:"✓ "}
+.vj .carril{display:block;height:10px;border-radius:5px;background:var(--ld-track);overflow:hidden}.vj .carril i{display:block;height:100%;border-radius:5px;background:var(--acento)}
+#pan .avance{display:grid;gap:9px;background:#cbb8ff;border-color:var(--ld-tinta);color:var(--ld-tinta);padding:12px 14px}.vj .avance>span:first-child{display:flex;justify-content:space-between;gap:4px 12px;flex-wrap:wrap}.vj .avance em{font-style:normal;font-weight:500;font-size:16px}
+.vj .avance .carril{background:#fff}.vj .avance .carril i{background:var(--ld-cobalto)}
+.vj .cifras{display:grid;grid-template-columns:1fr 1fr;gap:10px}.vj .cifras div{display:grid;gap:2px;padding:12px 14px;background:var(--ld-amarillo);color:var(--ld-tinta);font-size:16px;line-height:1.25}.vj .cifras div+div{background:var(--ld-celeste)}.vj .cifras b{font:800 38px/1 var(--ld-ti)}
+.vj .logros{list-style:none;margin:0;padding:0;display:grid}.vj .logros li{display:grid;grid-template-columns:52px 1fr;gap:12px;align-items:center;padding:9px 0;border-top:1px solid var(--ld-border)}
+.vj .logros div{display:grid;gap:3px;line-height:1.3}.vj .logros div>span:not(.carril){font-size:16px;color:var(--ld-muted)}.vj .logros em{font-style:normal;font-size:15px;color:var(--ld-muted)}.vj .logros li:not(.on) b{font-weight:600}

@@ -32,7 +32,8 @@ exports.getHypothesis = async (req, res, next) => {
     const owner = await requireOwner(req, res);
     if (!owner) return;
     const result = await recorder.hypothesisFor(owner);
-    res.json(Object.assign({ ok: true, zonas: hypothesisEngine.ZONES, desafio: zona.desafio(result, Date.now()), retrato: zona.retrato(result, hypothesisEngine.DIMENSIONS.entrada_al_contenido.indicadores) }, result));
+    res.json(Object.assign({ ok: true, zonas: hypothesisEngine.ZONES, desafio: zona.desafio(result, Date.now()), retrato: zona.retrato(result, hypothesisEngine.DIMENSIONS.entrada_al_contenido.indicadores) },
+      req.query.cambios ? { cambios: require('../services/rf/cambios').calcular(await recorder.load(owner)) } : {}, result));
   } catch (error) {
     next(error);
   }
@@ -339,7 +340,7 @@ exports.getViaje = async (req, res, next) => {
     res.set('Cache-Control', 'no-store');
     const catalogo = VIAJES.lista().map(function (v) {
       const r = viajeHypothesis.rehacer(suyos, v.num), P = VIAJES.secuencia(v, null).map(function (p) { return p.id; });
-      return { id: v.id, titulo: v.titulo, total: P.length, hechos: r.lista.filter(function (e) { return P.indexOf(e.observation.id) >= 0; }).length, terminado: !!r.termino };
+      return { id: v.id, titulo: v.titulo, habilidad: v.habilidad, total: P.length, hechos: r.lista.filter(function (e) { return P.indexOf(e.observation.id) >= 0; }).length, terminado: !!r.termino };
     });
     res.json(Object.assign({ ok: true, catalogo: catalogo, viajes: VIAJES.lista().map(function (v) { return de(v.num); }).filter(function (x) { return x.hechos.length; }) }, de(1)));
   } catch (error) {
@@ -384,7 +385,7 @@ exports.getInsignias = async (req, res, next) => {
     if (!owner) return;
     const insignias = require('../services/rf/insignias');
     const evidence = await recorder.load(owner);
-    res.json({ ok: true, ganadas: insignias.calcular(evidence, await conCrecimiento(req)) });
+    res.json({ ok: true, ganadas: insignias.calcular(evidence, await conCrecimiento(req)), avances: insignias.avances(evidence) });
   } catch (error) {
     next(error);
   }

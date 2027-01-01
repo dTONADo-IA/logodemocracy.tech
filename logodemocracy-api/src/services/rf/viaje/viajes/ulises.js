@@ -119,6 +119,7 @@ var P = [
 ];
 
 var V = C.registrar({ id: 'ulises', num: 1, titulo: 'El rey sin reino', habilidad: 'examinar', capitulos: CAPS, P: P, vuelven: [],
+  imagen: { archivo: 'portada', llena: true },
   portada: { narra: 'Una nave en silencio. Una reparación a medias. Alguien que dejó de mirar.', dura: 'Son 5 capítulos de unos 10 minutos.', avisos: 8 },
   quien: { t: '¿Quién comanda la nave Ulises?', boton: 'Salir a reparar' },
   prologo: [

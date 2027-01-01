@@ -125,6 +125,27 @@ test('los viajes se juegan en cualquier orden', () => {
   assert.equal(r.habilidades.filter(h => h.estado).length, 2); assert.match(r.frases[0], /^Ya puedes /); assert.ok(r.frases.length <= 4);
   for (const v of C.lista()) { assert.ok(C.habilidades[v.habilidad].entrena); v.prologo.forEach(p => assert.ok(!/recuerdo/.test(p.dice || '') || p.nuevo)); }
 });
+test('el perfil no inventa: sin evidencia no dice nada y ofrece por dónde empezar', () => {
+  const Z = require(path.join(R, S, 'zona')), vacio = Z.retrato(motor.build([], {}), {});
+  assert.deepEqual(vacio.frases, []); assert.equal(vacio.habilidades.length, 5);
+  for (const h of vacio.habilidades) { assert.ok(!h.estado && !h.texto); assert.match(h.enlace, /^\/pages\//); assert.ok(h.boton); }
+  const una = Z.retrato(motor.build([{ _id: 'a', kind: 'parecido_comparacion', createdAt: new Date(Date.UTC(2027, 0, 1)), observation: { a: 'x', b: 'y', nivel_intuicion: 2 }, context: {} }], {}), {});
+  assert.match(una.frases.join(' '), /primera señal/); assert.equal(una.habilidades.find(h => h.id === 'comparar').firmeza, 'inicial');
+});
+test('la historia de la hipótesis se recalcula: si se borra evidencia, también cambia', () => {
+  const X = require(path.join(R, S, 'cambios')), c = (d, n) => ({ _id: 'c' + d, kind: 'parecido_comparacion', createdAt: new Date(Date.UTC(2026, 11, d)), observation: { a: 'x', b: 'y', nivel_intuicion: n }, context: {} });
+  const e = [c(1, 1), c(2, 1), c(9, 2)];
+  assert.deepEqual(X.calcular(e).map(x => x.tipo), ['cambia', 'confirma', 'nueva'].slice(3 - X.calcular(e).length)); assert.equal(X.calcular(e).at(-1).tipo, 'nueva');
+  assert.ok(X.calcular(e.slice(0, 1)).length < X.calcular(e).length); assert.deepEqual(X.calcular([]), []);
+  assert.deepEqual(X.calcular(e), X.calcular(e.slice().reverse()), 'misma evidencia, misma historia');
+});
+test('las insignias del juego salen de cómo se pensó', () => {
+  const I = require(path.join(R, S, 'insignias'));
+  const limpio = I.calcular(evidencia(() => ({}))); assert.ok(limpio['juego-historia'] && limpio['juego-sin-ayuda']); assert.ok(!limpio['juego-tropezar'] && !limpio['juego-ya-no-cuesta'] && !limpio['juego-dos-historias']);
+  const cae = I.calcular(evidencia(p => p.c === 0 ? { ok: false, primera: mala(p), pistasTot: 1 } : {})); assert.ok(cae['juego-tropezar'] && cae['juego-ya-no-cuesta']);
+  assert.ok(I.calcular(evidencia(() => ({})).concat(segundo()))['juego-dos-historias']);
+  assert.deepEqual(I.avances(evidencia(() => ({})).slice(0, 4))['juego-sin-ayuda'], { van: 4, meta: 10 });
+});
 test('las trampas que vuelven no mueven el nivel de la habilidad nueva', () => {
   const nivel = e => JSON.stringify(H.rehacer(e, 2).est.solo);
   assert.equal(nivel(segundo()), nivel(segundo(p => p.hab ? { ok: false } : {})));

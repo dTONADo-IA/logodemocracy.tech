@@ -183,7 +183,7 @@
     }
     if (c0) observar(); else window.addEventListener('load', function () { setTimeout(observar, 300); });
 
-    if (!window.LDInsignias) cargar('/assets/js/platform/insignias.js?v=20261231h').catch(function () { /* sin insignias */ });
+    if (!window.LDInsignias) cargar('/assets/js/platform/insignias.js?v=20270121').catch(function () { /* sin insignias */ });
     if (window.LDAvatar) { avatar = window.LDAvatar.actual(); pintar(); window.LDAvatar.refrescar(); }
     else cargar('/assets/js/platform/identity/SidebarAvatar.js?v=' + V).catch(function () { /* sin foto */ });
   }

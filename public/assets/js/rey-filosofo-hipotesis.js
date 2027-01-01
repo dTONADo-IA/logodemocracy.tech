@@ -2,7 +2,7 @@
    REY FILÓSOFO · HIPÓTESIS DE APRENDIZAJE
    Contrato: docs/contracts/rey-filosofo/hipotesis-aprendizaje-v1.md
 
-   - perfil-aprendizaje → quién eres hoy, tus habilidades y lo que creo de ti (una observación a la vez)
+   - perfil-aprendizaje → quién eres hoy, tus habilidades, tu hipótesis viva (rf-viva.js) y lo que creo de ti
    - inicio             → tu próximo desafío y qué es el Rey Filósofo
    Una pantalla con poca información y se avanza hacia el lado (rf-pantallas.js).
 
@@ -54,11 +54,11 @@
     return q;
   }
 
-  function api(method, endpoint, body) {
+  function api(method, endpoint, body, mas) {
     if (!window.ApiClient || typeof ApiClient.request !== 'function') {
       return Promise.reject(new Error('ApiClient no está disponible.'));
     }
-    var q = sessionQuery();
+    var q = Object.assign(sessionQuery(), mas);
     return ApiClient.request({
       service: 'reyfilosofo',
       endpoint: '/aprendizaje' + endpoint,
@@ -85,7 +85,7 @@
   // Mi perfil de aprendizaje (tres pantallas)
   // ─────────────────────────────────────────────────────────
 
-  var state = { data: null, evidencia: null, contesting: null, showEvidence: false, cual: 0 };
+  var state = { data: null, evidencia: null, contesting: null, showEvidence: false, cual: 0, rama: null, extra: {} };
 
   function hypothesisCard(h) {
     var contestOpen = state.contesting === h.key;
@@ -139,7 +139,7 @@
       }).join('') + '</ul>');
     if (list.length) P.push('<h2 class="rf-hip-h2">Empezar de cero</h2><p>Puedes borrar todo lo que sé de ti. Tu perfil queda vacío y no se puede deshacer.</p><button class="rf-hip-link rf-hip-link--danger" data-rf-hip-delete-all="1">Borrar toda mi evidencia</button>');
     else P.push('<h2 class="rf-hip-h2">Todo lo que sé de ti</h2><p>No hay evidencia registrada.</p>');
-    root.innerHTML = '<button type="button" class="rf2-link" data-rf-hip-volver="1">← Mi perfil de aprendizaje</button><div></div>';
+    root.innerHTML = '<button type="button" class="rf-volver" data-rf-hip-volver="1">← Mi perfil de aprendizaje</button><div></div>';
     RFPantallas.montar(root.lastChild, P, 'evidencia');
   }
 
@@ -151,16 +151,26 @@
       '<button type="button" class="rf2-link" data-rf-hip-evidence="1">Ver todo lo que sé de ti</button>';
   }
 
+  // Quién eres hoy · tus habilidades · tu hipótesis viva · lo que creo de ti · cómo ha ido cambiando · antes y ahora.
+  // Si algo no se sabe, se dice, y se ofrece por dónde empezar.
   function renderPerfil(root) {
     if (state.showEvidence) return renderEvidencia(root);
-    var d = state.data, hip = d.hipotesis || [], r = d.retrato || { frases: [], habilidades: [] }, P = [];
-    P.push('<img class="rf-pan-img" src="/assets/images/viaje/portada.webp" width="720" height="405" alt="">' + (r.frases.length
+    var d = Object.assign({ cambios: [], historias: [], ganadas: {}, avances: {} }, state.extra, state.data), hip = d.hipotesis || [], r = d.retrato = d.retrato || { frases: [], habilidades: [] }, P = [];
+    if (state.rama === 'nucleo' && d.cambios.length) { state.rama = null; RFPantallas.ir('perfil', hip.length ? 4 : 3); }   // ya es una pantalla de este perfil
+    if (state.rama) { RFViva.abrir(root, state.rama, d, function () { state.rama = null; RFPantallas.ir('perfil', 2); renderPerfil(root); }); return; }
+    P.push(r.frases.length
       ? '<div class="rf-step-label">Quién eres hoy</div><div data-i18n-partes><h2 class="rf-hip-h2">' + frases(r.frases[0]) + '</h2>' + r.frases.slice(1).map(function (x) { return '<p class="rf-pan-g">' + frases(x) + '</p>'; }).join('') + '</div>'
-      : '<h2 class="rf-hip-h2">Todavía te estoy conociendo</h2><p class="rf-pan-g">Juega un viaje y empiezo a saber cómo piensas.</p>' + irA(VIAJE, 'Elegir un viaje')));
-    P.push('<h2 class="rf-hip-h2">Tus habilidades</h2><p>Toca una para entrenarla.</p><ul class="rf-hab">' + r.habilidades.map(function (h) {
-      return '<li><a href="' + esc(h.enlace) + '"' + (h.estado ? ' class="is-on"' : '') + '><strong>' + esc(h.nombre) + '</strong><span>' + esc(h.estado || 'Por descubrir') + '</span>' + (h.texto ? '<small data-i18n-partes>' + frases(h.texto) + '</small>' : '') + '</a></li>';
+      : '<div class="rf-step-label">Quién eres hoy</div><h2 class="rf-hip-h2">Todavía no tenemos información sobre ti</h2><p class="rf-pan-g" data-i18n-partes>' + frases('Aquí solo aparece lo que muestras al usar la plataforma. Puedes empezar por donde quieras.') + '</p>' +
+        '<div class="rf2-actions"><a class="rf2-btn rf2-btn--primary" href="' + VIAJE + '">Jugar una historia</a><a class="rf2-btn" href="' + ACADEMIA_URL + '">Leer un texto</a></div>');
+    P.push('<h2 class="rf-hip-h2">Tus habilidades</h2><ul class="rf-hab" data-i18n-partes>' + r.habilidades.map(function (h) {
+      return '<li' + (h.estado ? ' class="is-on"' : '') + '><strong>' + esc(h.nombre) + '</strong>' + (h.estado
+        ? '<span>' + esc(h.estado) + '</span><small data-i18n-partes>' + frases(h.texto) + (h.firmeza === 'inicial' ? ' <span>Es una primera señal.</span>' : '') + '</small>'
+        : '<a class="rf-llena" href="' + esc(h.enlace) + '">' + esc(h.boton) + '</a><small>Todavía no tenemos información.</small>') + '</li>';
     }).join('') + '</ul>');
+    P.push(RFViva.figura(d));
     if (hip.length) P.push(observacion(hip));
+    if (d.cambios.length) P.push(RFViva.cambios(d));
+    if (d.antes) P.push(d.antes);
     RFPantallas.montar(root, P, 'perfil');
   }
 
@@ -220,9 +230,11 @@
   function load() {
     if (!current.root) return Promise.resolve();
     current.root.innerHTML = '<p class="mt-hint">Cargando tu perfil de aprendizaje…</p>';
-    return api('GET', '/hipotesis')
-      .then(function (data) {
-        state.data = data;
+    var nada = function (v) { return function () { return v; }; }, I = window.LDInsignias;
+    return Promise.all([api('GET', '/hipotesis', null, { cambios: 1 }), api('GET', '/viaje').catch(nada({})), I ? I.recargar().catch(nada({})) : {}, window.RFCrecimiento ? RFCrecimiento.antesYAhora() : ''])
+      .then(function (x) {
+        state.data = x[0];
+        state.extra = { cambios: x[0].cambios || [], historias: x[1].catalogo || [], ganadas: x[2] || {}, antes: x[3] || '' };
         rerender();
       })
       .catch(function (err) {
@@ -240,10 +252,11 @@
   }
 
   function onClick(ev) {
-    var t = ev.target.closest('[data-rf-hip-retry],[data-rf-hip-contest],[data-rf-hip-cancel],[data-rf-hip-send-contest],[data-rf-hip-withdraw],[data-rf-hip-evidence],[data-rf-hip-otra],[data-rf-hip-volver],[data-rf-hip-delete],[data-rf-hip-delete-all]');
+    var t = ev.target.closest('[data-rf-hip-retry],[data-rf-hip-contest],[data-rf-hip-cancel],[data-rf-hip-send-contest],[data-rf-hip-withdraw],[data-rf-hip-evidence],[data-rf-hip-otra],[data-rf-rama],[data-rf-hip-volver],[data-rf-hip-delete],[data-rf-hip-delete-all]');
     if (!t) return;
 
     if (t.dataset.rfHipRetry) { load(); return; }
+    if (t.dataset.rfRama) { state.rama = t.dataset.rfRama; rerender(); return; }
     if (t.dataset.rfHipOtra) { state.cual++; state.contesting = null; rerender(); return; }
     if (t.dataset.rfHipVolver) { state.showEvidence = false; rerender(); return; }
     if (t.dataset.rfHipContest) {
@@ -308,6 +321,8 @@
     current.root = root;
     state.contesting = null;
     state.showEvidence = false;
+    state.rama = null;
+    if (opts && opts.focus === 'piezas') RFPantallas.ir('perfil', 2);
 
     if (!root._rfHipBound) {
       root._rfHipBound = true;

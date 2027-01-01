@@ -62,7 +62,8 @@ function build(evs, util) {
 
   var todos = nivelesC.concat(nivelesF);
   var total = winC.length + winF.length;
-  var estado = (total <= 1 || !todos.length) ? 'inicial'
+  // Comparar dos cosas una vez deja dos registros, pero es una sola evidencia: no confirma nada.
+  var estado = (Math.max(winC.length, winF.length) <= 1 || !todos.length) ? 'inicial'
     : (todos.length && Math.max.apply(null, todos) - Math.min.apply(null, todos) <= 1 ? 'sostenida' : 'en_revision');
 
   var porque = [];

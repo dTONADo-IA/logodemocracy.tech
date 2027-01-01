@@ -23,6 +23,13 @@
       ins('perfil-intuicion', 'Primera intuición', 'Hacer los cinco microtests del punto de partida.'),
       ins('perfil-discute', 'Le discutiste a tu perfil', 'Marcar una observación de tu perfil que no te representa.')
     ] },
+    { id: 'juego', nombre: 'Juega a conocerte', url: '/pages/viaje.html', insignias: [
+      ins('juego-historia', 'Primera historia', 'Terminar una historia.'),
+      ins('juego-sin-ayuda', 'Con tus propios ojos', 'Resolver diez problemas al primer intento y sin ayuda.'),
+      ins('juego-tropezar', 'Tropezar y seguir', 'Equivocarte y encontrar la salida tres veces.'),
+      ins('juego-ya-no-cuesta', 'Lo que costaba ya no cuesta', 'Resolver sin ayuda, dos veces, un nivel donde antes te equivocaste.'),
+      ins('juego-dos-historias', 'Dos historias', 'Terminar dos historias distintas.')
+    ] },
     { id: 'academia', nombre: 'Academia', url: '/pages/archive-template.html', insignias: [
       ins('academia-primera-idea', 'Primera idea propia', 'Explicar con tus palabras la idea de un texto y lograrlo.'),
       ins('academia-por-tu-cuenta', 'Por tu cuenta', 'Explicar bien una idea sin pedir pistas ni ayuda al tutor.'),
@@ -93,7 +100,7 @@
   ] };
   var listo = (window.LDModulos ? LDModulos.listo : Promise.resolve()).then(function () {
     if (!window.LDModulos || !LDModulos.activo('rf-crecimiento')) return;
-    CATALOGO.splice(1, 0, CONVERSAR);
+    CATALOGO.splice(3, 0, CONVERSAR);
     CONVERSAR.insignias.forEach(function (i) { i.modulo = CONVERSAR.id; POR_ID[i.id] = i; });
   });
 
@@ -116,12 +123,22 @@
       '@keyframes ld-ins-in{from{transform:translateY(16px);opacity:0}to{transform:none;opacity:1}}' +
       // En el teléfono va arriba: abajo tapaba el botón de guardar.
       '@media (max-width:700px){.ld-ins-toast{top:calc(10px + env(safe-area-inset-top));bottom:auto;left:10px;right:10px;max-width:none}}' +
-      '@media (prefers-reduced-motion:reduce){.ld-ins-toast{animation:none}}';
+      '.ld-ins-toast .ld-med{flex:none;animation:ld-ins-med .7s .15s cubic-bezier(.3,1.6,.5,1) both}@keyframes ld-ins-med{from{transform:scale(.3) rotate(-40deg)}to{transform:none}}' +
+      '@media (prefers-reduced-motion:reduce){.ld-ins-toast,.ld-ins-toast .ld-med{animation:none}}';
     document.head.appendChild(s);
   }
-  function medalla(on) {
-    return '<svg width="38" height="38" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="' + (on ? 'var(--ld-accent,#1f7a3f)' : 'var(--ld-surface,#eee)') +
-      '" stroke="var(--ld-border,#ccc)"/><path d="M20 10l2.9 6 6.6.9-4.8 4.6 1.2 6.5L20 25l-5.9 3 1.2-6.5-4.8-4.6 6.6-.9z" fill="' + (on ? 'var(--ld-on-accent,#fff)' : 'var(--ld-muted,#999)') + '"/></svg>';
+  // Cada insignia es una pieza de la hipótesis: su forma y su color dicen qué habilidad hace crecer.
+  var RAMA = { juego: 'juego', perfil: 'juego', academia: 'leer', conversar: 'leer', parecido: 'comparar', principia: 'matematica', sophia: 'explorar', logos: 'explorar', clio: 'explorar', agora: 'explorar' };
+  var COLOR = { examinar: '#cbb8ff', estructurar: '#ffb08f', leer: '#bfe3f5', comparar: '#ffcb2b', matematica: '#b5e3c4', explorar: '#ffc4da', juego: '#cbb8ff' };
+  var SIGNO = {
+    examinar: '<circle cx="18" cy="18" r="6.5"/><path d="M23 23l6 6"/>', estructurar: '<path d="M12 13h7v7h-7zM21 20h7v7h-7zM19 16.500h5.500V20M15.500 20v3.500H21"/>',
+    leer: '<path d="M20 14c-3-2-6-2-9-1.500v13c3-.5 6-.5 9 1.500 3-2 6-2 9-1.500v-13C26 12 23 12 20 14zM20 14v13"/>', comparar: '<circle cx="16" cy="20" r="6.500"/><circle cx="24" cy="20" r="6.500"/>',
+    matematica: '<path d="M26 13H14l7 7-7 7h12"/>', explorar: '<circle cx="20" cy="20" r="8.500"/><path d="M23.500 16.500l-2 5-5 2 2-5z"/>', juego: '<path d="M16 13l11 7-11 7z"/>'
+  };
+  function medalla(on, rama) {
+    var r = SIGNO[rama] ? rama : 'juego', c = on ? '#15161b' : 'var(--ld-muted,#767676)';
+    return '<svg class="ld-med" width="52" height="52" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 2.500c5 0 7.500 2.500 11.500 5S37.500 14 37.500 20s-2 9-5.500 12.500S25 37.500 20 37.500s-9-1.500-12.500-5S2.500 25 2.500 20 4 11 7.500 7.500 15 2.500 20 2.500z" fill="' +
+      (on ? COLOR[r] : 'none') + '" stroke="' + c + '" stroke-width="' + (on ? 1.6 : 1.3) + '"' + (on ? '' : ' stroke-dasharray="3 3"') + '/><g fill="none" stroke="' + c + '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"' + (on ? '' : ' opacity=".7"') + '>' + SIGNO[r] + '</g></svg>';
   }
   function avisar(id) {
     var i = POR_ID[id];
@@ -137,8 +154,9 @@
     var el = document.createElement('div');
     el.className = 'ld-ins-toast';
     el.setAttribute('role', 'status');
-    el.innerHTML = medalla(true) + '<div><p class="ld-ins-s">Nueva insignia</p><p class="ld-ins-n">' + i.nombre + '</p>' +
-      '<a href="/pages/rey-filosofo.html#insignias">Ver mi progreso</a></div>';
+    var juego = i.modulo === 'juego';
+    el.innerHTML = medalla(true, RAMA[i.modulo]) + '<div><p class="ld-ins-s">' + (juego ? 'Nueva insignia' : 'Una pieza nueva para tu hipótesis') + '</p><p class="ld-ins-n">' + i.nombre + '</p>' +
+      '<a href="' + (juego ? '/pages/viaje.html?ver=progreso">Ver mi progreso' : '/pages/rey-filosofo.html#insignias">Ver cómo crece') + '</a></div>';
     document.body.appendChild(el);
     var listo = false, fin = function () { if (listo) return; listo = true; el.remove(); siguiente(); }; el.onclick = fin; setTimeout(fin, 5200);
   }
@@ -167,7 +185,7 @@
     try { if (window.LDIdentityProvider) { out.sid = LDIdentityProvider.getSessionId && LDIdentityProvider.getSessionId(); out.token = LDIdentityProvider.getToken && LDIdentityProvider.getToken(); } } catch (e) { /* invitado */ }
     return out;
   }
-  var cacheServidor = null;
+  var cacheServidor = null, AVANCES = {};
   function delServidor() {
     if (cacheServidor) return cacheServidor;
     var id = identidad();
@@ -176,7 +194,7 @@
     if (id.token) h.Authorization = 'Bearer ' + id.token;
     cacheServidor = fetch('/api/reyfilosofo/aprendizaje/insignias' + (id.sid ? '?sessionId=' + encodeURIComponent(id.sid) : ''), { headers: h })
       .then(function (r) { return r.ok ? r.json() : {}; })
-      .then(function (d) { return (d && d.ganadas) || {}; })
+      .then(function (d) { AVANCES = (d && d.avances) || {}; return (d && d.ganadas) || {}; })
       .catch(function () { cacheServidor = null; return {}; });
     return cacheServidor;
   }
@@ -195,6 +213,7 @@
         v[id] = true;
         if (!primera) avisar(id);   // la primera vez se marcan sin avisos en cadena
       });
+      v._ = true;   // este navegador ya revisó: la próxima insignia, aunque sea la primera, se celebra
       escribir(LS_VISTAS, v);
     });
   }
@@ -236,6 +255,7 @@
 
   // Cuánto falta para una insignia que se gana por cantidad: { van, meta } o null si no se cuenta.
   function avance(id) {
+    if (AVANCES[id]) return AVANCES[id];
     var c = leer(LS_CUENTA);
     for (var i = 0; i < REGLAS_API.length; i++) {
       for (var n in REGLAS_API[i].metas) if (REGLAS_API[i].metas[n] === id && +n > 1) return { van: Math.min(c[REGLAS_API[i].cuenta] || 0, +n), meta: +n };

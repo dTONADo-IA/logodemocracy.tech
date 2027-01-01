@@ -32,5 +32,5 @@
     ir(i, false);
     return ir;
   }
-  window.RFPantallas = { montar: montar, olvidar: function (clave) { delete donde[clave]; } };
+  window.RFPantallas = { montar: montar, ir: function (clave, i) { donde[clave] = i; }, olvidar: function (clave) { delete donde[clave]; } };
 })();

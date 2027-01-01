@@ -51,6 +51,7 @@ function secuencia(v, previo) {
 function validar(v) {
   var x = [], h = habilidades[v.habilidad], ids = {};
   function falta(ok, t) { if (!ok) x.push(v.id + ': ' + t); }
+  falta(v.imagen && v.imagen.archivo, 'falta la imagen de la lista');
   falta(h && h.entrena, 'la habilidad no dice qué entrena');
   falta(v.prologo.every(function (x) { return !/\{recuerdo\}/.test(x.dice || '') || x.nuevo; }), 'un prólogo con {recuerdo} necesita «nuevo», para quien juega este viaje primero');
   falta(h, 'no existe la habilidad «' + v.habilidad + '»');
