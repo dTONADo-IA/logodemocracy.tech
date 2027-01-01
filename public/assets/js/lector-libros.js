@@ -59,7 +59,7 @@
     var id = idLibro();
     if (!id) { estado('<p>No se indicó qué libro abrir.</p>', true); return; }
     estado(LDEspera.html('leer', 'Trayendo el libro desde la biblioteca digital…', 'Los libros largos pueden tardar unos segundos la primera vez.'), false);
-    fetch('/api/lectura/libros/' + id + '?v=2', { headers: { Accept: 'application/json' } })
+    fetch('/api/lectura/libros/' + id + '?v=3', { headers: { Accept: 'application/json' } })
       .then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) { if (!r.ok || !d.ok) throw new Error(d.error || 'No se pudo abrir el libro.'); return d; }); })
       .then(abrir)
       .catch(function (e) { estado('<p>' + esc(LDEspera.texto(e)) + '</p>', true); });
@@ -76,7 +76,7 @@
     if (m.lang) flow.setAttribute('lang', m.lang);
     $('lbCredito').innerHTML = 'Texto de dominio público, cortesía de <a href="' + esc(m.fuente) + '" target="_blank" rel="noopener">' + esc(m.biblioteca || 'Project Gutenberg') + '</a>' +
       (m.biblioteca === 'Wikisource' ? ' (transcripción con licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-SA 4.0</a>)' : '') +
-      (m.authors.length ? ' · ' + esc(m.authors.join(', ')) : '') + (m.traductor ? '. Traducción de ' + esc(m.traductor) + ', ' + Number(m.anio) : '') + (m.nota ? '. ' + esc(m.nota) : '') + '. ' +
+      (m.authors.length ? ' · ' + esc(m.authors.join(', ')) : '') + (m.anio ? '. Traducción ' + (m.traductor ? 'de ' + esc(m.traductor) : 'anónima') + ', ' + Number(m.anio) : '') + (m.nota ? '. ' + esc(m.nota) : '') + '. ' +
       (total < 20000 ? 'Unos ' + Math.max(5, Math.round(total / 230 / 5) * 5) + ' minutos' : 'Unas ' + Math.round(total / 230 / 60) + ' horas') + ' de lectura.';
     $('lbToc').innerHTML = d.secciones.map(function (s, i) {
       return '<li><button type="button" data-sec="' + i + '"><span>' + esc(s.t) + '</span><small>' + Math.round(acum[i] / Math.max(1, total) * 100) + '%</small></button></li>';
@@ -131,7 +131,7 @@
   function mostrarSeccion(i, ratio) {
     sec = Math.max(0, Math.min(libro.secciones.length - 1, i));
     var s = libro.secciones[sec];
-    var m = libro.meta, aviso = sec === 0 && m.traductor ? '<p class="lb-small">Traducción de ' + esc(m.traductor) + ' (' + Number(m.anio) + '). Conserva la ortografía de su época.' + (m.nota ? ' ' + esc(m.nota) + '.' : '') + '</p>' : '';
+    var m = libro.meta, aviso = sec === 0 && m.anio ? '<p class="lb-small">Traducción ' + (m.traductor ? 'de ' + esc(m.traductor) : 'anónima') + ' (' + Number(m.anio) + ').' + (m.antigua ? ' Conserva la ortografía de su época.' : '') + (m.nota ? ' ' + esc(m.nota) + '.' : '') + '</p>' : '';
     flow.innerHTML = '<h2 class="lb-h">' + esc(s.t) + '</h2>' + aviso + s.p.map(parrafo).join('') + finDeSeccion(sec);
     $('lbSeccion').textContent = s.t;
     seccionesVistas[sec] = true;

@@ -196,12 +196,18 @@
     if (!mas) { s.page = 1; s.items = []; clasEl.innerHTML = ''; clasEl.style.marginBottom = ''; cargando(grid); }
     masEl.innerHTML = '';
     var token = ++s.token;
-    api('/api/lectura/libros?v=3&lang=' + s.lang + '&page=' + s.page + (s.q ? '&q=' + encodeURIComponent(s.q) : ''))
+    api('/api/lectura/libros?v=4&lang=' + s.lang + '&page=' + s.page + (s.q ? '&q=' + encodeURIComponent(s.q) : ''))
       .then(function (d) {
         if (token !== s.token || !root) return;
         if (!mas && d.clasicos && d.clasicos.length) {
           clasEl.style.marginBottom = '24px';
-          clasEl.innerHTML = '<h3 class="rf-book-t">Clásicos en español</h3><div class="rf-shelf-grid">' + d.clasicos.map(tarjetaLibro).join('') + '</div>';
+          clasEl.innerHTML = '<h3 class="rf-book-t">Clásicos en español</h3><div class="rf-shelf-grid">' + d.clasicos.slice(0, 6).map(tarjetaLibro).join('') + '</div>' +
+            (d.clasicos.length > 6 ? '<div class="rf-shelf-more"><button type="button" class="rf2-btn">Ver más libros</button></div>' : '');
+          var todos = clasEl.querySelector('.rf-shelf-more button');
+          if (todos) todos.addEventListener('click', function () {
+            clasEl.querySelector('.rf-shelf-grid').insertAdjacentHTML('beforeend', d.clasicos.slice(6).map(tarjetaLibro).join(''));
+            todos.parentNode.remove();
+          });
         }
         s.items = s.items.concat(d.libros || []);
         var otros = (d.otros || []).filter(function (o) { return nombreLengua(o.lang); });

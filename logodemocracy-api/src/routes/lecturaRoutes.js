@@ -43,6 +43,11 @@ router.get('/libros', async function (req, res) {
 router.get('/libros/:id', async function (req, res) {
   try {
     const d = /^ws-/.test(req.params.id) ? await wikisource.libro(req.params.id) : await gutenberg.libro(req.params.id);
+    // ?resumen=1: partes, palabras y final, para comprobar que un libro llegó entero sin bajarlo.
+    if (req.query.resumen) {
+      return res.json({ ok: true, title: d.meta.title, palabras: d.meta.palabras, partes: d.secciones.map(function (s) { return s.t; }),
+        final: d.secciones.filter(function (s) { return s.t !== 'Notas'; }).slice(-1)[0].p.slice(-1)[0].slice(-160) });
+    }
     cachear(res, 30 * 86400);
     res.json(d);
   } catch (e) { fallo(res, e); }

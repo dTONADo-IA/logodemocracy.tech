@@ -26,6 +26,15 @@ const b = w.armar(w.OBRAS[1], [ban]).secciones;
 assert.deepStrictEqual(b.map(s => s.t), ['ARGUMENTO', 'EL BANQUETE ó DEL AMOR']);
 assert.ok(b[0].p[0].startsWith('Agaton quiere')); assert.deepStrictEqual(b[1].p, ['APOLODORO.— Me considero.']);
 assert.strictEqual(w.buscar('', 'es').length, w.OBRAS.length);
-assert.strictEqual(w.buscar('platon', 'es').length, 3); assert.strictEqual(w.buscar('REPÚBLICA Platón', 'es')[0].nota, 'Libros I a IV, de diez');
-assert.strictEqual(w.buscar('kant', 'es').length, 0); assert.strictEqual(w.buscar('', 'en').length, 0);
+assert.strictEqual(w.buscar('platon', 'es').length, 14);
+assert.strictEqual(new Set(w.OBRAS.map(o => o.id)).size, w.OBRAS.length);
+// Capítulos pedidos juntos: cada uno queda en su sección, las notas se numeran por capítulo y el índice al pie no entra.
+const pri = w.OBRAS.find(o => o.id === 'ws-principe');
+const cap = (t, n) => '<div class="mw-heading"><h2 id="x">§§ ' + t + '</h2></div><div>CAPITULO PRIMERO.</div><h3>De algo</h3><p>Texto de ' + t + '.<sup><a>[1]</a></sup></p><ol class="references"><li><span class="mw-cite-backlink">↑</span> ' + n + '</li></ol><div style="margin: auto; text-align: center; clear: both; margin-top: 5em; padding: 1em;"><table><tr><td>I</td></tr></table></div>';
+const g = w.armar(pri, [cap('Dedicatoria', 'Nota A') + cap('Capítulo I', 'Nota B'), '', '']).secciones;
+assert.deepStrictEqual(g.map(x => x.t), ['Dedicatoria', 'Capítulo I', 'Notas']);
+assert.deepStrictEqual(g[1].p, ['CAPITULO PRIMERO.', 'De algo', 'Texto de Capítulo I.[1]']);
+assert.deepStrictEqual(g[2].p, ['[1] Nota A (Dedicatoria)', '[1] Nota B (Capítulo I)']);
+const con = w.OBRAS.find(o => o.id === 'ws-contrato'); assert.strictEqual(con.paginas.reduce((n, x) => n + x.grupo.length, 0), 48); assert.strictEqual(w.buscar('REPÚBLICA Platón', 'es')[0].nota, 'Libros I a IV, de diez');
+assert.strictEqual(w.buscar('descartes', 'es').length, 0); assert.strictEqual(w.buscar('', 'en').length, 0);
 console.log('wikisource: todas las pruebas pasan');
