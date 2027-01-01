@@ -1,32 +1,34 @@
-// Céfiro · Pensar la guerra antes de que ocurra. Nace apagado: modulosSitio.js cierra todo salvo /semana, que solo prepara el tablero y no muestra nada.
+// Céfiro · Entender qué trae la guerra, en cualquier país, para crear contenido de paz. Investigar es libre y no pasa por aprobación. Nace apagado (modulosSitio.js).
 'use strict';
-const router = require('express').Router(), { limitar, clientIp, num } = require('../middlewares/rateLimit'), { requireAuth, optionalAuth } = require('../middlewares/auth'), { mongooseServerless } = require('../config/mongooseServerless');
-const C = require('../services/cefiro/config'), Semana = require('../services/cefiro/semana'), Mirada = require('../services/cefiro/mirada');
-const PAR = 'CL-AR', mal = (m, status = 400) => Object.assign(new Error(m), { status });
+const router = require('express').Router(), { consumir, limitar, clientIp, num } = require('../middlewares/rateLimit'), { requireAuth, optionalAuth } = require('../middlewares/auth'), { mongooseServerless } = require('../config/mongooseServerless');
+const C = require('../services/cefiro/config'), I = require('../services/cefiro/investigar'), Mirada = require('../services/cefiro/mirada'), mal = (m, status = 400) => Object.assign(new Error(m), { status });
+const hoyCL = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Santiago', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
 const responder = fn => async (req, res) => { res.set('Cache-Control', 'no-store'); try { res.json(await fn(req)); } catch (e) { if (!e.status || e.status >= 500) console.error('[CEFIRO]', e.message); res.status(e.status || (e.code === 'AI_DAILY_LIMIT_REACHED' ? 429 : 500)).json({ error: e.status ? e.message : 'Algo falló de nuestro lado. Intenta de nuevo en un momento.' }); } };
-const equipo = [mongooseServerless, requireAuth, (req, res, next) => (req.user.role === 'admin' ? next() : res.status(403).json({ error: 'Solo el equipo puede revisar el tablero.' }))], quien = req => ({ id: String(req.user._id || req.user.id), nombre: String(req.user.name || 'Equipo').slice(0, 80) });
-const cupoSemana = limitar([{ nombre: 'cefiro_semana', ventanaSeg: 3600, max: 30, clave: () => 'todas' }], 'Demasiadas solicitudes. Espera un rato.');
-const cupoMirada = limitar([{ nombre: 'cefiro_mirada', ventanaSeg: 86400, max: num(process.env.CEFIRO_MIRADA_DIA, 12), clave: req => (req.user ? String(req.user._id || req.user.id) : clientIp(req)) }], 'Llegaste al límite de opiniones de la IA por hoy. Tu idea sigue aquí y la puedes compartir igual.');
-
-// La tarea diaria de Vercel (vercel.json). Cada señal se lee una vez por semana: llamarla de más no gasta ni muestra nada.
-router.get('/semana', mongooseServerless, cupoSemana, responder(async () => { const r = await Semana.avanzar(PAR); return { ok: true, listo: !!r.listo }; }));
-
+const quien = req => (req.user ? 'u' + (req.user._id || req.user.id) : 'i' + clientIp(req)), DIA = 86400, MES = num(process.env.CEFIRO_INVESTIGACIONES_MES, 50);
 const permisos = async () => Object.fromEntries((await require('../models/CefiroPermiso').find({}).lean()).map(p => [p._id, p]));
 const bases = async () => { const p = await permisos(); return C.BASES.map(({ correo, ...b }) => ({ ...b, ...(correo ? { enviado: (p[correo] || {}).enviado || '', respuesta: (p[correo] || {}).respuesta || '' } : {}) })); };
-router.get('/leer', mongooseServerless, responder(async () => { const t = await Semana.vigente(PAR); return { tablero: t ? Semana.armar(t) : null, preguntas: C.PREGUNTAS, paises: Object.fromEntries(Object.values(C.PAISES).map(x => [x.id, x.nombre])), bases: await bases() }; }));
+// Igual que Clío con Venezuela: el país de la conexión lo informa Vercel, se compara y se olvida.
+function cuidar(req, paises) { const c = String(req.get('x-vercel-ip-country') || '').toUpperCase(); if (C.DESDE_FUERA.includes(c) && paises.includes(c)) throw mal('Este país solo se puede investigar desde fuera, para no exponer a nadie. Puedes investigar otros países.', 403); }
 
-const loSuyo = async (req, paraEquipo) => { const id = String((req.body || {}).tablero || ''), t = await require('../models/CefiroTablero').findById(id).lean(); if (!t || t.estado !== 'publicado' && !paraEquipo) throw mal('Ese tablero ya no está disponible. Vuelve a cargar la página.', 404); const a = Semana.armar(t), e = Mirada.entrada(req.body), piezas = Mirada.piezasDe(a, req.body.piezas); if (piezas.length < 2) throw mal('Elige al menos dos piezas.'); return { a, e: { ...e, piezas } }; };
-const esEquipo = req => !!req.user && req.user.role === 'admin';
-router.post('/mirada', mongooseServerless, optionalAuth, responder(async req => { const { a, e } = await loSuyo(req, esEquipo(req)); return { avisos: Mirada.avisos(e, a.lados) }; }));
-router.post('/mirada/ia', mongooseServerless, optionalAuth, (req, res, next) => require('../middlewares/cupoIA').conClaveO(cupoMirada)(req, res, next), responder(async req => { const { a, e } = await loSuyo(req, esEquipo(req)), av = Mirada.avisos(e, a.lados); if (av.some(x => x.bloquea)) throw mal(av[0].texto); try { return await Mirada.opinar(e); } catch (x) { if (x.code === 'AI_DAILY_LIMIT_REACHED' || x.status === 502) throw mal('La IA no está disponible ahora. Tu idea sigue aquí y la puedes compartir igual.', 503); throw x; } }));
+router.get('/inicio', mongooseServerless, responder(async () => ({ causas: C.CAUSAS.map(({ id, nombre, corto, pregunta, trae, frena }) => ({ id, nombre, corto, pregunta, trae, frena })), paises: C.lista().map(p => ({ ...p, propia: !!C.propias(p.id) })), max: C.MAX_PAISES, preguntas: C.PREGUNTAS, bases: await bases(), ejemplo: require('../services/cefiro/ejemplo') })));
+const cupoDatos = limitar([{ nombre: 'cefiro_datos', ventanaSeg: 3600, max: 60, clave: req => clientIp(req) }], 'Demasiadas consultas seguidas. Espera unos minutos.');
+router.post('/datos', mongooseServerless, cupoDatos, responder(async req => { const p = I.pedido(req.body); cuidar(req, p.paises); return require('../services/cefiro/datos').datos(p.paises, p.causa.id, hoyCL()); }));
+router.post('/investigar', mongooseServerless, optionalAuth, responder(async req => {
+  const p = I.pedido(req.body); cuidar(req, p.paises);
+  // Solo descuenta cuando hay que buscar de nuevo. El cupo del mes cuida las búsquedas que Céfiro comparte con Clío.
+  const gastar = async () => { let yo, todos; try { yo = await consumir({ nombre: 'cefiro_investiga', clave: quien(req), max: req.user ? num(process.env.CEFIRO_DIA_CUENTA, 5) : num(process.env.CEFIRO_DIA_INVITADO, 2), ventanaSeg: DIA }); if (yo.permitido) todos = await consumir({ nombre: 'cefiro_mes', clave: 'todas', max: MES, ventanaSeg: 30 * DIA }); } catch (e) { throw mal('No pudimos revisar el cupo. Intenta de nuevo en un momento.', 503); }
+    if (!yo.permitido) throw mal(req.user ? 'Llegaste a tu límite de investigaciones nuevas por hoy. Mañana se renueva.' : 'Llegaste al límite sin cuenta por hoy. Entra a tu cuenta para seguir.', 429); if (!todos.permitido) throw mal('Se agotaron las investigaciones nuevas de este período. Las que ya se hicieron esta semana siguen disponibles.', 429); };
+  return I.investigar(req.body, { hoy: hoyCL(), permitir: require('../services/clio/topeBusquedas').permitir, gastar });
+}));
+router.post('/mirada', mongooseServerless, cupoDatos, responder(async req => ({ avisos: Mirada.avisos(Mirada.entrada(req.body)) })));
+const cupoMirada = limitar([{ nombre: 'cefiro_mirada', ventanaSeg: DIA, max: num(process.env.CEFIRO_MIRADA_DIA, 12), clave: quien }], 'Llegaste al límite de opiniones de la IA por hoy. Tu idea sigue aquí y la puedes compartir igual.');
+router.post('/mirada/ia', mongooseServerless, optionalAuth, (req, res, next) => require('../middlewares/cupoIA').conClaveO(cupoMirada)(req, res, next), responder(async req => { const e = Mirada.entrada(req.body), av = Mirada.avisos(e); if (av.some(x => x.bloquea)) throw mal(av[0].texto); try { return await Mirada.opinar(e); } catch (x) { if (x.code === 'AI_DAILY_LIMIT_REACHED' || x.status === 502) throw mal('La IA no está disponible ahora. Tu idea sigue aquí y la puedes compartir igual.', 503); throw x; } }));
 
-/* ---------- Equipo ---------- */
-router.get('/revision', equipo, responder(async () => { const t = await Semana.ultimo(PAR), v = await Semana.vigente(PAR); return { tablero: t ? Semana.armar(t, true) : null, publicado: v ? { id: v._id, semana: v.semana } : null, permisos: C.CORREOS.map(n => ({ n, bases: C.BASES.filter(b => b.correo === n).map(b => b.nombre) })), anotados: await permisos() }; }));
-router.post('/revision/preparar', equipo, cupoSemana, responder(async () => Semana.pasoDe(PAR)));
-router.post('/revision/pieza', equipo, responder(async req => Semana.armar(await Semana.cambiarPieza(req.body || {}, quien(req)), true)));
-router.post('/revision/aprobar', equipo, responder(async req => Semana.armar(await Semana.aprobar(req.body || {}, quien(req)), true)));
-router.post('/revision/permiso', equipo, responder(async req => {
-  const b = req.body || {}, n = Number(b.n), enviado = String(b.enviado || ''), hoy = Semana.hoyCL(); if (!C.CORREOS.includes(n)) throw mal('Ese correo no existe.'); if (enviado && (!/^\d{4}-\d{2}-\d{2}$/.test(enviado) || Number.isNaN(Date.parse(enviado)) || enviado > hoy)) throw mal('Revisa la fecha de envío.'); const respuesta = String(b.respuesta || '').replace(/\s+/g, ' ').trim().slice(0, 300); if (respuesta && !enviado) throw mal('Anota primero la fecha de envío.');
-  await require('../models/CefiroPermiso').updateOne({ _id: n }, { $set: { enviado, respuesta, quien: quien(req).nombre, actualizado: new Date() } }, { upsert: true }); return { anotados: await permisos() };
+/* ---------- Equipo: cuándo se pidió cada permiso y qué respondieron ---------- */
+const equipo = [mongooseServerless, requireAuth, (req, res, next) => (req.user.role === 'admin' ? next() : res.status(403).json({ error: 'Solo el equipo puede anotar los permisos.' }))];
+router.get('/permisos', equipo, responder(async () => ({ permisos: C.CORREOS.map(n => ({ n, bases: C.BASES.filter(b => b.correo === n).map(b => b.nombre) })), anotados: await permisos() })));
+router.post('/permisos', equipo, responder(async req => {
+  const b = req.body || {}, n = Number(b.n), enviado = String(b.enviado || ''); if (!C.CORREOS.includes(n)) throw mal('Ese correo no existe.'); if (enviado && (!/^\d{4}-\d{2}-\d{2}$/.test(enviado) || Number.isNaN(Date.parse(enviado)) || enviado > hoyCL())) throw mal('Revisa la fecha de envío.'); const respuesta = String(b.respuesta || '').replace(/\s+/g, ' ').trim().slice(0, 300); if (respuesta && !enviado) throw mal('Anota primero la fecha de envío.');
+  await require('../models/CefiroPermiso').updateOne({ _id: n }, { $set: { enviado, respuesta, quien: String(req.user.name || 'Equipo').slice(0, 80), actualizado: new Date() } }, { upsert: true }); return { anotados: await permisos() };
 }));
 module.exports = router;

@@ -6,12 +6,6 @@
       "maxDuration": 60
     }
   },
-  "crons": [
-    { "path": "/api/cefiro/semana", "schedule": "20 9 * * *" },
-    { "path": "/api/cefiro/semana", "schedule": "20 10 * * *" },
-    { "path": "/api/cefiro/semana", "schedule": "20 11 * * *" },
-    { "path": "/api/cefiro/semana", "schedule": "20 12 * * *" }
-  ],
   "headers": [
     {
       "source": "/(.*)",
