@@ -5,7 +5,7 @@ const { inyectar, inyectarPaquete, cargar } = require('./_dobles');
 const rutas = {}, creadas = [], router = new Proxy({}, { get: (_, m) => (p, ...h) => { if (typeof p === 'string') rutas[m + ' ' + p] = h[h.length - 1]; } });
 const express = () => ({}); express.Router = () => router; inyectarPaquete('express', express); inyectarPaquete('mongoose', { connection: { readyState: 1 } });
 inyectar('logodemocracy-api/src/models/ClioInvestigacion.js', { countDocuments: async () => 0, create: async o => { creadas.push(o); return { _id: '1', estado: 'borrador', pistas: [], notas: [], ...o, toObject() { return { _id: '1', estado: 'borrador', pistas: [], notas: [], ...o }; } }; } });
-inyectar('logodemocracy-api/src/models/ClioUsoIA.js', { ClioUsoIA: {}, ClioPedido: {} }); inyectar('logodemocracy-api/src/models/ClioCache.js', {});
+inyectar('logodemocracy-api/src/models/ClioUsoIA.js', { ClioUsoIA: { findOneAndUpdate: async () => null }, ClioPedido: {} }); inyectar('logodemocracy-api/src/models/ClioCache.js', {});
 inyectar('logodemocracy-api/src/config/mongooseServerless.js', { mongooseServerless: () => {} }); inyectar('logodemocracy-api/src/middlewares/auth.js', { requireAuth: () => {} });
 inyectar('logodemocracy-api/src/middlewares/rateLimit.js', { limitar: () => () => {}, clientIp: () => 'x', num: (v, d) => d }); inyectar('modules/presupuestoIA.js', { conPresupuesto: (o, fn) => fn() });
 cargar('logodemocracy-api/src/routes/clioRoutes.js');
@@ -33,4 +33,17 @@ test('los pagos se cuentan igual en las dos investigaciones', () => {
 test('el balance no puede contar mal las piezas ni llamar oficial a una noticia', () => {
   const I = P._inventario([{ clase: 'prensa', medio: 'ciperchile.cl' }, { clase: 'prensa', medio: 'df.cl' }, { clase: 'oficial', medio: 'SMA' }]);
   assert.deepEqual([I.oficial, I.noticia, I.medios], [1, 2, ['SMA']]);
+});
+
+// El 1 de enero de 2027 esta dirección se cayó en el sitio publicado: las pruebas miraban la lista de fuentes, pero no la ruta que la entrega.
+const pedir = async (ruta, req) => { const res = { codigo: 200, status(c) { this.codigo = c; return this; }, json(o) { this.cuerpo = JSON.parse(JSON.stringify(o)); return this; }, set() {} }; await rutas[ruta]({ params: {}, query: {}, headers: {}, socket: {}, get: () => '', ...req }, res); return res; };
+test('la ruta de la guía responde de verdad, con Chile y los demás países', async () => {
+  const r = await pedir('get /guia'); assert.equal(r.codigo, 200); assert.deepEqual(r.cuerpo.fuentes, guia.FUENTES); assert.equal(Object.keys(r.cuerpo.paises).length, 14);
+  for (const [p, x] of Object.entries(r.cuerpo.paises)) { assert.ok(x.fuentes.filter(f => f.auto).length >= 7, p); assert.ok(x.preguntas.length >= 5, p); }
+});
+test('la ruta de la prensa responde de verdad en cada país, con sus palabras', async () => {
+  const Pr = require('../../logodemocracy-api/src/services/clio/prensa'), Pais = require('../../logodemocracy-api/src/services/clio/pais'), antes = Pr.buscarPrensa, vistos = {};
+  try { for (const p of ['', ...Object.keys((await pedir('get /guia')).cuerpo.paises)]) { Pr.buscarPrensa = async b => { vistos[p] = b.terminos; return { articulos: [] }; };
+    const r = await new Promise((ok, mal) => Pais.medio({ get: h => (h === 'x-clio-pais' ? p : ''), method: 'GET' }, { set() {} }, () => pedir('get /prensa', { query: { q: 'agua, río', fecha: '2026-10-01', dias: '45' } }).then(ok, mal))); assert.equal(r.codigo, 200, p + JSON.stringify(r.cuerpo)); assert.ok(vistos[p].length, p); } } finally { Pr.buscarPrensa = antes; }
+  assert.equal(vistos[''].length, 2); assert.match(vistos.BR.join(' '), /rio|água/i);
 });

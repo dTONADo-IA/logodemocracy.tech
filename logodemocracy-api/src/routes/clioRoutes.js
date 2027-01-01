@@ -20,6 +20,7 @@ const { limitar, clientIp, num } = require('../middlewares/rateLimit');
 const LIMITE_DIARIO_IA = parseInt(process.env.CLIO_LIMITE_IA || '150', 10);
 const clavePropia = require('../../../modules/clavePropia');
 const Pais = require('../services/clio/pais');
+const Paquetes = require('../../../assets/js/clio-paquetes');
 const hoyChile = () => (Pais.actual() ? Pais.hoy() : new Date(Date.now() - 3 * 3600e3).toISOString().slice(0, 10));
 
 const db = [mongooseServerless, requireAuth];
@@ -84,7 +85,7 @@ router.post('/guia', db, conClave, async (req, res) => {
 /* ---------- Salud (sí o no, y cuánto espacio queda; nunca muestra claves) ---------- */
 router.get('/salud', async (req, res) => {
   res.set('Cache-Control', 'no-store');
-  res.json({ rapida: 6, version: 49, clave: clavePropia.disponible(), groq: !!process.env.GROQ_API_KEY, tavily: !!process.env.TAVILY_API_KEY, mongo: !!(process.env.MONGODB_URI || process.env.MONGO_URI), indice: (() => { try { return require('../services/clio/data/indice-proyectos.json').proyectos.length; } catch (e) { return 0; } })(), espacio: await require('../services/clio/espacio').espacio() });
+  res.json({ rapida: 6, version: 50, clave: clavePropia.disponible(), groq: !!process.env.GROQ_API_KEY, tavily: !!process.env.TAVILY_API_KEY, mongo: !!(process.env.MONGODB_URI || process.env.MONGO_URI), indice: (() => { try { return require('../services/clio/data/indice-proyectos.json').proyectos.length; } catch (e) { return 0; } })(), espacio: await require('../services/clio/espacio').espacio() });
 });
 
 /* ---------- Fuentes en vivo (sin base de datos) ---------- */

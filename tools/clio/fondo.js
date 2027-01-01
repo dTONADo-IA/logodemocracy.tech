@@ -13,7 +13,7 @@ function pantalla() { const raiz = { addEventListener() {} }, w = { LDPaises: re
 module.exports = { pantalla, TEMA };
 if (require.main === module) (async () => {
   const T = pantalla(); let bien = 0, de = 0, fin = false; di('INVESTIGACIÓN A FONDO EN CADA PAÍS · ' + new Date().toISOString().slice(0, 16).replace('T', ' ') + ' UTC');
-  const g = await pide('/guia').catch(e => ({ falla: e.message })); if (!g.paises) { di('  ✗ El sitio publicado todavía no trae las fuentes de cada país' + (g.falla ? ': ' + g.falla : '') + '. Publica primero esta versión.'); process.exitCode = 1; return; }
+  const g = await pide('/guia').catch(e => ({ falla: e.message })); if (!g.paises) { di(g.falla ? '  ✗ El sitio no entregó la lista de fuentes: ' + g.falla + ' Pásale esta línea a Claude.' : '  ✗ El sitio publicado todavía tiene la versión anterior. Publica primero esta.'); process.exitCode = 1; return; }
   const esCupo = m => /se usaron las búsquedas|Usaste todas|agotaron/.test(m);
   for (const p of TODAS ? IDS : P.IDS) {
     if (fin) break; const F = g.paises[p].fuentes.filter(f => f.auto && (TODAS || ['registros', 'x_normas', 'x_control'].includes(f.id)));
