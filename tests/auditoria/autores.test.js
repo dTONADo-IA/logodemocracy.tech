@@ -4,7 +4,7 @@ const test = require('node:test'), assert = require('node:assert/strict'), path 
 const RAIZ = path.join(__dirname, '..', '..'), SRC = path.join(RAIZ, 'logodemocracy-api/src');
 const fake = require(path.join(RAIZ, 'logodemocracy-api/tests/agora/fakeMongoose')), original = Module._load;
 Module._load = function (p) { return p === 'mongoose' ? fake : p === 'bcryptjs' ? {} : original.apply(this, arguments); };
-const C = require(path.join(SRC, 'controllers/autoresController')), R = require(path.join(SRC, 'services/autores/reglas')), IA = require(path.join(SRC, 'services/autores/revisorIA')), Libro = require(path.join(SRC, 'models/LibroAutor'));
+const C = require(path.join(SRC, 'controllers/autoresController')), R = require(path.join(SRC, 'services/autores/reglas')), IA = require(path.join(SRC, 'services/autores/revisorIA')), Libro = require(path.join(SRC, 'models/LibroAutor')), User = require(path.join(SRC, 'models/User'));
 Module._load = original;
 const L = require(path.join(RAIZ, 'assets/js/autores-leer'));
 const U = (n, x = {}) => Object.assign({ _id: String(n).padStart(24, 'a'), role: 'citizen', emailVerifiedAt: new Date() }, x);
@@ -99,4 +99,11 @@ test('PDF: une líneas y páginas, quita encabezados y números, y reconoce tít
 test('texto: los capítulos hacen el índice y los versos se respetan', () => {
   assert.deepEqual(L.armar(L.textoABloques('Capítulo I\n\nUna línea\nque sigue.\n\nVerde que\nte quiero\n\nCapítulo II\n\n' + 'Otra parte del libro con más texto en la misma línea, larga de verdad.\ny sigue aquí')).map(s => s.t), ['Capítulo I', 'Capítulo II']);
   assert.equal(L.armar(L.textoABloques('Sin títulos.\n\nSolo texto.')).length, 1);
+});
+
+test('el correo del autor solo lo ve el equipo, y «Escribirle» no lo manda a ningún servidor', async () => {
+  limpiar(); await User.create({ _id: ana._id, email: 'ana@correo.cl', name: 'Ana' }); const l = await sube(ana, 71, { titulo: 'El árbol & yo' });
+  const e = ok(await llamar(C.cola, equipo)); assert.deepEqual(e.ultimos, [{ titulo: 'El árbol & yo', autor: 'Ana Ruiz', correo: 'ana@correo.cl' }]);
+  for (const r of [await llamar(C.catalogo, null), await llamar(C.leer, null, { id: id(l) }), await llamar(C.mios, ana)]) assert.ok(!JSON.stringify(r.body).includes('correo.cl'));
+  assert.match(fs.readFileSync(path.join(RAIZ, 'assets/js/control-autores.js'), 'utf8'), /crm\/cuentas\/logodemocracy#escribir=/);
 });

@@ -2,6 +2,7 @@
 'use strict';
 const zlib = require('zlib');
 const Libro = require('../models/LibroAutor');
+const User = require('../models/User');
 const R = require('../services/autores/reglas');
 const ia = require('../services/autores/revisorIA');
 const { partir } = require('../services/lectura/gutenberg');
@@ -141,10 +142,13 @@ const denunciar = seguro(async function (req, res) {
 const soloEquipo = (req, res, next) => (admin(req) ? next() : res.status(403).json({ ok: false, error: 'Solo para cuentas administradoras.' }));
 const cola = seguro(async function (req, res) {
   nunca(res);
-  const [l, publicados] = await Promise.all([
+  const [l, publicados, ult] = await Promise.all([
     Libro.find({ $or: [{ porMirar: { $gt: 0 } }, { portadaEstado: 'espera', estado: 'publicado' }, { estado: 'espera', motivo: 'sin_ia' }, { estado: 'espera', motivo: 'correo' }] }).select('-texto -firmas').sort({ creado: -1 }).limit(40).lean(),
-    Libro.countDocuments({ estado: 'publicado' })]);
-  res.json({ ok: true, publicados, libros: l.map(x => ({ id: String(x._id), titulo: x.titulo, autor: x.autor, resena: x.resena, palabras: x.palabras, estado: x.estado, motivo: R.MOTIVOS[x.motivo] || '', nota: x.nota || '', creado: x.creado,
+    Libro.countDocuments({ estado: 'publicado' }),
+    Libro.find({ estado: 'publicado' }).select('titulo autor userId').sort({ publicado: -1 }).limit(30).lean()]);
+  // El correo de cada autor sale solo por aquí, para que el equipo le escriba desde el CRM.
+  const cuentas = await User.find({ _id: { $in: [...l, ...ult].map(x => x.userId) } }).select('email').lean(), de = x => (cuentas.find(c => String(c._id) === String(x.userId)) || {}).email || '';
+  res.json({ ok: true, publicados, ultimos: ult.map(x => ({ titulo: x.titulo, autor: x.autor, correo: de(x) })), libros: l.map(x => ({ id: String(x._id), correo: de(x), titulo: x.titulo, autor: x.autor, resena: x.resena, palabras: x.palabras, estado: x.estado, motivo: R.MOTIVOS[x.motivo] || '', nota: x.nota || '', creado: x.creado,
     hallazgos: (x.hallazgos || []).map(h => ({ texto: R.MOTIVOS[h.codigo] || h.codigo, cita: h.cita, porque: h.porque })),
     denuncias: (x.denuncias || []).slice(-10).map(d => ({ motivo: DENUNCIAS[d.motivo] || d.motivo, texto: d.texto, contacto: d.contacto, fecha: d.fecha })),
     portada: x.portadaEstado === 'espera' && x.portada ? 'data:' + x.portadaTipo + ';base64,' + bytes(x.portada).toString('base64') : null })) });
