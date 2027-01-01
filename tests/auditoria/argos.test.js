@@ -33,7 +33,7 @@ test('si la Cámara falla en parte, lo dice; si falla en todo, responde 502', as
   const antes = global.fetch, r = (ok, t) => ({ ok, status: ok ? 200 : 500, text: async () => t });
   try {
     A._olvidar();
-    global.fetch = async u => /retornarDiputados/.test(u) ? r(true, PERSONAS) : /SesionesXAnno/.test(u) ? r(true, ['5', '6', '7'].map(i => `<Sesion><Id>${i}</Id><Numero>${i}</Numero><FechaInicio>2026-04-0${i}T10:00:00</FechaInicio><Tipo>Ordinaria</Tipo><Estado>Celebrada</Estado></Sesion>`).join('')) : /SesionId=5/.test(u) ? r(true, asis(1, 'Asiste')) : /SesionId=6/.test(u) ? r(true, '<X/>') : r(false, '');
+    global.fetch = async u => /retornarDiputados/.test(u) ? r(true, PERSONAS) : /SesionesXAnno/.test(u) ? r(true, (u.endsWith('=' + new Date().getFullYear()) ? ['5', '6', '7'] : []).map(i => `<Sesion><Id>${i}</Id><Numero>${i}</Numero><FechaInicio>2026-04-0${i}T10:00:00</FechaInicio><Tipo>Ordinaria</Tipo><Estado>Celebrada</Estado></Sesion>`).join('')) : /SesionId=5/.test(u) ? r(true, asis(1, 'Asiste')) : /SesionId=6/.test(u) ? r(true, '<X/>') : r(false, '');
     const f = await A.ficha('1'); assert.deepEqual([f.asistencia.asistio, f.asistencia.sin_publicar, f.asistencia.sin_leer, f.votos], [1, 1, 1, null]);
     await assert.rejects(A.ficha('99'), e => e.status === 404); await assert.rejects(A.ficha('1;x'), e => e.status === 400);
     A._olvidar(); global.fetch = async () => r(false, ''); await assert.rejects(A.ficha('1'), e => e.status === 502);

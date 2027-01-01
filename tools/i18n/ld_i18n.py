@@ -22,6 +22,7 @@ COMANDOS (desde la carpeta del proyecto)
   python3 tools/i18n/ld_i18n.py diario           lo que corre cada dia: ingles y luego los demas idiomas; se detiene al acabarse la cuota
   python3 tools/i18n/ld_i18n.py traducir en fr   traduce solo esos idiomas (retoma donde quedo)
   python3 tools/i18n/ld_i18n.py seccion pt clio  una sola seccion a un solo idioma, directo del espanol (no espera al ingles). Primero lo que hoy esta en pantalla
+  python3 tools/i18n/ld_i18n.py pendiente        lo que falta: primero Logos, Sophia, Principia y Aletheia en todos los idiomas; despues los documentos
   python3 tools/i18n/ld_i18n.py estado           avance por idioma
   python3 tools/i18n/ld_i18n.py revisar fr       muestra lo que quedo en revision humana
   python3 tools/i18n/ld_i18n.py aceptar fr       acepta tal cual lo que quedo en revision (despues de que lo leas)
@@ -42,7 +43,8 @@ MAX_ROUNDS = 3
 LANG_NAMES = {'en': 'English', 'fr': 'French', 'pt': 'Portuguese (Brazil-neutral)', 'de': 'German', 'it': 'Italian', 'ru': 'Russian',
               'zh': 'Simplified Chinese', 'ja': 'Japanese', 'hi': 'Hindi', 'ar': 'Arabic', 'sw': 'Swahili', 'zu': 'Zulu'}
 NO_TRANSLATE = ['LogoDemocracy', 'Logos', 'Sophia', 'SOPHIA', 'LOGOS', 'Aletheia', 'Mythos', 'Agora', 'VPA', 'Clío', 'Principia', 'Bolaño', 'Bateson']
-DAILY_ORDER = ['en', 'fr', 'pt', 'de', 'it', 'ru', 'zh', 'ja', 'hi', 'ar', 'sw', 'zu']
+DAILY_ORDER = ['en', 'fr', 'de', 'pt', 'it', 'ja', 'ru', 'zh', 'hi', 'ar', 'sw', 'zu']
+MODULOS = ['logos', 'sophia', 'principia', 'aletheia']      # las protesis cognitivas con textos largos pendientes: van antes que los documentos
 
 class DailyLimit(Exception): pass
 
@@ -225,7 +227,7 @@ def gate(src, tr, toks, lang, gloss):
     nums = lambda t: sorted(re.sub(r'\D', '', x) for x in re.findall(r'\d+(?:[.,\u00a0\u202f ]\d+)*', t))
     if nums(sv) != nums(tv):
         if lang not in ('ar', 'hi'): p.append('los numeros cambiaron')
-    sym = lambda s: sorted(c for c in s if ord(c) > 0x2190 and not c.isalpha())
+    sym = lambda s: sorted(c for c in s if ord(c) > 0x2190 and unicodedata.category(c)[0] == 'S')
     if sym(sv) != sym(tv): p.append('simbolos/emoji distintos')
     # 3. restos de espanol
     tvc = tv
@@ -654,6 +656,17 @@ def cmd_seccion(lang, ns, key, roots):
     def save(): write_all(roots, out_p, out); jsave(state_p, st)
     ok = run_units(lang, key, units, out, st, glossary, save, label=ns); save()
     print('RESUMEN %s/%s: %d de %d textos en pantalla, %d de %d en total, %d en revision. %s' % (lang, ns, sum(1 for u in units[:n] if u[0] in out), n, sum(1 for u in units if u[0] in out), len(units), sum(1 for v in st.values() if v.get('status') == 'review'), 'COMPLETO' if ok else 'SIGUE'))
+    return ok
+
+def cmd_pendiente(key, roots):
+    """Primero las herramientas en todos los idiomas; despues los documentos. Se detiene al acabarse la cuota y retoma donde quedo."""
+    for ns in MODULOS:
+        for l in DAILY_ORDER[1:]:
+            if not cmd_seccion(l, ns, key, roots): return
+    for l in DAILY_ORDER:
+        sigue, completo = translate_lang(l, key, roots)
+        if completo and l != 'en': cmd_activar(l, roots)
+        if not sigue: return
 
 def cmd_estado(roots):
     tree, rootd = load_tree(roots); ui = ui_sources(roots, tree); n_ui = sum(len(v) for v in ui.values())
@@ -731,6 +744,7 @@ def main():
     key = os.environ.get('GROQ_API_KEY', '').strip()
     if not key: sys.exit('Falta la variable GROQ_API_KEY.')
     if cmd == 'probar': return cmd_probar(key)
+    if cmd == 'pendiente': return cmd_pendiente(key, roots)
     if cmd == 'seccion': return cmd_seccion(a[1], a[2], key, roots)
     if cmd in ('traducir', 'diario'):
         langs = a[1:] if cmd == 'traducir' and a[1:] else DAILY_ORDER
