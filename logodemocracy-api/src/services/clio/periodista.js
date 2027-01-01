@@ -304,9 +304,12 @@ async function buscar(b0, { permitir = async () => true, hoy = new Date().toISOS
   const saben = mezclaDe(temas, 'saben', 9), fuera = !!paquete();
   const hasta = b.tipo === 'antes' && real(String(b.hasta)) && b.hasta < hoy ? b.hasta : hoy, INVESTIGA = [...new Set((saben.length ? saben : Object.keys(estudiosDe())).concat(fuera ? Object.keys(estudiosDe()) : ['scielo.cl', 'uchile.cl', 'uc.cl', 'udec.cl', 'usach.cl', 'cepal.org']))];
   const dominios = P.medios === 'prensa' ? mediosDe() : P.medios === 'saben' ? (saben.length ? saben : INVESTIGA) : P.medios === 'propios' ? P.sitios : [...new Set(mediosDe().concat(Object.keys(oficialesDe())))], vistos = new Set();
+  // Lo que se encontró y no se muestra, con su razón: la persona puede ver qué dejó fuera Clío, y corregirlo.
+  const fueraDe = new Map(), todas = new Map(), anota = (a, r) => { if (a && a.url && !fueraDe.has(a.url)) fueraDe.set(a.url, r); return null; };
   // Una ronda: buscar en unos sitios, abrir cada página y quedarse con lo que trata del caso. «amplio» acepta lo que habla del problema aunque no nombre el caso.
   const ronda = async (q, dominios, admite, amplio) => {
   const crudos = await tavily({ q, dominios, n: P.n, ...(P.atras ? { desde: prensa.sumarDias(hoy, -P.atras), hasta } : {}) });
+  crudos.forEach(a => { if (a && a.title && /^https?:\/\//.test(a.url || '') && !todas.has(a.url)) todas.set(a.url, { titulo: a.title, medio: (fuenteDe(a.url) || {}).medio || '' }); });
   const l = crudos.filter(a => a && a.title && /^https?:\/\//.test(a.url || '') && !vistos.has(a.url) && vistos.add(a.url)).map(a => ({ a, f: fuenteDe(a.url) })).filter(o => o.f && (!admite || admite.test(o.f.clase))).slice(0, 7);
   // Se abre cada página: ahí están el texto completo y la fecha verdadera. El buscador a veces se equivoca de fecha hasta en un año.
   const leidos = await Promise.all(l.map(async ({ a, f }, i) => {
@@ -325,29 +328,30 @@ async function buscar(b0, { permitir = async () => true, hoy = new Date().toISOS
     if (fuera && f.clase === 'oficial') { const j = fechaDeNorma(fecha, (pag && pag.titulo) || a.title, hoy) || fechaDeNorma(fecha, a.title, hoy); if (j) ({ fecha, anio } = j); norma = !!anioDeNorma(((pag && pag.titulo) || '') + ' . ' + a.title); }
     const titulo = bol ? bol.titulo : tituloDe((pag && pag.titulo) || a.title, a.url, texto, clave, f.medio), veces = nombres.reduce((n, x) => n + junto(texto).split(x).length - 1, 0), junta = t => { const w = new Set(_tokens(t)); return raices.filter(x => w.has(x)).length; }, nombra = nombres.length ? nombres.some(x => junto(titulo).includes(x)) : junta(titulo) >= Math.min(2, raices.length);
     // Un estudio habla del problema y no siempre nombra el caso.
-    if (!titulo || otroLugar(titulo, texto, comuna) || (f.clase !== 'prensa' && !otraLengua() && otroPais(titulo, pide))) return null;
-    if (fuera && Lugar.ajena({ titulo: a.title + ' . ' + titulo, texto: completo, pregunta: pide, pais: paquete().id, comparte: deVarios(a.url) || !!f.tuya, lugares: nombres })) return null;
+    if (!titulo || otroLugar(titulo, texto, comuna) || (f.clase !== 'prensa' && !otraLengua() && otroPais(titulo, pide))) return anota(a, 'lugar');
+    if (fuera && Lugar.ajena({ titulo: a.title + ' . ' + titulo, texto: completo, pregunta: pide, pais: paquete().id, comparte: deVarios(a.url) || !!f.tuya, lugares: nombres })) return anota(a, 'lugar');
     // Una nota sobre otra cosa que nombra el caso al pasar. Se mira el asunto («contaminación», «plomo»), no el lugar: Flint también tiene parques.
     const asunto = fuera ? clave.filter(x => !nombres.some(n => n.trim().startsWith(x.slice(0, 5))) && !LUGAR_COMUN.test(x)) : [];
-    if (fuera && f.clase !== 'estudio' && f.clase !== 'ong' && asunto.length && toca(titulo, asunto) === 0 && toca(completo.slice(0, 900), asunto) < Math.min(2, asunto.length) && !(nombres.some(x => junto(titulo).includes(x)) && toca(completo, asunto) >= Math.min(2, asunto.length))) return null;
+    if (fuera && f.clase !== 'estudio' && f.clase !== 'ong' && asunto.length && toca(titulo, asunto) === 0 && toca(completo.slice(0, 900), asunto) < Math.min(2, asunto.length) && !(nombres.some(x => junto(titulo).includes(x)) && toca(completo, asunto) >= Math.min(2, asunto.length))) return anota(a, 'pasada');
     // Una norma general que ni en el título ni en el texto nombra el lugar preguntado no es una pieza de ese caso.
-    if (fuera && f.clase === 'oficial' && nombres.length && asunto.length && toca(titulo, asunto) === 0 && !nombres.some(x => junto(titulo + ' ' + completo).includes(x))) return null;
+    if (fuera && f.clase === 'oficial' && nombres.length && asunto.length && toca(titulo, asunto) === 0 && !nombres.some(x => junto(titulo + ' ' + completo).includes(x))) return anota(a, 'lugar');
     // La prensa que se pidió es la reciente: el buscador a veces trae notas de años atrás.
-    if (fuera && f.clase === 'prensa' && P.atras && P.atras < 400 && fecha && fecha < prensa.sumarDias(hoy, -P.atras - 45)) return null;
+    if (fuera && f.clase === 'prensa' && P.atras && P.atras < 400 && fecha && fecha < prensa.sumarDias(hoy, -P.atras - 45)) return anota(a, 'antigua');
     // Un estudio que solo cita el río una vez, entre muchos otros, no es sobre ese río.
-    if (fuera && acc && f.clase === 'estudio' && completo.length > 5000 && !junto(titulo).includes(' ' + acc.nombre) && junto(completo).split(' ' + acc.nombre + ' ').length - 1 < 3) return null;
-    if (fuera && acc && !Lugar.nombraAccidente(a.title + ' . ' + titulo + ' . ' + completo, acc)) return null;
+    if (fuera && acc && f.clase === 'estudio' && completo.length > 5000 && !junto(titulo).includes(' ' + acc.nombre) && junto(completo).split(' ' + acc.nombre + ' ').length - 1 < 3) return anota(a, 'pasada');
+    if (fuera && acc && !Lugar.nombraAccidente(a.title + ' . ' + titulo + ' . ' + completo, acc)) return anota(a, 'lugar');
     // Sin nombrar el caso, tiene que hablar de lo que preguntó la persona.
-    if (!nombra && toca(titulo + ' ' + texto + ademas, clave) < alcanza(clave)) return null; if (f.clase === 'prensa' && b.tipo === 'prensa' && toca(titulo + ' ' + texto, clave) < alcanza(clave)) return null;
-    if (ine && bol) { /* un boletín del INE sobre lo que se preguntó: ya se comprobó arriba */ } else if (amplio) { if (junta(titulo + ' ' + texto + ademas) < Math.min(2, raices.length)) return null; } else if (P.trata && !nombra && (nombres.length ? veces < 2 : junta(texto + ademas) < Math.min(3, raices.length)) && !(f.clase === 'estudio' && junta(titulo + ' ' + texto) >= Math.min(3, raices.length))) return null;
+    if (!nombra && toca(titulo + ' ' + texto + ademas, clave) < alcanza(clave)) return anota(a, 'pasada'); if (f.clase === 'prensa' && b.tipo === 'prensa' && toca(titulo + ' ' + texto, clave) < alcanza(clave)) return anota(a, 'pasada');
+    if (ine && bol) { /* un boletín del INE sobre lo que se preguntó: ya se comprobó arriba */ } else if (amplio) { if (junta(titulo + ' ' + texto + ademas) < Math.min(2, raices.length)) return anota(a, 'pasada'); } else if (P.trata && !nombra && (nombres.length ? veces < 2 : junta(texto + ademas) < Math.min(3, raices.length)) && !(f.clase === 'estudio' && junta(titulo + ' ' + texto) >= Math.min(3, raices.length))) return anota(a, 'pasada');
     // Al buscar en un solo organismo, su página de avisos también responde: tiene que tratar del tema en su título o en una frase.
     const frase = ine && fraseINE(completo, pide) || fraseDe(texto, raices, nombres, titulo);
     // «Decreto N°83/2018» no puede ser de 2017: si cita algo con número de un año posterior, vale ese año.
     const cita = [...(titulo + ' ' + frase).matchAll(/N[°ºo.]{0,2}\s?\d{1,5}\s?\/\s?(20\d\d)/giu)].map(m => m[1]).filter(y => y <= hoy.slice(0, 4)).sort().pop(); if (fecha && cita && !norma && cita > fecha.slice(0, 4)) { fecha = cita + '-01-01'; anio = true; }
-    if (b.tipo === 'sitio' && toca(titulo + ' ' + frase + (ine ? ' ' + delINE(titulo + ' ' + frase) : ''), clave) < (ine ? 1 : Math.min(2, clave.length))) return null;
+    if (b.tipo === 'sitio' && toca(titulo + ' ' + frase + (ine ? ' ' + delINE(titulo + ' ' + frase) : ''), clave) < (ine ? 1 : Math.min(2, clave.length))) return anota(a, 'pasada');
     if (/camara\.cl\/verdoc/i.test(a.url)) f = { ...f, porque: POR_PEDIDO };
     return { titulo, nombra, url: a.url, ...f, ...(f.tuya ? { tuya: true } : {}), fecha, anio, confirmada: !!propia || anio, abierta: !!pag, texto, frase, aclara: ine && /ocupad[oa]s?|ocupaci[oó]n/i.test(frase) && !/desocup/i.test(frase) ? 'Esto mide a las personas con trabajo, no a las cesantes: un número negativo significa menos personas trabajando.' : '', etapa: temas.includes('corrupcion') ? Temas.etapa(titulo + ' ' + texto) : '', orden: i };
   }));
+  leidos.forEach(d => { if (d && !d.fecha) anota(d, 'sinfecha'); else if (d && d.texto.length <= 80) anota(d, 'corta'); });
   return leidos.filter(d => d && d.fecha && d.texto.length > 80 && d.fecha <= hoy);
   };
   const otra = async (q, d, admite) => { try { return await permitir() ? await ronda(enSuLengua(q, 16), d, admite, true) : []; } catch (e) { return []; } };
@@ -378,10 +382,11 @@ async function buscar(b0, { permitir = async () => true, hoy = new Date().toISOS
     // Si al menos dos lo dicen en su título, las que no lo dicen sobran.
     const dicen = docs.filter(d => d.clase === 'registro' || sust.length && toca(d.titulo, sust) > 0); if (b.tipo !== 'estudio' && dicen.length > 1) docs = dicen; }
   if (P.medios === 'saben') { const v = +hoy.slice(0, 4) - 15; docs = docs.filter(d => +d.fecha.slice(0, 4) >= v).concat(docs.filter(d => +d.fecha.slice(0, 4) < v)); }
-  if (fuera && b.tipo === 'sitio') docs = deSuGrupo(String(b.sitio), docs);
+  if (fuera && b.tipo === 'sitio') { const antes = docs; docs = deSuGrupo(String(b.sitio), docs); antes.forEach(d => { if (!docs.includes(d)) anota(d, 'grupo'); }); }
   // Dónde se buscó, para decirlo en pantalla aunque no haya nada.
   const sitios = P.medios === 'propios' ? P.sitios : P.medios === 'saben' ? saben : [];
-  return { q, sitios: [...new Set(sitios.map(d => (oficialesDe()[d] || estudiosDe()[d])[0]))], docs: docs.map((d, i) => ({ ...d, orden: i })) };
+  const quedo = new Set(docs.map(d => d.url)), descartadas = [...todas].filter(([u]) => !quedo.has(u)).slice(0, 14).map(([u, x]) => ({ t: limpio(x.titulo, 160), u: u.slice(0, 400), m: limpio(x.medio, 80), r: fueraDe.get(u) || (x.medio ? 'otras' : 'desconocida') }));
+  return { q, descartadas, sitios: [...new Set(sitios.map(d => (oficialesDe()[d] || estudiosDe()[d])[0]))], docs: docs.map((d, i) => ({ ...d, orden: i })) };
 }
 
 /* ---------- Lo común de los pasos ---------- */

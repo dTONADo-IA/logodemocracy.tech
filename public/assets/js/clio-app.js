@@ -95,8 +95,13 @@
     var n = document.getElementById('clioSideNav'); if (!n) return;
     var h = location.hash.split('/')[0];
     function a(href, txt, extra) { var cur = (href === '#' ? (h === '' || h === '#') : h === href) ? ' aria-current="page"' : ''; return '<a href="' + href + '"' + cur + '>' + txt + (extra || '') + '</a>'; }
-    n.innerHTML = a('#', 'Inicio de Clío') + (token() ? a('#mis', 'Mis investigaciones') : '') + a('#mis-fuentes', 'Mis fuentes') + (S.yo && S.yo.revisor ? a('#revision', 'Revisión') : '');
+    n.innerHTML = a('#', 'Inicio de Clío') + (token() ? a('#mis', 'Mis investigaciones') : '') + a('#mis-fuentes', 'Mis fuentes') + a('#taller', 'Mis sugerencias', globo(S.yo && S.yo.novedades)) + (S.yo && S.yo.revisor ? a('#revision', 'Revisión', globo(S.yo.porDecidir)) : '');
+    pintarNovedad();
   }
+
+  function globo(n) { return n ? ' <b class="tl-globo" data-no-i18n>' + n + '</b>' : ''; }
+  // Si decidimos algo sobre una sugerencia suya, se dice en la portada.
+  function pintarNovedad() { var e = document.getElementById('caNov'); if (e) e.innerHTML = S.yo && S.yo.novedades ? '<a class="tl-nov" href="#taller">Respondimos a una sugerencia tuya. Mira qué decidimos →</a>' : ''; }
 
   function origen(x) { return (x.boletin ? '<span>Boletín ' + esc(x.boletin) + '</span>' : '<span>Investigación desde una pregunta</span>') + (x.pais && x.pais !== LDPaises.BASE ? ' · <span data-no-i18n>' + esc(Pais.nombre(x.pais)) + '</span>' : ''); }
 
@@ -139,7 +144,7 @@
   function camino(q) { return (Pais.actual() === LDPaises.BASE || !!ClioPaquetes.de(Pais.actual())) && window.LDModulos && LDModulos.activo('clio-rapida') && q.length >= 5 ? '#investigar/' : '#tema/'; }
   /* ---------- portada ---------- */
   function vPortada() {
-    root.innerHTML = '<header class="cl-cab"><div class="cl-w">' +
+    root.innerHTML = '<header class="cl-cab"><div class="cl-w"><div id="caNov"></div>' +
         '<h1>¿Qué hay detrás de lo que te inquieta?</h1>' +
         '<p class="ca-lead"><strong>Clío te pasa las piezas. El rompecabezas lo armas tú.</strong> <span>Busca noticias, documentos oficiales y estudios del país que elijas.</span> <span>Cuando lo armas, mira contigo si las piezas calzan.</span></p>' +
         '<div id="caPais" class="cp-pais"></div><form class="ca-search cl-inicio" id="caBuscarF" role="search">' + campoLibre('caQ', '', '¿Qué te inquieta?', '¿Qué te inquieta?', 400, 'search') +
@@ -150,7 +155,7 @@
           '<p>Casos cerrados y revisados. Se leen en unos cinco minutos, pista por pista.</p>' +
           '<div id="caPubF" class="cp-pais cp-pais--pub"></div><ul class="ca-list" id="caPub"><li><a class="ca-item" href="' + CASO_AGUA.url + '"><span class="ca-item-t">' + esc(CASO_AGUA.titulo) + '</span><span class="ca-item-m">Boletín ' + CASO_AGUA.boletin + ' · ' + esc(CASO_AGUA.autor) + '</span></a></li></ul>' +
         '<p><a class="clio-btn" href="#paises">Ver por país</a></p></div></section>' +
-      '<div class="ca ca--portada">' + ClioEquipo.intro() + ClioOpinion.aviso() + '<p class="ca-muted">Cada investigación pasa por revisión antes de publicarse. Así se cuida que cada afirmación tenga su fuente.</p></div>' +
+      '<div class="ca ca--portada">' + ClioEquipo.intro() + ClioOpinion.aviso() + '<p class="ca-muted">Cada investigación pasa por revisión antes de publicarse. Así se cuida que cada afirmación tenga su fuente.</p><p><a href="/pages/clio-mejoras.html">Cómo mejora Clío con lo que propone la gente</a></p></div>' +
       '<section class="cf cf--celeste ca-saber"><div class="cl-w"><h2>¿Cuánto te deja saber tu país?</h2><p>Comparamos qué información pública puede revisar cualquier persona, por continente, región y país.</p><a class="clio-btn" href="/pages/clio-transparencia.html">Ver la comparación</a></div></section>' +
     '</div>';
     document.getElementById('caBuscarF').addEventListener('submit', function (e) { e.preventDefault(); var q = document.getElementById('caQ').value.trim(); var modo = e.submitter && e.submitter.value; if (!q) return void document.getElementById('caQ').focus(); go((Pais.actual() === LDPaises.BASE && /^[\d.]+(-\d+)?$/.test(q) ? '#buscar/' : modo === 'fondo' ? '#tema/' : camino(q)) + encodeURIComponent(modo !== 'fondo' && camino(q) === '#investigar/' ? ClioPaquetes.con(q, Pais.actual()) : q)); });
@@ -1183,7 +1188,7 @@
     yo().then(function (u) {
       if (!u || !u.revisor) { root.innerHTML = '<div class="ca"><a class="ca-back" href="#">← Clío</a><h1>Revisión</h1><div class="ca-note">Esta sección es solo para revisores de Clío.</div></div>'; return; }
       return api('/revision').then(function (l) {
-        root.innerHTML = '<div class="ca"><a class="ca-back" href="#">← Clío</a><h1>Revisión</h1><p class="ca-lead">Investigaciones esperando tu decisión, de la más antigua a la más nueva.</p>' + (LDModulos.activo('clio-rapida') ? '<p><a href="#opiniones">Ver opiniones sobre la investigación rápida</a></p>' : '') + '<p><a href="#propuestas">Ver las fuentes propuestas</a></p>' +
+        root.innerHTML = '<div class="ca"><a class="ca-back" href="#">← Clío</a><h1>Revisión</h1><p class="ca-lead">Investigaciones esperando tu decisión, de la más antigua a la más nueva.</p>' + (LDModulos.activo('clio-rapida') ? '<p><a href="#opiniones">Ver opiniones sobre la investigación rápida</a></p>' : '') + '<p><a href="#bandeja">Ver las sugerencias para mejorar Clío</a>' + globo(u.porDecidir) + '</p>' +
           (l.length ? '<ul class="ca-list">' + l.map(function (i) { return '<li><a class="ca-item" href="#rev/' + esc(i.id) + '"><span class="ca-item-t">' + esc(i.titulo) + '</span><span class="ca-item-m">' + esc(i.autorNombre || '') + ' · ' + origen(i) + ' · enviada ' + fecha(i.enviadaAt) + '</span></a></li>'; }).join('') + '</ul>' : '<p class="ca-muted">No hay investigaciones pendientes.</p>') + '</div>';
       });
     }).catch(function (e) { fallo(e, '#'); });
@@ -1210,6 +1215,9 @@
   var PorPais = window.ClioPorPais({ api: api, esc: esc, fecha: fecha, root: root, go: go, cargando: cargando, fallo: fallo, nombre: Pais.nombre, elegir: Pais.elegir, caso: CASO_AGUA, lista: function () { return LDPaises.lista(idioma()); } });
 
   var Mias = window.ClioMias({ api: api, esc: esc, root: root, tr: tr, token: token, pedirSesion: pedirSesion, cargando: cargando, fallo: fallo, pais: Pais.actual, porRegion: Pais.porRegion, nombre: Pais.nombre });
+  // Lo que acompaña a una sugerencia sale de donde está la persona: la rápida o la de a fondo.
+  ClioTaller.montar({ root: root, api: api, token: token, pedirSesion: pedirSesion, tr: tr, cargando: cargando, fallo: fallo, go: go, fecha: fecha, nombre: Pais.nombre, pais: Pais.actual, leidas: function () { if (S.yo) { S.yo.novedades = 0; pintarLateral(); } },
+    contexto: function () { var x = Fichas.contexto(); if (x || !S.inv || S.inv.boletin) return x; return Tema.contexto(); } });
 
   /* ---------- enrutador ---------- */
   function render() {
@@ -1219,7 +1227,8 @@
     if (r === 'buscar') vBuscar(arg);
     else if (r === 'paises') PorPais.lista();
     else if (r === 'mis-fuentes') Mias.ver();
-    else if (r === 'propuestas') Mias.revisar();
+    else if (r === 'taller') ClioTaller.mias();
+    else if (r === 'bandeja' || r === 'propuestas') ClioTaller.bandeja(r === 'bandeja' ? arg : '');
     else if (r === 'pais') PorPais.ver(arg);
     else if (r === 'tema') PorPais.paso(Pais.actual(), function () { Tema.vTema(arg); });
     else if (r === 'investigar' || r === 'rapida' || r === 'caminos' || r === 'opiniones') { cargando(); LDModulos.listo.then(function () { if (location.hash === aqui) r === 'investigar' ? PorPais.paso(ClioPaquetes.enTexto(arg.replace(/\/~[a-z]+\d*$/, '')), function () { Fichas.ver(arg); }) : r === 'opiniones' ? Rapida.opiniones() : location.replace(arg ? '#investigar/' + encodeURIComponent(arg.replace(/\/~[a-z]+$/, '')) : '#'); }); }

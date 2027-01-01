@@ -52,7 +52,7 @@ test('mi clave de búsqueda: si falla, sigue la de la plataforma, y nunca queda 
 });
 test('las rutas: cada quien ve lo suyo, la prensa no se propone y decide quien revisa', () => {
   const t = leer('logodemocracy-api/src/routes/clioRoutes.js'); for (const x of [".get('/fuentes', db,", ".post('/fuentes', db,", ".delete('/fuentes/:id', db,", ".post('/fuentes/:id/proponer', db,"]) assert.ok(t.includes(x), x);
-  assert.ok(t.includes(".get('/propuestas', db, soloRevisor") && t.includes(".post('/propuestas/:id', db, soloRevisor")); assert.equal((t.match(/_id: req\.params\.id, userId: req\.user\._id \}\)/g) || []).length >= 2, true); assert.match(t, /La prensa|medios de prensa quedan en tu lista/);
+  assert.ok(!t.includes("'/propuestas"), 'lo propuesto se decide solo en el Taller, donde queda el rastro'); for (const x of ["get('/taller/bandeja'", "get('/taller/bandeja/:n'", "post('/taller/bandeja/:n/preparar'", "post('/taller/bandeja/:n/decidir'", "post('/taller/bandeja/:n/hecha'"]) assert.ok(t.includes(x + ', db, soloRevisor'), x); assert.equal((t.match(/_id: req\.params\.id, userId: req\.user\._id \}\)/g) || []).length >= 2, true); assert.match(t, /La prensa|medios de prensa quedan en tu lista/);
   const f = leer('pages/clio-fuentes.html'); assert.match(f, /No se decide por cantidad de votos/); assert.match(f, /Corrige sus errores/); assert.ok(leer('pages/clio.html').indexOf('clio-mias.js') < leer('pages/clio.html').indexOf('clio-app.js')); assert.equal(leer('assets/js/clio-mias.js'), leer('public/assets/js/clio-mias.js'));
 });
 test('proyectos de ley de Perú y Paraguay: solo los del tema, con su enlace', async () => {

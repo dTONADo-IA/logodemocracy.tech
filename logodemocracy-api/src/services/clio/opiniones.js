@@ -20,4 +20,4 @@ function resumir(l, r) {
   const comentarios = l.flatMap(x => Object.entries(x.textos || {}).map(([pregunta, texto]) => ({ dia: x.dia, modo: x.modo || 'rapida', pregunta, texto, tema: x.tema || '' })).concat(x.costo ? [{ dia: x.dia, modo: 'rapida', pregunta: '', texto: x.costo, tema: '' }] : [])).slice(0, 80);
   return { total: l.length, fondo: l.filter(x => x.modo === 'fondo').length, preguntas, comentarios, reportes: r.map(({ lugar, frase, fuente, motivo, texto, dia }) => ({ lugar, frase, fuente, motivo, texto, dia })) };
 }
-module.exports = { leerOpinion, leerReporte, resumir, MOTIVOS };
+module.exports = { limpio, leerOpinion, leerReporte, resumir, MOTIVOS };

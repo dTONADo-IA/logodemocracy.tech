@@ -268,9 +268,10 @@ window.ClioTema = function (c) {
       h += '<div class="ca-row"><div class="ca-row-main"><div class="ca-date">' + (x.anio ? esc(x.fecha.slice(0, 4)) : x.fecha ? c.fecha(x.fecha) : 'sin fecha') + '</div><a href="' + esc(x.url) + '" target="_blank" rel="noopener" data-no-i18n lang="es">' + esc(x.titulo) + ' ↗</a>' +
         (x.parte ? '<p>' + (x.falta && x.falta.length ? 'El título no menciona: <b data-no-i18n>' + esc(x.falta.join(', ')) + '</b>' : 'Coincide solo con una parte de tus palabras.') + '</p>' : '') +
         (x.menciona && x.menciona.length ? '<p>Menciona: <b data-no-i18n>' + esc(x.menciona.join(', ')) + '</b></p>' : '') + (x.sub ? '<p data-no-i18n lang="es">' + esc(x.sub) + '</p>' : '') + (x.resumen ? '<p data-no-i18n lang="es">' + esc(x.resumen) + '</p>' : '') + (x.sancion ? htmlSancion(x.sancion) : '') + (x.pagos && x.pagos.length ? '<details><summary class="ca-more">Ver los montos</summary><ul class="ct-hechos" data-no-i18n>' + x.pagos.map(function (y) { return '<li>' + esc(y[0]) + ': <b>' + esc(y[1]) + '</b></li>'; }).join('') + '</ul></details>' : '') +
-        (x.boletin ? '<p><a href="#exp/' + encodeURIComponent(x.boletin) + '">Abrir su expediente en Clío</a></p>' : '') + '</div>' +
+        (x.boletin ? '<p><a href="#exp/' + encodeURIComponent(x.boletin) + '">Abrir su expediente en Clío</a></p>' : '') + (window.ClioTaller && x.url ? ClioTaller.boton({ tipo: 'pieza', pieza: { titulo: x.titulo, url: x.url, medio: x.nota && x.nota.fuente || '', fecha: x.fecha && !x.anio ? x.fecha : '' } }) : '') + '</div>' +
         '<button class="ca-pin" data-ct-guardar="' + k + '" aria-label="Guardar como hecho">+</button></div>';
     });
+    if (window.ClioTaller && (r.q || r.descartadas)) h += '<details class="cp-det tl"><summary>Mira cómo se hizo esta búsqueda</summary><p><span>Buscó estas palabras:</span> <b data-no-i18n>' + esc(r.q || panel.palabras || '') + '</b></p>' + (r.sitios && r.sitios.length ? '<p><span>En estos sitios:</span> <span data-no-i18n>' + esc(r.sitios.join(', ')) + '</span></p>' : '') + (r.descartadas ? '<p><b>Lo que dejó fuera</b></p>' + ClioTaller.descartadas(r.descartadas) : '') + '<p>' + ClioTaller.boton({ tipo: 'falta' }) + '</p></details>';
     if (panel.f === 'leyes' && !panel.items.some(function (x) { return x.disc; })) h += htmlDisc();
     if (r.sin_fecha && r.sin_fecha.length) h += '<details><summary class="ca-more">Noticias sin fecha verificable</summary><ul class="ct-hechos">' + r.sin_fecha.map(function (a) { return '<li><a href="' + esc(a.url) + '" target="_blank" rel="noopener" data-no-i18n>' + esc(a.titulo) + ' ↗</a></li>'; }).join('') + '</ul></details>';
     if (r.guiadas && !panel.items.length) h += '<p class="ca-help">También puedes buscar a mano:</p><div class="ca-ex">' + r.guiadas.map(function (g) { return '<a class="ca-chip" href="' + esc(g.url) + '" target="_blank" rel="noopener">' + esc(g.nombre) + ' ↗</a>'; }).join('') + '</div>';
@@ -422,5 +423,10 @@ window.ClioTema = function (c) {
     }
   });
 
-  return { fuente: fuente, claves: claves, hoy: hoy, aItems: aItems, consulta: consulta, notaDe: notaDe, discItems: discItems, LIMITE: LIMITE, vTema: vTema, recibir: recibir, idioma: idioma, mesa: mesa, camposNota: camposNota, lectura: lectura, preparar: function () { panel = null; return cargarFuentes().then(function () { var x = editable() && S.inv.guia && Pega.pendiente(); if (x && S.inv.guia.preguntas.some(function (p) { return p.id === x.p; }) && fuente(x.f)) panel = { p: x.p, f: x.f, palabras: x.f === 'pagos' || x.f === 'cifras' ? '' : claves(S.inv.guia.inquietud).join(', '), periodo: '240', fecha: '' }; }); } };
+  // Lo que acompaña a una sugerencia, si la persona quiere: su pregunta y los títulos de la última búsqueda.
+  function contexto() {
+    if (!S.inv || !S.inv.guia) return null; var r = panel && panel.res || {};
+    return { pais: S.inv.pais || 'CL', pregunta: S.inv.guia.inquietud, mostro: (panel && panel.items || []).slice(0, 14).map(function (x) { return x.titulo; }), descarto: (r.descartadas || []).slice(0, 14).map(function (x) { return { t: x.t, r: x.r }; }) };
+  }
+  return { contexto: contexto, fuente: fuente, claves: claves, hoy: hoy, aItems: aItems, consulta: consulta, notaDe: notaDe, discItems: discItems, LIMITE: LIMITE, vTema: vTema, recibir: recibir, idioma: idioma, mesa: mesa, camposNota: camposNota, lectura: lectura, preparar: function () { panel = null; return cargarFuentes().then(function () { var x = editable() && S.inv.guia && Pega.pendiente(); if (x && S.inv.guia.preguntas.some(function (p) { return p.id === x.p; }) && fuente(x.f)) panel = { p: x.p, f: x.f, palabras: x.f === 'pagos' || x.f === 'cifras' ? '' : claves(S.inv.guia.inquietud).join(', '), periodo: '240', fecha: '' }; }); } };
 };

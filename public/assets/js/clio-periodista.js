@@ -85,7 +85,10 @@
       if (!sigue()) return Promise.resolve([]); E.busquedas++; var C = E.claves;
       var c = { tipo: tipo, puzzle: T.id, pregunta: o.pregunta, caso: E.busca || E.caso, temas: E.temas, empresas: E.empresas, claves: { empresa: E.empresas[0] || '', faena: C.faena, lugar: C.lugar, organismo: C.organismo, materias: C.materias } }; if (!C.lugar && !C.organismo && !C.faena) delete c.claves; for (var k in extra) c[k] = extra[k];
       return corto(o.api('/periodista/buscar', { method: 'POST', body: c }), 45000).then(function (r) {
-        if (!r) throw new Error('tarde'); (r.sitios || []).forEach(function (n) { if (!(n in E.sitios)) E.sitios[n] = 0; }); return guardarDocs(r.docs, tipo);
+        if (!r) throw new Error('tarde'); (r.sitios || []).forEach(function (n) { if (!(n in E.sitios)) E.sitios[n] = 0; });
+        // Cada búsqueda queda anotada para «Mira cómo se hizo».
+        E.hechas = E.hechas || []; if (E.hechas.length < 24) E.hechas.push({ tipo: tipo, q: r.q || '', sitios: (r.sitios || []).slice(0, 14), trajo: (r.docs || []).slice(0, 14).map(function (d) { return { t: String(d.titulo || '').slice(0, 140), u: d.url }; }), fuera: (r.descartadas || []).slice(0, 12) });
+        return guardarDocs(r.docs, tipo);
       }).catch(function (e) { E.noPude.push(tipo); if (e && e.status === 429) E.sinBusquedas = e.message; if (!/^(pedido|estudio|afecta)$/.test(tipo)) E.sinLeer = true; E.ultimo = e; var v = []; v.todos = []; return v; });
     }
     function sumar(e) { if (E.eventos.length >= 380) return null; ids++; e.id = 'E' + ids; var d = doc(e); e.clase = d.clase; e.medio = d.medio; E.eventos.push(e); return e; }

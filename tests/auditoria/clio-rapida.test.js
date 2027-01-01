@@ -36,10 +36,9 @@ test('una encuesta vacía o con respuestas inventadas no se guarda', async () =>
   for (const body of [{}, null, { encontro: { $ne: 1 } }, { sirvio: 'balance' }, { textos: { otra: 'x' } }]) assert.equal((await llamar(h, { body })).codigo, 400);
   assert.equal(creadas.length, antes);
 });
-test('«Esto está mal» guarda la frase y su fuente, sin saber de quién', async () => {
-  const h = rutas['post /reportes'].at(-1), r = await llamar(h, { body: { lugar: 'balance', frase: 'Falta una medición del agua', fuente: 'Radio, 15-12-2026', motivo: 'yaestaba', texto: 'Está en la quinta pieza', userId: 'u' }, user: { _id: 'u' } });
-  assert.equal(r.codigo, 201); assert.deepEqual(Object.keys(reportes[0]).sort(), ['dia', 'frase', 'fuente', 'lugar', 'motivo', 'texto']);
-  assert.equal((await llamar(h, { body: { frase: '' } })).codigo, 400); await llamar(h, { body: { frase: 'Una frase mala', motivo: { $gt: '' }, lugar: '<b>' } }); assert.deepEqual([reportes[1].motivo, reportes[1].lugar], ['otro', 'otro']);
+test('el aviso anónimo de antes ya no entra: pide recargar e iniciar sesión, y los guardados se siguen leyendo', async () => {
+  const r = await llamar(rutas['post /reportes'].at(-1), { body: { frase: 'Falta una medición del agua' } }); assert.equal(r.codigo, 401); assert.match(r.cuerpo.error, /inicia sesión/); assert.equal(reportes.length, 0);
+  reportes.push({ lugar: 'balance', frase: 'Una', motivo: 'otro', dia: '2026-12-29' }, { lugar: 'otro', frase: 'Dos', motivo: 'falso', dia: '2026-12-29' });
 });
 test('solo el equipo de revisión lee las respuestas', async () => {
   const h = rutas['get /opiniones'].flat(); assert.ok(h.includes(auth));

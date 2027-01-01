@@ -1,7 +1,7 @@
 /* Clío · Lo que nos cuentan quienes la usan
    Está en prueba: se dice con todas sus letras, y hay dos maneras de ayudar a calibrarla.
      encuesta   seis preguntas con alternativas y espacio para escribir. Va al final, nunca interrumpe. Sin nombre ni cuenta; el tema, solo si lo autorizan.
-     reporte    «Esto está mal», junto a lo que escribió la IA: envía esa frase y su fuente, y antes muestra qué se va a enviar. */
+     aviso      «Esto está mal», junto a lo que escribió la IA: va al Taller (clio-taller.js). Los avisos anónimos de antes se siguen leyendo aquí. */
 (function (g) {
   'use strict';
   var PREGUNTAS = [
@@ -34,29 +34,13 @@
     if (f.elements.contema.checked) b.tema = temas[b.modo] || ''; return b;
   }
 
-  /* ---------- «Esto está mal» ---------- */
-  var frases = [];
-  function boton(lugar, texto, fuente) { frases.push({ lugar: lugar, frase: String(texto || '').slice(0, 900), fuente: String(fuente || '').slice(0, 300) }); return '<span class="op-m"><button type="button" class="op-mal" data-op-mal="' + (frases.length - 1) + '">Esto está mal</button></span>'; }
-  function abrir(b) {
-    var k = +b.getAttribute('data-op-mal'), x = frases[k], s = b.parentNode; if (!x) return;
-    s.innerHTML = '<span class="op-r" role="group" aria-label="Avisar de un error"><b>¿Qué está mal?</b><span class="op-a">' + MOTIVOS.map(function (m, i) { return '<label><input type="radio" name="opm' + k + '" value="' + m[0] + '"' + (i ? '' : ' checked') + '> <span>' + m[1] + '</span></label>'; }).join('') + '</span>' +
-      '<label class="op-l" for="opt' + k + '">¿Cómo debería decir? (opcional)</label><textarea id="opt' + k + '" maxlength="500" rows="2"></textarea><span class="op-e"><span>Vamos a enviar solo esta frase' + (x.fuente ? ' y su fuente' : '') + ':</span> <q data-no-i18n>' + esc(x.frase) + '</q></span>' +
-      '<span class="ca-actions"><button type="button" class="clio-btn clio-btn--primary" data-op-envia="' + k + '">Enviar este aviso</button><button type="button" class="clio-btn" data-op-no="' + k + '">Cancelar</button></span><span class="ca-save" aria-live="polite"></span></span>';
-    s.querySelector('input').focus();
-  }
+  /* ---------- «Esto está mal»: entra al Taller, con cuenta (clio-taller.js) ---------- */
+  function boton(lugar, texto, fuente) { return g.ClioTaller.boton({ tipo: 'frase', frase: { lugar: lugar, texto: String(texto || '').slice(0, 900), fuente: String(fuente || '').slice(0, 300) } }); }
   function montar(root, api) {
     root.addEventListener('submit', function (ev) {
       var f = ev.target; if (!f.hasAttribute || !f.hasAttribute('data-op-f')) return; ev.preventDefault();
       var b = leer(f), m = f.querySelector('.ca-save'), s = f.querySelector('[type=submit]'); if (!b.encontro && !b.confia && !b.cambio && !b.sirvio && !b.molesto && !Object.keys(b.textos).length) { m.textContent = 'Responde al menos una pregunta.'; return; }
       s.disabled = true; api('/opiniones', { method: 'POST', body: b }).then(function () { dadas[b.modo] = 1; encuesta(f.parentNode, b.modo, temas[b.modo]); }).catch(function (e) { s.disabled = false; m.textContent = g.LDEspera ? g.LDEspera.texto(e) : e.message; });
-    });
-    root.addEventListener('click', function (ev) {
-      var t = ev.target.closest('button'); if (!t) return;
-      if (t.hasAttribute('data-op-mal')) return abrir(t);
-      if (t.hasAttribute('data-op-no')) { var k = t.getAttribute('data-op-no'), c = t.closest('.op-m'); c.innerHTML = '<button type="button" class="op-mal" data-op-mal="' + k + '">Esto está mal</button>'; return c.firstChild.focus(); }
-      if (!t.hasAttribute('data-op-envia')) return;
-      var c2 = t.closest('.op-m'), x = frases[+t.getAttribute('data-op-envia')], m = c2.querySelector('.ca-save'), r = c2.querySelector('input:checked'); t.disabled = true;
-      api('/reportes', { method: 'POST', body: { lugar: x.lugar, frase: x.frase, fuente: x.fuente, motivo: r ? r.value : 'otro', texto: c2.querySelector('textarea').value } }).then(function () { c2.innerHTML = '<span class="op-ok" role="status">Gracias, lo vamos a revisar.</span>'; }).catch(function (e) { t.disabled = false; m.textContent = g.LDEspera ? g.LDEspera.texto(e) : e.message; });
     });
   }
   /* ---------- lo que lee el equipo ---------- */

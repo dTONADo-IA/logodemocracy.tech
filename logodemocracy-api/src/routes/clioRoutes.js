@@ -85,7 +85,7 @@ router.post('/guia', db, conClave, async (req, res) => {
 /* ---------- Salud (sí o no, y cuánto espacio queda; nunca muestra claves) ---------- */
 router.get('/salud', async (req, res) => {
   res.set('Cache-Control', 'no-store');
-  res.json({ rapida: 6, version: 51, clave: clavePropia.disponible(), groq: !!process.env.GROQ_API_KEY, tavily: !!process.env.TAVILY_API_KEY, mongo: !!(process.env.MONGODB_URI || process.env.MONGO_URI), indice: (() => { try { return require('../services/clio/data/indice-proyectos.json').proyectos.length; } catch (e) { return 0; } })(), espacio: await require('../services/clio/espacio').espacio() });
+  res.json({ rapida: 6, version: 52, clave: clavePropia.disponible(), groq: !!process.env.GROQ_API_KEY, tavily: !!process.env.TAVILY_API_KEY, mongo: !!(process.env.MONGODB_URI || process.env.MONGO_URI), indice: (() => { try { return require('../services/clio/data/indice-proyectos.json').proyectos.length; } catch (e) { return 0; } })(), espacio: await require('../services/clio/espacio').espacio() });
 });
 
 /* ---------- Fuentes en vivo (sin base de datos) ---------- */
@@ -258,7 +258,10 @@ router.put('/puzzles/:k', db, cupoGuardar, guardado((G, req) => G.guardar(req.us
 router.delete('/puzzles/:k', db, guardado((G, req) => G.borrar(req.user._id, req.params.k)));
 
 /* ---------- Cuaderno de la persona ---------- */
-router.get('/yo', db, (req, res) => res.json({ revisor: esRevisor(req.user), nombre: req.user.display_name || req.user.name }));
+router.get('/yo', db, async (req, res) => {
+  const revisor = esRevisor(req.user), cuenta = q => Promise.resolve().then(() => require('../models/ClioSugerencia').countDocuments(q)).catch(() => 0), [novedades, porDecidir] = await Promise.all([cuenta({ userId: req.user._id, nueva: true }), revisor ? cuenta({ estado: 'pendiente' }) : 0]);
+  res.json({ revisor, nombre: req.user.display_name || req.user.name, novedades, porDecidir });
+});
 
 router.get('/investigaciones', db, async (req, res) => {
   try {
@@ -515,9 +518,9 @@ router.post('/rapida/mesa', ...conCupo(b => require('../services/clio/hallazgo')
 /* ---------- Revisión editorial ---------- */
 // Cómo le fue a quien la usó, y las frases que alguien marcó como equivocadas. Sin cuenta ni conexión; el tema, solo con permiso.
 const cupoOpinion = limitar([{ nombre: 'clio_opinion_ip', ventanaSeg: 3600, max: 10, clave: req => clientIp(req) }], 'Ya recibimos varias respuestas desde tu conexión. Intenta más tarde.');
-const cupoReporte = limitar([{ nombre: 'clio_reporte_ip', ventanaSeg: 3600, max: 30, clave: req => clientIp(req) }], 'Ya recibimos varios avisos desde tu conexión. Intenta más tarde.');
 router.post('/opiniones', mongooseServerless, cupoOpinion, async (req, res) => { try { await require('../models/ClioOpinion').create(require('../services/clio/opiniones').leerOpinion(req.body, hoyChile())); res.status(201).json({ ok: true }); } catch (e) { err(res, e); } });
-router.post('/reportes', mongooseServerless, cupoReporte, async (req, res) => { try { await require('../models/ClioReporte').create(require('../services/clio/opiniones').leerReporte(req.body, hoyChile())); res.status(201).json({ ok: true }); } catch (e) { err(res, e); } });
+// Desde el 1 de enero de 2027 los avisos entran al Taller, con cuenta: así se puede responder. Los anónimos de antes se siguen leyendo.
+router.post('/reportes', (req, res) => res.status(401).json({ error: 'Para avisar de un error, recarga la página e inicia sesión. Así podemos contarte qué decidimos.' }));
 router.get('/opiniones', db, soloRevisor, async (req, res) => {
   try {
     res.set('Cache-Control', 'no-store');
@@ -588,18 +591,91 @@ router.post('/fuentes/:id/proponer', db, cupoFuentes, async (req, res) => {
     if (!Mias.PROPONE.includes(f.clase)) return res.status(400).json({ error: 'Los medios de prensa quedan en tu lista: cada persona elige los suyos.' });
     if (['pendiente', 'aprobada'].includes(f.propuesta && f.propuesta.estado)) return res.status(409).json({ error: 'Ya la propusiste.' });
     const porque = Mias.limpio(req.body && req.body.porque, 400); if (porque.length < 20) return res.status(400).json({ error: 'Cuenta en una o dos frases quién está detrás y por qué sirve.' });
-    f.propuesta = { estado: 'pendiente', porque, fecha: new Date() }; await f.save(); res.json(verFuente(f));
+    f.propuesta = { estado: 'pendiente', porque, fecha: new Date() }; await f.save();
+    await nuevaSugerencia(req.user._id, { pais: f.pais, tipo: 'sitio', motivo: 'falta', texto: Taller.limpio(porque, 600), sitio: { dominio: f.dominio, nombre: f.nombre, clase: f.clase }, dia: hoyChile(), version: Taller.VERSION }); res.json(verFuente(f));
   } catch (e) { err(res, e); }
 });
-// Las decide una persona del equipo. Nunca se aprueba por cantidad de votos: un grupo organizado podría sumar propaganda.
-router.get('/propuestas', db, soloRevisor, async (req, res) => { try { res.json((await Fte().find({ 'propuesta.estado': 'pendiente' }).sort({ 'propuesta.fecha': 1 }).limit(100).lean()).map(verFuente)); } catch (e) { err(res, e); } });
-router.post('/propuestas/:id', db, soloRevisor, async (req, res) => {
+// ---------- El Taller: mejorar Clío entre todos ----------
+// Una persona propone, el programa comprueba, la IA prepara la carpeta y otra persona decide. Nunca por cantidad de votos: un grupo organizado podría sumar propaganda.
+const Taller = require('../services/clio/taller'), Sug = () => require('../models/ClioSugerencia'), quienEs = u => u.display_name || u.name || 'Sin nombre';
+const cupoTaller = limitar([{ nombre: 'clio_taller', ventanaSeg: 86400, max: num(process.env.CLIO_TALLER_DIA, 20), clave: req => String(req.user._id) }], 'Ya enviaste varias sugerencias hoy. Mañana puedes seguir.');
+const paso = (que, x) => ({ que, cuando: new Date().toISOString(), ...x });
+// El número es la identidad pública de la sugerencia. Si dos llegan a la vez, la segunda toma el siguiente.
+async function nuevaSugerencia(userId, d) {
+  const M = Sug(); for (let i = 0; i < 6; i++) { const u = await M.findOne({}).sort({ n: -1 }).select('n').lean(); try { return await M.create({ ...d, userId, n: ((u && u.n) || 0) + 1, pasos: [paso('llega', { porque: d.texto })] }); } catch (e) { if (e.code !== 11000) throw e; } }
+  throw Object.assign(new Error('Llegaron muchas a la vez. Intenta de nuevo.'), { status: 503 });
+}
+// La fuente queda en la lista de la persona, y es «de todos» solo si alguien la aprueba.
+async function guardaSitio(userId, pais, f, porque) {
+  const M = Fte(), x = await M.findOne({ userId, pais, dominio: f.dominio }); if (x && x.propuesta && ['pendiente', 'aprobada'].includes(x.propuesta.estado)) throw Mias.mal('Ya la propusiste.', 409);
+  if ((await Mias.comunes(pais, M).catch(() => [])).some(y => y.dominio === f.dominio)) throw Mias.mal('Clío ya busca ahí: otra persona la propuso y fue aprobada.', 409);
+  const propuesta = { estado: 'pendiente', porque: porque.slice(0, 400), fecha: new Date() }; if (x) { x.propuesta = propuesta; return x.save(); } return M.create({ userId, pais, ...f, propuesta });
+}
+router.post('/taller', db, cupoTaller, async (req, res) => {
   try {
-    const d = req.body && req.body.decision, respuesta = Mias.limpio(req.body && req.body.respuesta, 400); if (!idValido(req.params.id) || !['aprobar', 'rechazar'].includes(d)) return res.status(400).json({ error: 'Decisión no válida' });
-    if (d === 'rechazar' && respuesta.length < 10) return res.status(400).json({ error: 'Explica por qué no, en una frase.' });
-    const f = await Fte().findOne({ _id: req.params.id, 'propuesta.estado': 'pendiente' }); if (!f) return res.status(404).json({ error: 'No encontrada' });
-    const clase = req.body.clase; if (d === 'aprobar' && Mias.PROPONE.includes(clase)) f.clase = clase;   // quien revisa puede corregir el tipo
-    f.propuesta.estado = d === 'aprobar' ? 'aprobada' : 'rechazada'; f.propuesta.respuesta = respuesta; f.propuesta.revisadaAt = new Date(); await f.save(); Mias.olvidar(); res.json({ ok: true });
+    const d = Taller.leer(req.body, hoyChile()); if (d.sitio) await guardaSitio(req.user._id, d.pais, d.sitio, d.texto);
+    const s = await nuevaSugerencia(req.user._id, d); res.status(201).json({ n: s.n });
+  } catch (e) { err(res, e); }
+});
+router.get('/taller/mias', db, async (req, res) => {
+  try { res.set('Cache-Control', 'no-store'); const l = await Sug().find({ userId: req.user._id }).sort({ n: -1 }).limit(100).lean(); res.json(l.map(Taller.suya)); if (l.some(x => x.nueva)) await Sug().updateMany({ userId: req.user._id, nueva: true }, { $set: { nueva: false } }).catch(() => {}); } catch (e) { err(res, e); }
+});
+router.post('/taller/mias/:n/responder', db, cupoTaller, async (req, res) => {
+  try {
+    const texto = Taller.limpio(req.body && req.body.texto, 600); if (texto.length < 5) return res.status(400).json({ error: 'Escribe tu respuesta.' });
+    const s = await Sug().findOneAndUpdate({ n: +req.params.n || 0, userId: req.user._id, estado: 'falta_saber' }, { $set: { estado: 'pendiente', nueva: false, ia: null }, $inc: { rev: 1 }, $push: { pasos: paso('responde', { porque: texto }) } }, { new: true }); if (!s) return res.status(404).json({ error: 'No encontrada' }); res.json({ ok: true });
+  } catch (e) { err(res, e); }
+});
+// Lo que cualquiera puede leer: las ya decididas, también las rechazadas. De las pendientes, solo cuántas hay en cada país.
+router.get('/taller/publicas', dbOpcional, async (req, res) => {
+  try {
+    if (require('mongoose').connection.readyState !== 1) return res.status(503).json({ error: 'Ahora no puedo leer las mejoras. Intenta de nuevo en un rato.' });
+    const pais = Taller.esPais(String(req.query.pais || '')) ? String(req.query.pais) : '', antes = Math.max(0, Math.floor(+req.query.antes) || 0), M = Sug(), ya = { $in: ['pertinente', 'no_pertinente'] };
+    const [l, pend] = await Promise.all([M.find({ estado: ya, ...(pais ? { pais } : {}), ...(antes ? { n: { $lt: antes } } : {}) }).sort({ n: -1 }).limit(21).lean(), M.aggregate([{ $group: { _id: { pais: '$pais', e: '$estado' }, c: { $sum: 1 } } }])]), cuentas = {};
+    pend.forEach(x => { const k = cuentas[x._id.pais] = cuentas[x._id.pais] || { pendientes: 0, pertinente: 0, no_pertinente: 0 }; k[/^(pendiente|falta_saber)$/.test(x._id.e) ? 'pendientes' : x._id.e] += x.c; });
+    res.set('Cache-Control', 'public, max-age=60'); res.json({ l: l.slice(0, 20).map(Taller.publica), mas: l.length > 20, cuentas });
+  } catch (e) { err(res, e); }
+});
+// Las que se propusieron antes de que existiera el Taller entran con su número, una sola vez.
+async function traeAntiguas() {
+  const l = await Fte().find({ 'propuesta.estado': 'pendiente' }).sort({ 'propuesta.fecha': 1 }).limit(100).lean(); if (!l.length) return; const M = Sug(), hay = await M.find({ tipo: 'sitio' }).select('userId pais sitio').lean(), k = (u, p, d) => u + p + d, ya = new Set(hay.map(x => k(x.userId, x.pais, x.sitio.dominio)));
+  for (const f of l) if (!ya.has(k(f.userId, f.pais, f.dominio))) await nuevaSugerencia(f.userId, { pais: f.pais, tipo: 'sitio', motivo: 'falta', texto: Taller.limpio(f.propuesta.porque, 600), sitio: { dominio: f.dominio, nombre: f.nombre, clase: f.clase }, dia: new Date(f.propuesta.fecha || Date.now()).toISOString().slice(0, 10), version: 0 });
+}
+router.get('/taller/bandeja', db, soloRevisor, async (req, res) => {
+  try {
+    res.set('Cache-Control', 'no-store'); await traeAntiguas(); const ver = { pendientes: { estado: 'pendiente' }, esperan: { estado: 'falta_saber' }, construir: { tarea: 'por_hacer' }, decididas: { estado: { $in: ['pertinente', 'no_pertinente'] } } }, q = ver[req.query.ver] || ver.pendientes, M = Sug();
+    const [l, ...c] = await Promise.all([M.find(q).sort({ n: req.query.ver === 'decididas' ? -1 : 1 }).limit(200).lean(), ...Object.values(ver).map(x => M.countDocuments(x))]);
+    res.json({ l: l.map(s => ({ n: s.n, pais: s.pais, tipo: s.tipo, motivo: s.motivo, dia: s.dia, estado: s.estado, tarea: s.tarea, que: (s.ia && s.ia.resumen) || Taller._resumen(s).slice(0, 180) })), cuantas: Object.fromEntries(Object.keys(ver).map((k, i) => [k, c[i]])) });
+  } catch (e) { err(res, e); }
+});
+const laDe = async (req, res) => { const s = await Sug().findOne({ n: +req.params.n || 0 }).lean(); if (!s) res.status(404).json({ error: 'No encontrada' }); return s; };
+router.get('/taller/bandeja/:n', db, soloRevisor, async (req, res) => { try { res.set('Cache-Control', 'no-store'); const s = await laDe(req, res); if (s) res.json(Taller.interna(s)); } catch (e) { err(res, e); } });
+// Prepara la carpeta. Primero los hechos; si la IA no puede, la sugerencia se ve igual.
+router.post('/taller/bandeja/:n/preparar', db, soloRevisor, async (req, res) => {
+  try {
+    const s = await laDe(req, res); if (!s) return; if (!/^(pendiente|falta_saber)$/.test(s.estado)) return res.json(Taller.interna(s));
+    const M = Sug(), otras = (await M.find({ pais: s.pais, n: { $ne: s.n } }).sort({ n: -1 }).limit(60).select('n pais texto pieza sitio frase estado').lean()), comprobado = await Taller.comprobar(s), iguales = Taller.parecidas(s, otras), resp = s.pasos.filter(p => p.que === 'responde').map(p => p.porque).join(' ');
+    let ia = null, fallo = ''; try { ia = await Taller.carpeta({ ...s, texto: [s.texto, resp].filter(Boolean).join(' · Después agregó: ') }, comprobado, otras.slice(0, 15)); } catch (e) { fallo = 'La IA no pudo preparar el resumen ahora. Lo demás está completo.'; }
+    comprobado.parecidas = [...new Set(iguales.concat(ia ? ia.parecidas : []))].sort((a, b) => a - b);
+    const x = await M.findOneAndUpdate({ n: s.n, rev: s.rev }, { $set: { comprobado, ia }, $push: { pasos: paso('prepara', { con: ia ? 'programa e IA' : 'programa' }) }, $inc: { rev: 1 } }, { new: true }).lean(); res.json({ ...Taller.interna(x || await laDe(req, res)), fallo });
+  } catch (e) { err(res, e); }
+});
+router.post('/taller/bandeja/:n/decidir', db, soloRevisor, async (req, res) => {
+  try {
+    const s = await laDe(req, res); if (!s) return; const d = Taller.leerDecision(req.body, s), M = Sug(), hoy = hoyChile();
+    const visto = { comprobado: s.comprobado, ia: s.ia }, p = paso('decision', { estado: d.estado, porque: d.porque, quien: quienEs(req.user), quienId: String(req.user._id), visto });
+    const set = { estado: d.estado, tarea: d.tarea, publico: d.publico, nueva: true, resultado: s.sitio && d.estado === 'pertinente' ? { dia: hoy, version: Taller.VERSION, texto: 'Clío ya busca también en este sitio.' } : null }; if (s.sitio) set.sitio = { ...s.sitio, clase: d.clase };
+    // La revisión que vio quien decide tiene que ser la última: dos personas no se pisan.
+    const x = await M.findOneAndUpdate({ n: s.n, rev: Number(req.body.rev) || 0 }, { $set: set, $push: { pasos: p }, $inc: { rev: 1 } }, { new: true }).lean(); if (!x) return res.status(409).json({ error: 'Alguien cambió esta sugerencia mientras la mirabas. Ábrela de nuevo.' });
+    // Una fuente se suma o se quita al instante; lo demás va a la lista por construir.
+    if (s.sitio && d.estado !== 'falta_saber') { await Fte().updateOne({ userId: s.userId, pais: s.pais, dominio: s.sitio.dominio }, { $set: { nombre: s.sitio.nombre, clase: d.clase, 'propuesta.estado': d.estado === 'pertinente' ? 'aprobada' : 'rechazada', 'propuesta.respuesta': d.porque, 'propuesta.porque': s.texto.slice(0, 400), 'propuesta.revisadaAt': new Date() } }, { upsert: true }); Mias.olvidar(); }
+    res.json(Taller.interna(x));
+  } catch (e) { err(res, e); }
+});
+router.post('/taller/bandeja/:n/hecha', db, soloRevisor, async (req, res) => {
+  try {
+    const texto = Taller.limpio(req.body && req.body.texto, 400); if (texto.length < 10) return res.status(400).json({ error: 'Escribe qué cambió en Clío.' }); const resultado = { dia: hoyChile(), version: Math.floor(+req.body.version) || Taller.VERSION, texto };
+    const x = await Sug().findOneAndUpdate({ n: +req.params.n || 0, tarea: 'por_hacer' }, { $set: { tarea: 'hecha', resultado, nueva: true }, $push: { pasos: paso('hecha', { porque: texto, quien: quienEs(req.user), quienId: String(req.user._id) }) }, $inc: { rev: 1 } }, { new: true }).lean(); if (!x) return res.status(404).json({ error: 'No encontrada' }); res.json(Taller.interna(x));
   } catch (e) { err(res, e); }
 });
 

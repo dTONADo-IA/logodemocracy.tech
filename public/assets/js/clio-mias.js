@@ -1,6 +1,6 @@
 /* Clío · Mis fuentes (1 de enero de 2027)
    #mis-fuentes   los sitios que agrega la persona, por país; proponerlos para todos; y su clave de búsqueda
-   #propuestas    para quien revisa: aprobar o rechazar, con las reglas a la vista
+   Lo propuesto se revisa en el Taller (clio-taller.js).
    Las reglas son públicas y las mismas para todos. La prensa se agrega, pero no se propone: cada persona elige la suya. */
 (function () {
   'use strict';
@@ -68,20 +68,8 @@
       if (a === 'proponer') { abre = id; pinta('mfPor'); } else if (a === 'cerrar') { abre = ''; pinta(); }
       else if (a === 'quitar') { if (!confirm(c.tr('¿Quitar esta fuente de tu lista?'))) return; b.disabled = true; c.api('/fuentes/' + id, { method: 'DELETE' }).then(function () { D.fuentes = D.fuentes.filter(function (f) { return f.id !== id; }); di(c.tr('La quité de tu lista.')); }, function (er) { b.disabled = false; alert(c.tr(er.message)); }); }
       else if (a === 'borrarclave') { b.disabled = true; miClave('DELETE').then(function () { clave = { disponible: true, configured: false }; di(c.tr('Quité tu clave. Tus búsquedas vuelven a usar las de la plataforma.')); }, function (er) { b.disabled = false; alert(c.tr(er.message)); }); }
-      else if (a === 'aprobar' || a === 'rechazar') {
-        var li = b.closest('li'), r = li.querySelector('textarea').value.trim(), cl = li.querySelector('select').value; if (a === 'rechazar' && r.length < 10) { li.querySelector('textarea').focus(); return alert('Explica por qué no, en una frase.'); }
-        b.disabled = true; c.api('/propuestas/' + id, { method: 'POST', body: { decision: a, respuesta: r, clase: cl } }).then(revisar, function (er) { b.disabled = false; alert(er.message); });
-      }
     });
-    function revisar() {
-      c.cargando(); c.api('/propuestas').then(function (l) {
-        if (location.hash !== '#propuestas') return;
-        root.innerHTML = '<div class="ca mf"><a class="ca-back" href="#revision">← Revisión</a><h1>Fuentes propuestas</h1><p class="ca-lead">Abre cada sitio antes de decidir. Las mismas reglas para todos:</p><ul>' + REGLAS.map(function (r) { return '<li>' + r + '</li>'; }).join('') + '</ul>' + (l.length ? '<ul class="mf-l">' + l.map(function (f) {
-          return '<li class="mf-i"><p class="mf-t"><b data-no-i18n>' + esc(f.nombre) + '</b> <a href="https://' + esc(f.dominio) + '" target="_blank" rel="noopener nofollow" data-no-i18n>' + esc(f.dominio) + ' ↗</a></p><p class="mf-s"><span data-no-i18n>' + esc(c.nombre(f.pais)) + '</span></p><p data-no-i18n>' + esc(f.propuesta.porque) + '</p><label>Tipo <select>' + TIPOS.slice(0, 3).map(function (t) { return '<option value="' + t[0] + '"' + (t[0] === f.clase ? ' selected' : '') + '>' + t[1] + '</option>'; }).join('') + '</select></label><label>Respuesta para quien la propuso<textarea rows="2" maxlength="400"></textarea></label><div class="ca-actions"><button class="clio-btn clio-btn--primary" type="button" data-mf="aprobar" data-id="' + f.id + '">Sumarla para todos</button><button class="clio-btn" type="button" data-mf="rechazar" data-id="' + f.id + '">No sumarla</button></div></li>';
-        }).join('') + '</ul>' : '<p>No hay propuestas pendientes.</p>') + '</div>';
-      }).catch(function (e) { c.fallo(e, '#'); });
-    }
-    return { ver: ver, revisar: revisar, olvida: function () { D = null; clave = null; } };
+    return { ver: ver, olvida: function () { D = null; clave = null; } };
   };
   window.ClioMias.REGLAS = REGLAS;
 })();
