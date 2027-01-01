@@ -4,7 +4,7 @@
    De cada módulo mira dos cosas: cuánto de la pantalla está traducido, y si lo que escribe la IA sale en el idioma de la persona.
    No guarda nada en la cuenta: la comparación va marcada como ejemplo y el tutor conversa sin cuenta. */
 'use strict';
-const fs = require('fs'), path = require('path'), R = path.join(__dirname, '../..'), T = require('./textos'), { idiomaDe, catalogo } = require('./lengua');
+const fs = require('fs'), path = require('path'), R = path.join(__dirname, '../..'), T = require('./textos'), { quedoEn, catalogo } = require('./lengua');
 const [, , SITIO, SALIDA, ...PIDE] = process.argv, TODOS = Object.keys(T), IDS = PIDE.length ? TODOS.filter(l => PIDE.includes(l)) : TODOS, L = [], di = t => { console.log(t); L.push(t); };
 const dormir = ms => new Promise(r => setTimeout(r, process.env.CLIO_ENSAYO ? 1 : ms)), NOMBRE = { en: 'Inglés', fr: 'Francés', pt: 'Portugués', de: 'Alemán', it: 'Italiano', ru: 'Ruso', zh: 'Chino', ja: 'Japonés', hi: 'Hindi', ar: 'Árabe', sw: 'Suajili', zu: 'Zulú' };
 let SESION = ''; try { SESION = fs.readFileSync(path.join(require('os').homedir(), '.logodemocracy_sesion_examen'), 'utf8').trim(); } catch (e) { /* sin cuenta */ }
@@ -40,7 +40,7 @@ async function responde(m, l) {
   const esta = catalogo(await dic(l, 'common'), await dic(l, m.id)), c = { bien: 0, es: [], otro: [] };
   for (const x of m.lee(r.j || {})) {
     const s = String(x || '').replace(/\s+/g, ' ').trim(); if (!s || (s.match(/\p{L}+/gu) || []).length < 4 && !/[\u3040-\u9fff]{8,}/.test(s)) continue;
-    const de = idiomaDe(s); if (de === l) c.bien++; else if (esta(s)) continue; else if (de === 'es') c.es.push(s); else if (de) c.otro.push(de + ': ' + s);
+    const de = quedoEn(s, l); if (de === l) c.bien++; else if (esta(s)) continue; else if (de === 'es') c.es.push(s); else if (de) c.otro.push(de + ': ' + s);
   }
   return c;
 }

@@ -571,8 +571,9 @@
           b: { nombre: $('pq-b').value.trim(), contexto: $('pq-b-ctx').value.trim() },
           intuicion: $('pq-int').value.trim()
         };
-        if (cuerpo.a.nombre.length < 2 || cuerpo.b.nombre.length < 2) return aviso('Escribe las dos cosas que quieres comparar.');
-        if (cuerpo.intuicion.length < 8) { $('pq-int').focus(); return aviso('Antes de ver el análisis, escribe en una frase en qué crees tú que se parecen.'); }
+        var largo = function (s) { return s.length + (s.match(/[\u3040-\u30ff\u3400-\u9fff]/g) || []).length; };
+        if (largo(cuerpo.a.nombre) < 2 || largo(cuerpo.b.nombre) < 2) return aviso('Escribe las dos cosas que quieres comparar.');
+        if (largo(cuerpo.intuicion) < 8) { $('pq-int').focus(); return aviso('Antes de ver el análisis, escribe en una frase en qué crees tú que se parecen.'); }
         msg.textContent = ''; go.disabled = true; var orig = go.textContent; go.textContent = 'Comparando…';
         var ctl = new AbortController(), cancelado = false, bien = false;
         var espera = esperar(function () { cancelado = true; ctl.abort(); });

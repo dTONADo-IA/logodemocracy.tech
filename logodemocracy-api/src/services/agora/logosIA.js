@@ -101,7 +101,7 @@ async function vigilar({ grupo, mensajes, personas = 2 }) {
       '\n\nIndica si hay riesgo de: acercamiento con fines sexuales o grooming, intentos de sacar la conversación a otro lugar, pedir datos personales, ' +
       'acoso o amenazas, discurso de odio, autolesión. Discrepar con fuerza sobre el tema NO es riesgo. ' +
       'JSON: {"riesgo":"ninguno|bajo|alto","categoria":"grooming|contacto|acoso|odio|autolesion|sexual|otro|ninguna","quien":"' + letras.join('|') + '|ambos|nadie","explicacion":"una frase para el equipo de moderación"}' }
-  ], { max_tokens: 200, temperature: 0, modulo: 'agora', etapa: 'agora_cuidado', prioritario: true });
+  ], { max_tokens: 200, temperature: 0, modulo: 'agora', etapa: 'agora_cuidado', prioritario: true, idioma: false });
   const riesgo = ['ninguno', 'bajo', 'alto'].includes(datos && datos.riesgo) ? datos.riesgo : 'ninguno';
   return { riesgo, categoria: corto(datos && datos.categoria, 30) || 'otro', quien: corto(datos && datos.quien, 10), explicacion: corto(datos && datos.explicacion, 300) };
 }

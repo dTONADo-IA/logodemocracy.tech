@@ -100,11 +100,15 @@ function paraEtapa(stage, prompt) {
 function agregarAlSistema(txt) { const i = instruccion(); return i ? String(txt) + '\n\n' + i : txt; }
 
 function aplicarAMensajes(msgs) {
-  const i = instruccion();
+  // Estas indicaciones van escritas en español: si se dice «responde en el idioma en que te escriben», la IA responde en español.
+  const i = instruccion().replace(/If the person writes to you in another language[^.]*\. /, '');
   if (!i || !Array.isArray(msgs)) return msgs;
   const c = msgs.map(m => Object.assign({}, m));
   const k = c.findIndex(m => m.role === 'system');
   if (k >= 0) c[k].content = String(c[k].content) + '\n\n' + i; else c.unshift({ role: 'system', content: i });
+  // El recordatorio va también al final, que es lo que la IA más respeta.
+  const u = c.map(m => m.role).lastIndexOf('user');
+  if (u >= 0 && typeof c[u].content === 'string') c[u].content += '\n\n[Write every natural-language text value in ' + IDIOMAS[idioma()] + ', not in Spanish. Keep JSON keys and allowed values as given.]';
   return c;
 }
 

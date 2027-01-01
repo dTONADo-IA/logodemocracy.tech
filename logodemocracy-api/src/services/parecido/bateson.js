@@ -156,9 +156,11 @@ function limpiarEntrada(body) {
   const lado = x => ({ nombre: corto(x && x.nombre, 120), contexto: corto(x && x.contexto, 2500) });
   const e = { a: lado(b.a), b: lado(b.b), intuicion: corto(b.intuicion, 600) };
   const fallo = m => Object.assign(new Error(m), { status: 400 });
-  if (e.a.nombre.length < 2 || e.b.nombre.length < 2) throw fallo('Escribe qué dos cosas quieres comparar.');
+  // En chino y japonés un solo signo ya es una palabra («川» es río).
+  const largo = s => s.length + (s.match(/[\u3040-\u30ff\u3400-\u9fff]/g) || []).length;
+  if (largo(e.a.nombre) < 2 || largo(e.b.nombre) < 2) throw fallo('Escribe qué dos cosas quieres comparar.');
   if (norm(e.a.nombre) === norm(e.b.nombre) && norm(e.a.contexto) === norm(e.b.contexto)) throw fallo('Las dos cosas son iguales: para comparar hace falta una diferencia.');
-  if (e.intuicion.length < 8) throw fallo('Antes de ver el análisis, escribe en una frase en qué crees tú que se parecen.');
+  if (largo(e.intuicion) < 8) throw fallo('Antes de ver el análisis, escribe en una frase en qué crees tú que se parecen.');
   return e;
 }
 

@@ -140,8 +140,16 @@ function extraerJSON(txt) {
   return null;
 }
 
-// Con clave personal atiende primero la persona; si no puede, sigue el crédito común con el tiempo que quede.
+// Si se pidió otro idioma y la respuesta quedó en español, se pide una vez más. Si vuelve a pasar, vale la primera.
 async function llamar(msgs, o) {
+  const t = Date.now(), r = await llamarPersona(msgs, o), I = require('../../../../modules/idiomaIA'), l = I.idioma();
+  if (l === 'es' || o.idioma === false || !require('../../../../modules/lengua').quedoEnEspanol(r.datos || r.texto, l)) return r;
+  const queda = (o.esperaMs || 40000) - (Date.now() - t); if (queda < 6000) return r;
+  const n = I.IDIOMAS[l], otra = msgs.concat({ role: 'assistant', content: r.texto || JSON.stringify(r.datos) }, { role: 'user', content: 'Your answer is in Spanish. Write the same answer again with every natural-language text in ' + n + '. Same structure, same JSON keys, same allowed values.' });
+  try { const s = await llamarPersona(otra, Object.assign({}, o, { esperaMs: queda })); return require('../../../../modules/lengua').quedoEnEspanol(s.datos || s.texto, l) ? r : s; } catch (e) { return r; }
+}
+// Con clave personal atiende primero la persona; si no puede, sigue el crédito común con el tiempo que quede.
+async function llamarPersona(msgs, o) {
   const clavePropia = require('../../../../modules/clavePropia'), personal = o.modulo === 'agora' ? null : clavePropia.actual();
   if (!personal) { const r = await llamarCon(msgs, o); clavePropia.anotar('comun'); return r; }
   const fin = o.esperaMs ? Date.now() + o.esperaMs : 0;

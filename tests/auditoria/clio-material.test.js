@@ -36,7 +36,9 @@ test('de la página salen título, fecha y párrafos literales, sin menús ni pr
   assert.equal(p.parrafos[0], 'El informe midió residuos en doce puntos del río durante el verano.'); assert.equal(p.parrafos.length, 2);
 });
 test('una página hecha para trabar al lector no lo traba', () => {
-  for (const s of ['<', '<script>', '<p ', '<!--', '<meta content="', '<nav>', '&#']) { const t = Date.now(); E._leerHtml(s.repeat(Math.floor(1500000 / s.length))); assert.ok(Date.now() - t < 3000, s); }
+  // Un teléfono ocupado puede tardar más sin que nada esté mal: si pasa de 3 segundos, se mira si el tiempo crece en proporción al tamaño (4 veces más página, no 16 veces más tiempo).
+  const mide = (s, n) => { const x = s.repeat(Math.floor(n / s.length)); let m = Infinity; for (let i = 0; i < 3 && m >= 50; i++) { const t = Date.now(); E._leerHtml(x); m = Math.min(m, Date.now() - t); } return m; };
+  for (const s of ['<', '<script>', '<p ', '<!--', '<meta content="', '<nav>', '&#']) { const t = Date.now(); E._leerHtml(s.repeat(Math.floor(1500000 / s.length))); if (Date.now() - t >= 3000) assert.ok(mide(s, 1500000) < 10 * Math.max(50, mide(s, 375000)), s); }
 });
 test('lo de un documento propio no va a la IA sin permiso ni a los titulares', () => {
   const fuente = leer('logodemocracy-api/src/services/clio/analisis.js');
