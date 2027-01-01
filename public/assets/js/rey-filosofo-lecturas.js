@@ -198,10 +198,10 @@
         s.items = s.items.concat(d.libros || []);
         var otros = (d.otros || []).filter(function (o) { return nombreLengua(o.lang); });
         grid.innerHTML = s.items.length ? s.items.map(tarjetaLibro).join('')
-          : otros.length ? '<div class="rf-shelf-otros"><p>No lo encontramos en ese idioma, pero sí en otro:</p><p>' + otros.map(function (o) {
+          : otros.length ? '<div style="grid-column:1/-1"><p>No lo encontramos en ese idioma, pero sí en otro:</p><p>' + otros.map(function (o) {
               return '<button type="button" class="rf2-btn" data-no-i18n data-otra="' + esc(o.lang) + '" data-q="' + esc(o.q) + '">' + esc(nombreLengua(o.lang)) + ' (' + Number(o.total) + ')</button>';
             }).join(' ') + '</p><p class="rf-hip-small">Puedes leerlo en ese idioma y preguntarle al Rey Filósofo en el tuyo.</p></div>'
-          : '<p class="rf-hip-small">No encontramos libros con esa búsqueda en ese idioma. Prueba con el apellido del autor o con otra palabra del título.</p>';
+          : '<p class="rf-hip-small" style="grid-column:1/-1">No encontramos libros con esa búsqueda en ese idioma. Prueba con el apellido del autor o con otra palabra del título.</p>';
         if (d.hayMas) {
           masEl.innerHTML = '<button type="button" class="rf2-btn">Ver más libros</button>';
           masEl.querySelector('button').onclick = function () { s.page++; cargarLibros(true); };
