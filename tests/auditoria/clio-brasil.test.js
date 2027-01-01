@@ -1,6 +1,7 @@
 // Clío en Brasil y en portugués: un solo motor, que lee a través del puente. Sin red, sin IA y sin base de datos.
 'use strict';
 const test = require('node:test'), assert = require('node:assert/strict'), path = require('path'), R = path.join(__dirname, '../..'), SV = R + '/logodemocracy-api/src/services/clio/'; require('./_dobles');
+require('../../logodemocracy-api/src/services/clio/enlace').leer = async () => { throw new Error('sin red'); };   // sin red: ninguna prueba abre páginas de verdad
 const Pais = require(SV + 'pais'), Pu = require(SV + 'puente'), S = require(SV + 'semaforo'), Pe = require(SV + 'periodista'), Br = require(SV + 'brasil'), Da = require(SV + 'datosTema'), N = require(R + '/assets/js/clio-puente'), Te = require(R + '/assets/js/clio-temas'), idioma = require(R + '/modules/idiomaIA');
 const en = f => Pais.en('BR', f), conRed = async (f, hacer) => { const antes = global.fetch; global.fetch = f; try { return await hacer(); } finally { global.fetch = antes; } }, J = d => async () => ({ ok: true, status: 200, json: async () => d, text: async () => JSON.stringify(d) });
 const e = (que, cita) => ({ id: 'E1', ini: '2026-11-10', clase: 'prensa', medio: 'folha.uol.com.br', que, cita: cita || que });

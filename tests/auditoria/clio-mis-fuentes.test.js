@@ -2,6 +2,7 @@
 'use strict';
 const test = require('node:test'), assert = require('node:assert/strict'), fs = require('fs'), path = require('path');
 const R = path.join(__dirname, '../..'), S = R + '/logodemocracy-api/src/services/clio/'; require('./_dobles');
+require('../../logodemocracy-api/src/services/clio/enlace').leer = async () => { throw new Error('sin red'); };   // sin red: ninguna prueba abre páginas de verdad
 const Mias = require(S + 'mias'), Lugar = require(S + 'lugar'), Pais = require(S + 'pais'), Pe = require(S + 'periodista'), Su = require(S + 'sudamerica'), { _tokens } = require(S + 'buscador'), leer = f => fs.readFileSync(path.join(R, f), 'utf8'), hoy = '2027-01-01';
 const conRed = async (f, hacer) => { const antes = global.fetch; global.fetch = f; try { return await hacer(); } finally { global.fetch = antes; } }, ok = d => ({ ok: true, status: 200, json: async () => d, text: async () => JSON.stringify(d) });
 const tavily = l => async u => { if (/tavily/.test(u)) return ok({ results: l }); throw new Error('sin red'); }, res = (url, title, content, f) => ({ url, title, content, raw_content: content, published_date: f });

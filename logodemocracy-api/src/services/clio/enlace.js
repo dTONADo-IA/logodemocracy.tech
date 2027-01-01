@@ -140,7 +140,7 @@ function leerHtml(html) {
   cerrar();
   const propios = l.filter(x => x[0]), usar = propios.reduce((n, x) => n + x[1].length, 0) > 400 ? propios : l, vistos = new Set(), parrafos = []; let n = 0;
   for (const [, t] of usar) { if (vistos.has(t) || n + t.length > MAX_TEXTO) continue; vistos.add(t); parrafos.push(t.slice(0, 6000)); n += t.length; }
-  return { titulo: (metas['og:title'] || plano(h1) || plano(titulo)).slice(0, 300), sitio: (metas['og:site_name'] || '').slice(0, 120), descripcion: (metas['og:description'] || metas.description || '').slice(0, 500), fecha: fechaMeta, parrafos };
+  return { titulo: (metas.citation_title || metas['og:title'] || plano(h1) || plano(titulo)).slice(0, 300), sitio: (metas['og:site_name'] || '').slice(0, 120), descripcion: (metas['og:description'] || metas.description || '').slice(0, 500), fecha: fechaMeta, parrafos };
 }
 function decodificar(b, tipo) {
   const m = String(tipo || '').match(/charset=["']?([\w-]+)/i) || b.toString('latin1', 0, 3000).match(/<meta[^>]{0,200}charset=["']?([\w-]+)/i);

@@ -2,6 +2,7 @@
 'use strict';
 const test = require('node:test'), assert = require('node:assert/strict'), fs = require('fs'), path = require('path');
 const R = path.join(__dirname, '../..'), S = R + '/logodemocracy-api/src/services/clio/'; require('./_dobles');
+require('../../logodemocracy-api/src/services/clio/enlace').leer = async () => { throw new Error('sin red'); };   // sin red: ninguna prueba abre páginas de verdad
 const Pq = require(R + '/assets/js/clio-paquetes'), Pais = require(S + 'pais'), Pe = require(S + 'periodista'), Pr = require(S + 'prensa'), Da = require(S + 'datosTema'), Te = require(R + '/assets/js/clio-temas'), leer = f => fs.readFileSync(path.join(R, f), 'utf8');
 const conRed = async (f, hacer) => { const antes = global.fetch; global.fetch = f; try { return await hacer(); } finally { global.fetch = antes; } };
 

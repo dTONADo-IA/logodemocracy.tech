@@ -64,7 +64,7 @@ const POR_ESTUDIO = 'Estudia el problema con método, no solo este caso. Ayuda a
 const POR_UNIVERSIDAD = 'Es una noticia publicada por una universidad, no un estudio. Puede llevarte a quien investigó.', POR_CENTRO = 'Es una noticia o una opinión de un centro de estudios, no un estudio. ';
 // Una universidad también publica noticias, entrevistas y opiniones. Solo es un estudio si muestra una investigación.
 const ES_ESTUDIO = /doi\.org|issn|(?<!\p{L})(metodolog[ií]a|abstract|tesis|memoria para optar|tomaron muestras|muestras (de|tomadas)|se (midi|analiz)\p{L}+|(estudio|investigaci[oó]n|art[ií]culo) (\p{L}+ ){0,3}(publicad|realizad|revel|midi|mostr|concluy|determin|encontr))/iu;
-const esEstudio = (url, t) => /\/\/(repositorio|revistas|bibliotecadigital|tesis|www\.scielo|scielo|oa)\./i.test(url) || (!/\/\/(www\.)?(radio|diario|noticias)\./i.test(url) && ES_ESTUDIO.test(Puente.es(String(t).slice(0, 12000))));
+const esEstudio = (url, t) => /\/\/(repositorio|revistas|bibliotecadigital|tesis|www\.scielo|scielo|oa|pubmed|(www\.|pmc\.)?ncbi)\./i.test(url) || (!/\/\/(www\.)?(radio|diario|noticias)\./i.test(url) && ES_ESTUDIO.test(Puente.es(String(t).slice(0, 12000))));
 const POR_PRENSA = 'La prensa cuenta qué pasó y a quién nombrar. Es la pista, no la prueba.';
 // Las fuentes del país que se investiga. Sin país en la solicitud, las de Chile.
 const Paquetes = require('../../../../assets/js/clio-paquetes'), Pais = require('./pais'), paquete = Pais.actual, oficialesDe = () => (paquete() || {}).oficiales || OFICIALES, estudiosDe = () => (paquete() || {}).estudios || ESTUDIOS, mediosDe = () => prensa.medios();
@@ -150,7 +150,7 @@ const mesDe = hoy => MES.slice(0, +hoy.slice(5, 7)).join('|');
 function anioSeguro(titulo, url, texto, hoy) {
   const y = +hoy.slice(0, 4), val = a => +a >= 1985 && +a <= y, cab = [...(titulo + ' ' + String(url).replace(/%20|[_-]/g, ' ')).matchAll(/(?<!\d)((?:19|20)\d\d)(?!\d)/g)].map(m => m[1]).filter(a => val(a) && +a < y).sort().pop();
   // El día de hoy escrito tal cual suele ser el reloj del sitio.
-  const s = plano(Puente.es(String(texto).slice(0, 2500))).replace(new RegExp('(?<!\\d)0?' + +hoy.slice(8, 10) + '( de)? ' + MES[+hoy.slice(5, 7) - 1] + '( de| del)? ' + y, 'g'), ' '), l = [...s.matchAll(/(?<![\d.,])((?:19|20)\d\d)(?![\d]|[.,]\d)/g)].filter(m => { const a = m[1], antes = s.slice(Math.max(0, m.index - 26), m.index); return val(a) && !/(hasta|para|hacia|al|horizonte|meta|plan|agenda)( el)?( ano)? $/.test(antes) && (+a < y || new RegExp('(' + mesDe(hoy) + ')( de| del)? $').test(antes)); }).map(m => m[1]).sort();
+  const s = plano(Puente.es(String(texto).slice(0, 2500))).replace(/(©|\(c\)|copyright|derechos reservados)[^\n]{0,30}?(19|20)\d\d/gi, ' ').replace(new RegExp('(?<!\\d)0?' + +hoy.slice(8, 10) + '( de)? ' + MES[+hoy.slice(5, 7) - 1] + '( de| del)? ' + y, 'g'), ' '), l = [...s.matchAll(/(?<![\d.,])((?:19|20)\d\d)(?![\d]|[.,]\d)/g)].filter(m => { const a = m[1], antes = s.slice(Math.max(0, m.index - 26), m.index); return val(a) && !/(hasta|para|hacia|al|horizonte|meta|plan|agenda)( el)?( ano)? $/.test(antes) && (+a < y || new RegExp('(' + mesDe(hoy) + ')( de| del)? $').test(antes)); }).map(m => m[1]).sort();
   return l.pop() || cab || null;
 }
 const conPlazo = (p, ms) => { let t; return Promise.race([p, new Promise((_, no) => { t = setTimeout(() => no(new Error('plazo')), ms); })]).finally(() => clearTimeout(t)); };
@@ -233,7 +233,7 @@ const SIN_TITULO = /^https?:|se entonan|^concep\b|(?<!\d)\d{5,}\s+\d{5,}|^(bueno
 const HABLADO = /(?<!\p{L})(miren|ustedes|usted|tenemos|vamos a|les (digo|cuento)|muchas gracias|señor(a|es)? president|nos acompa|en especial al|al personal de|agradec\p{L}*)(?!\p{L})/iu;
 // Lo que agregan los sitios: el nombre del portal, un campo vacío o el título entero en mayúsculas.
 function pulir(titulo) {
-  let t = limpio(titulo, 260).replace(/^\[pdf\]\s*/i, '').replace(/^saber ucv:\s*/i, '').replace(/\s*\.{3}$/, '…').replace(/^dict[aá]menes - n[uú]mero dictamen: (\S+) - /i, 'Dictamen $1: ').replace(/^auditor[ií]a - n[uú]mero: undefined - /i, '').replace(/\s+[-|–]\s+(www\.[\w.]+|diario y radio universidad (de )?chile|contralor[ií]a general de la rep[uú]blica)$/i, '');
+  let t = limpio(titulo, 260).replace(/^\[pdf\]\s*/i, '').replace(/^(.{24,}?)\1.*$/, '$1').replace(/^saber ucv:\s*/i, '').replace(/\s*\.{3}$/, '…').replace(/^dict[aá]menes - n[uú]mero dictamen: (\S+) - /i, 'Dictamen $1: ').replace(/^auditor[ií]a - n[uú]mero: undefined - /i, '').replace(/\s+[-|–]\s+(www\.[\w.]+|diario y radio universidad (de )?chile|contralor[ií]a general de la rep[uú]blica)$/i, '');
   if (t.length > 24 && t === t.toUpperCase()) { t = t.toLowerCase().replace(/\bn[°º] ?/g, 'N° '); t = t[0].toUpperCase() + t.slice(1); }
   return limpio(t, 220);
 }
@@ -245,7 +245,7 @@ function deLaCamara(url, texto) {
 const POR_PEDIDO = 'Lo escribió quien hizo la solicitud. La Cámara la tramita, no comprueba lo que dice.';
 const conNombres = t => t.replace(/(?<!\p{L})(cenabast|chile|fonasa|codelco)(?!\p{L})/giu, x => x[0].toUpperCase() + x.slice(1).toLowerCase()).replace(/(?<!\p{L})(sma|dga|seia|sea|minsal|minvu|cne|sec)(?!\p{L})/giu, x => (x === 'sea' ? x : x.toUpperCase()));
 function tituloDe(titulo, url, texto, clave, medio) {
-  const cam = deLaCamara(url, texto); if (cam) return cam; const t = pulir(titulo); if (t.length > 18 && junto(t) !== junto(medio) && !SIN_TITULO.test(t) && !(t === t.toUpperCase() && t.split(' ').length < 6)) return t;
+  const cam = deLaCamara(url, texto); if (cam) return cam; const t = pulir(titulo); if (t.length > 18 && junto(t).replace(/ (de|del|la|el|los|y) /g, ' ').replace(/ (de|del|la|el|los|y) /g, ' ') !== junto(medio).replace(/ (de|del|la|el|los|y) /g, ' ').replace(/ (de|del|la|el|los|y) /g, ' ') && !SIN_TITULO.test(t) && !(t === t.toUpperCase() && t.split(' ').length < 6)) return t;
   let a = ''; try { a = decodeURIComponent(new URL(url).pathname.split('/').pop() || ''); } catch (e) { /* dirección rara */ }
   a = a.replace(/\.(pdf|docx?|aspx|html?)$/i, '').replace(/^(tp|doc|cp|dt|informe)?[-_ ]*\d+[-_ ]+/i, '').replace(/[-_+]+/g, ' ').replace(/\s+(vf?|final|v?\d+)$/i, '').trim();
   // El título de un informe suele venir en mayúsculas al comienzo.
@@ -255,9 +255,13 @@ function tituloDe(titulo, url, texto, clave, medio) {
   const f = Entrevista.oraciones(texto).find(x => toca(x, clave) && /^(el|este|la|esta) (presente )?(estudio|informe|documento|investigaci[oó]n|trabajo|art[ií]culo)/i.test(x)) || Entrevista.oraciones(texto).find(x => toca(x, clave) && /^\p{Lu}/u.test(x) && !/^(para ello|as[ií]|adem[aá]s|sin embargo|por (lo tanto|otro|ello|eso)|en (este|ese|tal)|lo anterior|dich|est[aeo]s?\b|tal(es)? |de (este|esta) |con ello|asimismo|cabe|finalmente|luego)/i.test(x) && !HABLADO.test(x) && !/^(materia|mat|ant|ref)\b|^letra |glosa|^[\d“"«]|<\/?[a-z]/i.test(x)) ; const sobre = clave.filter(k => !/^(falt|problem|zona|sector|cris|situac)/.test(k)); if (!f && toca(texto, clave)) return `Documento de ${medio} sobre ${(sobre.length ? sobre : clave).slice(0, 3).map(k => (String(texto).match(new RegExp('(?<!\\p{L})' + k.slice(0, 5) + '\\p{L}*', 'iu')) || [''])[0].toLowerCase()).filter((x, i, z) => x && z.indexOf(x) === i).join(' y ')}`; return f ? limpio(`Documento de ${medio}: ${corta(f.replace(/^.{0,110}?\b(Resumen|Abstract)\b:?\s+/, ''), 150)}`, 220) : '';
 }
 // Investigación es quien midió o analizó ESTE problema. Una noticia que republica una organización, o las actas de un congreso de otra cosa, no lo es.
-const enBrasil = () => (paquete() || {}).lengua === 'pt';
+const enBrasil = () => (paquete() || {}).lengua === 'pt', enIngles = () => (paquete() || {}).lengua === 'en';
+// Las palabras de la búsqueda van en el idioma de las fuentes, parte por parte: la pregunta puede venir en un idioma y las palabras de Clío en otro.
+const enSuLengua = (partes, n) => { const l = partes.filter(Boolean); return enBrasil() ? palabras(Puente.alPortugues(l.join(' ')), 14) : enIngles() ? palabras(l.map(x => Puente.alIngles(x)).join(' '), 14) : palabras(l.join(' '), n); };
 const NO_INVESTIGA = /^\[|congreso .{0,40}(de|pediatr)|^res[uú]menes|^acta(s)? |^programa|seminario|^noticia/i;
-async function buscar(b, { permitir = async () => true, hoy = new Date().toISOString().slice(0, 10) } = {}) {
+async function buscar(b0, { permitir = async () => true, hoy = new Date().toISOString().slice(0, 10) } = {}) {
+  // En un país de habla inglesa se busca y se filtra con las palabras de allá, aunque la pregunta venga en español.
+  const b = enIngles() && !Puente.ingles(String(b0.pregunta || '')) ? { ...b0, pregunta: Puente.alIngles(limpio(b0.pregunta, 300)), caso: Puente.alIngles(limpio(b0.caso, 90)), temas: Array.isArray(b0.temas) && b0.temas.length ? b0.temas : Temas.reconocer(String(b0.pregunta || '')) } : b0;
   let P = planDe(b); if (!P) throw mal('Esa búsqueda no existe.');
   const caso = limpio(b.caso, 90), pregunta = limpio(b.pregunta, 300), empresa = limpio((Array.isArray(b.empresas) ? b.empresas : [])[0], 60), pedido = limpio(b.pedido, 200); if (pregunta.length < 5) throw mal('Falta tu inquietud.');
   if (b.tipo === 'pedido' && pedido.length < 4) throw mal('Escribe qué quieres que busque.');
@@ -265,8 +269,8 @@ async function buscar(b, { permitir = async () => true, hoy = new Date().toISOSt
   const tope = permitir; permitir = async () => Mias.propia() || tope();   // con su propia clave de búsqueda, no gasta la de todos
   if (!await permitir()) throw Object.assign(new Error('Se agotaron las búsquedas de este mes. Vuelven el día 1.'), { status: 429 });
   const deLey = b.puzzle === 'ley' && !!caso, clave = claveDe(deLey ? caso : pregunta), comuna = paquete() ? '' : comunaDe(pregunta + ' . ' + caso), nucleo = !caso ? pregunta : deLey || toca(caso, clave) ? caso : caso + ' ' + pregunta, k = b.claves && typeof b.claves === 'object' ? b.claves : {}, c = { caso: nucleo, empresa: empresa || limpio(k.empresa, 60), faena: limpio(k.faena, 60), lugar: limpio(k.lugar, 60), organismo: limpio(k.organismo, 80), materias: (Array.isArray(k.materias) ? k.materias : []).slice(0, 3).map(x => limpio(x, 30)).join(' ') };
-  const q0 = palabras((P.arma ? P.arma(c) : [contiene(nucleo, empresa) ? '' : empresa, b.tipo === 'pedido' ? pedido : '', nucleo, P.cola]).filter(Boolean).join(' '), 18), tema = [pregunta, caso, c.empresa, c.faena, c.lugar, c.materias, pedido].join(' '), nombres = propios([c.lugar, c.faena, c.empresa, b.claves ? '' : caso.replace(/^\S+\s*/, '')]), raices = [...new Set(_tokens(pregunta + ' ' + caso))];
-  const q = enBrasil() ? palabras(Puente.alPortugues(q0), 14) : q0;
+  const partes0 = P.arma ? P.arma(c) : [contiene(nucleo, empresa) ? '' : empresa, b.tipo === 'pedido' ? pedido : '', nucleo, P.cola], tema = [pregunta, caso, c.empresa, c.faena, c.lugar, c.materias, pedido].join(' '), nombres = propios([c.lugar, c.faena, c.empresa, b.claves ? '' : caso.replace(/^\S+\s*/, '')]), raices = [...new Set(_tokens(pregunta + ' ' + caso))];
+  const q = enSuLengua(paquete() && !enIngles() ? [palabras(partes0.filter(Boolean).join(' '), 18)] : partes0, 18);
   // La historia de una ley puede tener años: la prensa de los últimos meses casi nunca la cuenta.
   if (b.tipo === 'prensa' && b.puzzle === 'ley') P = { ...P, atras: 3000, arma: c => ['proyecto de ley', c.caso, 'Senado Cámara votación rechazo apoyo'] };
   const alDelINE = b.tipo === 'sitio' && String(b.sitio) === 'estadisticas', pide = pregunta + ' ' + caso, enINE = paquete() ? '' : alINE(pide);
@@ -296,8 +300,10 @@ async function buscar(b, { permitir = async () => true, hoy = new Date().toISOSt
     if (fuera && f.clase === 'oficial') { const j = fechaDeNorma(fecha, (pag && pag.titulo) || a.title, hoy) || fechaDeNorma(fecha, a.title, hoy); if (j) ({ fecha, anio } = j); norma = !!anioDeNorma(((pag && pag.titulo) || '') + ' . ' + a.title); }
     const titulo = bol ? bol.titulo : tituloDe((pag && pag.titulo) || a.title, a.url, texto, clave, f.medio), veces = nombres.reduce((n, x) => n + junto(texto).split(x).length - 1, 0), junta = t => { const w = new Set(_tokens(t)); return raices.filter(x => w.has(x)).length; }, nombra = nombres.length ? nombres.some(x => junto(titulo).includes(x)) : junta(titulo) >= Math.min(2, raices.length);
     // Un estudio habla del problema y no siempre nombra el caso.
-    if (!titulo || otroLugar(titulo, texto, comuna) || (f.clase !== 'prensa' && otroPais(titulo, pide))) return null;
+    if (!titulo || otroLugar(titulo, texto, comuna) || (f.clase !== 'prensa' && !enIngles() && otroPais(titulo, pide))) return null;
     if (fuera && Lugar.ajena({ titulo: a.title + ' . ' + titulo, texto: completo, pregunta: pide, pais: paquete().id, comparte: deVarios(a.url) || !!f.tuya, lugares: nombres })) return null;
+    // Una nota sobre otra cosa que nombra el caso al pasar: ni el título ni el comienzo hablan de él.
+    if (fuera && f.clase !== 'estudio' && f.clase !== 'ong' && toca(titulo, clave) === 0 && toca(completo.slice(0, 1200), clave) < alcanza(clave)) return null;
     if (fuera && acc && !Lugar.nombraAccidente(a.title + ' . ' + titulo + ' . ' + completo, acc)) return null;
     // Sin nombrar el caso, tiene que hablar de lo que preguntó la persona.
     if (!nombra && toca(titulo + ' ' + texto + ademas, clave) < alcanza(clave)) return null; if (f.clase === 'prensa' && b.tipo === 'prensa' && toca(titulo + ' ' + texto, clave) < alcanza(clave)) return null;
@@ -312,7 +318,7 @@ async function buscar(b, { permitir = async () => true, hoy = new Date().toISOSt
   }));
   return leidos.filter(d => d && d.fecha && d.texto.length > 80 && d.fecha <= hoy);
   };
-  const otra = async (q, d, admite) => { try { return await permitir() ? await ronda(enBrasil() ? palabras(Puente.alPortugues(q.filter(Boolean).join(' ')), 14) : palabras(q.filter(Boolean).join(' '), 16), d, admite, true) : []; } catch (e) { return []; } };
+  const otra = async (q, d, admite) => { try { return await permitir() ? await ronda(enSuLengua(q, 16), d, admite, true) : []; } catch (e) { return []; } };
   let docs;
   if (P.medios === 'propios') {
     // Las fuentes oficiales se buscan solas: junto a la prensa, que publica mucho más, casi no aparecían. Si no traen nada, se pregunta por el problema en general.
@@ -320,6 +326,7 @@ async function buscar(b, { permitir = async () => true, hoy = new Date().toISOSt
     docs = await ronda(alDelINE && enINE ? palabras(enINE + ' boletín estadístico ' + hoy.slice(0, 4), 16) : q, P.sitios, /oficial/); if (!docs.length) docs = await otra([c.organismo, b.tipo === 'sitio' ? nucleo : pregunta], P.sitios, /oficial/);
     if (fuera) { const v = +hoy.slice(0, 4) - 6, viejas = docs, nuevas = d => +d.fecha.slice(0, 4) >= v && !VAGO.test(d.titulo); if (viejas.filter(nuevas).length < 2) { P = { ...P, atras: 2190 }; docs = docs.concat(await otra([nucleo, hoy.slice(0, 4)], P.sitios, /oficial/)); } docs = vigentes(docs, hoy); }
     if (enBrasil() && b.tipo === 'base') docs = (await require('./brasil').registros({ q: nucleo, puzzle: b.puzzle, clave, hoy })).concat(docs);
+    else if (enIngles() && b.tipo === 'base') docs = (await require('./anglo').registros(paquete().id, { q: nucleo, puzzle: b.puzzle, clave, hoy })).concat(docs);
     else if (fuera && b.tipo === 'base') docs = (await require('./sudamerica').registros(paquete().id, { q: nucleo, puzzle: b.puzzle, clave, hoy })).concat(docs);
     docs = docs.concat(await dePrensa); if (!docs.length && b.puzzle === 'ley') docs = await otra([c.caso, 'proyecto de ley a favor en contra'], mediosDe(), /prensa/);
   } else {
@@ -641,4 +648,11 @@ function registros(b, fuente = require('./sanciones')) {
   const suya = s => (faena && contiene(s.unidad, faena) ? 1 : 0);
   return { sanciones: grupos.sort((a, c) => suya(c) - suya(a) || c.fecha.localeCompare(a.fecha)).map(({ mayor, ...s }) => ({ ...s, misma: !!suya(s) })).slice(0, 3) };
 }
-module.exports = { repaso, _vinculo: vinculo, mesa, _cruce: Cruce, _boletinINE: boletinINE, _alINE: alINE, _delINE: delINE, _fraseINE: fraseINE, _otroPais: otroPais, _limpiaCita: limpiaCita, _cuando: cuando, _dia: dia,  buscar, noticias, paso, registros, PASOS: Object.keys(PASOS), OFICIALES, ESTUDIOS, PUZZLES, _fuenteDe: fuenteDe, _pasajes: pasajes, _fechaDeTexto: fechaDeTexto, _anioDeTexto: anioDeTexto, _fraseDe: fraseDe, _esEstudio: esEstudio, _propios: propios, _ajenos: ajenos, _origen: origen, _eventosDe: eventosDe, _claveDe: claveDe, _tituloDe: tituloDe, _toca: toca, _leerEntender: leerEntender, _leerClasificar: leerClasificar, _leerRedactar: leerRedactar, _leerDestacar: leerDestacar, _otroLugar: otroLugar, _inventario: inventario, SITIOS, _ajustarFecha: ajustarFecha, _fechaDeNorma: fechaDeNorma, _vigentes: vigentes, _pulir: pulir, _deLaCamara: deLaCamara, _comunaDe: comunaDe,  };
+/* Leer una pieza en el idioma de la persona. Es una ayuda para entender: lo que se cita y se comprueba sigue siendo el original. */
+async function traducir(b) {
+  const l = (Array.isArray(b.textos) ? b.textos : []).slice(0, 3).map(t => limpio(t, 900)).filter(t => t.length > 3); if (!l.length) throw mal('Falta el texto.');
+  const id = idiomaIA.idioma(), a = id === 'es' ? 'español' : idiomaIA.IDIOMAS[id], cifras = t => (String(t).match(/\d+/g) || []).join('').split('').sort().join('');
+  return pedirJSON({ tarea: 'simple', etapa: 'clio_traducir', maxTokens: 1400, ms: 15000, hasta: Date.now() + 30000, leer: j => { const r = (Array.isArray(j.textos) ? j.textos : []).map(t => limpio(t, 1400)); return r.length === l.length && r.every((t, i) => t.length > 1 && t.length < l[i].length * 3 + 60 && cifras(t) === cifras(l[i])) ? { textos: r } : null; },
+    mensajes: [{ role: 'system', content: `Traduce cada texto al idioma ${a}. Traduce fielmente: no resumas, no agregues, no quites dudas ni palabras como «presunto». Copia los números con cifras, sin convertirlos ni redondearlos, y deja igual los nombres propios. Responde solo JSON: {"textos":["..."]}, con la misma cantidad de textos y en el mismo orden.` + AJENO }, { role: 'user', content: JSON.stringify({ textos: l }) }] });
+}
+module.exports = { traducir, repaso, _vinculo: vinculo, mesa, _cruce: Cruce, _boletinINE: boletinINE, _alINE: alINE, _delINE: delINE, _fraseINE: fraseINE, _otroPais: otroPais, _limpiaCita: limpiaCita, _cuando: cuando, _dia: dia,  buscar, noticias, paso, registros, PASOS: Object.keys(PASOS), OFICIALES, ESTUDIOS, PUZZLES, _fuenteDe: fuenteDe, _pasajes: pasajes, _fechaDeTexto: fechaDeTexto, _anioDeTexto: anioDeTexto, _fraseDe: fraseDe, _esEstudio: esEstudio, _propios: propios, _ajenos: ajenos, _origen: origen, _eventosDe: eventosDe, _claveDe: claveDe, _tituloDe: tituloDe, _toca: toca, _leerEntender: leerEntender, _leerClasificar: leerClasificar, _leerRedactar: leerRedactar, _leerDestacar: leerDestacar, _otroLugar: otroLugar, _inventario: inventario, SITIOS, _ajustarFecha: ajustarFecha, _fechaDeNorma: fechaDeNorma, _vigentes: vigentes, _pulir: pulir, _deLaCamara: deLaCamara, _comunaDe: comunaDe,  };

@@ -7,8 +7,11 @@
 'use strict';
 const { AsyncLocalStorage } = require('async_hooks'), Pais = require('./pais'), idiomaIA = require('../../../../modules/idiomaIA'), Nucleo = require('../../../../assets/js/clio-puente'), dentro = new AsyncLocalStorage();
 const plano = s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''), FRASE = /[^.!?\n]+(?:[.!?\n]+|$)/g;
-const lengua = () => ((Pais.actual() || {}).lengua === 'pt' || idiomaIA.idioma() === 'pt') && !dentro.getStore(), activo = () => lengua(), enPortugues = () => idiomaIA.idioma() === 'pt';
-const pasa = t => Nucleo.pasa(t, true), es = t => (typeof t === 'string' && lengua() ? pasa(t).es : t);
+// Qué idiomas pueden venir en esta solicitud: el de las fuentes del país y el que usa la persona. En español no hay nada que hacer.
+const idiomas = () => { const l = [(Pais.actual() || {}).lengua, idiomaIA.idioma()]; return (l.includes('pt') ? 'pt' : '') + (l.includes('en') ? (l.includes('pt') ? ' en' : 'en') : ''); };
+const lengua = () => (dentro.getStore() ? '' : idiomas()), activo = () => !!lengua(), enPortugues = () => idiomaIA.idioma() === 'pt', enIngles = () => idiomaIA.idioma() === 'en';
+const pasa = t => Nucleo.pasa(t, idiomas() || true), es = t => (typeof t === 'string' && lengua() ? pasa(t).es : t);
+Nucleo.mesPrimero = () => (Pais.actual() || {}).id === 'US';
 Nucleo.ambiente = () => lengua();
 
 /* ---------- el camino de vuelta ---------- */
@@ -34,4 +37,4 @@ function revisa(f) {
 }
 // Para una expresión regular del motor que se usa suelta.
 const regla = r => ({ test: t => r.test(es(t)), source: r.source, flags: r.flags });
-module.exports = { es, enPortugues, revisa, regla, activo, portugues: Nucleo.portugues, alPortugues: Nucleo.alPortugues, _pasa: pasa, _vuelve: vuelve };
+module.exports = { es, enPortugues, enIngles, revisa, regla, activo, portugues: Nucleo.portugues, alPortugues: Nucleo.alPortugues, ingles: Nucleo.ingles, alIngles: Nucleo.alIngles, _pasa: pasa, _vuelve: vuelve };

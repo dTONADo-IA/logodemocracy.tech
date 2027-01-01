@@ -2,6 +2,7 @@
 'use strict';
 const test = require('node:test'), assert = require('node:assert/strict'), fs = require('fs'), path = require('path');
 const R = path.join(__dirname, '../..'), S = R + '/logodemocracy-api/src/services/clio/'; require('./_dobles');
+require('../../logodemocracy-api/src/services/clio/enlace').leer = async () => { throw new Error('sin red'); };   // sin red: ninguna prueba abre páginas de verdad
 const Pq = require(R + '/assets/js/clio-paquetes'), Pais = require(S + 'pais'), Pe = require(S + 'periodista'), Da = require(S + 'datosTema'), Su = require(S + 'sudamerica'), { _tokens } = require(S + 'buscador'), leer = f => fs.readFileSync(path.join(R, f), 'utf8');
 const conRed = async (f, hacer) => { const antes = global.fetch; global.fetch = f; try { return await hacer(); } finally { global.fetch = antes; } }, hoy = '2027-01-01', clave = q => [...new Set(_tokens(q))], ok = d => ({ ok: true, status: 200, json: async () => d, text: async () => JSON.stringify(d) });
 
@@ -12,7 +13,7 @@ test('los seis países están, con su nombre y su aviso de lo que falta', () => 
   const h = leer('pages/clio.html'); assert.ok(h.indexOf('clio-paquetes-sur.js') > 0 && h.indexOf('clio-paquetes-sur.js') < h.indexOf('clio-paquetes.js')); assert.equal(leer('assets/js/clio-paquetes-sur.js'), leer('public/assets/js/clio-paquetes-sur.js'));
 });
 test('en el navegador se suman igual que en el servidor', () => {
-  const vm = require('vm'), w = {}; w.window = w; vm.createContext(w); vm.runInContext(leer('assets/js/clio-paquetes-sur.js'), w); vm.runInContext(leer('assets/js/clio-paquetes.js'), w); assert.deepEqual([...w.ClioPaquetes.IDS], Pq.IDS); assert.equal(Pq.IDS.length, 10);
+  const vm = require('vm'), w = {}; w.window = w; vm.createContext(w); vm.runInContext(leer('assets/js/clio-paquetes-sur.js'), w); vm.runInContext(leer('assets/js/clio-paquetes-en.js'), w); vm.runInContext(leer('assets/js/clio-paquetes.js'), w); assert.deepEqual([...w.ClioPaquetes.IDS], Pq.IDS); assert.equal(Pq.IDS.length, 13);
 });
 test('infobae y los diarios regionales cuentan solo su país', () => {
   const c = (p, u) => { const x = Pq.de(p); return !x.fuera.test(u); }; assert.ok(c('PE', 'https://www.infobae.com/peru/2026/a')); assert.ok(!c('PE', 'https://www.infobae.com/colombia/2026/a')); assert.ok(!c('CO', 'https://www.infobae.com/peru/2026/a')); assert.ok(c('VE', 'https://www.infobae.com/venezuela/2026/a')); assert.ok(!c('PE', 'https://elcomercio.pe/mundo/actualidad/a')); assert.ok(c('EC', 'https://www.elcomercio.com/actualidad/ecuador/a'));

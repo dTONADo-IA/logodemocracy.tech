@@ -132,7 +132,7 @@
     pedir: { ley: 'Ley de Acceso a la Información', plazo: 'los organismos tienen 20 días para responder, y pueden pedir 10 más', sitio: 'https://falabr.cgu.gov.br/web/home', nombre: 'Fala.BR' }
   };
   // Los países que se sumaron en 2027 viven en clio-paquetes-sur.js.
-  var SUR = typeof module !== 'undefined' && module.exports ? require('./clio-paquetes-sur') : g.ClioPaquetesSur || {}, LISTA = { AR: AR, ES: ES, BR: BR }; Object.keys(SUR).forEach(function (k) { LISTA[k] = SUR[k]; });
+  var SUR = typeof module !== 'undefined' && module.exports ? require('./clio-paquetes-sur') : g.ClioPaquetesSur || {}, EN = typeof module !== 'undefined' && module.exports ? require('./clio-paquetes-en') : g.ClioPaquetesEn || {}, LISTA = { AR: AR, ES: ES, BR: BR }; [SUR, EN].forEach(function (x) { Object.keys(x).forEach(function (k) { LISTA[k] = x[k]; }); });
   function de(p) { return Object.prototype.hasOwnProperty.call(LISTA, String(p)) ? LISTA[p] : null; }
   // La investigación rápida lleva el país al final de su pregunta: «la inflación (Argentina)». Así no se mezcla con la misma pregunta hecha en Chile.
   function enTexto(q) { var m = String(q || '').match(/\s\(([^()]{4,20})\)\s*$/); return m ? Object.keys(LISTA).filter(function (k) { return LISTA[k].nombre === m[1]; })[0] || '' : ''; }

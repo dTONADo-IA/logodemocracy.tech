@@ -11,7 +11,7 @@
     'GA GM GE GH GD GR GT GN GQ GW GY HT HN HU IN ID IQ IR IE IS MH SB IL IT JM JP JO KZ KE KG KI KW LA LS LV LB LR LY LI LT LU MK MG MY MW MV ML MT MA MU MR MX FM MD MC MN ME MZ MM NA NR NP NI NE NG NO NZ OM NL ' +
     'PK PW PA PG PY PE PL PT GB SY CF CZ CG CD DO RO RW RU WS KN SM VC LC ST SN RS SC SL SG SO LK ZA SD SS SE CH SR TH TZ TJ TL TG TO TT TN TM TR TV UA UG UY UZ VU VE VN YE DJ ZM ZW SZ VA PS XK TW').split(' ');
   // Los países conectados a Clío, por continente y región. Un país nuevo se agrega aquí y en su paquete de fuentes.
-  var LUGARES = [['america', 'América', [['sur', 'América del Sur', ['AR', 'BR', 'CL', 'CO', 'EC', 'PY', 'PE', 'UY', 'VE']], ['caribe', 'Centroamérica y el Caribe', ['DO']]]], ['europa', 'Europa', [['eurosur', 'Europa del Sur', ['ES']]]]];
+  var LUGARES = [['america', 'América', [['norte', 'América del Norte', ['US']], ['sur', 'América del Sur', ['AR', 'BR', 'CL', 'CO', 'EC', 'PY', 'PE', 'UY', 'VE']], ['caribe', 'Centroamérica y el Caribe', ['DO']]]], ['europa', 'Europa', [['euronorte', 'Europa del Norte', ['GB']], ['eurosur', 'Europa del Sur', ['ES']]]], ['oceania', 'Oceanía', [['anz', 'Australia y Nueva Zelanda', ['AU']]]]];
   function valido(p) { return CODIGOS.indexOf(p) >= 0; }
   function nombre(p, idioma) {
     try { return new Intl.DisplayNames([idioma || 'es', 'es'], { type: 'region' }).of(p) || p; } catch (e) { return p; }

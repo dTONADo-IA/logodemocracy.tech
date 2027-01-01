@@ -47,5 +47,5 @@ test('las fuentes: la página sale de las listas que usa Clío, y los totales ta
   for (const i of Fu.IDS) { const x = i === 'CL' ? { oficiales: Pe.OFICIALES, estudios: Pe.ESTUDIOS } : Pq.de(i); for (const d of [...Object.keys(x.oficiales), ...Object.keys(x.estudios), ...(x.prensa || [])]) assert.ok([...Fu.F[i].oficiales, ...Fu.F[i].estudios, ...Fu.F[i].ong, ...Fu.F[i].prensa].some(y => y[1] === d), i + d); assert.ok(h.includes(`id="f-${i.toLowerCase()}"`)); }
   // Solo figura «en vivo» lo que respondió desde el sitio: Ecuador y los proyectos de Perú siguen sin comprobar.
   assert.doesNotMatch(JSON.stringify([Fu.F.EC.vivo, Fu.F.PE.vivo, Fu.F.DO.vivo, Fu.F.VE.vivo]), /Contratos|Proyectos/); assert.match(h, /Más fuentes no es mejor país/); assert.doesNotMatch(h, /undefined|gmail/);
-  const q = new Set(JSON.parse(leer('tools/i18n/fuentes/clio.json'))); assert.deepEqual(Fu.textos().filter(t => !q.has(t)), []); assert.match(leer('public/sitemap.xml'), /clio-fuentes/); assert.equal(L.LUGARES.length, 2);
+  const q = new Set(JSON.parse(leer('tools/i18n/fuentes/clio.json'))); assert.deepEqual(Fu.textos().filter(t => !q.has(t)), []); assert.match(leer('public/sitemap.xml'), /clio-fuentes/); assert.equal(L.LUGARES.length, 3);
 });

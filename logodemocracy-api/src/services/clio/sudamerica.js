@@ -62,9 +62,12 @@ async function guardada(k, pedirla) { const m = listas.get(k); if (m && Date.now
 const corto = t => (t.length > 130 ? t.slice(0, 128).replace(/\s+\S*$/, '') + '…' : t.replace(/\.$/, ''));
 const proyecto = ({ num, que, url, medio, f }) => doc({ titulo: di(`Proyecto de ley presentado en el Congreso (${num}): ${corto(que)}`, `Projeto de lei apresentado no Congresso (${num}): ${corto(que)}`), url, medio, clase: 'oficial', porque: di('Es lo que se presentó, no lo que se aprobó.', 'É o que foi apresentado, não o que foi aprovado.'), fecha: f, texto: que, frase: que });
 const mejores = (l, clave) => l.filter(o => o.f && o.que && o.n >= Math.max(pide(clave), Math.min(2, clave.length))).sort((a, b) => b.n - a.n || b.f.localeCompare(a.f)).slice(0, 2);
+const PAGINAS_PE = [{ pageSize: 1000, rowStart: 0 }, { first: 0, rows: 100 }, { page: 0, size: 100 }, { pagina: 1, tamanio: 100 }];
 async function peru({ clave, hoy }) {
   const per = hoy >= '2026-07-27' ? 2026 : 2021, l = await guardada('PE' + per, async () => {
-    const r = await fetch('https://api.congreso.gob.pe/spley-portal-service/proyecto-ley/lista-con-filtro', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'User-Agent': 'LogoDemocracy-Clio/1.0' }, body: JSON.stringify({ perParId: per, first: 0, rows: 3000 }), signal: AbortSignal.timeout(15000) });
+    // El 1 de enero de 2027 respondió «Paginación no válida» a una página grande: se prueba de a poco hasta que acepte una forma.
+    const una = pag => fetch('https://api.congreso.gob.pe/spley-portal-service/proyecto-ley/lista-con-filtro', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'User-Agent': 'LogoDemocracy-Clio/1.0' }, body: JSON.stringify({ perParId: per, ...pag }), signal: AbortSignal.timeout(9000) });
+    let r = { ok: false, status: 0 }; for (const pag of PAGINAS_PE) { r = await una(pag); if (r.ok) break; }
     if (!r.ok) throw new Error(String(r.status)); const j = await r.json(), p = j && j.data && j.data.proyectos; return Array.isArray(p) ? p.map(x => x && ({ num: limpio(x.proyectoLey, 30), n: +x.pleyNum, f: String(x.fecPresentacion || '').slice(0, 10), t: limpio(x.titulo, 420) })).filter(x => x && x.num && Number.isInteger(x.n) && x.t) : [];
   });
   // Desde el 27 de julio de 2026 hay dos cámaras, y cada una numera los suyos.
@@ -82,4 +85,4 @@ const nombreFrase = t => { t = limpio(t, 420).replace(/^["“'\s]+|["”'\s]+$/g
 const conLeyes = (a, b) => async x => { const r = await Promise.allSettled([a(x), b(x)]); return r.flatMap(y => y.value || []); };
 const REGISTRO = { CO: { dinero: colombia }, PY: { dinero: conLeyes(paraguay, paraguayLeyes), control: paraguayLeyes }, EC: { dinero: ecuador }, PE: { dinero: peru, control: peru } };
 async function registros(pais, { q, puzzle, clave, hoy }) { const f = (REGISTRO[pais] || {})[puzzle]; if (!f) return []; try { return await f({ q, clave, hoy }); } catch (e) { return []; } }
-module.exports = { registros, _olvidar: () => listas.clear(), _paises: REGISTRO, _terminos: terminos, _esEmpresa: esEmpresa, _plata: plata };
+module.exports = { registros, PAGINAS_PE, _olvidar: () => listas.clear(), _paises: REGISTRO, _terminos: terminos, _esEmpresa: esEmpresa, _plata: plata };

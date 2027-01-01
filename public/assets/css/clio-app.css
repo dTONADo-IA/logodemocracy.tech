@@ -791,3 +791,6 @@ ul.cr-fu { display: flex; flex-wrap: wrap; gap: 4px 18px; font-size: 15px; }
 .mf-f > label, .mf-p > label, .mf-i > label, .mf-clave label { display: block; margin: 14px 0 6px; font-weight: 600; } .mf-in, .mf textarea { box-sizing: border-box; width: 100%; max-width: 520px; min-height: 48px; padding: 10px 12px; border: 1px solid var(--ld-text); border-radius: 0; background: var(--ld-surface); color: var(--ld-text); font: inherit; }
 .mf fieldset { margin: 18px 0 0; padding: 0; border: 0; } .mf legend { margin-bottom: 6px; font-weight: 600; } .mf-r { display: flex; align-items: flex-start; gap: 12px; padding: 10px 0; cursor: pointer; } .mf-r input { width: 22px; height: 22px; margin: 2px 0 0; flex: none; } .mf-r small { display: block; color: var(--ld-muted); font-size: 16px; }
 .mf-pasos li { margin: 6px 0; } .mf select { min-height: 48px; }
+
+/* Traducción de una pieza */
+.pe-trad { margin: 6px 0 12px; padding: 10px 14px; border-left: 3px solid var(--ld-text); } .pe-trad p { margin: 0 0 6px; }

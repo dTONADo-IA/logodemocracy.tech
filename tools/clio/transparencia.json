@@ -44,6 +44,18 @@
   [
    "do",
    "República Dominicana"
+  ],
+  [
+   "us",
+   "Estados Unidos"
+  ],
+  [
+   "gb",
+   "Reino Unido"
+  ],
+  [
+   "au",
+   "Australia"
   ]
  ],
  "estados": {
@@ -158,6 +170,47 @@
       [
        "Análisis en La Silla Vacía",
        "https://www.lasillavacia.com/opinion/cabildeo-treinta-anos-sin-ley/"
+      ]
+     ]
+    ],
+    "us": [
+     "cuesta",
+     "Quienes hacen lobby entregan un informe cada trimestre. Los informes se buscan en un sitio del Senado.",
+     "No es una lista de reuniones con autoridades. No revisamos las agendas que publica cada organismo.",
+     [
+      [
+       "Informes de lobby",
+       "https://lda.senate.gov/system/public/"
+      ]
+     ]
+    ],
+    "gb": [
+     "cuesta",
+     "Cada ministerio publica cada tres meses con quién se reunieron sus ministros y para qué.",
+     "Son archivos sueltos, uno por ministerio, y llegan meses después.",
+     [
+      [
+       "Ejemplo: reuniones de la Oficina del Gabinete",
+       "https://www.gov.uk/csv-preview/6b2156a2fb80a545f4290e4a/Cabinet_Office_-_Ministers__Meetings_-_July_to_September_2026.csv"
+      ],
+      [
+       "Ejemplo: Ministerio de Comercio",
+       "https://www.gov.uk/government/publications/dbt-ministerial-overseas-travel-and-meetings-april-to-june-2026"
+      ]
+     ]
+    ],
+    "au": [
+     "no",
+     "Los ministros federales no están obligados a publicar sus agendas. Hay un registro de lobbistas.",
+     "La mayoría de los estados sí publica las agendas de sus ministros.",
+     [
+      [
+       "Columna en The New Daily, noviembre de 2026",
+       "https://www.thenewdaily.com.au/opinion/2026/11/23/ministerial-diary-push"
+      ],
+      [
+       "Universidad de Melbourne: el registro de lobbistas",
+       "https://findanexpert.unimelb.edu.au/news/156924-australia%E2%80%99s-lobbying-rules-ignore-most-lobbyists.-it%E2%80%99s-time-for-an-overhaul"
       ]
      ]
     ]
@@ -339,6 +392,17 @@
        "https://urosario.edu.co/grupo-de-estudios-de-la-democracia/generalidades"
       ]
      ]
+    ],
+    "gb": [
+     "nose",
+     "El Parlamento publica el resultado de cada votación de sus dos cámaras.",
+     "No pudimos comprobar cómo se ve el voto de cada persona.",
+     [
+      [
+       "Votaciones del Parlamento",
+       "https://votes.parliament.uk/"
+      ]
+     ]
     ]
    }
   },
@@ -425,6 +489,28 @@
       [
        "Informe de Transparencia por Colombia",
        "https://transparenciacolombia.org.co/wp-content/uploads/2026/04/Comunicado_-primer-informe-de-seguimiento_financiacion-campanas-presidencia-2026.pdf"
+      ]
+     ]
+    ],
+    "gb": [
+     "cuesta",
+     "La Comisión Electoral tiene un buscador de donaciones, préstamos y gastos de los partidos.",
+     "No pudimos comprobar si se busca por el nombre de quien dona.",
+     [
+      [
+       "Buscador de la Comisión Electoral",
+       "https://search.electoralcommission.org.uk/"
+      ]
+     ]
+    ],
+    "au": [
+     "cuesta",
+     "La Comisión Electoral publica en un solo sitio las declaraciones de los partidos. Se pueden filtrar y descargar.",
+     "Las declaraciones anuales salen cada febrero, así que un aporte puede conocerse muchos meses después.",
+     [
+      [
+       "Registro de transparencia",
+       "https://transparency.aec.gov.au/"
       ]
      ]
     ]
@@ -579,6 +665,17 @@
        "https://www.camara.gov.co/"
       ]
      ]
+    ],
+    "gb": [
+     "facil",
+     "El Parlamento muestra cada proyecto de ley, en qué etapa va y cuándo se discutió.",
+     "No revisamos los parlamentos de Escocia, Gales e Irlanda del Norte.",
+     [
+      [
+       "Proyectos de ley",
+       "https://bills.parliament.uk/"
+      ]
+     ]
     ]
    }
   },
@@ -661,6 +758,28 @@
       [
        "Ley 2013 de 2019",
        "https://www.funcionpublica.gov.co/eva/gestornormativo/norma_pdf.php?i=104572"
+      ]
+     ]
+    ],
+    "gb": [
+     "cuesta",
+     "Los diputados deben registrar sus intereses económicos y los beneficios que reciben, y actualizarlos en 28 días.",
+     "Es una lista de intereses, no todo su patrimonio.",
+     [
+      [
+       "Registro de intereses",
+       "https://www.parliament.uk/mps-lords-and-offices/standards-and-financial-interests/parliamentary-commissioner-for-standards/registers-of-interests/register-of-members-financial-interests/"
+      ]
+     ]
+    ],
+    "au": [
+     "cuesta",
+     "Los diputados deben declarar sus intereses, y los de su pareja e hijos que dependen de ellos, 28 días después de jurar.",
+     "Es una lista de intereses, no todo su patrimonio. No revisamos cómo se busca.",
+     [
+      [
+       "Registro de intereses",
+       "https://www.aph.gov.au/Senators_and_Members/Members/Register"
       ]
      ]
     ]
@@ -797,6 +916,43 @@
       [
        "Pedir información",
        "https://saip.gob.do"
+      ]
+     ]
+    ],
+    "us": [
+     "plazo",
+     "20 días hábiles. Pueden pedir 10 más.",
+     "Vale para los organismos federales. No revisamos las leyes de cada estado.",
+     [
+      [
+       "Archivos Nacionales: los plazos",
+       "https://www.archives.gov/ogis/resources/foia-ombuds-observer/2026-01"
+      ],
+      [
+       "Pedir información",
+       "https://www.foia.gov"
+      ]
+     ]
+    ],
+    "gb": [
+     "plazo",
+     "20 días hábiles.",
+     "Las escuelas pueden demorar más en vacaciones.",
+     [
+      [
+       "Pedir información",
+       "https://www.gov.uk/make-a-freedom-of-information-request/how-to-make-an-foi-request"
+      ]
+     ]
+    ],
+    "au": [
+     "plazo",
+     "30 días corridos. Hay varias razones para alargarlos.",
+     "Vale para los organismos federales. No revisamos las leyes de cada estado.",
+     [
+      [
+       "OAIC: los plazos",
+       "https://www.oaic.gov.au/freedom-of-information/frequently-asked-questions/how-long-does-an-agency-have-to-process-an-freedom-of-information-request"
       ]
      ]
     ]
