@@ -248,5 +248,9 @@
 "<a href=\"/pages/archive-template.html\">Academia</a> / <span id=\"acCrumbDoc\">{0}</span>": "<a href=\"/pages/archive-template.html\">学院</a> / <span id=\"acCrumbDoc\">{0}</span>",
 "Clásicos en español": "西班牙语经典",
 "<a href=\"https://es.wikisource.org\" target=\"_blank\" rel=\"noopener\">Wikisource</a>: clásicos en español, transcritos por personas voluntarias.": "<a href=\"https://es.wikisource.org\" target=\"_blank\" rel=\"noopener\">Wikisource</a>：由志愿者誊录的西班牙语经典。",
-"Libros I a IV, de diez": "第一至四卷，共十卷"
+"Libros I a IV, de diez": "第一至四卷，共十卷",
+"Filosofía en español": "西班牙语哲学",
+"Literatura en español": "西班牙语文学",
+"En inglés, por ahora": "目前为英文版",
+"Partes 1, 4, 5 y 6, de seis": "第1、4、5、6部分，共六部分"
 }

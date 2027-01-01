@@ -31,7 +31,7 @@ router.get('/libros', async function (req, res) {
       d = { ok: true, total: 0, page: 1, hayMas: false, libros: [], respaldo: true };
     }
     // Sin búsqueda van en su propio estante; con búsqueda, primero entre los resultados.
-    if (clasicos.length && !q) d.clasicos = clasicos;
+    if (clasicos.length && !q) d.clasicos = wikisource.estantes();
     if (clasicos.length && q) {
       d.libros = clasicos.concat(d.libros); d.total += clasicos.length; delete d.otros;
     }

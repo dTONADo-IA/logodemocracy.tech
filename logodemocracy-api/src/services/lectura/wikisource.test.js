@@ -41,5 +41,11 @@ assert.deepStrictEqual(g.map(x => x.t), ['Dedicatoria', 'Capítulo I', 'Notas'])
 assert.deepStrictEqual(g[1].p, ['CAPITULO PRIMERO.', 'De algo', 'Texto de Capítulo I.[1]']);
 assert.deepStrictEqual(g[2].p, ['[1] Nota A (Dedicatoria)', '[1] Nota B (Capítulo I)']);
 const con = w.OBRAS.find(o => o.id === 'ws-contrato'); assert.strictEqual(con.paginas.reduce((n, x) => n + x.grupo.length, 0), 48); assert.strictEqual(w.buscar('REPÚBLICA Platón', 'es')[0].nota, 'Libros I a IV, de diez');
-assert.strictEqual(w.buscar('descartes', 'es').length, 0); assert.strictEqual(w.buscar('', 'en').length, 0);
+assert.strictEqual(w.buscar('spinoza', 'es').length, 0); assert.strictEqual(w.buscar('', 'en').length, 0);
+// Los números de verso de Homero no entran en el texto.
+assert.deepStrictEqual(w.armar(w.OBRAS.find(o => o.id === 'ws-iliada'), ['<p><span title="VII:443" style="vertical-align:super;color:#2E8B57">443</span> Los dioses, sentados.</p>']).secciones, [{ t: 'Canto I', p: ['Los dioses, sentados.'] }]);
+// Estantes: sin repetidos, y cada uno con obras.
+const est = w.estantes(); assert.strictEqual(new Set(est.map(b => b.id)).size, est.length);
+assert.strictEqual(est[0].id, 'ws-apologia'); assert.ok(est.filter(b => b.estante === 'literatura').length > 20 && est.filter(b => b.estante === 'filosofia').length > 25);
+assert.ok(w.OBRAS.every(o => o.original || o.traductor || o.anio), 'cada obra dice de dónde viene');
 console.log('wikisource: todas las pruebas pasan');

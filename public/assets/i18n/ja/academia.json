@@ -248,5 +248,9 @@
 "<a href=\"/pages/archive-template.html\">Academia</a> / <span id=\"acCrumbDoc\">{0}</span>": "<a href=\"/pages/archive-template.html\">アカデミア</a> / <span id=\"acCrumbDoc\">{0}</span>",
 "Clásicos en español": "スペイン語の古典",
 "<a href=\"https://es.wikisource.org\" target=\"_blank\" rel=\"noopener\">Wikisource</a>: clásicos en español, transcritos por personas voluntarias.": "<a href=\"https://es.wikisource.org\" target=\"_blank\" rel=\"noopener\">Wikisource</a>：ボランティアが書き起こしたスペイン語の古典。",
-"Libros I a IV, de diez": "全10巻のうち第1〜4巻"
+"Libros I a IV, de diez": "全10巻のうち第1〜4巻",
+"Filosofía en español": "スペイン語の哲学",
+"Literatura en español": "スペイン語の文学",
+"En inglés, por ahora": "今のところ英語版",
+"Partes 1, 4, 5 y 6, de seis": "全6部のうち第1・4・5・6部"
 }

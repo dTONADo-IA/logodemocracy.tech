@@ -135,14 +135,59 @@
       lista.map(function (b) {
         var pct = Math.max(0, Math.min(100, Math.round(b.pct || 0)));
         return '<a class="rf-cont" href="/pages/lector-libros.html?libro=' + encodeURIComponent(b.id) + '">' +
-          portadaHTML(b.cover, b.titulo) +
+          portadaHTML(b.cover, b.titulo, (b.autores || [])[0] || '') +
           '<span class="rf-cont-txt"><strong>' + esc(b.titulo) + '</strong><small>' + esc((b.autores || []).join(', ')) + '</small>' +
           '<span class="rf-progress" aria-label="Avance ' + pct + '%"><span style="width:' + pct + '%"></span></span><small>' + (pct >= 100 ? 'Terminado' : pct + '% leído') + '</small></span>' +
         '</a>';
       }).join('') + '</div></section>';
   }
 
-  function portadaHTML(src, titulo) {
+  // ───── Portadas propias, para los libros que no traen una ─────
+  // Un dibujo simple por autor (columnas, olas, estrellas…) con el título y el autor. Sin autor conocido, lo decide el título.
+  var COLORES = [['#1f3a5f', '#f2c14e'], ['#7a2e2e', '#f4d9a8'], ['#22574a', '#f0e2b6'], ['#4a2f6b', '#f5c6a5'], ['#8a4b14', '#fbe3b5'], ['#15405a', '#9fd8cb'], ['#5b1f3d', '#f3b8b0'], ['#37402a', '#e6d58a']];
+  var POR_AUTOR = [
+    [/plat[oó]n/i, 0, 0], [/arist[oó]teles/i, 1, 4], [/s[eé]neca/i, 2, 1], [/kant/i, 3, 5], [/maquiavelo/i, 4, 7], [/rousseau/i, 5, 2], [/voltaire/i, 6, 4],
+    [/agust[ií]n/i, 2, 3], [/descartes/i, 4, 5], [/graci[aá]n/i, 7, 6], [/balmes/i, 2, 7], [/rod[oó]/i, 6, 5], [/ingenieros/i, 4, 1], [/homero/i, 8, 0], [/virgilio/i, 8, 1], [/shakespeare/i, 7, 6]
+  ];
+  var DIBUJOS = [
+    function () { var s = '<path d="M30 92 100 62 170 92Z"/><path d="M30 98h140v8H30zM24 178h152v8H24z"/>'; for (var i = 0; i < 5; i++) s += '<path d="M' + (38 + i * 28) + ' 110h12v64h-12z"/>'; return s; },
+    function () { var s = ''; for (var i = 0; i < 4; i++) s += '<path fill="none" stroke="currentColor" stroke-width="5" d="M' + (24 + i * 40) + ' 176V80h32v72h-18v-44"/>'; return s; },
+    function () { var s = ''; for (var i = 0; i < 4; i++) s += '<path fill="none" stroke="currentColor" stroke-width="7" d="M' + (32 + i * 17) + ' 186V' + 130 + 'a' + (68 - i * 17) + ' ' + (68 - i * 17) + ' 0 0 1 ' + (136 - i * 34) + ' 0v56"/>'; return s; },
+    function () { var p = [[36, 86], [70, 66], [104, 92], [146, 70], [168, 112], [126, 138], [84, 128], [48, 160], [110, 178], [158, 170]], s = '<path fill="none" stroke="currentColor" stroke-width="1.5" d="M' + p.map(function (q) { return q.join(' '); }).join('L') + '"/>'; p.forEach(function (q, i) { s += '<circle cx="' + q[0] + '" cy="' + q[1] + '" r="' + (i % 3 ? 4 : 7) + '"/>'; }); return s; },
+    function () { var s = ''; for (var y = 0; y < 5; y++) for (var x = 0; x < 6; x++) if ((x + y) % 2) s += '<path d="M' + (28 + x * 24) + ' ' + (64 + y * 24) + 'h24v24h-24z"/>'; return s; },
+    function () { var s = ''; [[74, 104], [126, 104], [100, 146]].forEach(function (c) { s += '<circle cx="' + c[0] + '" cy="' + c[1] + '" r="38" fill="none" stroke="currentColor" stroke-width="6"/>'; }); return s; },
+    function () { var s = '<path d="M98 76h4v112h-4z"/>'; for (var i = 0; i < 4; i++) s += '<path d="M100 ' + (98 + i * 26) + 'c-10-26-36-28-52-26 4 18 24 32 52 26zM100 ' + (98 + i * 26) + 'c10-26 36-28 52-26-4 18-24 32-52 26z"/>'; return s; },
+    function () { var s = '<path d="M20 58h160v9H20z"/>'; for (var i = 0; i < 4; i++) s += '<path d="M' + (20 + i * 16) + ' 70h12c0 50-4 80-' + (8 + i * 6) + ' 116h-' + Math.max(4, 12 - i * 4) + 'zM' + (180 - i * 16) + ' 70h-12c0 50 4 80 ' + (8 + i * 6) + ' 116h' + Math.max(4, 12 - i * 4) + 'z"/>'; return s; },
+    function () { var s = '<path d="M98 62h4v66h-4zM106 66l40 54h-40zM94 78 66 120h28z"/><path d="M52 128h96l-16 20H68z"/>'; for (var i = 0; i < 3; i++) s += '<path fill="none" stroke="currentColor" stroke-width="5" d="M16 ' + (160 + i * 13) + 'q14-12 28 0t28 0 28 0 28 0 28 0 28 0"/>'; return s; }
+  ];
+  function renglones(t, ancho, max) {
+    var r = [''];
+    String(t).split(/\s+/).forEach(function (w) {
+      var u = r[r.length - 1];
+      if (!u) r[r.length - 1] = w; else if ((u + ' ' + w).length <= ancho) r[r.length - 1] = u + ' ' + w; else r.push(w);
+    });
+    if (r.length > max) { r = r.slice(0, max); r[max - 1] = r[max - 1].replace(/[\s,.;:]+$/, '') + '…'; }
+    return r;
+  }
+  function portadaPropia(titulo, autor) {
+    var h = 0, clave = autor || titulo;
+    for (var i = 0; i < clave.length; i++) h = (h * 31 + clave.charCodeAt(i)) >>> 0;
+    var fijo = POR_AUTOR.filter(function (x) { return x[0].test(autor); })[0];
+    var c = COLORES[fijo ? fijo[2] : h % COLORES.length], dibujo = DIBUJOS[fijo ? fijo[1] : (h >>> 5) % DIBUJOS.length]();
+    var larga = Math.max.apply(null, titulo.split(/\s+/).map(function (w) { return w.length; }));
+    var cuerpo = titulo.length > 42 || larga > 12 ? 15 : titulo.length > 22 || larga > 9 ? 19 : 24;
+    var r = renglones(titulo, Math.floor(300 / cuerpo), 5), y = 222;
+    var t = r.map(function (x, n) { return '<tspan style="fill:' + c[1] + '" x="16" y="' + (y + n * cuerpo * 1.12) + '">' + esc(x) + '</tspan>'; }).join('');
+    return '<svg viewBox="0 0 200 300" width="100%" height="100%" preserveAspectRatio="xMidYMid slice" color="' + c[1] + '" fill="currentColor" font-family="Literata, Georgia, serif">' +
+      '<path fill="' + c[0] + '" d="M0 0h200v300H0z"/><text style="fill:' + c[1] + '" x="16" y="34" font-size="12">' + esc(renglones(autor, 27, 1)[0]) + '</text>' + dibujo +
+      '<text style="fill:' + c[1] + '" font-size="' + cuerpo + '" font-weight="600">' + t + '</text></svg>';
+  }
+
+  function portadaHTML(src, titulo, autor) {
+    if (autor !== undefined) {
+      return '<span class="rf-cover">' + (src ? '<img src="' + esc(src) + '" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">' : '') +
+        '<span class="rf-cover-ph" aria-hidden="true" data-no-i18n>' + portadaPropia(String(titulo || ''), String(autor || '')) + '</span></span>';
+    }
     var ini = esc(String(titulo || '?').trim().charAt(0).toUpperCase());
     return '<span class="rf-cover">' +
       (src ? '<img src="' + esc(src) + '" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">' : '') +
@@ -151,7 +196,7 @@
 
   function tarjetaLibro(b) {
     return '<a class="rf-book" href="/pages/lector-libros.html?libro=' + encodeURIComponent(b.id) + '">' +
-      portadaHTML(b.cover, b.title) +
+      portadaHTML(b.cover, b.title, (b.authors || [])[0] || '') +
       '<span class="rf-book-t">' + esc(b.title) + '</span>' +
       '<span class="rf-book-a">' + esc((b.authors || []).join(', ') || 'Autor desconocido') + '</span>' +
       (b.nota ? '<span class="rf-book-a">' + esc(b.nota) + '</span>' : '') +
@@ -196,17 +241,23 @@
     if (!mas) { s.page = 1; s.items = []; clasEl.innerHTML = ''; clasEl.style.marginBottom = ''; cargando(grid); }
     masEl.innerHTML = '';
     var token = ++s.token;
-    api('/api/lectura/libros?v=4&lang=' + s.lang + '&page=' + s.page + (s.q ? '&q=' + encodeURIComponent(s.q) : ''))
+    api('/api/lectura/libros?v=5&lang=' + s.lang + '&page=' + s.page + (s.q ? '&q=' + encodeURIComponent(s.q) : ''))
       .then(function (d) {
         if (token !== s.token || !root) return;
         if (!mas && d.clasicos && d.clasicos.length) {
           clasEl.style.marginBottom = '24px';
-          clasEl.innerHTML = '<h3 class="rf-book-t">Clásicos en español</h3><div class="rf-shelf-grid">' + d.clasicos.slice(0, 6).map(tarjetaLibro).join('') + '</div>' +
-            (d.clasicos.length > 6 ? '<div class="rf-shelf-more"><button type="button" class="rf2-btn">Ver más libros</button></div>' : '');
-          var todos = clasEl.querySelector('.rf-shelf-more button');
-          if (todos) todos.addEventListener('click', function () {
-            clasEl.querySelector('.rf-shelf-grid').insertAdjacentHTML('beforeend', d.clasicos.slice(6).map(tarjetaLibro).join(''));
-            todos.parentNode.remove();
+          [['filosofia', 'Filosofía en español'], ['literatura', 'Literatura en español']].forEach(function (e) {
+            var de = d.clasicos.filter(function (b) { return b.estante === e[0]; });
+            if (!de.length) return;
+            var caja = document.createElement('div');
+            caja.innerHTML = '<h3 class="rf-book-t">' + e[1] + '</h3><div class="rf-shelf-grid">' + de.slice(0, 6).map(tarjetaLibro).join('') + '</div>' +
+              (de.length > 6 ? '<div class="rf-shelf-more"><button type="button" class="rf2-btn">Ver más libros</button></div>' : '');
+            var todos = caja.querySelector('.rf-shelf-more button');
+            if (todos) todos.addEventListener('click', function () {
+              caja.querySelector('.rf-shelf-grid').insertAdjacentHTML('beforeend', de.slice(6).map(tarjetaLibro).join(''));
+              todos.parentNode.remove();
+            });
+            clasEl.appendChild(caja);
           });
         }
         s.items = s.items.concat(d.libros || []);

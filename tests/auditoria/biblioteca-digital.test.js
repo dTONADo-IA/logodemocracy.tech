@@ -40,12 +40,12 @@ test('se llama Biblioteca digital y agradece a las bibliotecas, en los 12 idioma
   const js = leer('public/assets/js/rey-filosofo-lecturas.js');
   assert.match(js, /BIBLIOTECAS = \[/);
   const claves = ['Biblioteca digital', 'Gracias a las bibliotecas que hacen esto posible', 'Al abrir un libro, el índice dice de qué biblioteca viene.',
-    'No lo encontramos en ese idioma, pero sí en otro:', 'Puedes leerlo en ese idioma y preguntarle al Rey Filósofo en el tuyo.', 'Clásicos en español'];
+    'No lo encontramos en ese idioma, pero sí en otro:', 'Puedes leerlo en ese idioma y preguntarle al Rey Filósofo en el tuyo.', 'Filosofía en español', 'Literatura en español', 'En inglés, por ahora', 'Partes 1, 4, 5 y 6, de seis', 'Libros I a IV, de diez'];
   for (const l of ['en', 'fr', 'pt', 'de', 'it', 'ru', 'zh', 'ja', 'hi', 'ar', 'sw', 'zu']) {
     const d = JSON.parse(leer(`public/assets/i18n/${l}/academia.json`));
     for (const c of claves) assert.ok(d[c], l + ': ' + c);
     for (const m of js.matchAll(/'(<a href="https:\/\/[^']+ voluntarias\.)'/g)) assert.ok(d[m[1]], l + ': agradecimiento');
   }
-  for (const c of claves) assert.ok(js.includes(c) || leer('public/assets/js/academia-espacios.js').includes(c), c);
+  for (const c of claves) assert.ok(js.includes(c) || leer('public/assets/js/academia-espacios.js').includes(c) || leer('logodemocracy-api/src/services/lectura/wikisource.js').includes(c), c);
   assert.doesNotMatch(leer('public/index.html'), /<h3>Libros completos/);
 });

@@ -248,5 +248,9 @@
 "<a href=\"/pages/archive-template.html\">Academia</a> / <span id=\"acCrumbDoc\">{0}</span>": "<a href=\"/pages/archive-template.html\">Academy</a> / <span id=\"acCrumbDoc\">{0}</span>",
 "Clásicos en español": "Classics in Spanish",
 "<a href=\"https://es.wikisource.org\" target=\"_blank\" rel=\"noopener\">Wikisource</a>: clásicos en español, transcritos por personas voluntarias.": "<a href=\"https://es.wikisource.org\" target=\"_blank\" rel=\"noopener\">Wikisource</a>: classics in Spanish, transcribed by volunteers.",
-"Libros I a IV, de diez": "Books I to IV, out of ten"
+"Libros I a IV, de diez": "Books I to IV, out of ten",
+"Filosofía en español": "Philosophy in Spanish",
+"Literatura en español": "Literature in Spanish",
+"En inglés, por ahora": "In English, for now",
+"Partes 1, 4, 5 y 6, de seis": "Parts 1, 4, 5 and 6, out of six"
 }
