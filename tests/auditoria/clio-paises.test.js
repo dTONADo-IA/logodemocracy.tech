@@ -12,15 +12,15 @@ test('están los 197 países, sin repetir, todos con nombre y con Chile por defe
   assert.equal(P.de('AR'), 'AR');
 });
 test('fuera de Chile no aparece ninguna fuente chilena, ni en la guía ni en lo que se pide a la IA', () => {
-  const chilenas = guia.FUENTES.map(f => f.id);
+  const comunes = guia.DE_PAIS.map(f => f.id), chilenas = guia.FUENTES.map(f => f.id).filter(id => !comunes.includes(id)), Pq = require('../../assets/js/clio-paquetes');
   for (const p of P.CODIGOS.filter(x => x !== 'CL')) {
     const ids = guia.fuentesPara(p).map(f => f.id);
     assert.ok(ids.length >= 3 && ids.every(id => !chilenas.includes(id)), p);
-    assert.ok(guia.fuentesPara(p).every(f => !f.auto && /^https:/.test(f.url)));
+    assert.ok(guia.fuentesPara(p).every(f => (f.auto ? !!Pq.de(p) : /^https?:/.test(f.url))), p);
     assert.ok(guia.preguntasBase(p).every(q => q.fuentes.length && q.fuentes.every(id => ids.includes(id))), p);
   }
   const g = guia.validarGuia({ inquietud: 'el agua', preguntas: [{ texto: '¿Qué ocurre?', fuentes: ['prensa', 'lobby', 'w_datos'] }, { texto: '¿Desde cuándo?', fuentes: ['leyes'] }] }, 'AR');
-  assert.deepEqual(g.preguntas.map(q => q.fuentes), [['w_datos'], ['w_noticias', 'w_oficial']]);
+  assert.deepEqual(g.preguntas.map(q => q.fuentes), [['prensa', 'w_datos'], ['oficiales', 'prensa']]);
   const s = guia._sistema('AR'); assert.match(s, /Argentina/); assert.doesNotMatch(s, /InfoLobby|prensa chilena|LeyChile/);
 });
 test('en Chile todo sigue igual', () => {

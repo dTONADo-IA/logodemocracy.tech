@@ -66,7 +66,7 @@ router.get('/estante', (req, res) => { res.set('Cache-Control', 'public, max-age
 
 /* ---------- Investigar desde una pregunta ----------
    GET: las fuentes y las preguntas de siempre, sin IA ni cuenta. POST: preguntas propuestas por la IA para esa inquietud. */
-router.get('/guia', (req, res) => { res.set('Cache-Control', 'public, max-age=300'); res.json({ fuentes: guia.FUENTES, preguntas: guia.preguntasBase(), mundo: guia.FUENTES_MUNDO, preguntas_mundo: guia.preguntasBase('AR') }); });
+router.get('/guia', (req, res) => { res.set('Cache-Control', 'public, max-age=300'); res.json({ fuentes: guia.FUENTES, preguntas: guia.preguntasBase(), mundo: guia.FUENTES_MUNDO, preguntas_mundo: guia.preguntasBase('JP'), paises: Object.fromEntries(Paquetes.IDS.map(p => [p, { fuentes: guia.fuentesDelPais(p), preguntas: guia.preguntasBase(p) }])) }); });
 router.post('/guia', db, conClave, async (req, res) => {
   try {
     const inquietud = guia.limpio(req.body && req.body.inquietud, 400), pais = guia.PAISES.de(req.body && req.body.pais);
@@ -84,7 +84,7 @@ router.post('/guia', db, conClave, async (req, res) => {
 /* ---------- Salud (sí o no, y cuánto espacio queda; nunca muestra claves) ---------- */
 router.get('/salud', async (req, res) => {
   res.set('Cache-Control', 'no-store');
-  res.json({ rapida: 6, version: 47, clave: clavePropia.disponible(), groq: !!process.env.GROQ_API_KEY, tavily: !!process.env.TAVILY_API_KEY, mongo: !!(process.env.MONGODB_URI || process.env.MONGO_URI), indice: (() => { try { return require('../services/clio/data/indice-proyectos.json').proyectos.length; } catch (e) { return 0; } })(), espacio: await require('../services/clio/espacio').espacio() });
+  res.json({ rapida: 6, version: 49, clave: clavePropia.disponible(), groq: !!process.env.GROQ_API_KEY, tavily: !!process.env.TAVILY_API_KEY, mongo: !!(process.env.MONGODB_URI || process.env.MONGO_URI), indice: (() => { try { return require('../services/clio/data/indice-proyectos.json').proyectos.length; } catch (e) { return 0; } })(), espacio: await require('../services/clio/espacio').espacio() });
 });
 
 /* ---------- Fuentes en vivo (sin base de datos) ---------- */
@@ -144,7 +144,8 @@ router.get('/prensa', dbOpcional, optionalAuth, (req, res, next) => conFuentes(r
   try {
     const q = String(req.query.q || '');
     if (q.length > 200) return res.status(400).json({ error: 'Demasiadas palabras: usa como máximo 200 caracteres.' });
-    const terminos = q.split(/[,;]/).map(x => x.trim().slice(0, 60)).filter(Boolean).slice(0, 5);
+    // En otro país se busca con las palabras de sus fuentes, aunque la persona las escriba en español.
+    const fuera = Pais.actual(), suyas = fuera ? require('../services/clio/periodista')._enSuLengua([q.replace(/[,;]+/g, ' ')], 12) : '', terminos = fuera ? [suyas].filter(Boolean) : q.split(/[,;]/).map(x => x.trim().slice(0, 60)).filter(Boolean).slice(0, 5);
     const fecha = String(req.query.fecha || '');
     if (!/^\d{4}-\d{2}-\d{2}$/.test(fecha) || !fuentes.fechaValida(...fecha.split('-'))) return res.status(400).json({ error: 'Fecha no válida' });
     const ip = String(req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim();
@@ -154,7 +155,7 @@ router.get('/prensa', dbOpcional, optionalAuth, (req, res, next) => conFuentes(r
     const u = !mongoListo ? null : await ClioUsoIA.findOneAndUpdate({ userId: null, dia: 'prensa:' + quien + ':' + dia }, { $inc: { n: 1 } }, { upsert: true, new: true }).catch(() => null);
     if (u && u.n > LIM_PRENSA_IP_DIA) return res.status(429).json({ error: `Llegaste al límite de ${LIM_PRENSA_IP_DIA} búsquedas de prensa por hoy. Mañana se renueva.` });
     res.set('Cache-Control', 'public, s-maxage=604800'); // las noticias pasadas no cambian: 7 días en la CDN ahorra créditos
-    const Pr = require('../services/clio/prensa'); res.json(Pr.soloDelTema(await Pr.buscarPrensa({ terminos, fecha, dias: req.query.dias, permitirTavily }), q, require('../services/clio/periodista')._comunaDe(q)));
+    const Pr = require('../services/clio/prensa'); res.json(Pr.soloDelTema(await Pr.buscarPrensa({ terminos, fecha, dias: req.query.dias, permitirTavily }), fuera ? suyas : q, fuera ? '' : require('../services/clio/periodista')._comunaDe(q)));
   } catch (e) { res.status(e.status || 500).json({ error: e.message, guiadas: e.guiadas || null }); }
 });
 // Audiencias de InfoLobby. El registro es público: la respuesta se guarda un día en la CDN para no repetir consultas.

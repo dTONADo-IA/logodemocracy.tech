@@ -267,7 +267,7 @@ h1, h2, h3 { font-family: var(--ld-ti); font-weight: 800; letter-spacing: -.028e
 .ix-kn figcaption { font: 700 21px/1.35 var(--ld-ti); margin-bottom: 14px; }
 .ix-kn li { display: grid; grid-template-columns: minmax(0, 170px) 1fr; gap: 20px; align-items: center; padding: 12px 0; border-top: 2px solid var(--ld-blanco); font-size: 17px; line-height: 1.35; }
 .ix-kn li b { font: 800 clamp(34px, 3.6vw, 48px)/1 var(--ld-ti); letter-spacing: -.03em; }
-.ix-kn > p { border-top: 2px solid var(--ld-blanco); padding-top: 16px; margin-top: 4px; }
+.ix-kn > p { border-top: 2px solid var(--ld-blanco); padding-top: 16px; margin-top: 4px; } .ix-kn > p + p { border-top: 0; padding-top: 0; }
 .ix-kx-cab { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 16px; font: 700 21px/1.35 var(--ld-ti); }
 .ix-kx-cab span { font: 400 15px/1.9 var(--ld-ui); }
 .ix-kx-par { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; transition: gap .45s ease; }

@@ -7,9 +7,9 @@ const Pq = require(R + '/assets/js/clio-paquetes'), Pais = require(S + 'pais'), 
 const conRed = async (f, hacer) => { const antes = global.fetch; global.fetch = f; try { return await hacer(); } finally { global.fetch = antes; } }, hoy = '2027-01-01', clave = q => [...new Set(_tokens(q))], ok = d => ({ ok: true, status: 200, json: async () => d, text: async () => JSON.stringify(d) });
 
 test('los seis países están, con su nombre y su aviso de lo que falta', () => {
-  for (const [id, n] of Object.entries({ PE: 'Perú', EC: 'Ecuador', CO: 'Colombia', UY: 'Uruguay', PY: 'Paraguay', VE: 'Venezuela' })) { const x = Pq.de(id); assert.equal(x.nombre, n); assert.match(x.todavia, /^En prueba\./); assert.equal(Pq.enTexto(`el agua (${n})`), id); }
+  for (const [id, n] of Object.entries({ PE: 'Perú', EC: 'Ecuador', CO: 'Colombia', UY: 'Uruguay', PY: 'Paraguay', VE: 'Venezuela' })) { const x = Pq.de(id); assert.equal(x.nombre, n); assert.equal(Pq.enTexto(`el agua (${n})`), id); }
   // Lo que no se pudo comprobar no se promete.
-  for (const id of ['PE', 'EC', 'UY']) assert.doesNotMatch(Pq.de(id).todavia, /registro|proyectos de ley/); for (const id of ['CO', 'PY']) assert.match(Pq.de(id).todavia, /registro nacional de contrat/);
+  const Al = require('../../assets/js/clio-alcance'); for (const id of ['PE', 'EC', 'UY']) assert.doesNotMatch(Al.de(id).si.join(' '), /registro|proyectos de ley/); for (const id of ['CO', 'PY']) assert.match(Al.de(id).si.join(' '), /registro nacional de contratos/);
   const h = leer('pages/clio.html'); assert.ok(h.indexOf('clio-paquetes-sur.js') > 0 && h.indexOf('clio-paquetes-sur.js') < h.indexOf('clio-paquetes.js')); assert.equal(leer('assets/js/clio-paquetes-sur.js'), leer('public/assets/js/clio-paquetes-sur.js'));
 });
 test('en el navegador se suman igual que en el servidor', () => {

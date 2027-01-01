@@ -3,7 +3,7 @@
      node tools/clio/fuentes.js            escribe pages/clio-fuentes.html y los totales de assets/js/clio-cuantas.js
    Reglas: una fuente es un sitio donde Clío busca. Se cuenta una vez por país, y una sola vez en el total. */
 'use strict';
-const fs = require('fs'), path = require('path'), R = path.join(__dirname, '../..'), P = require('../../assets/js/clio-paquetes'), L = require('../../assets/js/clio-paises'), S = '../../logodemocracy-api/src/services/clio/';
+const fs = require('fs'), path = require('path'), R = path.join(__dirname, '../..'), P = require('../../assets/js/clio-paquetes'), L = require('../../assets/js/clio-paises'), S = '../../logodemocracy-api/src/services/clio/', A = require('../../assets/js/clio-alcance');
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'), REVISADO = '1 de enero de 2027';
 // Registros que Clío consulta en vivo. Solo los que ya respondieron desde el sitio publicado.
 const VIVO = {
@@ -11,7 +11,7 @@ const VIVO = {
   AR: [['Desempleo: INDEC, a través de Datos Argentina', 'https://datos.gob.ar']], ES: [['Desempleo: Instituto Nacional de Estadística', 'https://www.ine.es']],
   BR: [['Contratos: Portal Nacional de Contratações Públicas', 'https://pncp.gov.br'], ['Desempleo: Banco Central do Brasil', 'https://www.bcb.gov.br']],
   CO: [['Contratos: SECOP II', 'https://www.datos.gov.co'], ['Desempleo: Banco Mundial', 'https://datos.bancomundial.org']], PY: [['Contratos: Dirección Nacional de Contrataciones Públicas', 'https://www.contrataciones.gov.py'], ['Proyectos de ley: Congreso Nacional', 'https://datos.congreso.gov.py'], ['Desempleo: Banco Mundial', 'https://datos.bancomundial.org']],
-  PE: [['Desempleo: Banco Central de Reserva del Perú', 'https://estadisticas.bcrp.gob.pe']], EC: [['Desempleo: Banco Mundial', 'https://datos.bancomundial.org']], UY: [['Desempleo: Banco Mundial', 'https://datos.bancomundial.org']],
+  PE: [['Desempleo: Banco Central de Reserva del Perú', 'https://estadisticas.bcrp.gob.pe']], EC: [['Desempleo: Banco Mundial', 'https://datos.bancomundial.org']], UY: [['Desempleo: Banco Mundial', 'https://datos.bancomundial.org']], DO: [['Desempleo: Banco Mundial', 'https://datos.bancomundial.org']],
   FR: [['Contratos: Boletín de contratos públicos (BOAMP)', 'https://www.boamp.fr'], ['Desempleo: Banco Mundial', 'https://datos.bancomundial.org']],
   US: [['Contratos: USAspending', 'https://www.usaspending.gov'], ['Normas y avisos: Federal Register', 'https://www.federalregister.gov'], ['Desempleo: Banco Mundial', 'https://datos.bancomundial.org']], GB: [['Contratos: Contracts Finder', 'https://www.contractsfinder.service.gov.uk'], ['Proyectos de ley: Parlamento del Reino Unido', 'https://bills.parliament.uk'], ['Desempleo: Banco Mundial', 'https://datos.bancomundial.org']], AU: [['Leyes: Registro Federal de Legislación', 'https://www.legislation.gov.au'], ['Desempleo: Banco Mundial', 'https://datos.bancomundial.org']]
 };
@@ -33,7 +33,9 @@ function pagina() {
   <section class="ct-l" id="f-${i.toLowerCase()}" data-l><div class="ct-w">
     <p class="ct-va">Fuentes de Clío</p>
     <h2 tabindex="-1">${f.nombre}</h2>
-    <p class="cf-total">${n(f.total)} <span>fuentes donde Clío busca</span></p>${i === 'CL' ? '' : '\n    <p>En prueba. Estamos revisando que cada sitio responda bien desde Clío.</p>'}${f.vivo.length ? `
+    <p class="cf-total">${n(f.total)} <span>fuentes donde Clío busca</span></p>
+    <p>En beta. Estamos revisando que cada sitio responda bien desde Clío.</p>
+    ${A.html(i)}${f.vivo.length ? `
     <h3>Registros que consulta en vivo</h3><ul class="cf-v">${f.vivo.map(([t, u]) => `<li><a href="${esc(u)}" target="_blank" rel="noopener" data-no-i18n>${esc(t)}</a></li>`).join('')}</ul>` : ''}
     <div class="cf-com" data-com="${i}"></div>
     <h3>Sitios donde busca</h3>${CLASES.map(([k, t, d]) => lista(f[k], t, d)).join('')}
@@ -52,7 +54,7 @@ function pagina() {
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700..800&family=Instrument+Sans:ital,wght@0,400..700;1,400..700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/assets/css/themes.css?v=20261226">
   <link rel="stylesheet" href="/assets/css/clio.css?v=20261226">
-  <link rel="stylesheet" href="/assets/css/clio-app.css?v=20270208">
+  <link rel="stylesheet" href="/assets/css/clio-app.css?v=20270218">
   <link rel="stylesheet" href="/assets/css/clio-transparencia.css?v=5">
   <script src="/assets/js/platform/datosCuenta.js?v=3"></script>
   <script src="/assets/js/theme.js?v=20261216_231207"></script>
@@ -68,7 +70,8 @@ function pagina() {
   <section class="ct-l ct-portada" id="portada" data-l><div class="ct-w">
     <h1 tabindex="-1">¿Dónde busca Clío?</h1>
     <p class="cf-gran">${n(UNICAS.toLocaleString('es-CL'))} <span>fuentes en</span> ${n(IDS.length)} <span>países</span></p>
-    <p>Aquí está la lista completa, para que puedas revisarla. Son las mismas que usa Clío cuando investigas.</p>
+    <p>Aquí está la lista completa y lo que Clío alcanza en cada país. Son las mismas fuentes que usa cuando investigas.</p>
+    <p>Clío está en beta en todos los países, también en Chile.</p>
     <p class="ct-dos"><a class="clio-btn clio-btn--primary" href="#paises">Ver país por país</a><a class="clio-btn" href="#cierre">Cómo las usa Clío</a></p>
   </div></section>
 

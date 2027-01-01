@@ -28,7 +28,7 @@ test('República Dominicana: fuentes completas y su ley', () => {
 });
 test('la página de cada país está conectada y sus textos están en la cola de traducción', () => {
   const h = leer('pages/clio.html'); assert.ok(h.indexOf('clio-por-pais.js') > 0 && h.indexOf('clio-por-pais.js') < h.indexOf('clio-app.js')); assert.equal(leer('assets/js/clio-por-pais.js'), leer('public/assets/js/clio-por-pais.js'));
-  const q = new Set(JSON.parse(leer('tools/i18n/fuentes/clio.json'))); [Pais.AVISO, ...Pq.de('VE').cuidado, Pq.de('VE').todavia, Pq.de('DO').todavia, Pq.de('DO').pedir.plazo].forEach(t => assert.ok(q.has(t), t));
+  const q = new Set(JSON.parse(leer('tools/i18n/fuentes/clio.json'))); [Pais.AVISO, ...Pq.de('VE').cuidado, ...require('../../assets/js/clio-alcance').textos(), Pq.de('DO').pedir.plazo].forEach(t => assert.ok(q.has(t), t));
 });
 test('el selector ofrece solo los países conectados, y una elección antigua vuelve a Chile', () => {
   const t = leer('assets/js/clio-app.js'); assert.match(t, /r\[2\]\.filter\(Pais\.conectado\)/); assert.match(t, /innerHTML = '<label for=\"caPaisS\">[^\n]+Pais\.porRegion\(p\)/); assert.match(t, /return Pais\.conectado\(p\) \? p : LDPaises\.BASE/); assert.ok(!t.includes('Tú buscas, Clío te guía'));

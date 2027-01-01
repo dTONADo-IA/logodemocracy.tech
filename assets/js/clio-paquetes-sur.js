@@ -1,7 +1,7 @@
 /* =========================================================
    Clío · Las fuentes de Perú, Ecuador, Colombia, Uruguay, Paraguay, República Dominicana y Venezuela (1 de enero de 2027)
    Mismo formato que clio-paquetes.js, que las suma a su lista. Va en su propio archivo para que se pueda leer.
-   Cada país lleva además «todavia»: lo que Clío no consulta ahí, dicho en la pantalla antes de empezar.
+   Lo que Clío alcanza y no alcanza en cada país se dice en clio-alcance.js.
    «desdeFuera»: se investiga solo desde fuera de ese país, y lo publicado no lleva el nombre de quien investigó.
    ========================================================= */
 (function (g) {
@@ -52,8 +52,7 @@
       cultura: { sitios: ['gob.pe', 'elperuano.pe'], saben: ['pucp.edu.pe', 'unmsm.edu.pe'], organismos: [[T, 'Ministerio de Cultura']] },
       corrupcion: { sitios: ['contraloria.gob.pe', 'mpfn.gob.pe', 'pj.gob.pe', 'gob.pe'], saben: ['proetica.org.pe', 'pucp.edu.pe', 'idl.org.pe', 'iep.org.pe'], organismos: [[T, 'Contraloría General de la República']] }
     },
-    pedir: { ley: 'Ley de Transparencia y Acceso a la Información Pública', plazo: 'los organismos tienen 10 días hábiles para responder, y si no alcanzan deben avisarte la nueva fecha', sitio: 'https://www.gob.pe/100810-solicitar-acceso-a-la-informacion-publica', nombre: 'Solicitar acceso a la información pública' },
-    todavia: 'En prueba. Clío ya busca sola en la prensa y en los sitios oficiales de este país. Todavía no consulta sus reuniones con autoridades, sus sanciones ni la historia de sus leyes.'
+    pedir: { ley: 'Ley de Transparencia y Acceso a la Información Pública', plazo: 'los organismos tienen 10 días hábiles para responder, y si no alcanzan deben avisarte la nueva fecha', sitio: 'https://www.gob.pe/100810-solicitar-acceso-a-la-informacion-publica', nombre: 'Solicitar acceso a la información pública' }
   };
 
   var EC = {
@@ -89,8 +88,7 @@
       cultura: { sitios: ['educacion.gob.ec', 'gob.ec'], saben: ['uasb.edu.ec', 'puce.edu.ec'], organismos: [[T, 'Ministerio de Educación, Deporte y Cultura']] },
       corrupcion: { sitios: ['contraloria.gob.ec', 'fiscalia.gob.ec', 'cortenacional.gob.ec', 'funcionjudicial.gob.ec'], saben: ['ciudadaniaydesarrollo.org', 'flacso.edu.ec', 'usfq.edu.ec', 'uasb.edu.ec'], organismos: [[T, 'Fiscalía General del Estado']] }
     },
-    pedir: { ley: 'Ley Orgánica de Transparencia y Acceso a la Información Pública', plazo: 'los organismos tienen 10 días para responder, y pueden pedir 5 más', sitio: 'https://transparencia.dpe.gob.ec/', nombre: 'Portal Nacional de Transparencia' },
-    todavia: 'En prueba. Clío ya busca sola en la prensa y en los sitios oficiales de este país. Todavía no consulta sus reuniones con autoridades, sus sanciones ni la historia de sus leyes.'
+    pedir: { ley: 'Ley Orgánica de Transparencia y Acceso a la Información Pública', plazo: 'los organismos tienen 10 días para responder, y pueden pedir 5 más', sitio: 'https://transparencia.dpe.gob.ec/', nombre: 'Portal Nacional de Transparencia' }
   };
 
   var CO = {
@@ -128,8 +126,7 @@
       cultura: { sitios: ['mincultura.gov.co', 'gov.co'], saben: ['unal.edu.co', 'javeriana.edu.co'], organismos: [[T, 'Ministerio de las Culturas']] },
       corrupcion: { sitios: ['procuraduria.gov.co', 'contraloria.gov.co', 'fiscalia.gov.co', 'cortesuprema.gov.co', 'consejodeestado.gov.co'], saben: ['transparenciacolombia.org.co', 'uexternado.edu.co', 'uniandes.edu.co', 'dejusticia.org'], organismos: [[T, 'Procuraduría General de la Nación']] }
     },
-    pedir: { ley: 'Ley de Transparencia y derecho de petición', plazo: 'los organismos tienen 10 días hábiles para responder un pedido de información', sitio: 'https://www.gov.co', nombre: 'GOV.CO' },
-    todavia: 'En prueba. Clío ya busca sola en la prensa, en los sitios oficiales y en el registro nacional de contratos de Colombia. Todavía no consulta reuniones con autoridades, sanciones ni la historia de sus leyes.'
+    pedir: { ley: 'Ley de Transparencia y derecho de petición', plazo: 'los organismos tienen 10 días hábiles para responder un pedido de información', sitio: 'https://www.gov.co', nombre: 'GOV.CO' }
   };
 
   var UY = {
@@ -164,8 +161,7 @@
       cultura: { sitios: ['gub.uy', 'montevideo.gub.uy'], saben: ['udelar.edu.uy', 'claeh.edu.uy'], organismos: [[T, 'Ministerio de Educación y Cultura']] },
       corrupcion: { sitios: ['jutep.gub.uy', 'tcr.gub.uy', 'poderjudicial.gub.uy', 'gub.uy'], saben: ['cainfo.org.uy', 'udelar.edu.uy', 'ucu.edu.uy'], organismos: [[T, 'Jutep']] }
     },
-    pedir: { ley: 'Ley de Acceso a la Información Pública', plazo: 'los organismos tienen 20 días hábiles para responder, y pueden pedir 20 más', sitio: 'https://www.gub.uy/unidad-acceso-informacion-publica', nombre: 'Unidad de Acceso a la Información Pública' },
-    todavia: 'En prueba. Clío ya busca sola en la prensa y en los sitios oficiales de este país. Todavía no consulta sus reuniones con autoridades, sus sanciones ni la historia de sus leyes.'
+    pedir: { ley: 'Ley de Acceso a la Información Pública', plazo: 'los organismos tienen 20 días hábiles para responder, y pueden pedir 20 más', sitio: 'https://www.gub.uy/unidad-acceso-informacion-publica', nombre: 'Unidad de Acceso a la Información Pública' }
   };
 
   var PY = {
@@ -202,8 +198,7 @@
       cultura: { sitios: ['cultura.gov.py', 'gov.py'], saben: ['una.py', 'uc.edu.py'], organismos: [[T, 'Secretaría Nacional de Cultura']] },
       corrupcion: { sitios: ['ministeriopublico.gov.py', 'contraloria.gov.py', 'seprelad.gov.py', 'pj.gov.py'], saben: ['decidamos.org.py', 'una.py', 'cde.org.py'], organismos: [[T, 'Ministerio Público']] }
     },
-    pedir: { ley: 'Ley de Libre Acceso Ciudadano a la Información Pública', plazo: 'los organismos tienen 15 días hábiles para responder', sitio: 'https://informacionpublica.paraguay.gov.py', nombre: 'Portal de Acceso a la Información Pública' },
-    todavia: 'En prueba. Clío ya busca sola en la prensa, en los sitios oficiales y en el registro nacional de contrataciones de Paraguay. Todavía no consulta reuniones con autoridades, sanciones ni la historia de sus leyes.'
+    pedir: { ley: 'Ley de Libre Acceso Ciudadano a la Información Pública', plazo: 'los organismos tienen 15 días hábiles para responder', sitio: 'https://informacionpublica.paraguay.gov.py', nombre: 'Portal de Acceso a la Información Pública' }
   };
 
   var VE = {
@@ -239,8 +234,7 @@
       cultura: { sitios: ['gob.ve'], saben: ['ucv.ve', 'ula.ve'], organismos: [[T, 'Ministerio de Cultura']] },
       corrupcion: { sitios: ['mp.gob.ve', 'cgr.gob.ve', 'tsj.gob.ve', 'asambleanacional.gob.ve'], saben: ['transparenciave.org', 'transparencia.org.ve', 'accesoalajusticia.org', 'ucab.edu.ve'], organismos: [[T, 'Ministerio Público']] }
     },
-    pedir: { ley: 'Ley de Transparencia y Acceso a la Información de Interés Público', plazo: 'los organismos tienen 20 días hábiles para responder, y pueden pedir 20 más', sitio: 'https://espaciopublico.ong', nombre: 'Espacio Público, organización que ayuda a pedir información' },
-    todavia: 'En prueba. Clío ya busca sola en la prensa, en los sitios oficiales y en los centros de estudio de Venezuela. Se investiga solo desde fuera del país. Muchos datos oficiales no se publican o no se pueden abrir: aquí la prensa y las organizaciones pesan más, y conviene comparar dos.'
+    pedir: { ley: 'Ley de Transparencia y Acceso a la Información de Interés Público', plazo: 'los organismos tienen 20 días hábiles para responder, y pueden pedir 20 más', sitio: 'https://espaciopublico.ong', nombre: 'Espacio Público, organización que ayuda a pedir información' }
   };
   var DO = {
     id: 'DO', nombre: 'República Dominicana', gdelt: 'dominicanrepublic', huso: 'America/Santo_Domingo', iso3: 'DOM',
@@ -275,8 +269,7 @@
       cultura: { sitios: ['cultura.gob.do', 'gob.do'], saben: ['uasd.edu.do', 'unphu.edu.do'], organismos: [[T, 'Ministerio de Cultura']] },
       corrupcion: { sitios: ['pgr.gob.do', 'camaradecuentas.gob.do', 'digeig.gob.do', 'dgcp.gob.do'], saben: ['pciudadana.org', 'finjus.org.do', 'intec.edu.do'], organismos: [[T, 'Procuraduría General de la República']] }
     },
-    pedir: { ley: 'Ley General de Libre Acceso a la Información Pública', plazo: 'los organismos tienen 15 días hábiles para responder, y pueden pedir 10 más', sitio: 'https://saip.gob.do', nombre: 'Portal Único de Solicitud de Acceso a la Información' },
-    todavia: 'En prueba. Clío ya busca sola en la prensa, en los sitios oficiales y en los centros de estudio de República Dominicana. Todavía no consulta contratos, reuniones con autoridades, sanciones ni la historia de sus leyes.'
+    pedir: { ley: 'Ley General de Libre Acceso a la Información Pública', plazo: 'los organismos tienen 15 días hábiles para responder, y pueden pedir 10 más', sitio: 'https://saip.gob.do', nombre: 'Portal Único de Solicitud de Acceso a la Información' }
   };
   var api = { PE: PE, EC: EC, CO: CO, UY: UY, PY: PY, DO: DO, VE: VE };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else g.ClioPaquetesSur = api;

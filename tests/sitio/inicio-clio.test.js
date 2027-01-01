@@ -3,13 +3,13 @@
 const test = require('node:test'), assert = require('node:assert/strict'), fs = require('fs'), path = require('path');
 const R = path.join(__dirname, '../..'), S = R + '/logodemocracy-api/src/services/clio/', html = fs.readFileSync(R + '/index.html', 'utf8');
 test('la portada dice los números verdaderos de Clío', () => {
-  const P = require(S + 'periodista'), M = require(S + 'prensa').MEDIOS_CL, dice = [...html.matchAll(/<li><b data-no-i18n>([\d.]+)<\/b>/g)].map(m => Number(m[1].replace(/\./g, '')));
+  const A = require(R + '/assets/js/clio-alcance'), dice = [...html.matchAll(/<li><b data-no-i18n>([\d.]+)<\/b>/g)].map(m => Number(m[1].replace(/\./g, '')));
   assert.deepEqual(dice, [
-    new Set([...Object.keys(P.OFICIALES), ...Object.keys(P.ESTUDIOS), ...M]).size,
-    require(S + 'guia').FUENTES.filter(f => f.auto).length,
+    require(R + '/tools/clio/fuentes').UNICAS,
+    A.IDS.length,
+    A.IDS.filter(p => A.de(p).claves.some(k => /^(pagos|contratos|federales|publicos)$/.test(k))).length,
     require(S + 'data/indice-proyectos.json').proyectos.length,
-    require(S + 'data/sanciones.json').sanciones.length,
-    M.filter(m => !P.OFICIALES[m]).length
+    require(S + 'data/sanciones.json').sanciones.length
   ]);
 });
 // Lo pidió Rodrigo el 31 de diciembre de 2026: Logos y Clío quedaban juntos, los dos en blanco, y no se veía dónde terminaba uno.

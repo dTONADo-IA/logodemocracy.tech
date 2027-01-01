@@ -41,7 +41,7 @@ test('el desempleo sale del instituto de cada país, con su trimestre', async ()
   assert.equal(es.datos[0].que, 'El desempleo en España era de 10,2 % en el tercer trimestre de 2026, y de 10,5 % un año antes'); assert.equal(es.datos[0].fecha, '2026-07-01');
 });
 test('la pantalla lo dice: está en prueba, y no ofrece lo que no está conectado', () => {
-  const a = leer('assets/js/clio-app.js'), f = leer('assets/js/clio-fichas.js'), h = leer('pages/clio.html'); assert.match(a, /En prueba\. Clío ya busca sola/); assert.match(a, /X-Clio-Pais/); assert.match(f, /!paq\(\) \|\| paq\(\)\.puzzles\[t\.id\]/); assert.ok(h.indexOf('clio-paquetes.js') < h.indexOf('clio-fichas.js'));
+  const a = leer('assets/js/clio-app.js'), f = leer('assets/js/clio-fichas.js'), h = leer('pages/clio.html'); assert.match(a, /ClioAlcance\.html\(p\)/); assert.match(a, /X-Clio-Pais/); assert.match(f, /!paq\(\) \|\| paq\(\)\.puzzles\[t\.id\]/); assert.ok(h.indexOf('clio-paquetes.js') < h.indexOf('clio-fichas.js'));
   for (const id of Pq.IDS) assert.ok(!Pq.de(id).puzzles.ley); assert.equal(leer('assets/js/clio-paquetes.js'), leer('public/assets/js/clio-paquetes.js'));
 });
 test('una norma lleva el año de su número, y lo oficial de otro país parte por lo reciente y lo claro', () => {

@@ -43,8 +43,7 @@
       cultura: { sitios: ['arts.gov', 'congress.gov'], saben: ['pewresearch.org', 'georgetown.edu', 'rand.org'], organismos: [[T, 'National Endowment for the Arts']] },
       corrupcion: { sitios: ['justice.gov', 'oversight.gov', 'oge.gov', 'gao.gov', 'sec.gov'], saben: ['pogo.org', 'opensecrets.org', 'columbia.edu', 'brookings.edu'], organismos: [[T, 'Department of Justice']] }
     },
-    pedir: { ley: 'Ley de Libertad de Información (FOIA)', plazo: 'los organismos federales tienen 20 días hábiles para responder, y pueden pedir 10 más. Cada estado tiene además su propia ley', sitio: 'https://www.foia.gov', nombre: 'FOIA.gov' },
-    todavia: 'En prueba. Clío ya busca sola en la prensa, en los sitios del gobierno federal, en el diario oficial y en los contratos federales de Estados Unidos. Todavía no consulta los registros de cada estado, las reuniones de lobby ni la historia de sus leyes.'
+    pedir: { ley: 'Ley de Libertad de Información (FOIA)', plazo: 'los organismos federales tienen 20 días hábiles para responder, y pueden pedir 10 más. Cada estado tiene además su propia ley', sitio: 'https://www.foia.gov', nombre: 'FOIA.gov' }
   };
   var GB = {
     id: 'GB', nombre: 'Reino Unido', gdelt: 'unitedkingdom', huso: 'Europe/London', iso3: 'GBR', lengua: 'en',
@@ -80,8 +79,7 @@
       cultura: { sitios: ['artscouncil.org.uk', 'gov.uk', 'ofcom.org.uk'], saben: ['ucl.ac.uk', 'lse.ac.uk', 'gla.ac.uk'], organismos: [[/televis|tv|radio|broadcast/i, 'Ofcom'], [T, 'Department for Culture, Media and Sport']] },
       corrupcion: { sitios: ['sfo.gov.uk', 'cps.gov.uk', 'gov.uk', 'nao.org.uk', 'parliament.uk'], saben: ['transparency.org.uk', 'instituteforgovernment.org.uk', 'lse.ac.uk'], organismos: [[T, 'Serious Fraud Office']] }
     },
-    pedir: { ley: 'Ley de Libertad de Información', plazo: 'los organismos tienen 20 días hábiles para responder', sitio: 'https://www.gov.uk/make-a-freedom-of-information-request', nombre: 'GOV.UK' },
-    todavia: 'En prueba. Clío ya busca sola en la prensa, en los sitios oficiales, en los proyectos de ley y en los contratos públicos del Reino Unido. Todavía no consulta las reuniones de los ministros, las sanciones ni las votaciones.'
+    pedir: { ley: 'Ley de Libertad de Información', plazo: 'los organismos tienen 20 días hábiles para responder', sitio: 'https://www.gov.uk/make-a-freedom-of-information-request', nombre: 'GOV.UK' }
   };
   var AU = {
     id: 'AU', nombre: 'Australia', gdelt: 'australia', huso: 'Australia/Sydney', iso3: 'AUS', lengua: 'en',
@@ -119,8 +117,7 @@
       cultura: { sitios: ['arts.gov.au', 'aph.gov.au'], saben: ['sydney.edu.au', 'griffith.edu.au', 'uts.edu.au'], organismos: [[T, 'Office for the Arts']] },
       corrupcion: { sitios: ['nacc.gov.au', 'anao.gov.au', 'asic.gov.au', 'aph.gov.au'], saben: ['transparency.org.au', 'publicintegrity.org.au', 'griffith.edu.au', 'australiainstitute.org.au'], organismos: [[T, 'National Anti-Corruption Commission']] }
     },
-    pedir: { ley: 'Ley de Libertad de Información', plazo: 'los organismos federales tienen 30 días para responder. Cada estado tiene además su propia ley', sitio: 'https://www.oaic.gov.au/freedom-of-information', nombre: 'OAIC' },
-    todavia: 'En prueba. Clío ya busca sola en la prensa, en los sitios oficiales, en los centros de estudio y en el registro de leyes de Australia. Todavía no consulta los contratos uno por uno, las reuniones de lobby ni las votaciones.'
+    pedir: { ley: 'Ley de Libertad de Información', plazo: 'los organismos federales tienen 30 días para responder. Cada estado tiene además su propia ley', sitio: 'https://www.oaic.gov.au/freedom-of-information', nombre: 'OAIC' }
   };
   var FR = {
     id: 'FR', nombre: 'Francia', gdelt: 'france', huso: 'Europe/Paris', iso3: 'FRA', lengua: 'fr',
@@ -162,8 +159,7 @@
       cultura: { sitios: ['culture.gouv.fr', 'sports.gouv.fr', 'arcom.fr', 'ccomptes.fr'], saben: ['sciencespo.fr', 'openedition.org', 'cnrs.fr'], organismos: [[/televisi|t[eé]l[eé]vision|radio/i, 'Arcom'], [/deport|sport|football|f[uú]tbol/i, 'Ministère des Sports'], [T, 'Ministère de la Culture']] },
       corrupcion: { sitios: ['agence-francaise-anticorruption.gouv.fr', 'hatvp.fr', 'justice.gouv.fr', 'ccomptes.fr', 'senat.fr'], saben: ['anticor.org', 'transparency-france.org', 'sciencespo.fr', 'multinationales.org'], organismos: [[T, 'Agence française anticorruption']] }
     },
-    pedir: { ley: 'Ley de acceso a los documentos administrativos', plazo: 'los organismos tienen un mes para responder. Si no responden, tienes dos meses para reclamar, gratis', sitio: 'https://www.cada.fr', nombre: 'CADA' },
-    todavia: 'En prueba. Clío ya busca sola en la prensa, en los sitios oficiales y en los contratos públicos de Francia. Todavía no consulta las reuniones de lobby, las sanciones ni la historia de sus leyes.'
+    pedir: { ley: 'Ley de acceso a los documentos administrativos', plazo: 'los organismos tienen un mes para responder. Si no responden, tienes dos meses para reclamar, gratis', sitio: 'https://www.cada.fr', nombre: 'CADA' }
   };
   var api = { US: US, GB: GB, AU: AU, FR: FR };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else g.ClioPaquetesEn = api;

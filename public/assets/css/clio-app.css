@@ -794,3 +794,6 @@ ul.cr-fu { display: flex; flex-wrap: wrap; gap: 4px 18px; font-size: 15px; }
 
 /* Traducción de una pieza */
 .pe-trad { margin: 6px 0 12px; padding: 10px 14px; border-left: 3px solid var(--ld-text); } .pe-trad p { margin: 0 0 6px; }
+/* Qué alcanza Clío en cada país */
+.al { max-width: 44em; padding-bottom: 12px; } .al h3 { margin: 14px 0 6px; font: 700 18px/1.3 var(--ld-ti); } .al .al-l { display: grid; gap: 6px; list-style: none; margin: 0; padding: 0; }
+.al .al-l li { position: relative; margin: 0; padding: 0 0 0 26px; font: 400 17px/1.45 var(--ld-ui); } .al .al-l li::before { position: absolute; left: 0; font-weight: 700; } .al .al-si li::before { content: '✓'; } .al .al-no li::before { content: '–'; } .al .al-ojo li::before { content: '!'; left: 5px; }
