@@ -1,0 +1,59 @@
+/* El rey sin reino (pages/viaje.html). La ilustración es siempre de noche; el panel sigue el tema de color de la persona. */
+body{margin:0;background:var(--ld-bg);color:var(--ld-text);font:400 17px/1.55 var(--ld-ui)}
+.vj-top{display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:56px;padding:0 20px;background:#cbb8ff;color:var(--ld-tinta)}
+.vj-top a{display:inline-flex;align-items:center;min-height:44px;color:inherit;font-weight:600;text-underline-offset:3px}
+.vj-top a:first-child{font-weight:700;font-size:16px;letter-spacing:.03em;text-decoration:none}
+.vj-top a:focus-visible{outline:3px solid var(--ld-tinta);outline-offset:2px}
+.vj{--l:.1;--linea:var(--ld-text);--acento:var(--ld-focus);min-height:calc(100dvh - 56px)}
+[data-theme=oscuro] .vj,[data-theme=medianoche] .vj{--linea:var(--ld-muted)}
+.vj *{box-sizing:border-box}.vj [hidden]{display:none!important}
+#esc{height:clamp(230px,50dvh,560px);overflow:hidden;background:#15161b}
+.trabajo #esc{height:clamp(190px,34dvh,440px)}.hoja #esc{height:120px}.lectura #esc{height:clamp(170px,26dvh,300px)}
+#esc svg{width:100%;height:100%;display:block}
+#pan{padding:18px max(20px,env(safe-area-inset-left)) calc(36px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:15px;max-width:600px;margin:0 auto;outline:none}
+#pan>*{margin:0;animation:vj-ap .5s both}@keyframes vj-ap{from{opacity:0}}
+#pan h1,#pan h2{font-family:var(--ld-ti);font-weight:800;letter-spacing:-.028em;text-wrap:balance;margin:0;color:inherit}
+#pan h1{font-size:clamp(36px,10vw,54px);line-height:1.02}#pan h2{font-size:30px;line-height:1.12}
+#pan h3{font:600 18px/1.35 var(--ld-ui);margin:0;color:inherit}#pan h3.o{color:var(--acento)}#pan .datos+h3{margin-top:4px}
+#pan p{margin:0;text-wrap:pretty}#pan .narra{font-size:20px;line-height:1.45}#pan .nota{font-size:16px;color:var(--ld-muted)}
+#pan .quien{font:700 16px/1.3 var(--ld-ui);color:var(--acento)}#pan .quien+.narra{margin-top:-9px}
+#pan button,#pan .boton{font:600 17px/1.3 var(--ld-ui);color:var(--ld-text);background:var(--ld-card);border:2px solid var(--linea);border-radius:0;padding:13px 16px;min-height:52px;text-align:left;cursor:pointer}
+#pan .boton{display:flex;align-items:center;justify-content:center;text-align:center;text-decoration:none}
+#pan :is(button,a,input,summary):focus-visible{outline:3px solid var(--ld-focus);outline-offset:3px}
+#pan .sigue{background:var(--ld-accent);border-color:var(--ld-accent);color:var(--ld-on-accent);text-align:center}
+#pan button[aria-pressed=true]{background:var(--ld-amarillo);border-color:var(--ld-tinta);color:var(--ld-tinta)}
+#pan button:disabled{opacity:.45;cursor:default}#pan .tres button:disabled[aria-pressed=true]{opacity:1}
+.vj .lista{display:grid;gap:9px}.vj .tres{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}#pan .tres button{text-align:center;padding:10px 5px;font-size:16px;line-height:1.2}
+.vj .dos{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:9px}#pan .dos button{text-align:center;padding-inline:8px}
+.vj label{display:grid;gap:6px;font-size:16px;color:var(--ld-muted)}
+.vj input{font:400 19px var(--ld-ui);color:var(--ld-text);background:var(--ld-card);border:2px solid var(--linea);border-radius:0;padding:12px 14px;width:100%}
+.vj .barra{display:flex;align-items:center;gap:12px;font-size:16px;color:var(--ld-muted)}.vj .barra b{color:var(--ld-text);font-weight:600}#pan .barra button{margin-left:auto;min-height:44px;padding:8px 14px;font-size:16px}
+.vj .pasos{display:flex;gap:5px}.vj .pasos i{width:16px;height:8px;background:var(--ld-track)}.vj .pasos i.h{background:var(--acento)}.vj .pasos i.a{background:var(--ld-text)}.vj .pasos i.s{background:#9a9daa}
+/* Cajas de color: iguales en todos los temas, siempre con letra oscura. */
+.vj .cita,.vj .caja,.vj .hip div,.vj .datos li.mal{color:var(--ld-tinta)}
+.vj .cita{display:grid;gap:3px;padding:12px 14px;font-size:19px;background:var(--ld-celeste)}.vj .cita span:nth-child(2){font-size:16px}
+.vj .caja{padding:15px 16px;display:grid;gap:9px;background:var(--ld-celeste)}.vj .caja.bien{background:var(--ld-amarillo)}.vj .caja.mal{background:#ffd9cc}#pan .caja .quien{color:var(--ld-cobalto)}
+.vj .hip{display:grid;grid-template-columns:1fr 1fr;gap:9px}.vj .hip div{background:#cbb8ff;padding:11px;text-align:center;line-height:1.3;font-weight:600}
+.vj .datos{display:grid;margin:0;padding:0;list-style:none;border:2px solid var(--linea)}.vj .datos li{padding:10px 14px;line-height:1.4}.vj .datos li+li{border-top:2px solid var(--linea)}.vj .datos li.mal{background:#ffd9cc}.vj .datos li.mal::after{content:" No se cumple.";font-weight:600}
+.vj .sep{display:grid;gap:8px;padding:11px 12px;background:var(--ld-surface)}#pan .sep .dos button{padding:9px;min-height:46px;font-size:17px}
+#pan .ord{display:flex;justify-content:space-between;gap:12px}.vj .ord em{font-style:normal}
+.vj .niv{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;text-align:center;font-size:15px;color:var(--ld-muted)}.vj .niv i{display:block;height:14px;background:var(--ld-track);margin-bottom:5px}.vj .niv .p i{background:#cbb8ff}.vj .niv .n i{background:var(--acento)}.vj .niv .n{color:var(--ld-text);font-weight:600}
+.vj table{border-collapse:collapse;width:100%;font-size:16px}.vj :is(td,th){text-align:left;padding:8px 6px;border-bottom:1px solid var(--ld-border);vertical-align:top;font-weight:400}.vj th{color:var(--ld-muted)}.vj :is(td,th).c{text-align:center;font-variant-numeric:tabular-nums}
+.vj .pun{display:inline-block;width:13px;height:13px;border:2px solid var(--acento);border-radius:50%;vertical-align:-1px}.vj .pun.t{background:var(--acento)}.vj .pun.m{background:linear-gradient(90deg,var(--acento) 50%,transparent 50%)}
+.vj details{border-top:1px solid var(--ld-border);padding-top:12px}.vj summary{cursor:pointer;font-weight:600;min-height:32px}.vj details>*+*{margin-top:10px}
+/* La hipótesis: cada observación con su porqué. */
+.vj .ficha{display:grid;gap:6px;padding-top:15px;border-top:2px solid var(--linea)}#pan .ficha h3{font:800 21px/1.2 var(--ld-ti);letter-spacing:-.02em}
+.vj .ficha details{border:0;padding:0;color:var(--ld-muted);font-size:16px}.vj .ficha summary{min-height:44px;display:flex;align-items:center;text-decoration:underline;text-underline-offset:4px;font-weight:500}.vj .ficha summary::-webkit-details-marker{display:none}
+.vj .ficha ul{margin:0;padding:0 0 4px 1.1em}.vj .prac{margin:0;padding:0 0 0 1.3em;display:grid;gap:12px;font-size:18px}.vj .prac li::marker{font-weight:700}
+/* Escena */
+.luz{opacity:var(--l);transition:opacity 2s}#itaca{transition:opacity 2.5s}#rey{transition:opacity .5s;opacity:0}#rey.on{opacity:1}
+#visita{transition:transform 2.6s cubic-bezier(.2,.7,.2,1),opacity 1s}#antena{transition:opacity 2s}
+.aviso{transition:opacity .7s}.aviso rect{fill:#ff6b3d}.aviso text{font:700 25px var(--ld-ui);fill:#15161b}
+.late{animation:vj-la 1.4s ease-in-out infinite alternate}@keyframes vj-la{to{opacity:.25}}
+.resp{animation:vj-re 7s ease-in-out infinite alternate}@keyframes vj-re{to{transform:translateY(4px)}}
+#barrido{animation:vj-ba 5s linear infinite}@keyframes vj-ba{from{transform:translateY(-60px)}to{transform:translateY(640px)}}
+#cara{transition:filter 1.5s;animation:vj-in 6s steps(1) infinite}@keyframes vj-in{0%,90%,93%,96%,100%{transform:none}91%{transform:translateX(9px)}94%{transform:translateX(-6px)}}
+.onda{animation:vj-on 4s linear infinite;transform-box:fill-box;transform-origin:center}@keyframes vj-on{from{transform:scale(.95);opacity:.9}to{transform:scale(1.35);opacity:0}}
+#obj{animation:vj-fl 7s ease-in-out infinite alternate}@keyframes vj-fl{from{transform:translateY(-10px)}to{transform:translateY(10px)}}
+@media(min-width:900px){.vj{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(430px,1fr)}.vj #esc{height:100dvh!important;position:sticky;top:0}#pan{align-self:center;width:100%;padding:44px}}
+@media(prefers-reduced-motion:reduce){.vj *{animation:none!important;transition:none!important}}

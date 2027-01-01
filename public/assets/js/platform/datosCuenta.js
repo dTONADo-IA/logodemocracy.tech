@@ -11,12 +11,12 @@
   if (window.LDDatosCuenta) return;
   var DUENO = 'ld-dueno', APARTE = 'ld-de:';
   /* Terminan en «:», «.» o «-» las que llevan algo más detrás. */
-  var LOCAL = ['ld-insignias', 'ld-insignias-vistas', 'ld-insignias-cuentas', 'ld_principia_v1', 'ld-lector-libros', 'ld-lectura-pendientes',
+  var LOCAL = ['ld-insignias', 'ld-insignias-vistas', 'ld-insignias-cuentas', 'ld_principia_v1', 'ld_ulises_v1', 'ld-lector-libros', 'ld-lectura-pendientes',
     'ld-pq-ultima', 'ld-pq-turno:', 'ld-sr-turno:', 'ld-ac-r:', 'clio.cuaderno.', 'rey-filosofo-session-id', 'platform_session_id',
     'ld-clave', 'ld-clave-sugerida']; /* solo marcas: la clave de IA nunca se guarda en el navegador */
   var PESTANA = ['clio-puzzle-', 'clio-hilo', 'clio-guia', 'clio-traspaso', 'clio-inquietud', 'ld_texto_sophia'];
   /* Estas páginas tienen el avance en memoria: si cambia por debajo, hay que volver a leerlo. */
-  var EN_MEMORIA = /\/(principia|lector-libros)(\.html)?$/;
+  var EN_MEMORIA = /\/(principia|lector-libros|viaje)(\.html)?$/;
 
   function caja(n) { try { return window[n]; } catch (e) { return null; } }
   function es(lista, k) { return lista.some(function (p) { return /[:.\-]$/.test(p) ? k.indexOf(p) === 0 : k === p; }); }

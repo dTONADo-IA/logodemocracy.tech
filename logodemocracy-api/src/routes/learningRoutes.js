@@ -13,6 +13,8 @@ router.get('/evidencia', optionalAuth, c.listEvidence);
 router.post('/cuestionar', optionalAuth, c.contest);
 router.post('/principia', optionalAuth, c.recordPrincipia);
 router.post('/lectura', optionalAuth, c.recordLectura);
+router.get('/viaje', optionalAuth, c.getViaje);
+router.post('/viaje', optionalAuth, c.recordViaje);
 router.post('/retirar-cuestionamiento', optionalAuth, c.withdrawContest);
 router.delete('/evidencia/:id', optionalAuth, c.deleteOne);
 // Borrado total por POST para poder exigir confirmación en el cuerpo.

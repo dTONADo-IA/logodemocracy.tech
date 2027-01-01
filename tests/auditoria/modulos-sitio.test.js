@@ -89,7 +89,7 @@ test('al arrancar no se informa un estado sin haberlo leído, y una lectura lent
 
 test('cada módulo está marcado en la portada y todas sus páginas cargan el interruptor', () => {
   const leer = p => fs.readFileSync(path.join(RAIZ, p), 'utf8'), inicio = leer('index.html');
-  for (const m of M.MODULOS.filter(x => !x.nueva && x.id !== 'clio-sanciones')) {   // esa vive dentro de Clío
+  for (const m of M.MODULOS.filter(x => !x.nueva && !['clio-sanciones', 'viaje'].includes(x.id))) {   // viven dentro de Clío y de Rey Filósofo
     assert.ok(inicio.includes(`<section class="ix-sec" id="${m.id}" data-modulo="${m.id}">`) || inicio.includes(`<section class="ix-sec alt" id="${m.id}" data-modulo="${m.id}">`), m.id);
     for (const p of m.paginas) if (p !== 'academy-intro') assert.match(leer(`pages/${p}.html`), /platform\/modulos\.js/, p);
   }

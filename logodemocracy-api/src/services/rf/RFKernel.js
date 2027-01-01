@@ -112,6 +112,9 @@ function explainAdaptation(rf, pedagogy) {
   if (pedagogy.curiosidad_origen && RFResponseGenerator.MODOS_ORIGEN.indexOf(rf.mode) !== -1) {
     partes.push('Tuve en cuenta que te interesa de dónde vienen las ideas.');
   }
+  if (rf.mode !== 'reformulacion' && rf.mode !== 'clio' && (pedagogy.examen_nivel || (pedagogy.examen_confianza && pedagogy.examen_confianza !== 'justo'))) {
+    partes.push('Tuve en cuenta cómo examinas las ideas, según tu perfil. Si no te representa, puedes cuestionarlo ahí.');
+  }
   return partes.join(' ');
 }
 

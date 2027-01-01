@@ -18,11 +18,12 @@
 
 'use strict';
 
-var RULE_VERSION = 'hipotesis-1.4.0';
+var RULE_VERSION = 'hipotesis-1.5.0';
 var mathHypothesis = require('./mathHypothesis');
 var comparisonHypothesis = require('./comparisonHypothesis');
 var readingHypothesis = require('./readingHypothesis');
 var curiosityHypothesis = require('./curiosityHypothesis');
+var viajeHypothesis = require('./viajeHypothesis');
 
 // ─────────────────────────────────────────────────────────────
 // Catálogo de dimensiones (alineado con la metadata de Microtests)
@@ -596,7 +597,8 @@ function build(evidence) {
       .concat(mathHypothesis.build(evs, { fecha: fecha, zoneByMajority: zoneByMajority, ZONES: ZONES, uniq: uniq }))
       .concat(comparisonHypothesis.build(evs, { fecha: fecha, ZONES: ZONES, uniq: uniq }))
       .concat(readingHypothesis.build(evs, { fecha: fecha, uniq: uniq }))
-      .concat(curiosityHypothesis.build(evs, { fecha: fecha, uniq: uniq })),
+      .concat(curiosityHypothesis.build(evs, { fecha: fecha, uniq: uniq }))
+      .concat(viajeHypothesis.build(evs, { fecha: fecha, uniq: uniq })),
     evs
   ).map(function (h) {
     var out = Object.assign({}, h);
@@ -642,7 +644,7 @@ function pedagogyFor(result, documentId) {
       : entradaUsable.indicadores[0];
   }
 
-  return {
+  return Object.assign({
     rule_version: RULE_VERSION,
     entrada: entradaIndicador,
     entrada_frase: entradaIndicador
@@ -652,7 +654,7 @@ function pedagogyFor(result, documentId) {
     zona_documento: usable(zdpDoc) ? zdpDoc.zona : null,
     zona_lectura: usable(zdpLectura) ? zdpLectura.zona : null,
     curiosidad_origen: !!(curiosidad && curiosidad.estado === 'sostenida')
-  };
+  }, viajeHypothesis.paraTutor(list));
 }
 
 module.exports = {

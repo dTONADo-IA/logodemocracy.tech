@@ -269,6 +269,78 @@ exports.recordLectura = async (req, res, next) => {
 };
 
 
+// «El rey sin reino» (pages/viaje.html). El navegador manda lo que la persona respondió, no si acertó:
+// el servidor lo corrige con los mismos problemas. Cada problema se anota una sola vez por viaje.
+const VIAJE = require('../services/rf/viaje/problemas');
+const viajeHypothesis = require('../services/rf/viajeHypothesis');
+
+function respuestaViaje(p, r) {
+  if (p.tipo === 'uno') return Number.isInteger(r) && r >= 0 && r < p.o.length ? r : null;
+  if (!Array.isArray(r) || r.length !== p.o.length) return null;
+  if (p.tipo === 'ordena') return r.every(Number.isInteger) && r.slice().sort(function (a, b) { return a - b; }).every(function (v, i) { return v === i; }) ? r.slice() : null;
+  return r.every(function (v) { return v === 0 || v === 1; }) ? r.slice() : null;
+}
+
+exports.recordViaje = async (req, res, next) => {
+  try {
+    const owner = await requireOwner(req, res);
+    if (!owner) return;
+    const b = req.body || {}, base = { viaje: viajeHypothesis.ACTUAL };
+    let data = null, unico = null;
+    if (b.tipo === 'problema') {
+      const p = VIAJE.P.find(function (x) { return x.id === b.id; });
+      if (!p) return res.status(400).json({ error: 'Problema desconocido.' });
+      let obs = Object.assign(base, { id: p.id, n: p.n, c: p.c });
+      if (b.salto === true) obs.salto = true;
+      else {
+        const primera = respuestaViaje(p, b.primera), final = respuestaViaje(p, b.final);
+        if (primera === null) return res.status(400).json({ error: 'Falta la respuesta.' });
+        const pistas = entero(b.pistas, 0, 2);
+        obs = Object.assign(obs, {
+          primera: primera, ok: VIAJE.revisar(p, primera).ok, okFinal: final !== null && VIAJE.revisar(p, final).ok,
+          pistas: pistas, pistasTot: Math.max(pistas, entero(b.pistasTot, 0, 2)), apuesta: entero(b.apuesta, 0, 2),
+          intentos: entero(b.intentos, 1, 50), seg: entero(b.seg, 0, 36000), min: entero(b.min, 0, 1440)
+        });
+      }
+      unico = { kind: 'viaje_problema', 'observation.viaje': base.viaje, 'observation.id': p.id };
+      data = { kind: 'viaje_problema', observation: obs };
+    } else if (b.tipo === 'palabra') {
+      if ([0, 1, 2].indexOf(b.eco) === -1) return res.status(400).json({ error: 'Respuesta desconocida.' });
+      unico = { kind: 'viaje_palabra', 'observation.viaje': base.viaje };
+      data = { kind: 'viaje_palabra', judge: 'persona', observation: Object.assign(base, { eco: b.eco }) };
+    } else {
+      return res.status(400).json({ error: 'Tipo de evidencia desconocido.' });
+    }
+    const ya = await LearningEvidence.findOne(Object.assign(unico, recorder.ownerQuery(owner))).select('_id').lean();
+    if (ya) return res.json({ ok: true, id: String(ya._id), repetida: true });
+    const doc = await recorder.record(owner, Object.assign({ source: 'viaje', judge: 'regla', context: { module: 'viaje' } }, data));
+    if (!doc) return res.status(503).json({ error: 'No se pudo guardar. Intenta de nuevo.' });
+    res.json({ ok: true, id: String(doc._id) });
+  } catch (error) {
+    next(error);
+  }
+};
+
+// Para seguir el viaje en otro equipo: lo ya respondido, en orden.
+exports.getViaje = async (req, res, next) => {
+  try {
+    const owner = await requireOwner(req, res);
+    if (!owner) return;
+    const evs = (await recorder.load(owner)).slice().reverse();
+    const v = viajeHypothesis.rehacer(evs.filter(function (e) { return e.kind === 'viaje_problema' || e.kind === 'viaje_palabra'; }));
+    res.set('Cache-Control', 'no-store');
+    res.json({
+      ok: true, viaje: viajeHypothesis.ACTUAL,
+      hechos: v.lista.map(function (e) { return e.observation; }),
+      eco: v.eco ? v.eco.observation.eco : null,
+      inicio: v.lista.length ? v.lista[0].createdAt : null, ultimo: v.lista.length ? v.lista[v.lista.length - 1].createdAt : null
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+
 // Función nueva «rf-crecimiento»: la ven todas las personas si está activa; si no, solo administración.
 const conCrecimiento = async req => !!(req.user && req.user.role === 'admin') || require('../../../modules/modulosSitio').activa('rf-crecimiento');
 

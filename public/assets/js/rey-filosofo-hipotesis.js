@@ -233,6 +233,7 @@
     var mats = hip.filter(function (h) { return h.ambito === 'matematica'; });
     var lecturas = hip.filter(function (h) { return h.ambito === 'lectura_libre'; });
     var curs = hip.filter(function (h) { return h.ambito === 'curiosidad'; });
+    var examen = hip.filter(function (h) { return h.ambito === 'examen'; });
     var zonas = d.zonas || {};
     var porModulo = { academia: zdps.length + lecturas.length, principia: mats.length + curs.length, parecido: comps.length };
 
@@ -253,6 +254,16 @@
       (formas.length
         ? formas.map(hypothesisCard).join('')
         : '<p class="rf-hip-small">Aparecerá aquí cuando hagas el primer microtest. Después se pone a prueba con lo que haces en cada módulo.</p>') +
+    '</section>';
+
+    // «El rey sin reino»: cómo examina la persona lo que otros dan por hecho.
+    html += '<section class="rf-hip-section rf-step-section" id="rf-examen" data-modulo="viaje">' +
+      '<h3 class="rf-hip-h3">Cómo examinas las ideas</h3>' +
+      (examen.length
+        ? '<p>Viene de tu viaje en la nave Ulises. El tutor lo usa para elegir qué preguntarte; si algo no te representa, dilo y deja de usarlo.</p>' + examen.map(hypothesisCard).join('') +
+          '<div class="rf-hip-actions"><a class="rf2-btn" href="/pages/viaje.html">Volver al viaje</a></div>'
+        : '<p class="rf-hip-small">Aparece cuando resuelves al menos ocho problemas de «El rey sin reino», un viaje de cinco capítulos.</p>' +
+          '<div class="rf-hip-actions"><a class="rf2-btn" href="/pages/viaje.html">Ir al viaje</a></div>') +
     '</section>';
 
     var leyenda = ['autonomia', 'zdp', 'apoyo_alto'].map(function (z) {

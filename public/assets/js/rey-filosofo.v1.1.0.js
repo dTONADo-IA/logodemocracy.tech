@@ -1903,6 +1903,13 @@ var views = {
 
             <section class="rf-next" id="rf-next" aria-live="polite"></section>
 
+            <section class="rf2-section" data-modulo="viaje">
+              <a class="rf-viaje" href="/pages/viaje.html">
+                <img src="/assets/images/viaje/portada.webp" width="720" height="405" alt="" loading="lazy" decoding="async">
+                <span><strong>El rey sin reino</strong><span>Un viaje de cinco capítulos en la nave Ulises. Mientras decides qué creer, el Rey Filósofo conoce cómo aprendes.</span><b>Empezar o seguir el viaje →</b></span>
+              </a>
+            </section>
+
             <section class="rf2-section" id="rf-credito" style="display:none"></section>
 
             <section class="rf2-section" id="rf-progreso" hidden></section>

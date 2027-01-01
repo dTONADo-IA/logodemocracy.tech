@@ -112,6 +112,16 @@ Reglas en `services/rf/curiosityHypothesis.js`. Evidencia: `curiosidad_historia`
 - 1 o 2 etapas → `inicial` (solo se muestra). 3 o más → `sostenida`, y el tutor recibe `curiosidad_origen`: puede partir por el origen de una idea al explicarla.
 - Se puede cuestionar y borrar como cualquier otra.
 
+### 4.7 Cómo examina las ideas (`hipotesis-1.5.0`)
+
+Viene de «El rey sin reino» (`pages/viaje.html`): 25 problemas, 5 situaciones por 5 niveles (ver, separar, dudar, conectar, crear).
+
+- **Evidencia:** `viaje_problema` (respuesta cruda del primer intento, pistas, apuesta, intentos) y `viaje_palabra` (si la persona se reconoce). El navegador manda lo que se respondió; el servidor decide si acertó. Cada problema cuenta una vez por viaje.
+- **Regla:** `viajeHypothesis.js` rehace el viaje con el mismo motor del juego y lo lee con `viaje/lectura.js`. El juego y el perfil dicen exactamente lo mismo. Sin IA.
+- **Estados:** nada con menos de 8 problemas; `inicial` desde 8; `sostenida` desde 20. Ritmo y cambio durante el viaje quedan siempre en `inicial`.
+- **Uso:** el tutor recibe el nivel y la confianza solo si están sostenidos y no cuestionados.
+- **Límites:** los niveles no se han calibrado con viajes reales y solo mide una habilidad. No es una prueba psicológica.
+
 ## 5. Del perfil a la respuesta
 
 `pedagogyFor(hipótesis, documento)` entrega al tutor solo hipótesis no cuestionadas:

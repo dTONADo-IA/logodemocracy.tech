@@ -214,6 +214,23 @@ function buildPrincipiaBlock(pedagogy) {
     : null;
 }
 
+// Cómo examina la persona lo que otros dan por hecho (viajeHypothesis). Propone el paso que sigue al que ya domina; nunca cambia los hechos.
+const PASO_EXAMEN = {
+  1: 'Al examinar ideas ajenas conviene ayudarle a distinguir, en el propio texto, qué se sabe y qué se está suponiendo.',
+  2: 'Ya distingue hechos de suposiciones. El paso que sigue es preguntarle qué dato permitiría elegir entre dos explicaciones posibles.',
+  3: 'Ya sabe qué pregunta separa dos explicaciones. El paso que sigue es mostrarle dos afirmaciones del texto y preguntarle si pueden ser ciertas a la vez.',
+  4: 'Ya nota cuándo dos ideas chocan. El paso que sigue es invitarle a proponer una idea propia que respete todas las condiciones del texto.',
+  5: 'Examina ideas con mucha soltura: plantéale objeciones serias y no le expliques lo evidente.'
+};
+const CONFIANZA_EXAMEN = {
+  confiado: 'Suele dar por buena una respuesta antes de comprobarla: cuando corresponda, pregúntale qué dato le haría cambiar de opinión.',
+  modesto: 'Suele dudar de respuestas que están bien: cuando acierte, dile con claridad qué hizo bien.'
+};
+function buildExamenLines(p) {
+  return [PASO_EXAMEN[p.examen_nivel], CONFIANZA_EXAMEN[p.examen_confianza]].filter(Boolean)
+    .map(function (x) { return 'Cómo examina ideas (hipótesis, puede estar equivocada): ' + x; });
+}
+
 function buildPedagogyBlock(rf, pedagogy) {
   const NL = String.fromCharCode(10);
   const p = pedagogy || {};
@@ -279,6 +296,9 @@ function buildPedagogyBlock(rf, pedagogy) {
   }
 
   if (p.curiosidad_origen && MODOS_ORIGEN.indexOf(rf.mode) !== -1) lines.push(ORIGEN);
+
+  const examen = buildExamenLines(p);
+  if (rf.mode !== 'reformulacion') lines.push.apply(lines, examen);
 
   if (p.zona_documento === 'autonomia') {
     lines.push('Con este documento la persona suele comprender por su cuenta: sé breve y no expliques de más.');

@@ -177,6 +177,13 @@ function describe(ev) {
       return 'Revisaste una investigación en Clío: ' + (o.piezas || 0) + ' piezas, ' + (o.oficiales || 0) + ' de fuentes oficiales' + (o.avisos ? ', con avisos por corregir.' : '.');
     case 'clio_forma':
       return 'En Clío le pediste al Rey Filósofo que te lo explicara ' + (TYPES[ev.help_type] || 'de otra forma') + '.';
+    case 'viaje_problema': {
+      const p = require('./viaje/problemas').P.find(x => x.id === o.id);
+      return 'En «El rey sin reino», el problema «' + (p ? p.t : o.id) + '»: ' +
+        (o.salto ? 'lo pasaste.' : o.ok && !o.pistas ? 'lo resolviste sin ayuda.' : o.okFinal ? 'lo resolviste con una pista o en otro intento.' : 'viste la salida.');
+    }
+    case 'viaje_palabra':
+      return 'Al terminar «El rey sin reino» dijiste: «' + ['me representa', 'puedo más', 'me queda grande'][o.eco] + '».';
     case 'cuestionamiento':
       return 'Marcaste una hipótesis como «esto no me representa».';
     case 'cuestionamiento_retirado':
