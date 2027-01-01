@@ -64,4 +64,6 @@ assert.deepStrictEqual(crp.map(o => o.lang), ['en', 'de'], 'reconoce el título 
 assert.strictEqual(g.buscarEnCatalogo(cat2, crp[0].q, 'en', 1)[0].id, 4280);
 assert.strictEqual(g.enOtrosIdiomas(cat2, 'la república platon', 'es')[0].lang, 'en');
 assert.strictEqual(g.enOtrosIdiomas(cat2, 'zzzz', 'es').length, 0);
+// Títulos en cursiva, y cantos que se repiten en cada parte.
+assert.deepStrictEqual(g.procesar('_INFIERNO_\n\n[Ilustración]\n\n_CANTO PRIMERO_\n\nA la mitad del viaje.\n\n_PURGATORIO_\n\n_CANTO PRIMERO_\n\nAhora la navecilla.', 1).secciones.map(x => x.t), ['Canto primero · Infierno', 'Canto primero · Purgatorio']);
 console.log('gutenberg: todas las pruebas pasan');

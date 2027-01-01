@@ -219,10 +219,15 @@ function leerHtml(html, sinNotas) {
 
 // «SÓCRATES.» en una línea y su parlamento en la siguiente: se leen juntos.
 function conVoces(bloques) {
+  // Los actos primero: así ningún nombre se lleva pegado el título que le sigue.
+  bloques = bloques.map(function (b) { return /^ACTO [IVX]+\.?$/.test(b.t) ? { h: true, t: 'Acto' + b.t.slice(4) } : b; });
   const out = [];
   for (let i = 0; i < bloques.length; i++) {
     const b = bloques[i], s = bloques[i + 1];
-    if (!b.h && s && !s.h && /^[A-ZÁÉÍÓÚÑÜ][A-ZÁÉÍÓÚÑÜ ]{1,28}\.$/.test(b.t)) { out.push({ h: false, t: b.t + '— ' + s.t }); i++; }
+    const rotulo = /^(ESCENA|PERSONAS)\b/.test(b.t);
+    // En el teatro, el nombre puede llevar una acotación, «GREGORIO. (A Sansón.)», o un número, «CRIADO 1.º».
+    if (!b.h && s && !s.h && !rotulo && /^[A-ZÁÉÍÓÚÑÜ][A-ZÁÉÍÓÚÑÜ ]{1,28}(\. _\([^_]{1,90}\)_| \d\.º)$/.test(b.t)) { out.push({ h: false, t: b.t + '— ' + s.t }); i++; }
+    else if (!b.h && s && !s.h && !rotulo && /^[A-ZÁÉÍÓÚÑÜ][A-ZÁÉÍÓÚÑÜ ]{1,28}\.$/.test(b.t)) { out.push({ h: false, t: b.t + '— ' + s.t }); i++; }
     else out.push(b);
   }
   return out;

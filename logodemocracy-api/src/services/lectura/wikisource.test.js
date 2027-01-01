@@ -48,4 +48,7 @@ assert.deepStrictEqual(w.armar(w.OBRAS.find(o => o.id === 'ws-iliada'), ['<p><sp
 const est = w.estantes(); assert.strictEqual(new Set(est.map(b => b.id)).size, est.length);
 assert.strictEqual(est[0].id, 'ws-apologia'); assert.ok(est.filter(b => b.estante === 'literatura').length > 20 && est.filter(b => b.estante === 'filosofia').length > 25);
 assert.ok(w.OBRAS.every(o => o.original || o.traductor || o.anio), 'cada obra dice de dónde viene');
+// Teatro: los actos hacen el índice, y el nombre va con lo que dice aunque lleve acotación.
+assert.deepStrictEqual(w.armar(w.OBRAS.find(o => o.id === 'ws-mercader'), ['<p>PERSONAS DEL DRAMA.</p><p>EL DUX.</p><p>ACTO I.</p><p>ESCENA PRIMERA.</p><p>Una calle.</p><p>ANTONIO. <i>(Aparte.)</i></p><p>Calla.</p><p>ACTO II.</p><p>CRIADO 1.º</p><p>Voy.</p>']).secciones,
+  [{ t: 'Inicio', p: ['PERSONAS DEL DRAMA.', 'EL DUX.'] }, { t: 'Acto I', p: ['ESCENA PRIMERA.', 'Una calle.', 'ANTONIO. _(Aparte.)_— Calla.'] }, { t: 'Acto II', p: ['CRIADO 1.º— Voy.'] }]);
 console.log('wikisource: todas las pruebas pasan');

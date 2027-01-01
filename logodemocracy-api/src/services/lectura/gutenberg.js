@@ -334,6 +334,16 @@ function procesar(txt, id) {
       : lineas.map(function (l) { return l.trim(); }).join(' ').replace(/\s{2,}/g, ' ');
   }).filter(Boolean);
 
+  // Algunas ediciones ponen los títulos en cursiva («_CANTO PRIMERO_»), y los cantos se repiten en cada parte de la obra.
+  let parteDeObra = '';
+  for (let i = parrafos.length - 1; i >= 0; i--) if (/^\[(ilustraci[oó]n|illustration)\]$/i.test(parrafos[i])) parrafos.splice(i, 1);
+  for (let i = 0; i < parrafos.length; i++) {
+    const m = /^_([^_\n]{3,60})_$/.exec(parrafos[i]);
+    if (!m || m[1] !== m[1].toUpperCase()) continue;
+    if (/^(INFIERNO|PURGATORIO|PARA[IÍ]SO)\.?$/.test(m[1])) { parteDeObra = m[1][0] + m[1].slice(1).toLowerCase().replace('.', ''); parrafos.splice(i, 1); i--; }
+    else if (RE_TITULO.test(m[1])) parrafos[i] = m[1][0] + m[1].slice(1).toLowerCase() + (parteDeObra ? ' · ' + parteDeObra : '');
+  }
+
   // Secciones por títulos de capítulo.
   let secciones = [];
   let actual = { t: null, p: [] };
