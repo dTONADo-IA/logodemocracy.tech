@@ -74,7 +74,18 @@ const DE_VARIOS = (() => { const n = {}; Paquetes.IDS.forEach(i => { const x = P
 const mezclaDe = (ids, campo, n) => (paquete() ? Pais.mezcla(ids, campo, n) : Temas.mezcla(ids, campo, n)), organismoDe = (ids, q) => (paquete() ? Paquetes.organismo(paquete().id, ids, q) : Temas.organismo(ids, q));
 // Un organismo con nombre propio, como la CNMC o el INDEC, también es una autoridad.
 const autoridadDe = t => esAutoridad(t) || !!paquete() && Object.values(paquete().oficiales).some(o => plano(o[0]).trim() === plano(t).trim());
+// Otro módulo del servidor puede traer su plan y sus fuentes (Céfiro, 1 de enero de 2027). Viven solo durante esa búsqueda y no se mezclan con las de Clío.
+// Nunca llegan del navegador: se entregan en el segundo argumento de buscar(), no en lo que envía la persona.
+const { AsyncLocalStorage } = require('async_hooks'), deOtro = new AsyncLocalStorage();
+const suFuente = h => { const d = (deOtro.getStore() || []).filter(f => Pais.es(h, f.dominio)).sort((a, b) => b.dominio.length - a.dominio.length)[0]; return d ? { clase: d.clase, medio: d.nombre, porque: d.porque } : null; };
+const CLASES_DE = ['oficial', 'estudio', 'ong', 'prensa'], MEDIOS_DE = ['propios', 'prensa', 'saben', 'todo'];
+function planExterno(plan, fuentes) {
+  const l = (Array.isArray(fuentes) ? fuentes : []).map(f => ({ dominio: Mias.dominioDe(f.dominio), nombre: limpio(f.nombre, 80), clase: f.clase, porque: limpio(f.porque, 240) })); if (l.some(f => !CLASES_DE.includes(f.clase) || !f.nombre)) throw new Error('plan: cada fuente lleva dominio, nombre y clase (' + CLASES_DE.join(', ') + ')');
+  const medios = plan.medios || 'propios', clases = (plan.clases || []).filter(x => CLASES_DE.includes(x)), sitios = plan.sitios || l.filter(f => !clases.length || clases.includes(f.clase)).map(f => f.dominio); if (!MEDIOS_DE.includes(medios)) throw new Error('plan: medios puede ser ' + MEDIOS_DE.join(', ')); if (medios === 'propios' && !sitios.length) throw new Error('plan: faltan los sitios');
+  return { l, P: { medios, sitios, clases, cola: limpio(plan.palabras, 120), n: Math.max(1, Math.min(10, +plan.n || 8)), ...(+plan.atras > 0 ? { atras: Math.min(3650, +plan.atras) } : {}), trata: plan.trata !== false } };
+}
 function fuenteDe(url) {
+  const h0 = (() => { try { return new URL(url).hostname.replace(/^www\./, '').toLowerCase(); } catch (e) { return ''; } })(), suya = h0 && suFuente(h0); if (suya) return suya;
   const f = deClio(url); if (f) return f; try { return Mias.fuente(new URL(url).hostname.replace(/^www\./, '').toLowerCase()); } catch (e) { return null; }
 }
 function deClio(url) {
@@ -282,11 +293,16 @@ function deSuGrupo(grupo, docs) {
   const re = grupo === 'x_normas' ? DE_LEY : grupo === 'x_gasto' ? DE_PLATA : null; if (!re) return docs;
   return docs.filter(d => { let h = ''; try { h = new URL(d.url).hostname.replace(/^www\./, ''); } catch (e) { /* sin dirección */ } return (grupo === 'x_normas' && SOLO_LEYES.test(h)) || re.test(d.titulo + ' . ' + (d.frase || '')); });
 }
-async function buscar(b0, { permitir = async () => true, hoy = new Date().toISOString().slice(0, 10) } = {}) {
+async function buscar(b0, op = {}) {
+  if (!op.plan) return buscarCon(b0, op, null);
+  const x = planExterno(op.plan, op.fuentes); return deOtro.run(x.l, () => buscarCon({ ...b0, tipo: 'modulo' }, op, x.P));
+}
+async function buscarCon(b0, { permitir = async () => true, hoy = new Date().toISOString().slice(0, 10) }, externo) {
   // En un país de otra lengua se busca y se filtra con las palabras de allá, aunque la pregunta venga en español.
   const aSuya = otraLengua(), b = aSuya ? { ...b0, pregunta: aSuya(limpio(b0.pregunta, 300)), caso: aSuya(limpio(b0.caso, 90)), temas: Array.isArray(b0.temas) && b0.temas.length ? b0.temas : Temas.reconocer(String(b0.pregunta || '')) } : b0;
   if (b.tipo === 'registros') return registrosVivos(b, hoy);
-  let P = planDe(b); if (!P) throw mal('Esa búsqueda no existe.');
+  let P = externo || planDe(b); if (!P) throw mal('Esa búsqueda no existe.');
+  const ADMITE = externo && externo.clases.length ? new RegExp('^(' + externo.clases.join('|') + ')$') : externo ? null : /oficial/;
   const caso = limpio(b.caso, 90), pregunta = limpio(b.pregunta, 300), empresa = limpio((Array.isArray(b.empresas) ? b.empresas : [])[0], 60), pedido = limpio(b.pedido, 200); if (pregunta.length < 5) throw mal('Falta tu inquietud.');
   if (b.tipo === 'pedido' && pedido.length < 4) throw mal('Escribe qué quieres que busque.');
   if (!Mias.claveDe()) throw Object.assign(new Error('El buscador no está configurado.'), { status: 503 });
@@ -359,8 +375,8 @@ async function buscar(b0, { permitir = async () => true, hoy = new Date().toISOS
   if (P.medios === 'propios') {
     // Las fuentes oficiales se buscan solas: junto a la prensa, que publica mucho más, casi no aparecían. Si no traen nada, se pregunta por el problema en general.
     const dePrensa = b.tipo === 'base2' && !b.aFondo && b.puzzle !== 'ley' ? permitir().then(si => (si ? ronda(q, mediosDe(), /prensa/) : [])).catch(() => []) : Promise.resolve([]);
-    docs = await ronda(alDelINE && enINE ? palabras(enINE + ' boletín estadístico ' + hoy.slice(0, 4), 16) : q, P.sitios, /oficial/); if (!docs.length) docs = await otra([c.organismo, b.tipo === 'sitio' ? nucleo : pregunta], P.sitios, /oficial/);
-    if (fuera) { const v = +hoy.slice(0, 4) - 6, viejas = docs, nuevas = d => +d.fecha.slice(0, 4) >= v && !VAGO.test(d.titulo); if (viejas.filter(nuevas).length < 2) { P = { ...P, atras: 2190 }; docs = docs.concat(await otra([nucleo, hoy.slice(0, 4)], P.sitios, /oficial/)); } docs = vigentes(docs, hoy); }
+    docs = await ronda(alDelINE && enINE ? palabras(enINE + ' boletín estadístico ' + hoy.slice(0, 4), 16) : q, P.sitios, ADMITE); if (!docs.length) docs = await otra([c.organismo, b.tipo === 'sitio' ? nucleo : pregunta], P.sitios, ADMITE);
+    if (fuera) { const v = +hoy.slice(0, 4) - 6, viejas = docs, nuevas = d => +d.fecha.slice(0, 4) >= v && !VAGO.test(d.titulo); if (viejas.filter(nuevas).length < 2) { P = { ...P, atras: 2190 }; docs = docs.concat(await otra([nucleo, hoy.slice(0, 4)], P.sitios, ADMITE)); } docs = vigentes(docs, hoy); }
     if (enBrasil() && b.tipo === 'base') docs = (await require('./brasil').registros({ q: nucleo, puzzle: b.puzzle, clave, hoy })).concat(docs);
     else if (otraLengua() && b.tipo === 'base') docs = (await require('./anglo').registros(paquete().id, { q: nucleo, puzzle: b.puzzle, clave, hoy })).concat(docs);
     else if (fuera && b.tipo === 'base') docs = (await require('./sudamerica').registros(paquete().id, { q: nucleo, puzzle: b.puzzle, clave, hoy })).concat(docs);
@@ -386,7 +402,7 @@ async function buscar(b0, { permitir = async () => true, hoy = new Date().toISOS
   // Dónde se buscó, para decirlo en pantalla aunque no haya nada.
   const sitios = P.medios === 'propios' ? P.sitios : P.medios === 'saben' ? saben : [];
   const quedo = new Set(docs.map(d => d.url)), descartadas = [...todas].filter(([u]) => !quedo.has(u)).slice(0, 14).map(([u, x]) => ({ t: limpio(x.titulo, 160), u: u.slice(0, 400), m: limpio(x.medio, 80), r: fueraDe.get(u) || (x.medio ? 'otras' : 'desconocida') }));
-  return { q, descartadas, sitios: [...new Set(sitios.map(d => (oficialesDe()[d] || estudiosDe()[d])[0]))], docs: docs.map((d, i) => ({ ...d, orden: i })) };
+  return { q, descartadas, sitios: [...new Set(sitios.map(d => (suFuente(d) || {}).medio || (oficialesDe()[d] || estudiosDe()[d] || [d])[0]))], docs: docs.map((d, i) => ({ ...d, orden: i })) };
 }
 
 /* ---------- Lo común de los pasos ---------- */

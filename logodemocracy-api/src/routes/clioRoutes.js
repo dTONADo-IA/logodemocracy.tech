@@ -85,7 +85,7 @@ router.post('/guia', db, conClave, async (req, res) => {
 /* ---------- Salud (sí o no, y cuánto espacio queda; nunca muestra claves) ---------- */
 router.get('/salud', async (req, res) => {
   res.set('Cache-Control', 'no-store');
-  res.json({ rapida: 6, version: 52, clave: clavePropia.disponible(), groq: !!process.env.GROQ_API_KEY, tavily: !!process.env.TAVILY_API_KEY, mongo: !!(process.env.MONGODB_URI || process.env.MONGO_URI), indice: (() => { try { return require('../services/clio/data/indice-proyectos.json').proyectos.length; } catch (e) { return 0; } })(), espacio: await require('../services/clio/espacio').espacio() });
+  res.json({ rapida: 6, version: 53, clave: clavePropia.disponible(), groq: !!process.env.GROQ_API_KEY, tavily: !!process.env.TAVILY_API_KEY, mongo: !!(process.env.MONGODB_URI || process.env.MONGO_URI), indice: (() => { try { return require('../services/clio/data/indice-proyectos.json').proyectos.length; } catch (e) { return 0; } })(), espacio: await require('../services/clio/espacio').espacio() });
 });
 
 /* ---------- Fuentes en vivo (sin base de datos) ---------- */
@@ -133,14 +133,7 @@ router.post('/senado/leer', (req, res) => {
   } catch (e) { err(res, e); }
 });
 const LIM_PRENSA_IP_DIA = parseInt(process.env.CLIO_PRENSA_IP_DIA || '40', 10);       // búsquedas nuevas por persona (IP) al día
-const LIM_TAVILY_MES = parseInt(process.env.CLIO_TAVILY_MES || '900', 10);            // tope mensual de consultas a Tavily (el plan gratis trae 1.000)
-// Sin base de datos la prensa sigue funcionando: solo se pierden los contadores de uso de ese momento.
-// Tope mensual de búsquedas, compartido por toda la plataforma.
-async function permitirTavily() {
-  if (require('mongoose').connection.readyState !== 1) return true;
-  const g = await ClioUsoIA.findOneAndUpdate({ userId: null, dia: 'tavily:' + hoyChile().slice(0, 7) }, { $inc: { n: 1 } }, { upsert: true, new: true }).catch(() => null);
-  return !g || g.n <= LIM_TAVILY_MES;
-}
+const permitirTavily = require('../services/clio/topeBusquedas').permitir;   // un solo tope para toda la plataforma
 router.get('/prensa', dbOpcional, optionalAuth, (req, res, next) => conFuentes(req, res, next), async (req, res) => {
   try {
     const q = String(req.query.q || '');

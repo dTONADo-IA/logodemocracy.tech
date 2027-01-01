@@ -5,7 +5,7 @@
 // `pareja`: la misma pregunta debe recibir la misma respuesta (evaluar, balance, comprobar). La segunda oportunidad sí cambia, o repetiría el error.
 // El registro anota la etapa, el modelo y el tipo de rechazo, nunca los textos.
 'use strict';
-async function pedirJSON({ etapa, mensajes, leer, maxTokens = 1500, ms = 12000, hasta = Date.now() + 50000, esfuerzo = 'low', espera = 0, tarea = '', modelosFijos = null, pareja = false, suIdioma = null }) {
+async function pedirJSON({ etapa, mensajes, leer, maxTokens = 1500, ms = 12000, hasta = Date.now() + 50000, esfuerzo = 'low', espera = 0, tarea = '', modelosFijos = null, pareja = false, suIdioma = null, modulo = 'clio' }) {
   mensajes = require('./pais').instruir(mensajes);
   // suIdioma: lo que escribe la IA lo lee la persona, así que va en su idioma. Trae los campos que se quedan en español porque son palabras para buscar.
   // Los ejemplos están en español y la IA los imita: si contesta en español, se le pide una vez más. Si insiste, vale lo que escribió.
@@ -27,7 +27,7 @@ async function pedirJSON({ etapa, mensajes, leer, maxTokens = 1500, ms = 12000, 
     const queda = hasta - Date.now()   /* Vercel corta a los 60 s */; if (queda < 3000) break;
     if (personal && x.prov !== 'groq_personal' && !await clavePropia.permitirComun()) throw clavePropia.limitePersona();
     try {
-      const r = await conPresupuesto({ modulo: 'clio', etapa, proveedor: x.prov, modelo: x.modelo, mensajes, maxTokens: x.maxTokens }, async () => {
+      const r = await conPresupuesto({ modulo, etapa, proveedor: x.prov, modelo: x.modelo, mensajes, maxTokens: x.maxTokens }, async () => {
         const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), Math.min(x.ms, queda));
         try {
           const resp = await fetch(x.url, { method: 'POST', signal: ctl.signal, headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + x.clave },
