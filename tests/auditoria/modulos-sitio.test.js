@@ -62,7 +62,7 @@ test('una función nueva nace apagada, la ve administración y se abre desde el 
   assert.equal(M.rige('correo-confirmado'), false);
   usuario = { role: 'admin' }; assert.equal(await pedir('/api/clio/votaciones-senado'), 'sigue'); usuario = null;
   const r = await pasar(M.cambiar, { user: { name: 'Ana' }, body: { modulo: 'clio-votaciones', activo: true } });
-  assert.deepEqual(r.cuerpo.modulos.filter(m => m.nueva).map(m => [m.id, m.activo]), [['clio-rapida', false], ['clio-votaciones', true], ['clio-analisis', false], ['clio-material', false], ['clio-parecidas', false], ['clio-historia', false], ['clio-paises', false], ['agora-revisar', false], ['agora-grupos', false], ['encuentros', false], ['argos', false], ['talento', false], ['municipal', false], ['apoya', false], ['sophia-auditor', false], ['correo-confirmado', false], ['rf-crecimiento', false]]);
+  assert.deepEqual(r.cuerpo.modulos.filter(m => m.nueva).map(m => [m.id, m.activo]), [['clio-rapida', false], ['clio-votaciones', true], ['clio-analisis', false], ['clio-material', false], ['clio-parecidas', false], ['clio-historia', false], ['clio-paises', false], ['agora-revisar', false], ['agora-grupos', false], ['encuentros', false], ['argos', false], ['cefiro', false], ['talento', false], ['municipal', false], ['apoya', false], ['sophia-auditor', false], ['correo-confirmado', false], ['rf-crecimiento', false]]);
   assert.equal(await pedir('/api/clio/votaciones-senado'), 'sigue');
   caida = true; M._olvidar(); assert.equal((await pedir('/api/clio/votaciones-senado')).codigo, 503, 'si falla la base, lo nuevo sigue apagado');
   caida = false; M._olvidar();
