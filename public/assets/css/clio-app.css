@@ -778,3 +778,9 @@ ul.cr-fu { display: flex; flex-wrap: wrap; gap: 4px 18px; font-size: 15px; }
 .pp-ley strong, .pp-ley span { display: block; } .pp-ley span { margin-top: 4px; } .pp-ley i { font-style: normal; }
 .pp-nav { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 26px; padding-top: 16px; border-top: 1px solid var(--ld-border); }
 .cl-puertas[hidden] { display: none; }
+
+/* Muchos países: el país primero, por región y con sus fuentes a la vista */
+.cl-cab .cp-pais:not(:empty) { margin: 18px 0 14px; } .cp-cuantas { margin: 4px 0 0; } .cp-cuantas a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; color: inherit; text-underline-offset: 4px; }
+.pp-cont { margin: 24px 0 0; } .pp-cont h2 { margin: 0; padding-bottom: 6px; border-bottom: 3px solid var(--ld-text); } .pp-cont h3 { margin: 14px 0 0; font-size: 17px; color: var(--ld-muted); } .pp-cont .pp-lista { margin: 4px 0 0; } .pp-cont .pp-lista li:first-child a { border-top: 0; }
+.cm-paises { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; margin: 8px 0 18px; padding: 0; } .cm-paises a { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px; border: 1px solid currentColor; color: inherit; text-decoration: none; } .cm-paises a:hover span { text-decoration: underline; }
+.cm-paises + p { margin-top: 22px; } .cp-det { margin: 2px 0 0; } .cp-det summary { min-height: 40px; display: flex; align-items: center; cursor: pointer; text-decoration: underline; text-underline-offset: 4px; } .cp-det .ca-help { margin-top: 2px; }

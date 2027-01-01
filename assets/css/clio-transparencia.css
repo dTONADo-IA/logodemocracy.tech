@@ -63,3 +63,24 @@ body.ct[data-lam="medio"]>.ld-pie{display:none}
   .ct-tabla tbody a{padding-inline-end:8px;font-size:17px}
   .ct-clave dl{grid-template-columns:1fr}
 }
+
+/* Continente, región y país */
+.ct-cont{margin:22px 0 6px}.ct-cont>h3{margin:0!important;padding-bottom:6px;border-bottom:3px solid var(--ld-text);font-size:26px}
+.ct-reg h4{margin:14px 0 6px;font-size:18px;color:var(--ld-muted)}.ct-reg>p{margin:12px 0 0}
+.ct-paises{display:flex;flex-wrap:wrap;gap:8px;list-style:none;margin:0;padding:0}
+.ct-paises a{display:flex;align-items:center;min-height:44px;padding:0 14px;border:1px solid var(--ld-text);color:inherit;font-weight:600;text-decoration:none}
+.ct-paises a:hover{background:var(--ld-text);color:var(--ld-bg)}
+.ct-filas{list-style:none;margin:0;padding:0}.ct-filas li{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:46px;border-bottom:1px solid var(--ld-border)}
+.ct-filas li>:first-child{flex:1;display:flex;align-items:center;min-height:46px;font-weight:600;text-underline-offset:4px}
+.ct-m--falta,.ct-g--falta>:first-child{color:var(--ld-muted)}
+.ct-cuadro{margin:8px 0}.ct-cuadro>div{padding:8px 0;border-top:1px solid var(--ld-border)}
+.ct-cuadro dd{display:flex;flex-wrap:wrap;gap:0 16px;margin:0}.ct-cuadro dd>*{display:inline-flex;align-items:center;min-height:40px}.ct-cuadro dd a{color:inherit;font-weight:600;text-underline-offset:4px}.ct-cuadro dd span{color:var(--ld-muted)}
+.ct-faltan{margin:6px 0 0;padding-left:20px}.ct-w>.ct-porreg{margin-bottom:24px}
+@media(min-width:1000px){.ct-porreg{display:grid;grid-template-columns:1fr 1fr;gap:0 48px;align-items:start}}
+
+/* Las fuentes de Clío */
+.cf-gran{font-weight:700!important;font-size:26px!important}.cf-gran b{font-size:clamp(44px,9vw,72px);line-height:1}
+.cf-n{font-weight:600}.cf-n span{color:var(--ld-muted);font-weight:400}.cf-total{font-size:20px}.cf-total b{font-size:40px;line-height:1}
+.cf-v{list-style:none;margin:6px 0 0;padding:0}.cf-v a{display:flex;align-items:center;min-height:44px;font-weight:600;text-underline-offset:4px}
+.cf-l{columns:2 280px;column-gap:32px;margin:8px 0 14px;padding-left:20px;font-size:16px;line-height:1.5}.cf-l li{break-inside:avoid;overflow-wrap:anywhere}.cf-l small{color:var(--ld-muted);font-size:14px}
+.ct-w .cm-reglas{max-width:44em}.cf-pie{color:var(--ld-muted)}.ct-w>.cm-lista:last-of-type{margin-bottom:24px}

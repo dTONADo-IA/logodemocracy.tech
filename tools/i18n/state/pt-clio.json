@@ -19,6 +19,26 @@
 "por": "claude",
 "status": "ok"
 },
+"10 días hábiles.": {
+"round": 1,
+"status": "ok"
+},
+"10 días hábiles. Si no alcanzan, deben avisarte la nueva fecha.": {
+"round": 1,
+"status": "ok"
+},
+"10 días. Pueden pedir 5 más.": {
+"round": 1,
+"status": "ok"
+},
+"15 días hábiles.": {
+"round": 1,
+"status": "ok"
+},
+"15 días hábiles. Pueden pedir 10 más.": {
+"round": 1,
+"status": "ok"
+},
 "15 días hábiles. Pueden pedir 15 más.": {
 "por": "claude",
 "status": "ok"
@@ -29,6 +49,10 @@
 },
 "20 días hábiles.": {
 "por": "claude",
+"status": "ok"
+},
+"20 días hábiles. Pueden pedir 20 más.": {
+"round": 1,
 "status": "ok"
 },
 "20 días. Pueden pedir 10 más.": {
@@ -231,6 +255,14 @@
 "por": "claude",
 "status": "ok"
 },
+"América": {
+"round": 1,
+"status": "ok"
+},
+"América del Sur": {
+"round": 1,
+"status": "ok"
+},
 "Animales y naturaleza": {
 "por": "claude",
 "status": "ok"
@@ -265,6 +297,10 @@
 },
 "Aquí empieza tu historia.": {
 "por": "claude",
+"status": "ok"
+},
+"Aquí está la lista completa, para que puedas revisarla. Son las mismas que usa Clío cuando investigas.": {
+"round": 1,
 "status": "ok"
 },
 "Aquí falta lo que responde la parte señalada.": {
@@ -421,6 +457,10 @@
 },
 "Buscamos cada respuesta en sitios oficiales y leyes, solo a nivel nacional y con la misma vara para los cuatro países. Revisado el 31 de diciembre de 2026.": {
 "por": "claude",
+"status": "ok"
+},
+"Buscamos cada respuesta en sitios oficiales y leyes, solo a nivel nacional y con la misma vara para todos los países. Última revisión: 1 de enero de 2027.": {
+"round": 1,
 "status": "ok"
 },
 "Buscamos cada respuesta en sitios oficiales y leyes. Abrimos los que pudimos. Cuando un sitio no nos dejó entrar, lo decimos y no sacamos conclusiones: a ti puede funcionarte.": {
@@ -615,6 +655,10 @@
 "por": "claude",
 "status": "ok"
 },
+"Cada país tiene sus propios sitios oficiales, universidades, organizaciones y medios. Chile es donde Clío más alcanza. Los demás están en prueba.": {
+"round": 1,
+"status": "ok"
+},
 "Cada pieza tiene su enlace: cualquiera puede comprobarla.": {
 "por": "claude",
 "status": "ok"
@@ -633,6 +677,10 @@
 },
 "Cada quien responde por lo que declaró. El sitio no lo corrige.": {
 "por": "claude",
+"status": "ok"
+},
+"Cada tema mira las suyas.": {
+"round": 1,
 "status": "ok"
 },
 "Cada tema tiene sus propias fuentes.": {
@@ -785,6 +833,10 @@
 },
 "Centro que estudia las políticas de salud.": {
 "por": "claude",
+"status": "ok"
+},
+"Centroamérica y el Caribe": {
+"round": 1,
 "status": "ok"
 },
 "Chile": {
@@ -943,6 +995,10 @@
 "round": 1,
 "status": "ok"
 },
+"Colombia": {
+"round": 1,
+"status": "ok"
+},
 "Comisión de Naciones Unidas que estudia América Latina. Sirve para comparar con la región.": {
 "por": "claude",
 "status": "ok"
@@ -991,6 +1047,10 @@
 "por": "claude",
 "status": "ok"
 },
+"Comparamos qué información pública puede revisar cualquier persona, por continente, región y país.": {
+"round": 1,
+"status": "ok"
+},
 "Comparando cada frase con tus hechos…": {
 "por": "claude",
 "status": "ok"
@@ -1004,6 +1064,10 @@
 "status": "ok"
 },
 "Comparar cifras": {
+"round": 1,
+"status": "ok"
+},
+"Comparar esta región": {
 "round": 1,
 "status": "ok"
 },
@@ -1331,6 +1395,10 @@
 "por": "claude",
 "status": "ok"
 },
+"Cuentas Claras reúne los ingresos y gastos que reportan las campañas, y tiene una consulta ciudadana.": {
+"round": 1,
+"status": "ok"
+},
 "Cuesta": {
 "por": "claude",
 "status": "ok"
@@ -1369,6 +1437,10 @@
 },
 "Cuánto subió cada producto.": {
 "por": "claude",
+"status": "ok"
+},
+"Cuánto te deja saber este país": {
+"round": 1,
 "status": "ok"
 },
 "Cuántos hay en cada comuna y si aumentaron desde el catastro anterior.": {
@@ -1421,6 +1493,10 @@
 },
 "Cómo funciona Clío": {
 "por": "claude",
+"status": "ok"
+},
+"Cómo las usa Clío": {
+"round": 1,
 "status": "ok"
 },
 "Cómo leer a una organización social": {
@@ -1481,6 +1557,10 @@
 },
 "Cómo te fue": {
 "por": "claude",
+"status": "ok"
+},
+"Cómo usa Clío estas fuentes": {
+"round": 1,
 "status": "ok"
 },
 "Darles sentido. El motor puede comparar y la inteligencia artificial puede preguntar, pero ninguno sabe por qué esto te importa.": {
@@ -1605,6 +1685,14 @@
 },
 "Desliza hacia el lado para ver las demás": {
 "por": "claude",
+"status": "ok"
+},
+"Desliza hacia el lado para ver las demás preguntas": {
+"round": 1,
+"status": "ok"
+},
+"Desliza hacia el lado para ver las demás respuestas": {
+"round": 1,
 "status": "ok"
 },
 "Desliza hacia el lado para ver los demás países": {
@@ -1747,6 +1835,10 @@
 "por": "claude",
 "status": "ok"
 },
+"Distintas miradas.": {
+"round": 1,
+"status": "ok"
+},
 "Documento oficial": {
 "por": "claude",
 "status": "ok"
@@ -1763,6 +1855,14 @@
 "por": "claude",
 "status": "ok"
 },
+"Dónde busca Clío": {
+"round": 1,
+"status": "ok"
+},
+"Dónde busca Clío en este país": {
+"round": 1,
+"status": "ok"
+},
 "Dónde busqué": {
 "por": "claude",
 "status": "ok"
@@ -1773,6 +1873,10 @@
 },
 "Dónde parte tu historia cambia lo que se te ofrece después.": {
 "por": "claude",
+"status": "ok"
+},
+"Ecuador": {
+"round": 1,
 "status": "ok"
 },
 "Educación y niñez": {
@@ -1787,6 +1891,10 @@
 "por": "claude",
 "status": "ok"
 },
+"El Congreso publica la asistencia y las votaciones de cada sesión, con el voto de cada persona.": {
+"round": 1,
+"status": "ok"
+},
 "El Congreso publica las votaciones por día, en archivos que se descargan. Están desde 2011.": {
 "por": "claude",
 "status": "ok"
@@ -1795,12 +1903,20 @@
 "por": "claude",
 "status": "ok"
 },
+"El Congreso tiene un buscador de proyectos de ley.": {
+"round": 1,
+"status": "ok"
+},
 "El Gobierno central no tiene un registro obligatorio de grupos de interés. Uno se creó por decreto el 25 de agosto de 2026 y el Congreso lo derogó el 16 de septiembre.": {
 "por": "claude",
 "status": "ok"
 },
 "El Gobierno federal publica en un solo sitio los compromisos de sus autoridades. Es obligatorio desde octubre de 2022.": {
 "por": "claude",
+"status": "ok"
+},
+"El Ministerio de Economía publica quiénes han contratado con el Estado desde 1999. Se busca por nombre o por número de empresa.": {
+"round": 1,
 "status": "ok"
 },
 "El Presidente lo firmó como ley.": {
@@ -1955,12 +2071,20 @@
 "por": "claude",
 "status": "ok"
 },
+"El número dice dónde busca Clío, no cuánta información entrega el Estado.": {
+"round": 1,
+"status": "ok"
+},
 "El número o el sentido no calza con tu pieza.": {
 "por": "claude",
 "status": "ok"
 },
 "El patrimonio y los intereses que declara cada autoridad.": {
 "por": "claude",
+"status": "ok"
+},
+"El portal Claridad muestra los ingresos y gastos que declaran partidos y candidaturas.": {
+"round": 1,
 "status": "ok"
 },
 "El portal no respondió el día de la revisión, así que no confirmamos hasta qué año llegan.": {
@@ -2103,6 +2227,14 @@
 "round": 1,
 "status": "ok"
 },
+"Elige un lugar": {
+"round": 1,
+"status": "ok"
+},
+"Elige un país": {
+"round": 1,
+"status": "ok"
+},
 "Elige una o varias. Míralas hacia el lado: primero van las oficiales.": {
 "por": "claude",
 "status": "ok"
@@ -2211,6 +2343,14 @@
 "por": "claude",
 "status": "ok"
 },
+"En Chile busca en más de 100 sitios": {
+"round": 1,
+"status": "ok"
+},
+"En abril de 2026 la consulta aún no funcionaba para la campaña presidencial, según Transparencia por Colombia.": {
+"round": 1,
+"status": "ok"
+},
 "En algunas compras, como las de Cenabast, el registro no muestra quién recibe el pago.": {
 "por": "claude",
 "status": "ok"
@@ -2231,8 +2371,16 @@
 "por": "claude",
 "status": "ok"
 },
+"En el sitio de la universidad vimos datos hasta 2022.": {
+"round": 1,
+"status": "ok"
+},
 "En la portada de Presupuesto Abierto no encontramos una búsqueda por quien recibe el dinero.": {
 "por": "claude",
+"status": "ok"
+},
+"En mayo de 2026, la agencia de contratación advirtió que muchas no se registran.": {
+"round": 1,
 "status": "ok"
 },
 "En mis redes": {
@@ -2267,6 +2415,10 @@
 "round": 1,
 "status": "ok"
 },
+"En prueba. Estamos revisando que cada sitio responda bien desde Clío.": {
+"round": 1,
+"status": "ok"
+},
 "En qué coinciden tus hechos, en qué se contradicen, qué falta y qué buscar después. También te dice si tu conclusión va más lejos que tus pruebas.": {
 "por": "claude",
 "status": "ok"
@@ -2293,6 +2445,10 @@
 },
 "En un par de minutos revisa registros públicos, documentos, estudios y prensa que hoy están repartidos en decenas de sitios.": {
 "por": "claude",
+"status": "ok"
+},
+"En una investigación, Clío no abre todas: elige las que tratan tu tema.": {
+"round": 1,
 "status": "ok"
 },
 "Encontré datos sobre tu tema, pero no alcanzan para sacar una conclusión con respaldo. Míralos abajo.": {
@@ -2743,6 +2899,10 @@
 "por": "claude",
 "status": "ok"
 },
+"Estudian y a veces también defienden una causa. Clío lo avisa.": {
+"round": 1,
+"status": "ok"
+},
 "Está a cargo de la limpieza de la cuenca Matanza-Riachuelo.": {
 "por": "claude",
 "status": "ok"
@@ -2769,6 +2929,14 @@
 },
 "Están pensados para programas. No comprobamos si además hay un buscador sencillo.": {
 "por": "claude",
+"status": "ok"
+},
+"Europa": {
+"round": 1,
+"status": "ok"
+},
+"Europa del Sur": {
+"round": 1,
 "status": "ok"
 },
 "Evaluación ex post del Congreso:": {
@@ -2895,6 +3063,10 @@
 "por": "claude",
 "status": "ok"
 },
+"Fuentes de Clío": {
+"round": 1,
+"status": "ok"
+},
 "Fuentes en tensión": {
 "por": "claude",
 "status": "ok"
@@ -2953,6 +3125,10 @@
 },
 "Gobierno del estado.": {
 "por": "claude",
+"status": "ok"
+},
+"Gobierno, Congreso, tribunales y organismos que controlan.": {
+"round": 1,
 "status": "ok"
 },
 "Gracias, lo vamos a revisar.": {
@@ -3031,6 +3207,10 @@
 "por": "claude",
 "status": "ok"
 },
+"Hay medios y centros de estudio de posiciones distintas. Estar en la lista no significa que siempre tengan razón.": {
+"round": 1,
+"status": "ok"
+},
 "Hay más audiencias de las que revisé.": {
 "round": 1,
 "status": "ok"
@@ -3061,6 +3241,14 @@
 },
 "Hay tres clases de fuente: oficiales, investigación y noticias. Siempre busco en las tres y te digo si alguna no trajo nada.": {
 "por": "claude",
+"status": "ok"
+},
+"Hay un orden.": {
+"round": 1,
+"status": "ok"
+},
+"Hay un registro de visitas que se busca por nombre, entidad o cargo, y otro de agendas oficiales. Los usan unas 700 entidades y dependencias.": {
+"round": 1,
 "status": "ok"
 },
 "Hay un registro obligatorio de audiencias, viajes y donativos. Se busca por nombre de la autoridad o de quien pidió la reunión.": {
@@ -3299,6 +3487,14 @@
 "por": "claude",
 "status": "ok"
 },
+"La Cámara publica una página por cada proyecto de ley.": {
+"round": 1,
+"status": "ok"
+},
+"La Cámara tiene un registro propio, creado por una resolución. No revisamos las agendas que publica cada organismo.": {
+"round": 1,
+"status": "ok"
+},
 "La Cámara y el Senado no se pusieron de acuerdo y buscaron un texto común.": {
 "por": "claude",
 "status": "ok"
@@ -3483,6 +3679,18 @@
 "por": "claude",
 "status": "ok"
 },
+"La ley obliga a publicar bienes, rentas y conflictos de interés. Hay una consulta ciudadana en un solo sitio.": {
+"round": 1,
+"status": "ok"
+},
+"La ley ordena publicar una parte de cada declaración. Están en la Contraloría y en el sitio de cada organismo.": {
+"round": 1,
+"status": "ok"
+},
+"La ley permite mostrar solo una parte de cada declaración. No alcanzamos a probar el buscador.": {
+"round": 1,
+"status": "ok"
+},
 "La ley vale también para estados y municipios.": {
 "por": "claude",
 "status": "ok"
@@ -3501,6 +3709,10 @@
 },
 "La noticia y la reunión": {
 "por": "claude",
+"status": "ok"
+},
+"La otra parte de la declaración no se publica. No alcanzamos a probar el buscador.": {
+"round": 1,
 "status": "ok"
 },
 "La pobreza y los ingresos, según la encuesta Casen.": {
@@ -3603,6 +3815,10 @@
 "por": "claude",
 "status": "ok"
 },
+"Las multas a contratistas del Estado se reportan en tres lugares distintos, y las ambientales tienen su propio registro.": {
+"round": 1,
+"status": "ok"
+},
 "Las multas firmes de cada empresa.": {
 "por": "claude",
 "status": "ok"
@@ -3677,6 +3893,10 @@
 },
 "Las votaciones estrechas y los rechazos cuentan más que las unánimes.": {
 "por": "claude",
+"status": "ok"
+},
+"Las votaciones salen en las gacetas del Congreso. Una universidad las ordena por congresista.": {
+"round": 1,
 "status": "ok"
 },
 "Le pone una luz a cada frase": {
@@ -3875,6 +4095,10 @@
 "por": "claude",
 "status": "ok"
 },
+"Lo leímos en su página oficial. No alcanzamos a probar el buscador.": {
+"round": 1,
+"status": "ok"
+},
 "Lo lograste": {
 "por": "claude",
 "status": "ok"
@@ -4001,6 +4225,10 @@
 },
 "Lo que falta responder": {
 "por": "claude",
+"status": "ok"
+},
+"Lo que falta revisar de este país": {
+"round": 1,
 "status": "ok"
 },
 "Lo que falta saber:": {
@@ -4155,6 +4383,10 @@
 "por": "claude",
 "status": "ok"
 },
+"Los proveedores sancionados del Estado se buscan por nombre. Las sanciones ambientales están en otro registro, con el monto de las multas.": {
+"round": 1,
+"status": "ok"
+},
 "Los proyectos que aún se discuten se siguen en la Cámara y el Senado.": {
 "por": "claude",
 "status": "ok"
@@ -4225,6 +4457,10 @@
 },
 "Medioambiente y recursos": {
 "por": "claude",
+"status": "ok"
+},
+"Medios de comunicación": {
+"round": 1,
 "status": "ok"
 },
 "Mejorar mi puzzle": {
@@ -4355,6 +4591,14 @@
 "por": "claude",
 "status": "ok"
 },
+"Muestra adjudicaciones, no cada pago.": {
+"round": 1,
+"status": "ok"
+},
+"Muestra contratos, no cada pago. Los más antiguos están en otro sistema.": {
+"round": 1,
+"status": "ok"
+},
 "Muestra el gasto federal, no el de estados y municipios.": {
 "por": "claude",
 "status": "ok"
@@ -4387,6 +4631,10 @@
 "por": "claude",
 "status": "ok"
 },
+"Más fuentes no es mejor país.": {
+"round": 1,
+"status": "ok"
+},
 "Más fuentes que Clío consulta sola": {
 "por": "claude",
 "status": "ok"
@@ -4408,6 +4656,10 @@
 "status": "ok"
 },
 "Nace de esto:": {
+"round": 1,
+"status": "ok"
+},
+"Nacionales, regionales y de investigación.": {
 "round": 1,
 "status": "ok"
 },
@@ -4451,6 +4703,10 @@
 "por": "claude",
 "status": "ok"
 },
+"No comprobamos hasta qué año llega ni si muestra todos los pasos. Tampoco revisamos el Senado.": {
+"round": 1,
+"status": "ok"
+},
 "No cuadra:": {
 "por": "claude",
 "status": "ok"
@@ -4469,6 +4725,10 @@
 },
 "No encontramos un lugar que las reúna todas.": {
 "por": "claude",
+"status": "ok"
+},
+"No encontramos una ley vigente que obligue a registrar las reuniones de lobby. En agosto de 2026 se presentó otro proyecto para crear un registro en el Congreso.": {
+"round": 1,
 "status": "ok"
 },
 "No encontré a nadie que sostenga lo contrario sobre este punto. Eso no significa que todos estén de acuerdo.": {
@@ -4639,6 +4899,10 @@
 "por": "claude",
 "status": "ok"
 },
+"No es todo lo que existe.": {
+"round": 1,
+"status": "ok"
+},
 "No es verdad": {
 "por": "claude",
 "status": "ok"
@@ -4749,6 +5013,10 @@
 },
 "No pude seguir": {
 "round": 2,
+"status": "ok"
+},
+"No pudimos comprobar qué muestra.": {
+"round": 1,
 "status": "ok"
 },
 "No pudimos verlo en el sitio oficial. No significa que no exista.": {
@@ -4951,6 +5219,10 @@
 "por": "claude",
 "status": "ok"
 },
+"Organizaciones sociales": {
+"round": 1,
+"status": "ok"
+},
 "Organización ambiental. Estudia y también defiende una causa.": {
 "por": "claude",
 "status": "ok"
@@ -5055,6 +5327,10 @@
 "por": "claude",
 "status": "ok"
 },
+"Otros países": {
+"round": 1,
+"status": "ok"
+},
 "Otros proyectos sobre lo mismo": {
 "por": "claude",
 "status": "ok"
@@ -5151,6 +5427,10 @@
 "por": "claude",
 "status": "ok"
 },
+"Para opinar y decidir hay que poder mirar. Buscamos la respuesta a ocho preguntas en cada país, como lo haría cualquier persona.": {
+"round": 1,
+"status": "ok"
+},
 "Para proponerte explicaciones necesito el modelo de IA más completo y ahora no tiene cupo. Prefiero decírtelo antes que mostrarte algo flojo.": {
 "por": "claude",
 "status": "ok"
@@ -5173,6 +5453,10 @@
 },
 "Para ver una declaración tienes que dar tu nombre y tu documento.": {
 "por": "claude",
+"status": "ok"
+},
+"Paraguay": {
+"round": 1,
 "status": "ok"
 },
 "Parece que no, pero lo dice un solo tipo de fuente": {
@@ -5295,6 +5579,10 @@
 "por": "claude",
 "status": "ok"
 },
+"Perú": {
+"round": 1,
+"status": "ok"
+},
 "Pidiendo las cifras oficiales…": {
 "por": "claude",
 "status": "ok"
@@ -5399,6 +5687,10 @@
 "por": "claude",
 "status": "ok"
 },
+"Por revisar": {
+"round": 1,
+"status": "ok"
+},
 "Portal Nacional de Transparencia": {
 "por": "claude",
 "status": "ok"
@@ -5499,6 +5791,10 @@
 "por": "claude",
 "status": "ok"
 },
+"Primero lo oficial, después los estudios y al final las noticias.": {
+"round": 1,
+"status": "ok"
+},
 "Primero los registros y las cifras oficiales, después los estudios y al final las noticias. Si hay de más de una clase, ves al menos una de cada una.": {
 "por": "claude",
 "status": "ok"
@@ -5513,6 +5809,10 @@
 },
 "Propone preguntas": {
 "por": "claude",
+"status": "ok"
+},
+"Proponer o corregir una fuente": {
+"round": 1,
 "status": "ok"
 },
 "Proyecto": {
@@ -5815,6 +6115,10 @@
 "por": "claude",
 "status": "ok"
 },
+"Quienes investigan el tema con método.": {
+"round": 1,
+"status": "ok"
+},
 "Quitar": {
 "por": "claude",
 "status": "ok"
@@ -5857,6 +6161,10 @@
 },
 "Quiénes votaron distinto": {
 "por": "claude",
+"status": "ok"
+},
+"Qué alcanza Clío en este país": {
+"round": 1,
 "status": "ok"
 },
 "Qué dice la ley": {
@@ -5999,6 +6307,10 @@
 "por": "claude",
 "status": "ok"
 },
+"Registros que consulta en vivo": {
+"round": 1,
+"status": "ok"
+},
 "Reglas iguales para todos": {
 "por": "claude",
 "status": "ok"
@@ -6019,6 +6331,10 @@
 "por": "claude",
 "status": "ok"
 },
+"República Dominicana": {
+"round": 1,
+"status": "ok"
+},
 "Responde a:": {
 "por": "claude",
 "status": "ok"
@@ -6037,6 +6353,10 @@
 },
 "Respondes y sospechas": {
 "por": "claude",
+"status": "ok"
+},
+"Respuesta": {
+"round": 1,
 "status": "ok"
 },
 "Resumen. Toca una pregunta para leer el detalle.": {
@@ -6339,6 +6659,10 @@
 "round": 1,
 "status": "ok"
 },
+"Si Clío no encuentra algo, no significa que no pasó.": {
+"round": 1,
+"status": "ok"
+},
 "Si alguien gana con esto, ¿quién tenía el poder de impedirlo?": {
 "round": 1,
 "status": "ok"
@@ -6479,6 +6803,14 @@
 "por": "claude",
 "status": "ok"
 },
+"Sitios donde busca": {
+"round": 1,
+"status": "ok"
+},
+"Sitios oficiales": {
+"round": 1,
+"status": "ok"
+},
 "Sobra:": {
 "por": "claude",
 "status": "ok"
@@ -6488,6 +6820,10 @@
 "status": "ok"
 },
 "Solicitud copiada. Léela antes de enviarla.": {
+"round": 1,
+"status": "ok"
+},
+"Solo aparece lo que cada entidad registró.": {
 "round": 1,
 "status": "ok"
 },
@@ -6513,6 +6849,10 @@
 },
 "Solo levanta dudas: nunca te dirá que algo está bien, porque puede equivocarse. Úsalas o ignóralas.": {
 "por": "claude",
+"status": "ok"
+},
+"Son documentos por sesión, no por parlamentario. Desde 2026 hay dos cámaras, y cada una publica en su propio sitio.": {
+"round": 1,
 "status": "ok"
 },
 "Son documentos separados, sin un buscador común.": {
@@ -6699,6 +7039,10 @@
 "por": "claude",
 "status": "ok"
 },
+"Toca un país para ver sus respuestas, o compara una región completa.": {
+"round": 1,
+"status": "ok"
+},
 "Toca una pieza para volver a su pregunta.": {
 "por": "claude",
 "status": "ok"
@@ -6729,6 +7073,10 @@
 },
 "Todavía estoy buscando: el mapa va a crecer.": {
 "round": 2,
+"status": "ok"
+},
+"Todavía no buscamos esta respuesta. No dice nada sobre el país.": {
+"round": 1,
 "status": "ok"
 },
 "Todavía no eliges piezas. Vuelve a las preguntas y elige al menos dos.": {
@@ -7207,6 +7555,18 @@
 "round": 1,
 "status": "ok"
 },
+"Un registro nacional muestra a qué empresa se adjudicó cada compra, cuánto y cuándo.": {
+"round": 1,
+"status": "ok"
+},
+"Un registro nacional muestra cada contrato: quién contrató, a qué empresa y por cuánto.": {
+"round": 1,
+"status": "ok"
+},
+"Un reportaje de agosto de 2026 mostró aportes declarados como confidenciales.": {
+"round": 1,
+"status": "ok"
+},
 "Un sitio muestra quién gasta, en qué y dónde. Para saber a qué empresa se contrató hay que ir a otros dos.": {
 "por": "claude",
 "status": "ok"
@@ -7265,6 +7625,10 @@
 },
 "Una de tus piezas parece decirlo. Compáralas.": {
 "por": "claude",
+"status": "ok"
+},
+"Una fuente es un sitio donde Clío busca. Los que sirven para varios países se cuentan una sola vez en el total. Lista del 1 de enero de 2027.": {
+"round": 1,
 "status": "ok"
 },
 "Una imagen con el logo,": {
@@ -7391,6 +7755,10 @@
 "por": "claude",
 "status": "ok"
 },
+"Uruguay": {
+"round": 1,
+"status": "ok"
+},
 "Usa fuentes oficiales, que son la base más difícil de rebatir.": {
 "por": "claude",
 "status": "ok"
@@ -7499,6 +7867,10 @@
 "por": "claude",
 "status": "ok"
 },
+"Venezuela": {
+"round": 1,
+"status": "ok"
+},
 "Ver el balance de mi investigación": {
 "por": "claude",
 "status": "ok"
@@ -7548,6 +7920,10 @@
 "status": "ok"
 },
 "Ver la ficha": {
+"round": 1,
+"status": "ok"
+},
+"Ver la lista completa": {
 "round": 1,
 "status": "ok"
 },
@@ -7611,7 +7987,23 @@
 "por": "claude",
 "status": "ok"
 },
+"Ver otro país": {
+"round": 1,
+"status": "ok"
+},
+"Ver país por país": {
+"round": 1,
+"status": "ok"
+},
+"Ver por continente": {
+"round": 1,
+"status": "ok"
+},
 "Ver por país": {
+"round": 1,
+"status": "ok"
+},
+"Ver por pregunta": {
 "round": 1,
 "status": "ok"
 },
@@ -7887,6 +8279,26 @@
 "por": "claude",
 "status": "ok"
 },
+"fuentes": {
+"round": 1,
+"status": "ok"
+},
+"fuentes donde Clío busca": {
+"round": 1,
+"status": "ok"
+},
+"fuentes en": {
+"round": 1,
+"status": "ok"
+},
+"fuentes en este país": {
+"round": 1,
+"status": "ok"
+},
+"fuentes, país por país": {
+"round": 1,
+"status": "ok"
+},
 "las administraciones tienen un mes para responder, y pueden pedir otro": {
 "por": "claude",
 "status": "ok"
@@ -7967,6 +8379,10 @@
 "por": "claude",
 "status": "ok"
 },
+"países": {
+"round": 1,
+"status": "ok"
+},
 "publicada": {
 "round": 1,
 "status": "ok"
@@ -8037,6 +8453,10 @@
 },
 "«La empresa vertió solución ácida»": {
 "por": "claude",
+"status": "ok"
+},
+"«Por revisar» quiere decir que todavía no buscamos esa respuesta. Vamos sumando países y respuestas de a poco, cada una con su fuente.": {
+"round": 1,
 "status": "ok"
 },
 "«Todos lo sabían y callaron»": {
@@ -8161,6 +8581,10 @@
 },
 "¿Desde dónde quieres contar esta historia?": {
 "por": "claude",
+"status": "ok"
+},
+"¿Dónde busca Clío?": {
+"round": 1,
 "status": "ok"
 },
 "¿Dónde podría comprobar esto otra persona?": {

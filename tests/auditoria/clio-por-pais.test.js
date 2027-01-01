@@ -31,5 +31,21 @@ test('la página de cada país está conectada y sus textos están en la cola de
   const q = new Set(JSON.parse(leer('tools/i18n/fuentes/clio.json'))); [Pais.AVISO, ...Pq.de('VE').cuidado, Pq.de('VE').todavia, Pq.de('DO').todavia, Pq.de('DO').pedir.plazo].forEach(t => assert.ok(q.has(t), t));
 });
 test('el selector ofrece solo los países conectados, y una elección antigua vuelve a Chile', () => {
-  const t = leer('assets/js/clio-app.js'); assert.match(t, /filter\(function \(x\) \{ return Pais\.conectado\(x\.id\); \}\)/); assert.match(t, /return Pais\.conectado\(p\) \? p : LDPaises\.BASE/); assert.ok(!t.includes('Tú buscas, Clío te guía'));
+  const t = leer('assets/js/clio-app.js'); assert.match(t, /r\[2\]\.filter\(Pais\.conectado\)/); assert.match(t, /innerHTML = '<label for=\"caPaisS\">[^\n]+Pais\.porRegion\(p\)/); assert.match(t, /return Pais\.conectado\(p\) \? p : LDPaises\.BASE/); assert.ok(!t.includes('Tú buscas, Clío te guía'));
+});
+test('la comparación: cada país tiene su región, toda respuesta su fuente, y lo que falta se dice', () => {
+  const { D, pagina, textos } = require(R + '/tools/clio/transparencia'), h = pagina(), ps = D.paises.map(p => p[0]), rs = D.lugares.flatMap(l => l[2]);
+  assert.deepEqual(rs.flatMap(r => r[2]).sort(), [...ps].sort()); assert.deepEqual(ps.map(p => p.toUpperCase()).sort(), ['CL', ...Pq.IDS].sort());   // los mismos países que el selector
+  for (const p of D.preguntas) for (const c of ps) { const x = p.r[c]; if (!x) continue; assert.ok(D.estados[x[0]] && x[0] !== 'falta' && x[1].length > 7, p.id + c); assert.ok(x[3].length && x[3].every(f => /^https?:\/\//.test(f[1])), p.id + c); }
+  ps.forEach(c => { assert.ok(h.includes(`id="p-${c}"`), c); assert.ok(D.preguntas.some(p => p.r[c]), c); }); for (const m of h.matchAll(/href="#([^"]+)"/g)) assert.ok(h.includes(`id="${m[1].replace('/', '-')}"`), m[1]);
+  assert.ok(h.includes('Por revisar') && !/undefined|cuatro países/.test(h)); assert.equal(leer('pages/clio-transparencia.html'), h); assert.equal(leer('public/pages/clio-transparencia.html'), h);
+  const q = new Set(JSON.parse(leer('tools/i18n/fuentes/clio.json'))); assert.deepEqual(textos().filter(t => !q.has(t)), []);
+});
+test('las fuentes: la página sale de las listas que usa Clío, y los totales también', () => {
+  const Fu = require(R + '/tools/clio/fuentes'), L = require(R + '/assets/js/clio-paises'), h = Fu.pagina(), Pe = require(S + 'periodista');
+  assert.deepEqual([...Fu.IDS].sort(), ['CL', ...Pq.IDS].sort()); for (const f of ['', 'public/']) { assert.equal(leer(f + 'pages/clio-fuentes.html'), h); assert.equal(leer(f + 'assets/js/clio-cuantas.js'), Fu.cuantas()); }
+  for (const i of Fu.IDS) { const x = i === 'CL' ? { oficiales: Pe.OFICIALES, estudios: Pe.ESTUDIOS } : Pq.de(i); for (const d of [...Object.keys(x.oficiales), ...Object.keys(x.estudios), ...(x.prensa || [])]) assert.ok([...Fu.F[i].oficiales, ...Fu.F[i].estudios, ...Fu.F[i].ong, ...Fu.F[i].prensa].some(y => y[1] === d), i + d); assert.ok(h.includes(`id="f-${i.toLowerCase()}"`)); }
+  // Solo figura «en vivo» lo que respondió desde el sitio: Ecuador y los proyectos de Perú siguen sin comprobar.
+  assert.doesNotMatch(JSON.stringify([Fu.F.EC.vivo, Fu.F.PE.vivo, Fu.F.DO.vivo, Fu.F.VE.vivo]), /Contratos|Proyectos/); assert.match(h, /Más fuentes no es mejor país/); assert.doesNotMatch(h, /undefined|gmail/);
+  const q = new Set(JSON.parse(leer('tools/i18n/fuentes/clio.json'))); assert.deepEqual(Fu.textos().filter(t => !q.has(t)), []); assert.match(leer('public/sitemap.xml'), /clio-fuentes/); assert.equal(L.LUGARES.length, 2);
 });

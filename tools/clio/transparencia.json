@@ -1,53 +1,806 @@
 {
- "revisado": "2026-12-31",
- "paises": [["cl", "Chile"], ["ar", "Argentina"], ["es", "España"], ["br", "Brasil"]],
+ "revisado": "2027-01-01",
+ "paises": [
+  [
+   "cl",
+   "Chile"
+  ],
+  [
+   "ar",
+   "Argentina"
+  ],
+  [
+   "es",
+   "España"
+  ],
+  [
+   "br",
+   "Brasil"
+  ],
+  [
+   "co",
+   "Colombia"
+  ],
+  [
+   "ec",
+   "Ecuador"
+  ],
+  [
+   "py",
+   "Paraguay"
+  ],
+  [
+   "pe",
+   "Perú"
+  ],
+  [
+   "uy",
+   "Uruguay"
+  ],
+  [
+   "ve",
+   "Venezuela"
+  ],
+  [
+   "do",
+   "República Dominicana"
+  ]
+ ],
  "estados": {
-  "facil": ["●", "Fácil", "Está en un sitio oficial, se puede buscar y no pide tus datos."],
-  "cuesta": ["◐", "Cuesta", "Está, pero repartido, incompleto, en archivos sueltos o a cambio de tus datos."],
-  "no": ["○", "Sin obligación", "Ninguna norma nacional vigente obliga a publicarlo así."],
-  "nose": ["?", "Sin comprobar", "No pudimos verlo en el sitio oficial. No significa que no exista."],
-  "plazo": ["◷", "Hay plazo", "La ley dice cuánto pueden demorar en responderte."]
+  "facil": [
+   "●",
+   "Fácil",
+   "Está en un sitio oficial, se puede buscar y no pide tus datos."
+  ],
+  "cuesta": [
+   "◐",
+   "Cuesta",
+   "Está, pero repartido, incompleto, en archivos sueltos o a cambio de tus datos."
+  ],
+  "no": [
+   "○",
+   "Sin obligación",
+   "Ninguna norma nacional vigente obliga a publicarlo así."
+  ],
+  "nose": [
+   "?",
+   "Sin comprobar",
+   "No pudimos verlo en el sitio oficial. No significa que no exista."
+  ],
+  "plazo": [
+   "◷",
+   "Hay plazo",
+   "La ley dice cuánto pueden demorar en responderte."
+  ],
+  "falta": [
+   "…",
+   "Por revisar",
+   "Todavía no buscamos esta respuesta. No dice nada sobre el país."
+  ]
  },
  "preguntas": [
-  { "id": "reuniones", "q": "¿Con quién se reúnen las autoridades?", "r": {
-   "cl": ["facil", "Hay un registro obligatorio de audiencias, viajes y donativos. Se busca por nombre de la autoridad o de quien pidió la reunión.", "Solo aparece lo que se registró como audiencia.", [["InfoLobby", "https://www.infolobby.cl/"]]],
-   "ar": ["cuesta", "Un decreto de 2003 obliga al Gobierno nacional a registrar las audiencias. Hay archivos por año en el portal de datos abiertos.", "El portal no respondió el día de la revisión, así que no confirmamos hasta qué año llegan.", [["Decreto 1172 de 2003", "https://www.argentina.gob.ar/normativa/nacional/90763/texto"], ["Archivos de audiencias", "https://datos.gob.ar/dataset/interior-registro-unico-audiencias-gestion-intereses"]]],
-   "es": ["no", "El Gobierno central no tiene un registro obligatorio de grupos de interés. Uno se creó por decreto el 25 de agosto de 2026 y el Congreso lo derogó el 16 de septiembre.", "No revisamos los registros de las comunidades autónomas ni las agendas que publica cada ministerio.", [["Derogación en el boletín del Congreso", "https://www.congreso.es/public_oficiales/L15/CONG/BOCG/D/BOCG-15-D-590.PDF"]]],
-   "br": ["facil", "El Gobierno federal publica en un solo sitio los compromisos de sus autoridades. Es obligatorio desde octubre de 2022.", "No incluye al Congreso, a los tribunales ni a los estados.", [["e-Agendas", "https://eagendas.cgu.gov.br/"]]] } },
-  { "id": "pagos", "q": "¿A quién le paga el Estado?", "r": {
-   "cl": ["facil", "Se puede ver cuánto pagó cada servicio público y a quién.", "En algunas compras, como las de Cenabast, el registro no muestra quién recibe el pago.", [["Presupuesto Abierto", "https://presupuestoabierto.gob.cl/"]]],
-   "ar": ["cuesta", "Un sitio muestra quién gasta, en qué y dónde. Para saber a qué empresa se contrató hay que ir a otros dos.", "En la portada de Presupuesto Abierto no encontramos una búsqueda por quien recibe el dinero.", [["Presupuesto Abierto", "https://www.presupuestoabierto.gob.ar/sici/"], ["Compras: COMPR.AR", "https://comprar.gob.ar/"], ["Obras: CONTRAT.AR", "https://contratar.gob.ar/"]]],
-   "es": ["cuesta", "Los contratos están en un sitio y las subvenciones en otro. El de subvenciones publica además la lista de quienes más reciben cada año.", "Hay que buscar dos veces y sumar por tu cuenta.", [["Subvenciones", "https://www.infosubvenciones.es/"], ["Contratos", "https://contrataciondelestado.es/"]]],
-   "br": ["facil", "Se puede buscar por el nombre de quien recibe el dinero. Se actualiza casi a diario.", "Muestra el gasto federal, no el de estados y municipios.", [["Portal da Transparência", "https://portaldatransparencia.gov.br/despesas/favorecido"]]] } },
-  { "id": "votos", "q": "¿Cómo votó cada parlamentario?", "r": {
-   "cl": ["cuesta", "La Cámara publica el voto de cada diputado en cada proyecto. El Senado publica los suyos aparte.", "El Senado bloqueó las consultas automáticas de Clío, así que parte de sus votos los tomamos de la Biblioteca del Congreso.", [["Cámara", "https://www.camara.cl/"], ["Senado", "https://www.senado.cl/"]]],
-   "ar": ["cuesta", "Diputados publica un acta por cada votación, con el nombre y el voto de cada uno.", "El buscador rechazó nuestra visita, así que no comprobamos si se puede buscar por persona. No alcanzamos a revisar el Senado.", [["Votaciones de Diputados", "https://votaciones.hcdn.gob.ar/"]]],
-   "es": ["cuesta", "El Congreso publica las votaciones por día, en archivos que se descargan. Están desde 2011.", "Hay que saber qué día se votó. No revisamos el Senado.", [["Votaciones del Congreso", "https://www.congreso.es/es/opendata/votaciones"]]],
-   "br": ["cuesta", "La Cámara y el Senado ofrecen sus votaciones como datos abiertos, y en el Senado se pueden pedir por senador.", "Están pensados para programas. No comprobamos si además hay un buscador sencillo.", [["Datos de la Cámara", "https://dadosabertos.camara.leg.br/"], ["Datos del Senado", "https://www12.senado.leg.br/dados-abertos/legislativo/plenario/votacoes-nominais"]]] } },
-  { "id": "campanas", "q": "¿Quién financió su campaña?", "r": {
-   "cl": ["cuesta", "El Servicio Electoral publica planillas con los aportes a cada candidatura.", "Quien aporta poco puede pedir que su nombre no se publique.", [["Servicio Electoral", "https://www.servel.cl/"], ["Ley 19.884", "https://www.bcn.cl/leychile/navegar?idNorma=213283"]]],
-   "ar": ["nose", "La ley obliga a declarar los aportes, y el medio Chequeado describe una plataforma pública de la Justicia Electoral para consultarlos.", "Su dirección rechazó nuestra visita, así que no la vimos funcionar.", [["Ley 26.215", "https://www.argentina.gob.ar/normativa/nacional/norma-124231/texto"], ["Explicación de Chequeado", "https://chequeado.com/el-explicador/financiamiento-de-la-politica-que-dice-la-ley-y-que-pasa-en-la-practica/"]]],
-   "es": ["cuesta", "Los partidos comunican las donaciones grandes al Tribunal de Cuentas, que después las fiscaliza en informes.", "No encontramos un buscador único de donantes.", [["Tribunal de Cuentas", "https://www.tcu.es/"]]],
-   "br": ["facil", "La Justicia Electoral muestra, por cada candidatura, quién donó y en qué se gastó.", "", [["DivulgaCandContas", "https://divulgacandcontas.tse.jus.br/"]]] } },
-  { "id": "sanciones", "q": "¿Qué empresas fueron sancionadas?", "r": {
-   "cl": ["cuesta", "Cada organismo publica las suyas. Las ambientales se buscan con facilidad en un solo sitio.", "No encontramos un lugar que las reúna todas.", [["Sanciones ambientales: SNIFA", "https://snifa.sma.gob.cl/Sancionatorio"]]],
-   "ar": ["cuesta", "Hay un registro público y gratuito de empleadores con sanciones laborales.", "Solo cubre lo laboral, y una empresa sale de la lista cuando cumple su plazo.", [["Registro de sanciones laborales", "https://www.argentina.gob.ar/trabajo/repsal"]]],
-   "es": ["cuesta", "Hacienda publica información sobre las empresas que no pueden contratar con el Estado.", "En 2023, el Consejo de Transparencia dio la razón a una persona que había pedido la lista completa.", [["Prohibiciones de contratar", "https://www.hacienda.gob.es/es-es/servicios/contratacion/junta%20consultiva%20de%20contratacion%20administrativa/paginas/prohibicion.aspx"]]],
-   "br": ["facil", "Se busca por nombre de la empresa, por organismo o por monto de la multa.", "Reúne sobre todo sanciones por contratos con el Estado y por corrupción.", [["Consulta de sanciones", "https://portaldatransparencia.gov.br/sancoes/consulta"]]] } },
-  { "id": "leyes", "q": "¿Qué camino siguió una ley?", "r": {
-   "cl": ["facil", "La Biblioteca del Congreso reúne la historia de cada ley, con sus debates e informes.", "Los proyectos que aún se discuten se siguen en la Cámara y el Senado.", [["Historia de la Ley", "https://www.bcn.cl/historiadelaley/"]]],
-   "ar": ["nose", "Diputados tiene un sitio de proyectos.", "Rechazó nuestra visita, así que no pudimos comprobar qué muestra.", [["Proyectos en Diputados", "https://www.hcdn.gob.ar/proyectos/index.html"]]],
-   "es": ["facil", "Se busca por título, por autor o por palabras, desde el comienzo de cada legislatura.", "", [["Iniciativas del Congreso", "https://www.congreso.es/es/busqueda-de-iniciativas"]]],
-   "br": ["facil", "Se busca por asunto, número o autor, y se puede pedir solo lo que sigue en discusión.", "", [["Propuestas de la Cámara", "https://www.camara.leg.br/busca-portal/proposicoes/pesquisa-simplificada"]]] } },
-  { "id": "patrimonio", "q": "¿Qué patrimonio declaran las autoridades?", "r": {
-   "cl": ["facil", "Un buscador reúne más de 122 mil declaraciones de ministros, parlamentarios, alcaldes, jueces y otros cargos.", "Cada quien responde por lo que declaró. El sitio no lo corrige.", [["InfoProbidad", "https://www.infoprobidad.cl/"]]],
-   "ar": ["cuesta", "Se pueden consultar las declaraciones de funcionarios nacionales, y hay archivos abiertos desde 2012.", "Para ver una declaración tienes que dar tu nombre y tu documento.", [["Oficina Anticorrupción", "https://www.argentina.gob.ar/declaracionesjuradasdefuncionarios"]]],
-   "es": ["cuesta", "Las de los diputados están en la ficha de cada uno. Las de los altos cargos del Gobierno salen en el Boletín Oficial.", "Son documentos separados, sin un buscador común.", [["Congreso: ética parlamentaria", "https://www.congreso.es/es/cem/etica-parlamentaria"], ["Ley 3/2015, de altos cargos", "https://www.boe.es/eli/es/l/2015/03/30/3"]]],
-   "br": ["cuesta", "Los bienes de quienes fueron candidatos se pueden ver. Los funcionarios federales, ministros incluidos, también declaran.", "Lo que declaran los funcionarios solo lo ven los organismos de control.", [["Bienes de candidatos", "https://divulgacandcontas.tse.jus.br/"], ["Decreto 10.571", "https://www.planalto.gov.br/ccivil_03/_ato2019-2022/2020/decreto/d10571.htm"]]] } },
-  { "id": "pedir", "q": "Si pido un dato, ¿cuánto pueden demorar?", "nota": "Esto es lo que dice la ley. No medimos cuánto demoran de verdad.", "r": {
-   "cl": ["plazo", "20 días hábiles.", "No revisamos en qué casos pueden alargarlo.", [["Portal de Transparencia", "https://www.portaltransparencia.cl/"]]],
-   "ar": ["plazo", "15 días hábiles. Pueden pedir 15 más.", "Vale para los organismos nacionales.", [["Agencia de Acceso a la Información", "https://www.argentina.gob.ar/aaip"]]],
-   "es": ["plazo", "Un mes. Pueden pedir otro.", "", [["Portal de la Transparencia", "https://transparencia.gob.es/"]]],
-   "br": ["plazo", "20 días. Pueden pedir 10 más.", "La ley vale también para estados y municipios.", [["Ley 12.527", "https://www.planalto.gov.br/ccivil_03/_ato2011-2014/2011/lei/l12527.htm"], ["Pedir un dato: Fala.BR", "https://falabr.cgu.gov.br/web/home"]]] } }
+  {
+   "id": "reuniones",
+   "q": "¿Con quién se reúnen las autoridades?",
+   "r": {
+    "cl": [
+     "facil",
+     "Hay un registro obligatorio de audiencias, viajes y donativos. Se busca por nombre de la autoridad o de quien pidió la reunión.",
+     "Solo aparece lo que se registró como audiencia.",
+     [
+      [
+       "InfoLobby",
+       "https://www.infolobby.cl/"
+      ]
+     ]
+    ],
+    "ar": [
+     "cuesta",
+     "Un decreto de 2003 obliga al Gobierno nacional a registrar las audiencias. Hay archivos por año en el portal de datos abiertos.",
+     "El portal no respondió el día de la revisión, así que no confirmamos hasta qué año llegan.",
+     [
+      [
+       "Decreto 1172 de 2003",
+       "https://www.argentina.gob.ar/normativa/nacional/90763/texto"
+      ],
+      [
+       "Archivos de audiencias",
+       "https://datos.gob.ar/dataset/interior-registro-unico-audiencias-gestion-intereses"
+      ]
+     ]
+    ],
+    "es": [
+     "no",
+     "El Gobierno central no tiene un registro obligatorio de grupos de interés. Uno se creó por decreto el 25 de agosto de 2026 y el Congreso lo derogó el 16 de septiembre.",
+     "No revisamos los registros de las comunidades autónomas ni las agendas que publica cada ministerio.",
+     [
+      [
+       "Derogación en el boletín del Congreso",
+       "https://www.congreso.es/public_oficiales/L15/CONG/BOCG/D/BOCG-15-D-590.PDF"
+      ]
+     ]
+    ],
+    "br": [
+     "facil",
+     "El Gobierno federal publica en un solo sitio los compromisos de sus autoridades. Es obligatorio desde octubre de 2022.",
+     "No incluye al Congreso, a los tribunales ni a los estados.",
+     [
+      [
+       "e-Agendas",
+       "https://eagendas.cgu.gov.br/"
+      ]
+     ]
+    ],
+    "pe": [
+     "facil",
+     "Hay un registro de visitas que se busca por nombre, entidad o cargo, y otro de agendas oficiales. Los usan unas 700 entidades y dependencias.",
+     "Solo aparece lo que cada entidad registró.",
+     [
+      [
+       "Registro de visitas",
+       "https://www.gob.pe/21795-consultar-registro-de-visitas-de-las-entidades-del-estado-peruano"
+      ],
+      [
+       "El Peruano: nuevas reglas de 2026",
+       "https://elperuano.pe/noticia/301005-nuevas-reglas-para-entidades-publicas-pcm-mejora-registro-de-visitas-en-linea-y-agendas-oficiales"
+      ]
+     ]
+    ],
+    "co": [
+     "no",
+     "No encontramos una ley vigente que obligue a registrar las reuniones de lobby. En agosto de 2026 se presentó otro proyecto para crear un registro en el Congreso.",
+     "La Cámara tiene un registro propio, creado por una resolución. No revisamos las agendas que publica cada organismo.",
+     [
+      [
+       "Proyecto en la Cámara",
+       "https://www.camara.gov.co/enlaces-legislativos-y-cabilderos"
+      ],
+      [
+       "Análisis en La Silla Vacía",
+       "https://www.lasillavacia.com/opinion/cabildeo-treinta-anos-sin-ley/"
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "id": "pagos",
+   "q": "¿A quién le paga el Estado?",
+   "r": {
+    "cl": [
+     "facil",
+     "Se puede ver cuánto pagó cada servicio público y a quién.",
+     "En algunas compras, como las de Cenabast, el registro no muestra quién recibe el pago.",
+     [
+      [
+       "Presupuesto Abierto",
+       "https://presupuestoabierto.gob.cl/"
+      ]
+     ]
+    ],
+    "ar": [
+     "cuesta",
+     "Un sitio muestra quién gasta, en qué y dónde. Para saber a qué empresa se contrató hay que ir a otros dos.",
+     "En la portada de Presupuesto Abierto no encontramos una búsqueda por quien recibe el dinero.",
+     [
+      [
+       "Presupuesto Abierto",
+       "https://www.presupuestoabierto.gob.ar/sici/"
+      ],
+      [
+       "Compras: COMPR.AR",
+       "https://comprar.gob.ar/"
+      ],
+      [
+       "Obras: CONTRAT.AR",
+       "https://contratar.gob.ar/"
+      ]
+     ]
+    ],
+    "es": [
+     "cuesta",
+     "Los contratos están en un sitio y las subvenciones en otro. El de subvenciones publica además la lista de quienes más reciben cada año.",
+     "Hay que buscar dos veces y sumar por tu cuenta.",
+     [
+      [
+       "Subvenciones",
+       "https://www.infosubvenciones.es/"
+      ],
+      [
+       "Contratos",
+       "https://contrataciondelestado.es/"
+      ]
+     ]
+    ],
+    "br": [
+     "facil",
+     "Se puede buscar por el nombre de quien recibe el dinero. Se actualiza casi a diario.",
+     "Muestra el gasto federal, no el de estados y municipios.",
+     [
+      [
+       "Portal da Transparência",
+       "https://portaldatransparencia.gov.br/despesas/favorecido"
+      ]
+     ]
+    ],
+    "pe": [
+     "facil",
+     "El Ministerio de Economía publica quiénes han contratado con el Estado desde 1999. Se busca por nombre o por número de empresa.",
+     "Lo leímos en su página oficial. No alcanzamos a probar el buscador.",
+     [
+      [
+       "Transparencia Económica",
+       "https://www.mef.gob.pe/es/portal-de-transparencia-economica"
+      ],
+      [
+       "Manual del buscador",
+       "https://www.mef.gob.pe/es/provedores-del-estado/manual-de-uso"
+      ]
+     ]
+    ],
+    "co": [
+     "cuesta",
+     "Un registro nacional muestra cada contrato: quién contrató, a qué empresa y por cuánto.",
+     "Muestra contratos, no cada pago. Los más antiguos están en otro sistema.",
+     [
+      [
+       "Contratos: SECOP II",
+       "https://www.datos.gov.co/Gastos-Gubernamentales/SECOP-II-Contratos-Electr-nicos/jbjy-vk9h"
+      ]
+     ]
+    ],
+    "py": [
+     "cuesta",
+     "Un registro nacional muestra a qué empresa se adjudicó cada compra, cuánto y cuándo.",
+     "Muestra adjudicaciones, no cada pago.",
+     [
+      [
+       "Contrataciones Públicas",
+       "https://www.contrataciones.gov.py/"
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "id": "votos",
+   "q": "¿Cómo votó cada parlamentario?",
+   "r": {
+    "cl": [
+     "cuesta",
+     "La Cámara publica el voto de cada diputado en cada proyecto. El Senado publica los suyos aparte.",
+     "El Senado bloqueó las consultas automáticas de Clío, así que parte de sus votos los tomamos de la Biblioteca del Congreso.",
+     [
+      [
+       "Cámara",
+       "https://www.camara.cl/"
+      ],
+      [
+       "Senado",
+       "https://www.senado.cl/"
+      ]
+     ]
+    ],
+    "ar": [
+     "cuesta",
+     "Diputados publica un acta por cada votación, con el nombre y el voto de cada uno.",
+     "El buscador rechazó nuestra visita, así que no comprobamos si se puede buscar por persona. No alcanzamos a revisar el Senado.",
+     [
+      [
+       "Votaciones de Diputados",
+       "https://votaciones.hcdn.gob.ar/"
+      ]
+     ]
+    ],
+    "es": [
+     "cuesta",
+     "El Congreso publica las votaciones por día, en archivos que se descargan. Están desde 2011.",
+     "Hay que saber qué día se votó. No revisamos el Senado.",
+     [
+      [
+       "Votaciones del Congreso",
+       "https://www.congreso.es/es/opendata/votaciones"
+      ]
+     ]
+    ],
+    "br": [
+     "cuesta",
+     "La Cámara y el Senado ofrecen sus votaciones como datos abiertos, y en el Senado se pueden pedir por senador.",
+     "Están pensados para programas. No comprobamos si además hay un buscador sencillo.",
+     [
+      [
+       "Datos de la Cámara",
+       "https://dadosabertos.camara.leg.br/"
+      ],
+      [
+       "Datos del Senado",
+       "https://www12.senado.leg.br/dados-abertos/legislativo/plenario/votacoes-nominais"
+      ]
+     ]
+    ],
+    "pe": [
+     "cuesta",
+     "El Congreso publica la asistencia y las votaciones de cada sesión, con el voto de cada persona.",
+     "Son documentos por sesión, no por parlamentario. Desde 2026 hay dos cámaras, y cada una publica en su propio sitio.",
+     [
+      [
+       "Votaciones del Pleno",
+       "https://www3.congreso.gob.pe/AsistenciasVotacionesPleno/asistencia-votacion-pleno"
+      ]
+     ]
+    ],
+    "co": [
+     "cuesta",
+     "Las votaciones salen en las gacetas del Congreso. Una universidad las ordena por congresista.",
+     "En el sitio de la universidad vimos datos hasta 2022.",
+     [
+      [
+       "Universidad del Rosario",
+       "https://urosario.edu.co/grupo-de-estudios-de-la-democracia/generalidades"
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "id": "campanas",
+   "q": "¿Quién financió su campaña?",
+   "r": {
+    "cl": [
+     "cuesta",
+     "El Servicio Electoral publica planillas con los aportes a cada candidatura.",
+     "Quien aporta poco puede pedir que su nombre no se publique.",
+     [
+      [
+       "Servicio Electoral",
+       "https://www.servel.cl/"
+      ],
+      [
+       "Ley 19.884",
+       "https://www.bcn.cl/leychile/navegar?idNorma=213283"
+      ]
+     ]
+    ],
+    "ar": [
+     "nose",
+     "La ley obliga a declarar los aportes, y el medio Chequeado describe una plataforma pública de la Justicia Electoral para consultarlos.",
+     "Su dirección rechazó nuestra visita, así que no la vimos funcionar.",
+     [
+      [
+       "Ley 26.215",
+       "https://www.argentina.gob.ar/normativa/nacional/norma-124231/texto"
+      ],
+      [
+       "Explicación de Chequeado",
+       "https://chequeado.com/el-explicador/financiamiento-de-la-politica-que-dice-la-ley-y-que-pasa-en-la-practica/"
+      ]
+     ]
+    ],
+    "es": [
+     "cuesta",
+     "Los partidos comunican las donaciones grandes al Tribunal de Cuentas, que después las fiscaliza en informes.",
+     "No encontramos un buscador único de donantes.",
+     [
+      [
+       "Tribunal de Cuentas",
+       "https://www.tcu.es/"
+      ]
+     ]
+    ],
+    "br": [
+     "facil",
+     "La Justicia Electoral muestra, por cada candidatura, quién donó y en qué se gastó.",
+     "",
+     [
+      [
+       "DivulgaCandContas",
+       "https://divulgacandcontas.tse.jus.br/"
+      ]
+     ]
+    ],
+    "pe": [
+     "cuesta",
+     "El portal Claridad muestra los ingresos y gastos que declaran partidos y candidaturas.",
+     "Un reportaje de agosto de 2026 mostró aportes declarados como confidenciales.",
+     [
+      [
+       "Claridad",
+       "https://claridad.onpe.gob.pe/"
+      ],
+      [
+       "Reportaje de Cuarto Poder",
+       "https://www.americatv.com.pe/noticias/actualidad/sombras-campana-aportes-confidenciales-fuerza-popular-y-juntos-peru-n522099"
+      ]
+     ]
+    ],
+    "co": [
+     "cuesta",
+     "Cuentas Claras reúne los ingresos y gastos que reportan las campañas, y tiene una consulta ciudadana.",
+     "En abril de 2026 la consulta aún no funcionaba para la campaña presidencial, según Transparencia por Colombia.",
+     [
+      [
+       "Cuentas Claras",
+       "https://www.cnecuentasclaras.gov.co/"
+      ],
+      [
+       "Informe de Transparencia por Colombia",
+       "https://transparenciacolombia.org.co/wp-content/uploads/2026/04/Comunicado_-primer-informe-de-seguimiento_financiacion-campanas-presidencia-2026.pdf"
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "id": "sanciones",
+   "q": "¿Qué empresas fueron sancionadas?",
+   "r": {
+    "cl": [
+     "cuesta",
+     "Cada organismo publica las suyas. Las ambientales se buscan con facilidad en un solo sitio.",
+     "No encontramos un lugar que las reúna todas.",
+     [
+      [
+       "Sanciones ambientales: SNIFA",
+       "https://snifa.sma.gob.cl/Sancionatorio"
+      ]
+     ]
+    ],
+    "ar": [
+     "cuesta",
+     "Hay un registro público y gratuito de empleadores con sanciones laborales.",
+     "Solo cubre lo laboral, y una empresa sale de la lista cuando cumple su plazo.",
+     [
+      [
+       "Registro de sanciones laborales",
+       "https://www.argentina.gob.ar/trabajo/repsal"
+      ]
+     ]
+    ],
+    "es": [
+     "cuesta",
+     "Hacienda publica información sobre las empresas que no pueden contratar con el Estado.",
+     "En 2023, el Consejo de Transparencia dio la razón a una persona que había pedido la lista completa.",
+     [
+      [
+       "Prohibiciones de contratar",
+       "https://www.hacienda.gob.es/es-es/servicios/contratacion/junta%20consultiva%20de%20contratacion%20administrativa/paginas/prohibicion.aspx"
+      ]
+     ]
+    ],
+    "br": [
+     "facil",
+     "Se busca por nombre de la empresa, por organismo o por monto de la multa.",
+     "Reúne sobre todo sanciones por contratos con el Estado y por corrupción.",
+     [
+      [
+       "Consulta de sanciones",
+       "https://portaldatransparencia.gov.br/sancoes/consulta"
+      ]
+     ]
+    ],
+    "pe": [
+     "cuesta",
+     "Los proveedores sancionados del Estado se buscan por nombre. Las sanciones ambientales están en otro registro, con el monto de las multas.",
+     "No encontramos un lugar que las reúna todas.",
+     [
+      [
+       "Proveedores sancionados",
+       "https://www.gob.pe/689-relacion-de-proveedores-sancionados-para-contratar-con-elestado"
+      ],
+      [
+       "Sanciones ambientales",
+       "https://www.gob.pe/17355"
+      ]
+     ]
+    ],
+    "co": [
+     "cuesta",
+     "Las multas a contratistas del Estado se reportan en tres lugares distintos, y las ambientales tienen su propio registro.",
+     "En mayo de 2026, la agencia de contratación advirtió que muchas no se registran.",
+     [
+      [
+       "Aviso de Colombia Compra Eficiente",
+       "https://www.colombiacompra.gov.co/noticias/gobierno-nacional-ordena-frenar-mala-practica-que-favorece-a-contratistas-incumplidos/"
+      ],
+      [
+       "Nota de Portafolio",
+       "https://www.portafolio.co/economia/gobierno/entidades-publicas-deberan-reportar-multas-e-incumplimientos-de-contratistas-del-estado-494800"
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "id": "leyes",
+   "q": "¿Qué camino siguió una ley?",
+   "r": {
+    "cl": [
+     "facil",
+     "La Biblioteca del Congreso reúne la historia de cada ley, con sus debates e informes.",
+     "Los proyectos que aún se discuten se siguen en la Cámara y el Senado.",
+     [
+      [
+       "Historia de la Ley",
+       "https://www.bcn.cl/historiadelaley/"
+      ]
+     ]
+    ],
+    "ar": [
+     "nose",
+     "Diputados tiene un sitio de proyectos.",
+     "Rechazó nuestra visita, así que no pudimos comprobar qué muestra.",
+     [
+      [
+       "Proyectos en Diputados",
+       "https://www.hcdn.gob.ar/proyectos/index.html"
+      ]
+     ]
+    ],
+    "es": [
+     "facil",
+     "Se busca por título, por autor o por palabras, desde el comienzo de cada legislatura.",
+     "",
+     [
+      [
+       "Iniciativas del Congreso",
+       "https://www.congreso.es/es/busqueda-de-iniciativas"
+      ]
+     ]
+    ],
+    "br": [
+     "facil",
+     "Se busca por asunto, número o autor, y se puede pedir solo lo que sigue en discusión.",
+     "",
+     [
+      [
+       "Propuestas de la Cámara",
+       "https://www.camara.leg.br/busca-portal/proposicoes/pesquisa-simplificada"
+      ]
+     ]
+    ],
+    "pe": [
+     "nose",
+     "El Congreso tiene un buscador de proyectos de ley.",
+     "No pudimos comprobar qué muestra.",
+     [
+      [
+       "Proyectos del Congreso",
+       "https://wb2server.congreso.gob.pe/spley-portal/#/expediente/search"
+      ]
+     ]
+    ],
+    "co": [
+     "nose",
+     "La Cámara publica una página por cada proyecto de ley.",
+     "No comprobamos hasta qué año llega ni si muestra todos los pasos. Tampoco revisamos el Senado.",
+     [
+      [
+       "Cámara de Representantes",
+       "https://www.camara.gov.co/"
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "id": "patrimonio",
+   "q": "¿Qué patrimonio declaran las autoridades?",
+   "r": {
+    "cl": [
+     "facil",
+     "Un buscador reúne más de 122 mil declaraciones de ministros, parlamentarios, alcaldes, jueces y otros cargos.",
+     "Cada quien responde por lo que declaró. El sitio no lo corrige.",
+     [
+      [
+       "InfoProbidad",
+       "https://www.infoprobidad.cl/"
+      ]
+     ]
+    ],
+    "ar": [
+     "cuesta",
+     "Se pueden consultar las declaraciones de funcionarios nacionales, y hay archivos abiertos desde 2012.",
+     "Para ver una declaración tienes que dar tu nombre y tu documento.",
+     [
+      [
+       "Oficina Anticorrupción",
+       "https://www.argentina.gob.ar/declaracionesjuradasdefuncionarios"
+      ]
+     ]
+    ],
+    "es": [
+     "cuesta",
+     "Las de los diputados están en la ficha de cada uno. Las de los altos cargos del Gobierno salen en el Boletín Oficial.",
+     "Son documentos separados, sin un buscador común.",
+     [
+      [
+       "Congreso: ética parlamentaria",
+       "https://www.congreso.es/es/cem/etica-parlamentaria"
+      ],
+      [
+       "Ley 3/2015, de altos cargos",
+       "https://www.boe.es/eli/es/l/2015/03/30/3"
+      ]
+     ]
+    ],
+    "br": [
+     "cuesta",
+     "Los bienes de quienes fueron candidatos se pueden ver. Los funcionarios federales, ministros incluidos, también declaran.",
+     "Lo que declaran los funcionarios solo lo ven los organismos de control.",
+     [
+      [
+       "Bienes de candidatos",
+       "https://divulgacandcontas.tse.jus.br/"
+      ],
+      [
+       "Decreto 10.571",
+       "https://www.planalto.gov.br/ccivil_03/_ato2019-2022/2020/decreto/d10571.htm"
+      ]
+     ]
+    ],
+    "pe": [
+     "cuesta",
+     "La ley ordena publicar una parte de cada declaración. Están en la Contraloría y en el sitio de cada organismo.",
+     "La otra parte de la declaración no se publica. No alcanzamos a probar el buscador.",
+     [
+      [
+       "Declaraciones: Contraloría",
+       "https://apps1.contraloria.gob.pe/ddjj/"
+      ]
+     ]
+    ],
+    "co": [
+     "facil",
+     "La ley obliga a publicar bienes, rentas y conflictos de interés. Hay una consulta ciudadana en un solo sitio.",
+     "La ley permite mostrar solo una parte de cada declaración. No alcanzamos a probar el buscador.",
+     [
+      [
+       "Consulta de integridad pública",
+       "https://www.funcionpublica.gov.co/web/sigep2/ley-transparencia-publicidad"
+      ],
+      [
+       "Ley 2013 de 2019",
+       "https://www.funcionpublica.gov.co/eva/gestornormativo/norma_pdf.php?i=104572"
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "id": "pedir",
+   "q": "Si pido un dato, ¿cuánto pueden demorar?",
+   "nota": "Esto es lo que dice la ley. No medimos cuánto demoran de verdad.",
+   "r": {
+    "cl": [
+     "plazo",
+     "20 días hábiles.",
+     "No revisamos en qué casos pueden alargarlo.",
+     [
+      [
+       "Portal de Transparencia",
+       "https://www.portaltransparencia.cl/"
+      ]
+     ]
+    ],
+    "ar": [
+     "plazo",
+     "15 días hábiles. Pueden pedir 15 más.",
+     "Vale para los organismos nacionales.",
+     [
+      [
+       "Agencia de Acceso a la Información",
+       "https://www.argentina.gob.ar/aaip"
+      ]
+     ]
+    ],
+    "es": [
+     "plazo",
+     "Un mes. Pueden pedir otro.",
+     "",
+     [
+      [
+       "Portal de la Transparencia",
+       "https://transparencia.gob.es/"
+      ]
+     ]
+    ],
+    "br": [
+     "plazo",
+     "20 días. Pueden pedir 10 más.",
+     "La ley vale también para estados y municipios.",
+     [
+      [
+       "Ley 12.527",
+       "https://www.planalto.gov.br/ccivil_03/_ato2011-2014/2011/lei/l12527.htm"
+      ],
+      [
+       "Pedir un dato: Fala.BR",
+       "https://falabr.cgu.gov.br/web/home"
+      ]
+     ]
+    ],
+    "pe": [
+     "plazo",
+     "10 días hábiles. Si no alcanzan, deben avisarte la nueva fecha.",
+     "",
+     [
+      [
+       "Pedir información",
+       "https://www.gob.pe/100810-solicitar-acceso-a-la-informacion-publica"
+      ]
+     ]
+    ],
+    "ec": [
+     "plazo",
+     "10 días. Pueden pedir 5 más.",
+     "",
+     [
+      [
+       "Portal Nacional de Transparencia",
+       "https://transparencia.dpe.gob.ec/"
+      ]
+     ]
+    ],
+    "co": [
+     "plazo",
+     "10 días hábiles.",
+     "",
+     [
+      [
+       "GOV.CO",
+       "https://www.gov.co"
+      ]
+     ]
+    ],
+    "uy": [
+     "plazo",
+     "20 días hábiles. Pueden pedir 20 más.",
+     "",
+     [
+      [
+       "Unidad de Acceso a la Información Pública",
+       "https://www.gub.uy/unidad-acceso-informacion-publica"
+      ]
+     ]
+    ],
+    "py": [
+     "plazo",
+     "15 días hábiles.",
+     "",
+     [
+      [
+       "Portal de Acceso a la Información Pública",
+       "https://informacionpublica.paraguay.gov.py"
+      ]
+     ]
+    ],
+    "ve": [
+     "plazo",
+     "20 días hábiles. Pueden pedir 20 más.",
+     "La solicitud lleva tu nombre. Antes de enviarla, piensa si eso te expone a ti o a tu familia.",
+     [
+      [
+       "Espacio Público",
+       "https://espaciopublico.ong"
+      ]
+     ]
+    ],
+    "do": [
+     "plazo",
+     "15 días hábiles. Pueden pedir 10 más.",
+     "",
+     [
+      [
+       "Ley 200-04 y sus plazos",
+       "https://diariolibre.com/actualidad/nacional/2024/06/30/instruyen-funcionarios-para-que-entreguen-informacion-publica-a-tiempo/2771644"
+      ],
+      [
+       "Pedir información",
+       "https://saip.gob.do"
+      ]
+     ]
+    ]
+   }
+  }
  ]
 }
