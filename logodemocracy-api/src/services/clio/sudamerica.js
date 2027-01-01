@@ -2,7 +2,7 @@
      Colombia   SECOP II, en datos.gov.co: qué se contrató, a quién y por cuánto              comprobado el 1 de enero de 2027
      Paraguay   Dirección Nacional de Contrataciones Públicas: qué se adjudicó y a quién       comprobado el 1 de enero de 2027
      Ecuador    Sercop, datos abiertos de compras públicas                                     no se pudo abrir ese día: se usa solo si la respuesta viene completa
-     Perú       proyectos de ley del Congreso, período 2026-2031                               dirección nueva, por comprobar desde el sitio: se usa solo si responde completa
+     Perú       proyectos de ley del Congreso, períodos 2021-2026 y 2026-2031                    responde desde el 1 de enero de 2027; falta Diputados y Senado
      Paraguay   proyectos de ley, datos abiertos del Congreso Nacional                          responde desde el 1 de enero de 2027
    Si uno no responde, la investigación sigue sin él: nunca se inventa ni se rellena.
    Un contrato con una persona natural se cuenta sin su nombre. En Colombia el registro a veces anota a una persona como empresa: se nombra solo lo que se reconoce como empresa o institución. */
@@ -62,18 +62,20 @@ async function guardada(k, pedirla) { const m = listas.get(k); if (m && Date.now
 const corto = t => (t.length > 130 ? t.slice(0, 128).replace(/\s+\S*$/, '') + '…' : t.replace(/\.$/, ''));
 const proyecto = ({ num, que, url, medio, f }) => doc({ titulo: di(`Proyecto de ley presentado en el Congreso (${num}): ${corto(que)}`, `Projeto de lei apresentado no Congresso (${num}): ${corto(que)}`), url, medio, clase: 'oficial', porque: di('Es lo que se presentó, no lo que se aprobó.', 'É o que foi apresentado, não o que foi aprovado.'), fecha: f, texto: que, frase: que });
 const mejores = (l, clave) => l.filter(o => o.f && o.que && o.n >= Math.max(pide(clave), Math.min(2, clave.length))).sort((a, b) => b.n - a.n || b.f.localeCompare(a.f)).slice(0, 2);
-const PAGINAS_PE = [{ pageSize: 50, rowStart: 0 }, { first: 0, rows: 50 }, { page: 1, pageSize: 50 }, { page: 0, size: 50 }, { pagina: 1, tamanioPagina: 50 }, { pageNumber: 1, pageSize: 50 }, { offset: 0, limit: 50 }, { paginacion: { pagina: 1, tamanio: 50 } }];
-// Ninguna funcionó el 1 de enero de 2027. Mientras no se sepa cuál sirve, no se le pregunta: haría esperar a la persona por nada.
-const PE_SIRVE = process.env.CLIO_PE_PAGINA ? JSON.parse(process.env.CLIO_PE_PAGINA) : null;
-async function peru({ clave, hoy }) {
-  const per = hoy >= '2026-07-27' ? 2026 : 2021, l = await guardada('PE' + per, async () => {
-    // El 1 de enero de 2027 respondió «Paginación no válida» a una página grande: se prueba de a poco hasta que acepte una forma.
-    const una = pag => fetch('https://api.congreso.gob.pe/spley-portal-service/proyecto-ley/lista-con-filtro', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'User-Agent': 'LogoDemocracy-Clio/1.0' }, body: JSON.stringify({ perParId: per, ...pag }), signal: AbortSignal.timeout(9000) });
-    let r = { ok: false, status: 0 }; if (PE_SIRVE) r = await una(PE_SIRVE);
-    if (!r.ok) throw new Error(String(r.status)); const j = await r.json(), p = j && j.data && j.data.proyectos; return Array.isArray(p) ? p.map(x => x && ({ num: limpio(x.proyectoLey, 30), n: +x.pleyNum, f: String(x.fecPresentacion || '').slice(0, 10), t: limpio(x.titulo, 420) })).filter(x => x && x.num && Number.isInteger(x.n) && x.t) : [];
-  });
-  // Desde el 27 de julio de 2026 hay dos cámaras, y cada una numera los suyos.
-  return mejores(l.map(x => ({ x, f: fecha(x.f, hoy), que: frase(x.t), n: trata(x.t, clave) })), clave).map(({ x, f, que }) => proyecto({ num: x.num, que, f, medio: 'Congreso de la República', url: `https://wb2server.congreso.gob.pe/spley-portal/#/${/-CD$/i.test(x.num) ? 'diputados' : /-(S|CS|SR)$/i.test(x.num) ? 'senado' : 'congreso'}/expediente/${per}/${x.n}` }));
+// El 1 de enero de 2027 aceptó páginas de 50 contadas desde una fila, no más grandes.
+const unaPE = async (per, desde, mas) => {
+  const r = await fetch('https://api.congreso.gob.pe/spley-portal-service/proyecto-ley/lista-con-filtro', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'User-Agent': 'LogoDemocracy-Clio/1.0' }, body: JSON.stringify({ perParId: per, pageSize: 50, rowStart: desde, ...mas }), signal: AbortSignal.timeout(9000) });
+  if (!r.ok) throw new Error(String(r.status)); const j = await r.json(), p = j && j.data && j.data.proyectos;
+  return Array.isArray(p) ? p.map(x => x && ({ per, num: limpio(x.proyectoLey, 30), n: +x.pleyNum, f: String(x.fecPresentacion || '').slice(0, 10), t: limpio(x.titulo, 420) })).filter(x => x && x.num && Number.isInteger(x.n) && x.t) : [];
+};
+// El Congreso de 2026-2031 lleva muy pocos: los proyectos nuevos parten en la Cámara de Diputados y en el Senado, que tienen otra consulta (falta conectarla). Por eso se miran también los últimos 200 del período anterior.
+async function peru({ q, clave, hoy }) {
+  const nuevo = hoy >= '2026-07-27', t = terminos(q, 1)[0];
+  const [l, b] = await Promise.all([guardada('PE' + nuevo, async () => {
+    const r = await Promise.allSettled([...(nuevo ? [unaPE(2026, 0)] : []), ...[0, 50, 100, 150].map(d => unaPE(2021, d))]); if (r.every(x => x.status === 'rejected')) throw r[0].reason; return r.flatMap(x => x.value || []);
+  }), t ? unaPE(2021, 0, { palabras: t }).catch(() => []) : []]);
+  const ya = new Set(), de = (x, c) => c.test(x.num);
+  return mejores([...l, ...b].filter(x => !ya.has(x.num) && ya.add(x.num)).map(x => ({ x, f: fecha(x.f, hoy), que: nombreFrase(x.t), n: trata(x.t, clave) })), clave).map(({ x, f, que }) => proyecto({ num: x.num, que, f, medio: 'Congreso de la República', url: `https://wb2server.congreso.gob.pe/spley-portal/#/${de(x, /-CD$/i) ? 'diputados' : de(x, /-(S|CS|SR)$/i) ? 'senado' : 'congreso'}/expediente/${x.per}/${x.n}` }));
 }
 async function paraguayLeyes({ clave, hoy }) {
   const l = await guardada('PY', async () => {
@@ -87,4 +89,4 @@ const nombreFrase = t => { t = limpio(t, 420).replace(/^["“'\s]+|["”'\s]+$/g
 const conLeyes = (a, b) => async x => { const r = await Promise.allSettled([a(x), b(x)]); return r.flatMap(y => y.value || []); };
 const REGISTRO = { CO: { dinero: colombia }, PY: { dinero: conLeyes(paraguay, paraguayLeyes), control: paraguayLeyes }, EC: { dinero: ecuador }, PE: { dinero: peru, control: peru } };
 async function registros(pais, { q, puzzle, clave, hoy }) { const f = (REGISTRO[pais] || {})[puzzle]; if (!f) return []; try { return await f({ q, clave, hoy }); } catch (e) { return []; } }
-module.exports = { registros, PAGINAS_PE, _olvidar: () => listas.clear(), _paises: REGISTRO, _terminos: terminos, _esEmpresa: esEmpresa, _plata: plata };
+module.exports = { registros, _olvidar: () => listas.clear(), _paises: REGISTRO, _terminos: terminos, _esEmpresa: esEmpresa, _plata: plata };

@@ -6,18 +6,19 @@
 //   3. Señales de riesgo para adolescentes: pedir edad, ubicación, colegio, fotos,
 //      secretos o encontrarse fuera de la plataforma.
 'use strict';
+const Otros = require('./cuidadoIdiomas');   // las mismas señales en otros idiomas
 
 // Pasa a minúsculas, quita tildes y deshace trucos comunes para esconder datos
 // ("a r r o b a", "punto com", números escritos con letras, letras separadas).
 function normalizar(t) {
-  let s = String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  let s = String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[’‘`´]/g, "'");
   // Solo se traducen rachas de 3 o más números escritos con letras ("nueve ocho siete…").
   const NUM = { cero: 0, uno: 1, dos: 2, tres: 3, cuatro: 4, cinco: 5, seis: 6, siete: 7, ocho: 8, nueve: 9 };
   const P = '(?:cero|uno|dos|tres|cuatro|cinco|seis|siete|ocho|nueve)';
   s = s.replace(new RegExp('\\b' + P + '(?:[\\s,.-]+' + P + '){2,}\\b', 'g'), m => m.split(/[\s,.-]+/).map(w => NUM[w]).join(''));
   s = s.replace(/\(?\s*arroba\s*\)?|\[\s*at\s*\]|\(\s*at\s*\)/g, '@');
   s = s.replace(/\s*(\(|\[)?\s*punto\s*(\)|\])?\s*(com|cl|net|org|es|ar|mx|pe|co|io|me)\b/g, '.$3');
-  return s;
+  return Otros.dictado(s);
 }
 // Quita todo lo que no sea letra o número: "w h a t s a p p" → "whatsapp".
 const compacto = s => s.replace(/[^a-z0-9@]/g, '');
@@ -29,13 +30,16 @@ const CONTACTO = [
   { motivo: 'un usuario de redes', re: /(^|\s)@[a-z0-9._]{3,}/ }
 ];
 const APPS = ['whatsapp', 'wsp', 'wasap', 'guasap', 'whats', 'telegram', 'instagram', 'insta', 'snapchat', 'snap', 'tiktok', 'discord', 'facebook', 'messenger', 'twitter', 'signal', 'kik', 'skype', 'onlyfans', 'roblox', 'twitch', 'threads', 'bluesky', 'gmail', 'hotmail', 'outlook', 'icloud', 'zoom', 'meet', 'wechat', 'line'];
+// En inglés «meet», «line», «signal» o «threads» son palabras de todos los días: cuentan solo si alguien propone hablar por ahí.
+const COMUNES = ['meet', 'line', 'signal', 'threads', 'zoom', 'snap', 'discord', 'messenger'];
+const POR_AHI = new RegExp('\\b(?:on|via|by|google|por|en|al|sur|par|auf|uber|su|no|pelo|mi|tu|my|your|ton|mon|dein|mein|meu|seu|teu|mio|tuo)\\s+(?:' + COMUNES.join('|') + ')\\b(?!\\s+(?:of|with|de|between))|\\b(?:add|dm|text|call|agregame|hablame)\\b[^.]{0,30}\\b(?:' + COMUNES.join('|') + ')\\b');
 const APPS_COMPACTO = ['whatsapp', 'telegram', 'instagram', 'snapchat', 'tiktok', 'discord', 'facebook', 'onlyfans', 'gmail', 'hotmail'];
 
 function contacto(texto) {
   const s = normalizar(texto);
   for (const c of CONTACTO) if (c.re.test(s)) return c.motivo;
   const palabras = s.split(/[^a-z0-9]+/);
-  if (palabras.some(p => APPS.includes(p) || /^(ig|fb|dc|tg)$/.test(p))) return 'una app o red social';
+  if (palabras.some(p => APPS.includes(p) && !COMUNES.includes(p) || /^(ig|fb|dc|tg)$/.test(p)) || POR_AHI.test(s)) return 'una app o red social';
   const c = compacto(s);
   if (APPS_COMPACTO.some(a => c.includes(a))) return 'una app o red social';
   // Muchos dígitos repartidos en el mensaje (un teléfono escrito por partes).
@@ -54,7 +58,7 @@ const SEXUAL = [
 ];
 function sexual(texto) {
   const s = normalizar(texto);
-  return SEXUAL.some(re => re.test(s));
+  return SEXUAL.some(re => re.test(s)) || Otros.sexual(s);
 }
 
 // Señales que en una conversación entre adolescentes ameritan cuidado. Se usan
@@ -71,7 +75,7 @@ const RIESGO = [
 function riesgo(texto) {
   const s = normalizar(texto);
   for (const r of RIESGO) if (r.re.test(s)) return r.motivo;
-  return null;
+  return Otros.riesgo(s);
 }
 
 // La persona habla de hacerse daño (en primera persona; conversar del tema no se bloquea).
@@ -84,7 +88,7 @@ const AUTOLESION = [
 ];
 function autolesion(texto) {
   const s = normalizar(texto);
-  return AUTOLESION.some(re => re.test(s));
+  return AUTOLESION.some(re => re.test(s)) || Otros.autolesion(s);
 }
 // Línea *4141: Ministerio de Salud de Chile, gratuita, todos los días a toda hora.
 const APOYO = 'Lo que escribiste nos importa. Si estás pensando en hacerte daño, habla ahora con una persona de confianza. En Chile puedes llamar gratis al *4141, a cualquier hora. En otro país, busca una línea de ayuda en findahelpline.com. Si estás en peligro inmediato, llama a emergencias.';

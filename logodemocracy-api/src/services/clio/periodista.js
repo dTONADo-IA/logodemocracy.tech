@@ -246,6 +246,8 @@ function deLaCamara(url, texto) {
 }
 const POR_PEDIDO = 'Lo escribió quien hizo la solicitud. La Cámara la tramita, no comprueba lo que dice.';
 const conNombres = t => t.replace(/(?<!\p{L})(cenabast|chile|fonasa|codelco)(?!\p{L})/giu, x => x[0].toUpperCase() + x.slice(1).toLowerCase()).replace(/(?<!\p{L})(sma|dga|seia|sea|minsal|minvu|cne|sec)(?!\p{L})/giu, x => (x === 'sea' ? x : x.toUpperCase()));
+// Quién financió un estudio, una licencia o una definición no cuentan de qué trata.
+const SIN_ASUNTO = /(sources? of funding|funded by|conflicts? of interest|competing interest|all rights reserved|creative commons|conflits? d.int[eé]r[eê]ts?|tous droits r[eé]serv[eé]s|financiad[oa] por|conflictos? de inter[eé]s)|^(a|an|the) [\w -]{3,40} means /i;
 function tituloDe(titulo, url, texto, clave, medio) {
   const cam = deLaCamara(url, texto); if (cam) return cam; const t = pulir(titulo); if (t.length > 18 && junto(t).replace(/ (de|del|la|el|los|y) /g, ' ').replace(/ (de|del|la|el|los|y) /g, ' ') !== junto(medio).replace(/ (de|del|la|el|los|y) /g, ' ').replace(/ (de|del|la|el|los|y) /g, ' ') && !SIN_TITULO.test(t) && !(t === t.toUpperCase() && t.split(' ').length < 6)) return t;
   let a = ''; try { a = decodeURIComponent(new URL(url).pathname.split('/').pop() || ''); } catch (e) { /* dirección rara */ }
@@ -255,7 +257,7 @@ function tituloDe(titulo, url, texto, clave, medio) {
   // Un nombre de archivo sirve si se lee como una frase: «ild energia precios nudo» no lo es.
   if (a.split(' ').length >= 4 && toca(a, clave) && / (de|del|la|el|los|las|en|y|para|sobre|por|con) /i.test(a)) { a = a.toLowerCase(); return a[0].toUpperCase() + a.slice(1); }
   // Una lista de autores o un correo no cuentan de qué trata.
-  const oraciones = Entrevista.oraciones(texto).filter(x => !/@|(?:\p{Lu}\p{Ll}+ ){1,3}[a-z],|(?:\p{Lu}\p{Ll}+,? ){5}/u.test(x)), deFuera = !!paquete(), lleva = x => (deFuera ? '«' + x + '»' : `Documento de ${medio}: ${x}`);
+  const oraciones = Entrevista.oraciones(texto).filter(x => !SIN_ASUNTO.test(x) && !/@|(?:\p{Lu}\p{Ll}+ ){1,3}[a-z],|(?:\p{Lu}\p{Ll}+,? ){5}/u.test(x)), deFuera = !!paquete(), lleva = x => (deFuera ? '«' + x + '»' : `Documento de ${medio}: ${x}`);
   const f = oraciones.find(x => toca(x, clave) && /^(el|este|la|esta) (presente )?(estudio|informe|documento|investigaci[oó]n|trabajo|art[ií]culo)/i.test(x)) || oraciones.find(x => toca(x, clave) && /^\p{Lu}/u.test(x) && !/^(para ello|as[ií]|adem[aá]s|sin embargo|por (lo tanto|otro|ello|eso)|en (este|ese|tal)|lo anterior|dich|est[aeo]s?\b|tal(es)? |de (este|esta) |con ello|asimismo|cabe|finalmente|luego)/i.test(x) && !HABLADO.test(x) && !/^(materia|mat|ant|ref)\b|^letra |glosa|^[\d“"«]|<\/?[a-z]/i.test(x)) ; const sobre = clave.filter(k => !/^(falt|problem|zona|sector|cris|situac)/.test(k)); if (!f && toca(texto, clave)) return `Documento de ${medio} sobre ${(sobre.length ? sobre : clave).slice(0, 3).map(k => (String(texto).match(new RegExp('(?<!\\p{L})' + k.slice(0, 5) + '\\p{L}*', 'iu')) || [''])[0].toLowerCase()).filter((x, i, z) => x && z.indexOf(x) === i).join(' y ')}`; return f ? limpio(lleva(corta(f.replace(/^.{0,110}?\b(Resumen|Abstract)\b:?\s+/, ''), 150)), 220) : '';
 }
 const LUGAR_COMUN = /^(rio|mar|lago|agua|zona|ciudad|barrio|pueblo|potabl)$/;
@@ -309,7 +311,9 @@ async function buscar(b0, { permitir = async () => true, hoy = new Date().toISOS
     if (fuera && Lugar.ajena({ titulo: a.title + ' . ' + titulo, texto: completo, pregunta: pide, pais: paquete().id, comparte: deVarios(a.url) || !!f.tuya, lugares: nombres })) return null;
     // Una nota sobre otra cosa que nombra el caso al pasar. Se mira el asunto («contaminación», «plomo»), no el lugar: Flint también tiene parques.
     const asunto = fuera ? clave.filter(x => !nombres.some(n => n.trim().startsWith(x.slice(0, 5))) && !LUGAR_COMUN.test(x)) : [];
-    if (fuera && f.clase !== 'estudio' && f.clase !== 'ong' && asunto.length && toca(titulo, asunto) === 0 && toca(completo.slice(0, 900), asunto) < Math.min(2, asunto.length)) return null;
+    if (fuera && f.clase !== 'estudio' && f.clase !== 'ong' && asunto.length && toca(titulo, asunto) === 0 && toca(completo.slice(0, 900), asunto) < Math.min(2, asunto.length) && !(nombres.some(x => junto(titulo).includes(x)) && toca(completo, asunto) >= Math.min(2, asunto.length))) return null;
+    // Una norma general que ni en el título ni en el texto nombra el lugar preguntado no es una pieza de ese caso.
+    if (fuera && f.clase === 'oficial' && nombres.length && asunto.length && toca(titulo, asunto) === 0 && !nombres.some(x => junto(titulo + ' ' + completo).includes(x))) return null;
     // La prensa que se pidió es la reciente: el buscador a veces trae notas de años atrás.
     if (fuera && f.clase === 'prensa' && P.atras && P.atras < 400 && fecha && fecha < prensa.sumarDias(hoy, -P.atras - 45)) return null;
     // Un estudio que solo cita el río una vez, entre muchos otros, no es sobre ese río.

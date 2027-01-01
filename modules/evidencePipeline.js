@@ -12,6 +12,8 @@ const { askVertexWithSearch } = require("./vertexClient");
 
 const ESTADOS = ["verificado", "refutado", "evidencia_en_conflicto", "evidencia_insuficiente"];
 
+const idiomaIA = require("./idiomaIA"), lugarComun = require("./lugarComun");
+
 const plano = t => String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
 
 // Explicaciones que escribe el código, no la IA: la pantalla las traduce.
@@ -28,8 +30,9 @@ const FIJAS = {
  * Devuelve por qué no se puede concluir, o null. Al 29-12-2026 la IA refutó un dato de Chile con cifras de México.
  */
 function motivoLugar(claim, evaluation) {
-  const suyo = plano(claim.lugar), hallado = plano(evaluation.lugar_fuentes), insuficiente = evaluation.estado === "evidencia_insuficiente";
+  const suyo = lugarComun(claim.lugar), hallado = lugarComun(evaluation.lugar_fuentes), insuficiente = evaluation.estado === "evidencia_insuficiente";
   if (suyo === "no aplica") return null;
+  if (suyo === "no dicho") return insuficiente ? null : FIJAS.sinLugar;
   if (!suyo) return evaluation.estado === "refutado" ? FIJAS.sinLugar : null;
   // También si ya era insuficiente: una explicación con cifras de otro país solo confunde.
   if (insuficiente && !hallado) return null;
@@ -37,9 +40,10 @@ function motivoLugar(claim, evaluation) {
   return claim.lugar_supuesto && evaluation.estado === "refutado" ? FIJAS.supuesto : null;
 }
 
-// Si el texto no dice el país, se busca en este y la pantalla lo avisa.
+// Si el texto no dice el país, se busca en este y la pantalla lo avisa. Solo para quien usa el sitio en español:
+// a quien escribe desde Australia no se le comprueba su dato con cifras de Chile. Ahí se dice que falta el lugar.
 const PAIS_SUPUESTO = "Chile";
-const conLugar = claim => plano(claim.lugar) === "no dicho" ? { ...claim, lugar: PAIS_SUPUESTO, lugar_supuesto: true } : claim;
+const conLugar = claim => plano(claim.lugar) === "no dicho" && idiomaIA.idioma() === "es" ? { ...claim, lugar: PAIS_SUPUESTO, lugar_supuesto: true } : claim;
 
 /**
  * Evalúa un claim usando búsqueda real de Google (vía Vertex grounding).
@@ -70,7 +74,9 @@ Devuelve EXCLUSIVAMENTE un JSON, sin texto adicional, sin comillas de markdown:
   "estado": "verificado|refutado|evidencia_en_conflicto|evidencia_insuficiente",
   "justificacion": "breve explicación de por qué, basada en lo que encontraste en la búsqueda",
   "lugar_fuentes": "país del que hablan las fuentes, y la ciudad o región si corresponde"
-}`;
+}${idiomaIA.idioma() === "es" ? "" : `
+
+IDIOMA: escribe el valor de "justificacion" en ${idiomaIA.IDIOMAS[idiomaIA.idioma()]}. Los valores de "estado" y "lugar_fuentes" van siempre en español.`}`;
 
   const { text, sources } = await askVertexWithSearch(
     prompt,

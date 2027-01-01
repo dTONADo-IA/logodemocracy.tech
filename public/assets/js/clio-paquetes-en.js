@@ -44,7 +44,7 @@
       corrupcion: { sitios: ['justice.gov', 'oversight.gov', 'oge.gov', 'gao.gov', 'sec.gov'], saben: ['pogo.org', 'opensecrets.org', 'columbia.edu', 'brookings.edu'], organismos: [[T, 'Department of Justice']] }
     },
     pedir: { ley: 'Ley de Libertad de Información (FOIA)', plazo: 'los organismos federales tienen 20 días hábiles para responder, y pueden pedir 10 más. Cada estado tiene además su propia ley', sitio: 'https://www.foia.gov', nombre: 'FOIA.gov' },
-    todavia: 'En prueba. Clío ya busca sola en la prensa, en los sitios del gobierno federal y en el diario oficial de Estados Unidos. Todavía no consulta los registros de cada estado, las reuniones de lobby ni la historia de sus leyes.'
+    todavia: 'En prueba. Clío ya busca sola en la prensa, en los sitios del gobierno federal, en el diario oficial y en los contratos federales de Estados Unidos. Todavía no consulta los registros de cada estado, las reuniones de lobby ni la historia de sus leyes.'
   };
   var GB = {
     id: 'GB', nombre: 'Reino Unido', gdelt: 'unitedkingdom', huso: 'Europe/London', iso3: 'GBR', lengua: 'en',
@@ -81,7 +81,7 @@
       corrupcion: { sitios: ['sfo.gov.uk', 'cps.gov.uk', 'gov.uk', 'nao.org.uk', 'parliament.uk'], saben: ['transparency.org.uk', 'instituteforgovernment.org.uk', 'lse.ac.uk'], organismos: [[T, 'Serious Fraud Office']] }
     },
     pedir: { ley: 'Ley de Libertad de Información', plazo: 'los organismos tienen 20 días hábiles para responder', sitio: 'https://www.gov.uk/make-a-freedom-of-information-request', nombre: 'GOV.UK' },
-    todavia: 'En prueba. Clío ya busca sola en la prensa, en los sitios oficiales y en los proyectos de ley del Reino Unido. Todavía no consulta las reuniones de los ministros, las sanciones ni las votaciones.'
+    todavia: 'En prueba. Clío ya busca sola en la prensa, en los sitios oficiales, en los proyectos de ley y en los contratos públicos del Reino Unido. Todavía no consulta las reuniones de los ministros, las sanciones ni las votaciones.'
   };
   var AU = {
     id: 'AU', nombre: 'Australia', gdelt: 'australia', huso: 'Australia/Sydney', iso3: 'AUS', lengua: 'en',

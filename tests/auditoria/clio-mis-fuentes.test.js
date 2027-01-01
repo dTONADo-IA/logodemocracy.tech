@@ -1,6 +1,5 @@
 // Clío: las fuentes de cada persona, las propuestas y la clave propia de búsqueda. Y las piezas ajenas que ya no pasan. Sin red: todo inventado.
 'use strict';
-process.env.CLIO_PE_PAGINA = '{"pageSize":50}';
 const test = require('node:test'), assert = require('node:assert/strict'), fs = require('fs'), path = require('path');
 const R = path.join(__dirname, '../..'), S = R + '/logodemocracy-api/src/services/clio/'; require('./_dobles');
 require('../../logodemocracy-api/src/services/clio/enlace').leer = async () => { throw new Error('sin red'); };   // sin red: ninguna prueba abre páginas de verdad
@@ -58,7 +57,7 @@ test('las rutas: cada quien ve lo suyo, la prensa no se propone y decide quien r
 });
 test('proyectos de ley de Perú y Paraguay: solo los del tema, con su enlace', async () => {
   const clave = q => [...new Set(_tokens(q))], p = q => ({ q, clave: clave(q), hoy, puzzle: 'control' }); Su._olvidar();
-  let d = await conRed(async (u, o) => { assert.match(u, /^https:\/\/api\.congreso\.gob\.pe\//); assert.equal(JSON.parse(o.body).perParId, 2026); return ok({ data: { proyectos: [{ proyectoLey: '00471-2026-2031-CD', pleyNum: 471, fecPresentacion: '2026-09-15T00:00:00', titulo: 'LEY QUE ABASTECE DE MEDICAMENTOS A LOS HOSPITALES' }, { proyectoLey: '00472-2026-2031-CD', pleyNum: 472, fecPresentacion: '2026-09-16', titulo: 'Ley que declara el día del café' }] } }); }, () => Su.registros('PE', p('medicamentos en hospitales')));
+  let d = await conRed(async (u, o) => { assert.match(u, /^https:\/\/api\.congreso\.gob\.pe\//); const b = JSON.parse(o.body); assert.equal(b.pageSize, 50); if (b.perParId !== 2026) return ok({ data: { proyectos: b.rowStart || b.palabras ? [{ proyectoLey: '14000/2025-CR', pleyNum: 14000, fecPresentacion: '2026-06-01', titulo: 'LEY SOBRE LOS PEAJES' }] : [] } }); return ok({ data: { proyectos: [{ proyectoLey: '00471-2026-2031-CD', pleyNum: 471, fecPresentacion: '2026-09-15T00:00:00', titulo: 'LEY QUE ABASTECE DE MEDICAMENTOS A LOS HOSPITALES' }, { proyectoLey: '00472-2026-2031-CD', pleyNum: 472, fecPresentacion: '2026-09-16', titulo: 'Ley que declara el día del café' }] } }); }, () => Su.registros('PE', p('medicamentos en hospitales')));
   assert.equal(d.length, 1); assert.match(d[0].url, /#\/diputados\/expediente\/2026\/471$/); assert.match(d[0].porque, /no lo que se aprobó/);
   const item = (o = {}) => ({ idProyecto: 140001, acapite: '"QUE ESTABLECE LA ALIMENTACIÓN ESCOLAR SALUDABLE"', tipoProyecto: 'PROYECTO DE LEY', expedienteCamara: 'S-2690001', fechaIngresoExpediente: '03/11/2026', ...o });
   d = await conRed(async u => ok(/offset=1&/.test(u) ? [item(), item({ idProyecto: 140002, tipoProyecto: 'PEDIDO DE INFORME' }), item({ idProyecto: 140003, acapite: 'QUE MODIFICA EL CÓDIGO PENAL' })] : []), () => Su.registros('PY', p('la alimentación escolar')));

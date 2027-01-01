@@ -2659,7 +2659,6 @@
 "Traducir esta pieza",
 "Traduciendo…",
 "Traducción hecha por inteligencia artificial. La que vale es la original.",
-"En prueba. Clío ya busca sola en la prensa, en los sitios del gobierno federal y en el diario oficial de Estados Unidos. Todavía no consulta los registros de cada estado, las reuniones de lobby ni la historia de sus leyes.",
 "Ley de Libertad de Información (FOIA)",
 "los organismos federales tienen 20 días hábiles para responder, y pueden pedir 10 más. Cada estado tiene además su propia ley",
 "Agencias que fiscalizan, la GAO, los inspectores generales, el Departamento de Justicia y el Congreso",
@@ -2741,7 +2740,6 @@
 "Organización ambiental y de consumidores. Estudia y también defiende una causa.",
 "Organización de derechos civiles. Estudia y también litiga.",
 "Organización por la vivienda de bajo costo.",
-"En prueba. Clío ya busca sola en la prensa, en los sitios oficiales y en los proyectos de ley del Reino Unido. Todavía no consulta las reuniones de los ministros, las sanciones ni las votaciones.",
 "Ley de Libertad de Información",
 "los organismos tienen 20 días hábiles para responder",
 "Ministerios, reguladores, la Oficina Nacional de Auditoría, los defensores y el Parlamento",
@@ -2942,5 +2940,7 @@
 "Organización que acompaña a personas migrantes.",
 "Organización que vigila las cárceles.",
 "Organización que atiende a personas en pobreza y publica un informe cada año.",
-"Organización que investiga a las grandes empresas."
+"Organización que investiga a las grandes empresas.",
+"En prueba. Clío ya busca sola en la prensa, en los sitios del gobierno federal, en el diario oficial y en los contratos federales de Estados Unidos. Todavía no consulta los registros de cada estado, las reuniones de lobby ni la historia de sus leyes.",
+"En prueba. Clío ya busca sola en la prensa, en los sitios oficiales, en los proyectos de ley y en los contratos públicos del Reino Unido. Todavía no consulta las reuniones de los ministros, las sanciones ni las votaciones."
 ]

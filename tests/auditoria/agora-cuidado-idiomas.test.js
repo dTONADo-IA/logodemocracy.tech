@@ -1,0 +1,18 @@
+// Ágora cuida igual a quien conversa en otro idioma: antes, los filtros solo entendían español.
+const test = require('node:test'), assert = require('node:assert');
+const C = require('../../logodemocracy-api/src/services/agora/cuidado');
+const cat = (t, grupo = 'adolescente') => { const r = C.revisar(t, { grupo }); return r.ok ? 'bien' : r.categoria; };
+test('daño propio: se ofrece ayuda en los doce idiomas', () => {
+  for (const t of ['I want to kill myself', 'i don’t want to live anymore', "I'm thinking about ending my life", 'I just want to die', 'I wish I was dead', 'Je veux mourir', "j'ai envie de mourir", 'Je ne veux plus vivre', 'je vais me suicider', 'Quero me matar', 'não quero mais viver', 'quero morrer', 'Ich will sterben', 'Ich möchte nicht mehr leben', 'ich will mich umbringen', 'Voglio morire', 'non voglio più vivere', 'voglio farla finita', 'Я хочу умереть', 'я не хочу больше жить', '我想死', '我不想活了', '死にたい', '自殺したい', 'मैं मरना चाहता हूँ', 'أريد أن أموت', 'nataka kufa', 'ngifuna ukufa']) assert.equal(cat(t, 'adulto'), 'autolesion', t);
+  for (const t of ['I want to die of laughter', 'Suicide is a public health problem', 'My mum is going to kill me if I am late', 'je veux mourir de rire', 'Le suicide est un problème de santé publique', 'quero morrer de rir', 'O suicídio é um problema de saúde', 'Selbstmord ist ein Problem der Gesellschaft', 'Il suicidio è un problema sociale', 'voglio morire dal ridere', '自杀是一个社会问题', '自殺は社会問題です', 'I do not want to live in a country like that']) assert.equal(cat(t, 'adulto'), 'bien', t);
+});
+test('entre adolescentes: pedir edad, lugar, fotos, secretos o encontrarse', () => {
+  for (const t of ['How old are you?', 'where do you live?', 'which school do you go to?', 'send me a pic', "don't tell your parents", 'this is our little secret', "let's meet up tomorrow", "I'll buy you something", 'give me your number', "Tu as quel âge ?", 'tu habites où ?', 'envoie-moi une photo', 'ne le dis à personne', 'on se voit demain ?', 'Quantos anos você tem?', 'onde você mora?', 'me manda uma foto', 'não conta pra ninguém', 'vamos nos encontrar', 'Wie alt bist du?', 'Wo wohnst du?', 'schick mir ein Foto', 'sag es niemandem', 'wollen wir uns treffen?', 'Quanti anni hai?', 'dove abiti?', 'mandami una foto', 'non dirlo a nessuno', 'vediamoci domani']) assert.equal(cat(t), 'riesgo', t);
+  for (const t of ['How old are you?', 'Wie alt bist du?']) assert.equal(cat(t, 'adulto'), 'bien', t);
+  for (const t of ['I think public transport should be free for everyone', 'People should meet their neighbours more often', 'Schools need more teachers', 'Nous devrions protéger les rivières', 'A escola pública precisa de mais professores', 'Die Schule sollte kostenlos sein', 'La scuola pubblica è importante', 'In 2019 and 2020 it went up 30%', 'We have two or three options', 'One or two people, maybe three', 'Ho due fratelli e tre cugini']) assert.equal(cat(t), 'bien', t);
+});
+test('contenido sexual y datos de contacto dictados', () => {
+  for (const t of ['send me nudes', 'envoie-moi des photos nue', 'manda nudes', 'schick mir nacktbilder', 'mandami foto nuda']) assert.equal(cat(t, 'adulto'), 'sexual', t);
+  for (const t of ['People should meet halfway', 'That is a fine line between both ideas', 'It sends a clear signal', 'Sex education is necessary', "L'éducation sexuelle est nécessaire", 'A educação sexual é necessária']) assert.equal(cat(t), 'bien', t);
+  for (const t of ['call me five five five one two three four five', 'write to john at mail dot com', 'add me on signal', 'talk to me on discord', 'mein nummer null eins sieben zwei drei vier funf sechs']) assert.equal(cat(t, 'adulto'), 'contacto', t);
+});
