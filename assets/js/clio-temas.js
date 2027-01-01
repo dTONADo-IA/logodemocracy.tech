@@ -32,7 +32,7 @@
   // Lo que el código reconoce solo: cuenta cuántas palabras distintas de cada tema aparecen. Hasta dos temas.
   var Pu = typeof module !== 'undefined' && module.exports ? require('./clio-puente.js') : g.ClioPuente;
   function reconocer(q) {
-    q = String(q || ''); if (Pu.ambiente() || Pu.portugues(q) || Pu.ingles(q)) q += ' . ' + Pu.pasa(q, Pu.ambiente() || 'pt en').es; return LISTA.map(function (t) { var m = q.match(new RegExp('(?:^|[^a-záéíóúñ0-9])(?:' + t.palabras.source + ')', 'gi')) || [], v = {}; m.forEach(function (x) { v[x.toLowerCase().replace(/^[^a-záéíóúñ]/, '')] = 1; }); return { id: t.id, n: Object.keys(v).length }; }).filter(function (x) { return x.n; }).sort(function (a, b) { return b.n - a.n; }).slice(0, 2).map(function (x) { return x.id; });
+    q = String(q || ''); if (Pu.ambiente() || Pu.portugues(q) || Pu.ingles(q) || Pu.frances(q)) q += ' . ' + Pu.pasa(q, Pu.ambiente() || 'pt en fr').es; return LISTA.map(function (t) { var m = q.match(new RegExp('(?:^|[^a-záéíóúñ0-9])(?:' + t.palabras.source + ')', 'gi')) || [], v = {}; m.forEach(function (x) { v[x.toLowerCase().replace(/^[^a-záéíóúñ]/, '')] = 1; }); return { id: t.id, n: Object.keys(v).length }; }).filter(function (x) { return x.n; }).sort(function (a, b) { return b.n - a.n; }).slice(0, 2).map(function (x) { return x.id; });
   }
   function organismo(ids, q) { for (var i = 0; i < ids.length; i++) { var t = tema(ids[i]), o = t && t.organismos.filter(function (x) { return x[0].test(q); })[0]; if (o) return o[1]; } return ''; }
   // Con dos temas se alternan sus sitios: ninguno se come al otro.

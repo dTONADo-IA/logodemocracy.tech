@@ -39,11 +39,13 @@
   function pasa(t, seguro) {
     var o = String(t == null ? '' : t), seg = [], es = '', cambio = false, F = o.match(/(?:[^.!?\n]|\.(?=\d))+(?:[.!?\n]+|$)|[.!?\n]+/g) || [], c0 = cuentaDe(o), todo = c0.pt > c0.es || !!seguro && !c0.es, p = 0;
     // «seguro» dice en qué idioma se sabe que puede venir: verdadero es portugués, 'en' es inglés y 'pt en' cualquiera de los dos.
-    var L = seguro === true ? 'pt' : String(seguro || ''), ce = In.cuenta(o), enTodo = ce.en > Math.max(ce.otro, c0.pt) || /en/.test(L) && !ce.otro; if (seguro !== true && seguro) todo = /pt/.test(L) && !enTodo && (c0.pt > c0.es || !c0.es);
+    var L = seguro === true ? 'pt' : String(seguro || ''), ce = In.cuenta(o), cf = Fr.cuenta(o), enTodo = ce.en > Math.max(ce.otro, c0.pt, cf.fr) || /en/.test(L) && !ce.otro && ce.en >= cf.fr, frTodo = !enTodo && (cf.fr > Math.max(cf.otro, c0.pt, ce.en) && !/[ãõ]/.test(o) || /fr/.test(L) && (!cf.otro || cf.fr >= cf.otro && !cf.duro)); if (seguro !== true && seguro || frTodo) todo = /pt/.test(L) && !enTodo && !frTodo && (c0.pt > c0.es || !c0.es);
     function trozo(x, y, de, literal) { seg.push([es.length, es.length + y.length, de, de + x.length, literal]); es += y; }
     F.forEach(function (f) {
-      var c = cuentaDe(f), ci = In.cuenta(f), ni = (f.match(/\p{L}+/gu) || []).length, enF = ni < 4 ? enTodo : ci.en > Math.max(ci.otro, c.pt) || enTodo && !ci.otro;
+      var c = cuentaDe(f), ci = In.cuenta(f), ni = (f.match(/\p{L}+/gu) || []).length, enF = ni < 4 ? enTodo : ci.en > Math.max(ci.otro, c.pt, Fr.cuenta(f).fr - 1) || enTodo && !ci.otro;
       if (enF && (ni || /\d,\d{3}|\$|\d\.\d/.test(f))) { cambio = true; var pp = p; In.trozos(f, api.mesPrimero()).forEach(function (z) { trozo(z[0], z[1], pp, !!z[2]); pp += z[0].length; }); p += f.length; return; }
+      var fi = Fr.cuenta(f), frF = ni < 4 ? frTodo : fi.fr > Math.max(fi.otro, ci.en, c.pt - 1) && !/[ãõ]/.test(f) || frTodo && (!fi.otro || fi.fr >= fi.otro && !fi.duro);
+      if (frF && (ni || /\d \d{3}/.test(f))) { cambio = true; var pf = p; Fr.trozos(f).forEach(function (z) { trozo(z[0], z[1], pf, !!z[2]); pf += z[0].length; }); p += f.length; return; }
       var n = (f.match(/\p{L}+/gu) || []).length, si = n < 4 ? todo : c.pt > c.es || todo && !c.es; if (!si) { trozo(f, f, p, true); p += f.length; return; }
       cambio = true; var i = 0, re = /\p{L}+/gu, m, gritos = f === f.toUpperCase();
       while ((m = re.exec(f))) {
@@ -57,8 +59,9 @@
   }
   // El servidor y la pantalla dicen aquí si se está investigando en portugués. Sin eso, decide el propio texto.
   var In = typeof module !== 'undefined' && module.exports ? require('./clio-ingles.js') : g.ClioIngles;
+  var Fr = typeof module !== 'undefined' && module.exports ? require('./clio-frances.js') : g.ClioFrances;
   var api = { ambiente: function () { return false; }, mesPrimero: function () { return false; } };
-  function es(t) { return api.ambiente() || portugues(t) || In.ingles(t) ? pasa(t, api.ambiente()).es : String(t == null ? '' : t); }
+  function es(t) { return api.ambiente() || portugues(t) || In.ingles(t) || Fr.frances(t) ? pasa(t, api.ambiente()).es : String(t == null ? '' : t); }
   /* Para buscar. Primero las palabras que cambian mucho; las demás, por su terminación. */
   var IDA = {}; Object.keys(D).forEach(function (k) { var v = plano(D[k]); if (v.length > 3 && v.indexOf(' ') < 0 && !propio(IDA, v)) IDA[v] = k; });
   'basura=lixo; contaminacion=poluição; salud=saúde; alcalde=prefeito; municipalidad=prefeitura; municipio=município; vivienda=moradia; viviendas=moradia; arriendo=aluguel; arriendos=aluguel; alquiler=aluguel; alquileres=aluguel; tren=trem; buses=ônibus; pensiones=aposentadoria; jubilaciones=aposentadoria; pension=aposentadoria; listas=filas; lista=fila; deforestacion=desmatamento; bosque=floresta; corrupcion=corrupção; educacion=educação; alimentacion=merenda; luz=luz; electricidad=energia elétrica; inflacion=inflação; desempleo=desemprego; cesantia=desemprego; carcel=presídio; carceles=presídios; mineria=mineração; minera=mineradora; relave=barragem; relaves=barragem; crimen=crime; policia=polícia; seguridad=segurança; delincuencia=criminalidade; agua=água; rio=rio; precio=preço; precios=preços; escuela=escola; escuelas=escolas; colegios=escolas; hospitales=hospitais; medicamentos=medicamentos; vacunas=vacinas; aumento=aumento; cuenta=conta; ley=lei; impuestos=impostos; indigenas=indígenas; mineros=garimpeiros; inundaciones=enchentes; compra=compra; compras=compras; construccion=construção; camino=estrada; caminos=estradas; metro=metrô'.split('; ').forEach(function (x) { var k = x.split('='); IDA[k[0]] = k[1]; });
@@ -67,6 +70,6 @@
     if (portugues(q)) return String(q); return String(q).split(/\s+/).map(function (w) { var x = w.replace(/[^\p{L}\d-]/gu, ''), b = x.toLowerCase(), k = plano(b); if (!x || VACIAS.test(b)) return ''; if (/^\p{Lu}/u.test(x) && !propio(IDA, k)) return x; if (propio(IDA, k)) return IDA[k];
       return b.replace(/ciones$/, 'ções').replace(/ción$/, 'ção').replace(/siones$/, 'sões').replace(/sión$/, 'são').replace(/dad$/, 'dade').replace(/ble$/, 'vel').replace(/ñ/g, 'nh').replace(/ll/g, 'lh'); }).filter(Boolean).join(' ');
   }
-  api.ingles = In.ingles; api.alIngles = In.alIngles; api.es = es; api.pasa = pasa; api.portugues = portugues; api.alPortugues = alPortugues;
+  api.frances = Fr.frances; api.alFrances = Fr.alFrances; api.ingles = In.ingles; api.alIngles = In.alIngles; api.es = es; api.pasa = pasa; api.portugues = portugues; api.alPortugues = alPortugues;
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else g.ClioPuente = api;
 })(typeof window !== 'undefined' ? window : this);

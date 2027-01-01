@@ -1,5 +1,6 @@
 // Clío: las fuentes de cada persona, las propuestas y la clave propia de búsqueda. Y las piezas ajenas que ya no pasan. Sin red: todo inventado.
 'use strict';
+process.env.CLIO_PE_PAGINA = '{"pageSize":50}';
 const test = require('node:test'), assert = require('node:assert/strict'), fs = require('fs'), path = require('path');
 const R = path.join(__dirname, '../..'), S = R + '/logodemocracy-api/src/services/clio/'; require('./_dobles');
 require('../../logodemocracy-api/src/services/clio/enlace').leer = async () => { throw new Error('sin red'); };   // sin red: ninguna prueba abre páginas de verdad

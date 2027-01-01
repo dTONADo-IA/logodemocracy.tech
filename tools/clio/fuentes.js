@@ -12,6 +12,7 @@ const VIVO = {
   BR: [['Contratos: Portal Nacional de Contratações Públicas', 'https://pncp.gov.br'], ['Desempleo: Banco Central do Brasil', 'https://www.bcb.gov.br']],
   CO: [['Contratos: SECOP II', 'https://www.datos.gov.co'], ['Desempleo: Banco Mundial', 'https://datos.bancomundial.org']], PY: [['Contratos: Dirección Nacional de Contrataciones Públicas', 'https://www.contrataciones.gov.py'], ['Proyectos de ley: Congreso Nacional', 'https://datos.congreso.gov.py'], ['Desempleo: Banco Mundial', 'https://datos.bancomundial.org']],
   PE: [['Desempleo: Banco Central de Reserva del Perú', 'https://estadisticas.bcrp.gob.pe']], EC: [['Desempleo: Banco Mundial', 'https://datos.bancomundial.org']], UY: [['Desempleo: Banco Mundial', 'https://datos.bancomundial.org']],
+  FR: [['Contratos: Boletín de contratos públicos (BOAMP)', 'https://www.boamp.fr'], ['Desempleo: Banco Mundial', 'https://datos.bancomundial.org']],
   US: [['Normas y avisos: Federal Register', 'https://www.federalregister.gov'], ['Desempleo: Banco Mundial', 'https://datos.bancomundial.org']], GB: [['Proyectos de ley: Parlamento del Reino Unido', 'https://bills.parliament.uk'], ['Desempleo: Banco Mundial', 'https://datos.bancomundial.org']], AU: [['Leyes: Registro Federal de Legislación', 'https://www.legislation.gov.au'], ['Desempleo: Banco Mundial', 'https://datos.bancomundial.org']]
 };
 function de(id) {

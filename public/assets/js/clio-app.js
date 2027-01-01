@@ -85,7 +85,7 @@
   // En qué idiomas pueden venir los textos: el de la pantalla y el de las fuentes del país. El motor lee a través del puente.
   ClioPuente.ambiente = function () {
     var h = '', l = [window.LDI18N ? LDI18N.current() : 'es'], p; try { h = decodeURIComponent(location.hash); } catch (e) {} p = ClioPaquetes.de(ClioPaquetes.enTexto(h.replace(/\/~.*$/, '')) || Pais.actual()); l.push(p && p.lengua);
-    return [l.indexOf('pt') >= 0 ? 'pt' : '', l.indexOf('en') >= 0 ? 'en' : ''].filter(Boolean).join(' ');
+    return ['pt', 'en', 'fr'].filter(function (x) { return l.indexOf(x) >= 0; }).join(' ');
   };
   ClioPuente.mesPrimero = function () { return Pais.actual() === 'US'; };
 

@@ -37,7 +37,7 @@
   function tipo(id) { return LISTA.filter(function (t) { return t.id === id; })[0] || LISTA[0]; }
   // Solo ordena la lista: elige la persona.
   var Pu = typeof module !== 'undefined' && module.exports ? require('./clio-puente.js') : g.ClioPuente;
-  function sugerir(q) { if (Pu.ambiente() || Pu.portugues(q) || Pu.ingles(q)) q = Pu.pasa(q, Pu.ambiente() || 'pt en').es; return LISTA.filter(function (t) { return !t.pronto; }).sort(function (a, b) { return (b.sugiere.test(q) ? 1 : 0) - (a.sugiere.test(q) ? 1 : 0); }); }
+  function sugerir(q) { if (Pu.ambiente() || Pu.portugues(q) || Pu.ingles(q) || Pu.frances(q)) q = Pu.pasa(q, Pu.ambiente() || 'pt en fr').es; return LISTA.filter(function (t) { return !t.pronto; }).sort(function (a, b) { return (b.sugiere.test(q) ? 1 : 0) - (a.sugiere.test(q) ? 1 : 0); }); }
   var api = { LISTA: LISTA, tipo: tipo, sugerir: sugerir };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else g.ClioPuzzles = api;
 })(typeof window !== 'undefined' ? window : this);

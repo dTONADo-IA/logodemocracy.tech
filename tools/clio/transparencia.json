@@ -56,6 +56,10 @@
   [
    "au",
    "Australia"
+  ],
+  [
+   "fr",
+   "Francia"
   ]
  ],
  "estados": {
@@ -213,6 +217,21 @@
        "https://findanexpert.unimelb.edu.au/news/156924-australia%E2%80%99s-lobbying-rules-ignore-most-lobbyists.-it%E2%80%99s-time-for-an-overhaul"
       ]
      ]
+    ],
+    "fr": [
+     "cuesta",
+     "Quienes hacen lobby declaran sus actividades y cuánto gastan en un registro público.",
+     "No es una lista de reuniones con fecha y nombre de la autoridad.",
+     [
+      [
+       "Registro de lobby",
+       "https://www.hatvp.fr/le-repertoire/"
+      ],
+      [
+       "Qué se declara",
+       "https://www.hatvp.fr/wordpress/wp-content/uploads/2024/01/HATVP_Plaquette_institu_2023_VF.pdf"
+      ]
+     ]
     ]
    }
   },
@@ -312,6 +331,17 @@
        "https://www.contrataciones.gov.py/"
       ]
      ]
+    ],
+    "fr": [
+     "cuesta",
+     "Un boletín oficial publica las licitaciones y a quién se adjudican. Se puede buscar por tema.",
+     "Muchos avisos no muestran el monto. No revisamos el resto de los pagos del Estado.",
+     [
+      [
+       "Boletín de contratos públicos",
+       "https://www.boamp.fr/"
+      ]
+     ]
     ]
    }
   },
@@ -401,6 +431,17 @@
       [
        "Votaciones del Parlamento",
        "https://votes.parliament.uk/"
+      ]
+     ]
+    ],
+    "fr": [
+     "nose",
+     "La Asamblea Nacional tiene una página de votaciones.",
+     "El día de la revisión estaba en mantención, así que no pudimos comprobar qué muestra.",
+     [
+      [
+       "Votaciones de la Asamblea",
+       "https://www.assemblee-nationale.fr/dyn/17/scrutins"
       ]
      ]
     ]
@@ -782,6 +823,21 @@
        "https://www.aph.gov.au/Senators_and_Members/Members/Register"
       ]
      ]
+    ],
+    "fr": [
+     "cuesta",
+     "Una autoridad independiente publica declaraciones de intereses y de patrimonio en su sitio.",
+     "El patrimonio de diputados y senadores no está en internet: se consulta en persona, en la prefectura.",
+     [
+      [
+       "Alta Autoridad para la Transparencia",
+       "https://www.hatvp.fr/wordpress/wp-content/uploads/2024/01/HATVP_Plaquette_institu_2023_VF.pdf"
+      ],
+      [
+       "Qué se publica de cada cargo",
+       "https://hatvp.fr/wordpress/wp-content/uploads/2022/07/Tableau-recapitulatif-des-declarants-20240620.pdf"
+      ]
+     ]
     ]
    }
   },
@@ -953,6 +1009,17 @@
       [
        "OAIC: los plazos",
        "https://www.oaic.gov.au/freedom-of-information/frequently-asked-questions/how-long-does-an-agency-have-to-process-an-freedom-of-information-request"
+      ]
+     ]
+    ],
+    "fr": [
+     "plazo",
+     "Un mes. Si no responden, cuenta como un no, y tienes dos meses para reclamar.",
+     "",
+     [
+      [
+       "Acceso a los documentos",
+       "https://www.service-public.gouv.fr/particuliers/vosdroits/F2472"
       ]
      ]
     ]

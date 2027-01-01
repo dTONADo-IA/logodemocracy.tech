@@ -19,7 +19,7 @@ const MEDIOS_CL = ['latercera.com', 'emol.com', 'biobiochile.cl', 'cooperativa.c
 // GDELT: su API de documentos no garantiza un archivo completo hacia atrás. Se consulta desde 2017 y, si no
 // encuentra nada, se dice que puede no cubrir esas fechas: la falta de resultados no prueba que no hubo noticias.
 const DESDE_COBERTURA = '2017-01-01';
-const cache = new Map(), Pais = require('./pais'), Mias = require('./mias'), medios = () => ((Pais.actual() || {}).prensa || MEDIOS_CL).concat(Mias.dominios(['prensa'])), nombrePais = () => ({ US: 'United States', GB: 'UK', AU: 'Australia' }[(Pais.actual() || {}).id] || (Pais.actual() || {}).nombre || 'Chile');
+const cache = new Map(), Pais = require('./pais'), Mias = require('./mias'), medios = () => ((Pais.actual() || {}).prensa || MEDIOS_CL).concat(Mias.dominios(['prensa'])), nombrePais = () => ({ US: 'United States', GB: 'UK', AU: 'Australia', FR: 'France' }[(Pais.actual() || {}).id] || (Pais.actual() || {}).nombre || 'Chile');
 
 const dt = (iso, fin) => iso.replace(/-/g, '') + (fin ? '235959' : '000000');
 function sumarDias(iso, n) { const d = new Date(iso + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); }
@@ -29,7 +29,7 @@ function consulta(terminos) {
   const t = terminos.map(x => String(x).replace(/["()]/g, '').trim()).filter(x => x.length > 2).slice(0, 5)
     .map(x => (/\s/.test(x) ? `"${x}"` : x));
   if (!t.length) return null;
-  return (t.length > 1 ? '(' + t.join(' OR ') + ')' : t[0]) + ' sourcecountry:' + ((Pais.actual() || {}).gdelt || 'chile') + ' sourcelang:' + ({ pt: 'portuguese', en: 'english' }[(Pais.actual() || {}).lengua] || 'spanish');
+  return (t.length > 1 ? '(' + t.join(' OR ') + ')' : t[0]) + ' sourcecountry:' + ((Pais.actual() || {}).gdelt || 'chile') + ' sourcelang:' + ({ pt: 'portuguese', en: 'english', fr: 'french' }[(Pais.actual() || {}).lengua] || 'spanish');
 }
 
 function busquedasGuiadas(terminos, desde, hasta) {
