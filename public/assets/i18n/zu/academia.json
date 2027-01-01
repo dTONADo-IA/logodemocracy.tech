@@ -245,5 +245,8 @@
 "<span>{0} min de lectura</span><span>{1} palabras</span>": "<span>Imizuzu engu-{0} yokufunda</span><span>amagama angu-{1}</span>",
 "Leíste {0}% · quedan unos {1} min": "Ufunde u-{0}% · kusele imizuzu engaba ngu-{1}",
 "Este documento todavía no está traducido. Lo ves en español.": "Lo mbhalo awukahunyushwa okwamanje. Uwubona ngeSpanishi.",
-"<a href=\"/pages/archive-template.html\">Academia</a> / <span id=\"acCrumbDoc\">{0}</span>": "<a href=\"/pages/archive-template.html\">I-Akhademi</a> / <span id=\"acCrumbDoc\">{0}</span>"
+"<a href=\"/pages/archive-template.html\">Academia</a> / <span id=\"acCrumbDoc\">{0}</span>": "<a href=\"/pages/archive-template.html\">I-Akhademi</a> / <span id=\"acCrumbDoc\">{0}</span>",
+"Clásicos en español": "Izincwadi ezidumile ngeSpanishi",
+"<a href=\"https://es.wikisource.org\" target=\"_blank\" rel=\"noopener\">Wikisource</a>: clásicos en español, transcritos por personas voluntarias.": "<a href=\"https://es.wikisource.org\" target=\"_blank\" rel=\"noopener\">Wikisource</a>: izincwadi ezidumile ngeSpanishi, ezikopishwe ngamavolontiya.",
+"Libros I a IV, de diez": "Izincwadi I kuya ku-IV, kweziyishumi"
 }

@@ -245,5 +245,8 @@
 "<span>{0} min de lectura</span><span>{1} palabras</span>": "<span>阅读 {0} 分钟</span><span>{1} 字</span>",
 "Leíste {0}% · quedan unos {1} min": "你已读 {0}% · 还剩约 {1} 分钟",
 "Este documento todavía no está traducido. Lo ves en español.": "本文档尚未翻译，目前显示的是西班牙语版本。",
-"<a href=\"/pages/archive-template.html\">Academia</a> / <span id=\"acCrumbDoc\">{0}</span>": "<a href=\"/pages/archive-template.html\">学院</a> / <span id=\"acCrumbDoc\">{0}</span>"
+"<a href=\"/pages/archive-template.html\">Academia</a> / <span id=\"acCrumbDoc\">{0}</span>": "<a href=\"/pages/archive-template.html\">学院</a> / <span id=\"acCrumbDoc\">{0}</span>",
+"Clásicos en español": "西班牙语经典",
+"<a href=\"https://es.wikisource.org\" target=\"_blank\" rel=\"noopener\">Wikisource</a>: clásicos en español, transcritos por personas voluntarias.": "<a href=\"https://es.wikisource.org\" target=\"_blank\" rel=\"noopener\">Wikisource</a>：由志愿者誊录的西班牙语经典。",
+"Libros I a IV, de diez": "第一至四卷，共十卷"
 }

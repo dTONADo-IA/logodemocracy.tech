@@ -12,7 +12,8 @@
   var LENGUAS_LIBROS = LENGUAS.concat([['it', 'Italiano'], ['de', 'Deutsch']]);
   // Las bibliotecas de donde salen los libros. Al sumar una, va aquí su agradecimiento (y su clave en academia.json).
   var BIBLIOTECAS = [
-    '<a href="https://www.gutenberg.org" target="_blank" rel="noopener">Project Gutenberg</a>: más de 70.000 libros, preparados por personas voluntarias.'
+    '<a href="https://www.gutenberg.org" target="_blank" rel="noopener">Project Gutenberg</a>: más de 70.000 libros, preparados por personas voluntarias.',
+    '<a href="https://es.wikisource.org" target="_blank" rel="noopener">Wikisource</a>: clásicos en español, transcritos por personas voluntarias.'
   ];
   var NIVELES = [['', 'Todas'], ['facil', 'Primeras lecturas'], ['medio', 'Intermedias'], ['avanzado', 'Más largas']];
   var root = null;
@@ -92,6 +93,7 @@
           '<select name="lang" aria-label="Idioma">' + LENGUAS_LIBROS.map(function (l) { return '<option value="' + l[0] + '"' + (l[0] === st.libros.lang ? ' selected' : '') + '>' + l[1] + '</option>'; }).join('') + '</select>' +
           '<button type="submit" class="rf2-btn">Buscar</button>' +
         '</form>' +
+        '<div id="rf-clasicos"></div>' +
         '<div class="rf-shelf-grid" id="rf-libros-grid" aria-live="polite"></div>' +
         '<div class="rf-shelf-more" id="rf-libros-mas"></div>' +
         '<h3 class="rf-book-t">Gracias a las bibliotecas que hacen esto posible</h3>' +
@@ -152,6 +154,7 @@
       portadaHTML(b.cover, b.title) +
       '<span class="rf-book-t">' + esc(b.title) + '</span>' +
       '<span class="rf-book-a">' + esc((b.authors || []).join(', ') || 'Autor desconocido') + '</span>' +
+      (b.nota ? '<span class="rf-book-a">' + esc(b.nota) + '</span>' : '') +
     '</a>';
   }
 
@@ -189,12 +192,17 @@
 
   function cargarLibros(mas) {
     var s = st.libros, grid = root.querySelector('#rf-libros-grid'), masEl = root.querySelector('#rf-libros-mas');
-    if (!mas) { s.page = 1; s.items = []; cargando(grid); }
+    var clasEl = root.querySelector('#rf-clasicos');
+    if (!mas) { s.page = 1; s.items = []; clasEl.innerHTML = ''; clasEl.style.marginBottom = ''; cargando(grid); }
     masEl.innerHTML = '';
     var token = ++s.token;
-    api('/api/lectura/libros?v=2&lang=' + s.lang + '&page=' + s.page + (s.q ? '&q=' + encodeURIComponent(s.q) : ''))
+    api('/api/lectura/libros?v=3&lang=' + s.lang + '&page=' + s.page + (s.q ? '&q=' + encodeURIComponent(s.q) : ''))
       .then(function (d) {
         if (token !== s.token || !root) return;
+        if (!mas && d.clasicos && d.clasicos.length) {
+          clasEl.style.marginBottom = '24px';
+          clasEl.innerHTML = '<h3 class="rf-book-t">Clásicos en español</h3><div class="rf-shelf-grid">' + d.clasicos.map(tarjetaLibro).join('') + '</div>';
+        }
         s.items = s.items.concat(d.libros || []);
         var otros = (d.otros || []).filter(function (o) { return nombreLengua(o.lang); });
         grid.innerHTML = s.items.length ? s.items.map(tarjetaLibro).join('')

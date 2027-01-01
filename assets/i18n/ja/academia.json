@@ -245,5 +245,8 @@
 "<span>{0} min de lectura</span><span>{1} palabras</span>": "<span>読了時間 {0} 分</span><span>{1} 語</span>",
 "Leíste {0}% · quedan unos {1} min": "{0}% 読了 · 残り約 {1} 分",
 "Este documento todavía no está traducido. Lo ves en español.": "この文書はまだ翻訳されていません。スペイン語で表示しています。",
-"<a href=\"/pages/archive-template.html\">Academia</a> / <span id=\"acCrumbDoc\">{0}</span>": "<a href=\"/pages/archive-template.html\">アカデミア</a> / <span id=\"acCrumbDoc\">{0}</span>"
+"<a href=\"/pages/archive-template.html\">Academia</a> / <span id=\"acCrumbDoc\">{0}</span>": "<a href=\"/pages/archive-template.html\">アカデミア</a> / <span id=\"acCrumbDoc\">{0}</span>",
+"Clásicos en español": "スペイン語の古典",
+"<a href=\"https://es.wikisource.org\" target=\"_blank\" rel=\"noopener\">Wikisource</a>: clásicos en español, transcritos por personas voluntarias.": "<a href=\"https://es.wikisource.org\" target=\"_blank\" rel=\"noopener\">Wikisource</a>：ボランティアが書き起こしたスペイン語の古典。",
+"Libros I a IV, de diez": "全10巻のうち第1〜4巻"
 }

@@ -245,5 +245,8 @@
 "<span>{0} min de lectura</span><span>{1} palabras</span>": "<span>{0} мин чтения</span><span>{1} слов</span>",
 "Leíste {0}% · quedan unos {1} min": "Прочитано {0}% · осталось около {1} мин",
 "Este documento todavía no está traducido. Lo ves en español.": "Этот документ ещё не переведён. Ты видишь его на испанском.",
-"<a href=\"/pages/archive-template.html\">Academia</a> / <span id=\"acCrumbDoc\">{0}</span>": "<a href=\"/pages/archive-template.html\">Академия</a> / <span id=\"acCrumbDoc\">{0}</span>"
+"<a href=\"/pages/archive-template.html\">Academia</a> / <span id=\"acCrumbDoc\">{0}</span>": "<a href=\"/pages/archive-template.html\">Академия</a> / <span id=\"acCrumbDoc\">{0}</span>",
+"Clásicos en español": "Классика на испанском",
+"<a href=\"https://es.wikisource.org\" target=\"_blank\" rel=\"noopener\">Wikisource</a>: clásicos en español, transcritos por personas voluntarias.": "<a href=\"https://es.wikisource.org\" target=\"_blank\" rel=\"noopener\">Wikisource</a>: классика на испанском, расшифрованная волонтёрами.",
+"Libros I a IV, de diez": "Книги I–IV из десяти"
 }

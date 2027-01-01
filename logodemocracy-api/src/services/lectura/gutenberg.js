@@ -245,6 +245,31 @@ function esTitulo(p) {
   return p.length <= 90 && RE_ROMANO.test(p);
 }
 
+// Ninguna sección demasiado larga: en el teléfono pesaría.
+function partir(secciones) {
+  const final = [];
+  secciones.forEach(function (s) {
+    const total = s.p.reduce(function (n, p) { return n + palabras(p); }, 0);
+    if (total <= PALABRAS_SECCION * 1.3) { final.push(s); return; }
+    const partes = Math.ceil(total / PALABRAS_SECCION);
+    let cuenta = 0, trozo = [], n = 1;
+    s.p.forEach(function (p) {
+      trozo.push(p); cuenta += palabras(p);
+      if (cuenta >= PALABRAS_SECCION && n < partes) {
+        final.push({ t: (s.t || 'Parte') + ' (' + n + '/' + partes + ')', p: trozo });
+        trozo = []; cuenta = 0; n++;
+      }
+    });
+    if (trozo.length) final.push({ t: (s.t || 'Parte') + ' (' + n + '/' + partes + ')', p: trozo });
+  });
+  final.forEach(function (s, i) { if (!s.t) s.t = 'Parte ' + (i + 1); });
+  return final;
+}
+
+function contar(secciones) {
+  return secciones.reduce(function (n, s) { return n + s.p.reduce(function (m, p) { return m + palabras(p); }, 0); }, 0);
+}
+
 // Muchos libros traen su tabla de contenidos al principio, y cada línea parecía un capítulo: el índice salía
 // dos veces y las primeras entradas no llevaban a ningún texto. Si al comienzo hay tres o más secciones
 // hechas solo de líneas cortas y su título se repite más adelante, son esa tabla: se juntan en una.
@@ -336,25 +361,8 @@ function procesar(txt, id) {
     secciones = [{ t: null, p: todos }];
   }
 
-  // Ninguna sección demasiado larga: en el teléfono pesaría.
-  const final = [];
-  secciones.forEach(function (s) {
-    const total = s.p.reduce(function (n, p) { return n + palabras(p); }, 0);
-    if (total <= PALABRAS_SECCION * 1.3) { final.push(s); return; }
-    const partes = Math.ceil(total / PALABRAS_SECCION);
-    let cuenta = 0, trozo = [], n = 1;
-    s.p.forEach(function (p) {
-      trozo.push(p); cuenta += palabras(p);
-      if (cuenta >= PALABRAS_SECCION && n < partes) {
-        final.push({ t: (s.t || 'Parte') + ' (' + n + '/' + partes + ')', p: trozo });
-        trozo = []; cuenta = 0; n++;
-      }
-    });
-    if (trozo.length) final.push({ t: (s.t || 'Parte') + ' (' + n + '/' + partes + ')', p: trozo });
-  });
-  final.forEach(function (s, i) { if (!s.t) s.t = 'Parte ' + (i + 1); });
-
-  meta.palabras = final.reduce(function (n, s) { return n + s.p.reduce(function (m, p) { return m + palabras(p); }, 0); }, 0);
+  const final = partir(secciones);
+  meta.palabras = contar(final);
   return { meta: meta, secciones: final };
 }
 
@@ -385,4 +393,4 @@ async function libro(idRaw) {
   return guardar(key, out, 30 * 60 * 1000);
 }
 
-module.exports = { buscar: buscar, libro: libro, procesar: procesar, nombre: nombre, CLASICOS_ES: CLASICOS_ES, indexar: indexar, buscarEnCatalogo: buscarEnCatalogo, enOtrosIdiomas: enOtrosIdiomas, autoresCSV: autoresCSV };
+module.exports = { partir: partir, contar: contar, buscar: buscar, libro: libro, procesar: procesar, nombre: nombre, CLASICOS_ES: CLASICOS_ES, indexar: indexar, buscarEnCatalogo: buscarEnCatalogo, enOtrosIdiomas: enOtrosIdiomas, autoresCSV: autoresCSV };

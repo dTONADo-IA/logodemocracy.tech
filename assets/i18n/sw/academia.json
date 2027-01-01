@@ -245,5 +245,8 @@
 "<span>{0} min de lectura</span><span>{1} palabras</span>": "<span>Dakika {0} za kusoma</span><span>maneno {1}</span>",
 "Leíste {0}% · quedan unos {1} min": "Umesoma {0}% · zimebaki takriban dakika {1}",
 "Este documento todavía no está traducido. Lo ves en español.": "Hati hii bado haijatafsiriwa. Unaiona kwa Kihispania.",
-"<a href=\"/pages/archive-template.html\">Academia</a> / <span id=\"acCrumbDoc\">{0}</span>": "<a href=\"/pages/archive-template.html\">Akademia</a> / <span id=\"acCrumbDoc\">{0}</span>"
+"<a href=\"/pages/archive-template.html\">Academia</a> / <span id=\"acCrumbDoc\">{0}</span>": "<a href=\"/pages/archive-template.html\">Akademia</a> / <span id=\"acCrumbDoc\">{0}</span>",
+"Clásicos en español": "Vitabu maarufu vya Kihispania",
+"<a href=\"https://es.wikisource.org\" target=\"_blank\" rel=\"noopener\">Wikisource</a>: clásicos en español, transcritos por personas voluntarias.": "<a href=\"https://es.wikisource.org\" target=\"_blank\" rel=\"noopener\">Wikisource</a>: vitabu maarufu vya Kihispania, vilivyonakiliwa na watu wa kujitolea.",
+"Libros I a IV, de diez": "Kitabu I hadi IV, kati ya kumi"
 }

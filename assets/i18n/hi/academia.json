@@ -245,5 +245,8 @@
 "<span>{0} min de lectura</span><span>{1} palabras</span>": "<span>पढ़ने में {0} मिनट</span><span>{1} शब्द</span>",
 "Leíste {0}% · quedan unos {1} min": "आपने {0}% पढ़ लिया · लगभग {1} मिनट बाक़ी",
 "Este documento todavía no está traducido. Lo ves en español.": "इस दस्तावेज़ का अनुवाद अभी नहीं हुआ है। आप इसे स्पेनिश में देख रहे हैं।",
-"<a href=\"/pages/archive-template.html\">Academia</a> / <span id=\"acCrumbDoc\">{0}</span>": "<a href=\"/pages/archive-template.html\">अकादमी</a> / <span id=\"acCrumbDoc\">{0}</span>"
+"<a href=\"/pages/archive-template.html\">Academia</a> / <span id=\"acCrumbDoc\">{0}</span>": "<a href=\"/pages/archive-template.html\">अकादमी</a> / <span id=\"acCrumbDoc\">{0}</span>",
+"Clásicos en español": "स्पेनिश में क्लासिक",
+"<a href=\"https://es.wikisource.org\" target=\"_blank\" rel=\"noopener\">Wikisource</a>: clásicos en español, transcritos por personas voluntarias.": "<a href=\"https://es.wikisource.org\" target=\"_blank\" rel=\"noopener\">Wikisource</a>: स्पेनिश में क्लासिक, जिन्हें स्वयंसेवकों ने लिप्यंतरित किया है।",
+"Libros I a IV, de diez": "दस में से पुस्तक I से IV"
 }

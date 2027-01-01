@@ -245,5 +245,8 @@
 "<span>{0} min de lectura</span><span>{1} palabras</span>": "<span>{0} min di lettura</span><span>{1} parole</span>",
 "Leíste {0}% · quedan unos {1} min": "Hai letto il {0}% · mancano circa {1} min",
 "Este documento todavía no está traducido. Lo ves en español.": "Questo documento non è ancora tradotto. Lo vedi in spagnolo.",
-"<a href=\"/pages/archive-template.html\">Academia</a> / <span id=\"acCrumbDoc\">{0}</span>": "<a href=\"/pages/archive-template.html\">Accademia</a> / <span id=\"acCrumbDoc\">{0}</span>"
+"<a href=\"/pages/archive-template.html\">Academia</a> / <span id=\"acCrumbDoc\">{0}</span>": "<a href=\"/pages/archive-template.html\">Accademia</a> / <span id=\"acCrumbDoc\">{0}</span>",
+"Clásicos en español": "Classici in spagnolo",
+"<a href=\"https://es.wikisource.org\" target=\"_blank\" rel=\"noopener\">Wikisource</a>: clásicos en español, transcritos por personas voluntarias.": "<a href=\"https://es.wikisource.org\" target=\"_blank\" rel=\"noopener\">Wikisource</a>: classici in spagnolo, trascritti da volontari.",
+"Libros I a IV, de diez": "Libri I–IV, su dieci"
 }

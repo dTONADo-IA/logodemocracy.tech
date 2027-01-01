@@ -1,4 +1,4 @@
-// /api/lectura — bibliotecas abiertas: libros completos (Project Gutenberg)
+// /api/lectura — bibliotecas abiertas: libros completos (Project Gutenberg y clásicos de Wikisource)
 // e historias ilustradas (StoryWeaver). Solo lectura de catálogos públicos;
 // la evidencia de lectura se registra en /api/reyfilosofo/aprendizaje/lectura.
 
@@ -7,6 +7,7 @@
 const express = require('express');
 const router = express.Router();
 const gutenberg = require('../services/lectura/gutenberg');
+const wikisource = require('../services/lectura/wikisource');
 const storyweaver = require('../services/lectura/storyweaver');
 
 function cachear(res, segundos) {
@@ -19,7 +20,21 @@ function fallo(res, e) {
 
 router.get('/libros', async function (req, res) {
   try {
-    const d = await gutenberg.buscar({ q: req.query.q, lang: req.query.lang, page: req.query.page });
+    const q = String(req.query.q || '').trim().slice(0, 80);
+    const primera = !(parseInt(req.query.page, 10) > 1);
+    const clasicos = primera ? wikisource.buscar(q, String(req.query.lang || 'es').toLowerCase().slice(0, 2)) : [];
+    let d;
+    try {
+      d = Object.assign({}, await gutenberg.buscar({ q: q, lang: req.query.lang, page: req.query.page }));
+    } catch (e) {
+      if (!clasicos.length) throw e;
+      d = { ok: true, total: 0, page: 1, hayMas: false, libros: [], respaldo: true };
+    }
+    // Sin búsqueda van en su propio estante; con búsqueda, primero entre los resultados.
+    if (clasicos.length && !q) d.clasicos = clasicos;
+    if (clasicos.length && q) {
+      d.libros = clasicos.concat(d.libros); d.total += clasicos.length; delete d.otros;
+    }
     cachear(res, d.respaldo ? 300 : 86400);
     res.json(d);
   } catch (e) { fallo(res, e); }
@@ -27,7 +42,7 @@ router.get('/libros', async function (req, res) {
 
 router.get('/libros/:id', async function (req, res) {
   try {
-    const d = await gutenberg.libro(req.params.id);
+    const d = /^ws-/.test(req.params.id) ? await wikisource.libro(req.params.id) : await gutenberg.libro(req.params.id);
     cachear(res, 30 * 86400);
     res.json(d);
   } catch (e) { fallo(res, e); }

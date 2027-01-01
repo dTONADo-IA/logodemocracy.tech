@@ -224,7 +224,7 @@ exports.recordLectura = async (req, res, next) => {
     const owner = await requireOwner(req, res);
     if (!owner) return;
     const b = req.body || {};
-    const fuente = b.fuente === 'storyweaver' ? 'storyweaver' : (b.fuente === 'gutenberg' ? 'gutenberg' : null);
+    const fuente = b.fuente === 'storyweaver' ? 'storyweaver' : (b.fuente === 'gutenberg' || b.fuente === 'wikisource' ? b.fuente : null);
     const obraId = recorder.clip(b.obraId, 80);
     const titulo = recorder.clip(b.titulo, 200);
     if (!fuente || !obraId || !titulo) return res.status(400).json({ error: 'Faltan datos de la lectura.' });

@@ -26,6 +26,7 @@
     });
   }
   function palabras(s) { var m = String(s).match(/\S+/g); return m ? m.length : 0; }
+  function fuente() { return libro.meta.biblioteca === 'Wikisource' ? 'wikisource' : 'gutenberg'; }
   function registrar(b) { if (window.LDLectura) window.LDLectura.registrar(b); }
 
   // ───────── Ajustes ─────────
@@ -43,8 +44,8 @@
   // ───────── Carga ─────────
   function idLibro() {
     var p = new URLSearchParams(location.search);
-    var id = parseInt(p.get('libro'), 10);
-    return id > 0 ? id : null;
+    var v = p.get('libro') || '', id = parseInt(v, 10);
+    return /^ws-[a-z0-9-]{1,40}$/.test(v) ? v : id > 0 ? id : null;
   }
 
   function estado(html, conBoton) {
@@ -73,15 +74,22 @@
     document.title = m.title + ' — Lector · LogoDemocracy';
     $('lbTitulo').textContent = m.title;
     if (m.lang) flow.setAttribute('lang', m.lang);
-    $('lbCredito').innerHTML = 'Texto de dominio público, cortesía de <a href="' + esc(m.fuente) + '" target="_blank" rel="noopener">Project Gutenberg</a>' +
-      (m.authors.length ? ' · ' + esc(m.authors.join(', ')) : '') + '. Unas ' + Math.max(1, Math.round(total / 230 / 60)) + ' horas de lectura.';
+    $('lbCredito').innerHTML = 'Texto de dominio público, cortesía de <a href="' + esc(m.fuente) + '" target="_blank" rel="noopener">' + esc(m.biblioteca || 'Project Gutenberg') + '</a>' +
+      (m.biblioteca === 'Wikisource' ? ' (transcripción con licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-SA 4.0</a>)' : '') +
+      (m.authors.length ? ' · ' + esc(m.authors.join(', ')) : '') + (m.traductor ? '. Traducción de ' + esc(m.traductor) + ', ' + Number(m.anio) : '') + (m.nota ? '. ' + esc(m.nota) : '') + '. ' +
+      (total < 20000 ? 'Unos ' + Math.max(5, Math.round(total / 230 / 5) * 5) + ' minutos' : 'Unas ' + Math.round(total / 230 / 60) + ' horas') + ' de lectura.';
     $('lbToc').innerHTML = d.secciones.map(function (s, i) {
       return '<li><button type="button" data-sec="' + i + '"><span>' + esc(s.t) + '</span><small>' + Math.round(acum[i] / Math.max(1, total) * 100) + '%</small></button></li>';
     }).join('');
     $('lbEstado').hidden = true;
 
     var g = (datos.libros || {})[m.id];
-    var donde = retomar(g);
+    var donde = retomar(g), parte = new URLSearchParams(location.search).get('parte');
+    // Un enlace puede pedir una parte («BOOK V»): se abre ahí, salvo que la persona ya tenga este libro empezado.
+    if (parte && !g) d.secciones.some(function (s, i) {
+      if (s.t !== parte && s.t.indexOf(parte + '.') !== 0 && s.t.indexOf(parte + ' ') !== 0) return false;
+      donde = { s: i, r: 0 }; return true;
+    });
     mostrarSeccion(donde.s, donde.r);
     actividad();
   }
@@ -107,21 +115,24 @@
   function finDeSeccion(i) {
     var ultimo = i === libro.secciones.length - 1;
     return '<section class="lb-fin">' +
-      '<p class="lb-fin-k">' + (ultimo ? 'Terminaste el libro' : 'Fin de esta parte') + '</p>' +
+      '<p class="lb-fin-k">' + (ultimo ? (libro.meta.sigue ? 'Hasta aquí llega esta traducción' : 'Terminaste el libro') : 'Fin de esta parte') + '</p>' +
       '<h3>' + esc(libro.secciones[i].t) + '</h3>' +
       '<label for="lbRefl">¿Qué te quedó? Escríbelo en una frase, con tus palabras. Es opcional, pero es lo que convierte leer en comprender.</label>' +
       '<textarea id="lbRefl" maxlength="600" rows="3" placeholder="Ej: el protagonista confunde lo que imagina con lo que ve."></textarea>' +
       '<div class="lb-fin-acc"><button type="button" class="lb-btn lb-btn--sec" id="lbGuardarRefl">Guardar en mi perfil</button>' +
+      (ultimo && libro.meta.sigue ? '<a class="lb-btn" href="/pages/lector-libros.html?libro=' + encodeURIComponent(libro.meta.sigue.libro) + '&parte=' + encodeURIComponent(libro.meta.sigue.parte) + '">' + esc(libro.meta.sigue.texto) + ' →</a>' : '') +
       (ultimo ? '<a class="lb-btn" href="/pages/archive-template.html#espacio=libros">Volver a la Academia</a>'
               : '<button type="button" class="lb-btn" data-ir="sig">Siguiente: ' + esc(libro.secciones[i + 1].t) + ' →</button>') +
       '</div><p class="lb-small" id="lbReflMsg" role="status"></p>' +
+      (ultimo && libro.meta.sigue ? '<p class="lb-small">Puedes leer en inglés y preguntarle al Rey Filósofo en español.</p>' : '') +
     '</section>';
   }
 
   function mostrarSeccion(i, ratio) {
     sec = Math.max(0, Math.min(libro.secciones.length - 1, i));
     var s = libro.secciones[sec];
-    flow.innerHTML = '<h2 class="lb-h">' + esc(s.t) + '</h2>' + s.p.map(parrafo).join('') + finDeSeccion(sec);
+    var m = libro.meta, aviso = sec === 0 && m.traductor ? '<p class="lb-small">Traducción de ' + esc(m.traductor) + ' (' + Number(m.anio) + '). Conserva la ortografía de su época.' + (m.nota ? ' ' + esc(m.nota) + '.' : '') + '</p>' : '';
+    flow.innerHTML = '<h2 class="lb-h">' + esc(s.t) + '</h2>' + aviso + s.p.map(parrafo).join('') + finDeSeccion(sec);
     $('lbSeccion').textContent = s.t;
     seccionesVistas[sec] = true;
     document.querySelectorAll('#lbToc [data-sec]').forEach(function (b) { b.classList.toggle('is-actual', +b.getAttribute('data-sec') === sec); });
@@ -185,7 +196,7 @@
     if (min < 1 && !terminado) return;
     segundos -= min * 60;
     registrar({
-      tipo: 'sesion', fuente: 'gutenberg', obraId: String(libro.meta.id), titulo: libro.meta.title,
+      tipo: 'sesion', fuente: fuente(), obraId: String(libro.meta.id), titulo: libro.meta.title,
       minutos: Math.max(1, min), avance: Math.round(porcentaje()), terminado: !!terminado,
       secciones: Object.keys(seccionesVistas).length
     });
@@ -263,7 +274,7 @@
       var txt = ($('lbRefl').value || '').trim();
       var msg = $('lbReflMsg');
       if (txt.length < 5) { msg.textContent = 'Escribe al menos una frase corta.'; return; }
-      registrar({ tipo: 'reflexion', fuente: 'gutenberg', obraId: String(libro.meta.id), titulo: libro.meta.title, seccion: libro.secciones[sec].t, texto: txt });
+      registrar({ tipo: 'reflexion', fuente: fuente(), obraId: String(libro.meta.id), titulo: libro.meta.title, seccion: libro.secciones[sec].t, texto: txt });
       $('lbRefl').value = '';
       msg.textContent = 'Guardado. Lo verás en tu perfil de aprendizaje.';
     }
