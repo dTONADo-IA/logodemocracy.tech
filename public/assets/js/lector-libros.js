@@ -57,8 +57,8 @@
   function cargar() {
     var id = idLibro();
     if (!id) { estado('<p>No se indicó qué libro abrir.</p>', true); return; }
-    estado(LDEspera.html('leer', 'Trayendo el libro desde Project Gutenberg…', 'Los libros largos pueden tardar unos segundos la primera vez.'), false);
-    fetch('/api/lectura/libros/' + id, { headers: { Accept: 'application/json' } })
+    estado(LDEspera.html('leer', 'Trayendo el libro desde la biblioteca digital…', 'Los libros largos pueden tardar unos segundos la primera vez.'), false);
+    fetch('/api/lectura/libros/' + id + '?v=2', { headers: { Accept: 'application/json' } })
       .then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) { if (!r.ok || !d.ok) throw new Error(d.error || 'No se pudo abrir el libro.'); return d; }); })
       .then(abrir)
       .catch(function (e) { estado('<p>' + esc(LDEspera.texto(e)) + '</p>', true); });
@@ -81,9 +81,19 @@
     $('lbEstado').hidden = true;
 
     var g = (datos.libros || {})[m.id];
-    var s0 = g && g.s < d.secciones.length ? g.s : 0;
-    mostrarSeccion(s0, g && g.s === s0 ? g.r : 0);
+    var donde = retomar(g);
+    mostrarSeccion(donde.s, donde.r);
     actividad();
+  }
+
+  // Dónde quedó la persona. Si el índice del libro cambió desde entonces, se busca por el título de la parte o por el avance.
+  function retomar(g) {
+    if (!g) return { s: 0, r: 0 };
+    var ss = libro.secciones, x = (g.pct || 0) / 100 * total;
+    if (ss[g.s] && (g.t ? ss[g.s].t === g.t : x >= acum[g.s] - 1 && x <= acum[g.s] + pal[g.s] + 1)) return { s: g.s, r: g.r };
+    if (g.t) for (var i = 0; i < ss.length; i++) if (ss[i].t === g.t) return { s: i, r: g.r };
+    for (var k = ss.length - 1; k > 0; k--) if (x > acum[k]) break;
+    return { s: k, r: Math.max(0, Math.min(1, (x - acum[k]) / Math.max(1, pal[k]))) };
   }
 
   // ───────── Paginación ─────────
@@ -156,7 +166,7 @@
     tGuardar = setTimeout(function () {
       var m = libro.meta;
       datos.libros = datos.libros || {};
-      datos.libros[m.id] = { id: m.id, titulo: m.title, autores: m.authors, cover: m.cover, s: sec, r: pags > 1 ? pag / pags : 0, pct: pct, ts: Date.now() };
+      datos.libros[m.id] = { id: m.id, titulo: m.title, autores: m.authors, cover: m.cover, s: sec, t: libro.secciones[sec].t, r: pags > 1 ? pag / pags : 0, pct: pct, ts: Date.now() };
       guardarLS();
     }, 300);
     var fin = sec === libro.secciones.length - 1 && pag === pags - 1;

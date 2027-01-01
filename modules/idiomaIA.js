@@ -50,6 +50,47 @@ function instruccion() {
     'Keep exactly the same output structure.';
 }
 
+/* ¿En qué idioma escribe la persona? Sin IA: letras propias de cada idioma y palabras muy frecuentes.
+   Si no hay señales suficientes («ok», un nombre suelto) devuelve null y manda el idioma de la página. */
+const FRECUENTES = {
+  es: 'el la los las que qué por porque para con una un es como cómo cuál cuáles esto esta este eso está en del al y no me mi se su sus dice quiere significa explícame dónde cuándo quién entre sobre pero más',
+  en: 'the what why how is are does do did of and to in it this that which who when where mean means with for can you explain from about not',
+  fr: 'le les des est que qui pourquoi comment dans une un pour avec ce cette quoi et il elle sur pas plus je vous tu signifie du au',
+  pt: 'o os as que por porque para com uma um é como isto isso esta este não me meu em do da dos das no na e ele ela quer dizer você mais',
+  de: 'der die das was warum wie ist sind und ein eine nicht mit für von dem den des bedeutet ich du sie wer wo auf im zu',
+  it: 'il lo gli che perché come cosa è sono una un per con di del della nel nella non questo questa e mi significa vuol dire più',
+  sw: 'ni nini kwa nini ya wa na katika hii hiyo gani jinsi maana kwamba yake je kama',
+  zu: 'yini ngoba ukuthi kanjani le lokhu ngubani kusho futhi uma kule njani'
+};
+const MARCAS = { es: /[ñ¿¡]/, pt: /[ãõ]/, de: /ß/ };
+const NOMBRES = {
+  es: 'español|castellano|spanish|espagnol|espanhol|spanisch|spagnolo', en: 'inglés|ingles|english|anglais|inglês|englisch|inglese',
+  fr: 'francés|frances|french|français|francês|französisch|francese', pt: 'portugués|portugues|portuguese|portugais|português|portugiesisch|portoghese',
+  de: 'alemán|aleman|german|allemand|alemão|deutsch|tedesco', it: 'italiano|italian|italien|italienisch'
+};
+const PIDE = '(?:resp[oó]nd|contest|expl[ií]c|expliqu|dime|escr[ií]b|h[aá]bla|answer|reply|respond|explain|write|speak|répond|antwort|erklär|rispond|spieg)[^.?!\\n]{0,40}?\\b(?:en|in|auf|em|au)\\s+(?:';
+
+function detectar(texto) {
+  const s = String(texto || '').slice(0, 2000);
+  for (const l of Object.keys(NOMBRES)) if (new RegExp(PIDE + NOMBRES[l] + ')', 'i').test(s)) return l;
+  // Una cita no dice en qué idioma escribe la persona.
+  const t = s.replace(/"[^"]{3,}"|«[^»]{3,}»|“[^”]{3,}”/g, ' ').toLowerCase();
+  if (/[\u3040-\u30ff]/.test(t)) return 'ja';
+  if (/[\u4e00-\u9fff]/.test(t)) return 'zh';
+  if (/[\u0900-\u097f]/.test(t)) return 'hi';
+  if (/[\u0600-\u06ff]/.test(t)) return 'ar';
+  if (/[\u0400-\u04ff]/.test(t)) return 'ru';
+  const ps = t.match(/[\p{L}]+/gu) || [];
+  const puntos = Object.keys(FRECUENTES).map(l => {
+    const set = new Set(FRECUENTES[l].split(' '));
+    return { l, n: ps.filter(p => set.has(p)).length + (MARCAS[l] && MARCAS[l].test(t) ? 3 : 0) };
+  }).sort((a, b) => b.n - a.n);
+  return puntos[0].n >= 2 && puntos[0].n > puntos[1].n ? puntos[0].l : null;
+}
+
+/* El tutor contesta en el idioma en que le escriben, aunque la página o el libro estén en otro. */
+function enIdiomaDe(texto, fn) { return als.run({ lang: detectar(texto) || idioma() }, fn); }
+
 function paraEtapa(stage, prompt) {
   const etapa = String(stage || '');
   const i = ETAPAS.test(etapa) ? instruccion() : ETAPAS_ANALISIS.test(etapa) ? instruccionAnalisis() : '';
@@ -67,4 +108,4 @@ function aplicarAMensajes(msgs) {
   return c;
 }
 
-module.exports = { middleware, idioma, enEspanol, instruccion, paraEtapa, agregarAlSistema, aplicarAMensajes, IDIOMAS };
+module.exports = { middleware, detectar, enIdiomaDe, idioma, enEspanol, instruccion, paraEtapa, agregarAlSistema, aplicarAMensajes, IDIOMAS };

@@ -23,6 +23,7 @@ const CLASICOS_ES = [
 ].map(function (b) { return Object.assign({ lang: 'es', cover: portada(b.id), descargas: null }, b); });
 
 const CATALOGO_URL = 'https://www.gutenberg.org/cache/epub/feeds/pg_catalog.csv';
+const { EQUIVALENTES } = require('./equivalentes');
 const cache = new Map();
 function guardar(k, v, ms) {
   cache.set(k, { v: v, hasta: Date.now() + ms });
@@ -149,6 +150,23 @@ function buscarEnCatalogo(cat, q, lang, page) {
   return lista;
 }
 
+// Si no está en el idioma pedido, ¿está en otro? También reconoce los clásicos por su nombre en español:
+// «crítica de la razón pura» encuentra «The Critique of Pure Reason».
+function enOtrosIdiomas(cat, q, lang) {
+  const pide = sinTildes(q).split(' ').filter(function (w) { return w.length > 1; });
+  if (!pide.length) return [];
+  const calza = function (e) {
+    const ps = sinTildes(e.es).split(' ');
+    return pide.every(function (w) { return ps.indexOf(w) >= 0; });
+  };
+  const eq = EQUIVALENTES.find(calza);
+  return IDIOMAS.filter(function (l) { return l !== lang; }).map(function (l) {
+    let busca = q, n = buscarEnCatalogo(cat, q, l, 1).length;
+    if (!n && eq && eq[l]) { busca = eq[l]; n = buscarEnCatalogo(cat, busca, l, 1).length; }
+    return { lang: l, total: n, q: busca };
+  }).filter(function (o) { return o.total; });
+}
+
 async function buscar(opts) {
   const q = String(opts && opts.q || '').trim().slice(0, 80);
   const lang = idioma(opts && opts.lang);
@@ -165,7 +183,9 @@ async function buscar(opts) {
       const libros = todos.slice((page - 1) * POR_PAGINA, page * POR_PAGINA).map(function (b) {
         return { id: b.id, title: b.title, authors: b.authors, lang: lang, cover: portada(b.id), descargas: null };
       });
-      return guardar(key, { ok: true, total: todos.length, page: page, hayMas: todos.length > page * POR_PAGINA, libros: libros }, 6 * 3600 * 1000);
+      const d = { ok: true, total: todos.length, page: page, hayMas: todos.length > page * POR_PAGINA, libros: libros };
+      if (!todos.length) d.otros = enOtrosIdiomas(cat, q, lang);
+      return guardar(key, d, 6 * 3600 * 1000);
     } catch (e) {
       console.error('[LECTURA] Catálogo de Gutenberg no disponible, uso Gutendex:', e.message);
     }
@@ -225,6 +245,34 @@ function esTitulo(p) {
   return p.length <= 90 && RE_ROMANO.test(p);
 }
 
+// Muchos libros traen su tabla de contenidos al principio, y cada línea parecía un capítulo: el índice salía
+// dos veces y las primeras entradas no llevaban a ningún texto. Si al comienzo hay tres o más secciones
+// hechas solo de líneas cortas y su título se repite más adelante, son esa tabla: se juntan en una.
+function sinTablaRepetida(secciones) {
+  const clave = function (t) { return sinTildes(t); };
+  const gemelos = function (a, b) { return a === b || (Math.min(a.length, b.length) >= 20 && a.slice(0, 20) === b.slice(0, 20)); };
+  const esLista = function (s) {
+    const n = s.p.reduce(function (m, p) { return m + palabras(p); }, 0);
+    return n <= 250 && n / Math.max(1, s.p.length) <= 30;
+  };
+  const claves = secciones.map(function (s) { return clave(s.t || ''); });
+  let fin = 0;
+  while (fin < secciones.length && esLista(secciones[fin])) fin++;
+  let ultimo = -1, cuantas = 0;
+  for (let i = 0; i < fin; i++) {
+    if (!claves[i] || !claves.slice(fin).some(function (c) { return gemelos(claves[i], c); })) continue;
+    ultimo = i; cuantas++;
+  }
+  if (cuantas < 3) return secciones;
+  const junta = { t: null, p: [] };
+  secciones.slice(0, ultimo + 1).forEach(function (s, i) {
+    if (s.t && !(i === 0 && s.t === 'Inicio')) junta.p.push(s.t);
+    junta.p.push.apply(junta.p, s.p);
+  });
+  junta.t = 'Inicio';
+  return [junta].concat(secciones.slice(ultimo + 1));
+}
+
 /**
  * Convierte el texto plano de Gutenberg en { meta, secciones }.
  * Función pura: se prueba sin red.
@@ -277,7 +325,9 @@ function procesar(txt, id) {
     }
   }
   if (actual.p.length || actual.t) secciones.push(actual);
-  secciones = secciones.filter(function (s) { return s.p.length; });
+
+  // Antes de quitar las secciones vacías: en la tabla de contenidos, la mayoría lo está.
+  secciones = sinTablaRepetida(secciones).filter(function (s) { return s.p.length; });
   if (secciones.length && !secciones[0].t) secciones[0].t = 'Inicio';
 
   // Sin capítulos reconocibles: se corta por largo.
@@ -335,4 +385,4 @@ async function libro(idRaw) {
   return guardar(key, out, 30 * 60 * 1000);
 }
 
-module.exports = { buscar: buscar, libro: libro, procesar: procesar, nombre: nombre, CLASICOS_ES: CLASICOS_ES, indexar: indexar, buscarEnCatalogo: buscarEnCatalogo, autoresCSV: autoresCSV };
+module.exports = { buscar: buscar, libro: libro, procesar: procesar, nombre: nombre, CLASICOS_ES: CLASICOS_ES, indexar: indexar, buscarEnCatalogo: buscarEnCatalogo, enOtrosIdiomas: enOtrosIdiomas, autoresCSV: autoresCSV };

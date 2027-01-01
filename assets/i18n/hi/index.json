@@ -1,6 +1,7 @@
 {
 "Crear mis documentos": "अपने दस्तावेज़ बनाएँ",
-"Libros completos": "पूरी किताबें",
+"Biblioteca digital": "डिजिटल पुस्तकालय",
+"Más de 70.000 libros de dominio público para leer enteros aquí, gracias al Proyecto Gutenberg. El libro recuerda dónde quedaste.": "Project Gutenberg की बदौलत 70,000 से ज़्यादा सार्वजनिक-डोमेन किताबें यहीं पूरी पढ़िए। किताब याद रखती है कि आप कहाँ तक पहुँचे थे।",
 "Leer con tus hijos": "बच्चों के साथ पढ़ें",
 "Lecturas de 5 minutos": "5 मिनट की पाठ्य-सामग्री",
 "Ágora<small>Conversar con quien piensa distinto</small>": "Ágora<small>अलग सोचने वालों से बात करें</small>",
@@ -52,7 +53,6 @@
 "Escribe el tema que quieras, desde la Fórmula 1 hasta la filosofía estoica. Recibes cinco lecturas de unos cinco minutos, hechas para ti.": "जो भी विषय चाहें लिखिए, फ़ॉर्मूला 1 से लेकर स्टोइक दर्शन तक। आपको लगभग पाँच-पाँच मिनट के पाँच पाठ मिलते हैं, जो आपके लिए बनाए गए हैं।",
 "Necesitas iniciar sesión.": "आपको लॉग इन करना होगा।",
 "<a class=\"ix-lnk\" href=\"/pages/archive-template.html#espacio=crear\">Crear mis lecturas</a>": "<a class=\"ix-lnk\" href=\"/pages/archive-template.html#espacio=crear\">मेरे पाठ बनाएँ</a>",
-"Más de 70.000 libros de dominio público del Proyecto Gutenberg, para leer enteros aquí. El libro recuerda dónde quedaste.": "Proyecto Gutenberg की 70,000 से ज़्यादा सार्वजनिक-डोमेन किताबें, जिन्हें आप यहीं पूरा पढ़ सकते हैं। किताब याद रखती है कि आप कहाँ तक पहुँचे थे।",
 "<a class=\"ix-lnk\" href=\"/pages/archive-template.html#espacio=libros\">Buscar un libro</a>": "<a class=\"ix-lnk\" href=\"/pages/archive-template.html#espacio=libros\">कोई किताब खोजें</a>",
 "Cuentos ilustrados para leer en voz alta, incluso antes de que aprendan a leer. Puedes elegirlos por tema y nivel.": "ज़ोर से पढ़ने के लिए चित्रित कहानियाँ, बच्चों के पढ़ना सीखने से भी पहले। आप उन्हें विषय और स्तर से चुन सकते हैं।",
 "<a class=\"ix-lnk\" href=\"/pages/archive-template.html#espacio=ninos\">Elegir un cuento</a>": "<a class=\"ix-lnk\" href=\"/pages/archive-template.html#espacio=ninos\">कोई कहानी चुनें</a>",

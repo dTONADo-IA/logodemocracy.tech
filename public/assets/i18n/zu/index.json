@@ -1,6 +1,7 @@
 {
 "Crear mis documentos": "Dala imibhalo yami",
-"Libros completos": "Izincwadi eziphelele",
+"Biblioteca digital": "Umtapo wezincwadi wedijithali",
+"Más de 70.000 libros de dominio público para leer enteros aquí, gracias al Proyecto Gutenberg. El libro recuerda dónde quedaste.": "Izincwadi ezingaphezu kuka-70.000 zesizwe sonke ongazifunda ziphelele lapha, siyabonga ku-Project Gutenberg. Incwadi iyakhumbula lapho uyeke khona.",
 "Leer con tus hijos": "Funda nezingane zakho",
 "Lecturas de 5 minutos": "Okufundwa ngemizuzu emi-5",
 "Ágora<small>Conversar con quien piensa distinto</small>": "Ágora<small>Xoxa nomuntu ocabanga ngokwehlukile</small>",
@@ -52,7 +53,6 @@
 "Escribe el tema que quieras, desde la Fórmula 1 hasta la filosofía estoica. Recibes cinco lecturas de unos cinco minutos, hechas para ti.": "Bhala indikimba oyifunayo, kusuka ku-Formula 1 kuya kufilosofi yamaStoyiki. Uthola imibhalo emihlanu yemizuzu engaba mi-5, eyenzelwe wena.",
 "Necesitas iniciar sesión.": "Udinga ukungena.",
 "<a class=\"ix-lnk\" href=\"/pages/archive-template.html#espacio=crear\">Crear mis lecturas</a>": "<a class=\"ix-lnk\" href=\"/pages/archive-template.html#espacio=crear\">Dala okufundwayo kwami</a>",
-"Más de 70.000 libros de dominio público del Proyecto Gutenberg, para leer enteros aquí. El libro recuerda dónde quedaste.": "Izincwadi ezingaphezu kuka-70.000 zesizwe sonke ze-Project Gutenberg, ukuzifunda ziphelele lapha. Incwadi iyakhumbula lapho uyeke khona.",
 "<a class=\"ix-lnk\" href=\"/pages/archive-template.html#espacio=libros\">Buscar un libro</a>": "<a class=\"ix-lnk\" href=\"/pages/archive-template.html#espacio=libros\">Sesha incwadi</a>",
 "Cuentos ilustrados para leer en voz alta, incluso antes de que aprendan a leer. Puedes elegirlos por tema y nivel.": "Izindaba ezinezithombe zokufundwa ngokuzwakalayo, ngisho nangaphambi kokuba zifunde ukufunda. Ungazikhethela ngendikimba nangezinga.",
 "<a class=\"ix-lnk\" href=\"/pages/archive-template.html#espacio=ninos\">Elegir un cuento</a>": "<a class=\"ix-lnk\" href=\"/pages/archive-template.html#espacio=ninos\">Khetha indaba</a>",

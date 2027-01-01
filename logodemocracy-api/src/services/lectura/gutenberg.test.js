@@ -39,4 +39,29 @@ assert.strictEqual(g.buscarEnCatalogo(cat, 'dickens', 'en', 1)[0].id, 98, 'orden
 assert.strictEqual(g.buscarEnCatalogo(cat, 'great dickens', 'en', 1).length, 1);
 assert.strictEqual(g.buscarEnCatalogo(cat, 'GALDOS', 'es', 1)[0].title, 'Marianela', 'sin tildes ni mayúsculas');
 assert.strictEqual(g.buscarEnCatalogo(cat, 'galdos', 'en', 1).length, 0, 'respeta el idioma');
+
+// Tabla de contenidos repetida al principio (como en la Crítica de la razón pura)
+const cuerpoDe = t => t + '\n\n' + (larga + '\n\n');
+const caps = ['I. Of the difference between Pure and Empirical Knowledge', 'Chapter I. Of the Paralogisms of Pure Reason', 'Chapter II. The Antinomy of Pure Reason', 'Chapter III. The Ideal of Pure Reason'];
+const conTabla = g.procesar('*** START OF THE PROJECT GUTENBERG EBOOK X ***\n\nThe Critique\n\nContents\n\nPreface to the First Edition (1781)\n\nIntroduction\n\n' +
+  caps.map(c => c + '.\n\nSection I. Of something short.\n\nSection II. Of another thing.').join('\n\n') + '\n\nPREFACE TO THE FIRST EDITION 1781\n\n' + larga + '\n\n' + caps.map(cuerpoDe).join(''), 4280);
+const tt = conTabla.secciones.map(s => s.t);
+assert.strictEqual(tt.length, 6, tt.join('|'));
+assert.strictEqual(tt[0], 'Inicio'); assert.ok(/^PREFACE TO THE FIRST/.test(tt[1]));
+assert.ok(caps.every(c => tt.filter(t => t.startsWith(c)).length === 1), 'cada capítulo, una sola vez');
+assert.ok(conTabla.secciones[0].p.includes(caps[1] + '.'), 'la tabla no se pierde: queda en Inicio');
+// Solo títulos, sin nada debajo
+const solo = g.procesar('*** START OF THE PROJECT GUTENBERG EBOOK X ***\n\nTitulo\n\nCHAPTER I.\n\nCHAPTER II.\n\nCHAPTER III.\n\n' + ['CHAPTER I.', 'CHAPTER II.', 'CHAPTER III.'].map(cuerpoDe).join(''), 5);
+assert.deepStrictEqual(solo.secciones.map(s => s.t), ['Inicio', 'CHAPTER I.', 'CHAPTER II.', 'CHAPTER III.']);
+// Un libro sin tabla queda igual: el Quijote de arriba conserva su prólogo y sus capítulos
+assert.ok(titulos.length >= 5);
+
+// Si no está en un idioma, se dice en cuál sí
+const cat2 = g.indexar('Text#,Type,Issued,Title,Language,Authors,Subjects,LoCC,Bookshelves\n4280,Text,x,The Critique of Pure Reason,en,"Kant, Immanuel, 1724-1804",x,B,y\n6342,Text,x,Kritik der reinen Vernunft,de,"Kant, Immanuel, 1724-1804",x,B,y\n1497,Text,x,The Republic,en,"Plato, 428? BCE-348? BCE",x,B,y\n');
+assert.deepStrictEqual(g.enOtrosIdiomas(cat2, 'Kant', 'es').map(o => [o.lang, o.total, o.q]), [['en', 1, 'Kant'], ['de', 1, 'Kant']]);
+const crp = g.enOtrosIdiomas(cat2, 'Crítica de la razón pura', 'es');
+assert.deepStrictEqual(crp.map(o => o.lang), ['en', 'de'], 'reconoce el título en español');
+assert.strictEqual(g.buscarEnCatalogo(cat2, crp[0].q, 'en', 1)[0].id, 4280);
+assert.strictEqual(g.enOtrosIdiomas(cat2, 'la república platon', 'es')[0].lang, 'en');
+assert.strictEqual(g.enOtrosIdiomas(cat2, 'zzzz', 'es').length, 0);
 console.log('gutenberg: todas las pruebas pasan');

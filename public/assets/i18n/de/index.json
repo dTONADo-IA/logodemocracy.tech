@@ -1,6 +1,7 @@
 {
 "Crear mis documentos": "Eigene Dokumente erstellen",
-"Libros completos": "Ganze Bücher",
+"Biblioteca digital": "Digitale Bibliothek",
+"Más de 70.000 libros de dominio público para leer enteros aquí, gracias al Proyecto Gutenberg. El libro recuerda dónde quedaste.": "Mehr als 70.000 gemeinfreie Bücher, die du hier ganz lesen kannst, dank Projekt Gutenberg. Das Buch merkt sich, wo du aufgehört hast.",
 "Leer con tus hijos": "Mit deinen Kindern lesen",
 "Lecturas de 5 minutos": "5-Minuten-Lektüren",
 "Ágora<small>Conversar con quien piensa distinto</small>": "Ágora<small>Mit Menschen sprechen, die anders denken</small>",
@@ -52,7 +53,6 @@
 "Escribe el tema que quieras, desde la Fórmula 1 hasta la filosofía estoica. Recibes cinco lecturas de unos cinco minutos, hechas para ti.": "Schreib das Thema, das du willst, von der Formel 1 bis zur stoischen Philosophie. Du bekommst fünf Lektüren von etwa fünf Minuten, für dich gemacht.",
 "Necesitas iniciar sesión.": "Du musst dich anmelden.",
 "<a class=\"ix-lnk\" href=\"/pages/archive-template.html#espacio=crear\">Crear mis lecturas</a>": "<a class=\"ix-lnk\" href=\"/pages/archive-template.html#espacio=crear\">Meine Lektüren erstellen</a>",
-"Más de 70.000 libros de dominio público del Proyecto Gutenberg, para leer enteros aquí. El libro recuerda dónde quedaste.": "Mehr als 70.000 gemeinfreie Bücher des Projekts Gutenberg, die du hier ganz lesen kannst. Das Buch merkt sich, wo du aufgehört hast.",
 "<a class=\"ix-lnk\" href=\"/pages/archive-template.html#espacio=libros\">Buscar un libro</a>": "<a class=\"ix-lnk\" href=\"/pages/archive-template.html#espacio=libros\">Ein Buch suchen</a>",
 "Cuentos ilustrados para leer en voz alta, incluso antes de que aprendan a leer. Puedes elegirlos por tema y nivel.": "Bebilderte Geschichten zum Vorlesen, schon bevor Kinder lesen lernen. Du kannst sie nach Thema und Niveau auswählen.",
 "<a class=\"ix-lnk\" href=\"/pages/archive-template.html#espacio=ninos\">Elegir un cuento</a>": "<a class=\"ix-lnk\" href=\"/pages/archive-template.html#espacio=ninos\">Eine Geschichte auswählen</a>",

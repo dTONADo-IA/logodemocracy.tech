@@ -2,7 +2,7 @@
  * Cuatro espacios:
  *   1. Lecturas de 5 minutos  (la biblioteca de siempre: árbol a la izquierda + documento)
  *   2. Crear mis documentos   (cursos de cinco documentos hechos a tu medida)
- *   3. Libros completos       (Project Gutenberg, con lector propio)
+ *   3. Biblioteca digital     (libros completos de bibliotecas abiertas, con lector propio)
  *   4. Leer con tus hijos     (cuentos ilustrados con licencia abierta)
  * El espacio se recuerda en la dirección: #espacio=crear | libros | ninos
  */
@@ -12,7 +12,7 @@
   var ESPACIOS = [
     { id: 'lecturas', titulo: 'Lecturas de 5 minutos', corto: '5 minutos' },
     { id: 'crear', titulo: 'Crear mis documentos', corto: 'Crear' },
-    { id: 'libros', titulo: 'Libros completos', corto: 'Libros' },
+    { id: 'libros', titulo: 'Biblioteca digital', corto: 'Biblioteca' },
     { id: 'ninos', titulo: 'Leer con tus hijos', corto: 'Con tus hijos' }
   ];
   var main, nav, caja, actual = null, sub = 'cursos';
@@ -66,7 +66,7 @@
     if (!lecturas) {
       if (id === 'crear') pintarCrear();
       if (id === 'libros') {
-        caja.innerHTML = encabezado('Libros completos', '') + '<div id="ac-libros"></div>';
+        caja.innerHTML = encabezado('Biblioteca digital', '') + '<div id="ac-libros"></div>';
         if (window.ReyFilosofoLecturas) window.ReyFilosofoLecturas.mount(q('#ac-libros'), { estantes: ['seguir', 'libros'] });
       }
       if (id === 'ninos') {

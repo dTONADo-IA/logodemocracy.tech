@@ -1,6 +1,7 @@
 {
 "Crear mis documentos": "Создать свои документы",
-"Libros completos": "Полные книги",
+"Biblioteca digital": "Цифровая библиотека",
+"Más de 70.000 libros de dominio público para leer enteros aquí, gracias al Proyecto Gutenberg. El libro recuerda dónde quedaste.": "Более 70 000 книг из общественного достояния можно читать целиком здесь благодаря Проекту Гутенберг. Книга помнит, где ты остановился(ась).",
 "Leer con tus hijos": "Читать с детьми",
 "Lecturas de 5 minutos": "Чтения на 5 минут",
 "Ágora<small>Conversar con quien piensa distinto</small>": "Ágora<small>Разговор с тем, кто думает иначе</small>",
@@ -52,7 +53,6 @@
 "Escribe el tema que quieras, desde la Fórmula 1 hasta la filosofía estoica. Recibes cinco lecturas de unos cinco minutos, hechas para ti.": "Напиши любую тему: от Формулы-1 до стоической философии. Ты получишь пять чтений примерно по пять минут, сделанных для тебя.",
 "Necesitas iniciar sesión.": "Нужно войти.",
 "<a class=\"ix-lnk\" href=\"/pages/archive-template.html#espacio=crear\">Crear mis lecturas</a>": "<a class=\"ix-lnk\" href=\"/pages/archive-template.html#espacio=crear\">Создать мои чтения</a>",
-"Más de 70.000 libros de dominio público del Proyecto Gutenberg, para leer enteros aquí. El libro recuerda dónde quedaste.": "Более 70 000 книг, находящихся в общественном достоянии, из Проекта Гутенберг — читай их целиком здесь. Книга помнит, где ты остановился(ась).",
 "<a class=\"ix-lnk\" href=\"/pages/archive-template.html#espacio=libros\">Buscar un libro</a>": "<a class=\"ix-lnk\" href=\"/pages/archive-template.html#espacio=libros\">Найти книгу</a>",
 "Cuentos ilustrados para leer en voz alta, incluso antes de que aprendan a leer. Puedes elegirlos por tema y nivel.": "Иллюстрированные истории для чтения вслух, даже до того, как дети научатся читать. Их можно выбирать по теме и уровню.",
 "<a class=\"ix-lnk\" href=\"/pages/archive-template.html#espacio=ninos\">Elegir un cuento</a>": "<a class=\"ix-lnk\" href=\"/pages/archive-template.html#espacio=ninos\">Выбрать историю</a>",

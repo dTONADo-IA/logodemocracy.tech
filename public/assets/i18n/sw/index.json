@@ -1,6 +1,7 @@
 {
 "Crear mis documentos": "Tengeneza hati zangu",
-"Libros completos": "Vitabu kamili",
+"Biblioteca digital": "Maktaba ya kidijitali",
+"Más de 70.000 libros de dominio público para leer enteros aquí, gracias al Proyecto Gutenberg. El libro recuerda dónde quedaste.": "Zaidi ya vitabu 70.000 vya umma vya kusomwa vyote hapa, shukrani kwa Project Gutenberg. Kitabu hukumbuka ulipoishia.",
 "Leer con tus hijos": "Soma na watoto wako",
 "Lecturas de 5 minutos": "Masomo ya dakika 5",
 "Ágora<small>Conversar con quien piensa distinto</small>": "Ágora<small>Kuzungumza na anayefikiri tofauti</small>",
@@ -52,7 +53,6 @@
 "Escribe el tema que quieras, desde la Fórmula 1 hasta la filosofía estoica. Recibes cinco lecturas de unos cinco minutos, hechas para ti.": "Andika mada unayotaka, kuanzia Formula 1 hadi falsafa ya Wastoa. Unapokea masomo matano ya takriban dakika tano, yaliyotengenezwa kwa ajili yako.",
 "Necesitas iniciar sesión.": "Unahitaji kuingia.",
 "<a class=\"ix-lnk\" href=\"/pages/archive-template.html#espacio=crear\">Crear mis lecturas</a>": "<a class=\"ix-lnk\" href=\"/pages/archive-template.html#espacio=crear\">Tengeneza masomo yangu</a>",
-"Más de 70.000 libros de dominio público del Proyecto Gutenberg, para leer enteros aquí. El libro recuerda dónde quedaste.": "Zaidi ya vitabu 70.000 vya umma vya Project Gutenberg, vya kusomwa vyote hapa. Kitabu hukumbuka ulipoishia.",
 "<a class=\"ix-lnk\" href=\"/pages/archive-template.html#espacio=libros\">Buscar un libro</a>": "<a class=\"ix-lnk\" href=\"/pages/archive-template.html#espacio=libros\">Tafuta kitabu</a>",
 "Cuentos ilustrados para leer en voz alta, incluso antes de que aprendan a leer. Puedes elegirlos por tema y nivel.": "Hadithi zenye michoro za kusoma kwa sauti, hata kabla hawajajifunza kusoma. Unaweza kuzichagua kwa mada na kiwango.",
 "<a class=\"ix-lnk\" href=\"/pages/archive-template.html#espacio=ninos\">Elegir un cuento</a>": "<a class=\"ix-lnk\" href=\"/pages/archive-template.html#espacio=ninos\">Chagua hadithi</a>",

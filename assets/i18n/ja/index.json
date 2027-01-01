@@ -1,6 +1,7 @@
 {
 "Crear mis documentos": "自分のドキュメントを作る",
-"Libros completos": "本を丸ごと",
+"Biblioteca digital": "デジタル図書館",
+"Más de 70.000 libros de dominio público para leer enteros aquí, gracias al Proyecto Gutenberg. El libro recuerda dónde quedaste.": "Project Gutenbergのおかげで、パブリックドメインの本7万冊以上をここで丸ごと読めます。本は、読んだところを覚えています。",
 "Leer con tus hijos": "子どもと一緒に読む",
 "Lecturas de 5 minutos": "5分で読める読み物",
 "Ágora<small>Conversar con quien piensa distinto</small>": "Ágora<small>考え方の違う人と話す</small>",
@@ -52,7 +53,6 @@
 "Escribe el tema que quieras, desde la Fórmula 1 hasta la filosofía estoica. Recibes cinco lecturas de unos cinco minutos, hechas para ti.": "フォーミュラ1からストア哲学まで、好きなテーマを書いてください。あなたのために作られた、5分ほどで読める5つの読み物が届きます。",
 "Necesitas iniciar sesión.": "ログインが必要です。",
 "<a class=\"ix-lnk\" href=\"/pages/archive-template.html#espacio=crear\">Crear mis lecturas</a>": "<a class=\"ix-lnk\" href=\"/pages/archive-template.html#espacio=crear\">自分の読み物を作る</a>",
-"Más de 70.000 libros de dominio público del Proyecto Gutenberg, para leer enteros aquí. El libro recuerda dónde quedaste.": "Project Gutenbergのパブリックドメインの本7万冊以上を、ここで丸ごと読めます。本は、読んだところを覚えています。",
 "<a class=\"ix-lnk\" href=\"/pages/archive-template.html#espacio=libros\">Buscar un libro</a>": "<a class=\"ix-lnk\" href=\"/pages/archive-template.html#espacio=libros\">本を探す</a>",
 "Cuentos ilustrados para leer en voz alta, incluso antes de que aprendan a leer. Puedes elegirlos por tema y nivel.": "読み方を覚える前の子どもにも、声に出して読める絵本。テーマとレベルで選べます。",
 "<a class=\"ix-lnk\" href=\"/pages/archive-template.html#espacio=ninos\">Elegir un cuento</a>": "<a class=\"ix-lnk\" href=\"/pages/archive-template.html#espacio=ninos\">お話を選ぶ</a>",

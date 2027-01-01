@@ -1,6 +1,7 @@
 {
 "Crear mis documentos": "إنشاء مستنداتي",
-"Libros completos": "كتب كاملة",
+"Biblioteca digital": "المكتبة الرقمية",
+"Más de 70.000 libros de dominio público para leer enteros aquí, gracias al Proyecto Gutenberg. El libro recuerda dónde quedaste.": "أكثر من 70.000 كتاب في الملكية العامة لتقرأها كاملة هنا، بفضل Project Gutenberg. ويتذكر الكتاب أين توقفت.",
 "Leer con tus hijos": "القراءة مع أطفالك",
 "Lecturas de 5 minutos": "قراءات من 5 دقائق",
 "Ágora<small>Conversar con quien piensa distinto</small>": "Ágora<small>تحدّث مع من يفكر بشكل مختلف</small>",
@@ -52,7 +53,6 @@
 "Escribe el tema que quieras, desde la Fórmula 1 hasta la filosofía estoica. Recibes cinco lecturas de unos cinco minutos, hechas para ti.": "اكتب الموضوع الذي تريده، من الفورمولا 1 إلى الفلسفة الرواقية. تحصل على خمس قراءات من نحو خمس دقائق، مصنوعة لك.",
 "Necesitas iniciar sesión.": "تحتاج إلى تسجيل الدخول.",
 "<a class=\"ix-lnk\" href=\"/pages/archive-template.html#espacio=crear\">Crear mis lecturas</a>": "<a class=\"ix-lnk\" href=\"/pages/archive-template.html#espacio=crear\">إنشاء قراءاتي</a>",
-"Más de 70.000 libros de dominio público del Proyecto Gutenberg, para leer enteros aquí. El libro recuerda dónde quedaste.": "أكثر من 70.000 كتاب في الملكية العامة من Project Gutenberg، لتقرأها كاملة هنا. ويتذكر الكتاب أين توقفت.",
 "<a class=\"ix-lnk\" href=\"/pages/archive-template.html#espacio=libros\">Buscar un libro</a>": "<a class=\"ix-lnk\" href=\"/pages/archive-template.html#espacio=libros\">ابحث عن كتاب</a>",
 "Cuentos ilustrados para leer en voz alta, incluso antes de que aprendan a leer. Puedes elegirlos por tema y nivel.": "قصص مصوّرة تُقرأ بصوت عالٍ، حتى قبل أن يتعلموا القراءة. يمكنك اختيارها بحسب الموضوع والمستوى.",
 "<a class=\"ix-lnk\" href=\"/pages/archive-template.html#espacio=ninos\">Elegir un cuento</a>": "<a class=\"ix-lnk\" href=\"/pages/archive-template.html#espacio=ninos\">اختر قصة</a>",

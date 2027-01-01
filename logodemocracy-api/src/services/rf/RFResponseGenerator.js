@@ -1,4 +1,5 @@
 const { askVertex } = require('../../../../modules/vertexClient');
+const idiomaIA = require('../../../../modules/idiomaIA');
 
 /**
  * RFResponseGenerator
@@ -496,6 +497,11 @@ const RFResponseGenerator = {
           : BLOCK_FINAL
       ]);
 
+    // Se responde en el idioma en que escribe la persona: puede leer un libro en inglés y preguntar en español.
+    return idiomaIA.enIdiomaDe(content, async () => {
+    if (context && context.documentText && idiomaIA.idioma() === 'es') {
+      allParts.push('IDIOMA: responde en español, aunque el texto del documento esté en otro idioma.');
+    }
     const prompt = allParts.join(SEP);
 
 
@@ -515,6 +521,7 @@ const RFResponseGenerator = {
 
       throw error;
     }
+    });
   }
 
 };

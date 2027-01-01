@@ -1,5 +1,5 @@
 /* LogoDemocracy · Rey Filósofo · Estantes de lectura libre
- * - Libros completos de dominio público (Project Gutenberg), que se leen en /pages/lector-libros.html
+ * - Biblioteca digital: libros completos de dominio público (BIBLIOTECAS), que se leen en /pages/lector-libros.html
  * - Historias ilustradas con licencia CC BY 4.0 (StoryWeaver, Pratham Books), que se leen en StoryWeaver
  * Todo lo que se lee se registra como evidencia (sin nota) en la hipótesis de aprendizaje.
  */
@@ -9,6 +9,11 @@
   var LS_LIBROS = 'ld-lector-libros';
   var LS_PEND = 'ld-lectura-pendientes';
   var LENGUAS = [['es', 'Español'], ['en', 'English'], ['fr', 'Français'], ['pt', 'Português']];
+  var LENGUAS_LIBROS = LENGUAS.concat([['it', 'Italiano'], ['de', 'Deutsch']]);
+  // Las bibliotecas de donde salen los libros. Al sumar una, va aquí su agradecimiento (y su clave en academia.json).
+  var BIBLIOTECAS = [
+    '<a href="https://www.gutenberg.org" target="_blank" rel="noopener">Project Gutenberg</a>: más de 70.000 libros, preparados por personas voluntarias.'
+  ];
   var NIVELES = [['', 'Todas'], ['facil', 'Primeras lecturas'], ['medio', 'Intermedias'], ['avanzado', 'Más largas']];
   var root = null;
   var st = null;
@@ -20,11 +25,11 @@
   }
   function leer(k, def) { try { return JSON.parse(localStorage.getItem(k) || 'null') || def; } catch (e) { return def; } }
   function escribir(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* sin espacio */ } }
-  function lenguaInicial() {
+  function lenguaInicial(lenguas) {
     var l = '';
     try { l = (window.LDI18N && LDI18N.current && LDI18N.current()) || ''; } catch (e) { /* sin i18n */ }
     l = String(l || document.documentElement.lang || 'es').slice(0, 2);
-    return LENGUAS.some(function (x) { return x[0] === l; }) ? l : 'es';
+    return (lenguas || LENGUAS).some(function (x) { return x[0] === l; }) ? l : 'es';
   }
 
   // ───────── Evidencia (cola con reintento, igual que Principia) ─────────
@@ -80,15 +85,18 @@
     root.innerHTML =
       (quiere('seguir') ? '<div id="rf-seguir"></div>' : '') +
       (!quiere('libros') ? '' : '<section class="rf-shelf" aria-labelledby="rf-estante-libros">' +
-        '<h2 class="rf-shelf-title" id="rf-estante-libros">Libros completos</h2>' +
-        '<p class="rf-shelf-lead">Más de 70.000 libros de dominio público de <a href="https://www.gutenberg.org" target="_blank" rel="noopener">Project Gutenberg</a>, para leer enteros aquí, como en un lector electrónico: pasas las páginas tocando los bordes y el libro recuerda dónde quedaste.</p>' +
+        '<h2 class="rf-shelf-title" id="rf-estante-libros">Biblioteca digital</h2>' +
+        '<p class="rf-shelf-lead">Libros completos de dominio público, para leer enteros aquí, como en un lector electrónico: pasas las páginas tocando los bordes y el libro recuerda dónde quedaste.</p>' +
         '<form class="rf-shelf-search" data-f="libros" role="search">' +
           '<input type="search" name="q" placeholder="Título o autor (ej: Cervantes, Quijote)" aria-label="Buscar libros" maxlength="80">' +
-          '<select name="lang" aria-label="Idioma">' + LENGUAS.map(function (l) { return '<option value="' + l[0] + '"' + (l[0] === st.libros.lang ? ' selected' : '') + '>' + l[1] + '</option>'; }).join('') + '</select>' +
+          '<select name="lang" aria-label="Idioma">' + LENGUAS_LIBROS.map(function (l) { return '<option value="' + l[0] + '"' + (l[0] === st.libros.lang ? ' selected' : '') + '>' + l[1] + '</option>'; }).join('') + '</select>' +
           '<button type="submit" class="rf2-btn">Buscar</button>' +
         '</form>' +
         '<div class="rf-shelf-grid" id="rf-libros-grid" aria-live="polite"></div>' +
         '<div class="rf-shelf-more" id="rf-libros-mas"></div>' +
+        '<h3 class="rf-book-t">Gracias a las bibliotecas que hacen esto posible</h3>' +
+        BIBLIOTECAS.map(function (b) { return '<p class="rf-hip-small">' + b + '</p>'; }).join('') +
+        '<p class="rf-hip-small">Al abrir un libro, el índice dice de qué biblioteca viene.</p>' +
       '</section>') +
       (!quiere('historias') ? '' : '<section class="rf-shelf" aria-labelledby="rf-estante-historias">' +
         (st.ninos
@@ -177,16 +185,22 @@
     el.querySelector('button').onclick = reintento;
   }
 
+  function nombreLengua(l) { var x = LENGUAS_LIBROS.filter(function (y) { return y[0] === l; })[0]; return x ? x[1] : ''; }
+
   function cargarLibros(mas) {
     var s = st.libros, grid = root.querySelector('#rf-libros-grid'), masEl = root.querySelector('#rf-libros-mas');
     if (!mas) { s.page = 1; s.items = []; cargando(grid); }
     masEl.innerHTML = '';
     var token = ++s.token;
-    api('/api/lectura/libros?lang=' + s.lang + '&page=' + s.page + (s.q ? '&q=' + encodeURIComponent(s.q) : ''))
+    api('/api/lectura/libros?v=2&lang=' + s.lang + '&page=' + s.page + (s.q ? '&q=' + encodeURIComponent(s.q) : ''))
       .then(function (d) {
         if (token !== s.token || !root) return;
         s.items = s.items.concat(d.libros || []);
+        var otros = (d.otros || []).filter(function (o) { return nombreLengua(o.lang); });
         grid.innerHTML = s.items.length ? s.items.map(tarjetaLibro).join('')
+          : otros.length ? '<div class="rf-shelf-otros"><p>No lo encontramos en ese idioma, pero sí en otro:</p><p>' + otros.map(function (o) {
+              return '<button type="button" class="rf2-btn" data-no-i18n data-otra="' + esc(o.lang) + '" data-q="' + esc(o.q) + '">' + esc(nombreLengua(o.lang)) + ' (' + Number(o.total) + ')</button>';
+            }).join(' ') + '</p><p class="rf-hip-small">Puedes leerlo en ese idioma y preguntarle al Rey Filósofo en el tuyo.</p></div>'
           : '<p class="rf-hip-small">No encontramos libros con esa búsqueda en ese idioma. Prueba con el apellido del autor o con otra palabra del título.</p>';
         if (d.hayMas) {
           masEl.innerHTML = '<button type="button" class="rf2-btn">Ver más libros</button>';
@@ -281,6 +295,15 @@
       if (f && e.target.name === 'lang') f.requestSubmit ? f.requestSubmit() : f.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }));
     });
     root.addEventListener('click', function (e) {
+      var otra = e.target.closest('[data-otra]');
+      if (otra) {
+        var fl = root.querySelector('form[data-f="libros"]');
+        st.libros.elegido = true;
+        st.libros.lang = fl.lang.value = otra.getAttribute('data-otra');
+        st.libros.q = fl.q.value = otra.getAttribute('data-q');
+        cargarLibros(false);
+        return;
+      }
       var chip = e.target.closest('[data-nivel]');
       if (chip) {
         st.historias.nivel = chip.getAttribute('data-nivel');
@@ -303,7 +326,7 @@
     st = {
       estantes: opts.estantes || ['seguir', 'libros', 'historias'],
       ninos: !!opts.ninos,
-      libros: { q: '', lang: lenguaInicial(), page: 1, items: [], token: 0 },
+      libros: { q: '', lang: lenguaInicial(LENGUAS_LIBROS), page: 1, items: [], token: 0 },
       historias: { q: '', lang: lenguaInicial(), nivel: opts.ninos ? 'facil' : '', page: 1, items: [], token: 0 }
     };
     render();
@@ -316,8 +339,8 @@
   // Si la página cambia de idioma, los estantes siguen ese idioma (salvo que la persona haya elegido otro).
   document.addEventListener('ld:langchange', function () {
     if (!root || !document.body.contains(root) || !st) return;
-    var l = lenguaInicial();
     ['libros', 'historias'].forEach(function (k) {
+      var l = lenguaInicial(k === 'libros' ? LENGUAS_LIBROS : LENGUAS);
       if (st[k].elegido || st[k].lang === l) return;
       st[k].lang = l;
       var sel = root.querySelector('form[data-f="' + k + '"] select[name="lang"]');
