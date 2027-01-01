@@ -8,7 +8,8 @@ La consola y los cartuchos. El motor tiene las reglas; cada viaje trae la histor
 - **Peldaños de ayuda:** una señal, una pista en la forma que la persona elija, un paso juntos, la salida. El peldaño que necesita muestra su zona de desarrollo próximo.
 - **Apuesta** antes de decidir.
 - **Consecuencias:** un error cambia la historia (`mal`, `finMal`, `huella`), nunca la dificultad. Así todos los viajes se pueden comparar.
-- **Trampas que vuelven:** desde el segundo viaje regresan dos del anterior, en el borde de la persona y sin aviso.
+- **Trampas que vuelven:** si la persona ya terminó otro viaje de esa habilidad, regresan dos, en su borde y sin aviso. Si no, el viaje se juega igual, sin ellas.
+- **Cualquier orden:** la persona elige su viaje. Cada uno se entiende solo. Si ya jugó otros, el Rey los recuerda (`{recuerdo}`); si no, se presenta (`nuevo`).
 - **La hipótesis se cuenta solo al final.** Ningún adelanto, para no alterar lo que falta por medir.
 - Sin IA mientras se juega. El servidor corrige por su cuenta.
 
@@ -54,9 +55,9 @@ Las opciones y los errores no se reescriben una vez publicado el viaje: la evide
 
 `dato: { t, p: [párrafos] }` aparece al terminar el capítulo, bajo «Esto pasó de verdad». Tiene que ser cierto y estar comprobado: es lo único del viaje que no es ficción. No se evalúa.
 
-## Para ver un viaje antes de tiempo
+## Abrir un viaje directo
 
-Con una cuenta administradora: `/pages/viaje.html?viaje=telar`. Las demás personas esperan dos semanas desde que terminan el anterior.
+`/pages/viaje.html?viaje=telar`. Sin eso, la página abre en el viaje a medias o en el primero sin jugar. Cada viaje se juega una vez.
 
 ## Límites
 

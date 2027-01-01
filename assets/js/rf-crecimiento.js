@@ -30,10 +30,9 @@
       '<blockquote data-no-i18n>' + esc(x.texto) + '</blockquote>' + (x.ayuda == null ? '' : '<p class="rf-cre-ayuda">' + AYUDA[x.ayuda] + '</p>') + '</figure>';
   }
   function htmlRecorrido(d) {
-    var r = d.recorrido;
-    if (!r) return '<section class="rf-cre"><h2 class="rf-hip-h2">Antes y ahora</h2><p class="rf-hip-small">Cuando logres explicar dos ideas con tus palabras en la Academia, aquí podrás comparar la primera con la más reciente.</p></section>';
-    return '<section class="rf-cre"><h2 class="rf-hip-h2">Antes y ahora</h2><p>La primera idea que lograste explicar y la más reciente, tal como las escribiste.</p>' +
-      '<div class="rf-cre-2">' + idea('Tu primera idea', r.antes) + idea('Tu idea más reciente', r.ahora) + '</div></section>';
+    var r = d && d.recorrido;
+    return !r ? '' : '<h2 class="rf-hip-h2">Antes y ahora</h2><p>La primera idea que lograste explicar y la más reciente, tal como las escribiste.</p>' +
+      '<div class="rf-cre-2">' + idea('Tu primera idea', r.antes) + idea('Tu idea más reciente', r.ahora) + '</div>';
   }
 
   // ---------- Segunda vuelta ----------
@@ -63,7 +62,8 @@
   });
 
   window.RFCrecimiento = {
-    progreso: function (el) { cargar(el, htmlRecorrido); },
+    // La pantalla «Antes y ahora» de Mi progreso. Vacío si todavía no hay dos ideas que comparar.
+    antesYAhora: function () { return activa().then(function (si) { return si ? api() : null; }).then(htmlRecorrido).catch(function () { return ''; }); },
     vuelta: function (el) { cargar(el, htmlVuelta); }
   };
 })();

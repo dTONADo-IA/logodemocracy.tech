@@ -105,7 +105,7 @@ function segundo(fn, previo) {
 test('dos trampas vuelven, en el borde de la persona, y no se anuncian', () => {
   const de = n => C.secuencia(T2, { nivel: n }).filter(p => p.hab).map(p => p.n).sort();
   assert.deepEqual([1, 2, 3, 4, 5].map(de), [[1, 2], [2, 3], [3, 4], [4, 5], [4, 5]]);
-  assert.equal(C.secuencia(T2, null).length, 17); assert.equal(C.secuencia(V, null).length, 25);
+  assert.equal(C.secuencia(T2, null).length, 15, 'quien empieza por este viaje no tiene trampas que vuelvan'); assert.equal(C.secuencia(V, null).length, 25);
 });
 test('el perfil separa las habilidades y dice si lo que costaba ya no cuesta', () => {
   const uno = evidencia(p => p.n >= 3 ? { ok: false, primera: mala(p), pistasTot: 1 } : {}), hs = motor.build(uno.concat(segundo()), {}).hipotesis.filter(h => h.ambito === 'examen');
@@ -114,6 +114,16 @@ test('el perfil separa las habilidades y dice si lo que costaba ya no cuesta', (
   assert.ok(de('estructurar:nivel').nivel >= 4); assert.equal(de('estructurar:nivel').estado, 'inicial', 'es un viaje corto');
   assert.match(de('examinar:vuelta').afirmacion, /Las viste sin ayuda/); assert.equal(de('examinar:vuelta').habilidad, 'examinar');
   assert.equal(new Set(hs.map(h => h.key)).size, hs.length);
+});
+test('los viajes se juegan en cualquier orden', () => {
+  const tel = segundo(null, null).filter(e => !C.problema(T2, e.observation.id).hab).map(e => ({ ...e, createdAt: new Date(Date.UTC(2026, 0, 1, 0, +e._id.slice(1))) }));
+  const solo = motor.build(tel, {}).hipotesis, de = (l, k) => l.find(h => h.key === k);
+  assert.equal(tel.length, 15); assert.ok(de(solo, 'estructurar:nivel')); assert.ok(!de(solo, 'examinar:nivel')); assert.ok(!de(solo, 'examinar:vuelta'));
+  const ambos = motor.build(tel.concat(evidencia(() => ({}))), {}).hipotesis;
+  assert.ok(de(ambos, 'examinar:nivel')); assert.ok(!de(ambos, 'examinar:vuelta'), 'lo jugado antes no puede ser una vuelta');
+  const Z = require(path.join(R, S, 'zona')), r = Z.retrato({ hipotesis: ambos });
+  assert.equal(r.habilidades.filter(h => h.estado).length, 2); assert.match(r.frases[0], /^Ya puedes /); assert.ok(r.frases.length <= 4);
+  for (const v of C.lista()) { assert.ok(C.habilidades[v.habilidad].entrena); v.prologo.forEach(p => assert.ok(!/recuerdo/.test(p.dice || '') || p.nuevo)); }
 });
 test('las trampas que vuelven no mueven el nivel de la habilidad nueva', () => {
   const nivel = e => JSON.stringify(H.rehacer(e, 2).est.solo);

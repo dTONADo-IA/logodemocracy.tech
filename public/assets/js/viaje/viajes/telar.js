@@ -89,11 +89,11 @@ var VUELVEN = [
   h:['Descarta primero a quien no puede ir de ninguna forma.','Sin Euriclea no hay piloto. Entonces, ¿quién repara?'], w:'Eumeo y la técnica. La condición más molesta te ahorró casi todo el trabajo.', mal:'Se lo propones, y uno de los dos dice que no.' }
 ];
 var V = C.registrar({ id: 'telar', num: 2, titulo: 'El telar', habilidad: 'estructurar', capitulos: CAPS, P: P, vuelven: VUELVEN, vuelvenEn: ['t2c', 't3c'],
-  portada: { narra: 'Volviste a Ítaca. Hay luz, hay aire y hay gente. Nadie sabe qué los mantiene.', dura: 'Son 3 capítulos de unos 12 minutos.', avisos: 0 },
-  quien: { t: '¿Quién vuelve a salir al vacío?', boton: 'Ponerme el casco' },
+  portada: { narra: 'Ítaca tiene luz, aire y gente. Nadie sabe qué los mantiene. Alguien lo sabe, y de noche lo deshace.', dura: 'Son 3 capítulos de unos 12 minutos.', avisos: 0 },
+  quien: { t: '¿Quién sale al vacío?', boton: 'Ponerme el casco' },
   prologo: [
     { luz: .3, narra: 'Las luces de Ítaca parpadean. Preguntas por qué, y te responden que siempre ha sido así. Nadie sabe dónde está escrito lo que las mantiene encendidas.', boton: 'Salir a mirar' },
-    { rey: true, recuerdo: true, dice: '{nombre}Otra vez afuera. {recuerdo}', boton: '¿Y ahora qué hay que mirar?' },
+    { rey: true, recuerdo: true, dice: '{nombre}Otra vez afuera. {recuerdo}', nuevo: '{nombre}Aquí el Rey Filósofo, por radio. Voy a estar contigo todo el viaje. Mira sin apuro.', boton: '¿Qué hay que mirar?' },
     { rey: true, dice: 'La memoria de Ítaca. La cuidó Penélope todos estos años. Hay quien dice que de noche la deshace.', narra: 'Esta vez voy a observar cómo entiendes para qué sirve cada parte. No es una nota.', boton: 'Empezar el viaje' }],
   cierre: { narra: 'Lo que te sostiene casi siempre trabaja en silencio.', misterio: 'En la nota que le dejaste a Penélope reconoces una letra. Es la misma que firma las transmisiones del Rey.' },
   escena: { casa: 'Una persona con traje y casco, fuera de la base, mira hacia Ítaca.', destino: false, avisos: [] } });

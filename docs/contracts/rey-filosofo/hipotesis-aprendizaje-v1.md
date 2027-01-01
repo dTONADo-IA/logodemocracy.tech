@@ -189,3 +189,13 @@ Un módulo nuevo (historietas, «En qué se parece», matemáticas) solo necesit
 - **Verificación por ideas clave:** comprobar la reformulación también contra las ideas fuerza del documento con una regla fija (hoy decide la IA y se informa).
 - **Bloque 2 · Historietas:** subida por autores independientes (formato, ficha, licencia abierta, crédito) e integración de bibliotecas abiertas (StoryWeaver), leídas en la Academia y conectadas a esta misma evidencia.
 - **Formato como evidencia:** registrar si la persona comprende mejor con imagen o con texto.
+
+## Las tres pestañas (enero de 2027)
+
+Una pantalla con poca información y se avanza hacia el lado (`rf-pantallas.js`). Cada dato vive en una sola pestaña:
+
+- **Inicio:** qué hacer ahora (`desafio`) y qué es el Rey Filósofo.
+- **Mi perfil de aprendizaje:** quién es la persona. `retrato` (`zona.js`) resume en pocas frases y una línea por habilidad las hipótesis que no cuestionó; después, una observación a la vez con su porqué y «Esto no me representa». Toda la evidencia se puede ver y borrar.
+- **Mi progreso:** lo que ya hizo. Viajes, «Antes y ahora», la insignia más cercana y todas las demás.
+
+Los microtests ya no se ofrecen. Las respuestas guardadas siguen contando como evidencia, y sus dos insignias las ve solo quien las ganó.

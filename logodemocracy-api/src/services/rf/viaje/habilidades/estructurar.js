@@ -2,7 +2,7 @@
 (function (raiz) {
 'use strict';
 var C = typeof module !== 'undefined' && module.exports ? require('../contenido') : raiz.Contenido;
-var H = C.habilidad({ id: 'estructurar', nombre: 'Cómo entiendes para qué sirve cada parte', al: 'Al entender cómo está armado algo',
+var H = C.habilidad({ id: 'estructurar', nombre: 'Cómo entiendes para qué sirve cada parte', al: 'Al entender cómo está armado algo', entrena: 'entender para qué sirve cada parte',
   nivel: ['', 'notar qué trabajo hace una parte', 'separar cómo es una parte de lo que hace', 'elegir la prueba que muestra para qué sirve', 'deducir una parte a partir de las otras', 'armar un conjunto en que cada parte cumple su trabajo'],
   pide: ['', 'Notar el trabajo de una parte', 'Separar cómo es de lo que hace', 'Elegir la prueba que lo muestra', 'Deducir una parte desde las otras', 'Armar un conjunto que funcione'],
   noSe: 'Te vi entender cómo están armadas las cosas, en un viaje corto. No sé si te pasa lo mismo con un texto largo, ni con algo que te importa de verdad.',

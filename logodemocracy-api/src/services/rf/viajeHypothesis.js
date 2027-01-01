@@ -39,13 +39,18 @@ function rehacer(evs, num) {
 }
 
 function build(evs, util) {
-  var previo = null, porClave = {}, orden = [];
-  C.lista().forEach(function (v) {
-    var x = rehacer(evs, v.num);
-    if (!x.lista.length || !x.termino) return;
-    var l = L.leer(x.est, v, previo);
+  // Los viajes se juegan en cualquier orden: manda la fecha, no el número.
+  var porClave = {}, orden = [], leidos = [];
+  var hechos = C.lista().map(function (v) {
+    var x = rehacer(evs, v.num), ts = x.lista.map(function (ev) { return ev.t; });
+    return { v: v, x: x, ini: Math.min.apply(null, ts), fin: Math.max.apply(null, ts) };
+  }).filter(function (q) { return q.x.lista.length && q.x.termino; }).sort(function (a, b) { return a.fin - b.fin; });
+  hechos.forEach(function (q) {
+    var v = q.v, x = q.x, hab0 = (v.vuelven || []).length ? v.vuelven[0].hab : null;
+    var previo = leidos.filter(function (r) { return r.hab === hab0 && r.fin <= q.ini; }).pop();
+    var l = L.leer(x.est, v, previo ? previo.l : null);
     if (!l.listo) return;
-    previo = l;
+    leidos.push({ hab: v.habilidad, fin: q.fin, l: l });
     var t = x.lista.reduce(function (m, ev) { return ev.t > m ? ev.t : m; }, 0);
     var ids = util.uniq(x.lista.concat(x.eco ? [x.eco] : []).map(function (ev) { return ev.id; }));
     l.cartas.forEach(function (c) {
@@ -56,7 +61,7 @@ function build(evs, util) {
         key: key, tipo: 'examen', ambito: 'examen', documentId: null, grupo: c.grupo, habilidad: hab.id, habilidad_nombre: hab.nombre,
         titulo: c.titulo, afirmacion: c.texto, estado: c.firme ? 'sostenida' : 'inicial',
         porque: c.porque.concat(c.id === 'nivel' ? ['Viene de ' + l.n + ' de los ' + v.P.length + ' problemas de «' + v.titulo + '», hasta el ' + util.fecha(t) + '.'].concat(x.eco ? ['Tú dijiste ' + PALABRA[x.eco.observation.eco] + '. Lo guardamos aparte: no cambia lo que se midió.'] : []) : []),
-        nivel: c.id === 'nivel' ? l.nivel : undefined, calibra: c.id === 'confianza' ? l.calibra : undefined,
+        nivel: c.id === 'nivel' ? l.nivel : undefined, puede: c.id === 'nivel' ? l.habilidad.nivel[l.nivel] : undefined, sigue: c.id === 'nivel' ? l.habilidad.nivel[l.nivel + 1] || null : undefined, calibra: c.id === 'confianza' ? l.calibra : undefined,
         evidencia_ids: ids, _t: t
       };
     });

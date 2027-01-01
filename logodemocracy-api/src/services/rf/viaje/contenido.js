@@ -33,12 +33,12 @@ function salidas(p) {
   return out;
 }
 
-/* El orden de un viaje. Desde el segundo, vuelven dos trampas del anterior, sin aviso y justo en el borde de la persona:
+/* El orden de un viaje. Si ya terminó otro que entrena la habilidad de las trampas guardadas, vuelven dos, sin aviso y justo en su borde:
    la del nivel en que el Rey apostó y la del nivel que le sigue (o la anterior, si ya está en el último). */
 function secuencia(v, previo) {
   var lista = v.P.slice();
-  if (!v.vuelven || !v.vuelven.length) return lista;
-  var n = previo && (previo.prediccion ? previo.prediccion.n : previo.nivel) || 2, dos = n >= 5 ? [5, 4] : [n, n + 1];
+  if (!previo || !v.vuelven || !v.vuelven.length) return lista;
+  var n = previo.prediccion ? previo.prediccion.n : previo.nivel, dos = n >= 5 ? [5, 4] : [n, n + 1];
   (v.vuelvenEn || []).slice(0, 2).forEach(function (donde, i) {
     var q = v.vuelven.filter(function (p) { return p.n === dos[i]; })[0]; if (!q) return;
     var k = lista.map(function (p) { return p.id; }).indexOf(donde);
@@ -51,6 +51,8 @@ function secuencia(v, previo) {
 function validar(v) {
   var x = [], h = habilidades[v.habilidad], ids = {};
   function falta(ok, t) { if (!ok) x.push(v.id + ': ' + t); }
+  falta(h && h.entrena, 'la habilidad no dice qué entrena');
+  falta(v.prologo.every(function (x) { return !/\{recuerdo\}/.test(x.dice || '') || x.nuevo; }), 'un prólogo con {recuerdo} necesita «nuevo», para quien juega este viaje primero');
   falta(h, 'no existe la habilidad «' + v.habilidad + '»');
   ['titulo', 'portada', 'prologo', 'cierre', 'escena'].forEach(function (k) { falta(v[k], 'falta ' + k); });
   v.capitulos.forEach(function (c, i) {

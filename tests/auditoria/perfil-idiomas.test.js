@@ -70,6 +70,8 @@ function textos() {
   const { describe } = require(path.join(RF, 'evidenceRecorder')), T = new Set();
   for (const c of casos()) {
     for (const h of H.build(c).hipotesis) for (const t of [h.titulo, h.zona_nombre, h.afirmacion, ...h.porque]) if (t) T.add(t);
+    const Z = require(path.join(RF, 'zona')), R = H.build(c), r = Z.retrato(R, H.DIMENSIONS.entrada_al_contenido.indicadores), d = Z.desafio(R, Date.UTC(2030, 0, 1));
+    for (const t of [...r.frases, ...r.habilidades.flatMap(h => [h.nombre, h.estado, h.texto]), ...(d ? [d.titulo, d.texto, d.boton] : [])]) if (t) T.add(t);
     for (const e of c) T.add(describe(e));
   }
   for (const z of Object.values(H.ZONES)) T.add(z.nombre).add(z.texto);
@@ -96,4 +98,19 @@ test('los datos conservan su lugar y las listas usan la conjunción del idioma',
   const f = t('En el microtest «Brújula» (02-11-2026), en 1 de 3 preguntas elegiste entrar por ejemplos concretos, paso a paso, en orden y comparándolo con algo que ya conoces.');
   for (const x of ['2. Nov', '1', '3', ' und ']) assert.ok(f.includes(x), f);
   assert.ok(!/ejemplos|paso|Brújula/.test(f), f);
+});
+
+test('las pantallas de Inicio, perfil y progreso están en los 12 idiomas', () => {
+  const js = leer('assets/js/rey-filosofo-hipotesis.js'), de = (a, b) => js.slice(js.indexOf(a), js.indexOf(b)), zona = de('  // Todo lo que sostiene', '  // Carga, eventos');
+  const claves = new Set(['Juega a conocerte', 'Anterior', 'Siguiente', 'Pantallas', 'Tus viajes', 'Tus insignias', 'Terminado', 'Sin empezar', 'Vas en {0} de {1}', '← Todas las insignias', 'Elegir un viaje']);
+  for (const m of zona.matchAll(/>([^<>'+]*[a-záéíóúñ]{3}[^<>'+]*)</g)) claves.add(m[1].trim());
+  for (const m of zona.matchAll(/frases\('([^']+)'\)/g)) frases(m[1]).forEach(f => claves.add(f));
+  claves.delete('interpretado por el tutor (IA)');
+  assert.ok(claves.size > 30, String(claves.size));
+  for (const l of JSON.parse(leer('assets/i18n/ready.json')).ready || ['en', 'pt', 'fr', 'de', 'it', 'ru', 'ar', 'hi', 'ja', 'zh', 'sw', 'zu']) { if (l === 'es') continue; const d = dic(l); for (const k of claves) assert.ok(d[k], l + ': ' + k); }
+  assert.doesNotMatch(zona, /microtest/i);
+});
+test('el menú de Rey Filósofo lleva a elegir un viaje y no bloquea ese enlace', () => {
+  assert.match(leer('pages/rey-filosofo.html'), /<a class="pnav-item" href="\/pages\/viaje\.html">/);
+  assert.match(leer('assets/js/rey-filosofo.v1.1.0.js'), /querySelectorAll\('\.pnav-item\[data-view\]'\)/);
 });

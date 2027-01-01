@@ -3,7 +3,7 @@
 (function () {
 'use strict';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const C=Contenido,M=Motor,L=Lectura,N=M.NOMBRES,revisar=C.revisar,DIA=864e5,ESPERA=14,ARTE='/assets/images/viaje/',API='/api/reyfilosofo/aprendizaje/viaje',QUE=((document.currentScript||{}).src||'').split('?')[1]||'1';
+const C=Contenido,M=Motor,L=Lectura,N=M.NOMBRES,revisar=C.revisar,DIA=864e5,ARTE='/assets/images/viaje/',API='/api/reyfilosofo/aprendizaje/viaje',QUE=((document.currentScript||{}).src||'').split('?')[1]||'1';
 /* V: el viaje en juego. CAPS, P y H: sus capítulos, su secuencia de problemas y la habilidad que entrena. previo: la lectura del viaje anterior. S: lo que lleva la persona. */
 let V,CAPS,P,H,previo=null,S=null;
 /* ——— Escena: 895 × 1120 unidades, como las ilustraciones ——— */
@@ -37,7 +37,6 @@ function visita(c,estado){const v=$('#visita'),I=c==null?null:CAPS[c].img,x=I&&I
 const clave=v=>v.num===1?'ld_ulises_v1':'ld-viaje:'+v.id;
 const guarda=()=>{try{localStorage.setItem(clave(V),JSON.stringify(S))}catch(e){}};
 const lee=v=>{try{const s=JSON.parse(localStorage.getItem(clave(v)));return s&&s.v===1&&s.est?s:null}catch(e){return null}};
-const admin=(()=>{try{return JSON.parse(localStorage.getItem('platform_user')).role==='admin'}catch(e){return false}})();
 /* Minutos seguidos de juego: una pausa de más de 20 minutos empieza otra sesión. */
 function pulso(){const t=Date.now();if(!S.ult||t-S.ult>20*6e4){S.ses=t;S.sesiones=(S.sesiones||0)+1}S.ult=t;return (t-S.ses)/6e4}
 const hechos=c=>S?P.filter(p=>p.c===c).map(p=>S.est.hechos.some(h=>h.id===p.id)?'h':S.est.saltos.some(h=>h.id===p.id)?'s':''):[];
@@ -46,12 +45,13 @@ const van=()=>S.est.hechos.length+S.est.saltos.length;
 const costo=c=>S.est.hechos.filter(h=>!h.ok&&P.some(p=>p.id===h.id&&p.c===c)).length>=3;
 function ambiente(c,mal){const k=hechos(c).filter(Boolean).length;luz(Math.min(1,.2+.05*c+k*.15));avisos(Math.max(0,5-c-k)+(mal?2:0))}
 /* ——— Qué viaje toca ——— */
-function toma(v,ant){V=v;CAPS=v.capitulos;H=C.habilidades[v.habilidad];previo=ant;S=lee(v);P=C.secuencia(v,ant)}
-function lecturaDe(k){if(k<0)return null;const v=C.lista()[k],s=lee(v);if(!s||!s.fin)return null;const l=L.leer(s.est,v,lecturaDe(k-1));return l.listo?l:null}
-const siguiente=()=>C.lista()[C.lista().indexOf(V)+1]||null,abreEl=()=>S.fin+ESPERA*DIA;
-function decide(){const T=C.lista(),pide=admin&&new URLSearchParams(location.search).get('viaje');let k=T.findIndex(v=>v.id===pide);
- if(k<0){k=0;T.forEach((v,i)=>{if(lee(v))k=i})}
- toma(T[k],lecturaDe(k-1));escena()}
+/* Cada viaje se puede jugar en cualquier orden. Si la persona ya terminó uno de la habilidad cuyas trampas pueden volver, vuelven dos; si no, no. */
+const estadoDe=v=>V===v?S:lee(v);
+function anterior(v){const q=(v.vuelven||[])[0],mio=estadoDe(v);if(!q)return null;
+ const u=C.lista().filter(x=>x!==v&&x.habilidad===q.hab).map(x=>({v:x,s:estadoDe(x)})).filter(x=>x.s&&x.s.fin&&(!mio||x.s.fin<=mio.inicio)).sort((a,b)=>b.s.fin-a.s.fin)[0];
+ if(!u)return null;const l=L.leer(u.s.est,u.v,null);return l.listo?l:null}
+function toma(v){V=null;S=lee(v);const a=anterior(v);V=v;CAPS=v.capitulos;H=C.habilidades[v.habilidad];previo=a;P=C.secuencia(v,a);
+ if(S&&S.act&&!P.some(p=>p.id===S.act.id))S.act=null}
 /* ——— Pantallas ——— */
 const clase=c=>{$('#todo').className='vj '+(c||'');encuadre()};
 function pinta(h,c){clase(c);const p=$('#pan');p.innerHTML=h;scrollTo(0,c?$('#todo').offsetTop:0);p.focus({preventScroll:true})}
@@ -61,14 +61,22 @@ const paso=(h,b,f,c)=>{pinta(h+`<button class="sigue" id="ok">${b}</button>`,c);
 const barra=(c,act)=>{const x=hechos(c),i=P.filter(p=>p.c===c).findIndex(p=>p.id===act);return `<div class="barra"><span><b>${CAPS[c].t}</b>, capítulo ${c+1} de ${CAPS.length}</span><span class="pasos" role="img" aria-label="${x.filter(Boolean).length} de ${x.length} problemas">${x.map((h,k)=>`<i class="${k===i?'a':h}"></i>`).join('')}</span><button id="bit">Bitácora</button></div>`};
 const fecha=t=>new Date(t).toLocaleDateString('es',{day:'numeric',month:'long'});
 
-function portada(){rey(false);visita(null);itaca(0);luz(.1);avisos(V.portada.avisos);
- paso(`<h1>${V.titulo}</h1><p class="narra">${V.portada.narra}</p><p class="nota">${V.portada.dura} Juégalos hoy o de a poco: tu viaje se guarda solo. Lo que respondas le sirve al Rey Filósofo para conocer cómo aprendes, y lo puedes borrar cuando quieras.</p>`,'Empezar',quien)}
+/* Elegir viaje: uno por pantalla, hacia el lado. Se abre en el que está a medias o, si no hay, en el primero sin jugar. */
+function elige(i){const T=C.lista(),n=T.length;
+ if(i==null){const pide=new URLSearchParams(location.search).get('viaje'),e=T.map(lee);i=T.findIndex(v=>v.id===pide);
+  if(i<0){let m=-1;e.forEach((s,k)=>{if(s&&!s.fin&&(m<0||(s.ult||0)>(e[m].ult||0)))m=k});i=m>=0?m:Math.max(0,e.findIndex(s=>!s))}}
+ enPortada=true;toma(T[i]);escena();rey(false);itaca(0);luz(.55);avisos(0);visita(V.cara||0,'aqui');
+ const est=!S?'':S.fin?'Terminado':`Vas en ${van()} de ${P.length}`;
+ pinta(`<div class="barra"><span>${n>1?`Viaje ${i+1} de ${n}`:'Viaje'}</span><span class="pasos" aria-hidden="true">${T.map((_,k)=>`<i class="${k===i?'a':''}"></i>`).join('')}</span>${est?`<b class="est">${est}</b>`:''}</div><h1>${V.titulo}</h1><p class="narra">${V.portada.narra}</p><p class="nota">Se trata de ${H.entrena}. ${V.portada.dura}</p>
+ <button class="sigue" id="ok">${!S?'Jugar este viaje':S.fin?'Ver lo que pasó':'Seguir este viaje'}</button>${n>1?`<div class="dos"><button id="an">Anterior</button><button id="si">Siguiente</button></div>`:''}`,'elige');
+ const ve=d=>elige((i+d+n)%n);al('#ok',()=>{enPortada=false;S?abre():quien()});al('#an',()=>ve(-1));al('#si',()=>ve(1));
+ let x0=null;const t=$('#todo');t.ontouchstart=e=>{x0=e.touches[0].clientX};t.ontouchend=e=>{if(x0==null||!t.classList.contains('elige'))return;const d=e.changedTouches[0].clientX-x0;x0=null;if(Math.abs(d)>70&&n>1)ve(d<0?1:-1)}}
 function quien(){const ant=C.lista().map(lee).filter(Boolean).pop();
- pinta(`<h2>${V.quien.t}</h2><label>Tu nombre, si quieres<input id="nom" maxlength="24" autocomplete="off" enterkeyhint="done" value="${esc(ant&&ant.nombre||'')}"></label><button class="sigue" id="ok">${V.quien.boton}</button>`);
+ pinta(`<h2>${V.quien.t}</h2><label>Tu nombre, si quieres<input id="nom" maxlength="24" autocomplete="off" enterkeyhint="done" value="${esc(ant&&ant.nombre||'')}"></label><p class="nota">Juégalo hoy o de a poco: se guarda solo. Lo que respondas le sirve al Rey Filósofo para conocer cómo aprendes, y lo puedes borrar cuando quieras.</p><button class="sigue" id="ok">${V.quien.boton}</button>`);
  al('#ok',()=>{S={v:1,viaje:V.num,nombre:$('#nom').value.trim(),est:M.crear(4),caps:[],act:null,inicio:Date.now()};pulso();guarda();prologo(0)})}
 function prologo(i){const x=V.prologo[i];if(!x)return sigue();if(x.luz!=null)luz(x.luz);if(x.avisos!=null)avisos(x.avisos);rey(!!x.rey);
- const k=C.lista().indexOf(V),ant=k>0?lee(C.lista()[k-1]):null,pon=t=>t.replace('{nombre}',S.nombre?esc(S.nombre)+'. ':'').replace('{recuerdo}',()=>esc(L.recuerdo(ant&&ant.est,C.lista()[k-1])));
- paso((x.dice?dice(pon(x.dice)):'')+(x.narra?`<p class="narra">${x.narra}</p>`:''),x.boton,()=>prologo(i+1))}
+ const u=C.lista().filter(v=>v!==V).map(v=>({v,s:lee(v)})).filter(q=>q.s&&q.s.est.hechos.length).sort((a,b)=>(b.s.ult||0)-(a.s.ult||0))[0],pon=t=>t.replace('{nombre}',S.nombre?esc(S.nombre)+'. ':'').replace('{recuerdo}',()=>u?esc(L.recuerdo(u.s.est,u.v)):''),habla=!u&&x.nuevo||x.dice;
+ paso((habla?dice(pon(habla)):'')+(x.narra?`<p class="narra">${x.narra}</p>`:''),x.boton,()=>prologo(i+1))}
 /* Decide qué toca ahora. */
 function sigue(){if(S.fin)return cerrado();const p=S.act?P.find(x=>x.id===S.act.id):M.elegir(S.est,P);if(!p)return final();
  if(!S.caps.includes(p.c))return entrada(p.c);problema(p)}
@@ -123,7 +131,7 @@ function salida(c){const K=CAPS[c],ult=c===CAPS.length-1;luz(1);avisos(0);rey(fa
  paso(`<h2>${K.t}: capítulo completo</h2><p class="narra">${costo(c)?K.finMal:K.fin}</p><p class="nota">En el mito: ${eco}</p>`,K.dato?'Seguir':'Escuchar al Rey',()=>dato(K,()=>{rey(true);
   if(ult)return final();
   pinta(`${dice(K.entre)}<button class="sigue" id="ok">Seguir a «${CAPS[c+1].t}»</button><button id="pausa">Parar aquí por hoy</button>`);
-  al('#ok',sigue);al('#pausa',()=>{rey(false);pinta('<h2>Buen lugar para parar.</h2><p class="narra">Tu viaje quedó guardado. Cuando vuelvas, todo estará donde lo dejaste.</p><p class="nota">Ya puedes cerrar esta página.</p><button id="ok">Seguir jugando</button>');al('#ok',sigue)})}))}
+  al('#ok',sigue);al('#pausa',()=>{rey(false);pinta('<h2>Buen lugar para parar.</h2><p class="narra">Tu viaje quedó guardado. Cuando vuelvas, todo estará donde lo dejaste.</p><p class="nota">Ya puedes cerrar esta página.</p><button class="sigue" id="ok">Seguir jugando</button><button id="todos">Ver todos los viajes</button>');al('#ok',sigue);al('#todos',()=>elige(C.lista().indexOf(V)))})}))}
 /* Un dato de la vida real que conversa con el capítulo. Es opcional y no se evalúa. */
 function dato(K,f){if(!K.dato)return f();paso(`<div class="caja dato"><p class="quien">Esto pasó de verdad</p><h2>${K.dato.t}</h2>${K.dato.p.map(t=>`<p>${t}</p>`).join('')}</div>`,'Escuchar al Rey',f,'lectura')}
 /* La hipótesis completa, en cuatro pantallas que avanzan hacia el lado. */
@@ -138,10 +146,10 @@ function final(k){k=k||0;if(!S.fin){S.fin=Date.now();guarda()}rey(true);luz(1);a
  pinta(`<div class="barra"><span>Mi hipótesis sobre ti, ${k+1} de 4</span><span class="pasos" aria-hidden="true">${PARTES.map((_,i)=>`<i class="${i===k?'a':i<k?'h':''}"></i>`).join('')}</span></div><h1>${g[1]}</h1>${c}<div class="dos">${k?'<button id="an">Atrás</button>':''}<button class="sigue" id="ok">${k<3?'Seguir':'Cerrar el viaje'}</button></div>`,'lectura');
  $$('#re button').forEach((b,i)=>{b.setAttribute('aria-pressed',S.eco===i);b.disabled=S.eco!=null;b.onclick=()=>{S.eco=i;manda({tipo:'palabra',eco:i});guarda();$$('#re button').forEach((x,q)=>{x.setAttribute('aria-pressed',q===i);x.disabled=true});$('#rr').textContent=i?'Lo anoté aparte. No cambia lo que medí: la diferencia entre lo que ves tú y lo que vi yo es justo lo que pondremos a prueba en el próximo viaje.':'Lo anoté. Partiremos de aquí la próxima vez.'}});
  al('#an',()=>final(k-1));al('#ok',()=>k<3?final(k+1):cerrado())}
-function cerrado(){rey(false);luz(1);avisos(0);visita(CAPS.length-1,'aqui');const q=siguiente(),ya=q&&Date.now()>=abreEl();
- pinta(`<h1>Este viaje terminó.</h1><p class="narra">${V.cierre.narra}</p><p>${V.cierre.misterio}</p><p class="nota">${!q?'El próximo viaje todavía se está construyendo.':ya?'Ya pasaron las dos semanas. Te espera otra historia.':`Tu próximo viaje se llama «${q.titulo}» y se abre el ${fecha(abreEl())}. Ese tiempo sirve para que la próxima medición hable de ti y no de tu memoria.`}</p>
- ${ya||(q&&admin)?`<button class="sigue" id="otro">Empezar «${q.titulo}»${ya?'':' (solo administración)'}</button>`:''}<button id="ok">Volver a ver mi hipótesis</button><button id="bit">Abrir mi bitácora</button><a class="boton" href="/pages/rey-filosofo.html">Ver mi perfil en el Rey Filósofo</a>`);
- al('#otro',()=>{const l=lectura();toma(q,l.listo?l:null);escena();S?abre():portada()});al('#ok',()=>final(0));al('#bit',()=>bitacora())}
+function cerrado(){rey(false);luz(1);avisos(0);visita(CAPS.length-1,'aqui');const queda=C.lista().some(v=>v!==V&&!(lee(v)||{}).fin);
+ pinta(`<h1>Este viaje terminó.</h1><p class="narra">${V.cierre.narra}</p><p>${V.cierre.misterio}</p><p class="nota">${queda?'Te esperan otras historias, en el orden que quieras.':'Jugaste todos los viajes que existen por ahora. Vendrán más.'}</p>
+ <button class="sigue" id="otro">${queda?'Elegir otro viaje':'Ver todos los viajes'}</button><button id="ok">Volver a ver mi hipótesis</button><button id="bit">Abrir mi bitácora</button><a class="boton" href="/pages/rey-filosofo.html#perfil-aprendizaje">Ver mi perfil</a>`);
+ al('#otro',()=>{history.replaceState(null,'',location.pathname);const T=C.lista(),k=T.findIndex(v=>v!==V&&!(lee(v)||{}).fin);elige(k<0?T.indexOf(V):k)});al('#ok',()=>final(0));al('#bit',()=>bitacora())}
 /* ——— Bitácora ——— */
 const pun=c=>`<i class="pun ${c}" role="img" aria-label="${c==='t'?'sin ayuda':c==='m'?'con ayuda':'viste la salida'}"></i>`;
 function bitacora(){const l=lectura(),r=l.resumen;rey(false);
@@ -154,27 +162,28 @@ function bitacora(){const l=lectura(),r=l.resumen;rey(false);
 const ID=()=>window.LDIdentityProvider||{},quienEs=()=>{try{return{s:ID().getSessionId&&ID().getSessionId(),t:ID().getToken&&ID().getToken()}}catch(e){return{}}};
 let enviando=null;
 function manda(x){(S.cola=S.cola||[]).push({viaje:V.num,...x});guarda();vacia()}
-/* En orden y de a una. Solo se descarta lo que el servidor rechaza (400); si falla la red, se reintenta después. */
-function vacia(){if(enviando||!S||!S.cola||!S.cola.length)return enviando||Promise.resolve();const de=S,x=S.cola[0],{s,t}=quienEs(),K={'Content-Type':'application/json'};if(t)K.Authorization='Bearer '+t;
- return enviando=fetch(API,{method:'POST',headers:K,body:JSON.stringify(s?{...x,sessionId:s}:x),keepalive:true}).then(r=>{if(!r.ok&&r.status!==400)throw 0;de.cola.shift();if(S===de)guarda();enviando=null;return vacia()}).catch(()=>{enviando=null})}
+/* En orden y de a una, de cualquier viaje. Solo se descarta lo que el servidor rechaza (400); si falla la red, se reintenta después. */
+const cola=()=>{for(const v of C.lista()){const s=estadoDe(v);if(s&&s.cola&&s.cola.length)return {v,s}}return null};
+function vacia(){if(enviando)return enviando;const q=cola();if(!q)return Promise.resolve();const {s,t}=quienEs(),K={'Content-Type':'application/json'};if(t)K.Authorization='Bearer '+t;
+ return enviando=fetch(API,{method:'POST',headers:K,body:JSON.stringify(s?{viaje:q.v.num,...q.s.cola[0],sessionId:s}:{viaje:q.v.num,...q.s.cola[0]}),keepalive:true}).then(r=>{if(!r.ok&&r.status!==400)throw 0;const e=estadoDe(q.v);if(e&&e.cola){e.cola.shift();try{localStorage.setItem(clave(q.v),JSON.stringify(e))}catch(x){}}enviando=null;return vacia()}).catch(()=>{enviando=null})}
 addEventListener('online',vacia);
 /* Rehace un viaje desde lo guardado en el perfil: sirve para seguir en otro equipo. */
 function rehace(v,d,nombre){let est=M.crear(4);const cap={};d.hechos.forEach(o=>{const p=C.problema(v,o.id);if(!p)return;if(p.c!=null)cap[p.c]=1;
   est=o.salto?M.saltar(est,p):M.registrar(est,{id:p.id,n:p.n,ok:o.ok,pri:o.primera,pistas:o.pistas,tot:o.pistasTot,forma:o.forma,aparte:C.habDe(v,p)!==v.habilidad,apuesta:o.apuesta,okFinal:o.okFinal,intentos:o.intentos,seg:o.seg,min:o.min})});
  const ult=Date.parse(d.ultimo)||Date.now(),fin=d.hechos.some(o=>o.id===v.P[v.P.length-1].id);
  return {v:1,viaje:v.num,nombre,est,caps:Object.keys(cap).map(Number),act:null,inicio:Date.parse(d.inicio)||ult,ult,cola:[],...(d.eco==null?{}:{eco:d.eco}),...(fin?{fin:ult}:{})}}
-async function trae(){await vacia();if(S&&S.cola&&S.cola.length)return;const {s,t}=quienEs();
+async function trae(){await vacia();if(cola())return;const {s,t}=quienEs();
  try{const r=await fetch(API+(s?'?sessionId='+encodeURIComponent(s):''),{headers:t?{Authorization:'Bearer '+t}:{}});if(!r.ok)return;const d=await r.json();
   /* Solo si en otro equipo se avanzó más, y mientras la persona no haya empezado a jugar aquí. */
   if(!enPortada||!Array.isArray(d.viajes))return;let nuevo=false;const nombre=S&&S.nombre||'';
   d.viajes.forEach(x=>{const v=C.viaje(x.viaje),mio=v&&lee(v);if(!v||x.hechos.length<=(mio?mio.est.hechos.length+mio.est.saltos.length:0))return;try{localStorage.setItem(clave(v),JSON.stringify(rehace(v,x,mio?mio.nombre:nombre)));nuevo=true}catch(e){}});
-  if(nuevo){decide();abre()}}catch(e){}}
+  if(nuevo&&enPortada)elige(C.lista().indexOf(V))}catch(e){}}
 /* ——— Al abrir ——— */
 let enPortada=true;
-function abre(){if(!S)return portada();if(S.fin)return cerrado();const v=Date.now()-(S.ult||S.inicio)>30*DIA;ambiente(Math.min(CAPS.length-1,Math.max(0,...S.caps)));
- pinta(`<h1>${S.nombre?esc(S.nombre)+', «':'«'}${V.titulo}» sigue donde lo dejaste.</h1><p class="narra">Llevas ${van()} de ${P.length} problemas.</p>${v?'<p class="nota">Pasó más de un mes. Tus primeras respuestas hablan de otro momento.</p>':''}<button class="sigue" id="ok">Seguir el viaje</button><button id="bit">Abrir mi bitácora</button>`);al('#ok',()=>{pulso();guarda();S.caps.length?sigue():prologo(0)});al('#bit',()=>bitacora())}
+function abre(){if(!S)return quien();if(S.fin)return cerrado();const v=Date.now()-(S.ult||S.inicio)>30*DIA;ambiente(Math.min(CAPS.length-1,Math.max(0,...S.caps)));
+ pinta(`<h1>${S.nombre?esc(S.nombre)+', «':'«'}${V.titulo}» sigue donde lo dejaste.</h1><p class="narra">Llevas ${van()} de ${P.length} problemas.</p>${v?'<p class="nota">Pasó más de un mes. Tus primeras respuestas hablan de otro momento.</p>':''}<button class="sigue" id="ok">Seguir el viaje</button><button id="bit">Abrir mi bitácora</button><button id="todos">Ver todos los viajes</button>`);al('#todos',()=>elige(C.lista().indexOf(V)));al('#ok',()=>{pulso();guarda();S.caps.length?sigue():prologo(0)});al('#bit',()=>bitacora())}
 /* Los viajes se cargan desde su lista: sumar uno no toca este archivo. */
 const carga=f=>new Promise((si,no)=>{const e=document.createElement('script');e.src='/assets/js/viaje/'+f+'.js?'+QUE;e.onload=si;e.onerror=no;document.head.appendChild(e)});
-Promise.all(ViajesLista.habilidades.map(h=>carga('habilidades/'+h)).concat(ViajesLista.viajes.map(v=>carga('viajes/'+v)))).then(()=>{decide();abre();$('#pan').addEventListener('click',e=>{if(e.target.closest('button'))enPortada=false},true);trae()})
+Promise.all(ViajesLista.habilidades.map(h=>carga('habilidades/'+h)).concat(ViajesLista.viajes.map(v=>carga('viajes/'+v)))).then(()=>{elige();trae()})
  .catch(()=>{$('#pan').innerHTML='<h1>No se pudo cargar el viaje</h1><p class="narra">Revisa tu conexión y vuelve a abrir la página. Lo que llevabas está guardado.</p>'});
 })();

@@ -32,7 +32,7 @@ exports.getHypothesis = async (req, res, next) => {
     const owner = await requireOwner(req, res);
     if (!owner) return;
     const result = await recorder.hypothesisFor(owner);
-    res.json(Object.assign({ ok: true, zonas: hypothesisEngine.ZONES, desafio: zona.desafio(result, Date.now()) }, result));
+    res.json(Object.assign({ ok: true, zonas: hypothesisEngine.ZONES, desafio: zona.desafio(result, Date.now()), retrato: zona.retrato(result, hypothesisEngine.DIMENSIONS.entrada_al_contenido.indicadores) }, result));
   } catch (error) {
     next(error);
   }
@@ -82,7 +82,7 @@ exports.contest = async (req, res, next) => {
     });
 
     const result = await recorder.hypothesisFor(owner);
-    res.json(Object.assign({ ok: true, zonas: hypothesisEngine.ZONES, desafio: zona.desafio(result, Date.now()) }, result));
+    res.json(Object.assign({ ok: true, zonas: hypothesisEngine.ZONES, desafio: zona.desafio(result, Date.now()), retrato: zona.retrato(result, hypothesisEngine.DIMENSIONS.entrada_al_contenido.indicadores) }, result));
   } catch (error) {
     next(error);
   }
@@ -104,7 +104,7 @@ exports.withdrawContest = async (req, res, next) => {
     });
 
     const result = await recorder.hypothesisFor(owner);
-    res.json(Object.assign({ ok: true, zonas: hypothesisEngine.ZONES, desafio: zona.desafio(result, Date.now()) }, result));
+    res.json(Object.assign({ ok: true, zonas: hypothesisEngine.ZONES, desafio: zona.desafio(result, Date.now()), retrato: zona.retrato(result, hypothesisEngine.DIMENSIONS.entrada_al_contenido.indicadores) }, result));
   } catch (error) {
     next(error);
   }
@@ -337,7 +337,11 @@ exports.getViaje = async (req, res, next) => {
         inicio: v.lista.length ? v.lista[0].createdAt : null, ultimo: v.lista.length ? v.lista[v.lista.length - 1].createdAt : null };
     };
     res.set('Cache-Control', 'no-store');
-    res.json(Object.assign({ ok: true, viajes: VIAJES.lista().map(function (v) { return de(v.num); }).filter(function (x) { return x.hechos.length; }) }, de(1)));
+    const catalogo = VIAJES.lista().map(function (v) {
+      const r = viajeHypothesis.rehacer(suyos, v.num), P = VIAJES.secuencia(v, null).map(function (p) { return p.id; });
+      return { id: v.id, titulo: v.titulo, total: P.length, hechos: r.lista.filter(function (e) { return P.indexOf(e.observation.id) >= 0; }).length, terminado: !!r.termino };
+    });
+    res.json(Object.assign({ ok: true, catalogo: catalogo, viajes: VIAJES.lista().map(function (v) { return de(v.num); }).filter(function (x) { return x.hechos.length; }) }, de(1)));
   } catch (error) {
     next(error);
   }

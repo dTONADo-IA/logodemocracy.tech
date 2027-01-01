@@ -2,7 +2,7 @@
 (function (raiz) {
 'use strict';
 var C = typeof module !== 'undefined' && module.exports ? require('../contenido') : raiz.Contenido;
-var H = C.habilidad({ id: 'examinar', nombre: 'Cómo examinas las ideas', al: 'Al examinar lo que otros dan por hecho',
+var H = C.habilidad({ id: 'examinar', nombre: 'Cómo examinas las ideas', al: 'Al examinar lo que otros dan por hecho', entrena: 'mirar debajo de lo que te dicen',
   nivel: ['', 'notar cuándo alguien da algo por supuesto', 'separar lo que sabes de lo que supones', 'elegir la pregunta que distingue dos explicaciones', 'ver qué cosas no pueden ser ciertas a la vez', 'armar un plan que cumple todas las condiciones'],
   pide: ['', 'Notar una suposición', 'Separar lo que sabes de lo que supones', 'Elegir la prueba que distingue', 'Ver qué no puede ser cierto a la vez', 'Crear un plan que cumpla todo'],
   noSe: 'Solo te vi examinar ideas ajenas, y en un solo viaje. No sé cómo aprendes otras cosas, ni cómo te va cuando el tema te importa de verdad.',

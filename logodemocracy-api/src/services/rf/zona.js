@@ -77,6 +77,33 @@ function desafio(r, ahora) {
   return lista[0];
 }
 
+/**
+ * El retrato de la persona para su perfil: pocas frases y una línea por habilidad. Solo resume hipótesis que ya existen
+ * y que ella no cuestionó; no agrega nada. indicadores: cómo se nombra cada forma de entrar a un contenido.
+ */
+var ZONA_LEER = { autonomia: ['Por tu cuenta', 'Explicas las ideas de un texto sin ayuda.'], zdp: ['Con un poco de ayuda', 'Explicas las ideas de un texto con una pista o un ejemplo.'],
+  apoyo_alto: ['Con bastante ayuda', 'Explicas las ideas de un texto después de una explicación completa.'], fuera_de_alcance: ['Con bastante ayuda', 'Los textos que elegiste todavía te cuestan. Prueba con uno más corto.'] };
+function retrato(r, indicadores) {
+  var de = function (k) { var h = buscar(r, k); return usable(h) ? h : null; };
+  var ex = de('examinar:nivel'), es = de('estructurar:nivel'), co = de('zdp:comparacion'), ma = de('zdp:matematica'), le = de('zdp:lectura'), fo = de('forma:entrada_al_contenido'), cf = de('examinar:confianza');
+  var nivel = function (h) { return h && h.puede ? { estado: 'Nivel ' + h.nivel + ' de 5', texto: 'Ya puedes ' + h.puede + '.' } : null; };
+  var habilidades = [
+    Object.assign({ id: 'examinar', nombre: 'Examinar ideas', enlace: '/pages/viaje.html?viaje=ulises' }, nivel(ex)),
+    Object.assign({ id: 'estructurar', nombre: 'Ver cómo está armado algo', enlace: '/pages/viaje.html?viaje=telar' }, nivel(es)),
+    Object.assign({ id: 'leer', nombre: 'Leer y comprender', enlace: '/pages/archive-template.html' }, le ? { estado: ZONA_LEER[le.zona][0], texto: ZONA_LEER[le.zona][1] } : null),
+    Object.assign({ id: 'comparar', nombre: 'Comparar', enlace: '/pages/en-que-se-parece.html' }, co && co.nivel_solo ? { estado: 'Nivel ' + co.nivel_solo + ' de 3', texto: 'Por tu cuenta llegas a ' + COMPARAR[co.nivel_solo] + '.' } : null),
+    Object.assign({ id: 'matematica', nombre: 'Razonar con números', enlace: '/pages/principia.html' }, ma ? ma.capitulo ? { estado: 'Con un poco de ayuda', texto: 'Estás aprendiendo «' + ma.capitulo_titulo + '».' } : { estado: 'Por tu cuenta', texto: 'Resuelves toda la ruta de Principia.' } : null)];
+  var frases = [], h = [ex, es].filter(function (x) { return x && x.puede; }).sort(function (a, b) { return dia(b) - dia(a); })[0];
+  if (h) { frases.push('Ya puedes ' + h.puede + '.'); if (h.sigue) frases.push('Ahora estás aprendiendo a ' + h.sigue + '.'); }
+  else if (le) frases.push(ZONA_LEER[le.zona][1]);
+  else if (co && co.nivel_solo) frases.push('Al comparar, por tu cuenta llegas a ' + COMPARAR[co.nivel_solo] + '.');
+  else if (ma && ma.capitulo) frases.push('Lo que está justo a tu alcance es «' + ma.capitulo_titulo + '».');
+  if (fo) { var k = (fo.alternativa && fo.alternativa[0]) || fo.indicadores[0]; if (indicadores && indicadores[k]) frases.push('Entras mejor a un tema ' + indicadores[k] + '.'); }
+  if (cf && frases.length < 4 && cf.calibra === 'confiado') frases.push('A veces la seguridad te llega antes que la prueba.');
+  if (cf && frases.length < 4 && cf.calibra === 'modesto') frases.push('Sabes más de lo que crees.');
+  return { frases: frases, habilidades: habilidades };
+}
+
 /** Lo que cada módulo le dice a la IA. Un solo texto para toda la plataforma. */
 var PRINCIPIO = 'AUTONOMÍA (principio de toda la plataforma): tu éxito es que la persona te necesite menos. Responde lo que pregunta; cuando se trate de algo que puede resolver, da la menor ayuda que la haga avanzar y deja para ella el paso que ya puede dar. Si pide más ayuda, dásela sin reparos. Nunca la hagas sentir examinada.';
 
@@ -97,4 +124,4 @@ function indicacionComparar(z) {
     (z.apoyo && z.apoyo > z.solo ? 'con apoyo ya lo logró, así que dale solo una pista y déjala darlo.' : 'todavía no lo logra ni con apoyo, así que muéstrale un ejemplo de otro tema y pídele que lo intente con el suyo.');
 }
 
-module.exports = { partida: partida, leer: leer, desafio: desafio, matematica: matematica, comparar: comparar, indicacionComparar: indicacionComparar, enlaceLectura: enlaceLectura, PRINCIPIO: PRINCIPIO, DIAS_PARA_RETOMAR: DIAS_PARA_RETOMAR };
+module.exports = { partida: partida, leer: leer, desafio: desafio, retrato: retrato, matematica: matematica, comparar: comparar, indicacionComparar: indicacionComparar, enlaceLectura: enlaceLectura, PRINCIPIO: PRINCIPIO, DIAS_PARA_RETOMAR: DIAS_PARA_RETOMAR };

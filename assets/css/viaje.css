@@ -58,3 +58,7 @@ body{margin:0;background:var(--ld-bg);color:var(--ld-text);font:400 17px/1.55 va
 #obj{animation:vj-fl 7s ease-in-out infinite alternate}@keyframes vj-fl{from{transform:translateY(-10px)}to{transform:translateY(10px)}}
 @media(min-width:900px){.vj{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(430px,1fr)}.vj #esc{height:100dvh!important;position:sticky;top:0}#pan{align-self:center;width:100%;padding:44px}}
 @media(prefers-reduced-motion:reduce){.vj *{animation:none!important;transition:none!important}}
+
+/* Elegir viaje: dos botones a la par para ir hacia el lado. */
+.vj .dos{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#pan a.boton{text-align:start}
