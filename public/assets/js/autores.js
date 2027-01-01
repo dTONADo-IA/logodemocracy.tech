@@ -34,7 +34,7 @@
     $('auDen').onsubmit = function (e) {
       e.preventDefault(); var b = this.querySelector('button'); b.disabled = true; $('auMsg').textContent = 'Enviando…';
       pedir('/denuncias', 'POST', { libro: id, motivo: $('auMot').value, texto: $('auTxt').value, contacto: $('auCon').value }).then(function (j) {
-        caja.innerHTML = '<h1>Gracias por avisar</h1><p>' + (j.oculta ? 'Ocultamos el libro mientras una persona del equipo lo revisa.' : 'Una persona del equipo lo va a revisar.') + '</p><p><a class="ct-btn" href="/pages/archive-template.html#espacio=libros">Volver a la Biblioteca digital</a></p>';
+        caja.innerHTML = '<h1>Gracias por avisar</h1><p>' + (j.oculta ? 'Ocultamos el libro mientras una persona del equipo lo revisa.' : 'Una persona del equipo lo va a revisar.') + '</p><p><a class="ct-btn" href="/pages/archive-template.html#espacio=independientes">Volver a los libros independientes</a></p>';
       }).catch(function (x) { b.disabled = false; $('auMsg').textContent = x.message; });
     };
   }
@@ -45,7 +45,7 @@
     '<h2>Cómo se revisa</h2><p>Un programa recorre el libro completo y una inteligencia artificial lee algunos trozos y mira la portada. Si todo está bien, se publica en minutos. Si hay dudas, decide una persona. Esos trozos se envían al servicio de IA que usamos (Groq).</p>' +
     '<h2>Tus derechos</h2><p>El libro sigue siendo tuyo. Solo nos autorizas a mostrarlo gratis en LogoDemocracy, y puedes retirarlo cuando quieras. Se lee aquí mismo; no se descarga el archivo.</p>';
   function inicio() {
-    caja.innerHTML = '<h1>Publica tu libro</h1><p>Compártelo gratis en la Biblioteca digital, abierta a todo el mundo. Se lee bien en el teléfono y, si quieres, cada persona puede conversarlo con el Rey Filósofo.</p>' +
+    caja.innerHTML = '<h1>Publica tu libro</h1><p>Compártelo gratis en los Libros independientes de la Academia, abiertos a todo el mundo. Se lee bien en el teléfono y, si quieres, cada persona puede conversarlo con el Rey Filósofo.</p>' +
       (token ? '<div id="auMios"></div><div id="auForm"></div>' : '<p><a class="ct-btn" href="/pages/rey-filosofo.html#usuario">Entrar o crear mi cuenta</a></p><p class="ct-ayuda">Necesitas una cuenta gratuita. Después vuelve a esta página.</p>') + REGLAS;
     if (token) { formulario(); cargar(); }
   }

@@ -1,10 +1,11 @@
 /* LogoDemocracy · Academia: la casa de la lectura
- * Cuatro espacios:
+ * Cinco espacios:
  *   1. Lecturas de 5 minutos  (la biblioteca de siempre: árbol a la izquierda + documento)
  *   2. Crear mis documentos   (cursos de cinco documentos hechos a tu medida)
  *   3. Biblioteca digital     (libros completos de bibliotecas abiertas, con lector propio)
- *   4. Leer con tus hijos     (cuentos ilustrados con licencia abierta)
- * El espacio se recuerda en la dirección: #espacio=crear | libros | ninos
+ *   4. Libros independientes  (los que publicaron sus propios autores; aquí también se sube uno)
+ *   5. Leer con tus hijos     (cuentos ilustrados con licencia abierta)
+ * El espacio se recuerda en la dirección: #espacio=crear | libros | independientes | ninos
  */
 (function () {
   'use strict';
@@ -13,6 +14,7 @@
     { id: 'lecturas', titulo: 'Lecturas de 5 minutos', corto: '5 minutos' },
     { id: 'crear', titulo: 'Crear mis documentos', corto: 'Crear' },
     { id: 'libros', titulo: 'Biblioteca digital', corto: 'Biblioteca' },
+    { id: 'independientes', titulo: 'Libros independientes', corto: 'Independientes', modulo: 'autores' },
     { id: 'ninos', titulo: 'Leer con tus hijos', corto: 'Con tus hijos' }
   ];
   var main, nav, caja, actual = null, sub = 'cursos';
@@ -69,6 +71,11 @@
         caja.innerHTML = encabezado('Biblioteca digital', '') + '<div id="ac-libros"></div>';
         if (window.ReyFilosofoLecturas) window.ReyFilosofoLecturas.mount(q('#ac-libros'), { estantes: ['seguir', 'libros'] });
       }
+      if (id === 'independientes') {
+        caja.innerHTML = encabezado('Libros independientes', 'Libros que sus propios autores comparten gratis.') +
+          '<div class="rf2-actions rf2-actions--top"><a class="rf2-btn rf2-btn--primary" href="/pages/autores.html">Publica tu libro</a></div><div id="ac-independientes"></div>';
+        if (window.ReyFilosofoLecturas) window.ReyFilosofoLecturas.mount(q('#ac-independientes'), { estantes: ['autores'] });
+      }
       if (id === 'ninos') {
         caja.innerHTML = encabezado('Leer con tus hijos', 'Una biblioteca para leerles a los niños desde que son muy chiquititos, incluso antes de que aprendan a leer. Cuentos cortos, con dibujos, para compartir en voz alta.') + '<div id="ac-ninos"></div>';
         if (window.ReyFilosofoLecturas) window.ReyFilosofoLecturas.mount(q('#ac-ninos'), { estantes: ['historias'], ninos: true });
@@ -102,7 +109,7 @@
     nav.className = 'ac-spaces';
     nav.setAttribute('aria-label', 'Espacios de la Academia');
     nav.innerHTML = ESPACIOS.map(function (e) {
-      return '<button type="button" data-espacio="' + e.id + '"><span class="acs-long">' + e.titulo + '</span><span class="acs-short">' + e.corto + '</span></button>';
+      return '<button type="button" data-espacio="' + e.id + '"' + (e.modulo ? ' data-modulo="' + e.modulo + '"' : '') + '><span class="acs-long">' + e.titulo + '</span><span class="acs-short">' + e.corto + '</span></button>';
     }).join('');
     var wrap = document.createElement('section');
     wrap.className = 'md-main ac-space';

@@ -94,12 +94,19 @@
           '<button type="submit" class="rf2-btn">Buscar</button>' +
         '</form>' +
         '<div id="rf-clasicos"></div>' +
-        '<div id="rf-autores" hidden></div>' +
         '<div class="rf-shelf-grid" id="rf-libros-grid" aria-live="polite"></div>' +
         '<div class="rf-shelf-more" id="rf-libros-mas"></div>' +
         '<h3 class="rf-book-t">Gracias a las bibliotecas que hacen esto posible</h3>' +
         BIBLIOTECAS.map(function (b) { return '<p class="rf-hip-small">' + b + '</p>'; }).join('') +
         '<p class="rf-hip-small">Al abrir un libro, el índice dice de qué biblioteca viene.</p>' +
+      '</section>') +
+      (!quiere('autores') ? '' : '<section class="rf-shelf" aria-label="Libros independientes">' +
+        '<form class="rf-shelf-search" data-f="autores" role="search">' +
+          '<input type="search" name="q" placeholder="Título o autor" aria-label="Buscar libros" maxlength="80">' +
+          '<select name="lang" aria-label="Idioma"><option value="">Todos los idiomas</option>' + LENGUAS_LIBROS.map(function (l) { return '<option value="' + l[0] + '">' + l[1] + '</option>'; }).join('') + '</select>' +
+          '<button type="submit" class="rf2-btn">Buscar</button>' +
+        '</form>' +
+        '<div class="rf-shelf-grid" id="rf-autores-grid" aria-live="polite"></div><div class="rf-shelf-more" id="rf-autores-mas"></div>' +
       '</section>') +
       (!quiere('historias') ? '' : '<section class="rf-shelf" aria-labelledby="rf-estante-historias">' +
         (st.ninos
@@ -236,18 +243,21 @@
 
   function nombreLengua(l) { var x = LENGUAS_LIBROS.filter(function (y) { return y[0] === l; })[0]; return x ? x[1] : ''; }
 
-  // Autores independientes: libros que publicaron sus propios autores (pages/autores.html). Si el módulo está en pausa, no se ve.
-  function cargarAutores(s, token) {
-    var caja = root.querySelector('#rf-autores');
-    api('/api/autores/libros?lang=' + s.lang + (s.q ? '&q=' + encodeURIComponent(s.q) : '')).then(function (d) {
+  // Libros independientes: los que publicaron sus propios autores (se suben en pages/autores.html). Tienen su propio espacio en la Academia.
+  function cargarAutores(mas) {
+    var s = st.autores, grid = root.querySelector('#rf-autores-grid'), masEl = root.querySelector('#rf-autores-mas'), token = ++s.token;
+    if (!mas) { s.page = 1; s.items = []; cargando(grid); }
+    masEl.innerHTML = '';
+    api('/api/autores/libros?page=' + s.page + (s.lang ? '&lang=' + s.lang : '') + (s.q ? '&q=' + encodeURIComponent(s.q) : '')).then(function (d) {
       if (token !== s.token || !root) return;
-      var l = d.libros || []; if (s.q && !l.length) { caja.hidden = true; return; }
-      caja.innerHTML = '<h3 class="rf-book-t">Autores independientes</h3><p class="rf-hip-small">Libros que sus propios autores comparten gratis.</p>' +
-        (l.length ? '<div class="rf-shelf-grid">' + l.slice(0, 6).map(tarjetaLibro).join('') + '</div>' : '<p>Todavía no hay libros aquí. El primero puede ser el tuyo.</p>') +
-        '<div class="rf-shelf-more">' + (l.length > 6 ? '<button type="button" class="rf2-btn">Ver más libros</button> ' : '') + '<a class="rf2-btn" href="/pages/autores.html">Publica tu libro</a></div>';
-      var b = caja.querySelector('button'); if (b) b.onclick = function () { caja.querySelector('.rf-shelf-grid').insertAdjacentHTML('beforeend', l.slice(6).map(tarjetaLibro).join('')); b.remove(); };
-      caja.style.marginBottom = '24px'; caja.hidden = false;
-    }).catch(function () { if (token === s.token && root) caja.hidden = true; });
+      s.items = s.items.concat(d.libros || []);
+      grid.innerHTML = s.items.length ? s.items.map(tarjetaLibro).join('')
+        : '<p style="grid-column:1/-1">' + (s.q ? 'No encontramos libros con esa búsqueda en ese idioma. Prueba con el apellido del autor o con otra palabra del título.' : 'Todavía no hay libros aquí. El primero puede ser el tuyo.') + '</p>';
+      if (d.hayMas) {
+        masEl.innerHTML = '<button type="button" class="rf2-btn">Ver más libros</button>';
+        masEl.querySelector('button').onclick = function () { s.page++; cargarAutores(true); };
+      }
+    }).catch(function (e) { if (token === s.token && root) error(grid, e.message, function () { cargarAutores(false); }); });
   }
 
   function cargarLibros(mas) {
@@ -256,7 +266,6 @@
     if (!mas) { s.page = 1; s.items = []; clasEl.innerHTML = ''; clasEl.style.marginBottom = ''; cargando(grid); }
     masEl.innerHTML = '';
     var token = ++s.token;
-    if (!mas) cargarAutores(s, token);
     api('/api/lectura/libros?v=5&lang=' + s.lang + '&page=' + s.page + (s.q ? '&q=' + encodeURIComponent(s.q) : ''))
       .then(function (d) {
         if (token !== s.token || !root) return;
@@ -369,7 +378,7 @@
       s.q = f.q.value.trim();
       if (s.lang !== f.lang.value) { s.elegido = true; s.externo = false; }
       s.lang = f.lang.value;
-      if (f.getAttribute('data-f') === 'libros') cargarLibros(false); else cargarHistorias(false);
+      if (f.getAttribute('data-f') === 'libros') cargarLibros(false); else if (f.getAttribute('data-f') === 'autores') cargarAutores(false); else cargarHistorias(false);
     });
     root.addEventListener('change', function (e) {
       var f = e.target.closest('form[data-f]');
@@ -407,12 +416,14 @@
     st = {
       estantes: opts.estantes || ['seguir', 'libros', 'historias'],
       ninos: !!opts.ninos,
+      autores: { q: '', lang: '', page: 1, items: [], token: 0 },
       libros: { q: '', lang: lenguaInicial(LENGUAS_LIBROS), page: 1, items: [], token: 0 },
       historias: { q: '', lang: lenguaInicial(), nivel: opts.ninos ? 'facil' : '', page: 1, items: [], token: 0 }
     };
     render();
     bind();
     if (st.estantes.indexOf('libros') >= 0) cargarLibros(false);
+    if (st.estantes.indexOf('autores') >= 0) cargarAutores(false);
     if (st.estantes.indexOf('historias') >= 0) cargarHistorias(false);
     vaciar();
   }

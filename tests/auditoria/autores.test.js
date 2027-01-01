@@ -107,3 +107,9 @@ test('el correo del autor solo lo ve el equipo, y «Escribirle» no lo manda a n
   for (const r of [await llamar(C.catalogo, null), await llamar(C.leer, null, { id: id(l) }), await llamar(C.mios, ana)]) assert.ok(!JSON.stringify(r.body).includes('correo.cl'));
   assert.match(fs.readFileSync(path.join(RAIZ, 'assets/js/control-autores.js'), 'utf8'), /crm\/cuentas\/logodemocracy#escribir=/);
 });
+
+test('la Academia tiene su espacio «Libros independientes», con el botón para subir el propio, en los 12 idiomas', () => {
+  const ver = p => fs.readFileSync(path.join(RAIZ, p), 'utf8'), e = ver('public/assets/js/academia-espacios.js');
+  assert.match(e, /id: 'independientes', titulo: 'Libros independientes'[^}]*modulo: 'autores'/); assert.match(e, /href="\/pages\/autores\.html">Publica tu libro/);
+  for (const l of ['en', 'fr', 'pt', 'de', 'it', 'ru', 'zh', 'ja', 'hi', 'ar', 'sw', 'zu']) { const d = JSON.parse(ver(`public/assets/i18n/${l}/academia.json`)); for (const k of ['Libros independientes', 'Independientes', 'Título o autor', 'Todos los idiomas', 'Publica tu libro', 'Libros que sus propios autores comparten gratis.']) assert.ok(d[k], l + ': ' + k); }
+});

@@ -78,6 +78,7 @@
     $('lbTitulo').textContent = m.title;
     if (m.lang) flow.setAttribute('lang', m.lang);
     var horas = (total < 20000 ? 'Unos ' + Math.max(5, Math.round(total / 230 / 5) * 5) + ' minutos' : 'Unas ' + Math.round(total / 230 / 60) + ' horas') + ' de lectura.';
+    if (m.independiente) document.querySelector('a.lb-iconbtn').href = '/pages/archive-template.html#espacio=independientes';
     if (m.independiente) $('lbCredito').innerHTML = '<span data-no-i18n>' + esc(m.authors.join(', ')) + '</span>. <span>Publicado gratis por su autor, que conserva todos sus derechos.</span> ' + horas + ' <a href="/pages/autores.html#denunciar=' + esc(m.id) + '">Denunciar este libro</a>';
     else $('lbCredito').innerHTML = 'Texto de dominio público, cortesía de <a href="' + esc(m.fuente) + '" target="_blank" rel="noopener">' + esc(m.biblioteca || 'Project Gutenberg') + '</a>' +
       (m.biblioteca === 'Wikisource' ? ' (transcripción con licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-SA 4.0</a>)' : '') +
@@ -125,7 +126,7 @@
       '<textarea id="lbRefl" maxlength="600" rows="3" placeholder="Ej: el protagonista confunde lo que imagina con lo que ve."></textarea>' +
       '<div class="lb-fin-acc"><button type="button" class="lb-btn lb-btn--sec" id="lbGuardarRefl">Guardar en mi perfil</button>' +
       (ultimo && libro.meta.sigue ? '<a class="lb-btn" href="/pages/lector-libros.html?libro=' + encodeURIComponent(libro.meta.sigue.libro) + '&parte=' + encodeURIComponent(libro.meta.sigue.parte) + '">' + esc(libro.meta.sigue.texto) + ' →</a>' : '') +
-      (ultimo ? '<a class="lb-btn" href="/pages/archive-template.html#espacio=libros">Volver a la Academia</a>'
+      (ultimo ? '<a class="lb-btn" href="/pages/archive-template.html#espacio=' + (libro.meta.independiente ? 'independientes' : 'libros') + '">Volver a la Academia</a>'
               : '<button type="button" class="lb-btn" data-ir="sig">Siguiente: ' + esc(libro.secciones[i + 1].t) + ' →</button>') +
       '</div><p class="lb-small" id="lbReflMsg" role="status"></p>' +
       (ultimo && libro.meta.sigue ? '<p class="lb-small">Puedes leer en inglés y preguntarle al Rey Filósofo en español.</p>' : '') +
