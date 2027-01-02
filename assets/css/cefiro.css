@@ -107,3 +107,26 @@
 .cf-bal dt{font-size:.95rem;color:var(--ld-muted);overflow-wrap:anywhere}
 .cf-alt .cf-junto{padding:10px 12px;border-inline-start:3px solid var(--ld-accent);color:inherit}
 @media(max-width:480px){.cf-bal{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* De quién es el turno: el motor, la IA o la persona. */
+.cf .cf-turno{margin:20px 0 0;padding:12px 16px;border-inline-start:6px solid var(--ld-muted);background:var(--ld-surface)}
+.cf .cf-turno.t-tu{border-color:var(--ld-accent)}
+.cf .cf-turno.t-ia{border-inline-start-style:double}
+.cf-rel{margin:16px 0 0;padding:14px 16px;border:2px solid var(--ld-border)}
+.cf-rel.r-contradicen{border-color:currentColor}
+.cf .cf-rel h3{margin:0 0 8px}
+.cf-rel p{margin:4px 0 0;overflow-wrap:anywhere}
+.cf-rel .cf-d{color:var(--ld-muted);margin-bottom:10px}
+.cf-resp p{margin:8px 0 0}
+.cf-formas{margin:24px 0 0;padding:0;border:0}
+.cf-formas legend{padding:0;font-weight:700;font-size:1.2rem}
+.cf-formas label{display:flex;gap:12px;align-items:flex-start;min-height:48px;padding:12px 14px;margin-top:8px;border:2px solid var(--ld-border);cursor:pointer;box-sizing:border-box}
+.cf-formas label:has(:checked){border-color:var(--ld-accent)}
+.cf-formas input{flex:none;width:22px;height:22px;margin:2px 0 0}
+.cf-formas .cf-c{display:block;color:var(--ld-muted)}
+.cf-rev{margin:24px 0 0;padding:0;list-style:none}
+.cf .cf-rev select{margin-top:6px}
+.cf-rev.cf-alt{display:grid;gap:12px}
+.cf-rev.cf-alt label{display:block;margin-top:12px;min-height:0;font-weight:600}
+.cf-rev.cf-alt .cf-d{margin-inline-start:0}
+.cf-rev.cf-alt p{margin:6px 0 0}
+.cf-rel a{text-decoration:underline}

@@ -47,6 +47,12 @@ const MANERAS = [
 ].map(m => ({ ...m, preguntas: m.preguntas.map(([id, texto, mira, nada, ia]) => ({ id, texto, mira, nada, ia })) }));
 // Cómo se unen dos piezas. Lo elige la persona.
 const UNIONES = [['despues', 'Después', 'Pasó más tarde. Eso no prueba que una cosa causara la otra.'], ['ala', 'Al mismo tiempo', 'Las dos cosas coinciden. Puede ser casualidad, y vale la pena mirarlo.'], ['pero', 'Pero', 'Una contradice a la otra, o la pone en duda.'], ['poreso', 'Por eso', 'Una llevó a la otra. Es la unión más fuerte: necesitas una fuente que lo diga.']];
+// Qué quiere compartir la persona. En estos conflictos cada lado siente que la víctima es él: el mensaje se escribe desde las personas, no contra una bandera.
+const FORMAS = [
+  { id: 'personas', nombre: 'Lo que viven las personas', frase: 'Las que sufren la guerra, de cualquiera de los lados.', pide: '¿Qué están viviendo, y qué no deberíamos olvidar?', ejemplo: 'Por ejemplo: hay familias a los dos lados que esta noche tampoco van a dormir en su casa.' },
+  { id: 'teme', nombre: 'Lo que cada lado teme o necesita', frase: 'Explicarlo no es darle la razón.', pide: '¿Qué teme o qué necesita cada uno?', ejemplo: 'Por ejemplo: unos temen perder su tierra, y los otros, no volver nunca a la suya.' },
+  { id: 'funciono', nombre: 'Algo que ya funcionó', frase: 'Una tregua, un acuerdo o un gesto.', pide: '¿Qué funcionó, y qué lo hizo posible?', ejemplo: 'Por ejemplo: cuidaron juntos un río durante tres guerras.' },
+  { id: 'pregunta', nombre: 'Una pregunta', frase: 'Para que otra persona se quede pensando.', pide: '¿Qué pregunta vale la pena hacerse?', ejemplo: 'Por ejemplo: ¿qué tendría que pasar para que los dos pudieran ceder sin sentirse derrotados?' }];
 // Las preguntas que muestran lo que ha frenado una guerra. Rey Filósofo las usa para reconocer a quien mira los dos lados (assets/js/platform/ciclo.js lee «sentido»).
 const FRENA = /^(frenado|freno|primero|medio|cedio|duro)$/, sentido = q => (FRENA.test(q) ? 'frena' : 'trae');
-module.exports = { MANERAS, UNIONES, FRENA, sentido, de: id => MANERAS.find(m => m.id === String(id)) || null };
+module.exports = { MANERAS, UNIONES, FORMAS, forma: id => FORMAS.find(f => f.id === String(id)) || null, FRENA, sentido, de: id => MANERAS.find(m => m.id === String(id)) || null };

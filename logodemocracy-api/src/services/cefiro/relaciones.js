@@ -2,12 +2,13 @@
      categoria(p)     primaria, investigacion, noticia o cifra
      trozo(...)       las frases de un texto que hablan de lo que se pregunta
      frase(...)       la frase entera donde está lo que citó la IA
-     relacionar(l)    para cada pieza, otra de otro medio, ojalá de otra clase, que nombra a las mismas personas, lugares o fechas
+     parejas(...)     piezas de medios distintos que nombran lo mismo, para que la IA las compare
      titulo(...)      un titular sin el nombre del medio ni la sección */
 'use strict';
 const { plano, corta } = require('./texto'), categoria = p => (p.clase === 'dato' ? 'cifra' : p.clase === 'oficial' ? 'primaria' : p.clase === 'estudio' ? 'investigacion' : 'noticia'), ORDEN = ['primaria', 'investigacion', 'noticia', 'cifra'];
-const MENU = /cookies|suscr[ií]b|newsletter|subscribe|derechos reservados|all rights reserved|comparte|share this|sign up|lee tambi[eé]n|read more|getty images|foto:|©/i;
-const oraciones = t => String(t || '').replace(/\s+/g, ' ').split(/(?<=[.!?…»”"])\s+(?=[\p{Lu}¿¡«“"'‘(])/u).map(x => x.trim()).filter(x => x.length > 30 && !MENU.test(x));
+const MENU = /cookies|suscr[ií]b|newsletter|subscribe|reservad[ao]a? a suscriptores|actualizado \d|updated: ?\d|pie de foto|image caption|v[ií]deo que acompa|end of list|leer m[aá]s|ver m[aá]s|sigue leyendo|haz clic|derechos reservados|all rights reserved|comparte|share this|sign up|lee tambi[eé]n|read more|getty images|foto:|©/i;
+const oraciones = t => String(t || '').replace(/\blist[a]? \d+ (?:of|de) \d+\s*/gi, '').replace(/\s*\b(leer m[aá]s|read more|ver m[aá]s)\b/gi, ' $1. ').split(/\n+/).flatMap(partir);
+const partir = t => t.replace(/\s+/g, ' ').split(/(?<=[.!?…»”"])\s+(?=[\p{Lu}¿¡«“"'‘(])/u).map(x => x.trim()).filter(x => x.length > 30 && !MENU.test(x));
 const raiz = w => w.slice(0, w.length > 6 ? 6 : w.length), raices = t => [...new Set(plano(t).split(' ').filter(w => w.length > 3).map(raiz))];
 const puntos = (o, rs) => { const ws = new Set(plano(o).split(' ').map(raiz)); return rs.filter(r => ws.has(r)).length; };
 function trozo(texto, palabras, tope, conflicto = '') {
@@ -30,15 +31,17 @@ function fechaDe(d, hoy) {
 function tituloDe(d) { const m = /Office of the Historian|Historical Documents/i.test(d.titulo) && String(d.texto).match(/(?:^|[\s.])\d{1,3}\. ((?:Telegram|Memorandum|Letter|Paper|Minutes|Editorial|Summary|Intelligence|National|Special|Message|Airgram|Despatch|Action|Briefing|Report)[^.]{8,150})/); return m ? m[1].replace(/\s*\d+$/, '').trim() : titulo(d.titulo, d.medio); }
 // Nombres propios, años y cifras. Los del conflicto mismo no cuentan: los nombra todo el mundo.
 const COMUN = /^(enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre|noviembre|diciembre|january|february|march|april|june|july|august|september|october|november|december|monday|tuesday|wednesday|thursday|friday|saturday|sunday|lunes|martes|miercoles|jueves|viernes|sabado|domingo|this|that|these|those|they|their|there|with|when|while|after|before|since|from|have|para|pero|como|cuando|desde|segun|tras|entre|sobre|esta|este|estos|estas|aunque|ademas|president|presidente|minister|ministro|gobierno|government|state|states|united|estados|unidos|north|south|east|west|norte|oeste|nations|naciones|unidas|security|council|consejo|seguridad|international|internacional|guerra|world|mundo|peace|agreement|acuerdo|treaty|tratado|ceasefire|tregua|army|ejercito|forces|fuerzas|human|rights|derechos|humanos|according|agency|ministry|amnesty|watch|crisis|group|amnistia|cruz|roja|york|times|reuters|associated|press|foreign|department|general|secretary|secretario|naciones|onu|usa|eeuu|islands|islas|sea|mar|channel|canal|strait|estrecho|river|republic|republica|january)$/;
+// Un nombre de varias palabras cuenta una vez: «Juan Pablo II», «Buenos Aires».
 function senas(p, propios) {
-  const t = p.titulo + '. ' + (p.texto || p.cita), out = new Map();
-  for (const m of t.matchAll(/(?<=[\p{Ll}\d,;:)»”"'’]\s+[«“"'‘(]?)\p{Lu}[\p{L}'’-]{3,}|(?<![\p{L}])\p{Lu}{3,}(?![\p{L}])/gu)) { const w = plano(m[0]).trim().split(' ')[0]; if (w.length > 2 && !COMUN.test(w) && !propios.has(raiz(w))) out.set(w.length > 5 ? w.slice(0, 5) : w, m[0]); }
-  for (const m of t.matchAll(/\b(1[5-9]\d\d|20\d\d)\b/g)) out.set(m[1], m[1]); return out;
+  const t = p.titulo + '. ' + (p.texto || p.cita), out = [];
+  for (const m of t.matchAll(/(?<=[\p{Ll}\d,;:)»”"'’]\s+[«“"'‘(]?)\p{Lu}[\p{L}'’-]{2,}(?:\s+(?:de |del |la |al )?\p{Lu}[\p{L}'’-]*)*|(?<![\p{L}])\p{Lu}{3,}(?![\p{L}])/gu)) { const ws = plano(m[0]).split(' ').filter(w => w.length > 2 && !COMUN.test(w) && !propios.has(raiz(w))).map(w => w.slice(0, 5)); if (ws.length) out.push({ n: m[0], ws }); }
+  return out;
 }
-// Solo se anota si las dos comparten al menos dos nombres propios que no sean los del conflicto. Gana la de otra clase. Es una invitación a comparar, no una prueba.
-function relacionar(l, conflicto) {
-  const propios = new Set(raices([conflicto.nombre, conflicto.busca.es, conflicto.busca.en, ...(conflicto.nombres || []), ...(conflicto.anclas || [])].join(' '))), S = l.map(p => senas(p, propios)), peso = { primaria: 0.6, investigacion: 0.4, noticia: 0, cifra: 0 };
-  return l.map((p, i) => { let mejor = null; l.forEach((q, j) => { if (i === j || q.url === p.url || q.medio === p.medio) return; const c = [...S[i].keys()].filter(k => S[j].has(k)), nombres = c.filter(k => !/^\d+$/.test(k)), igual = categoria(q) === categoria(p); if (nombres.length < 2) return; const v = c.length + (igual ? -1 : peso[categoria(q)]); if (!mejor || v > mejor.v) mejor = { v, q, en: [...nombres, ...c.filter(k => /^\d+$/.test(k))].slice(0, 3).map(k => S[i].get(k)) }; });
-    const { texto, ...x } = p; return mejor ? { ...x, junto: { id: mejor.q.id, en: mejor.en } } : x; });
+const enComun = (a, b) => { const de = new Set(), out = []; for (const x of a) { const i = b.findIndex((y, k) => !de.has(k) && y.ws.some(w => x.ws.includes(w))); if (i >= 0 && !out.some(o => o.ws.some(w => x.ws.includes(w)))) { de.add(i); out.push(x); } } return out.map(x => x.n); };
+// Piezas que podrían tocarse: comparten al menos dos nombres que no son los del conflicto, o uno si responden lo mismo. El motor solo las propone. Si coinciden o se contradicen lo lee la IA, y qué pensar lo decide la persona.
+function parejas(elegidas, otras, conflicto, max = 6) {
+  const propios = new Set(raices([conflicto.nombre, conflicto.busca.es, conflicto.busca.en, ...(conflicto.nombres || []), ...(conflicto.anclas || [])].join(' '))), S = new Map([...elegidas, ...otras].map(p => [p, senas(p, propios)])), out = [], ya = new Set();
+  for (const p of elegidas) for (const q of [...elegidas, ...otras]) { if (p === q || p.doc === q.doc || p.medio === q.medio) continue; const k = [p.doc, q.doc].sort().join(); if (ya.has(k)) continue; const en = enComun(S.get(p), S.get(q)), igual = p.pregunta === q.pregunta; if (en.length < (igual ? 1 : 2)) continue; ya.add(k); out.push({ a: p, b: q, en: en.slice(0, 3), v: en.length + (igual ? 1 : 0) + (categoria(p) !== categoria(q) ? 0.6 : 0) + (elegidas.includes(q) ? 0.8 : 0) + (p.lado && q.lado && p.lado !== q.lado ? 1 : 0) }); }
+  const cuenta = {}; return out.sort((x, y) => y.v - x.v).filter(x => { const k = x.a.doc; return (cuenta[k] = (cuenta[k] || 0) + 1) <= 2; }).slice(0, max);
 }
-module.exports = { categoria, ORDEN, oraciones, trozo, frase, titulo, tituloDe, fechaDe, relacionar };
+module.exports = { categoria, ORDEN, oraciones, trozo, frase, titulo, tituloDe, fechaDe, parejas };
