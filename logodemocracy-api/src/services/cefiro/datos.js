@@ -36,10 +36,10 @@ async function recursos(ids, hoy) {
   return { id: 'dato-recursos', titulo: 'Cuánto de la economía viene de petróleo, gas, minerales y bosques', lineas, medio: 'Banco Mundial', url: indicador('NY.GDP.TOTL.RT.ZS', ids), fecha: a + '-01-01', anio: true, mide: 'Muestra qué tanto hay en juego. No prueba que una guerra sea por esos recursos.' + (+hoy.slice(0, 4) - a > 3 ? ` Es la última cifra publicada, de ${a}.` : '') };
 }
 const NOMBRES = { muertes: 'Muertes en combate (UCDP)', pronostico: 'Pronóstico (VIEWS)', gasto: 'Gasto militar (SIPRI)', recursos: 'Recursos naturales (Banco Mundial)' };
-// Las muertes van siempre: son el costo. Una cifra que falla no detiene a las demás y queda dicho.
-async function datos(ids, causa, hoy) {
-  if (!ids.length) return { lista: [], faltan: [] }; const falla = id => e => { console.warn('[CEFIRO]', id, e.message); return { falta: id }; }, piden = [...(causa === 'dinero' ? [['recursos', recursos]] : []), ...(/^(armas|dinero|miedo)$/.test(causa) ? [['gasto', gasto]] : [])];
-  const m = muertes(ids).catch(falla('muertes')), r = await Promise.all([m, m.then(x => pronostico(ids, hoy, x.iso3 || {})).catch(falla('pronostico')), ...piden.map(([id, f]) => f(ids, hoy).catch(falla(id)))]), [a, b, ...c] = r;
-  return { lista: [...c, a, b].filter(x => !x.falta).map(({ iso3, ...x }) => x), faltan: r.filter(x => x.falta).map(x => NOMBRES[x.falta]) };
+// Las muertes van siempre: son el costo. Una cifra que falla no detiene a las demás y queda dicho. De una guerra que ya terminó no se muestran cifras de hoy.
+async function datos({ conflicto, manera }, hoy) {
+  const ids = conflicto.hasta ? [] : conflicto.partes.slice(0, 8); if (!ids.length) return { lista: [], faltan: [] }; const falla = id => e => { console.warn('[CEFIRO]', id, e.message); return { falta: id }; }, pide = id => !!manera.cifras['dato-' + id];
+  const m = muertes(ids).catch(falla('muertes')), r = await Promise.all([m, ...(pide('pronostico') ? [m.then(x => pronostico(ids, hoy, x.iso3 || {})).catch(falla('pronostico'))] : []), ...(pide('recursos') ? [recursos(ids, hoy).catch(falla('recursos'))] : []), ...(pide('gasto') ? [gasto(ids).catch(falla('gasto'))] : [])]);
+  return { lista: r.filter(x => !x.falta).map(({ iso3, ...x }) => ({ ...x, pregunta: manera.cifras[x.id] })), faltan: r.filter(x => x.falta).map(x => NOMBRES[x.falta]) };
 }
 module.exports = { datos, _olvidar: () => memoria.clear() };
