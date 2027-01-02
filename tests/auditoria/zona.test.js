@@ -53,7 +53,7 @@ test('si no hay lectura pendiente, propone lo que sigue en matemática o al comp
   const mat = ev('matematica_diagnostico', { intentos: [{ cap: 'numeros', ok: true }, { cap: 'lenguaje', ok: false }] }, 1), comp = ev('parecido_comparacion', { a: 'x', b: 'y', nivel_intuicion: 1 }, 4);
   const d = Z.desafio(H.build([mat, comp]), T0 + 9 * DIA);
   assert.equal(d.habilidad, 'matematica'); assert.doesNotMatch(d.texto, /undefined|null/);
-  assert.match(Z.desafio(H.build([comp]), T0 + 9 * DIA).texto, /la superficie\. Lo que sigue es la estructura/);
+  assert.match(Z.desafio(H.build([comp]), T0 + 9 * DIA).texto, /a simple vista\. Prueba a encontrar en qué se parece el funcionamiento/);
   assert.equal(Z.desafio(H.build([]), T0), null);
 });
 

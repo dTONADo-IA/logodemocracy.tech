@@ -88,3 +88,11 @@ test('el navegador y el servidor hablan de los mismos módulos', () => {
   const t = leer('assets/js/platform/ciclo.js'); for (const m of Object.keys(K.MODULOS)) assert.ok(t.includes(m), m);
   for (const g of Object.keys(K.GESTOS)) assert.ok(leer('ReyFilosofoChat.js').includes(g + ": 'Quedó"), g);
 });
+test('cada frase de la hipótesis se entiende sola, sin conocer el juego', () => {
+  // «Ya puedes proponer algo que sirva a los dos»: ¿a los dos quiénes? Estas palabras solo tienen sentido dentro de una historia.
+  const jerga = /\bsirva a los dos\b|trampa|disfraz|juras|nivel \d de 5, (ver|separar|dudar|conectar|crear)|en este viaje|la superficie\.|llevarla a otro caso|\b0 (veces|de \d+ (por|con))|tomaste 0|resolviste 0 por/i, V = S('viaje/todo');
+  for (const h of Object.values(V.habilidades)) for (const n of h.nivel) assert.doesNotMatch(n, jerga);
+  for (const p of ['ana', 'martin', 'elena']) { const d = E.ver(p, T0, true);
+    for (const x of [...d.retrato.frases, ...d.retrato.habilidades.flatMap(h => [h.nombre, h.estado || '', h.texto || '']), ...d.hipotesis.flatMap(h => [h.titulo, h.afirmacion, ...h.porque])]) assert.doesNotMatch(x, jerga, x);
+    assert.ok(d.retrato.frases.length <= 4); }
+});

@@ -18,7 +18,7 @@
 
 'use strict';
 
-var RULE_VERSION = 'hipotesis-1.10.0';
+var RULE_VERSION = 'hipotesis-1.10.1';
 var mathHypothesis = require('./mathHypothesis');
 var comparisonHypothesis = require('./comparisonHypothesis');
 var readingHypothesis = require('./readingHypothesis');
@@ -404,7 +404,7 @@ function buildFormaHypotheses(evs, episodes) {
       var veces = function (n) { return n + ' ' + (n === 1 ? 'vez' : 'veces'); };
       var mejor = function (c) { return joinY(topSet(c).map(function (k) { return dim.indicadores[k]; })); };
       if (clioTotal) porque.push('En Clío, de ' + veces(clioTotal) + ' que tu conclusión mejoró después de pedir un tipo de explicación, lo que más te sirvió fue entrar ' + mejor(clio.counts) + '.');
-      if (viajeTotal) porque.push('En los viajes, de ' + veces(viajeTotal) + ' que resolviste algo después de pedir una pista, lo que más te sirvió fue entrar ' + mejor(viaje.counts) + '.');
+      if (viajeTotal) porque.push('En las historias del juego, de ' + veces(viajeTotal) + ' que resolviste algo después de pedir una pista, lo que más te sirvió fue entrar ' + mejor(viaje.counts) + '.');
       var practiceText = !academiaTotal ? '' :
         'En la Academia, de ' + veces(academiaTotal) +
         ' que lograste explicar una idea con tus palabras después de pedir un tipo de ayuda, ' +

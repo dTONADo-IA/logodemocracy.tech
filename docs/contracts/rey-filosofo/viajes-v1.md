@@ -51,6 +51,10 @@ La revisión exige una sola salida por problema (las prueba todas), una explicac
 
 Las opciones y los errores no se reescriben una vez publicado el viaje: la evidencia guardada se vuelve a leer con ellos.
 
+## Las frases de una habilidad
+
+`nivel` se lee suelto en «Mi hipótesis de aprendizaje», lejos de la historia. Cada frase empieza con un verbo, sigue a «Ya puedes…» y dice en qué situación: «proponer, en un desacuerdo, una solución que les sirva a las dos personas», no «proponer algo que sirva a los dos». «Ya puedes» solo se dice de lo que casi siempre salió sin ayuda.
+
 ## Un dato real por capítulo (opcional)
 
 `dato: { t, p: [párrafos] }` aparece al terminar el capítulo, bajo «Esto pasó de verdad». Tiene que ser cierto y estar comprobado: es lo único del viaje que no es ficción. No se evalúa.

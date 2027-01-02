@@ -33,27 +33,27 @@ function build(evs, u) {
     h('dialogar:zona', 'dialogar', D, 'Cómo piensas un resultado',
       ((solo.length ? 'Por tu cuenta sabes ' + lista(solo.map(hace)) + '. ' : '') + (con.length ? 'Con una pregunta o una pista ' + (solo.length ? 'también ' : '') + 'logras ' + lista(con.map(hace)) + '. Ahí está tu zona de desarrollo próximo.' : '')).trim(),
       z.g.length >= 4 && n >= 2 ? 'sostenida' : 'inicial',
-      ORDEN.filter(function (k) { return z[k].n; }).map(function (k) { var e = z[k].solo[0] || z[k].con[0]; return 'Lo de ' + hace(k) + ': ' + veces(z[k].solo.length) + ' por tu cuenta y ' + veces(z[k].con.length) + ' con ayuda.' + (e.observation.texto ? ' Por ejemplo, dijiste: «' + e.observation.texto + '».' : ''); })
+      ORDEN.filter(function (k) { return z[k].n; }).map(function (k) { var e = z[k].solo[0] || z[k].con[0]; var m = hace(k); return m.charAt(0).toUpperCase() + m.slice(1) + ': ' + [z[k].solo.length && veces(z[k].solo.length) + ' por tu cuenta', z[k].con.length && veces(z[k].con.length) + ' con ayuda'].filter(Boolean).join(' y ') + '.' + (e.observation.texto ? ' Por ejemplo, dijiste: «' + e.observation.texto + '».' : ''); })
         .concat('Pasó en ' + u.uniq(Object.keys(z.modulos)).map(function (m) { return K.MODULOS[m] || m; }).join(', ') + ', según la interpretación del tutor (IA).'),
       z.g, { tipo: 'zdp', zona: solo.length === 4 ? 'autonomia' : 'zdp', zona_nombre: u.ZONES[solo.length === 4 ? 'autonomia' : 'zdp'].nombre, solo: solo.length, con: con.length, gestos_solo: solo, gestos_con: con });
     // La zona se movió: antes con ayuda y, otro día, por su cuenta en otro ciclo.
     var m = null; ORDEN.forEach(function (k) { z[k].con.forEach(function (a) { z[k].solo.forEach(function (b) { if (dia(b.t) > dia(a.t) && b.context.episodeId !== a.context.episodeId) m = { k: k, a: a, b: b }; }); }); });
-    if (m) h('dialogar:movio', 'dialogar', D, 'Tu zona se movió', 'Antes necesitabas una pregunta para ' + hace(m.k) + '. Después lo hiciste por tu cuenta.', 'sostenida',
+    if (m) h('dialogar:movio', 'dialogar', D, 'Ahora lo haces sin ayuda', 'Antes necesitabas una pregunta para ' + hace(m.k) + '. Después lo hiciste por tu cuenta.', 'sostenida',
       ['El ' + u.fecha(m.a.t) + ' lo lograste con ayuda en ' + K.MODULOS[m.a.context.module] + '. El ' + u.fecha(m.b.t) + ' lo hiciste por tu cuenta en ' + K.MODULOS[m.b.context.module] + '.'], [m.a, m.b]);
   }
   var c = evs.filter(function (e) { return e.kind === 'ciclo_cotejo'; }), ok = c.filter(function (e) { return e.observation.anticipo !== 'lejos'; });
-  if (c.length >= 2) h('dialogar:anticipa', 'dialogar', D, 'Lo que anticipas', ok.length * 2 > c.length ? 'Antes de ver un resultado, tu idea suele andar cerca. Vale la pena decirla primero.' : ok.length * 2 === c.length ? 'Antes de ver un resultado, a veces tu idea anda cerca y a veces no. Decirla primero te deja ver la diferencia.' : 'Los resultados suelen sorprenderte. Decir antes lo que piensas te ayuda a notar qué cambió.',
+  if (c.length >= 2) h('dialogar:anticipa', 'dialogar', D, 'Lo que piensas antes de ver un resultado', ok.length * 2 > c.length ? 'Antes de ver un resultado, tu idea suele andar cerca. Vale la pena decirla primero.' : ok.length * 2 === c.length ? 'Antes de ver un resultado, a veces tu idea anda cerca y a veces no. Decirla primero te deja ver la diferencia.' : 'Los resultados suelen sorprenderte. Decir antes lo que piensas te ayuda a notar qué cambió.',
     c.length >= 4 ? 'sostenida' : 'inicial', ['Anticipaste ' + veces(c.length) + ' y estuviste cerca ' + veces(ok.length) + ', según el tutor (IA).'], c);
   var r = evs.filter(function (e) { return e.kind === 'ciclo_retoma'; }), q = r.filter(function (e) { return K.GESTOS[e.observation.gesto]; });
-  if (r.length) h('dialogar:retoma', 'dialogar', D, 'Lo que queda después de unos días', q.length * 2 >= r.length ? 'Días después, sin mirar y sin ayuda, sigues pudiendo pensarlo por tu cuenta.' : 'Después de unos días cuesta retomar la idea sin apoyo. Volver a ella, aunque sea un minuto, ayuda a que quede.',
-    r.length >= 3 ? 'sostenida' : 'inicial', ['Volviste a una idea ' + veces(r.length) + ' y la retomaste por tu cuenta ' + veces(q.length) + '.'], r);
+  if (r.length) h('dialogar:retoma', 'dialogar', D, 'Lo que recuerdas días después', q.length * 2 >= r.length ? 'Días después, logras retomar una idea y pensarla sin ayuda.' : 'Después de unos días te cuesta retomar una idea sin ayuda. Volver a ella, aunque sea un minuto, ayuda a que no se olvide.',
+    r.length >= 3 ? 'sostenida' : 'inicial', ['Volviste a una idea ' + veces(r.length) + '. Lograste pensarla sin ayuda ' + veces(q.length) + '.'], r);
   var p = evs.filter(function (e) { return e.kind === 'matematica_ejercicio' && typeof e.observation.confianza === 'number'; }), alto = p.filter(function (e) { return e.observation.confianza === 2; }), bien = alto.filter(function (e) { return e.observation.ok && e.observation.intentos === 1 && !e.observation.pistas; });
-  if (alto.length >= 4) h('matematica:confianza', 'matematica', 'Cómo razonas con números', 'Cuánto confías en tu respuesta', bien.length / alto.length >= 0.75 ? 'Cuando dices que lo sabes, casi siempre lo sabes.' : 'A veces dices que lo sabes y conviene revisar una vez más.',
+  if (alto.length >= 4) h('matematica:confianza', 'matematica', 'Cómo razonas con números', 'Cuánto confías en tu respuesta', bien.length / alto.length >= 0.75 ? 'Cuando dices que sabes la respuesta, casi siempre aciertas.' : 'A veces dices que sabes la respuesta y no aciertas. Conviene revisar una vez más.',
     alto.length >= 8 ? 'sostenida' : 'inicial', ['Dijiste «lo sé» ' + veces(alto.length) + ' y acertaste al primer intento ' + veces(bien.length) + '.'], alto);
 
   // Ágora: no lo interpreta una IA. Lo confirma la persona con la que conversó.
   var a = evs.filter(function (e) { return e.kind === 'agora_reformulacion'; }), si = a.filter(function (e) { return e.observation.confirmada === true; });
-  if (a.length) h('perspectiva:agora', 'perspectiva', 'Cómo te pones en el lugar de otro', 'Entender a quien conversa contigo', si.length * 2 >= a.length ? 'Cuando dices con tus palabras lo que otra persona piensa, suele confirmar que la entendiste.' : 'Cuando dices con tus palabras lo que otra persona piensa, suele precisarte algo. Ahí está la parte que se escapa.',
+  if (a.length) h('perspectiva:agora', 'perspectiva', 'Cómo te pones en el lugar de otro', 'Entender a quien conversa contigo', si.length * 2 >= a.length ? 'Cuando dices con tus palabras lo que otra persona piensa, suele confirmar que la entendiste.' : 'Cuando dices con tus palabras lo que otra persona piensa, suele precisarte algo. Vale la pena preguntarle qué faltó.',
     a.length >= 3 ? 'sostenida' : 'inicial', ['En Ágora, la otra persona confirmó que la entendiste ' + veces(si.length) + ' de ' + a.length + '.'], a, { confirmadas: si.length, de: a.length });
 
   // Clío: cada investigación cuenta una vez, con su última revisión.
@@ -64,7 +64,7 @@ function build(evs, u) {
   // Céfiro: cada investigación cuenta una vez, con su última versión. Solo llega si había piezas de los dos lados para elegir.
   var ce = {}; evs.forEach(function (e) { if (e.kind === 'cefiro_lados') ce[(e.context || {}).episodeId] = e; });
   var X = Object.keys(ce).map(function (k) { return ce[k]; }), dos = X.filter(function (e) { return e.observation.dos === true; });
-  if (X.length) h('causas:cefiro', 'causas', 'Cómo explicas por qué pasa algo', 'Cómo miras una guerra', dos.length * 2 >= X.length ? 'Para entender una guerra, miras lo que la trae y también lo que la ha frenado.' : 'Para entender una guerra, sueles quedarte con un solo lado. Lo que la trae y lo que la ha frenado se entienden mejor juntos.',
+  if (X.length) h('causas:cefiro', 'causas', 'Cómo explicas por qué pasa algo', 'Cómo miras una guerra', dos.length * 2 >= X.length ? 'Para entender una guerra, miras lo que la trae y también lo que la ha frenado.' : 'Para entender una guerra, sueles mirar un solo lado: lo que la trae o lo que la ha frenado. Se entiende mejor con los dos.',
     X.length >= 3 ? 'sostenida' : 'inicial', ['De ' + X.length + (X.length === 1 ? ' investigación' : ' investigaciones') + ' en Céfiro, usaste los dos lados en ' + dos.length + '.'], X, { dos: dos.length, de: X.length });
   return out;
 }

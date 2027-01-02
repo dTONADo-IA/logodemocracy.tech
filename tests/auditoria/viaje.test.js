@@ -46,7 +46,7 @@ test('personas distintas reciben lecturas distintas, siempre con su porqué', ()
   const c = leer(p => p.n === 2 ? { ok: false, primera: p.ok.map(() => 1), pistasTot: 1, intentos: 2 } : {});
   assert.ok(de(a, 'nivel').nivel < de(b, 'nivel').nivel);
   assert.equal(de(a, 'confianza').calibra, 'confiado'); assert.equal(de(b, 'confianza').calibra, 'modesto');
-  assert.match(de(a, 'zona').afirmacion, /pregunta que distingue/);
+  assert.match(de(a, 'zona').afirmacion, /pregunta que aclara/);
   assert.match(de(c, 'suposiciones').afirmacion, /solo suponías/);
   assert.match(de(c, 'suposiciones').porque[0], /Por ejemplo, «/);
   [a, b, c].forEach(hs => { assert.ok(hs.length >= 4); hs.forEach(h => { assert.ok(h.porque.length, h.key); assert.ok(h.evidencia_ids.length); assert.ok(h.titulo); }); });
@@ -67,7 +67,7 @@ test('si jura y falla, no se le dice que va parejo aunque el promedio lo parezca
   let j = 0;
   const hs = motor.build(evidencia(p => p.n === 3 && j++ < 4 ? { ok: false, primera: mala(p), apuesta: 2 } : { apuesta: 0 }), {}).hipotesis;
   const c = hs.find(h => h.key === 'examinar:confianza');
-  assert.equal(c.calibra, 'confiado'); assert.match(c.afirmacion, /juraste y no era/); assert.doesNotMatch(c.afirmacion, /parejos/);
+  assert.equal(c.calibra, 'confiado'); assert.match(c.afirmacion, /total seguridad y no era/); assert.doesNotMatch(c.afirmacion, /parejos/);
 });
 test('no se adelanta nada antes de terminar el viaje', () => {
   const todo = evidencia(p => p.n === 4 ? { ok: false, primera: mala(p) } : {});
@@ -112,7 +112,7 @@ test('el perfil separa las habilidades y dice si lo que costaba ya no cuesta', (
   const de = k => hs.find(h => h.key === k);
   assert.equal(de('examinar:nivel').nivel, motor.build(uno, {}).hipotesis.find(h => h.key === 'examinar:nivel').nivel, 'el segundo viaje no cambia la medida del primero');
   assert.ok(de('estructurar:nivel').nivel >= 4); assert.equal(de('estructurar:nivel').estado, 'inicial', 'es un viaje corto');
-  assert.match(de('examinar:vuelta').afirmacion, /Las viste sin ayuda/); assert.equal(de('examinar:vuelta').habilidad, 'examinar');
+  assert.match(de('examinar:vuelta').afirmacion, /Los resolviste sin ayuda/); assert.equal(de('examinar:vuelta').habilidad, 'examinar');
   assert.equal(new Set(hs.map(h => h.key)).size, hs.length);
 });
 test('los viajes se juegan en cualquier orden', () => {
@@ -152,12 +152,12 @@ test('las trampas que vuelven no mueven el nivel de la habilidad nueva', () => {
 });
 test('la zona se mueve cuando la misma trampa deja de necesitar ayuda', () => {
   const l = L.leer(H.rehacer(evidencia(p => p.n === 3 && p.c === 0 ? { ok: false, okFinal: true, primera: mala(p) } : {})).est, V);
-  assert.match(l.cartas.find(c => c.id === 'movio').porque[0], /Una sola pregunta.*volvió 4 veces/);
+  assert.match(l.cartas.find(c => c.id === 'movio').porque[0], /Una sola pregunta.*4 problemas parecidos/);
 });
 test('la forma de ayuda que sirve se aprende de lo que hizo, y llega a «Cómo abordas un contenido»', () => {
   const e = evidencia(p => p.n === 4 ? { ok: false, okFinal: true, primera: mala(p), pistasTot: 2, forma: 'analogia' } : {}), r = motor.build(e, {});
   assert.match(r.hipotesis.find(h => h.key === 'examinar:ayuda').afirmacion, /una comparación/);
-  const f = r.hipotesis.find(h => h.key === 'forma:entrada_al_contenido'); assert.match(f.porque.join(' '), /En los viajes, de 5 veces/); assert.match(f.afirmacion, /compar/);
+  const f = r.hipotesis.find(h => h.key === 'forma:entrada_al_contenido'); assert.match(f.porque.join(' '), /En las historias del juego, de 5 veces/); assert.match(f.afirmacion, /compar/);
 });
 test('el Rey recuerda algo que de verdad pasó', () => {
   const e = H.rehacer(evidencia(p => p.id === '4c' ? { ok: false, okFinal: true, primera: mala(p) } : {})).est;

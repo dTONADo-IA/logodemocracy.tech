@@ -61,7 +61,7 @@ function build(evs, util) {
         key: key, tipo: 'examen', ambito: 'examen', documentId: null, grupo: c.grupo, habilidad: hab.id, habilidad_nombre: hab.nombre,
         titulo: c.titulo, afirmacion: c.texto, estado: c.firme ? 'sostenida' : 'inicial',
         porque: c.porque.concat(c.id === 'nivel' ? ['Viene de ' + l.n + ' de los ' + v.P.length + ' problemas de «' + v.titulo + '», hasta el ' + util.fecha(t) + '.'].concat(x.eco ? ['Tú dijiste ' + PALABRA[x.eco.observation.eco] + '. Lo guardamos aparte: no cambia lo que se midió.'] : []) : []),
-        nivel: c.id === 'nivel' ? l.nivel : undefined, puede: c.id === 'nivel' ? l.habilidad.nivel[l.nivel] : undefined, sigue: c.id === 'nivel' ? l.habilidad.nivel[l.nivel + 1] || null : undefined, calibra: c.id === 'confianza' ? l.calibra : undefined,
+        nivel: c.id === 'nivel' ? l.nivel : undefined, puede: c.id === 'nivel' ? l.puede : undefined, sigue: c.id === 'nivel' ? l.sigue : undefined, calibra: c.id === 'confianza' ? l.calibra : undefined,
         evidencia_ids: ids, _t: t
       };
     });

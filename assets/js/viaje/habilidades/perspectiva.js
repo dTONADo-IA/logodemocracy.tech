@@ -3,8 +3,8 @@
 'use strict';
 var C = typeof module !== 'undefined' && module.exports ? require('../contenido') : raiz.Contenido;
 var H = C.habilidad({ id: 'perspectiva', nombre: 'Cómo te pones en el lugar de otro', al: 'Al ponerte en el lugar de otro', entrena: 'ver lo mismo desde el lugar de otro',
-  nivel: ['', 'notar qué puede saber la otra persona y qué no', 'separar lo que alguien dijo de lo que tú oíste', 'elegir la pregunta que deja ver cómo lo mira el otro', 'deducir qué haría alguien desde lo que sabe', 'proponer algo que sirva a los dos'],
-  pide: ['', 'Notar qué sabe el otro', 'Separar lo que dijo de lo que oíste', 'Elegir la pregunta que lo deja explicarse', 'Deducir qué haría desde lo que sabe', 'Proponer algo que sirva a los dos'],
+  nivel: ['', 'notar qué sabe la otra persona y qué no', 'separar lo que alguien dijo de lo que tú interpretaste', 'hacer preguntas que dejen a la otra persona explicar su punto de vista', 'anticipar qué hará otra persona, pensando en lo que ella sabe', 'proponer, en un desacuerdo, una solución que les sirva a las dos personas'],
+  pide: ['', 'Notar qué sabe el otro', 'Separar lo que dijo de lo que interpretaste', 'Elegir la pregunta que lo deja explicarse', 'Imaginar qué haría con lo que sabe', 'Proponer algo que les sirva a los dos'],
   noSe: 'Te vi ponerte en el lugar de otros dentro de una historia. Hacerlo con alguien que te enoja de verdad es otra cosa, y eso todavía no lo vi.',
   formas: [null,
     { ejemplo: 'Le dices a un turista «dobla donde estaba la panadería». Para él, esa panadería nunca existió.', analogia: 'Es como mirar una casa desde la calle y desde el patio: es la misma, y no se ve lo mismo.', principio: 'La otra persona solo cuenta con lo que vio, oyó o le dijeron.', secuencia: 'Uno: olvida por un momento lo que tú sabes. Dos: anota lo que llegó al otro. Tres: lo que no está en la lista, no lo sabe.' },
@@ -20,13 +20,13 @@ var H = C.habilidad({ id: 'perspectiva', nombre: 'Cómo te pones en el lugar de 
   cartas: function (u) {
     var s = u.separa(), t = u.errores(), de = t.de[3] + t.de[4];
     if (s.a + s.b >= 8) {
-      var pq = ['De ' + s.b + ' frases que nadie dijo, tomaste ' + s.bMal + ' por dichas.' + (s.ejB ? ' Por ejemplo, «' + s.ejB + '».' : ''), 'De ' + s.a + ' que sí se dijeron, tomaste ' + s.aMal + ' por lectura tuya.'], T = 'Lo que dijo y lo que oíste';
-      if (s.bMal >= 2 && s.bMal > s.aMal) { u.carta('oido', 'decides', T, 'A veces escuchas una intención que la otra persona no dijo.', pq); u.practica('oido'); }
-      else if (s.aMal + s.bMal <= 1) u.carta('oido', 'decides', T, 'Distingues bien entre lo que alguien dijo y lo que tú le agregaste.', pq);
+      var pq = [u.cuenta(s.b, s.bMal, 'interpretaciones', 'creíste que ~ se habían dicho', s.ejB), u.cuenta(s.a, s.aMal, 'frases que sí se dijeron', 'creíste que ~ eran interpretaciones')], T = 'Lo que alguien dijo y lo que tú interpretaste';
+      if (s.bMal >= 2 && s.bMal > s.aMal) { u.carta('oido', 'decides', T, 'A veces oyes una intención que la otra persona no expresó.', pq); u.practica('oido'); }
+      else if (s.aMal + s.bMal <= 1) u.carta('oido', 'decides', T, 'Distingues bien entre lo que alguien dijo y lo que tú interpretaste.', pq);
     }
-    if (de >= 4 && (t.mala || 0) >= 2) { u.carta('intencion', 'decides', 'Qué supones del otro', 'Cuando falta información, a veces supones mala intención. Es humano, y conviene notarlo.', ['Te pasó ' + u.veces(t.mala) + ' en ' + de + ' situaciones.']); u.practica('mala'); }
-    else if (de >= 4 && (t.tuya || 0) >= 2) { u.carta('intencion', 'decides', 'Qué supones del otro', 'A veces esperas que la otra persona sepa lo que solo sabes tú.', ['Te pasó ' + u.veces(t.tuya) + ' en ' + de + ' situaciones.']); u.practica('tuya'); }
-    else if (de >= 4 && t.ok[3] + t.ok[4] === de) u.carta('intencion', 'decides', 'Qué supones del otro', 'Partes por lo que la otra persona sabe y busca, y no por lo que tú harías.', ['Acertaste al primer intento ' + de + ' de ' + de + '.']);
+    if (de >= 4 && (t.mala || 0) >= 2) { u.carta('intencion', 'decides', 'Qué supones de la otra persona', 'Cuando falta información, a veces supones mala intención. Es humano, y conviene notarlo.', ['Te pasó ' + u.veces(t.mala) + ' en ' + de + ' situaciones.']); u.practica('mala'); }
+    else if (de >= 4 && (t.tuya || 0) >= 2) { u.carta('intencion', 'decides', 'Qué supones de la otra persona', 'A veces esperas que la otra persona sepa lo que solo sabes tú.', ['Te pasó ' + u.veces(t.tuya) + ' en ' + de + ' situaciones.']); u.practica('tuya'); }
+    else if (de >= 4 && t.ok[3] + t.ok[4] === de) u.carta('intencion', 'decides', 'Qué supones de la otra persona', 'Para entender a alguien, piensas en lo que esa persona sabe y busca, no en lo que harías tú.', ['Lo lograste al primer intento ' + de + ' de ' + de + ' veces.']);
   } });
 if (typeof module !== 'undefined' && module.exports) module.exports = H;
 })(this);

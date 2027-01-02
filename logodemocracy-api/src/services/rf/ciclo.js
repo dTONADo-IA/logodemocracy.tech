@@ -12,8 +12,8 @@ const SIN_TEMA = ['clio', 'cefiro'], SIN_FRASE = ['cefiro'];
 const GESTOS = {
   comprende: { hace: 'explicar un resultado con tus palabras', criterio: 'explica con sus propias palabras lo que dice el resultado o una parte de él' },
   evalua: { hace: 'decir si un resultado te convence, y por qué', criterio: 'dice si el resultado le convence o no, Y da una razón (sin razón no cuenta; estar de acuerdo vale igual que estar en desacuerdo)' },
-  problematiza: { hace: 'ver lo que un resultado da por hecho o deja fuera', criterio: 'señala algo que el resultado da por supuesto, un dato que falta, una excepción u otra explicación posible' },
-  transforma: { hace: 'cambiar tu idea o llevarla a otro caso', criterio: 'cambia o precisa su propia idea a partir de lo conversado, o la aplica a un caso distinto' }
+  problematiza: { hace: 'notar lo que un resultado da por hecho o deja fuera', criterio: 'señala algo que el resultado da por supuesto, un dato que falta, una excepción u otra explicación posible' },
+  transforma: { hace: 'cambiar tu idea si hay buenas razones, o aplicarla a otra situación', criterio: 'cambia o precisa su propia idea a partir de lo conversado, o la aplica a un caso distinto' }
 };
 const ANTICIPOS = ['acerto', 'cerca', 'lejos'];
 const clip = (t, n) => { const s = String(t == null ? '' : t).replace(/\s+/g, ' ').trim(); return s ? s.slice(0, n) : null; };

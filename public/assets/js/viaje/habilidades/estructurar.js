@@ -3,7 +3,7 @@
 'use strict';
 var C = typeof module !== 'undefined' && module.exports ? require('../contenido') : raiz.Contenido;
 var H = C.habilidad({ id: 'estructurar', nombre: 'Cómo entiendes para qué sirve cada parte', al: 'Al entender cómo está armado algo', entrena: 'entender para qué sirve cada parte',
-  nivel: ['', 'notar qué trabajo hace una parte', 'separar cómo es una parte de lo que hace', 'elegir la prueba que muestra para qué sirve', 'deducir una parte a partir de las otras', 'armar un conjunto en que cada parte cumple su trabajo'],
+  nivel: ['', 'notar para qué sirve una parte de algo', 'separar cómo es una cosa de para qué sirve', 'descubrir para qué sirve una parte imaginando que falta', 'entender una parte mirando cómo funcionan las demás', 'organizar algo para que cada parte cumpla su función'],
   pide: ['', 'Notar el trabajo de una parte', 'Separar cómo es de lo que hace', 'Elegir la prueba que lo muestra', 'Deducir una parte desde las otras', 'Armar un conjunto que funcione'],
   noSe: 'Te vi entender cómo están armadas las cosas, en un viaje corto. No sé si te pasa lo mismo con un texto largo, ni con algo que te importa de verdad.',
   formas: [null,
@@ -23,16 +23,16 @@ var H = C.habilidad({ id: 'estructurar', nombre: 'Cómo entiendes para qué sirv
   cartas: function (u) {
     var s = u.separa(), t = u.errores();
     if (s.a + s.b >= 8) {
-      var pq = ['De ' + s.a + ' frases que contaban cómo era algo, tomaste ' + s.aMal + ' por su trabajo.' + (s.ejA ? ' Por ejemplo, «' + s.ejA + '».' : ''), 'De ' + s.b + ' que contaban su trabajo, tomaste ' + s.bMal + ' por descripción.' + (s.ejB ? ' Por ejemplo, «' + s.ejB + '».' : '')], T = 'Cómo es y para qué está';
-      if (s.bMal >= 2 && s.bMal > s.aMal) { u.carta('funcion', 'decides', T, 'A veces te quedas con la descripción y se te escapa el trabajo que esa parte está haciendo.', pq); u.practica('describe'); }
-      else if (s.aMal >= 2 && s.aMal > s.bMal) { u.carta('funcion', 'decides', T, 'A veces le atribuyes un propósito a algo que solo es así. No todo está puesto por una razón.', pq); u.practica('inventa'); }
-      else if (s.aMal + s.bMal <= 1) u.carta('funcion', 'decides', T, 'Distingues bien entre cómo es una parte y el trabajo que hace.', pq);
+      var pq = [u.cuenta(s.a, s.aMal, 'frases que decían cómo es algo', 'creíste que ~ decían para qué sirve', s.ejA), u.cuenta(s.b, s.bMal, 'frases que decían para qué sirve algo', 'creíste que ~ solo decían cómo es', s.ejB)], T = 'Cómo es algo y para qué sirve';
+      if (s.bMal >= 2 && s.bMal > s.aMal) { u.carta('funcion', 'decides', T, 'A veces ves cómo es algo, pero se te escapa para qué sirve.', pq); u.practica('describe'); }
+      else if (s.aMal >= 2 && s.aMal > s.bMal) { u.carta('funcion', 'decides', T, 'A veces le buscas una función a algo que no la tiene. No todo está puesto por una razón.', pq); u.practica('inventa'); }
+      else if (s.aMal + s.bMal <= 1) u.carta('funcion', 'decides', T, 'Distingues bien entre cómo es algo y para qué sirve.', pq);
     }
     if (t.de[3] >= 2) {
-      if ((t.misma || 0) >= 2) { u.carta('quitar', 'decides', 'Cómo descubres para qué sirve algo', 'A veces eliges una prueba que describe la parte, pero no muestra qué se perdería sin ella.', ['Te pasó ' + u.veces(t.misma) + ' en ' + t.de[3] + ' situaciones.']); u.practica('misma'); }
-      else if (t.ok[3] === t.de[3]) u.carta('quitar', 'decides', 'Cómo descubres para qué sirve algo', 'Para entender una parte, piensas en el conjunto sin ella. Es la prueba que más muestra.', ['La elegiste al primer intento ' + t.ok[3] + ' de ' + t.de[3] + '.']);
+      if ((t.misma || 0) >= 2) { u.carta('quitar', 'decides', 'Cómo descubres para qué sirve algo', 'Para saber para qué sirve algo, a veces miras cómo es. Te ayudaría más imaginar qué pasaría si no estuviera.', ['Te pasó ' + u.veces(t.misma) + ' en ' + t.de[3] + ' situaciones.']); u.practica('misma'); }
+      else if (t.ok[3] === t.de[3]) u.carta('quitar', 'decides', 'Cómo descubres para qué sirve algo', 'Para saber para qué sirve algo, imaginas qué pasaría si no estuviera. Es una buena manera de descubrirlo.', ['Lo lograste al primer intento ' + t.ok[3] + ' de ' + t.de[3] + ' veces.']);
     }
-    if (t.de[4] >= 2 && (t.parte || 0) + (t.demas || 0) >= 2) { u.carta('relaciones', 'decides', 'Cómo usas unas partes para entender otras', (t.parte || 0) >= (t.demas || 0) ? 'A veces miras la parte sola, cuando la respuesta estaba en lo que la une con las otras.' : 'A veces agregas algo que las partes no dicen. La explicación suena bien, pero nadie la mostró.', ['Te pasó ' + u.veces((t.parte || 0) + (t.demas || 0)) + ' en ' + t.de[4] + ' situaciones.']); u.practica('parte'); }
+    if (t.de[4] >= 2 && (t.parte || 0) + (t.demas || 0) >= 2) { u.carta('relaciones', 'decides', 'Cómo conectas unas partes con otras', (t.parte || 0) >= (t.demas || 0) ? 'A veces miras una parte sola, cuando la respuesta está en cómo se conecta con las demás.' : 'A veces agregas algo que los datos no dicen. La explicación suena bien, pero nada la confirma.', ['Te pasó ' + u.veces((t.parte || 0) + (t.demas || 0)) + ' en ' + t.de[4] + ' situaciones.']); u.practica('parte'); }
   } });
 if (typeof module !== 'undefined' && module.exports) module.exports = H;
 })(this);

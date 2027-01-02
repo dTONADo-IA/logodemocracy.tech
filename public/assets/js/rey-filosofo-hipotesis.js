@@ -163,7 +163,7 @@
       '<button type="button" class="rf2-link" data-rf-hip-evidence="1">Ver todo lo que sé de ti</button>';
   }
 
-  // Quién eres hoy · tus habilidades · tu mapa vivo · lo que creo de ti · cómo ha ido cambiando · antes y ahora.
+  // Lo que sabemos de ti · tus habilidades · tu mapa vivo · lo que creo de ti · cómo ha ido cambiando · antes y ahora.
   // Si algo no se sabe, se dice, y se ofrece por dónde empezar.
   function renderPerfil(root) {
     dibujar(root);
@@ -175,8 +175,8 @@
     if (state.rama === 'nucleo' && d.cambios.length) { state.rama = null; RFPantallas.ir('perfil', hip.length ? 5 : 4); }   // ya es una pantalla de este perfil
     if (state.rama) { RFViva.abrir(root, state.rama, d, function () { state.rama = null; RFPantallas.ir('perfil', 3); renderPerfil(root); }); return; }
     P.push(r.frases.length
-      ? '<div class="rf-step-label">Quién eres hoy</div><div data-i18n-partes><h2 class="rf-hip-h2">' + frases(r.frases[0]) + '</h2>' + r.frases.slice(1).map(function (x) { return '<p class="rf-pan-g">' + frases(x) + '</p>'; }).join('') + '</div>'
-      : '<div class="rf-step-label">Quién eres hoy</div><h2 class="rf-hip-h2">Todavía no tenemos información sobre ti</h2><p class="rf-pan-g" data-i18n-partes>' + frases('Aquí solo aparece lo que muestras al usar la plataforma. Puedes empezar por donde quieras.') + '</p>' +
+      ? '<div class="rf-step-label">Lo que sabemos de ti</div><div data-i18n-partes><h2 class="rf-hip-h2">' + frases(r.frases[0]) + '</h2>' + r.frases.slice(1).map(function (x) { return '<p class="rf-pan-g">' + frases(x) + '</p>'; }).join('') + '</div>'
+      : '<div class="rf-step-label">Lo que sabemos de ti</div><h2 class="rf-hip-h2">Todavía no tenemos información sobre ti</h2><p class="rf-pan-g" data-i18n-partes>' + frases('Aquí solo aparece lo que muestras al usar la plataforma. Puedes empezar por donde quieras.') + '</p>' +
         '<div class="rf-puertas" data-i18n-partes>' + PUERTAS.map(function (p) { return '<a href="' + p[1] + '"' + (p[2] ? ' data-modulo="' + p[2] + '"' : '') + '><b>' + p[0] + '</b></a>'; }).join('') + '</div>');
     for (var k = 0; k < r.habilidades.length; k += 4) P.push('<h2 class="rf-hip-h2">Tus habilidades</h2><ul class="rf-hab" data-i18n-partes>' + r.habilidades.slice(k, k + 4).map(function (h) {
       return '<li' + (h.estado ? ' class="is-on"' : '') + '><strong>' + esc(h.nombre) + '</strong>' + (h.estado
@@ -194,7 +194,7 @@
   // Personas ficticias: las mismas pantallas y el mismo cálculo, con actividad inventada (services/rf/ejemplos.js).
   function cintaEjemplo(d) {
     var yo = d.personas.filter(function (p) { return p.id === d.persona; })[0];
-    return '<div class="rf-ej"><p data-i18n-partes><b>Ejemplo.</b> <span data-no-i18n>' + esc(yo.nombre) + '</span> <span>no existe: su actividad es inventada.</span> <span>' + esc(yo.resumen) + '</span></p><div>' +
+    return '<div class="rf-ej"><p data-i18n-partes><b>Ejemplo.</b> <span data-no-i18n>' + esc(yo.nombre) + '</span> <span>no existe: su actividad es inventada.</span> <span>' + esc(yo.resumen) + '</span> <span>Así leería su propia hipótesis.</span></p><div>' +
       d.personas.map(function (p) { return '<button type="button" data-rf-ej="' + esc(p.id) + '" aria-pressed="' + (p.id === d.persona) + '" data-no-i18n>' + esc(p.nombre) + '</button>'; }).join('') + '<button type="button" data-rf-ej="">Salir</button></div></div>';
   }
   function verEjemplo(id) {

@@ -3,7 +3,7 @@
 'use strict';
 var C = typeof module !== 'undefined' && module.exports ? require('../contenido') : raiz.Contenido;
 var H = C.habilidad({ id: 'examinar', nombre: 'Cómo examinas las ideas', al: 'Al examinar lo que otros dan por hecho', entrena: 'mirar debajo de lo que te dicen',
-  nivel: ['', 'notar cuándo alguien da algo por supuesto', 'separar lo que sabes de lo que supones', 'elegir la pregunta que distingue dos explicaciones', 'ver qué cosas no pueden ser ciertas a la vez', 'armar un plan que cumple todas las condiciones'],
+  nivel: ['', 'notar cuándo alguien da algo por hecho', 'separar lo que sabes de lo que solo supones', 'hacer la pregunta que aclara cuál de dos explicaciones es la correcta', 'notar cuándo dos afirmaciones se contradicen', 'armar un plan que cumpla varias condiciones a la vez'],
   pide: ['', 'Notar una suposición', 'Separar lo que sabes de lo que supones', 'Elegir la prueba que distingue', 'Ver qué no puede ser cierto a la vez', 'Crear un plan que cumpla todo'],
   noSe: 'Solo te vi examinar ideas ajenas, y en un solo viaje. No sé cómo aprendes otras cosas, ni cómo te va cuando el tema te importa de verdad.',
   /* La segunda ayuda: el mismo movimiento mental, en otro terreno. */
@@ -25,18 +25,18 @@ var H = C.habilidad({ id: 'examinar', nombre: 'Cómo examinas las ideas', al: 'A
   cartas: function (u) {
     var s = u.separa(), t = u.errores();
     if (s.a + s.b >= 8) {
-      var pq = ['De ' + s.b + ' suposiciones, diste ' + s.bMal + ' por sabidas.' + (s.ejB ? ' Por ejemplo, «' + s.ejB + '».' : ''), 'De ' + s.a + ' hechos, tomaste ' + s.aMal + ' por suposiciones.' + (s.ejA ? ' Por ejemplo, «' + s.ejA + '».' : '')], T = 'Lo que sabes y lo que supones';
+      var pq = [u.cuenta(s.b, s.bMal, 'suposiciones', 'tomaste ~ como hechos', s.ejB), u.cuenta(s.a, s.aMal, 'hechos', 'tomaste ~ como suposiciones', s.ejA)], T = 'Lo que sabes y lo que supones';
       if (s.bMal >= 2 && s.bMal > s.aMal) { u.carta('suposiciones', 'decides', T, 'A veces das por sabido algo que solo suponías. Suele pasar cuando la idea suena razonable.', pq); u.practica('supone'); }
-      else if (s.aMal >= 2 && s.aMal > s.bMal) { u.carta('suposiciones', 'decides', T, 'A veces desconfías incluso de lo que sí está comprobado. Dudar sirve, hasta que te deja sin suelo.', pq); u.practica('desconfia'); }
+      else if (s.aMal >= 2 && s.aMal > s.bMal) { u.carta('suposiciones', 'decides', T, 'A veces desconfías incluso de lo que sí está comprobado. Dudar sirve, pero también hay que poder apoyarse en algo.', pq); u.practica('desconfia'); }
       else if (s.aMal + s.bMal <= 2) u.carta('suposiciones', 'decides', T, 'Separas bien lo que sabes de lo que supones, aunque una idea suene razonable.', pq);
     }
     if (t.de[3] >= 2) {
-      if ((t.misma || 0) >= 2) { u.carta('preguntas', 'decides', 'Cómo pones a prueba una idea', 'Al comprobar algo, a veces eliges una prueba que daría lo mismo en los dos casos. Tranquiliza, pero no aclara.', ['Te pasó ' + u.veces(t.misma) + ' en ' + t.de[3] + ' situaciones.']); u.practica('misma'); }
-      else if (t.ok[3] / t.de[3] >= 0.75) u.carta('preguntas', 'decides', 'Cómo pones a prueba una idea', 'Encuentras la pregunta que de verdad separa dos explicaciones, en vez de la que solo tranquiliza.', ['La elegiste al primer intento ' + t.ok[3] + ' de ' + t.de[3] + '.']);
+      if ((t.misma || 0) >= 2) { u.carta('preguntas', 'decides', 'Cómo pones a prueba una idea', 'A veces, para comprobar algo, eliges una prueba que daría el mismo resultado si tienes razón o si no. Así no sales de la duda.', ['Te pasó ' + u.veces(t.misma) + ' en ' + t.de[3] + ' situaciones.']); u.practica('misma'); }
+      else if (t.ok[3] / t.de[3] >= 0.75) u.carta('preguntas', 'decides', 'Cómo pones a prueba una idea', 'Cuando hay dos explicaciones posibles, encuentras la pregunta que aclara cuál es la correcta.', ['Lo lograste al primer intento ' + t.ok[3] + ' de ' + t.de[3] + ' veces.']);
     }
     var de = (t.demas || 0) + (t.confirma || 0);
-    if (t.de[4] >= 2 && de >= 2) { u.carta('conclusiones', 'decides', 'Hasta dónde llevas una conclusión', 'A veces concluyes un poco más de lo que los datos permiten. La respuesta suena bien, pero deja afuera otra explicación posible.', ['Te pasó ' + u.veces(de) + ' en ' + t.de[4] + ' situaciones.']); u.practica('demas'); }
-    else if (t.de[4] >= 2 && t.ok[4] / t.de[4] >= 0.75) u.carta('conclusiones', 'decides', 'Hasta dónde llevas una conclusión', 'Cuando varios datos chocan, concluyes solo lo que se puede asegurar. No rellenas lo que falta.', ['Lo hiciste al primer intento ' + t.ok[4] + ' de ' + t.de[4] + '.']);
+    if (t.de[4] >= 2 && de >= 2) { u.carta('conclusiones', 'decides', 'Cómo sacas conclusiones', 'A veces concluyes más de lo que muestran los datos. La respuesta suena bien, pero había otra explicación posible.', ['Te pasó ' + u.veces(de) + ' en ' + t.de[4] + ' situaciones.']); u.practica('demas'); }
+    else if (t.de[4] >= 2 && t.ok[4] / t.de[4] >= 0.75) u.carta('conclusiones', 'decides', 'Cómo sacas conclusiones', 'Cuando los datos se contradicen, concluyes solo lo que se puede asegurar. No inventas lo que falta.', ['Lo lograste al primer intento ' + t.ok[4] + ' de ' + t.de[4] + ' veces.']);
   } });
 if (typeof module !== 'undefined' && module.exports) module.exports = H;
 })(this);
