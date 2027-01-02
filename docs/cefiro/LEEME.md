@@ -1,6 +1,6 @@
 # Céfiro, versión 2: qué trae la guerra
 
-**Objetivo:** que quienes buscan la paz tengan una herramienta para crear contenido de paz, a partir de las causas de la guerra, con datos y fuentes. Sirve para cualquier país. Nace apagado: las cuentas administradoras lo ven en `/pages/cefiro.html`.
+**Objetivo:** que quienes buscan la paz tengan una herramienta para crear contenido de paz, a partir de las causas de la guerra, con datos y fuentes. Sirve para cualquier país. Abierto para todo el mundo desde el 1 de enero de 2027; se pausa en el panel de control. Está en `/pages/cefiro.html`.
 
 - **Recorrido:** países (hasta 4, o el mundo), una de ocho causas, lo encontrado, piezas, cuatro preguntas, idea, mirada final, imagen y texto para compartir.
 - **Sin aprobación:** investigar es libre. Nada se publica dentro de la plataforma; esa parte no existe todavía.

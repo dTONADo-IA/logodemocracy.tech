@@ -1,4 +1,4 @@
-// Céfiro · Entender qué trae la guerra, en cualquier país, para crear contenido de paz. Investigar es libre y no pasa por aprobación. Nace apagado (modulosSitio.js).
+// Céfiro · Entender qué trae la guerra, en cualquier país, para crear contenido de paz. Investigar es libre y no pasa por aprobación. Se pausa desde el panel de control (modulosSitio.js).
 'use strict';
 const router = require('express').Router(), { consumir, limitar, clientIp, num } = require('../middlewares/rateLimit'), { requireAuth, optionalAuth } = require('../middlewares/auth'), { mongooseServerless } = require('../config/mongooseServerless');
 const C = require('../services/cefiro/config'), I = require('../services/cefiro/investigar'), Mirada = require('../services/cefiro/mirada'), mal = (m, status = 400) => Object.assign(new Error(m), { status });
