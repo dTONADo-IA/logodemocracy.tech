@@ -27,81 +27,140 @@
   }
 
   /* ---------------- contenido ---------------- */
+  /* Bibliografía. Una entrada sin dirección es un libro que no está libre en la red. */
+  var REF = {
+    derrico: ['F. d’Errico y otros, «From number sense to number symbols», Phil. Trans. R. Soc. B 373 (2018)', 'https://doi.org/10.1098/rstb.2016.0518'],
+    fichas: ['D. Schmandt-Besserat, «Tokens and Writing», University of Texas', 'https://sites.utexas.edu/dsb/tokens/tokens-and-writing/'],
+    metafisica: ['Aristóteles, Metafísica I, 5 (985b-986a)', 'https://classics.mit.edu/Aristotle/metaphysics.1.i.html'],
+    cielo: ['Aristóteles, Sobre el cielo I, 1 (268a)', 'https://classics.mit.edu/Aristotle/heavens.1.i.html'],
+    alejandro: ['Alejandro de Afrodisias, Comentario a la Metafísica 1, 38-41 (trad. W. E. Dooley, 1989)', ''],
+    teologia: ['Teología de la aritmética, atribuida a Jámblico (trad. R. Waterfield, 1988)', ''],
+    zhmud: ['L. Zhmud, «Greek Arithmology: Pythagoras or Plato?»', 'https://www.researchgate.net/publication/280878750_Greek_Arithmology_Pythagoras_or_Plato'],
+    pitagorismo: ['C. Huffman, «Pythagoreanism», Stanford Encyclopedia of Philosophy', 'https://plato.stanford.edu/entries/pythagoreanism/'],
+    pitagoras: ['C. Huffman, «Pythagoras», Stanford Encyclopedia of Philosophy', 'https://plato.stanford.edu/entries/pythagoras/'],
+    tablilla: ['«Before Pythagoras», Institute for the Study of the Ancient World, NYU (tablilla YBC 7289)', 'https://isaw.nyu.edu/exhibitions/before-pythagoras/pamphlet.pdf'],
+    becker: ['H. Becker, «An even earlier (1717) usage of the expression “golden section”», Historia Mathematica 49 (2019)', 'https://www.sciencedirect.com/science/article/pii/S0315086019300588'],
+    markowsky: ['G. Markowsky, «Misconceptions about the Golden Ratio», College Mathematics Journal 23 (1992)', 'https://www.jstor.org/stable/2686193'],
+    cero: ['J. J. O’Connor y E. F. Robertson, «A history of Zero», MacTutor, University of St Andrews', 'https://mathshistory.st-andrews.ac.uk/HistTopics/Zero/'],
+    china: ['J. J. O’Connor y E. F. Robertson, «Chinese numerals», MacTutor, University of St Andrews', 'https://mathshistory.st-andrews.ac.uk/HistTopics/Chinese_numerals/'],
+    cuenta: ['B. Rojo-Garibaldi y otros, «Non-Power Positional Number Representation Systems, Bijective Numeration, and the Mesoamerican Discovery of Zero», arXiv 2005.10207 (2020)', 'https://arxiv.org/abs/2005.10207'],
+    florio: ['C. Florio y K. A. Overmann, «Inka Numbers, Khipu, and Yupana», Journal of Cognition and Culture 25 (2025)', 'https://doi.org/10.1163/15685373-12340204'],
+    stevin: ['J. J. O’Connor y E. F. Robertson, «Simon Stevin», MacTutor, University of St Andrews', 'https://mathshistory.st-andrews.ac.uk/Biographies/Stevin/'],
+    descartes: ['«Descartes’ Mathematics», Stanford Encyclopedia of Philosophy', 'https://plato.stanford.edu/entries/descartes-mathematics/'],
+    calculo: ['J. J. O’Connor y E. F. Robertson, «A history of the calculus», MacTutor, University of St Andrews', 'https://mathshistory.st-andrews.ac.uk/HistTopics/The_rise_of_calculus/']
+  };
+  /* Qué tan firme es una afirmación. Siempre va escrito: el color solo acompaña. */
+  var NIVEL = { doc: _('Documentado'), dis: _('Discutido'), ley: _('Leyenda'), tar: _('Tardío') };
+
+  /* sab: [nivel, afirmación, referencias…] → «¿Cómo lo sabemos?» */
   var ETAPAS = [
     {
       id: 'contar', corto: _('Contar'), epoca: _('Hace unos 43.000 años · África   ·   c. 7500 a. C. · Oriente Próximo'),
       titulo: _('Contar sin tener números'),
       texto: [
-        _('Antes de que existiera la palabra «siete» ya había personas haciendo marcas en huesos. El de Lebombo, en el sur de África, tiene unos 43.000 años y una fila de muescas.'),
-        _('Mucho después, los primeros agricultores de Oriente Próximo usaron <b>fichas de arcilla</b>: una ficha por cada medida de grano, otra distinta por cada jarra de aceite. No había un número. Había una cosa por cada cosa.')
+        _('Hace decenas de miles de años ya había personas haciendo marcas en huesos. El de Lebombo, en el sur de África, tiene unos 43.000 años y una fila de muescas.'),
+        _('Mucho después, los primeros agricultores de Oriente Próximo usaron <b>fichas de arcilla</b>. Según la interpretación más influyente, cada ficha valía por una cosa: una por cada medida de grano, otra distinta por cada jarra de aceite. No hacía falta escribir un número.')
       ],
-      nota: _('<b>Lo que no sabemos:</b> nadie puede asegurar que las muescas de Lebombo sirvieran para contar. Es una hipótesis; también podrían ser adorno o parte de un rito.'),
-      idea: _('Primero fue la herramienta: emparejar. La idea de número vino después.')
+      nota: _('<b>Lo que no sabemos:</b> un estudio de 2018 mostró que las muescas de Lebombo se hicieron en momentos distintos, y por eso propone que guardaban cantidades. Es posible. Pero qué se contaba, si es que se contaba algo, no lo sabe nadie.'),
+      idea: _('Para contar no hace falta tener números: basta con emparejar.'),
+      sab: [
+        ['doc', _('El hueso tiene entre 42.000 y 44.000 años, y sus muescas se hicieron en momentos distintos.'), 'derrico'],
+        ['dis', _('Que esas muescas sirvieran para guardar cantidades es una propuesta de los mismos autores.'), 'derrico'],
+        ['dis', _('Que cada ficha representara una mercancía es la interpretación de Denise Schmandt-Besserat. Es muy influyente, pero no prueba que todas las fichas se usaran así.'), 'fichas']
+      ]
     },
     {
       id: 'significar', corto: _('Significar'), epoca: _('Siglos VI a IV a. C. · Sur de Italia'),
       titulo: _('Los pitagóricos preguntan qué es un número'),
       texto: [
         _('Para contar ovejas basta con que el número funcione. Los pitagóricos hicieron otra pregunta: ¿qué <b>es</b>? Aristóteles cuenta que veían en los números el principio de todas las cosas.'),
-        _('Tenían un motivo hermoso: la música. Dos cuerdas iguales, una el doble de larga que la otra, suenan como la misma nota, más grave o más aguda. La armonía, algo que se siente, cabía en 1, 2, 3 y 4. Y esos cuatro números suman <b>10</b>, que consideraban perfecto.')
+        _('Tenían un motivo hermoso: la música. Si dos cuerdas son iguales en todo, pero una mide el doble, suenan a una <b>octava</b> de distancia: tan parecidas que les damos el mismo nombre de nota. La armonía, algo que se siente, cabía en 1, 2, 3 y 4. Y esos cuatro números suman <b>10</b>, que consideraban perfecto.')
       ],
-      nota: _('<b>Lo que no sabemos:</b> Pitágoras no dejó nada escrito. Por eso decimos «los pitagóricos»: mucho de lo que se le atribuye se escribió siglos después.'),
-      idea: _('El número deja de ser una marca y pasa a ser una idea.')
+      nota: _('<b>Lo que no sabemos:</b> Pitágoras no dejó nada escrito. Decimos «los pitagóricos», pero tampoco fueron un solo grupo: hubo varios, a lo largo de siglos, y mucho de lo que se les atribuye se escribió después.'),
+      idea: _('El número deja de ser solo una marca y pasa también a ser una idea.'),
+      sab: [
+        ['doc', _('Aristóteles, en el siglo IV a. C., cuenta que los pitagóricos veían en los números el principio de las cosas, relacionaban con ellos la música y tenían al 10 por perfecto.'), 'metafisica'],
+        ['dis', _('Cuánto de eso se remonta al propio Pitágoras. Los historiadores distinguen varias generaciones y corrientes.'), 'pitagoras', 'pitagorismo'],
+        ['ley', _('La historia de que Pitágoras descubrió la armonía al oír los martillos de una herrería. Los martillos no suenan así.'), 'pitagoras']
+      ]
     },
     {
-      id: 'crisis', corto: _('La crisis'), epoca: _('Siglo V a. C. · Grecia'),
+      id: 'crisis', corto: _('La crisis'), epoca: _('c. 1800 a. C. · Babilonia   ·   Siglo V a. C. · Grecia'),
       titulo: _('El número que no se dejaba escribir'),
       texto: [
-        _('Si todo es número, todo debería poder decirse con números enteros o con una razón entre ellos, como 3/2. Entonces alguien midió la diagonal de un cuadrado de lado 1.'),
-        _('Esa diagonal existe: la puedes dibujar. Pero ninguna fracción da su medida exacta. Hoy la escribimos √2 y la llamamos <b>irracional</b>, que no significa «absurda», sino «sin razón», sin fracción.')
+        _('¿Cuánto mide la diagonal de un cuadrado de lado 1? En Babilonia ya lo calculaban más de mil años antes de los pitagóricos, con cinco decimales correctos. Les bastaba una buena aproximación.'),
+        _('En Grecia hicieron otra pregunta: ¿hay una fracción que la dé <b>exacta</b>? Y la respuesta fue no. La diagonal existe, la puedes dibujar, pero ninguna razón entre enteros la mide. Hoy la escribimos √2 y la llamamos <b>irracional</b>, que no significa «absurda», sino «sin razón», sin fracción.')
       ],
-      nota: _('<b>Leyenda:</b> se cuenta que Hípaso fue ahogado en el mar por revelar este secreto. Ningún autor antiguo le atribuye el descubrimiento por su nombre: es una historia armada después.'),
-      idea: _('Una idea puede ser verdadera aunque rompa lo que creíamos.')
+      nota: _('<b>Leyenda:</b> se cuenta que Hípaso murió ahogado por revelar este secreto. Pero en el relato antiguo el castigo es por divulgar una figura, el dodecaedro, y ningún autor antiguo dice que él descubriera los irracionales. Las dos historias se mezclaron después.'),
+      idea: _('Una idea puede ser verdadera aunque rompa lo que creíamos.'),
+      sab: [
+        ['doc', _('La tablilla babilónica YBC 7289, de entre los siglos XIX y XVII a. C., muestra un cuadrado con su diagonal y una aproximación muy buena de √2.'), 'tablilla'],
+        ['dis', _('Quién demostró primero que ninguna fracción la mide, y cuándo. No se conserva el texto original.'), 'pitagorismo'],
+        ['ley', _('Que Hípaso muriera ahogado por revelar los irracionales.'), 'pitagorismo']
+      ]
     },
     {
-      id: 'aureo', corto: _('El áureo'), epoca: _('c. 300 a. C. · Alejandría   ·   1835 · Alemania'),
+      id: 'aureo', corto: _('El áureo'), epoca: _('c. 300 a. C. · Alejandría   ·   1717 · Jena'),
       titulo: _('φ, el número áureo'),
       texto: [
-        _('Corta un segmento en dos partes desiguales. Hay un solo punto donde <b>el total es a la parte mayor como la mayor es a la menor</b>. Euclides lo describió y lo usó para construir el pentágono.'),
+        _('Corta un segmento en dos partes desiguales. Hay una sola proporción en que <b>el total es a la parte mayor como la mayor es a la menor</b>. Euclides la describió y la usó para construir el pentágono.'),
         _('Esa proporción vale 1,618… y también es irracional. Aparece de verdad en la geometría: en un pentágono regular, la diagonal dividida por el lado da exactamente φ.')
       ],
-      nota: _('<b>Ojo con el nombre:</b> los griegos no lo llamaban «áureo». La expresión «sección áurea» aparece impresa recién en 1835, y con ella crecieron muchos mitos.'),
-      idea: _('Una proporción puede ser hermosa y exacta sin ser mágica.')
+      nota: _('<b>Ojo con el nombre:</b> Euclides no la llamó «áurea», sino «extrema y media razón». El uso más antiguo que se conoce de «sección áurea» es de un manual alemán de 1717, que además se la atribuyó a los antiguos. El nombre se hizo popular en el siglo XIX, y con él crecieron muchos mitos.'),
+      idea: _('Una proporción puede ser hermosa y exacta sin ser mágica.'),
+      sab: [
+        ['doc', _('Por mucho tiempo se creyó que el nombre aparecía en 1835. En 2019 se publicaron dos hallazgos anteriores: uno de 1789 y otro de 1717. Podría aparecer uno más antiguo.'), 'becker'],
+        ['doc', _('No hay evidencia de que el Partenón se diseñara con φ.'), 'markowsky']
+      ]
     },
     {
-      id: 'cero', corto: _('El cero'), epoca: _('628 · India   ·   c. 820 · Bagdad   ·   1202 · Pisa'),
-      titulo: _('Diez signos para escribirlo todo'),
+      id: 'cero', corto: _('El cero'), epoca: _('Babilonia · China · Mesoamérica · India'),
+      titulo: _('El cero son tres inventos en uno'),
       texto: [
-        _('Los babilonios ya marcaban un lugar vacío. En la India dieron el gran paso: tratar al cero como un número. En 628, Brahmagupta escribió reglas para sumar, restar y multiplicar con él.'),
-        _('Al-Juarismi explicó esas cifras en Bagdad, y Fibonacci las dio a conocer en Europa en 1202. En América, los mayas crearon su propio cero, y los incas lo anotaban en sus quipus con un tramo de cuerda sin nudos.')
+        _('Uno es <b>notar</b> que un lugar está vacío. Otro, tener un <b>signo</b> para decirlo. Y otro, tratarlo como un <b>número</b> con el que se puede operar. No los hizo la misma gente ni al mismo tiempo.'),
+        _('Los babilonios primero dejaron un espacio y siglos después pusieron un signo. En China, el tablero de cálculo dejaba la casilla vacía. En Mesoamérica crearon un cero propio para su calendario: el más antiguo que se conserva escrito está en una ciudad maya, Uaxactún, y es del año 357.'),
+        _('En la India dieron el tercer paso. En 628, Brahmagupta escribió reglas para sumar, restar y multiplicar con cero. Al-Juarismi explicó esas cifras en Bagdad, y Fibonacci las difundió en Europa desde 1202.')
       ],
       nota: _('<b>Un detalle humano:</b> Brahmagupta escribió que cero dividido por cero es cero. Hoy sabemos que esa división no está definida. Los grandes pasos también traen errores.'),
-      idea: _('Con el cero, el número vuelve a ser herramienta: ahora cualquiera puede calcular con papel.')
+      debate: _('<b>Un debate abierto:</b> ¿tenían cero los incas? En los quipus, la lectura habitual lo ve en una posición sin nudos. En 2025, Cinzia Florio y Karenleigh Overmann propusieron otra lectura: los nudos se sumaban, sin depender de la posición, y entonces no hacía falta un cero. Todavía se discute.'),
+      idea: _('Con el cero, el lugar que ocupa cada cifra se puede leer sin dudas, y calcular por escrito se vuelve mucho más fácil.'),
+      sab: [
+        ['doc', _('El signo babilónico para el lugar vacío, las reglas de Brahmagupta (628) y su error con cero dividido por cero.'), 'cero'],
+        ['doc', _('La casilla vacía en los tableros de cálculo chinos.'), 'china'],
+        ['dis', _('Si el cero mesoamericano fue una idea solo maya. El calendario que lo usaba aparece antes, desde el 36 a. C., en pueblos vecinos.'), 'cuenta'],
+        ['dis', _('Si los quipus eran posicionales y tenían un cero.'), 'florio']
+      ]
     },
     {
-      id: 'puente', corto: _('El puente'), epoca: _('1585 · Leiden   ·   1637 · Leiden   ·   1666 · Woolsthorpe'),
+      id: 'puente', corto: _('El puente'), epoca: _('1585 · Leiden   ·   1637 · Leiden   ·   1666 · Inglaterra   ·   1675 · París'),
       titulo: _('Del número al cambio'),
       texto: [
-        _('Faltaba poco para el cálculo. Stevin difundió los decimales, y así √2 y φ se pudieron aproximar tanto como hiciera falta. Descartes unió números y curvas: un punto pasó a ser un par de cantidades.'),
-        _('Newton y Leibniz, cada uno por su lado, hicieron la última pregunta: ¿se puede calcular algo que está <b>cambiando</b>? El número que nació para contar ovejas quietas sirvió para seguir a la Luna.')
+        _('Stevin difundió en Europa los decimales, que ya se usaban en otras tradiciones, y así √2 y φ se pudieron aproximar tanto como hiciera falta. Descartes, y también Fermat, unieron el álgebra con las curvas: una forma se pudo describir con una ecuación.'),
+        _('Quedaba una pregunta: ¿se puede calcular algo que está <b>cambiando</b>? Newton la resolvió hacia 1666, pero tardó décadas en publicarlo. Leibniz llegó por su cuenta hacia 1675 y lo publicó primero, en 1684. Los números que sirven para contar ovejas quietas sirvieron también para seguir a la Luna.')
       ],
-      nota: _('<b>Mira el recorrido completo:</b> de herramienta a idea, y de idea a una herramienta mucho más poderosa. Ese viaje es el que haces en los capítulos de Principia.'),
-      idea: _('Contar, significar, calcular: tres maneras de usar la misma palabra.')
+      nota: _('<b>No hay una sola historia:</b> este es un camino entre varios. Mesopotamia, Egipto, China, la India, el mundo árabe y Mesoamérica inventaron sus propias maneras de representar cantidades, y algunas se encontraron. El cálculo tampoco es la meta de todas: es el lugar al que llega la ruta de Principia.'),
+      idea: _('Contar, significar, calcular: tres maneras de usar la misma palabra.'),
+      sab: [
+        ['doc', _('Stevin publicó su librito sobre los decimales en 1585. No los inventó: los hizo fáciles de usar.'), 'stevin'],
+        ['doc', _('En 1637, Descartes describió curvas con ecuaciones, pero con ejes inclinados: no es todavía el plano de coordenadas que usamos hoy.'), 'descartes'],
+        ['doc', _('Newton escribió sobre el cálculo en 1666. Leibniz ya tenía su notación en 1675 y publicó en 1684.'), 'calculo']
+      ]
     }
   ];
 
-  var ANTIGUA = _('Lo recogen Aristóteles o sus comentaristas'), TARDIA = _('Tradición posterior, de época romana');
+  /* o: [nivel de la atribución a los pitagóricos, quién lo dice y de qué época, referencias…] */
+  var ALEJ = _('Alejandro de Afrodisias, hacia el año 200, a partir de un libro perdido de Aristóteles'), TEOL = _('La Teología de la aritmética, de época romana');
   var NUMEROS = [
-    { f: [1], q: _('La unidad'), s: _('No lo contaban como un número más: era el origen de todos los demás.'), o: ANTIGUA, m: _('Es el único número natural que divide a todos los demás. Y no es primo: un primo tiene exactamente dos divisores, y el 1 tiene uno solo.') },
-    { f: [2], q: _('La opinión'), s: _('Donde hay dos, ya puede haber desacuerdo. Era además el primer par, y lo par se asociaba a lo ilimitado.'), o: ANTIGUA, m: _('Es el único número par que es primo. Todos los demás pares se dividen por él.') },
-    { f: [1, 2], q: _('El todo'), s: _('Lo completo tiene tres partes: principio, medio y fin.'), o: ANTIGUA, m: _('El triángulo es la única figura de lados rectos que no se deforma si sus uniones giran. Por eso está en puentes, grúas y techos.') },
-    { f: [2, 2], q: _('La justicia'), s: _('Es dos veces dos: lo igual devuelto por lo igual.'), o: ANTIGUA, m: _('Es un cuadrado: 2 × 2. Y bastan cuatro colores para pintar cualquier mapa plano sin que dos países vecinos se repitan.') },
-    { f: [2, 1, 2], q: _('El matrimonio'), s: _('Une el primer par (2) con el primer impar (3). Al par lo llamaban femenino y al impar, masculino.'), o: ANTIGUA, m: _('Hay exactamente cinco sólidos regulares, como el cubo. Y el pentágono esconde el número áureo.') },
-    { f: [1, 2, 3], q: _('Lo perfecto'), s: _('Lo admiraban porque se arma con sus propias partes.'), o: TARDIA, m: _('Sus divisores menores que él suman justo 6: 1 + 2 + 3. A eso se le llama número perfecto. El siguiente es 28.') },
-    { f: [2, 3, 2], q: _('El momento oportuno'), s: _('También lo comparaban con Atenea, la diosa sin madre: dentro de los diez primeros, ninguno lo produce y él no produce a ninguno.'), o: ANTIGUA, m: _('Es verdad: entre el 2 y el 10, es el único que no resulta de multiplicar otros dos ni sirve para obtener otro.') },
-    { f: [4, 4], q: _('La armonía'), s: _('Es el primer cubo, igual por todos sus lados.'), o: TARDIA, m: _('Es 2 × 2 × 2. Con ocho ceros o unos se forma un byte, la unidad con que se mide lo que guarda tu teléfono.') },
-    { f: [3, 3, 3], q: _('También la justicia'), s: _('Algunos preferían el 9 al 4: es el primer impar multiplicado por sí mismo.'), o: ANTIGUA, m: _('Multiplica por 9 cualquier número natural y suma sus cifras hasta que quede una sola: siempre da 9.') },
-    { f: [1, 2, 3, 4], q: _('La perfección'), s: _('Reunía 1, 2, 3 y 4 en un triángulo, la tetractis. Aristóteles cuenta que hasta supusieron un astro invisible, la «antitierra», para que los cuerpos del cielo fueran diez.'), o: ANTIGUA, m: _('Contamos de diez en diez, muy probablemente, porque tenemos diez dedos. No es obligatorio: los mayas agrupaban de veinte en veinte.') }
+    { f: [1], q: _('La unidad'), s: _('No lo contaban como un número más: era el origen de todos los demás.'), o: ['doc', _('Aristóteles, siglo IV a. C.'), 'metafisica'], m: _('Es el único número natural que divide a todos los demás. Y no es primo: un primo tiene exactamente dos divisores, y el 1 tiene uno solo.') },
+    { f: [2], q: _('La opinión'), s: _('Donde hay dos, ya puede haber desacuerdo. Era además el primer par, y lo par se asociaba a lo ilimitado.'), o: ['dis', ALEJ, 'alejandro', 'zhmud'], m: _('Es el único número par que es primo. Todos los demás pares se dividen por él.') },
+    { f: [1, 2], q: _('El todo'), s: _('Lo completo tiene tres partes: principio, medio y fin.'), o: ['doc', _('Aristóteles, siglo IV a. C.'), 'cielo'], m: _('El triángulo es la única figura de lados rectos que no se deforma si sus uniones giran. Por eso está en puentes, grúas y techos.') },
+    { f: [2, 2], q: _('La justicia'), s: _('Es dos veces dos: lo igual devuelto por lo igual.'), o: ['doc', _('Aristóteles dice que la justicia era un número; que fuera el 4 lo precisa Alejandro de Afrodisias, hacia el año 200'), 'metafisica', 'alejandro'], m: _('Es un cuadrado: 2 × 2. Y bastan cuatro colores para pintar cualquier mapa plano sin que dos países vecinos se repitan.') },
+    { f: [2, 1, 2], q: _('El matrimonio'), s: _('Une el primer par (2) con el primer impar (3). Al par lo llamaban femenino y al impar, masculino.'), o: ['dis', ALEJ, 'alejandro', 'zhmud'], m: _('Hay exactamente cinco sólidos regulares, como el cubo. Y el pentágono esconde el número áureo.') },
+    { f: [1, 2, 3], q: _('Lo perfecto'), s: _('Lo admiraban porque se arma con sus propias partes.'), o: ['tar', TEOL, 'teologia'], m: _('Sus divisores menores que él suman justo 6: 1 + 2 + 3. A eso se le llama número perfecto. El siguiente es 28.') },
+    { f: [2, 3, 2], q: _('El momento oportuno'), s: _('También lo comparaban con Atenea, la diosa sin madre: dentro de los diez primeros, ninguno lo produce y él no produce a ninguno.'), o: ['dis', ALEJ, 'alejandro', 'zhmud'], m: _('Es verdad: entre el 2 y el 10, es el único que no resulta de multiplicar otros dos ni sirve para obtener otro.') },
+    { f: [4, 4], q: _('La armonía'), s: _('Es el primer cubo, igual por todos sus lados.'), o: ['tar', TEOL, 'teologia'], m: _('Es 2 × 2 × 2. Con ocho ceros o unos se forma un byte, la unidad con que se mide lo que guarda tu teléfono.') },
+    { f: [3, 3, 3], q: _('También la justicia'), s: _('Algunos preferían el 9 al 4: es el primer impar multiplicado por sí mismo.'), o: ['dis', ALEJ, 'alejandro', 'zhmud'], m: _('Multiplica por 9 cualquier entero positivo y suma sus cifras hasta que quede una sola: siempre da 9.') },
+    { f: [1, 2, 3, 4], q: _('La perfección'), s: _('Reunía 1, 2, 3 y 4 en un triángulo, la tetractis. Aristóteles cuenta que hasta supusieron un astro invisible, la «antitierra», para que los cuerpos del cielo fueran diez.'), o: ['doc', _('Aristóteles, siglo IV a. C.'), 'metafisica'], m: _('Contamos de diez en diez, muy probablemente, porque tenemos diez dedos. No es obligatorio: los mayas agrupaban de veinte en veinte.') }
   ];
 
   var MITOS = [
@@ -114,16 +173,7 @@
 
   var LINEA = [
     [_('Muescas en huesos'), _('hace unos 43.000 años')], [_('Fichas de arcilla'), _('c. 7500 a. C.')], [_('Los pitagóricos y la música'), _('siglos VI a IV a. C.')],
-    [_('Brahmagupta da reglas al cero'), '628'], [_('Fibonacci lleva las cifras a Europa'), '1202'], [_('Newton y Leibniz: el cálculo'), _('1666 a 1684')]
-  ];
-
-  var FUENTES = [
-    ['Stanford Encyclopedia of Philosophy: Pythagoreanism', 'https://plato.stanford.edu/entries/pythagoreanism/'],
-    ['Stanford Encyclopedia of Philosophy: Pythagoras', 'https://plato.stanford.edu/entries/pythagoras/'],
-    ['Denise Schmandt-Besserat: Tokens and Writing', 'https://sites.utexas.edu/dsb/tokens/tokens-and-writing/'],
-    ['MacTutor, University of St Andrews: A history of Zero', 'https://mathshistory.st-andrews.ac.uk/HistTopics/Zero/'],
-    ['George Markowsky: Misconceptions about the Golden Ratio (1992)', 'https://www.jstor.org/stable/2686193'],
-    ['Wikipedia: Lebombo bone', 'https://en.wikipedia.org/wiki/Lebombo_bone']
+    [_('Brahmagupta da reglas al cero'), '628'], [_('Fibonacci lleva las cifras a Europa'), '1202'], [_('Newton y Leibniz: el cálculo'), _('1666 y 1675; publicado desde 1684')]
   ];
 
   /* ---------------- piezas comunes ---------------- */
@@ -254,7 +304,7 @@
         hecha('significar');
       }
     });
-    [[1, '1', _('La cuerda entera')], [1 / 2, '1 : 2', _('Octava: la misma nota, más aguda')], [2 / 3, '2 : 3', _('Quinta: la base de muchas canciones')], [3 / 4, '3 : 4', _('Cuarta: así parten muchos himnos')]].forEach(function (c) {
+    [[1, '1', _('La cuerda entera')], [1 / 2, '1 : 2', _('Octava: el mismo nombre de nota, más aguda')], [2 / 3, '2 : 3', _('Quinta: la base de muchas canciones')], [3 / 4, '3 : 4', _('Cuarta: así parten muchos himnos')]].forEach(function (c) {
       var b = document.createElement('button');
       b.type = 'button'; b.className = 'pm-hn-cuerda';
       b.innerHTML = '<b>' + c[1] + '</b><span>' + tx(c[2]) + '</span><i style="width:' + (c[0] * 100) + '%"></i>';
@@ -289,6 +339,7 @@
         var ok = o.getAttribute('data-v') === '1';
         host.querySelectorAll('.pm-opt').forEach(function (x) { x.disabled = true; if (x.getAttribute('data-v') === '1') x.classList.add('ok'); });
         host.querySelector('[data-fin]').appendChild(div('pm-reveal', '<p><b>' + (ok ? tx('Así es.') : tx('Es lo que cualquiera intentaría, y por eso fue una crisis.')) + '</b></p><p>' +
+          tx('Probar muchas fracciones te da una intuición, pero no demuestra nada: la exacta podría ser la siguiente. Esto sí lo demuestra.') + '</p><p>' +
           tx('Supón que p/q ya está simplificada y que p × p es el doble de q × q. Entonces p es par. Pero si p es par, q también tiene que serlo, y la fracción todavía se podía simplificar. Es una contradicción: esa fracción no existe.') + '</p>'));
         hecha('crisis');
       });
@@ -379,6 +430,15 @@
     });
   };
 
+  /* ---------------- respaldo de lo que se afirma ---------------- */
+  function nivel(n) { return '<b class="pm-hn-niv n-' + n + '">' + tx(NIVEL[n]) + '</b>'; }
+  function cita(k) { var r = REF[k]; return r[1] ? '<a href="' + r[1] + '" target="_blank" rel="noopener noreferrer">' + esc(r[0]) + '</a>' : esc(r[0]); }
+  function citas(ks) { return '<small>' + ks.map(cita).join('<br>') + '</small>'; }
+  function comoLoSabemos(e) {
+    return '<details class="pm-hn-sab"><summary>' + tx('¿Cómo lo sabemos?') + '</summary><ul>' +
+      e.sab.map(function (x) { return '<li>' + nivel(x[0]) + ' ' + tx(x[1]) + citas(x.slice(2)) + '</li>'; }).join('') + '</ul></details>';
+  }
+
   /* ---------------- vistas ---------------- */
   function cabecera(c, donde) {
     var d = div('pm-hn', '<div class="pm-row pm-hn-top"><button type="button" class="pm-btn sec" data-ruta>' + tx('← Ruta') + '</button></div><h1>' + tx('Historia de los números') + '</h1>' +
@@ -391,7 +451,7 @@
   function pieFuentes(c) {
     var d = document.createElement('details');
     d.className = 'pm-card pm-hn-fuentes';
-    d.innerHTML = '<summary>' + tx('De dónde sale esto') + '</summary><ul>' + FUENTES.map(function (f) { return '<li><a href="' + f[1] + '" target="_blank" rel="noopener noreferrer">' + esc(f[0]) + '</a></li>'; }).join('') + '</ul>';
+    d.innerHTML = '<summary>' + tx('Bibliografía completa') + '</summary><ul>' + Object.keys(REF).map(function (k) { return '<li>' + cita(k) + '</li>'; }).join('') + '</ul>';
     c.appendChild(d);
   }
 
@@ -426,7 +486,7 @@
       h.paso = i;
       caja.innerHTML = '';
       var art = div('pm-hn-etapa' + (dir ? ' ' + dir : ''), '<p class="pm-hist-epoca">' + tx(e.epoca) + '</p><h2>' + tx(e.titulo) + '</h2>' + e.texto.map(function (p) { return '<p>' + tx(p) + '</p>'; }).join('') +
-        '<p class="pm-hn-nota">' + tx(e.nota) + '</p><section class="pm-hn-act"></section><p class="pm-hn-idea">' + tx(e.idea) + '</p>' + (ult ? '<div data-final></div>' : '') +
+        '<p class="pm-hn-nota">' + tx(e.nota) + '</p>' + (e.debate ? '<p class="pm-hn-nota">' + tx(e.debate) + '</p>' : '') + comoLoSabemos(e) + '<section class="pm-hn-act"></section><p class="pm-hn-idea">' + tx(e.idea) + '</p>' + (ult ? '<div data-final></div>' : '') +
         '<div class="pm-row pm-hn-nav">' + (i ? '<button type="button" class="pm-btn sec" data-ant>' + tx('← Anterior') + '</button>' : '') +
         (ult ? '<button type="button" class="pm-btn" data-cap>' + tx('Ir al capítulo 1') + '</button><button type="button" class="pm-btn sec" data-num>' + tx('Conoce cada número') + '</button>'
           : '<button type="button" class="pm-btn" data-sig>' + tx('Siguiente: {0} →', [tx(ETAPAS[i + 1].corto)]) + '</button>') + '</div>');
@@ -455,12 +515,15 @@
       var n = NUMEROS[act - 1];
       g.querySelectorAll('button').forEach(function (b, i) { b.setAttribute('aria-pressed', String(i === act - 1)); });
       p.innerHTML = '<div class="pm-hn-cab"><span class="pm-big-num">' + act + '</span>' + puntos(n.f) + '</div><h2>' + tx(n.q) + '</h2>' +
-        '<div class="pm-hn-par"><section><h3>' + tx('Lo que significaba') + '</h3><p>' + tx(n.s) + '</p><p class="pm-muted">' + tx(n.o) + '</p></section><section><h3>' + tx('Lo que sabemos hoy') + '</h3><p>' + tx(n.m) + '</p></section></div>';
+        '<div class="pm-hn-par"><section><h3>' + tx('Lo que significaba') + '</h3><p>' + tx(n.s) + '</p><div class="pm-hn-de">' + nivel(n.o[0]) + ' ' + tx(n.o[1]) + citas(n.o.slice(2)) + '</div></section><section><h3>' + tx('Lo que sabemos hoy') + '</h3><p>' + tx(n.m) + '</p></section></div>';
     }
     ver();
     c.appendChild(div('pm-hn-nota', tx('<b>Significado no es lo mismo que propiedad.</b> Que el 4 sea «la justicia» fue una manera de pensar el mundo. Que 4 sea 2 × 2 es cierto aquí, en Grecia y en cualquier parte.')));
+    c.appendChild(div('', '<details class="pm-hn-sab"><summary>' + tx('¿Qué tan seguro es cada significado?') + '</summary><ul><li>' + nivel('doc') + ' ' + tx('Lo cuenta Aristóteles, que escribió en la misma época que los últimos pitagóricos antiguos.') + '</li><li>' +
+      nivel('dis') + ' ' + tx('Lo cuenta un autor muy posterior que dice seguir a Aristóteles. Algunos historiadores, como Leonid Zhmud, creen que buena parte de este simbolismo nació en la escuela de Platón.') + '</li><li>' +
+      nivel('tar') + ' ' + tx('Solo aparece en textos escritos siglos después. No sabemos si los primeros pitagóricos lo pensaban.') + '</li></ul></details>'));
     pieFuentes(c);
   }
 
-  window.PrincipiaHistoria = { abrir: abrir, numeros: numeros, informar: informar, completas: completas, total: ETAPAS.length, _etapas: ETAPAS, _numeros: NUMEROS, _mitos: MITOS };
+  window.PrincipiaHistoria = { abrir: abrir, numeros: numeros, informar: informar, completas: completas, total: ETAPAS.length, _etapas: ETAPAS, _numeros: NUMEROS, _mitos: MITOS, _ref: REF, _nivel: NIVEL };
 })();

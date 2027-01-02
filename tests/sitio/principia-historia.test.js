@@ -27,3 +27,11 @@ test('está conectada a la barra lateral, a la página y a las insignias', () =>
 test('la copia publicada es idéntica', () => {
   ['assets/js/principia-historia.js', 'assets/js/principia.js', 'assets/css/principia.css', 'pages/principia.html'].forEach(p => assert.equal(leer('public/' + p), leer(p), p));
 });
+test('cada afirmación importante dice qué tan firme es y de qué fuente sale', () => {
+  const h = cargar(), usadas = new Set();
+  const revisar = (nivel, refs, donde) => { assert.ok(h._nivel[nivel], donde + ': nivel'); assert.ok(refs.length, donde + ': sin fuente'); refs.forEach(k => { assert.ok(h._ref[k], donde + ': ' + k); usadas.add(k); }); };
+  h._etapas.forEach(e => { assert.ok(e.sab.length >= 2, e.id); e.sab.forEach(x => revisar(x[0], x.slice(2), e.id)); });
+  h._numeros.forEach((n, i) => revisar(n.o[0], n.o.slice(2), 'número ' + (i + 1)));
+  assert.deepEqual(Object.keys(h._ref).filter(k => !usadas.has(k)), [], 'no hay fuentes de adorno');
+  assert.ok(!Object.values(h._ref).some(r => /wikipedia/i.test(r.join(' '))), 'Wikipedia no es la fuente');
+});

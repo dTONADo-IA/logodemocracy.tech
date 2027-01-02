@@ -482,6 +482,13 @@ body[data-banda="principia"] #pmSide .pm-historia-btn small { color: inherit; fo
 .pm-hn-fig { display: grid; justify-items: center; gap: 7px; } .pm-hn-fig > span { display: flex; gap: 11px; }
 .pm-hn-par { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
 .pm-hn-fuentes a { color: inherit; } .pm-hn-fuentes li { margin: 8px 0; overflow-wrap: anywhere; }
+.pm-hn-sab { max-width: 68ch; margin: 14px 0; }
+.pm-hn-sab summary { min-height: 44px; display: flex; align-items: center; gap: 8px; font-weight: 600; cursor: pointer; }
+.pm-hn-sab summary::before { content: "+"; font: 800 22px/1 var(--ld-ti); } .pm-hn-sab[open] summary::before { content: "−"; }
+.pm-hn-sab ul { margin: 0; padding: 0; list-style: none; } .pm-hn-sab li { padding: 12px 0; border-top: 1px solid var(--ld-border); }
+.pm-hn-sab small, .pm-hn-de small { display: block; margin-top: 4px; font-size: 15px; color: var(--ld-muted); overflow-wrap: anywhere; } .pm-hn-sab a, .pm-hn-de a { color: inherit; }
+.pm-hn-niv { display: inline-block; margin-inline-end: 4px; padding: 1px 8px; border: 2px solid currentColor; border-radius: var(--ld-r); font: 700 15px/1.3 var(--ld-ui); }
+.pm-hn-niv.n-doc { border-color: var(--ld-verde); background: var(--ld-verde); color: var(--ld-blanco); } .pm-hn-niv.n-dis { border-color: var(--ld-amarillo); background: var(--ld-amarillo); color: var(--ld-tinta); } .pm-hn-niv.n-ley, .pm-hn-niv.n-tar { border-style: dashed; }
 @media (max-width: 600px) {
   .pm-hn-pasos li { flex: 1 1 0; min-width: 0; }
   .pm-hn-pasos button { justify-items: center; }
