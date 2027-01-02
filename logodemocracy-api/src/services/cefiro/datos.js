@@ -5,9 +5,12 @@
      recursos    cuánto de la economía viene de petróleo, gas, minerales y bosques (Banco Mundial). CC BY 4.0 */
 'use strict';
 const { suNombre: N } = require('./config'), MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'], memoria = new Map(), DIA = 864e5;
+// Una cifra se pide una vez por semana y queda guardada 60 días: si la fuente tarda o se cae, se muestra la última copia, que lleva su año. El 2 de enero de 2027 el Banco Mundial tardó más de 9 segundos y Céfiro se quedó sin cifras.
+const SEMANA = 7 * DIA, copiaDe = url => 'cefiro-dato:' + require('crypto').createHash('sha256').update(url).digest('hex').slice(0, 32);
+async function pedirla(url, ms) { const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), ms); try { const r = await fetch(url, { signal: ctl.signal, headers: { Accept: 'application/json', 'User-Agent': 'LogoDemocracy-Cefiro/2.0' } }); if (!r.ok) throw new Error('HTTP ' + r.status); return await r.json(); } finally { clearTimeout(t); } }
 async function traer(url) {
-  const g = memoria.get(url); if (g && Date.now() - g.t < DIA) return g.v; const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 9000);
-  try { const r = await fetch(url, { signal: ctl.signal, headers: { Accept: 'application/json', 'User-Agent': 'LogoDemocracy-Cefiro/2.0' } }); if (!r.ok) throw new Error('HTTP ' + r.status); const v = await r.json(); if (memoria.size > 300) memoria.clear(); memoria.set(url, { t: Date.now(), v }); return v; } finally { clearTimeout(t); }
+  const g = memoria.get(url); if (g && Date.now() - g.t < DIA) return g.v; const Cache = require('../../models/ClioCache'), clave = copiaDe(url), c = ((await Cache.findOne({ clave }).lean().catch(() => null)) || {}).valor, recuerda = (v, t = Date.now()) => { if (memoria.size > 300) memoria.clear(); memoria.set(url, { t, v }); return v; }; if (c && Date.now() - c.t < SEMANA) return recuerda(c.v);
+  try { const v = await pedirla(url, 11000).catch(e => { if (/HTTP 4/.test(e.message)) throw e; return pedirla(url, 16000); }); if (JSON.stringify(v).length < 60000) await Cache.updateOne({ clave }, { $set: { clave, valor: { t: Date.now(), v }, hasta: new Date(Date.now() + 60 * DIA) } }, { upsert: true }).catch(() => {}); return recuerda(v); } catch (e) { if (c) return recuerda(c.v, Date.now() - DIA + 36e5); throw e; }
 }
 const pct = v => v.toFixed(1).replace('.', ',') + ' %', miles = n => String(Math.round(n)).replace(/\B(?=(\d{3})+$)/g, '.'), BM = (ids, ind, n) => `https://api.worldbank.org/v2/country/${ids.join(';')}/indicator/${ind}?format=json&per_page=200&mrv=${n}`;
 // Filas del Banco Mundial: { id, iso3, anio, v }. Si un país no está en su lista, la consulta completa falla: se repite de a uno.

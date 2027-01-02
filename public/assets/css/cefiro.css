@@ -95,3 +95,15 @@
 .cf .cf-une select{max-width:18rem}
 .cf-une p{margin:6px 0 0}
 .cf-p>li.cf-nexo{padding:10px 0;color:var(--ld-muted)}
+/* Las clases de fuente se distinguen por la palabra y por la marca, no solo por el color. */
+.cf .cf-cat{display:flex;align-items:center;gap:8px;margin:0 0 8px;font-size:.95rem;font-weight:600;color:inherit}
+.cf-cat::before{content:"";width:14px;height:14px;box-sizing:border-box;border:2px solid currentColor}
+.cf-cat.primaria::before{background:currentColor}
+.cf-cat.investigacion::before{background:linear-gradient(135deg,currentColor 50%,transparent 50%)}
+.cf-cat.cifra::before{border-radius:50%}
+.cf-bal{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:28px 0 0;padding:14px 0;border-block:1px solid var(--ld-border)}
+.cf-bal div{display:flex;flex-direction:column}
+.cf-bal dd{margin:0;font-size:1.6rem;font-weight:700;line-height:1.1}
+.cf-bal dt{font-size:.95rem;color:var(--ld-muted);overflow-wrap:anywhere}
+.cf-alt .cf-junto{padding:10px 12px;border-inline-start:3px solid var(--ld-accent);color:inherit}
+@media(max-width:480px){.cf-bal{grid-template-columns:repeat(2,minmax(0,1fr))}}
