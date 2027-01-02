@@ -50,6 +50,8 @@ body{margin:0;background:var(--ld-bg);color:var(--ld-text);font:400 17px/1.55 va
 .luz{opacity:var(--l);transition:opacity 2s}#itaca{transition:opacity 2.5s}#rey{transition:opacity .5s;opacity:0}#rey.on{opacity:1}
 #visita{transition:transform 2.6s cubic-bezier(.2,.7,.2,1),opacity 1s}#antena{transition:opacity 2s}
 .aviso{transition:opacity .7s}.aviso rect{fill:#ff6b3d}.aviso text{font:700 25px var(--ld-ui);fill:#15161b}
+.noche{fill:#05060c;opacity:calc((1 - var(--l))*.28);transition:opacity 2s}.entra{animation:vj-en 1.5s both}@keyframes vj-en{from{opacity:0}}
+.acerca{animation:vj-ac 26s ease-in-out infinite alternate}@keyframes vj-ac{to{transform:scale(1.045)}}
 .late{animation:vj-la 1.4s ease-in-out infinite alternate}@keyframes vj-la{to{opacity:.25}}
 .resp{animation:vj-re 7s ease-in-out infinite alternate}@keyframes vj-re{to{transform:translateY(4px)}}
 #barrido{animation:vj-ba 5s linear infinite}@keyframes vj-ba{from{transform:translateY(-60px)}to{transform:translateY(640px)}}

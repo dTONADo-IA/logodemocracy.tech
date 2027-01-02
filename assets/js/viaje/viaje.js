@@ -9,30 +9,34 @@ let V,CAPS,P,H,previo=null,S=null;
 /* ——— Escena: 895 × 1120 unidades, como las ilustraciones ——— */
 const im=(f,w=895,h=1120)=>`<image href="${ARTE}${f}.webp" width="${w}" height="${h}"/>`;
 function escena(){const AV=V.escena.avisos;vista=undefined;
- ['fondo-luz','astro-luz','rey',...CAPS.map(c=>c.img[0])].forEach(f=>{new Image().src=ARTE+f+'.webp'});
+ const Q=V.escena.cuadros;(Q?['rey-casco']:['fondo-luz','astro-luz','rey-casco']).concat(CAPS.map(c=>c.img[0])).forEach(f=>{new Image().src=ARTE+f+'.webp'});
  $('#esc').innerHTML=`<svg preserveAspectRatio="xMidYMid slice" role="img" aria-label="${V.escena.casa}">
 <defs><radialGradient id="br"><stop offset="0" stop-color="#fff"/><stop offset=".25" stop-color="#ffb08f"/><stop offset=".55" stop-color="#ff6b3d" stop-opacity=".55"/><stop offset="1" stop-color="#ff6b3d" stop-opacity="0"/></radialGradient><radialGradient id="bl"><stop offset="0" stop-color="#fff"/><stop offset=".3" stop-color="#fff" stop-opacity=".6"/><stop offset="1" stop-color="#cbb8ff" stop-opacity="0"/></radialGradient><pattern id="ln" width="8" height="7" patternUnits="userSpaceOnUse"><path d="M0 1h8" stroke="#15161b" stroke-width="2" opacity=".42"/></pattern></defs>
-${im('fondo')}<g class="luz">${im('fondo-luz')}</g><g id="itaca" opacity="0"><circle cx="742" cy="196" r="34" fill="url(#bl)"/></g><circle id="antena" cx="733" cy="672" r="40" fill="url(#bl)" opacity="0"/>
+${Q?'<g id="cuadro"></g><rect class="noche" width="895" height="1120"/>':im('fondo')+`<g class="luz">${im('fondo-luz')}</g>`}<g id="itaca" opacity="0"><circle cx="742" cy="196" r="34" fill="url(#bl)"/></g><circle id="antena" cx="733" cy="672" r="40" fill="url(#bl)" opacity="0"/>
 <g id="visita"><g id="obj"></g></g><g id="avisos">${AV.map(a=>`<g class="aviso"><rect height="50"/><text x="18" y="34">${a[2]}</text></g>`).join('')}</g>
-<g id="rey"><svg x="588" y="92" width="276" height="346" viewBox="0 0 500 626"><rect width="500" height="626" fill="#15161b"/><g id="cara">${im('rey',500,626)}</g><rect width="500" height="626" fill="url(#ln)"/><rect id="barrido" width="500" height="46" fill="#cbb8ff" opacity=".13"/></svg><rect x="588" y="92" width="276" height="346" fill="none" stroke="#cbb8ff" stroke-width="5"/></g>
-<g class="resp">${im('astro')}<g class="luz">${im('astro-luz')}</g></g></svg>`;
+<g id="rey"><svg x="588" y="92" width="276" height="346" viewBox="0 0 500 626"><rect width="500" height="626" fill="#15161b"/><g id="cara">${im('rey-casco',500,626)}</g><rect width="500" height="626" fill="url(#ln)"/><rect id="barrido" width="500" height="46" fill="#cbb8ff" opacity=".13"/></svg><rect x="588" y="92" width="276" height="346" fill="none" stroke="#cbb8ff" stroke-width="5"/></g>
+${Q?'':`<g class="resp">${im('astro')}<g class="luz">${im('astro-luz')}</g></g>`}</svg>`;
  const ajusta=()=>$$('.aviso').forEach((g,i)=>{const w=g.querySelector('text').getComputedTextLength()+36;g.querySelector('rect').setAttribute('width',w);g.setAttribute('transform',`translate(${Math.min(AV[i][0],882-w)} ${AV[i][1]})`)});
  ajusta();document.fonts&&document.fonts.ready.then(ajusta);encuadre()}
 /* Encuadre: qué parte de la ilustración se ve según el alto disponible. */
 const ALTO={'':72,trabajo:158,hoja:330,lectura:72};
 function encuadre(){const e=$('#esc'),w=e.clientWidth,h=e.clientHeight;if(!w||!h||!e.firstElementChild)return;const k=h/w;let W=895,H=895*k,X=0;if(H>1120){H=1120;W=1120/k;X=(895-W)*.55}
- const y=Math.max(0,Math.min(1120-H,ALTO[$('#todo').className.slice(3)]??72));$('#esc>svg').setAttribute('viewBox',`${X.toFixed(1)} ${y.toFixed(1)} ${W.toFixed(1)} ${H.toFixed(1)}`)}
+ /* En las historias con cuadros, cada uno dice dónde está lo que importa. Cuando habla el Rey, manda su recuadro. */
+ const I=V&&V.escena.cuadros&&vista!=null&&!$('#rey.on')&&CAPS[vista].img,y=Math.max(0,Math.min(1120-H,I?I[H<520?2:1]-H/2:ALTO[$('#todo').className.slice(3)]??72));$('#esc>svg').setAttribute('viewBox',`${X.toFixed(1)} ${y.toFixed(1)} ${W.toFixed(1)} ${H.toFixed(1)}`)}
 new ResizeObserver(encuadre).observe($('#esc'));
 const luz=v=>$('#todo').style.setProperty('--l',v),avisos=n=>$$('.aviso').forEach((a,i)=>a.style.opacity=i<n?1:0),itaca=v=>$('#itaca').style.opacity=V.escena.destino?v:0;
 const listos=()=>S?S.caps.filter(k=>hechos(k).every(Boolean)).length:0;
 /* Mientras más avanza la persona, más nítida llega la transmisión. */
-const rey=v=>{$('#rey').setAttribute('class',v?'on':'');const f=listos()/CAPS.length,b=V.num===1?[9,6,4,2,1,0][listos()]:3*(1-f);$('#cara').style.filter=`blur(${b}px)`;$('#antena').style.opacity=V.num===1?f:1};
+const rey=v=>{$('#rey').setAttribute('class',v?'on':'');const f=listos()/CAPS.length,b=V.num===1?[9,6,4,2,1,0][listos()]:3*(1-f);$('#cara').style.filter=`blur(${b}px)`;$('#antena').style.opacity=V.escena.cuadros?0:V.num===1?f:1;encuadre()};
 let vista;
 /* estado «aquí»: se acerca un poco con cada problema, sin tocar nunca el casco */
-function visita(c,estado){const v=$('#visita'),I=c==null?null:CAPS[c].img,x=I&&I[3];if(vista!==c){vista=c;
+function visita(c,estado){if(V.escena.cuadros)return cuadro(c);const v=$('#visita'),I=c==null?null:CAPS[c].img,x=I&&I[3];if(vista!==c){vista=c;
   $('#obj').innerHTML=I?`<g transform="translate(-280 ${-I[1]/2})">${im(I[0],560,I[1])}${I[2].map((l,i)=>`<circle class="late" cx="${560*l[0]}" cy="${I[1]*l[1]}" r="${l[2]}" fill="url(#${x==='claro'?'bl':'br'})" style="animation-delay:-${i*.8}s"/>`).join('')}${x==='onda'?'<g fill="none" stroke="#ff6b3d" stroke-width="5"><circle class="onda" cx="280" cy="280" r="300"/><circle class="onda" cx="280" cy="280" r="300" style="animation-delay:-2s"/></g>':''}</g>`:'';
   v.style.transition='none';v.style.transform='translate(960px,120px) scale(.12)';v.style.opacity=0;v.getBoundingClientRect();v.style.transition=''}
  if(c==null)return;const k=hechos(c).filter(Boolean).length,e=(x==='claro'?.50:.43)+k*.026;v.style.transform=estado==='lejos'?'translate(980px,90px) scale(.1)':`translate(${738-k*2}px,${290+k*3}px) scale(${e})`;v.style.opacity=estado==='aqui'?1:0}
+/* Una escena por capítulo, desde los ojos de la persona. La nueva entra sobre la anterior. */
+function cuadro(c){if(c==null||vista===c)return;vista=c;const K=CAPS[c],g=$('#cuadro'),n=document.createElementNS('http://www.w3.org/2000/svg','g');n.setAttribute('class','entra');n.innerHTML=`<g class="acerca" style="transform-origin:447px ${K.img[1]}px">${im(K.img[0])}</g>`;g.append(n);
+ setTimeout(()=>{while(g.firstChild!==n&&n.parentNode===g)g.firstChild.remove()},1600);$('#esc>svg').setAttribute('aria-label',K.ve);encuadre()}
 /* ——— Guardado en este navegador: una casilla por viaje ——— */
 const clave=v=>v.num===1?'ld_ulises_v1':'ld-viaje:'+v.id;
 const guarda=()=>{try{localStorage.setItem(clave(V),JSON.stringify(S))}catch(e){}};
@@ -73,7 +77,7 @@ const carril=(v,t)=>`<span class="carril" role="img" aria-label="${t}"><i style=
 let hoja=0;
 function inicio(k){enPortada=true;V=S=null;const T=C.lista(),n=Math.ceil(T.length/4),fin=T.filter(v=>(lee(v)||{}).fin).length,I=DEJUEGO(),g=I.filter(i=>SERV.ganadas[i.id]).length;hoja=Math.max(0,Math.min(n-1,k==null?hoja:k));
  pinta(`<h1>Juega a conocerte</h1><button class="avance" id="pro"><span><b>Mi progreso</b><em>${fin} de ${T.length} historias${I.length?`, ${g} de ${I.length} insignias`:''}</em></span>${carril(fin/T.length,`${fin} de ${T.length} historias terminadas`)}</button>
- <h2>Elige una historia</h2><div class="historias">${T.slice(hoja*4,hoja*4+4).map(v=>{const e=estado(v);return `<button data-v="${v.id}"><span class="mini${v.imagen.llena?' llena':''}"><img src="${ARTE}${v.imagen.archivo}.webp" alt=""></span><span class="txt"><b>${v.titulo}</b><span>Se trata de ${C.habilidades[v.habilidad].entrena}.</span><em class="${e[1]}">${e[0]}</em>${e[1]==='m'?carril(e[2],e[0]):''}</span></button>`}).join('')}</div>
+ <h2>Elige una historia</h2><div class="historias">${T.slice(hoja*4,hoja*4+4).map(v=>{const e=estado(v);return `<button data-v="${v.id}"><span class="mini${v.imagen.llena?' llena':''}"><img src="${ARTE}${v.imagen.archivo}.webp" alt=""${v.imagen.lugar?` style="object-position:${v.imagen.lugar}"`:''}></span><span class="txt"><b>${v.titulo}</b><span>Se trata de ${C.habilidades[v.habilidad].entrena}.</span><em class="${e[1]}">${e[0]}</em>${e[1]==='m'?carril(e[2],e[0]):''}</span></button>`}).join('')}</div>
  ${n>1?`<div class="dos"><button id="an"${hoja?'':' disabled'}>Anterior</button><button id="si"${hoja<n-1?'':' disabled'}>Siguiente</button></div>`:''}`,'lista-h');
  $$('.historias button').forEach(b=>b.onclick=()=>entra(C.lista().find(v=>v.id===b.dataset.v)));al('#pro',progreso);al('#an',()=>inicio(hoja-1));al('#si',()=>inicio(hoja+1))}
 /* Lo logrado jugando. Las insignias de los demás módulos son piezas de la hipótesis y viven en el perfil. */

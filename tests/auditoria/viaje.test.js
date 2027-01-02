@@ -224,3 +224,13 @@ test('quien ya había terminado una historia corta conserva lo suyo', () => {
     const evs = viejos.map((p, i) => ({ id: 'e' + i, t: 1e12 + i * 1e5, kind: 'viaje_problema', observation: { viaje: v.num, id: p.id, n: p.n, primera: null, ok: true, okFinal: true, pistas: 0, pistasTot: 0, apuesta: 1, intentos: 1, seg: 20, min: 1 } }));
     const r = VH.rehacer(evs, v.num); assert.equal(r.lista.length, 15, id); assert.equal(r.termino, true, id); }
 });
+
+test('cada capítulo de las historias en primera persona trae su escena, su encuadre y su descripción', () => {
+  const con = C.lista().filter(v => v.escena.cuadros); assert.deepEqual(con.map(v => v.id), ['telar', 'segundos', 'frecuencia']);
+  const usadas = con.flatMap(v => v.capitulos.map(c => {
+    assert.ok(fs.existsSync(path.join(R, 'assets/images/viaje', c.img[0] + '.webp')), c.img[0]);
+    assert.ok(c.img[1] > 0 && c.img[1] < 1120 && c.img[2] > 0 && c.img[2] < 1120, c.id); assert.ok(c.ve.length > 20, c.id + ' sin descripción');
+    return c.img[0];
+  }));
+  assert.equal(new Set(usadas).size, 15, 'ninguna escena se repite entre capítulos ni entre historias');
+});

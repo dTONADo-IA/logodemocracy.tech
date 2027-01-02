@@ -72,3 +72,9 @@ Los capítulos nuevos van antes del último, y los problemas que ya existían co
 - Dos problemas con la misma ficha no tienen por qué costar lo mismo. Los niveles son supuestos iniciales: se ajustan con viajes reales. Hasta entonces, no se debe afirmar que alguien «subió» comparando dos viajes distintos; sí se puede decir que una misma trampa dejó de necesitar ayuda.
 - Con menos de 20 problemas, un viaje solo entrega primeras señales, y el tutor no las usa. Por eso cada viaje tiene 25: cinco capítulos.
 - No es una prueba psicológica ni mide inteligencia.
+
+## Escenas en primera persona
+
+Una historia con `escena.cuadros: true` muestra una ilustración completa (895 × 1120) por capítulo, desde los ojos de la persona: nunca se la ve a ella. Cada capítulo lleva `img: [archivo, centro, centroChico]`, donde los dos números dicen a qué altura está lo importante (pantalla normal y pantalla baja), y `ve`, la descripción para quien no ve la imagen. La escena parte en penumbra y se aclara con cada problema resuelto. «El rey sin reino» no usa cuadros: ocurre afuera y es donde la persona se ve por primera vez.
+
+Ninguna escena se repite entre capítulos ni entre historias, y ninguna puede delatar la respuesta de una pregunta. El Rey Filósofo no muestra un rostro: cualquiera tiene que poder reconocerse en él.
