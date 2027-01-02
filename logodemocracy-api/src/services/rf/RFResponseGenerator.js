@@ -240,8 +240,22 @@ const PASO_ESTRUCTURA = {
   4: 'Deduce unas partes desde otras. El paso que sigue es invitarle a armar su propia versión en que cada parte cumpla un trabajo.',
   5: 'Entiende muy bien cómo están armadas las cosas: no le expliques la estructura; pregúntale qué cambiaría.'
 };
+const PASO_CAUSAS = {
+  1: 'Nota qué fue distinto cuando algo cambió. El paso que sigue es preguntarle si dos cosas solo coinciden o una explica la otra.',
+  2: 'Separa lo que coincide de lo que explica. El paso que sigue es preguntarle qué prueba mostraría si algo es la causa.',
+  3: 'Sabe qué prueba muestra una causa. El paso que sigue es pedirle que busque un caso en que pasó sin esa causa.',
+  4: 'Deduce causas desde los datos. El paso que sigue es preguntarle qué cambiaría para actuar sobre la causa y a quién más afectaría.',
+  5: 'Razona muy bien sobre causas: propónle casos con varias causas a la vez.'
+};
+const PASO_PERSPECTIVA = {
+  1: 'Nota qué sabe el otro y qué no. El paso que sigue es ayudarle a separar lo que alguien dijo de lo que ella entendió.',
+  2: 'Separa lo que alguien dijo de lo que ella oyó. El paso que sigue es invitarle a pensar qué pregunta le haría a quien piensa distinto.',
+  3: 'Sabe preguntar sin acusar. El paso que sigue es pedirle que explique por qué la otra postura tiene sentido desde lo que esa persona sabe.',
+  4: 'Entiende por qué otros actúan como actúan. El paso que sigue es invitarle a proponer algo que sirva a las dos partes.',
+  5: 'Se pone muy bien en el lugar de otros: pídele la mejor versión de la postura que menos le convence.'
+};
 function buildExamenLines(p) {
-  return [PASO_EXAMEN[p.examen_nivel], PASO_ESTRUCTURA[p.estructura_nivel], CONFIANZA_EXAMEN[p.examen_confianza]].filter(Boolean)
+  return [PASO_EXAMEN[p.examen_nivel], PASO_ESTRUCTURA[p.estructura_nivel], PASO_CAUSAS[p.causas_nivel], PASO_PERSPECTIVA[p.perspectiva_nivel], CONFIANZA_EXAMEN[p.examen_confianza]].filter(Boolean)
     .map(function (x) { return 'Cómo examina ideas (hipótesis, puede estar equivocada): ' + x; });
 }
 
@@ -398,7 +412,7 @@ function looksLikeSophiaAsset(asset) {
 const RFResponseGenerator = {
   MODOS_ORIGEN: MODOS_ORIGEN,
 
-  async generate({ content, scaffold, context, pedagogy, rf }) {
+  async generate({ content, scaffold, context, pedagogy, rf, ciclo }) {
     // No se registra el contenido de la persona en los logs del servidor.
 
     const fsmState =
@@ -413,7 +427,9 @@ const RFResponseGenerator = {
     let sophiaData = 'Sin auditoría previa';
     let assetData = 'Sin activo cognitivo';
 
-    const cognitiveAsset = context?.cognitiveAsset;
+    // El resultado de una prótesis llega como { resultado }: se le quitan los mismos campos internos y se acota.
+    const activo = context?.cognitiveAsset, res = activo && activo.resultado && typeof activo.resultado === 'object' ? activo.resultado : null;
+    const cognitiveAsset = res && looksLikeSophiaAsset(res) ? res : activo;
 
     if (looksLikeSophiaAsset(cognitiveAsset)) {
       const pedagogicalSophia =
@@ -443,7 +459,8 @@ const RFResponseGenerator = {
         : 'Sin activo cognitivo';
     }
 
-    const origin = detectOrigin(context);
+    if (res && assetData.length > 14000) assetData = assetData.slice(0, 14000) + '…';
+    const origin = ciclo ? ciclo.modulo : detectOrigin(context);
     const NL = String.fromCharCode(10);
     const SEP = NL + NL;
 
@@ -528,6 +545,7 @@ const RFResponseGenerator = {
     if (pedagogyBlock) {
       blocks.push(pedagogyBlock);
     }
+    if (ciclo) blocks.push(ciclo.inicio + (rf && rf.mode === 'ciclo' && HELP_TYPE_INSTRUCTIONS[rf.help_type] ? NL + 'Pidió esta forma de ayuda: ' + HELP_TYPE_INSTRUCTIONS[rf.help_type] + '.' : ''));
 
     const contextParts = [];
     if (assetData && assetData !== 'Sin activo cognitivo') {
@@ -556,7 +574,7 @@ const RFResponseGenerator = {
         rf && rf.mode === 'reformulacion' && pedagogyBlock
           ? BLOCK_FINAL_REFORMULACION
           : BLOCK_FINAL
-      ]);
+      ]).concat(ciclo ? [ciclo.cierre] : []);
 
     // Se responde en el idioma en que escribe la persona: puede leer un libro en inglés y preguntar en español.
     return idiomaIA.enIdiomaDe(content, async () => {

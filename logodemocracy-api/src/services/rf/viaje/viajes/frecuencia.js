@@ -1,0 +1,80 @@
+/* Viaje 4 · La otra frecuencia. Solo contenido: 3 situaciones en 5 niveles. Entrena «perspectiva». La Odisea contada por quienes estaban al otro lado.
+   err: tuya = le supone al otro lo que solo sabe la persona · mala = le supone mala intención · misma = daría igual en los dos casos · otra = distracción. */
+(function (raiz) {
+'use strict';
+var C = typeof module !== 'undefined' && module.exports ? require('../contenido') : raiz.Contenido;
+if (typeof module !== 'undefined' && module.exports) require('../habilidades/perspectiva');
+var CAPS = [
+{ id:'vigilante', t:'El vigilante', img:['ojo',525,[[.61,.47,30]],''], intro:['En una frecuencia que nadie usa, alguien está contando tu viaje. Lo cuenta mal. O eso crees, hasta que notas que lo cuenta desde el otro lado.','Es el vigilante de la estación que cegaste para escapar. Hoy te toca escuchar.'],
+  fin:'El vigilante corrige una línea de su informe. Donde decía «ataque», ahora dice «no se entendieron».', finMal:'El vigilante guarda su informe sin cambiarlo. «Otro día», dice, y deja la frecuencia abierta.', huella:'En la frecuencia queda un informe que todavía dice «ataque». Lo lees cada vez que la enciendes.', entre:'Yo también fui el monstruo en la historia de alguien.', eco:'El cíclope gritó que «Nadie» lo había herido, y nadie vino a ayudarlo. Odisea, canto IX.',
+  dato:{ t:'Saber que otro puede estar equivocado se aprende cerca de los cuatro años', p:['En 1983, Heinz Wimmer y Josef Perner contaron a niños una historia: Maxi guarda su chocolate y, mientras no está, su mamá lo cambia de lugar. ¿Dónde lo va a buscar Maxi?','Los más pequeños señalan dónde está de verdad. Cerca de los cuatro años empiezan a responder «donde él lo dejó». Ahí aparece una idea enorme: el otro no ve lo que yo veo.'] } },
+{ id:'voz', t:'La voz', img:['luna',559,[[.49,.49,26]],'onda'], intro:['Más arriba en la frecuencia suena la luna. La misma voz que casi te hace estrellar la nave. Esta vez no viene a buscarte: se pregunta por qué nadie contesta.','Una misma voz puede sonar a trampa o a soledad. Depende de dónde estés.'],
+  fin:'La voz baja hasta volverse un murmullo. Por primera vez en siglos, una nave pasa cerca y saluda.', finMal:'La voz baja, pero no del todo. Todavía no entiende qué parte de ella hacía daño.', huella:'La luna sigue cantando un poco más fuerte de lo necesario. Vas a tener que volver a hablarle.', entre:'Nadie le había explicado cómo se oía desde afuera. A mí tampoco.', eco:'Las sirenas prometían contarle a Ulises todo lo que había vivido. Odisea, canto XII.',
+  dato:{ t:'La canción que solo suena en tu cabeza', p:['En 1990, la psicóloga Elizabeth Newton pidió a unas personas que golpearan en la mesa el ritmo de una canción conocida. Creían que la mitad de las veces el otro la reconocería.','De 120 canciones, reconocieron 3. Quien golpea oye la melodía completa. Quien escucha, solo oye golpes. Así se explica casi todo lo que creemos que «ya quedó claro».'] } },
+{ id:'hijo', t:'El hijo', img:['carta',560,[],'claro'], intro:['La última voz de la frecuencia la conoces sin haberla oído nunca. Es Telémaco, tu hijo. Era un bebé cuando te fuiste.','A los desconocidos les preguntamos. A los nuestros les suponemos.'],
+  fin:'Telémaco apaga la radio. Ya no la necesita: estás en la misma mesa.', finMal:'Telémaco apaga la radio. «Mañana seguimos», dice. Y es la primera vez que dice «mañana».', eco:'Su hijo creció esperando a alguien a quien no recordaba. Odisea, canto I.',
+  dato:{ t:'Cuatro pasos para llevarle la contra a alguien', p:['El psicólogo Anatol Rapoport pensaba que, antes de criticar, hay que poder decir la postura del otro tan bien que él responda: «Gracias, ojalá lo hubiera dicho así».','Después, contar en qué están de acuerdo y qué aprendiste. Recién entonces, el desacuerdo. El filósofo Daniel Dennett hizo conocidas estas reglas, y admitía que le costaba cumplirlas.'] } }];
+var P = [
+{ id:'f1a', c:0, n:1, tipo:'uno', t:'Lo que captó su cámara', e:'El vigilante solo sabe lo que registró su cámara: una nave que no dijo su nombre, una luz que lo cegó y una salida.', q:'¿Qué no podía saber él?',
+  o:['Que una luz lo cegó','Que tú solo querías volver a casa','Que una nave salió'], ok:1, f:['Eso está en su registro.','','Eso también lo captó.'],
+  h:['¿Qué no podría mostrar ninguna cámara?','Tus motivos no salen en la imagen.'], w:'Tú sabías por qué lo hacías. Él solo vio lo que le hiciste.', mal:'Le respondes como si ya lo supiera. La frecuencia queda en silencio.' },
+{ id:'f1b', c:0, n:2, tipo:'separa', dos:['Lo dijo','Lo oíste tú'], t:'Dos años', e:'El vigilante habla: «Estuve dos años sin ver. Cuando pregunté quién había sido, me dijeron que nadie».', q:'¿Qué dijo él y qué agregaste tú?',
+  o:['Pasó dos años sin ver','Quiere vengarse','Me está culpando','Le dijeron que no había sido nadie'], ok:[1,0,0,1],
+  h:['¿Está en sus palabras o lo pusiste tú?','Busca «venganza» o «culpa» en lo que dijo. No están.'], w:'Contó lo que le pasó. El resto lo escribiste tú.', mal:'Te defiendes de algo que nadie dijo.' },
+{ id:'f1c', err:['mala','misma',0,'otra'], c:0, n:3, tipo:'uno', t:'Una pregunta', e:'Sigue transmitiendo, noche tras noche.', hip:['Quiere asustarte','Quiere que sepas cómo fue'], q:'¿Qué pregunta te ayuda a distinguirlo?',
+  o:['¿Por qué me amenazas?','¿Te molestó quedar a oscuras?','¿Qué quieres que yo entienda de esos dos años?','¿Cuánto mide tu cámara?'], ok:2, f:['Ya da por hecho que amenaza.','Diría que sí en los dos casos.','','La respuesta no dice qué busca.'],
+  h:['Busca una que no traiga la respuesta adentro.','¿Cuál lo deja contar para qué habla?'], w:'«Que no era un monstruo», respondió. «Era mi turno».', mal:'Tu pregunta no le dejó espacio. Corta la transmisión un momento.' },
+{ id:'f1d', err:['mala',0,'tuya','otra'], c:0, n:4, tipo:'uno', t:'El informe', e:'Esa noche el vigilante escribió un informe. Solo contaba con lo que había captado.', datos:['El reglamento dice: toda nave sin nombre se informa como ataque.','Tu nave no dijo su nombre.','El vigilante cumple siempre el reglamento.'], q:'¿Qué escribió?',
+  o:['Que eras una mala persona','Que hubo un ataque','Que una nave perdida necesitaba ayuda','Que no pasó nada'], ok:1, f:['El reglamento no le pide opinar sobre ti.','','Tú sabes que estabas perdido. Él no tenía cómo.','Una nave sin nombre siempre se informa.'],
+  h:['¿Qué sabía él, y qué le ordena el reglamento?','Nave sin nombre. El reglamento tiene una sola palabra para eso.'], w:'No te acusó. Llenó el formulario que correspondía a lo que alcanzó a ver.', mal:'Buscas tu versión en el informe. No está, y nadie se la contó.' },
+{ id:'f1e', c:0, n:5, tipo:'elige', k:2, t:'Lo que le sirve', e:'Quieres responderle. Puedes mandar dos cosas.', q:'Elige las 2 que cumplen todo.',
+  o:['Tu nombre verdadero','Una lista de por qué tenías razón','Un repuesto para su cámara','Una orden de silencio','Una foto de Ítaca'],
+  r:[['Necesita un nombre para corregir su informe.',function(s){return s[0]}],['Su cámara quedó dañada, y es su trabajo.',function(s){return s[2]}],['No puede sonar a que la culpa fue suya.',function(s){return !s[1]}]],
+  h:['Piensa en lo que necesita él, no en lo que te alivia a ti.','Algo para el informe y algo para la cámara.'], w:'Tu nombre para el informe. El repuesto para él. No le pediste nada a cambio.', mal:'Lo lees desde su lado. Una de las dos cosas era para ti.' },
+
+{ id:'f2a', c:1, n:1, tipo:'uno', t:'Siglos llamando', e:'Desde la luna no se ven las naves. La voz llama, espera, y nunca recibe respuesta.', q:'¿Qué puede saber ella de sus llamadas?',
+  o:['Que nadie contesta','Que hacen chocar a las naves','Que tú la oíste y te asustaste'], ok:0, f:['','No ve las naves, y nadie se lo ha dicho.','Nunca le contestaste.'],
+  h:['Olvida lo que tú sabes. ¿Qué le llegó a ella?','Solo silencio.'], w:'Tú sabes que su voz hace daño. Ella solo sabe que nadie responde.', mal:'Le hablas de los choques como si los hubiera visto. No entiende de qué hablas.' },
+{ id:'f2b', c:1, n:2, tipo:'separa', dos:['Lo dijo','Lo oíste tú'], t:'Acércate', e:'La voz dice: «Acércate. Aquí sabemos todo lo que te pasó».', q:'¿Qué dijo ella y qué agregaste tú?',
+  o:['Que te acerques','Que es una trampa','Que saben lo que te pasó','Que se ríe de ti'], ok:[1,0,1,0],
+  h:['Busca cada idea en sus palabras.','Ni «trampa» ni risa aparecen en la frase.'], w:'La misma frase puede ser una trampa o una invitación. Las palabras, solas, no lo deciden.', mal:'Le contestas a la trampa. Ella se queda pensando en la palabra.' },
+{ id:'f2c', err:['mala',0,'mala','misma'], c:1, n:3, tipo:'uno', t:'¿Lo sabe?', e:'Muchas naves se estrellaron siguiendo esta voz.', hip:['Sabe que hace daño','No tiene idea'], q:'¿Qué pregunta te ayuda a distinguirlo?',
+  o:['¿Cuántas naves has destruido?','¿Qué crees que pasa con quienes se acercan?','¿Por qué eres tan cruel?','¿Desde cuándo cantas?'], ok:1, f:['Ya da por hecho que lo sabe.','','Ya da por hecho que lo hace a propósito.','Respondería lo mismo en los dos casos.'],
+  h:['¿Cuál la deja contar lo que ella cree?','Pregunta por su idea de lo que pasa, no por su culpa.'], w:'«Que se van», respondió. «Siempre se van». Y se quedó callada, como si acabara de oírse.', mal:'La pregunta no te sirvió para saberlo. La voz vuelve a cantar.' },
+{ id:'f2d', err:['tuya',0,'mala','mala'], c:1, n:4, tipo:'uno', t:'La noche que pasaste', e:'Piensas en la noche en que casi te estrellas.', datos:['La voz baja el volumen si sabe que hay una nave cerca.','Solo sabe que hay una nave si la nave contesta.','Esa noche tenías la radio en silencio.'], q:'¿Qué hizo la voz cuando pasaste?',
+  o:['Bajó el volumen, porque estabas ahí','Siguió cantando igual','Cantó más fuerte para atraparte','Se ofendió porque no contestaste'], ok:1, f:['Tú sabías que estabas ahí. Ella no.','','Para eso tendría que saber que pasabas.','No puede ofenderla alguien que no notó.'],
+  h:['¿Tenía cómo saber que estabas ahí?','Sin respuesta, para ella no había ninguna nave.'], w:'Sentiste que te perseguía. Ella nunca supo que pasaste.', mal:'Repasas esa noche y la cuentas otra vez desde tu silla.' },
+{ id:'f2e', c:1, n:5, tipo:'ordena', t:'Cómo se lo dices', e:'Tiene que saber lo que provoca su voz. Ordena tu mensaje.', q:'Toca las partes en el orden en que irán.',
+  o:['Contarle qué pasa con las naves','Decirle que la escuchas','Proponerle una señal para que baje el volumen','Preguntarle qué cree ella que pasa','Contarle que a ti también te pasó'],
+  r:[['Lleva siglos sin respuesta: parte por eso.',function(s){return s[1]===0}],['Pregunta lo que cree antes de contarle lo que pasa.',function(s){return s[3]<s[0]}],['Tu propia historia va justo después de la noticia.',function(s){return s[4]===s[0]+1}],['La propuesta cierra el mensaje.',function(s){return s[2]===4}]],
+  h:['¿Qué necesita oír alguien a quien nadie le ha contestado?','Escucharla, preguntar, contar, acompañar, proponer.'], w:'No fue una acusación. Fue su primera conversación en siglos.', mal:'Lo lees como si fueras ella. Algo llega antes de tiempo.' },
+
+{ id:'f3a', c:2, n:1, tipo:'uno', t:'Lo que él recuerda', e:'Telémaco era un bebé cuando te fuiste. Lo que sabe de ti se lo contaron.', q:'¿Qué no puede recordar?',
+  o:['Tu voz','Las historias que le contaron','Haberte esperado'], ok:0, f:['','Esas las oyó muchas veces.','Eso lo hizo toda su vida.'],
+  h:['¿Qué tendría que haber vivido para recordarlo?','No te oyó hablar nunca, que él recuerde.'], w:'Tú recuerdas al niño. Él no te recuerda a ti.', mal:'Le hablas de cuando lo tenías en brazos. Te escucha con educación.' },
+{ id:'f3b', c:2, n:2, tipo:'separa', dos:['Lo dijo','Lo oíste tú'], t:'El mensaje', e:'Te escribe: «No hace falta que vengas a la cena. Tengo turno en el muelle».', q:'¿Qué dijo él y qué agregaste tú?',
+  o:['No quiere verme','Tiene turno en el muelle','No hace falta que vaya','Está enojado conmigo'], ok:[0,1,1,0],
+  h:['¿Podrías repetirlo con sus palabras?','Dijo turno y dijo cena. No dijo querer ni dijo enojo.'], w:'Un mensaje corto deja mucho espacio. Lo llenaste tú.', mal:'Contestas «está bien», con punto final. Él también sabe leer entre líneas.' },
+{ id:'f3c', err:['mala',0,'otra','tuya'], c:2, n:3, tipo:'uno', t:'Preguntarle', e:'Puede haber más de una razón detrás de ese mensaje.', hip:['No quiere verte','Cree que tú no quieres ir'], q:'¿Qué pregunta te ayuda a distinguirlo?',
+  o:['¿Por qué no me quieres ver?','¿Te gustaría que fuera?','¿Qué hay de comida?','¿Sabes todo lo que hice por volver?'], ok:1, f:['Ya responde por él.','','La comida sería la misma en los dos casos.','Habla de ti. La pregunta era sobre él.'],
+  h:['¿Cuál le deja decir lo que quiere él?','Una pregunta simple, que se pueda contestar con un sí.'], w:'Tardó mucho en contestar. «Pensé que ibas a decir que no».', mal:'Lee tu pregunta y deja el mensaje en visto.' },
+{ id:'f3d', err:['tuya',0,'otra','mala'], c:2, n:4, tipo:'uno', t:'La discusión', e:'Anoche discutieron. Hoy lo miras desde lo que sabes de él.', datos:['Telémaco solo discute con quien le importa.','Con los invitados nunca discute: les dice que sí y se va.','Anoche discutió contigo dos horas.'], q:'¿Qué se sigue de esto?',
+  o:['Que prefiere estar con los invitados','Que tú le importas','Que se parece a ti','Que no te va a perdonar'], ok:1, f:['Tú oíste rechazo. Con ellos ni se molesta en discutir.','','Puede ser, pero los datos no lo dicen.','Nada de lo que sabes lo anuncia.'],
+  h:['¿Con quién discute y con quién no?','Solo con quien le importa. Y contigo, dos horas.'], w:'Te fuiste a dormir pensando que había salido mal.', mal:'Le das más espacio del que te pidió. Él cree que te rendiste.' },
+{ id:'f3e', c:2, n:5, tipo:'grupos', t:'Un café', e:'Quieres pasar un rato con él. Trabaja en el muelle y odia las ceremonias.', q:'Elige una opción de cada grupo.',
+  g:[['Dónde',0,3],['Cuándo',3,6],['Qué llevas',6,9]], o:['En la sala del trono','En el muelle','En tu nave','Antes de su turno','A medianoche','En la ceremonia','Tus medallas','Café para dos','Una lista de consejos'],
+  r:[['No puede alejarse de su trabajo.',function(s){return s[1]}],['De noche duerme, y odia las ceremonias.',function(s){return s[3]}],['Que no se trate de ti.',function(s){return !s[6]}],['Que no parezca que vienes a corregirlo.',function(s){return !s[8]}]],
+  h:['¿Quién se mueve hacia el lugar del otro?','En su muelle, antes de su turno, y algo que se comparta.'], w:'Hablaron de una grúa durante una hora. Fue la mejor conversación de tu viaje.', mal:'Te imaginas la escena desde su lado. Algo ahí era para ti.' }
+];
+var V = C.registrar({ id: 'frecuencia', num: 4, titulo: 'La otra frecuencia', habilidad: 'perspectiva', capitulos: CAPS, P: P, vuelven: [], vuelvenEn: [],
+  imagen: { archivo: 'ojo' },
+  portada: { narra: 'Alguien más está contando tu viaje. En su versión, tú no eres el héroe.', dura: 'Son 3 capítulos de unos 12 minutos.', avisos: 0 },
+  quien: { t: '¿Quién escucha?', boton: 'Encender la radio' },
+  prologo: [
+    { luz: .3, narra: 'Buscando una estación cualquiera, encuentras una frecuencia que no sale en ningún mapa. Alguien cuenta tu viaje. Reconoces los lugares. No te reconoces a ti.', boton: 'Subir el volumen' },
+    { rey: true, recuerdo: true, dice: '{nombre}{recuerdo} Ahora te pido algo más difícil: no respondas todavía.', nuevo: '{nombre}Aquí el Rey Filósofo, por la frecuencia de siempre. Voy a estar contigo todo el viaje. Esta vez, primero escucha.', boton: '¿Y qué hago?' },
+    { rey: true, dice: 'Entender no es darles la razón. Es saber qué veían desde donde estaban.', narra: 'Esta vez voy a observar cómo te pones en el lugar de otro. No es una nota.', boton: 'Empezar el viaje' }],
+  cierre: { narra: 'Todos eran protagonistas de su propio viaje. Tú pasaste por el de ellos.', misterio: 'Antes de apagar la radio oyes una voz que no conocías. Cuenta la historia de un rey que perdió su reino por no escuchar.' },
+  escena: { casa: 'Una persona con traje y casco escucha una señal lejana.', destino: false, avisos: [] } });
+if (typeof module !== 'undefined' && module.exports) module.exports = V;
+})(this);

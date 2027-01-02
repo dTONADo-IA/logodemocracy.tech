@@ -196,14 +196,17 @@ Una pantalla con poca información y se avanza hacia el lado (`rf-pantallas.js`)
 
 - **Inicio:** qué hacer ahora (`desafio`) y qué es el Rey Filósofo.
 - **Juega a conocerte** (`viaje.html`): la lista de historias, en cualquier orden, y **Mi progreso**, que habla solo del juego.
-- **Mi perfil de aprendizaje:** solo lo que la persona mostró al usar la plataforma.
+- **Cómo funciona** (`rf-como-funciona.js`): la explicación y los créditos. Solo cuenta lo que ya existe.
+- **Mi hipótesis de aprendizaje** (`#perfil-aprendizaje`; «Ver un ejemplo» en `#ejemplo`): solo lo que la persona mostró al usar la plataforma.
   - `retrato` (`zona.js`): una línea por habilidad. Sin evidencia no afirma nada: la pantalla dice «Todavía no tenemos información» y ofrece por dónde empezar. Con una sola evidencia dice «Es una primera señal» y no generaliza.
-  - **Tu hipótesis viva** (`rf-viva.js`): un pétalo por habilidad. Punteado: sin información. Rayado: primera señal o en revisión. Lleno: confirmado con varias evidencias. Las insignias son las piezas de cada pétalo.
+  - **Tu mapa vivo** (`rf-viva.js`): un pétalo por habilidad. Punteado: sin información. Rayado: primera señal o en revisión. Lleno: confirmado con varias evidencias. Las insignias son las piezas de cada pétalo.
   - **Cómo ha ido cambiando** (`cambios.js`, `GET /hipotesis?cambios=1`): no se guarda un historial. Se recalcula con la evidencia que había cada día, así que si la persona borra algo, su historia también cambia.
 
 ### Insignias
 
-Premian una forma de pensar, nunca el tiempo ni las visitas. Sin puntos, sin ranking, sin rachas y sin nada que se pierda. Cada una dice cómo se gana y cuánto falta (`avances` en `GET /insignias`). Las de Sophia, Logos, Clío y Ágora se muestran aparte («Explorar»), porque esos módulos todavía no cambian la hipótesis, y la pantalla lo dice.
+Premian una forma de pensar, nunca el tiempo ni las visitas. Sin puntos, sin ranking, sin rachas y sin nada que se pierda. Cada una dice cómo se gana y cuánto falta (`avances` en `GET /insignias`). Las de Sophia y Logos son piezas de «Dialogar»; las de Clío, de «Causas»; las de Ágora, de «El otro».
+
+Desde `hipotesis-1.9.0`, conversar un resultado en cualquier módulo alimenta la hipótesis: ver `ciclo-v1.md`.
 
 Desde `hipotesis-1.8.0`, comparar una sola vez deja la hipótesis en «inicial»: la intuición y la formulación de una misma comparación son una sola evidencia.
 

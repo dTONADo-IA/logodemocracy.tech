@@ -72,6 +72,11 @@ var REGLAS = {
   'juego-ya-no-cuesta': function (e) { return e.yaNoCuesta; },
   'juego-dos-historias': function (e) { return enesimo(e.historias, 2); },
 
+  // Pensar los resultados: el ciclo de aprendizaje (ciclo.js).
+  'dialogo-razon': function (e) { return enesimo(e.of('ciclo_gesto').filter(function (ev) { return ev.observation.gesto === 'evalua'; }), 1); },
+  'dialogo-supuesto': function (e) { return enesimo(e.of('ciclo_gesto').filter(function (ev) { return ev.observation.gesto === 'problematiza'; }), 1); },
+  'dialogo-vuelta': function (e) { return enesimo(e.of('ciclo_retoma').filter(function (ev) { return ev.observation.gesto; }), 1); },
+
   // Academia
   'academia-primera-idea': function (e) { return enesimo(e.logradas, 1); },
   'academia-por-tu-cuenta': function (e) { return enesimo(e.sinAyuda, 1); },
@@ -97,6 +102,9 @@ var REGLAS = {
     }), 5);
   },
   'principia-en-voz-alta': function (e) { return enesimo(e.of('matematica_autoexplicacion'), 3); },
+
+  // Céfiro: se premia mirar los dos lados, no cuántas guerras se investigan.
+  'cefiro-dos-lados': function (e) { return enesimo(e.of('cefiro_lados').filter(function (ev) { return ev.observation.dos === true; }), 1); },
 
   // Clío: se premia cómo se investiga, no cuánto. Cada revisión guarda solo cuentas, nunca lo escrito (services/clio/logros.js).
   'clio-fuente-dura': function (e) { return enesimo(e.of('clio_revision').filter(function (ev) { return ev.observation.oficiales >= 2; }), 1); },

@@ -439,7 +439,7 @@ const MICROTESTS = [
   }
 ];
 
-const MT_FINAL_MESSAGE = `Gracias por dedicar este tiempo. Con esto se abre tu perfil de aprendizaje: una primera intuición sobre cómo prefieres aprender. Se irá ajustando con lo que hagas al leer en la Academia, y siempre podrás verlo y cuestionarlo.`;
+const MT_FINAL_MESSAGE = `Gracias por dedicar este tiempo. Con esto se abre tu hipótesis de aprendizaje: una primera intuición sobre cómo prefieres aprender. Se irá ajustando con lo que hagas al leer en la Academia, y siempre podrás verla y cuestionarla.`;
 
 const MT_DESCRIPTIONS = {
   brujula: 'Cómo prefieres entrar a un contenido nuevo.',
@@ -848,7 +848,7 @@ function renderLoginForm(root) {
       <header class="rf2-head">
         <div class="view-eyebrow">Tu espacio</div>
         <h1 class="view-title">Mi cuenta</h1>
-        <p class="rf2-lead">Puedes usar el Rey Filósofo como invitado. Con una cuenta, tu perfil de aprendizaje, tus documentos y tus insignias quedan guardados para que los retomes cuando quieras.</p>
+        <p class="rf2-lead">Puedes usar el Rey Filósofo como invitado. Con una cuenta, tu hipótesis de aprendizaje, tus documentos y tus insignias quedan guardados para que los retomes cuando quieras.</p>
       </header>
 
       <div class="rf2-panel rf2-auth">
@@ -879,7 +879,7 @@ function renderLoginForm(root) {
       </div>
 
       <ul class="rf2-list rf2-list--small">
-        <li>Tu perfil de aprendizaje se puede ver, cuestionar y borrar en cualquier momento.</li>
+        <li>Tu hipótesis de aprendizaje se puede ver, cuestionar y borrar en cualquier momento.</li>
         <li>No mostramos tu perfil a otras personas ni lo usamos para compararte.</li>
       </ul>
     </div>
@@ -1308,7 +1308,7 @@ function renderProfileView(root) {
 
       <section class="rf2-panel">
         <h2 class="rf2-h2">Tu privacidad</h2>
-        <p>Tu perfil de aprendizaje y la evidencia que lo sostiene son tuyos. No se muestran a otras personas ni se usan para compararte.</p>
+        <p>Tu hipótesis de aprendizaje y la evidencia que la sostiene son tuyas. No se muestran a otras personas ni se usan para compararte.</p>
         <button type="button" class="rf2-btn" data-rf-nav="expediente">Ver y borrar mi evidencia</button>
       </section>
 
@@ -1731,6 +1731,7 @@ function navigateTo(viewName) {
   // Los microtests terminaron: hoy el Rey Filósofo conoce a la persona jugando y en los módulos.
   // «Mi progreso» vive en el juego; las insignias son piezas de la hipótesis y se ven en el perfil.
   if (viewName === 'insignias') { window._rfFocus = 'piezas'; viewName = 'perfil-aprendizaje'; }
+  if (viewName === 'ejemplo') { window._rfFocus = 'ejemplo'; viewName = 'perfil-aprendizaje'; }
   viewName = { microtests: 'perfil-aprendizaje', about: 'inicio' }[viewName] || viewName;
   var mudadas = { biblioteca: 'crear', aprende: 'crear' };
   if (mudadas[viewName]) { window.location.href = '/pages/archive-template.html#espacio=' + mudadas[viewName]; return; }
@@ -1839,13 +1840,13 @@ var views = {
     },
 
     zdp: {
-      title: 'Rey Filósofo — Mi perfil de aprendizaje',
+      title: 'Rey Filósofo — Mi hipótesis de aprendizaje',
       render: function() { return ''; },
       onEnter: function() { window._rfFocus = 'zdp'; setTimeout(function () { navigateTo('perfil-aprendizaje'); }, 0); }
     },
 
     expediente: {
-      title: 'Rey Filósofo — Mi perfil de aprendizaje',
+      title: 'Rey Filósofo — Mi hipótesis de aprendizaje',
       render: function() { return ''; },
       onEnter: function() { window._rfFocus = 'expediente'; setTimeout(function () { navigateTo('perfil-aprendizaje'); }, 0); }
     },
@@ -2020,11 +2021,16 @@ var views = {
         `;
       }
     },
+  'como-funciona': {
+      title: 'Rey Filósofo — Cómo funciona',
+      render: function() { return '<div class="view rf2"><h1 class="view-title">Cómo funciona</h1><div id="rf-como"></div></div>'; },
+      onEnter: function() { if (window.RFComoFunciona) RFComoFunciona.mount(document.getElementById('rf-como')); }
+    },
   'perfil-aprendizaje': {
-      title: 'Rey Filósofo — Mi perfil de aprendizaje',
+      title: 'Rey Filósofo — Mi hipótesis de aprendizaje',
       render: function() {
         return '<div class="view rf2">' +
-          '<h1 class="view-title">Mi perfil de aprendizaje</h1>' +
+          '<h1 class="view-title">Mi hipótesis de aprendizaje</h1>' +
           '<div id="rf-hip-root"></div>' +
         '</div>';
       },
@@ -2050,7 +2056,7 @@ var views = {
       return `
         <div class="view rf2">
           <header class="rf2-head">
-            <button type="button" class="rf2-link rf2-back" data-rf-nav="perfil-aprendizaje">← Mi perfil de aprendizaje</button>
+            <button type="button" class="rf2-link rf2-back" data-rf-nav="perfil-aprendizaje">← Mi hipótesis de aprendizaje</button>
             <div class="view-eyebrow">Cómo empezamos</div>
             <h1 class="view-title">Microtests</h1>
             <p class="rf2-lead">Cinco actividades breves que abren tu hipótesis de aprendizaje. Preguntan cómo prefieres entrar a un contenido nuevo y cómo reconstruyes lo que dice un texto.</p>
@@ -2263,7 +2269,7 @@ var views = {
 
     // Establecer la vista inicial (#biblioteca, #perfil-aprendizaje… abren esa pestaña)
     var rfHash = (location.hash || '').replace('#', '');
-    navigateTo(['perfil-aprendizaje', 'insignias', 'usuario', 'mi-clave'].indexOf(rfHash) >= 0 ? rfHash : (rfHash === 'biblioteca' ? 'biblioteca' : 'inicio'));
+    navigateTo(['perfil-aprendizaje', 'como-funciona', 'ejemplo', 'insignias', 'usuario', 'mi-clave'].indexOf(rfHash) >= 0 ? rfHash : (rfHash === 'biblioteca' ? 'biblioteca' : 'inicio'));
 
     window.addEventListener('hashchange', function () { if (location.hash === '#insignias') navigateTo('insignias'); });   // el aviso de una pieza nueva
 

@@ -11,7 +11,7 @@
   'use strict';
   if (window.RFTutorDock) return;
 
-  var V = '20270102';
+  var V = '20270203';
   var MODULOS = {
     'archive-template': { id: 'academia', nombre: 'la Academia', vacio: 'Pregúntame qué leer, cómo funciona la Academia o cualquier idea que te ronde. Si abres un documento, conversamos sobre ese texto.' },
     'lector-libros': { id: 'lectura', nombre: 'el lector de libros', vacio: 'Pregúntame por el libro que estás leyendo: una palabra, un personaje, una idea o el contexto de la época.' },
@@ -21,8 +21,9 @@
     'en-que-se-parece': { id: 'parecido', nombre: '¿En qué se parece?', vacio: 'Pregúntame cómo encontrar lo que conecta dos ideas distintas.' },
     'clio': { id: 'clio', nombre: 'Clío', vacio: 'Pregúntame cómo empezar una investigación o qué significa un término legislativo.' },
     'clio-caso': { id: 'clio', nombre: 'Clío', vacio: 'Pregúntame por esta investigación: un término, un trámite o qué mirar después.' },
+    'cefiro': { id: 'cefiro', nombre: 'Céfiro', vacio: 'Pregúntame qué significa una cifra, cómo leer una fuente o cómo pensar las causas de una guerra.' },
     'agora': { id: 'agora', nombre: 'Ágora', vacio: 'Pregúntame cómo prepararte para conversar con alguien que piensa distinto.' },
-    'rey-filosofo': { id: 'rey-filosofo', nombre: 'tu perfil', vacio: 'Pregúntame por tu perfil de aprendizaje: qué significa una observación o cómo seguir avanzando.' }
+    'rey-filosofo': { id: 'rey-filosofo', nombre: 'tu hipótesis', vacio: 'Pregúntame por tu hipótesis de aprendizaje: qué significa una observación o cómo seguir avanzando.' }
   };
   var pagina = (location.pathname.split('/').pop() || '').replace(/\.html$/, '');
   var modulo = MODULOS[pagina] || { id: 'plataforma', nombre: 'LogoDemocracy', vacio: 'Pregúntame lo que quieras entender mejor.' };
@@ -79,6 +80,15 @@
     catch (e) { return null; }
   }
 
+  // Días después: la persona vuelve a una idea sin mirar el resultado. El tutor no lo tiene, a propósito.
+  function retomar(ciclo, pregunta) {
+    return (window.LDCiclo ? Promise.resolve() : cargar('/assets/js/platform/ciclo.js?v=2')).then(chat).then(function (rf) {
+      LDCiclo.retomar(ciclo);
+      rf.open({ source: 'plataforma', objective: 'retomar una idea sin ayuda', asset: { title: tr('Vuelve a pensarlo'), module: modulo.id, page: location.pathname }, metadata: { originModule: 'plataforma', modulo: modulo.id, emptyText: pregunta } });
+      estado(true);
+    }).catch(function () { alert(tr('El Rey Filósofo no está disponible en este momento. Intenta de nuevo.')); });
+  }
+
   function abierto() {
     var c = cartero();
     return (window.ReyFilosofoChat && window.ReyFilosofoChat.isOpen && window.ReyFilosofoChat.isOpen()) ||
@@ -101,12 +111,12 @@
     }).catch(function () { alert(tr('El Rey Filósofo no está disponible en este momento. Intenta de nuevo.')); });
   }
   function activo() {
-    var clio = window.LDClio && window.LDClio.activo();
+    var clio = window.LDClio && window.LDClio.activo(), ciclo = window.LDCiclo && LDCiclo.asset(modulo.id), invita = window.LDCiclo && LDCiclo.invitacion(modulo.id);
     return {
       source: 'plataforma',
       objective: 'acompañar a la persona en ' + modulo.nombre,
-      asset: (window.LDLector && window.LDLector.activo()) || clio || { title: document.title, module: modulo.id, page: location.pathname },
-      metadata: { originModule: 'plataforma', modulo: modulo.id, emptyText: clio ? 'Pregúntame por lo que tienes en pantalla. Recibo tus piezas, tu conclusión y lo que Clío te avisó, pero no tus documentos.' : modulo.vacio }
+      asset: (window.LDLector && window.LDLector.activo()) || clio || ciclo || { title: document.title, module: modulo.id, page: location.pathname },
+      metadata: { originModule: 'plataforma', modulo: modulo.id, emptyText: invita ? tr(invita) + ' ' + tr('Dime qué piensas y por qué. Tengo el resultado a la vista.') : clio ? 'Pregúntame por lo que tienes en pantalla. Recibo tus piezas, tu conclusión y lo que Clío te avisó, pero no tus documentos.' : modulo.vacio }
     };
   }
 
@@ -118,8 +128,10 @@
     }
     chat().then(function (rf) {
       if (!rf) return;
-      if (rf.show && rf.show()) return;
-      rf.open(activo());
+      // Con un resultado nuevo se empieza una conversación nueva; si es el mismo, sigue donde estaba.
+      var st = rf._getState ? rf._getState() : {}, a = activo(), de = st.activeAsset && st.activeAsset.asset, nuevo = window.LDCiclo && LDCiclo.asset(modulo.id) && (!de || de.resultado !== a.asset.resultado);
+      if (!nuevo && rf.show && rf.show()) return;
+      rf.open(a);
     }).catch(function () { alert('El Rey Filósofo no está disponible en este momento. Intenta de nuevo.'); });
   }
 
@@ -183,12 +195,13 @@
     }
     if (c0) observar(); else window.addEventListener('load', function () { setTimeout(observar, 300); });
 
-    if (!window.LDInsignias) cargar('/assets/js/platform/insignias.js?v=20270121').catch(function () { /* sin insignias */ });
+    if (!window.LDCiclo) cargar('/assets/js/platform/ciclo.js?v=2').catch(function () { /* sin ciclo */ });
+    if (!window.LDInsignias) cargar('/assets/js/platform/insignias.js?v=20270203').catch(function () { /* sin insignias */ });
     if (window.LDAvatar) { avatar = window.LDAvatar.actual(); pintar(); window.LDAvatar.refrescar(); }
     else cargar('/assets/js/platform/identity/SidebarAvatar.js?v=' + V).catch(function () { /* sin foto */ });
   }
 
-  window.RFTutorDock = { abrir: abrir, cerrar: cerrar, preguntar: preguntar };
+  window.RFTutorDock = { abrir: abrir, cerrar: cerrar, preguntar: preguntar, retomar: retomar };
   document.addEventListener('click', function (ev) { var b = ev.target.closest && ev.target.closest('[data-rf-pide]'); if (b) { ev.preventDefault(); preguntar(b.getAttribute('data-rf-pide')); } });
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', crear);
   else crear();

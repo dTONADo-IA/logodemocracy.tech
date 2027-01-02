@@ -183,6 +183,7 @@ exports.recordPrincipia = async (req, res, next) => {
         pistas: entero(b.pistas, 0, 5),
         repaso: b.repaso === true
       };
+      if ([0, 1, 2].indexOf(b.confianza) !== -1) obs.confianza = b.confianza;   // qué tan segura estaba antes de responder (opcional)
       data = { kind: 'matematica_ejercicio', observation: obs, help_level: mathHypothesis.helpLevel(obs) };
     } else if (b.tipo === 'autoexplicacion') {
       if (MATH_IDS.indexOf(b.cap) === -1) return res.status(400).json({ error: 'Capítulo desconocido.' });
@@ -379,6 +380,44 @@ exports.recordSegundaVuelta = async (req, res, next) => {
 };
 
 // Insignias calculadas desde la evidencia (las de módulos sin evidencia se dan en el navegador).
+// Lo que la persona pensaba antes de ver un resultado: lo que logra por su cuenta (ciclo.js).
+exports.recordCiclo = async (req, res, next) => {
+  try {
+    const owner = await requireOwner(req, res);
+    if (!owner) return;
+    const ciclo = require('../services/rf/ciclo'), b = req.body || {}, c = ciclo.normalizar(b), texto = ciclo.clip(b.texto, 240);
+    if (!c || !texto || texto.length < 3) return res.status(400).json({ error: 'Falta lo que pensabas.' });
+    const ya = (await recorder.load(owner)).some(e => e.kind === 'ciclo_anticipa' && (e.context || {}).episodeId === c.id);
+    if (!ya) await recorder.record(owner, { source: 'ciclo', kind: 'ciclo_anticipa', judge: 'persona', help_level: 0, context: { module: c.modulo, documentTitle: c.tema, episodeId: c.id }, observation: { texto: ciclo.SIN_FRASE.indexOf(c.modulo) >= 0 ? null : texto } });
+    res.json({ ok: true });
+  } catch (error) {
+    next(error);
+  }
+};
+
+// Céfiro: si la idea se apoya en los dos lados. No llega ni se guarda qué países, qué causa ni qué escribió.
+exports.recordCefiro = async (req, res, next) => {
+  try {
+    const owner = await requireOwner(req, res);
+    if (!owner) return;
+    const b = req.body || {}, id = require('../services/rf/ciclo').clip(b.id, 40);
+    if (!id || typeof b.dos !== 'boolean') return res.status(400).json({ error: 'Falta la investigación.' });
+    const de = (await recorder.load(owner)).filter(e => e.kind === 'cefiro_lados' && (e.context || {}).episodeId === id);
+    if (!de.some(e => e.observation.dos === b.dos)) await recorder.record(owner, { source: 'cefiro', kind: 'cefiro_lados', judge: 'regla', context: { module: 'cefiro', episodeId: id }, observation: { dos: b.dos } });
+    res.json({ ok: true });
+  } catch (error) {
+    next(error);
+  }
+};
+
+// Personas ficticias: su actividad es inventada, y todo lo demás lo calculan las mismas funciones que usa el perfil real. No toca la base de datos.
+exports.getEjemplo = (req, res) => {
+  const ejemplos = require('../services/rf/ejemplos'), x = ejemplos.ver(req.query.persona, Date.now(), req.query.cefiro === '1');
+  if (!x) return res.status(404).json({ error: 'Ese ejemplo no existe.' });
+  res.set('Cache-Control', 'public, max-age=600');
+  res.json(Object.assign({ ok: true, zonas: hypothesisEngine.ZONES }, x));
+};
+
 exports.getInsignias = async (req, res, next) => {
   try {
     const owner = await requireOwner(req, res);

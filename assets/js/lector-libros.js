@@ -282,7 +282,7 @@
       if (txt.length < 5) { msg.textContent = 'Escribe al menos una frase corta.'; return; }
       registrar({ tipo: 'reflexion', fuente: fuente(), obraId: String(libro.meta.id), titulo: libro.meta.title, seccion: libro.secciones[sec].t, texto: txt });
       $('lbRefl').value = '';
-      msg.textContent = 'Guardado. Lo verás en tu perfil de aprendizaje.';
+      msg.textContent = 'Guardado. Lo verás en tu hipótesis de aprendizaje.';
     }
   });
   flow.addEventListener('input', actividad);

@@ -88,6 +88,14 @@
     return s.indexOf('academia') !== -1 || s.indexOf('academy') !== -1;
   }
 
+  function moduloDe(asset) {
+    const m = (asset && asset.metadata) || {}, o = String((asset && asset.source) || m.originModule || '').toLowerCase();
+    return m.modulo || (/sophia/.test(o) ? 'sophia' : /logos/.test(o) ? 'logos' : o);
+  }
+  const GESTOS = {
+    comprende: 'Quedó en tu hipótesis: lo explicaste con tus palabras.', evalua: 'Quedó en tu hipótesis: diste tu razón.',
+    problematiza: 'Quedó en tu hipótesis: viste algo que faltaba.', transforma: 'Quedó en tu hipótesis: llevaste la idea más lejos.'
+  };
   function isClio(asset) { return !!(asset && asset.metadata && asset.metadata.modulo === 'clio'); }
 
   function currentDocKey() {
@@ -103,8 +111,12 @@
 
   function buildRfMeta(override) {
     // En Clío solo se pide la forma de la explicación.
-    if (isClio(state.activeAsset)) return override && override.help_type ? { help_type: override.help_type } : null;
-    if (!isAcademiaAsset(state.activeAsset)) return null;
+    // Fuera de la Academia: si hay un resultado delante, este turno es parte del ciclo de aprendizaje (platform/ciclo.js).
+    if (!isAcademiaAsset(state.activeAsset)) {
+      const forma = override && override.help_type ? override.help_type : null;
+      const ciclo = window.LDCiclo ? LDCiclo.meta(moduloDe(state.activeAsset), !!forma) : null;
+      return forma || ciclo ? { help_type: forma, ciclo: ciclo } : null;
+    }
 
     const docKey = currentDocKey();
     if (state.episode && state.episode.docKey !== docKey) {
@@ -338,6 +350,7 @@
       });
 
       // Un logro cierra el episodio: la próxima pregunta abre otro.
+      if (rfInfo && rfInfo.gesto && window.LDCiclo) { LDCiclo.logro(); if (window.LDInsignias) setTimeout(LDInsignias.revisar, 1200); }
       if (rfInfo && rfInfo.verdict === 'logrado') {
         state.episode = null;
       }
@@ -1005,7 +1018,7 @@ function renderSpeechText(content, messageIndex) {
 
   // ─── Escalera de ayuda: chips bajo la conversación ──
   function renderLadder() {
-    const clio = isClio(state.activeAsset);
+    const clio = isClio(state.activeAsset) || (!isAcademiaAsset(state.activeAsset) && window.LDCiclo && LDCiclo.activo(moduloDe(state.activeAsset)));
     if (!(clio || isAcademiaAsset(state.activeAsset)) || state.isSending) return '';
 
     const chip = function (id, label, strong) {
@@ -1130,6 +1143,8 @@ function renderSpeechText(content, messageIndex) {
                       <div style="font-size:.74rem;font-weight:600;margin-bottom:6px;opacity:.95;">
                         ${escapeHtml(VERDICT_LABELS[m.rf.verdict] || '')}
                       </div>` : ''}
+                    ${isAssistant && m.rf && GESTOS[m.rf.gesto] ? `
+                      <div data-i18n-partes style="font-size:.95em;font-weight:600;margin-bottom:8px;">✓ <span>${GESTOS[m.rf.gesto]}</span></div>` : ''}
                     ${isAssistant && m.rf && m.rf.aviso ? `
                       <div style="font-size:.95em;font-weight:600;margin-bottom:8px;">${escapeHtml(m.rf.aviso)}</div>` : ''}
                     <div>${messageContent}</div>

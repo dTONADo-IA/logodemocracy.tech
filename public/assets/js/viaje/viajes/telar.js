@@ -1,4 +1,4 @@
-/* Viaje 2 · El telar. Solo contenido: 3 situaciones en 5 niveles. Entrena «estructurar», y trae de vuelta dos trampas de «examinar».
+/* Viaje 2 · «Penélope» (id: telar). Solo contenido: 3 situaciones en 5 niveles. Entrena «estructurar», y trae de vuelta dos trampas de «examinar».
    err: misma = la prueba daría igual en los dos casos · parte = mira la parte sola · demas = agrega algo que nadie dijo · otra = distracción. */
 (function (raiz) {
 'use strict';
@@ -88,7 +88,7 @@ var VUELVEN = [
   r:[['Una debe saber reparar el telar.',function(s){return s[4]||s[3]}],['El piloto solo acepta si va Euriclea.',function(s){return !s[3]||s[1]}],['Euriclea no puede ir: se lo contaría a todos.',function(s){return !s[1]}],['El cocinero y la técnica no se hablan.',function(s){return !(s[2]&&s[4])}]],
   h:['Descarta primero a quien no puede ir de ninguna forma.','Sin Euriclea no hay piloto. Entonces, ¿quién repara?'], w:'Eumeo y la técnica. La condición más molesta te ahorró casi todo el trabajo.', mal:'Se lo propones, y uno de los dos dice que no.' }
 ];
-var V = C.registrar({ id: 'telar', num: 2, titulo: 'El telar', habilidad: 'estructurar', capitulos: CAPS, P: P, vuelven: VUELVEN, vuelvenEn: ['t2c', 't3c'],
+var V = C.registrar({ id: 'telar', num: 2, titulo: 'Penélope', habilidad: 'estructurar', capitulos: CAPS, P: P, vuelven: VUELVEN, vuelvenEn: ['t2c', 't3c'],
   imagen: { archivo: 'telar' },
   portada: { narra: 'Ítaca tiene luz, aire y gente. Nadie sabe qué los mantiene. Alguien lo sabe, y de noche lo deshace.', dura: 'Son 3 capítulos de unos 12 minutos.', avisos: 0 },
   quien: { t: '¿Quién sale al vacío?', boton: 'Ponerme el casco' },

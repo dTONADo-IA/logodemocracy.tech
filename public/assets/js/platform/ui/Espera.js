@@ -106,7 +106,7 @@
     function cancelar() { if (!o.cancelar || !abierta) return; cerrar(false); o.cancelar(); }
     function tecla(e) {
       if (e.key === 'Escape') { e.stopPropagation(); cancelar(); }
-      else if (e.key === 'Tab') { e.preventDefault(); (btn || panel).focus(); }
+      else if (e.key === 'Tab') { e.preventDefault(); var f = [].slice.call(panel.querySelectorAll('textarea,button')); (f[(f.indexOf(document.activeElement) + (e.shiftKey ? f.length - 1 : 1)) % (f.length || 1)] || panel).focus(); }
     }
     /* ok: solo las esperas que terminaron bien cuentan para el tiempo habitual */
     function cerrar(ok) {

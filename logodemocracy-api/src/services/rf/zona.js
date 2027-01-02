@@ -60,6 +60,10 @@ function desafio(r, ahora) {
       texto: 'Hace unos días explicaste «' + (pendiente.titulo || 'un texto') + '» con apoyo del tutor. Creo que hoy puedes hacerlo por tu cuenta. Repásalo y cuéntalo con tus palabras.',
       boton: 'Volver al texto', enlace: enlaceLectura(pendiente.documentId) };
   }
+  // Retomar sin ayuda lo que se pensó conversando: es lo que muestra si la zona se movió.
+  var ci = ((r && r.ciclos) || []).filter(function (x) { return ahora - x.t >= DIAS_PARA_RETOMAR * DIA && ahora - x.t <= 45 * DIA; })[0], MOD = require('./ciclo').MODULOS;
+  if (ci) return { tipo: 'retoma', habilidad: 'dialogar', titulo: 'Vuelve a pensarlo', boton: 'Contarlo', ciclo: { id: ci.id, modulo: ci.modulo, tema: ci.tema },
+    texto: (ci.tema ? 'Hace unos días conversaste en ' + MOD[ci.modulo] + ' sobre «' + ci.tema + '».' : 'Hace unos días conversaste sobre un resultado de ' + MOD[ci.modulo] + '.') + ' Sin mirar nada: ¿qué piensas hoy?' };
   var lista = [], mat = buscar(r, 'zdp:matematica'), comp = buscar(r, 'zdp:comparacion');
   if (usable(mat) && mat.capitulo) {
     lista.push({ _t: dia(mat), tipo: 'siguiente', habilidad: 'matematica', titulo: 'Un paso más en matemática',
@@ -95,12 +99,20 @@ function retrato(r, indicadores) {
     Object.assign({ id: 'leer', nombre: 'Leer y comprender', enlace: '/pages/archive-template.html', boton: 'Leer un texto' }, le ? con(le, ZONA_LEER[le.zona][0], ZONA_LEER[le.zona][1]) : null),
     Object.assign({ id: 'comparar', nombre: 'Comparar', enlace: '/pages/en-que-se-parece.html', boton: 'Comparar dos cosas' }, co && co.nivel_solo ? con(co, 'Nivel ' + co.nivel_solo + ' de 3', 'Por tu cuenta llegas a ' + COMPARAR[co.nivel_solo] + '.') : null),
     Object.assign({ id: 'matematica', nombre: 'Razonar con números', enlace: '/pages/principia.html', boton: 'Resolver un ejercicio' }, ma ? ma.capitulo ? con(ma, 'Con un poco de ayuda', 'Estás aprendiendo «' + ma.capitulo_titulo + '».') : con(ma, 'Por tu cuenta', 'Resuelves toda la ruta de Principia.') : null)];
-  var frases = [], h = [ex, es].filter(function (x) { return x && x.puede; }).sort(function (a, b) { return dia(b) - dia(a); })[0], base = null;
+  var ca = de('causas:nivel'), pe = de('perspectiva:nivel'), cl = de('causas:clio'), cf2 = de('causas:cefiro'), ag = de('perspectiva:agora'), di = de('dialogar:zona');
+  habilidades.splice(2, 0,
+    Object.assign({ id: 'causas', nombre: 'Explicar causas', enlace: '/pages/viaje.html?viaje=segundos', boton: 'Jugar una historia' }, nivel(ca) || (cl ? con(cl, cl.version + ' de ' + cl.de + ' con otra versión', cl.version * 2 >= cl.de ? 'Al investigar, buscas lo que va en contra de tu idea.' : 'Al investigar, te falta buscar la otra versión.') : cf2 ? con(cf2, cf2.dos + ' de ' + cf2.de + ' con los dos lados', cf2.dos * 2 >= cf2.de ? 'Miras lo que trae una guerra y lo que la ha frenado.' : 'De una guerra, te falta mirar el otro lado.') : null)),
+    Object.assign({ id: 'perspectiva', nombre: 'Ponerte en el lugar de otro', enlace: '/pages/viaje.html?viaje=frecuencia', boton: 'Jugar una historia' }, nivel(pe) || (ag ? con(ag, 'Te confirmaron ' + ag.confirmadas + ' de ' + ag.de, 'Dices con tus palabras lo que piensa otra persona.') : null)));
+  habilidades.push(Object.assign({ id: 'dialogar', nombre: 'Dialogar con un resultado', enlace: '/pages/sophia.html', boton: 'Examinar una idea' }, di ? con(di, 'Por tu cuenta, ' + di.solo + ' de 4', di.con ? (di.solo ? 'Con una pregunta también logras ' : 'Con una pregunta logras ') + require('./ciclo').GESTOS[di.gestos_con[0]].hace + '.' : 'Sabes ' + require('./ciclo').GESTOS[di.gestos_solo[di.gestos_solo.length - 1]].hace + '.') : null));
+  var frases = [], h = [ex, es, ca, pe].filter(function (x) { return x && x.puede; }).sort(function (a, b) { return dia(b) - dia(a); })[0], base = null;
   var visto = function (x) { return !!x && x.estado !== 'inicial'; };   // con una sola señal no se generaliza
   if (h) { base = h; frases.push('Ya puedes ' + h.puede + '.'); if (h.sigue) frases.push('Ahora estás aprendiendo a ' + h.sigue + '.'); }
   else if (le) { base = le; frases.push(ZONA_LEER[le.zona][1]); }
   else if (co && co.nivel_solo) { base = co; frases.push('Al comparar, por tu cuenta llegas a ' + COMPARAR[co.nivel_solo] + '.'); }
   else if (ma && ma.capitulo) { base = ma; frases.push('Lo que está justo a tu alcance es «' + ma.capitulo_titulo + '».'); }
+  if (di && di.solo && frases.length < 3) { base = base || di; frases.push('Con lo que te entrega una IA, sabes ' + require('./ciclo').GESTOS[di.gestos_solo[di.gestos_solo.length - 1]].hace + '.'); }
+  // Si lo único que hay es una primera señal de otra habilidad, se dice esa. «No tenemos información» es solo cuando no hay nada.
+  if (!frases.length) { var una = habilidades.filter(function (x) { return x.texto; })[0]; if (una) { base = { estado: una.firmeza }; frases.push(una.texto); } }
   if (visto(fo)) { var k = (fo.alternativa && fo.alternativa[0]) || fo.indicadores[0]; if (indicadores && indicadores[k]) frases.push('Entras mejor a un tema ' + indicadores[k] + '.'); }
   if (visto(cf) && frases.length < 4 && cf.calibra === 'confiado') frases.push('A veces la seguridad te llega antes que la prueba.');
   if (visto(cf) && frases.length < 4 && cf.calibra === 'modesto') frases.push('Sabes más de lo que crees.');

@@ -93,7 +93,7 @@ test('el tutor lo usa, y deja de usarlo si la persona lo cuestiona', () => {
   const t = H.paraTutor(hs);
   assert.ok(t.examen_nivel >= 1 && t.examen_nivel <= 3); assert.equal(t.examen_confianza, 'confiado');
   const no = H.paraTutor(hs.map(h => Object.assign({}, h, { estado: 'cuestionada' })));
-  assert.deepEqual(no, { examen_nivel: null, examen_confianza: null, estructura_nivel: null });
+  assert.deepEqual(no, { examen_nivel: null, examen_confianza: null, estructura_nivel: null, causas_nivel: null, perspectiva_nivel: null });
 });
 
 // ── El segundo viaje: otra historia, otra habilidad, el mismo motor ──
@@ -127,7 +127,7 @@ test('los viajes se juegan en cualquier orden', () => {
 });
 test('el perfil no inventa: sin evidencia no dice nada y ofrece por dónde empezar', () => {
   const Z = require(path.join(R, S, 'zona')), vacio = Z.retrato(motor.build([], {}), {});
-  assert.deepEqual(vacio.frases, []); assert.equal(vacio.habilidades.length, 5);
+  assert.deepEqual(vacio.frases, []); assert.equal(vacio.habilidades.length, 8);
   for (const h of vacio.habilidades) { assert.ok(!h.estado && !h.texto); assert.match(h.enlace, /^\/pages\//); assert.ok(h.boton); }
   const una = Z.retrato(motor.build([{ _id: 'a', kind: 'parecido_comparacion', createdAt: new Date(Date.UTC(2027, 0, 1)), observation: { a: 'x', b: 'y', nivel_intuicion: 2 }, context: {} }], {}), {});
   assert.match(una.frases.join(' '), /primera señal/); assert.equal(una.habilidades.find(h => h.id === 'comparar').firmeza, 'inicial');

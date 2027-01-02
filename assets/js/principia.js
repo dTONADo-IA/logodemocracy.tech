@@ -1449,8 +1449,11 @@
         '<div class="pm-card pm-ex' + (combo >= 5 ? ' pm-combo-5' : combo >= 3 ? ' pm-combo-3' : '') + '"><div class="pm-burst" aria-hidden="true"></div>' +
         '<p>' + e.enunciado + '</p>' + (e.formula ? '<div class="pm-ex-formula">' + T(e.formula, true) + '</div>' : '') +
         '<div data-resp></div><div data-fb aria-live="polite"></div>' +
+        '<div class="pm-row pm-conf" data-conf role="group" aria-label="' + esc(tx('¿Qué tan seguro estás? (opcional)')) + '"><span class="pm-muted">' + tx('¿Qué tan seguro estás? (opcional)') + '</span>' + [tx('Adivino'), tx('Creo que sí'), tx('Lo sé')].map(function (t, n) { return '<button type="button" class="pm-btn sec" data-c="' + n + '" aria-pressed="false">' + t + '</button>'; }).join('') + '</div>' +
         '<button type="button" class="pm-hint-btn" data-pista>' + tx('¿Una pista?') + '</button><div data-pistas></div>' +
         '<div class="pm-row" data-acc></div></div>';
+      var confianza = null, conf = host.querySelector('[data-conf]');
+      conf.addEventListener('click', function (ev) { var b = ev.target.closest('[data-c]'); if (!b) return; confianza = +b.dataset.c; conf.querySelectorAll('[data-c]').forEach(function (x) { x.setAttribute('aria-pressed', x === b); }); });
       var resp = host.querySelector('[data-resp]'), fb = host.querySelector('[data-fb]'), acc = host.querySelector('[data-acc]');
       var pistaBtn = host.querySelector('[data-pista]'), pistasBox = host.querySelector('[data-pistas]');
       var comprobar;
@@ -1473,7 +1476,7 @@
         res.push({ cap: it.cap, ok: ok, intentos: intentos, pistas: pistas });
         if (typeof it.alResolver === 'function') { try { it.alResolver(ok, intentos, pistas); } catch (x) { /* el taller no debe romper la ronda */ } }
         evidencia('ejercicio', { cap: it.cap, ok: ok, intentos: intentos, pistas: pistas, ms: Date.now() - t0, repaso: !!it.etiqueta });
-        enviar({ tipo: 'ejercicio', cap: it.cap, ok: ok, intentos: intentos, pistas: pistas, repaso: !!it.etiqueta });
+        enviar({ tipo: 'ejercicio', cap: it.cap, ok: ok, intentos: intentos, pistas: pistas, repaso: !!it.etiqueta, confianza: confianza });
         pistaBtn.remove();
         resp.querySelectorAll('input,button').forEach(function (x) { x.disabled = true; });
         acc.innerHTML = '<button type="button" class="pm-btn" data-next>' + (i + 1 < items.length ? tx('Siguiente →') : tx('Ver resultado')) + '</button>';
@@ -1484,7 +1487,7 @@
       }
       function evaluar(valor, esOpcion) {
         if (cerrado) return;
-        intentos++;
+        intentos++; if (conf.parentNode) conf.remove();   // después de responder ya no vale
         var ok = esOpcion ? valor === e.respuesta : igual(valor, e.respuesta);
         if (ok) { terminar(true); return; }
         var msg = null;

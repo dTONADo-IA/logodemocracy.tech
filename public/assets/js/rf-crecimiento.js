@@ -63,6 +63,7 @@
 
   window.RFCrecimiento = {
     // La pantalla «Antes y ahora» de Mi progreso. Vacío si todavía no hay dos ideas que comparar.
+    pintar: htmlRecorrido,
     antesYAhora: function () { return activa().then(function (si) { return si ? api() : null; }).then(htmlRecorrido).catch(function () { return ''; }); },
     vuelta: function (el) { cargar(el, htmlVuelta); }
   };

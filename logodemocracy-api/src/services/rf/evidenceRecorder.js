@@ -118,6 +118,7 @@ function describe(ev) {
   const o = ev.observation || {};
   const ctx = ev.context || {};
   const doc = ctx.documentTitle ? ' sobre «' + ctx.documentTitle + '»' : '';
+  const en = m => require('./ciclo').MODULOS[m] || 'un módulo';
   const TESTS = hypothesisEngine.TESTS;
   const TYPES = hypothesisEngine.DIMENSIONS.entrada_al_contenido.indicadores;
 
@@ -184,6 +185,18 @@ function describe(ev) {
     }
     case 'viaje_palabra':
       return 'Al terminar «' + (require('./viaje/todo').viaje(o.viaje || 1) || { titulo: 'un viaje' }).titulo + '» dijiste: «' + ['me representa', 'puedo más', 'me queda grande'][o.eco] + '».';
+    case 'ciclo_anticipa':
+      return 'Antes de ver un resultado de ' + en(ctx.module) + ', dijiste lo que pensabas.';
+    case 'ciclo_cotejo':
+      return 'Tu idea previa en ' + en(ctx.module) + ' estuvo ' + (o.anticipo === 'lejos' ? 'lejos' : 'cerca') + ' del resultado (según el tutor).';
+    case 'ciclo_gesto':
+      return 'Conversando un resultado de ' + en(ctx.module) + ', lograste ' + require('./ciclo').GESTOS[o.gesto].hace + (ev.help_level ? ', con ayuda' : ', por tu cuenta') + '.';
+    case 'ciclo_retoma':
+      return 'Días después volviste a una idea de ' + en(ctx.module) + (o.gesto ? ' y la pensaste por tu cuenta.' : '. Costó retomarla sin apoyo.');
+    case 'cefiro_lados':
+      return 'En Céfiro apoyaste tu idea ' + (o.dos ? 'en lo que trae una guerra y también en lo que la ha frenado.' : 'en un solo lado: lo que trae una guerra o lo que la ha frenado.');
+    case 'agora_reformulacion':
+      return 'En Ágora dijiste con tus palabras lo que pensaba otra persona, y ella ' + (o.confirmada ? 'confirmó que la entendiste.' : 'te precisó algo.');
     case 'cuestionamiento':
       return 'Marcaste una hipótesis como «esto no me representa».';
     case 'cuestionamiento_retirado':

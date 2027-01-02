@@ -224,6 +224,13 @@ const enviar = h(async (req, res) => {
   res.json({ ok: true, seq: n.seq });
 });
 
+// Para la hipótesis de aprendizaje de quien reformuló: solo si la entendió, nunca el tema, el texto ni con quién. No se anota entre adolescentes.
+async function anotarEntendimiento(c, quien, confirmada) {
+  const p = c.participantes && c.participantes[quien];
+  if (!p || !p.userId || c.grupo === 'adolescente') return;
+  try { await require('../../services/rf/evidenceRecorder').record({ userId: p.userId }, { source: 'agora', kind: 'agora_reformulacion', judge: 'persona', context: { module: 'agora' }, observation: { confirmada: confirmada } }); } catch (e) { /* la conversación sigue igual */ }
+}
+
 // La otra persona confirma ("sí, es eso") o precisa la reformulación de su mensaje.
 const confirmar = h(async (req, res) => {
   const { c, yo, otro } = await cargar(req);
@@ -234,12 +241,14 @@ const confirmar = h(async (req, res) => {
   const ok = !!(req.body && req.body.ok);
   if (ok) {
     await Mensaje.updateOne({ conversacionId: String(c._id), seq }, { $set: { estado: 'confirmada' } });
+    await anotarEntendimiento(c, otro, true);
     return res.json({ ok: true });
   }
   const texto = V.texto(req.body && req.body.precision, { campo: 'Lo que quieres precisar', min: 3, max: 800 });
   await exigirEnGrupo(req, c.grupo);
   await filtrar(c, yo, texto);
   await Mensaje.updateOne({ conversacionId: String(c._id), seq }, { $set: { estado: 'precisada' } });
+  await anotarEntendimiento(c, otro, false);
   const n = await Conversacion.findOneAndUpdate({ _id: c._id }, { $inc: { seq: 1 } }, { new: true, lean: true });
   await Mensaje.create({ conversacionId: String(c._id), seq: n.seq, de: yo, tipo: 'precision', texto, refSeq: m.refSeq });
   res.json({ ok: true });

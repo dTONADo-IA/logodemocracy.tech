@@ -495,3 +495,5 @@ body[data-banda="principia"] #pmSide .pm-historia-btn small { color: inherit; fo
 }
 @media (prefers-reduced-motion: reduce) { .pm-hn-etapa, .pm-hn-cuerda.vibra i { animation: none !important; } .pm-hn-oveja { transition: none; } }
 /* ==== FIN PM-HISTORIA ==== */
+
+.pm-conf .pm-btn[aria-pressed="true"] { background: var(--ld-text); color: var(--ld-bg); border-color: var(--ld-text); }

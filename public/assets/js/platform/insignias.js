@@ -68,6 +68,11 @@
       ins('logos-primero', 'Primer desacuerdo mapeado', 'Analizar un desacuerdo entre dos posiciones.', 'local'),
       ins('logos-tres', 'Tres desacuerdos', 'Analizar tres desacuerdos.', 'local')
     ] },
+    { id: 'dialogo', nombre: 'Pensar los resultados', url: '/pages/sophia.html', insignias: [
+      ins('dialogo-razon', 'Con tus razones', 'Decir si un resultado te convence, y por qué.'),
+      ins('dialogo-supuesto', 'Viste lo que faltaba', 'Notar algo que un resultado da por hecho o deja fuera.'),
+      ins('dialogo-vuelta', 'Volviste sin ayuda', 'Retomar una idea días después y pensarla por tu cuenta.')
+    ] },
     { id: 'sophia', nombre: 'Sophia', url: '/pages/sophia.html', insignias: [
       ins('sophia-primero', 'Primer razonamiento examinado', 'Examinar un texto con Sophia.', 'local'),
       ins('sophia-tres', 'Tres razonamientos', 'Examinar tres textos con Sophia.', 'local')
@@ -98,10 +103,13 @@
     ins('conversa-volver', 'Volviste a la idea', 'Retomar otro día una conversación sobre el mismo texto.'),
     ins('conversa-segunda-vuelta', 'Te volviste a mirar', 'Responder una segunda vuelta de microtests.')
   ] };
+  // Céfiro entra al catálogo cuando se abre al público (las cuentas administradoras lo ven antes).
+  var CEFIRO = { id: 'cefiro', nombre: 'Céfiro', url: '/pages/cefiro.html', insignias: [ins('cefiro-dos-lados', 'Los dos lados', 'Apoyar una idea de paz en lo que trae la guerra y en lo que la ha frenado.')] };
+  function sumar(donde, m) { CATALOGO.splice(donde, 0, m); m.insignias.forEach(function (i) { i.modulo = m.id; POR_ID[i.id] = i; }); }
   var listo = (window.LDModulos ? LDModulos.listo : Promise.resolve()).then(function () {
-    if (!window.LDModulos || !LDModulos.activo('rf-crecimiento')) return;
-    CATALOGO.splice(3, 0, CONVERSAR);
-    CONVERSAR.insignias.forEach(function (i) { i.modulo = CONVERSAR.id; POR_ID[i.id] = i; });
+    if (!window.LDModulos) return;
+    if (LDModulos.activo('cefiro')) sumar(CATALOGO.length - 1, CEFIRO);
+    if (LDModulos.activo('rf-crecimiento')) sumar(3, CONVERSAR);
   });
 
   function leer(k) { try { return JSON.parse(localStorage.getItem(k) || '{}') || {}; } catch (e) { return {}; } }
@@ -128,12 +136,12 @@
     document.head.appendChild(s);
   }
   // Cada insignia es una pieza de la hipótesis: su forma y su color dicen qué habilidad hace crecer.
-  var RAMA = { juego: 'juego', perfil: 'juego', academia: 'leer', conversar: 'leer', parecido: 'comparar', principia: 'matematica', sophia: 'explorar', logos: 'explorar', clio: 'explorar', agora: 'explorar' };
-  var COLOR = { examinar: '#cbb8ff', estructurar: '#ffb08f', leer: '#bfe3f5', comparar: '#ffcb2b', matematica: '#b5e3c4', explorar: '#ffc4da', juego: '#cbb8ff' };
+  var RAMA = { juego: 'juego', perfil: 'juego', academia: 'leer', conversar: 'leer', parecido: 'comparar', principia: 'matematica', dialogo: 'dialogar', sophia: 'dialogar', logos: 'dialogar', clio: 'causas', cefiro: 'causas', agora: 'perspectiva' };
+  var COLOR = { examinar: '#cbb8ff', estructurar: '#ffb08f', leer: '#bfe3f5', comparar: '#ffcb2b', matematica: '#b5e3c4', causas: '#9fdcd3', perspectiva: '#ffc4da', dialogar: '#dbe86a', juego: '#cbb8ff' };
   var SIGNO = {
     examinar: '<circle cx="18" cy="18" r="6.5"/><path d="M23 23l6 6"/>', estructurar: '<path d="M12 13h7v7h-7zM21 20h7v7h-7zM19 16.500h5.500V20M15.500 20v3.500H21"/>',
     leer: '<path d="M20 14c-3-2-6-2-9-1.500v13c3-.5 6-.5 9 1.500 3-2 6-2 9-1.500v-13C26 12 23 12 20 14zM20 14v13"/>', comparar: '<circle cx="16" cy="20" r="6.500"/><circle cx="24" cy="20" r="6.500"/>',
-    matematica: '<path d="M26 13H14l7 7-7 7h12"/>', explorar: '<circle cx="20" cy="20" r="8.500"/><path d="M23.500 16.500l-2 5-5 2 2-5z"/>', juego: '<path d="M16 13l11 7-11 7z"/>'
+    matematica: '<path d="M26 13H14l7 7-7 7h12"/>', causas: '<circle cx="12.500" cy="20" r="3"/><path d="M16 20h9M22 16l4 4-4 4"/>', perspectiva: '<path d="M10.500 20c3-5 6-7 9.500-7s6.500 2 9.500 7c-3 5-6 7-9.500 7s-6.500-2-9.500-7z"/><circle cx="20" cy="20" r="3"/>', dialogar: '<path d="M11 13h12v8h-7l-3 3v-3h-2zM26 17h3v8h-2v3l-3-3h-5"/>', juego: '<path d="M16 13l11 7-11 7z"/>'
   };
   function medalla(on, rama) {
     var r = SIGNO[rama] ? rama : 'juego', c = on ? '#15161b' : 'var(--ld-muted,#767676)';

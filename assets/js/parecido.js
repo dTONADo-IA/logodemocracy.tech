@@ -147,7 +147,7 @@
       rv('<div class="lr-layers pq-layers3"><div class="lr-layer lr-l1"><b>Dato verificable</b><span>Conocimiento establecido. Se puede comprobar.</span></div>' +
         '<div class="lr-layer lr-l2"><b>Interpretación</b><span>Una lectura razonable, pero discutible.</span></div>' +
         '<div class="lr-layer pq-l3"><b>Metáfora</b><span>Un parecido que sirve para pensar, no para concluir.</span></div></div>', 4) +
-      (d.registrado ? rv('<p class="pq-perfil">Esta comparación se suma a tu <a href="' + RF_URL + '">perfil de aprendizaje</a> en Rey Filósofo. Ahí puedes verla y cuestionarla.</p>', 5) : ''));
+      (d.registrado ? rv('<p class="pq-perfil">Esta comparación se suma a tu <a href="' + RF_URL + '">hipótesis de aprendizaje</a> en Rey Filósofo. Ahí puedes verla y cuestionarla.</p>', 5) : ''));
   }
 
   function cIntuicion(d) {
@@ -291,7 +291,7 @@
   function evalHtml(ctx) {
     if (ctx.evaluando) return '<p class="lr-note">Revisando tu formulación…</p>';
     if (ctx.evalError) return '<p class="lr-note warn">' + esc(ctx.evalError) + '</p>';
-    var f = ctx.formulacion; if (!f) return '<p class="lr-note">Al revisarla, verás en qué nivel está. Si es tu comparación, se suma a tu perfil de aprendizaje.</p>';
+    var f = ctx.formulacion; if (!f) return '<p class="lr-note">Al revisarla, verás en qué nivel está. Si es tu comparación, se suma a tu hipótesis de aprendizaje.</p>';
     var e = (ctx.data && ctx.data.tu_intuicion) || {};
     var esc3 = NIVELES.map(function (n) {
       var marcas = (n.n === f.nivel ? '<em>tu formulación</em>' : '') + (n.n === e.nivel && n.n !== f.nivel ? '<em class="pq-ant">tu intuición</em>' : '');
@@ -303,7 +303,7 @@
       '<div class="pq-escalera">' + esc3 + '</div>' +
       (f.lo_valioso ? '<p><b>Lo valioso:</b> ' + esc(f.lo_valioso) + '</p>' : '') +
       (f.para_afinar ? '<p><b>Para afinar:</b> ' + esc(f.para_afinar) + '</p>' : '') +
-      (f.registrado ? '<p class="pq-perfil">Quedó en tu <a href="' + RF_URL + '">perfil de aprendizaje</a> («Razonamiento por comparación»).</p>'
+      (f.registrado ? '<p class="pq-perfil">Quedó en tu <a href="' + RF_URL + '">hipótesis de aprendizaje</a> («Razonamiento por comparación»).</p>'
         : (ctx.ejemplo ? '<p class="lr-note">Es un ejemplo: esta revisión no se guarda en tu perfil.</p>' : '')) +
       '</div>';
   }
@@ -500,7 +500,7 @@
           '<div class="view-body"><p>Es un gimnasio para una habilidad básica del pensamiento: <strong>comparar</strong>. Casi todo lo que entendemos lo entendemos comparando, pero solemos quedarnos en el primer parecido que salta a la vista.</p>' +
           '<p>El módulo te propone un recorrido en ocho pasos: escribes tu intuición, miras cada cosa en su contexto, separas las diferencias que importan, recorres tres niveles de parecido, examinas la metáfora y, al final, formulas tú la pauta que conecta.</p>' +
           '<p>La IA propone un análisis y un <strong>motor determinista</strong> lo revisa: obliga a marcar cada afirmación como <em>dato</em>, <em>interpretación</em> o <em>metáfora</em>, calcula la profundidad alcanzada y prefiere abstenerse antes que inventar una conexión.</p>' +
-          '<p>Cada comparación se suma a tu <strong>perfil de aprendizaje</strong> en Rey Filósofo: se compara el nivel al que llegas por tu cuenta (tu intuición) con el que alcanzas con apoyo (tu formulación final, después del análisis y del chat). Esa distancia es tu zona de desarrollo próximo, y puedes verla y cuestionarla.</p>' +
+          '<p>Cada comparación se suma a tu <strong>hipótesis de aprendizaje</strong> en Rey Filósofo: se compara el nivel al que llegas por tu cuenta (tu intuición) con el que alcanzas con apoyo (tu formulación final, después del análisis y del chat). Esa distancia es tu zona de desarrollo próximo, y puedes verla y cuestionarla.</p>' +
           '<p>No decide qué cosa es mejor ni reemplaza tu juicio. <strong>Te da un mapa para que pienses mejor la relación entre dos cosas.</strong></p></div>';
       }
     },

@@ -21,6 +21,7 @@ const RFResponseGenerator = require('./RFResponseGenerator');
 const documentText = require('./documentText');
 const hypothesisEngine = require('./hypothesisEngine');
 const evidenceRecorder = require('./evidenceRecorder');
+const cicloRF = require('./ciclo');
 
 const MODES = ['pregunta', 'pista', 'apoyo', 'seguimiento', 'explicacion', 'reformulacion'];
 const HELP_TYPES = ['ejemplo', 'principio', 'analogia', 'secuencia'];
@@ -144,7 +145,8 @@ const RFKernel = {
       const lector = externalContext.metadata && externalContext.metadata.modulo === 'lectura';
       const clio = externalContext.metadata && externalContext.metadata.modulo === 'clio';
       ctx.enPrincipia = !!(externalContext.metadata && externalContext.metadata.modulo === 'principia');
-      if ((isAcademia(externalContext) || lector || clio) && externalContext.asset) {
+      const conTexto = cicloRF.MODULOS[externalContext.metadata && externalContext.metadata.modulo];
+      if ((isAcademia(externalContext) || lector || clio || conTexto) && externalContext.asset) {
         const separado = documentText.separar(externalContext);
         ctx.cognitiveAsset = separado.asset;
         ctx.documentText = separado.texto;
@@ -158,6 +160,9 @@ const RFKernel = {
     const academia = isAcademia(externalContext);
     const rf = normalizeRf(metadata && metadata.rf, academia, ctx.enClio);
     const doc = documentInfo(externalContext);
+    // El ciclo de aprendizaje: pensar el resultado de una prótesis cognitiva (ciclo.js).
+    const ciclo = academia ? null : cicloRF.normalizar(metadata && metadata.rf && metadata.rf.ciclo);
+    if (ciclo && !rf.mode) { rf.mode = 'ciclo'; rf.help_type = HELP_TYPES.indexOf(metadata.rf.help_type) !== -1 ? metadata.rf.help_type : null; }
 
     const owner = evidenceRecorder.resolveOwner(req, identitySessionId || sessionId);
     if (req && req.user && identitySessionId) {
@@ -167,9 +172,11 @@ const RFKernel = {
     // 3. Hipótesis vigente → pedagogía para esta respuesta.
     // En todos los módulos: la ayuda sale de la zona de la persona.
     let pedagogy = hypothesisEngine.pedagogyFor(null, null);
+    let previas = [];
     if (owner) {
       try {
         const evidence = await evidenceRecorder.load(owner);
+        previas = evidence;
         pedagogy = hypothesisEngine.pedagogyFor(hypothesisEngine.build(evidence), doc.documentId);
       } catch (error) {
         console.error('[RF KERNEL] No se pudo calcular la hipótesis:', error.message);
@@ -192,7 +199,8 @@ const RFKernel = {
       content,
       context: ctx,
       pedagogy,
-      rf
+      rf,
+      ciclo: ciclo && { modulo: ciclo.modulo, inicio: cicloRF.bloque(ciclo, pedagogy.dialogo_sigue, cicloRF.frasesDe(previas, ciclo.id)), cierre: cicloRF.cierre(ciclo) }
     });
 
     let reply = raw;
@@ -201,6 +209,16 @@ const RFKernel = {
       const parsed = extractVerdict(raw);
       reply = parsed.text;
       verdict = parsed.verdict;
+    }
+
+    // Qué hizo la persona con el resultado. La frase se comprueba contra lo que escribió; si no está, no se anota nada.
+    let gesto = null;
+    if (ciclo) {
+      const r = cicloRF.leer(raw, content, ciclo);
+      reply = r.texto || raw;
+      const nuevas = cicloRF.evidencia(ciclo, r, previas);
+      if (owner) for (const e of nuevas) await evidenceRecorder.record(owner, e);
+      if (owner && nuevas.some(e => e.observation.gesto)) gesto = r.gesto;
     }
 
     // 6. Evidencia (solo Academia, solo con dueño identificable).
@@ -256,7 +274,7 @@ const RFKernel = {
       reply: reply,
       adapted_content: reply,
       fsm_state: ctx.session.fsm_state,
-      rf: rf.mode === 'clio' ? { mode: 'clio', adaptacion: explainAdaptation(rf, pedagogy) } : rf.mode ? {
+      rf: rf.mode === 'clio' || rf.mode === 'ciclo' ? { mode: rf.mode, gesto: gesto, ayuda: ciclo ? ciclo.ayuda : null, adaptacion: explainAdaptation(rf, pedagogy) } : rf.mode ? {
         mode: rf.mode,
         episode_id: rf.episode_id,
         help_level: nivelAyuda,

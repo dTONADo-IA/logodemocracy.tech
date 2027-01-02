@@ -18,12 +18,13 @@
 
 'use strict';
 
-var RULE_VERSION = 'hipotesis-1.8.0';
+var RULE_VERSION = 'hipotesis-1.10.0';
 var mathHypothesis = require('./mathHypothesis');
 var comparisonHypothesis = require('./comparisonHypothesis');
 var readingHypothesis = require('./readingHypothesis');
 var curiosityHypothesis = require('./curiosityHypothesis');
 var viajeHypothesis = require('./viajeHypothesis');
+var cicloHypothesis = require('./cicloHypothesis');
 var zona = require('./zona');
 
 // ─────────────────────────────────────────────────────────────
@@ -605,7 +606,8 @@ function build(evidence) {
       .concat(comparisonHypothesis.build(evs, { fecha: fecha, ZONES: ZONES, uniq: uniq }))
       .concat(readingHypothesis.build(evs, { fecha: fecha, uniq: uniq }))
       .concat(curiosityHypothesis.build(evs, { fecha: fecha, uniq: uniq }))
-      .concat(viajeHypothesis.build(evs, { fecha: fecha, uniq: uniq })),
+      .concat(viajeHypothesis.build(evs, { fecha: fecha, uniq: uniq }))
+      .concat(cicloHypothesis.build(evs, { fecha: fecha, uniq: uniq, ZONES: ZONES })),
     evs
   ).map(function (h) {
     var out = Object.assign({}, h);
@@ -624,6 +626,7 @@ function build(evidence) {
 
   return {
     lecturas: lecturas,
+    ciclos: cicloHypothesis.pendientes(evs),
     rule_version: RULE_VERSION,
     total_evidencia: evs.length,
     episodios: {
@@ -669,7 +672,8 @@ function pedagogyFor(result, documentId) {
     zona_lectura: usable(zdpLectura) ? zdpLectura.zona : null,
     partida: zona.leer(result, documentId),
     matematica: zona.matematica(result),
-    curiosidad_origen: !!(curiosidad && curiosidad.estado === 'sostenida')
+    curiosidad_origen: !!(curiosidad && curiosidad.estado === 'sostenida'),
+    dialogo_sigue: cicloHypothesis.sigue(list)
   }, viajeHypothesis.paraTutor(list));
 }
 

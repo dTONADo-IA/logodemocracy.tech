@@ -83,8 +83,8 @@ function formas(evs) {
 // Lo que el tutor aprovecha: solo si está sostenido y la persona no lo cuestionó.
 function paraTutor(hipotesis) {
   var de = function (key) { return hipotesis.filter(function (h) { return h.key === key && h.estado === 'sostenida'; })[0]; };
-  var n = de('examinar:nivel'), c = de('examinar:confianza'), e = de('estructurar:nivel');
-  return { examen_nivel: n ? n.nivel : null, examen_confianza: c ? c.calibra : null, estructura_nivel: e ? e.nivel : null };
+  var n = de('examinar:nivel'), c = de('examinar:confianza'), e = de('estructurar:nivel'), k = de('causas:nivel'), p = de('perspectiva:nivel');
+  return { examen_nivel: n ? n.nivel : null, examen_confianza: c ? c.calibra : null, estructura_nivel: e ? e.nivel : null, causas_nivel: k ? k.nivel : null, perspectiva_nivel: p ? p.nivel : null };
 }
 
 module.exports = { build: build, rehacer: rehacer, formas: formas, paraTutor: paraTutor };
