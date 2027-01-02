@@ -6,6 +6,7 @@
 .cf-nota{color:var(--ld-muted);font-size:1rem}
 .cf-volver{margin:0 0 20px}
 .cf-volver a{display:inline-flex;align-items:center;min-height:44px}
+.cf :is(.cf-volver,.cf-p,.cf-nota) a{text-decoration:underline}
 .cf-aviso{padding:14px 18px;background:var(--ld-surface)}
 .cf-acc{display:flex;flex-wrap:wrap;gap:12px;margin:28px 0 0}
 .cf-b,.cf-b2{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:8px 20px;font:inherit;font-weight:600;border-radius:var(--ld-r);cursor:pointer;text-decoration:none;box-sizing:border-box}

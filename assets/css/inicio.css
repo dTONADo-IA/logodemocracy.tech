@@ -26,7 +26,7 @@ h1, h2, h3 { font-family: var(--ld-ti); font-weight: 800; letter-spacing: -.028e
 
 /* color de cada herramienta: uno propio, el mismo en su puerta y en su sección, y distinto del que va antes y del que viene después.
    Los tres nuevos también están en modulos-v2.css, para la franja de cada página. */
-:root { --ld-rosa: #ffb8cd; --ld-vino: #7d1f45; --ld-lila: #cbb8ff; }
+:root { --ld-rosa: #ffb8cd; --ld-vino: #7d1f45; --ld-lila: #cbb8ff; --ld-menta: #b6ead0; }
 .np-academia, #academia { --np: var(--ld-amarillo); }
 .np-tutor, #tutor { --np: var(--ld-tinta); }
 .np-sophia, #sophia { --np: var(--ld-naranja); }
@@ -36,10 +36,11 @@ h1, h2, h3 { font-family: var(--ld-ti); font-weight: 800; letter-spacing: -.028e
 .np-parecido, #parecido { --np: var(--ld-rosa); }
 .np-agora, #agora { --np: var(--ld-vino); }
 .np-rey-filosofo, #rey-filosofo { --np: var(--ld-lila); }
+.np-cefiro, #cefiro { --np: var(--ld-menta); }
 #tutor { background: var(--np); }
 /* sobre un color lleno, todo se escribe en tinta o en blanco */
 #academia, #sophia, #atencion,
-:is(#parecido, #logos, #rey-filosofo) .ix-m, .ix-idx :is(.np-academia, .np-parecido, .np-sophia, .np-logos, .np-rey-filosofo) {
+:is(#cefiro, #parecido, #logos, #rey-filosofo) .ix-m, .ix-idx :is(.np-academia, .np-parecido, .np-sophia, .np-logos, .np-rey-filosofo, .np-cefiro) {
   --ld-text: var(--ld-tinta); --ld-muted: var(--ld-tinta); --ld-border: var(--ld-tinta); --ld-accent: var(--ld-tinta); --ld-on-accent: var(--ld-blanco); --ld-accent-hover: var(--ld-cobalto);
   --ld-accent-soft: var(--ld-tinta); --ld-accent-soft-text: var(--ld-blanco); --ld-card: transparent; --ld-surface: transparent; --ld-focus: var(--ld-tinta);
   background: var(--np); color: var(--ld-text);
@@ -156,6 +157,8 @@ h1, h2, h3 { font-family: var(--ld-ti); font-weight: 800; letter-spacing: -.028e
 .ix-idx .np-parecido::after { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 120'%3E%3Cpath fill='%2315161b' d='M6 16h40v40H6z'/%3E%3Ccircle fill='%2315161b' cx='74' cy='36' r='20'/%3E%3Ccircle fill='%23ff6b3d' cx='26' cy='86' r='20'/%3E%3Cpath fill='%23ff6b3d' d='M54 66h40v40H54z'/%3E%3C/svg%3E"); }
 .ix-idx .np-agora::after { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 120'%3E%3Cpath fill='%23ffcb2b' d='M6 60a44 44 0 0188 0z'/%3E%3Cpath fill='%23bfe3f5' d='M94 64a44 44 0 01-88 0z'/%3E%3C/svg%3E"); }
 .ix-idx .np-rey-filosofo::after { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 120'%3E%3Cpath fill='%232a3fc7' d='M6 104a88 88 0 0188-88v26a62 62 0 00-62 62z'/%3E%3Cpath fill='%23ff6b3d' d='M46 104a48 48 0 0148-48v48z'/%3E%3C/svg%3E"); }
+.ix-idx .np-cefiro::after { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 120'%3E%3Cpath fill='none' stroke='%232a3fc7' stroke-width='12' d='M4 44h56a17 17 0 10-17-17'/%3E%3Cpath fill='none' stroke='%23ff6b3d' stroke-width='12' d='M4 66h74a17 17 0 11-17 17'/%3E%3C/svg%3E"); }
+#cefiro .ix-ax b { display: block; }
 @media (max-width: 860px) {
   .ix-idx li { flex-basis: 46%; min-height: 196px; }
   .ix-idx .np-academia, .ix-idx .np-clio { flex-basis: 100%; min-height: 196px; }

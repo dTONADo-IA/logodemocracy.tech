@@ -6,10 +6,14 @@
 - **Sin aprobación:** investigar es libre. Nada se publica dentro de la plataforma; esa parte no existe todavía.
 - **Cada causa tiene su contrario:** lo que trae la guerra y lo que la ha frenado. Se dice «pudo influir», nunca «esta es la causa».
 - **Motor:** usa `periodista.buscar`, `topeBusquedas` y `iaClio.pedirJSON` de Clío, sin modificarlos. Las listas están en `logodemocracy-api/src/services/cefiro/config.js`.
-- **Gasto:** de 5 a 7 búsquedas por investigación, con tope de 12. Lo encontrado se guarda 7 días en `ClioCache` (clave `cefiro2:`), sin datos de quien preguntó. Límites: 2 al día sin cuenta, 5 con cuenta y 50 nuevas cada 30 días (`CEFIRO_DIA_INVITADO`, `CEFIRO_DIA_CUENTA`, `CEFIRO_INVESTIGACIONES_MES`).
+- **Gasto:** de 5 a 7 búsquedas por investigación, con tope de 12. Lo encontrado se guarda 7 días en `ClioCache` (clave `cefiro3:`), sin datos de quien preguntó. Límites: 2 al día sin cuenta, 5 con cuenta y 50 nuevas cada 30 días (`CEFIRO_DIA_INVITADO`, `CEFIRO_DIA_CUENTA`, `CEFIRO_INVESTIGACIONES_MES`).
 - **Cifras sin clave:** muertes en combate (UCDP, vía Banco Mundial), pronóstico (VIEWS), gasto militar (SIPRI, vía Banco Mundial) y recursos naturales (Banco Mundial).
 - **Cuidado:** Venezuela, Rusia, China y Cuba no se investigan desde adentro. Ninguna base pendiente de permiso se consulta.
 - **Privacidad:** la idea queda en el navegador (`ld-cefiro`) y viaja solo al pedir la mirada final.
 - **Pruebas:** `node --test tests/auditoria/cefiro.test.js`.
 
-Falta: bases históricas (disputas entre Estados, crisis, tratados), prensa local de más países, publicar en la plataforma, conexión con Rey Filósofo y otros idiomas.
+- **Idioma:** la IA responde en el idioma elegido en la plataforma (13). Lo encontrado se guarda una vez en el idioma de cada fuente y cada traducción aparte (`cefiro3:…:<idioma>`), sin gastar búsquedas. Fuera del español, una segunda lectura de la IA revisa la opinión: datos nuevos, profecías y desprecio por un pueblo. Las reglas automáticas de la mirada leen español, inglés, portugués y francés.
+- **Textos de la página:** siguen en español. La lista para traducir está en `tools/i18n/fuentes/cefiro.json`; cada idioma va en `assets/i18n/<idioma>/cefiro.json` y su copia en `public/`. Si existe el inglés, las pruebas exigen los otros once.
+- **Menú y portada:** está en `scripts/sincronizar_menu_pc.py` y en `index.html` (`data-modulo="cefiro"`). Mientras el módulo esté apagado, solo los ven las cuentas administradoras.
+
+Falta: bases históricas (disputas entre Estados, crisis, tratados), prensa local de más países, publicar en la plataforma y conexión con Rey Filósofo.

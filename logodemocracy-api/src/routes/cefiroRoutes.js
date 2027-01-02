@@ -13,7 +13,7 @@ function cuidar(req, paises) { const c = String(req.get('x-vercel-ip-country') |
 router.get('/inicio', mongooseServerless, responder(async () => ({ causas: C.CAUSAS.map(({ id, nombre, corto, pregunta, trae, frena }) => ({ id, nombre, corto, pregunta, trae, frena })), paises: C.lista().map(p => ({ ...p, propia: !!C.propias(p.id) })), max: C.MAX_PAISES, preguntas: C.PREGUNTAS, bases: await bases(), ejemplo: require('../services/cefiro/ejemplo') })));
 const cupoDatos = limitar([{ nombre: 'cefiro_datos', ventanaSeg: 3600, max: 60, clave: req => clientIp(req) }], 'Demasiadas consultas seguidas. Espera unos minutos.');
 router.post('/datos', mongooseServerless, cupoDatos, responder(async req => { const p = I.pedido(req.body); cuidar(req, p.paises); return require('../services/cefiro/datos').datos(p.paises, p.causa.id, hoyCL()); }));
-router.post('/investigar', mongooseServerless, optionalAuth, responder(async req => {
+router.post('/investigar', mongooseServerless, cupoDatos, optionalAuth, responder(async req => {
   const p = I.pedido(req.body); cuidar(req, p.paises);
   // Solo descuenta cuando hay que buscar de nuevo. El cupo del mes cuida las búsquedas que Céfiro comparte con Clío.
   const gastar = async () => { let yo, todos; try { yo = await consumir({ nombre: 'cefiro_investiga', clave: quien(req), max: req.user ? num(process.env.CEFIRO_DIA_CUENTA, 5) : num(process.env.CEFIRO_DIA_INVITADO, 2), ventanaSeg: DIA }); if (yo.permitido) todos = await consumir({ nombre: 'cefiro_mes', clave: 'todas', max: MES, ventanaSeg: 30 * DIA }); } catch (e) { throw mal('No pudimos revisar el cupo. Intenta de nuevo en un momento.', 503); }

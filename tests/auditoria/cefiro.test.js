@@ -43,9 +43,44 @@ test('cada causa tiene su contrario, y las fuentes pendientes no se consultan', 
   assert.ok(C.BASES.every(b => ['uso', 'lista', 'permiso', 'clave'].includes(b.estado) && b.aporta)); assert.ok(C.BASES.filter(b => /permiso|clave/.test(b.estado)).every(b => b.correo)); assert.deepEqual(C.CORREOS.slice().sort((a, b) => a - b), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]); assert.ok(!/acleddata|resdal|rsf\.org|un\.org|iiss\.org/.test(JSON.stringify([C.MUNDO, C.ELEGIDAS])));
 });
 test('el ejemplo es real: cada pieza tiene enlace y fecha, y dice que lo hizo el equipo', () => { const e = cargar(B + 'ejemplo.js'); assert.ok(e.piezas.length >= 5 && e.piezas.every(p => /^https:\/\//.test(p.url) && p.fecha && p.medio)); assert.ok(['trae', 'frena'].every(s => e.piezas.some(p => p.sentido === s))); assert.equal(new Set(e.piezas.map(p => p.id)).size, e.piezas.length); assert.match(leer('assets/js/cefiro.js'), /hecho por el equipo/); });
-test('dice por qué existe y qué no puede hacer, y no promete de más', () => { const js = leer('assets/js/cefiro.js'); for (const t of [/entender de qué está hecha/, /No predice guerras ni las detiene/, /No prueba que algo sea la causa/, /La IA puede ordenar mal/]) assert.match(js, t); assert.ok(!C.VETADAS.test(js)); });
+test('dice por qué existe y qué no puede hacer, y no promete de más', () => { const js = leer('assets/js/cefiro.js'); for (const t of [/entender de qué está hecha/, /No predice guerras ni las detiene/, /No prueba que algo sea la causa/, /La IA puede ordenar o traducir mal/]) assert.match(js, t); assert.ok(!C.VETADAS.test(js)); });
 test('nace apagado, sin tarea automática, y nadie investiga desde adentro un país que lo pone en riesgo', () => {
   const M = cargar('modules/modulosSitio.js'); for (const r of ['/api/cefiro/inicio', '/api/cefiro/investigar', '/api/cefiro/permisos']) assert.equal(M.moduloDeRuta(r), 'cefiro', r); assert.equal(M.MODULOS.find(x => x.id === 'cefiro').nueva, true); assert.ok(!JSON.parse(leer('vercel.json')).crons);
   assert.deepEqual(C.DESDE_FUERA, ['VE', 'RU', 'CN', 'CU']); assert.match(leer('logodemocracy-api/src/routes/cefiroRoutes.js'), /cuidar\(req, p\.paises\)[^]*cuidar\(req, p\.paises\)/); for (const f of ['pages/cefiro.html', 'assets/css/cefiro.css', 'assets/js/cefiro.js']) assert.equal(leer(f), leer('public/' + f)); assert.match(leer('pages/cefiro.html'), /noindex/);
 });
+const IA = cargar('modules/idiomaIA.js'), en = (l, f) => new Promise((si, no) => IA.middleware({ headers: { 'x-ld-lang': l } }, {}, () => Promise.resolve().then(f).then(si, no)));
+test('cada persona lee en su idioma, y pedirlo en otro idioma no vuelve a gastar búsquedas', async () => {
+  limpiar(); let g = 0; const o = op({ gastar: async () => { g++; } }); await I.investigar(IP, o); const n = red.busquedas.length;
+  const de = await en('de', () => I.investigar(IP, o)), ing = await en('en', () => I.investigar(IP, o)); assert.deepEqual([red.busquedas.length, g], [n, 1]); assert.ok(de.piezas.every(p => /^GERMAN: /.test(p.titulo) && p.original)); assert.match(de.avisos[0], /Pakistan/);
+  const r = ing.piezas.find(p => p.medio === 'Reuters'); assert.equal(r.original, undefined, 'lo que ya está en su idioma no se traduce'); assert.match(ing.piezas.find(p => p.medio === 'BBC').titulo, /^ENGLISH: /);
+  const k = red.iaPedidos.length; await en('de', () => I.investigar(IP, o)); assert.equal(red.iaPedidos.length, k, 'la traducción también se guarda');
+});
+test('si la traducción falla, muestra el original, lo dice y la intenta otra vez después', async () => {
+  limpiar(); red.ia = o => (/Traduce al idioma/.test(o.mensajes[0].content) ? null : D.ordenar(o)); let r = await en('ja', () => I.investigar(IP, op())); assert.equal(r.piezas.length, 4); assert.ok(r.avisos.some(a => /idioma original/.test(a))); const n = red.busquedas.length;
+  red.ia = D.ordenar; r = await en('ja', () => I.investigar(IP, op())); assert.ok(r.piezas.every(p => p.original)); assert.ok(!r.avisos.some(a => /idioma original/.test(a))); assert.equal(red.busquedas.length, n);
+});
+const X = { paises: ['IN', 'PK'], causa: 'territorio', respuestas: {}, idea: 'Der Vertrag über das Wasser hat Kriege überstanden. Beide können reden.', piezas: [{ titulo: 'Wasservertrag hielt', cita: 'Ein Vertrag.', medio: 'DW', fecha: '2026-11-20', clase: 'prensa', sentido: 'frena' }, { titulo: 'Streit um Kaschmir', cita: 'Ein Streit.', medio: 'BBC', fecha: '2026-11-20', clase: 'prensa', sentido: 'trae' }] };
+test('la opinión se pide en el idioma de la persona, y una segunda lectura la revisa', async () => {
+  const buena = { observacion: 'Deine Idee bedenkt noch nicht, dass der Vertrag über das Wasser auch in schweren Zeiten gehalten hat.', pregunta: 'Was hat ihn so stark gemacht?' }, no = { nuevo: false, profecia: false, pueblo: false }; let rev = [no];
+  const ia = o => (/Revisas textos/.test(o.mensajes[0].content) ? rev.length > 1 ? rev.shift() : rev[0] : buena), pide = () => en('de', () => Mi.opinar(Mi.entrada(X)));
+  limpiar(); red.ia = ia; assert.deepEqual(await pide(), buena); assert.match(red.iaPedidos[0].mensajes[0].content, /«German»/); assert.match(red.iaPedidos[0].mensajes.at(-1).content, /in German, not in Spanish/);
+  rev = [{ ...no, nuevo: true }, no]; assert.deepEqual(await pide(), buena, 'si trae un dato nuevo se pide otra'); rev = [{ ...no, profecia: true }]; await assert.rejects(pide(), e => e.status === 502); rev = [{ ...no, pueblo: true }]; assert.equal((await pide()).aviso.bloquea, true);
+  red.iaPedidos.length = 0; red.ia = () => ({ observacion: 'Tu idea no considera que el acuerdo del agua resistió en los años más difíciles.', pregunta: '¿Qué lo hizo resistir?' }); await Mi.opinar(Mi.entrada({ ...X, idea: 'El acuerdo del agua resistió varias guerras.' })); assert.equal(red.iaPedidos.length, 1, 'en español no se revisa dos veces');
+});
+test('reconoce cifras, preguntas y nombres en otros alfabetos', () => {
+  const b = '1. Договор пережил войны, Пакистан, 1960', ok = (o, q, l, base = b) => Mi.leerMirada({ observacion: o, pregunta: q }, base, l);
+  assert.ok(ok('Твоя идея пока не учитывает, что договор Пакистана пережил войны с 1960 года.', 'Что помогло ему выстоять?', 'ru')); assert.equal(ok('Твоя идея пока не учитывает, что сказал министр Иванов вчера.', 'Что помогло ему выстоять?', 'ru'), null);
+  assert.ok(ok('この条約は何度も戦争を乗り越えましたが、その理由はまだ書かれていません。', '何が支えたのでしょうか？', 'ja')); assert.equal(ok('فكرتك لا تذكر أن ٥٠٠ جندي شاركوا في الاتفاق بين البلدين.', 'ما الذي حافظ عليه؟', 'ar'), null); assert.ok(ok('فكرتك لا تذكر أن الاتفاق يعود إلى عام ١٩٦٠ بين البلدين.', 'ما الذي حافظ عليه؟', 'ar'));
+  assert.equal(ok('Your idea does not consider that there will be a war over this soon.', 'What could stop it?', 'en'), null); assert.equal(ok('Your idea does not consider what the minister Smith said about it.', 'What could stop it?', 'en'), null);
+  assert.equal(Mi.entrada({ ...X, idea: '水の条約は戦争を乗り越えた。話し合える。' }).piezas.length, 2);
+});
+test('no deja pasar el desprecio por ningún pueblo, y no frena a quien pide paz', () => {
+  for (const t of ['los rusos son ratas', 'Ukrainians are vermin', 'Os brasileiros são lixo', 'Les Algériens sont des rats', 'Hay que eliminar a todos los judíos', 'We must kill the Pakistanis']) assert.ok(C.deshumaniza(t), t);
+  for (const t of ['Los ministros son animales', 'Hay que dejar de matar a los palestinos', 'Los israelíes no son animales', 'Palestinians are not animals', 'No hay que matar a los rusos', 'We must not kill Ukrainians', 'Debemos eliminar las armas de Chile', 'We must eliminate Russian weapons']) assert.ok(!C.deshumaniza(t), t);
+});
+test('está en el menú y en la portada como las demás prótesis, explica su objetivo y se esconde con el interruptor', () => {
+  const i = leer('index.html'), p = leer('pages/cefiro.html'), m = leer('assets/js/platform/modulos.js'); for (const h of [i, p, leer('pages/clio.html')]) assert.match(h, /href="\/pages\/cefiro\.html"[^>]*>C&eacute;firo<small>Entender qu&eacute; trae la guerra/);
+  assert.equal((i.match(/data-modulo="cefiro"/g) || []).length, 2); assert.match(m, /\.pc-list a\[href="\/pages\/' \+ p/); assert.match(p, /data-lang-switch/); assert.match(p, /content="common,cefiro"/); assert.match(leer('assets/js/cefiro.js'), /Su objetivo es que puedas ver qué trae la guerra/);
+});
+test('los textos por traducir están todos en la lista', () => { const l = JSON.parse(leer('tools/i18n/fuentes/cefiro.json')), pl = s => s.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim(), junto = pl(l.join(' | ')); assert.equal(new Set(l).size, l.length); for (const t of [...C.CAUSAS.flatMap(c => [c.nombre, c.pregunta]), ...C.PREGUNTAS.map(q => q.texto), 'Una persona que busca la paz', 'El mundo']) assert.ok(junto.includes(pl(t)), t); });
 test('no toca a Clío: usa su motor con fuentes propias, y el gasto queda a su nombre', async () => { limpiar(); await I.investigar({ paises: ['AR', 'US'], causa: 'armas' }, op()).catch(() => {}); await I.investigar(IP, op()); assert.ok(red.iaPedidos.length && red.iaPedidos.every(x => x.modulo === 'cefiro')); console.warn = callado; });

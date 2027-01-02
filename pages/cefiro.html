@@ -4,26 +4,50 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Céfiro — LogoDemocracy</title>
+  <meta name="description" content="Céfiro ordena cifras, noticias y estudios sobre lo que trae la guerra y lo que la ha frenado, en cualquier país, para crear contenido de paz.">
   <meta name="robots" content="noindex">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700..800&amp;family=Instrument+Sans:ital,wght@0,400..700;1,400..700&amp;display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/assets/css/themes.css?v=20261226">
+  <link rel="stylesheet" href="/assets/css/modulos-v2.css?v=20270207">
+  <link rel="stylesheet" href="/assets/css/auth-v2.css?v=20261226">
   <link rel="stylesheet" href="/assets/css/control.css?v=20261226">
-  <link rel="stylesheet" href="/assets/css/cefiro.css?v=20270102">
+  <link rel="stylesheet" href="/assets/css/cefiro.css?v=20270103">
   <script src="/assets/js/platform/datosCuenta.js?v=4"></script>
   <script src="/assets/js/theme.js?v=20261216_231207"></script>
-  <meta name="ld-i18n" content="common">
+  <script src="/assets/js/menu-pc.js?v=20261216_231207" defer></script>
+  <meta name="ld-i18n" content="common,cefiro">
   <script src="/assets/js/i18n.js?v=20261223" defer></script>
   <script src="/assets/js/platform/modulos.js?v=20261226"></script>
   <script src="/assets/js/platform/ui/Pie.js?v=2" defer></script>
 </head>
 <body>
-<header class="ct-top"><a href="/" class="ct-marca" data-no-i18n>LOGODEMOCRACY</a><a href="#fuentes" data-no-i18n lang="es">Fuentes</a></header>
-<main class="ct cf" data-no-i18n lang="es">
+<!--MD2-START-->
+<div class="md-sticky" id="mdSticky">
+<header class="topbar md-header">
+  <a href="/" class="brand">LOGODEMOCRACY</a>
+  <!--PC-START--><div class="pc-menu" data-pc><button type="button" class="pc-btn" aria-haspopup="true" aria-expanded="false" aria-controls="pcList"><span>Pr&oacute;tesis cognitiva</span><span class="pc-cur">&middot; C&eacute;firo</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="pc-list" id="pcList" role="menu" hidden><a role="menuitem" href="/">Inicio</a><div class="pc-sep" aria-hidden="true"></div><a role="menuitem" href="/pages/archive-template.html">Academia<small>Biblioteca para leer y comprender</small></a><a role="menuitem" href="/pages/logos.html">Logos<small>Entender un desacuerdo</small></a><a role="menuitem" href="/pages/sophia.html">Sophia<small>Examinar tu razonamiento</small></a><a role="menuitem" href="/pages/rey-filosofo.html">Rey Fil&oacute;sofo<small>Tu perfil y tu progreso</small></a><a role="menuitem" href="/pages/clio.html">Cl&iacute;o<small>&iquest;Qu&eacute; hay detr&aacute;s de lo que te inquieta?</small></a><a role="menuitem" href="/pages/cefiro.html" aria-current="page">C&eacute;firo<small>Entender qu&eacute; trae la guerra</small></a><a role="menuitem" href="/pages/principia.html">Principia Matem&aacute;tica<small>La matem&aacute;tica como lenguaje</small></a><a role="menuitem" href="/pages/en-que-se-parece.html">&iquest;En qu&eacute; se parece?<small>Comparar con la mirada de Bateson</small></a><div class="pc-sep" aria-hidden="true"></div><a role="menuitem" href="/pages/agora.html">&Aacute;gora<small>Conversar con quien piensa distinto</small></a></div></div><!--PC-END-->
+  <div class="md-right">
+    <div class="lg-menu" data-lang-switch></div><div class="theme-switch"><button type="button" class="theme-cycle" data-theme-cycle aria-label="Cambiar color de la p&aacute;gina"><span class="ts-dot" aria-hidden="true"></span><span>Color</span><span class="ts-live" data-no-i18n role="status" aria-live="polite"></span></button></div>
+    <div id="ld-header-auth" data-no-i18n></div>
+  </div>
+</header>
+</div>
+<!--MD2-END-->
+<main class="ct cf">
   <div id="cefiro"></div>
 </main>
 <footer id="ldPie" class="ld-pie"></footer>
-<script src="/assets/js/cefiro.js?v=20270102"></script>
+<script src="/assets/js/config.js"></script>
+<script src="/assets/js/platform/core/CoreConfig.js"></script>
+<script src="/assets/js/platform/events/EventBus.js"></script>
+<script src="/assets/js/platform/identity/IdentityStorage.js"></script>
+<script src="/assets/js/platform/identity/CurrentUser.js"></script>
+<script src="/assets/js/platform/identity/IdentityProvider.js?v=20261229"></script>
+<script src="/assets/js/platform/identity/AuthService.js"></script>
+<script src="/assets/js/platform/api/ApiClient.js?v=20261222"></script>
+<script src="/assets/js/platform/identity/HeaderAuth.js?v=14"></script>
+<script src="/assets/js/cefiro.js?v=20270103"></script>
 </body>
 </html>

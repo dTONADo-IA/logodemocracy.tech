@@ -4,7 +4,7 @@
      gasto       gasto militar como parte de la economía: cifras de SIPRI que publica el Banco Mundial. Solo dos años por país: SIPRI permite usar menos del 10 % de una base
      recursos    cuánto de la economía viene de petróleo, gas, minerales y bosques (Banco Mundial). CC BY 4.0 */
 'use strict';
-const { NOMBRE } = require('./config'), MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'], memoria = new Map(), DIA = 864e5;
+const { suNombre: N } = require('./config'), MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'], memoria = new Map(), DIA = 864e5;
 async function traer(url) {
   const g = memoria.get(url); if (g && Date.now() - g.t < DIA) return g.v; const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 9000);
   try { const r = await fetch(url, { signal: ctl.signal, headers: { Accept: 'application/json', 'User-Agent': 'LogoDemocracy-Cefiro/2.0' } }); if (!r.ok) throw new Error('HTTP ' + r.status); const v = await r.json(); if (memoria.size > 300) memoria.clear(); memoria.set(url, { t: Date.now(), v }); return v; } finally { clearTimeout(t); }
@@ -15,7 +15,7 @@ async function banco(ids, ind, n) {
   const leer = j => (Array.isArray(j) && Array.isArray(j[1]) ? j[1].map(f => ({ id: f.country.id, iso3: f.countryiso3code, anio: +f.date, v: f.value })) : null); let l = leer(await traer(BM(ids, ind, n)));
   if (!l && ids.length > 1) l = (await Promise.all(ids.map(x => traer(BM([x], ind, n)).then(leer, () => null)))).flatMap(x => x || []); if (!l || !l.length) throw new Error('sin filas'); return l.filter(f => ids.includes(f.id));
 }
-const serie = (l, id) => l.filter(f => f.id === id && Number.isFinite(f.v)).sort((a, b) => a.anio - b.anio), N = NOMBRE.es, indicador = (x, ids) => `https://data.worldbank.org/indicator/${x}?locations=${ids.join('-')}`;
+const serie = (l, id) => l.filter(f => f.id === id && Number.isFinite(f.v)).sort((a, b) => a.anio - b.anio), indicador = (x, ids) => `https://data.worldbank.org/indicator/${x}?locations=${ids.join('-')}`;
 async function muertes(ids) {
   const l = await banco(ids, 'VC.BTL.DETH', 10), anio = Math.max(...l.map(f => f.anio));
   const lineas = ids.map(id => { const s = serie(l, id), u = s.at(-1); if (!l.some(f => f.id === id)) return `${N(id)}: esta fuente no lo incluye`; if (!u) return `${N(id)}: sin muertes registradas desde ${anio - 9}`; const max = s.reduce((a, b) => (b.v > a.v ? b : a)); return `${N(id)}: ${miles(u.v)} en ${u.anio}` + (max.anio !== u.anio ? `; el peor año desde ${anio - 9} fue ${max.anio}, con ${miles(max.v)}` : ''); });
