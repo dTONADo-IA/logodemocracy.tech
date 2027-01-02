@@ -102,7 +102,7 @@ test('los datos conservan su lugar y las listas usan la conjunción del idioma',
 
 test('las pantallas de Inicio, perfil y progreso están en los 12 idiomas', () => {
   const js = leer('assets/js/rey-filosofo-hipotesis.js'), de = (a, b) => js.slice(js.indexOf(a), js.indexOf(b)), zona = de('  // Todo lo que sostiene', '  // Carga, eventos');
-  const claves = new Set(['Juega a conocerte', 'Anterior', 'Siguiente', 'Pantallas', 'Tus viajes', 'Tus insignias', 'Terminado', 'Sin empezar', 'Vas en {0} de {1}', '← Todas las insignias', 'Elegir un viaje']);
+  const claves = new Set(['Juega a conocerte', 'Anterior', 'Siguiente', 'Pantallas', 'Tus viajes', 'Tus insignias', 'Terminado', 'Sin empezar', 'Vas en {0} de {1}', '← Todas las insignias', 'Elegir una historia']);
   for (const m of zona.matchAll(/>([^<>'+]*[a-záéíóúñ]{3}[^<>'+]*)</g)) claves.add(m[1].trim());
   for (const m of zona.matchAll(/frases\('([^']+)'\)/g)) frases(m[1]).forEach(f => claves.add(f));
   const viva = leer('assets/js/rf-viva.js');

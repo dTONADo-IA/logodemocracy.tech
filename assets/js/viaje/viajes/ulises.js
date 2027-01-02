@@ -127,7 +127,7 @@ var V = C.registrar({ id: 'ulises', num: 1, titulo: 'El rey sin reino', habilida
     { avisos: 8, narra: 'Aparece un aviso en tu visor. Y otro. Los contestas todos sin soltar la herramienta. No recuerdas cuándo fue la última vez que miraste lo que tienes enfrente.', boton: 'Atender la radio' },
     { avisos: 0, rey: true, dice: '{nombre}Por fin. Te llamé cuarenta veces.', boton: '¿No estaba rota la antena?' },
     { rey: true, dice: 'La antena funciona. Lo que falló fue tu atención. La entregaste de a poco: un aviso, después otro. Nos pasa a todos.', boton: '¿Y cómo se recupera?' },
-    { rey: true, dice: 'Mirando bien una cosa a la vez. Te esperan cinco encuentros antes de casa.', narra: 'Mientras decides, voy a observar cómo examinas lo que otros dan por hecho. Es para conocerte. No es una nota.', boton: 'Empezar el viaje' }],
+    { rey: true, dice: 'Mirando bien una cosa a la vez. Te esperan cinco encuentros antes de casa.', narra: 'Mientras decides, voy a observar cómo examinas lo que otros dan por hecho. Es para conocerte. No es una nota.', boton: 'Empezar la historia' }],
   cierre: { narra: 'La atención es todo lo que tienes. Úsala en lo que quieras.', misterio: 'Antes de cortar, revisas el origen de la transmisión del Rey. Sale de Ítaca. La fecha es de muchos años después.' },
   escena: { casa: 'Una persona con traje y casco, fuera de su nave, mira el espacio. Abajo, un planeta al amanecer y una reparación a medias.', destino: true,
     avisos: [[612,84,'Mensaje nuevo'],[690,142,'Solo por hoy'],[596,214,'Te mencionaron'],[716,276,'Mira esto'],[604,404,'¿Sigues ahí?'],[640,470,'Última oportunidad'],[590,556,'Tienes 112 avisos'],[616,716,'Recomendado para ti']] } });

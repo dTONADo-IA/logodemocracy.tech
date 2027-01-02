@@ -219,7 +219,7 @@
     var h = (data && data.retrato && data.retrato.habilidades) || [], de = function (id) { return h.some(function (x) { return x.id === id && x.estado; }); };
     return de('examinar') && de('estructurar')
       ? { titulo: 'Explica una idea con tus palabras', texto: 'Elige un texto de la Academia, pregúntame lo que no entiendas y cuéntame la idea a tu manera.', boton: 'Ir a la Academia', enlace: ACADEMIA_URL }
-      : { titulo: 'Un viaje nuevo', texto: 'Hay una historia que todavía no juegas. Entrena algo que aún no conozco de ti.', boton: 'Elegir un viaje', enlace: VIAJE };
+      : { titulo: 'Una historia nueva', texto: 'Hay una historia que todavía no juegas. Entrena algo que aún no conozco de ti.', boton: 'Elegir una historia', enlace: VIAJE };
   }
 
   function mountInicio(el, conCuenta) {
@@ -230,7 +230,7 @@
       if (conoce || (data && data.desafio)) { var d = desafio(data);
         P.push('<div class="rf-step-label">Tu próximo desafío</div><h2 class="rf-hip-h2">' + esc(d.titulo) + '</h2><p class="rf-pan-g" data-i18n-partes>' + frases(d.texto) + '</p>' + (d.tipo === 'retoma' ? '<div class="rf2-actions"><button type="button" class="rf2-btn rf2-btn--primary" data-rf-retoma>' + esc(d.boton) + '</button></div>' : irA(d.enlace, esc(d.boton))));
         el.onclick = function (ev) { if (ev.target.closest('[data-rf-retoma]') && window.RFTutorDock) RFTutorDock.retomar(d.ciclo, d.texto); }; }
-      P.push('<img class="rf-pan-img" src="/assets/images/viaje/portada.webp" width="720" height="405" alt=""><h2 class="rf-hip-h2">Juega a conocerte</h2><p class="rf-pan-g" data-i18n-partes>' + frases('El Rey Filósofo es tu otro yo. Viaja contigo, te pregunta y aprende cómo piensas mientras decides.') + '</p>' + irA(VIAJE, 'Elegir un viaje'),
+      P.push('<img class="rf-pan-img" src="/assets/images/viaje/portada.webp" width="720" height="405" alt=""><h2 class="rf-hip-h2">Juega a conocerte</h2><p class="rf-pan-g" data-i18n-partes>' + frases('El Rey Filósofo es tu otro yo. Viaja contigo, te pregunta y aprende cómo piensas mientras decides.') + '</p>' + irA(VIAJE, 'Elegir una historia'),
         '<h2 class="rf-hip-h2">Te ayuda cada vez menos</h2><p class="rf-pan-g" data-i18n-partes>' + frases('En cada módulo lo llamas con el botón redondo, abajo a la derecha. Primero te da una señal; si hace falta, una pista o un ejemplo. Cuando ya puedes, se hace a un lado y te lo dice.') + '</p>' +
         '<div class="rf2-actions"><button type="button" class="rf2-btn" data-rf-nav="como-funciona">Cómo funciona</button>' + (conCuenta ? '' : '<button type="button" class="rf2-btn rf2-btn--primary" data-rf-nav="usuario">Crear cuenta o iniciar sesión</button>') + '</div>');
       RFPantallas.montar(el, P, 'inicio');

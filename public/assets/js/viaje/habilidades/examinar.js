@@ -5,7 +5,7 @@ var C = typeof module !== 'undefined' && module.exports ? require('../contenido'
 var H = C.habilidad({ id: 'examinar', nombre: 'Cómo examinas las ideas', al: 'Al examinar lo que otros dan por hecho', entrena: 'mirar debajo de lo que te dicen',
   nivel: ['', 'notar cuándo alguien da algo por hecho', 'separar lo que sabes de lo que solo supones', 'hacer la pregunta que aclara cuál de dos explicaciones es la correcta', 'notar cuándo dos afirmaciones se contradicen', 'armar un plan que cumpla varias condiciones a la vez'],
   pide: ['', 'Notar una suposición', 'Separar lo que sabes de lo que supones', 'Elegir la prueba que distingue', 'Ver qué no puede ser cierto a la vez', 'Crear un plan que cumpla todo'],
-  noSe: 'Solo te vi examinar ideas ajenas, y en un solo viaje. No sé cómo aprendes otras cosas, ni cómo te va cuando el tema te importa de verdad.',
+  noSe: 'Solo te vi examinar ideas ajenas, y en una sola historia. No sé cómo aprendes otras cosas, ni cómo te va cuando el tema te importa de verdad.',
   /* La segunda ayuda: el mismo movimiento mental, en otro terreno. */
   formas: [null,
     { ejemplo: '«Tiene bata blanca, entonces es médico». Se calla una frase: «solo los médicos usan bata blanca». ¿Qué frase callada hay aquí?', analogia: 'Es como un puente al que le falta una tabla. Tienes las dos orillas. ¿Qué tabla falta para cruzar?', principio: 'Toda conclusión salta desde un dato. Lo que permite el salto, y nadie dice, es el supuesto.', secuencia: 'Uno: busca el dato. Dos: busca la conclusión. Tres: pregunta qué tendría que ser cierto para pasar del uno a la otra.' },

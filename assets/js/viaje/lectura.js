@@ -21,7 +21,7 @@ function leer(est, v, previo) {
   v = v || C.viaje(1);
   var H = C.habilidades[v.habilidad], NIVEL = H.nivel, prob = function (id) { return C.problema(v, id); };
   var r = M.resumen(est), h = est.hechos.filter(function (x) { return !x.aparte; }), vuelven = est.hechos.filter(function (x) { return x.aparte; }), cartas = [], practica = [], solo = function (x) { return x.ok && !x.pistas; };
-  /* firme: se apoya en el viaje entero. Lo demás sale de pocos problemas y queda como primera señal, hasta que otro viaje lo confirme. */
+  /* firme: se apoya en el viaje entero. Lo demás sale de pocos problemas y queda como primera señal, hasta que otra historia lo confirme. */
   function carta(id, grupo, titulo, texto, porque, firme) { cartas.push({ id: id, grupo: grupo, titulo: titulo, texto: texto, porque: porque, firme: !!firme && r.n >= FIRME }); }
   if (r.n < MIN) return { n: r.n, listo: false, firme: false, resumen: r, cartas: [], practica: [], prediccion: null };
 
@@ -94,7 +94,7 @@ function leer(est, v, previo) {
   var cap = function (a) { var l = h.filter(function (x) { var p = prob(x.id); return p && a.indexOf(p.c) >= 0; }); return { de: l.length, solo: l.filter(solo).length, min: Math.max.apply(null, [0].concat(l.map(function (x) { return x.min || 0; }))) }; }, a = cap([0, 1]), b = cap([3, 4]);
   if (a.de === 10 && b.de === 10 && Math.abs(b.solo - a.solo) >= 3 && !(movio && b.solo > a.solo)) {
     var sube = b.solo > a.solo;
-    carta('cambio', 'creces', sube ? 'Cambiaste durante el viaje' : 'El final te costó más', sube ? 'Resolviste más por tu cuenta hacia el final. Puede ser que ya conocieras el juego, o que empezaras a mirar distinto: lo sabremos en el próximo viaje.' : b.min > 40 ? 'Hacia el final resolviste menos por tu cuenta, y llevabas mucho rato jugando. Lo más probable es cansancio, no un retroceso.' : 'Hacia el final resolviste menos por tu cuenta. Con un solo viaje no sé si fue el tema o el momento.',
+    carta('cambio', 'creces', sube ? 'Cambiaste durante la historia' : 'El final te costó más', sube ? 'Resolviste más por tu cuenta hacia el final. Puede ser que ya conocieras el juego, o que empezaras a mirar distinto: lo sabremos en la próxima historia.' : b.min > 40 ? 'Hacia el final resolviste menos por tu cuenta, y llevabas mucho rato jugando. Lo más probable es cansancio, no un retroceso.' : 'Hacia el final resolviste menos por tu cuenta. Con un solo viaje no sé si fue el tema o el momento.',
       ['Sin ayuda: ' + a.solo + ' de 10 en los dos primeros capítulos y ' + b.solo + ' de 10 en los dos últimos.']);
   }
 

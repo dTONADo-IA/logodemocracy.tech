@@ -5,7 +5,7 @@ var C = typeof module !== 'undefined' && module.exports ? require('../contenido'
 var H = C.habilidad({ id: 'estructurar', nombre: 'Cómo entiendes para qué sirve cada parte', al: 'Al entender cómo está armado algo', entrena: 'entender para qué sirve cada parte',
   nivel: ['', 'notar para qué sirve una parte de algo', 'separar cómo es una cosa de para qué sirve', 'descubrir para qué sirve una parte imaginando que falta', 'entender una parte mirando cómo funcionan las demás', 'organizar algo para que cada parte cumpla su función'],
   pide: ['', 'Notar el trabajo de una parte', 'Separar cómo es de lo que hace', 'Elegir la prueba que lo muestra', 'Deducir una parte desde las otras', 'Armar un conjunto que funcione'],
-  noSe: 'Te vi entender cómo están armadas las cosas, en un viaje corto. No sé si te pasa lo mismo con un texto largo, ni con algo que te importa de verdad.',
+  noSe: 'Te vi entender cómo están armadas las cosas dentro de una historia. No sé si te pasa lo mismo con un texto largo, ni con algo que te importa de verdad.',
   formas: [null,
     { ejemplo: 'El asa de una taza no guarda el café. Sin ella te quemas. Ese es su trabajo.', analogia: 'Piensa en un equipo: hay quien nunca hace goles, y sin esa persona nadie los hace. ¿Qué hace posible esta parte?', principio: 'Una parte se entiende por lo que cambia en el conjunto cuando ella actúa.', secuencia: 'Uno: mira cuándo actúa. Dos: mira qué cambia en ese momento. Tres: pregunta a quién le sirve ese cambio.' },
     { ejemplo: '«El cinturón es negro» cuenta cómo es. «El cinturón te sujeta» cuenta qué hace.', analogia: 'Es la diferencia entre la foto de una persona y su trabajo. Una muestra cómo se ve; lo otro, qué aporta.', principio: 'Cómo es se ve en la parte sola. Lo que hace se nota en otra cosa.', secuencia: 'Uno: lee la frase. Dos: pregunta si habla de la parte o de un efecto en algo más. Tres: si hay efecto, es su trabajo.' },
@@ -26,11 +26,11 @@ var H = C.habilidad({ id: 'estructurar', nombre: 'Cómo entiendes para qué sirv
       var pq = [u.cuenta(s.a, s.aMal, 'frases que decían cómo es algo', 'creíste que ~ decían para qué sirve', s.ejA), u.cuenta(s.b, s.bMal, 'frases que decían para qué sirve algo', 'creíste que ~ solo decían cómo es', s.ejB)], T = 'Cómo es algo y para qué sirve';
       if (s.bMal >= 2 && s.bMal > s.aMal) { u.carta('funcion', 'decides', T, 'A veces ves cómo es algo, pero se te escapa para qué sirve.', pq); u.practica('describe'); }
       else if (s.aMal >= 2 && s.aMal > s.bMal) { u.carta('funcion', 'decides', T, 'A veces le buscas una función a algo que no la tiene. No todo está puesto por una razón.', pq); u.practica('inventa'); }
-      else if (s.aMal + s.bMal <= 1) u.carta('funcion', 'decides', T, 'Distingues bien entre cómo es algo y para qué sirve.', pq);
+      else if (s.aMal + s.bMal <= 2) u.carta('funcion', 'decides', T, 'Distingues bien entre cómo es algo y para qué sirve.', pq);
     }
     if (t.de[3] >= 2) {
       if ((t.misma || 0) >= 2) { u.carta('quitar', 'decides', 'Cómo descubres para qué sirve algo', 'Para saber para qué sirve algo, a veces miras cómo es. Te ayudaría más imaginar qué pasaría si no estuviera.', ['Te pasó ' + u.veces(t.misma) + ' en ' + t.de[3] + ' situaciones.']); u.practica('misma'); }
-      else if (t.ok[3] === t.de[3]) u.carta('quitar', 'decides', 'Cómo descubres para qué sirve algo', 'Para saber para qué sirve algo, imaginas qué pasaría si no estuviera. Es una buena manera de descubrirlo.', ['Lo lograste al primer intento ' + t.ok[3] + ' de ' + t.de[3] + ' veces.']);
+      else if (t.ok[3] / t.de[3] >= 0.75) u.carta('quitar', 'decides', 'Cómo descubres para qué sirve algo', 'Para saber para qué sirve algo, imaginas qué pasaría si no estuviera. Es una buena manera de descubrirlo.', ['Lo lograste al primer intento ' + t.ok[3] + ' de ' + t.de[3] + ' veces.']);
     }
     if (t.de[4] >= 2 && (t.parte || 0) + (t.demas || 0) >= 2) { u.carta('relaciones', 'decides', 'Cómo conectas unas partes con otras', (t.parte || 0) >= (t.demas || 0) ? 'A veces miras una parte sola, cuando la respuesta está en cómo se conecta con las demás.' : 'A veces agregas algo que los datos no dicen. La explicación suena bien, pero nada la confirma.', ['Te pasó ' + u.veces((t.parte || 0) + (t.demas || 0)) + ' en ' + t.de[4] + ' situaciones.']); u.practica('parte'); }
   } });

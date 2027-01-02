@@ -180,11 +180,11 @@ function describe(ev) {
       return 'En Clío le pediste al Rey Filósofo que te lo explicara ' + (TYPES[ev.help_type] || 'de otra forma') + '.';
     case 'viaje_problema': {
       const C = require('./viaje/todo'), v = C.viaje(o.viaje || 1), p = v && C.problema(v, o.id);
-      return 'En «' + (v ? v.titulo : 'un viaje') + '», el problema «' + (p ? p.t : o.id) + '»: ' +
+      return 'En «' + (v ? v.titulo : 'una historia') + '», el problema «' + (p ? p.t : o.id) + '»: ' +
         (o.salto ? 'lo pasaste.' : o.ok && !o.pistas ? 'lo resolviste sin ayuda.' : o.okFinal ? 'lo resolviste con una pista o en otro intento.' : 'viste la salida.');
     }
     case 'viaje_palabra':
-      return 'Al terminar «' + (require('./viaje/todo').viaje(o.viaje || 1) || { titulo: 'un viaje' }).titulo + '» dijiste: «' + ['me representa', 'puedo más', 'me queda grande'][o.eco] + '».';
+      return 'Al terminar «' + (require('./viaje/todo').viaje(o.viaje || 1) || { titulo: 'una historia' }).titulo + '» dijiste: «' + ['me representa', 'puedo más', 'me queda grande'][o.eco] + '».';
     case 'ciclo_anticipa':
       return 'Antes de ver un resultado de ' + en(ctx.module) + ', dijiste lo que pensabas.';
     case 'ciclo_cotejo':

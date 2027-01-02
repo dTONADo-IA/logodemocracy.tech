@@ -75,7 +75,7 @@ test('no se adelanta nada antes de terminar el viaje', () => {
   assert.equal(ver(todo.slice(0, 24)), 0); assert.ok(ver(todo) > 3);
   assert.ok(ver(todo.slice(1)) > 3, 'borrar una evidencia recalcula, no borra el perfil');
   const js = fs.readFileSync(path.join(R, 'assets/js/viaje/viaje.js'), 'utf8');
-  assert.match(js, /dice\(K\.entre\)/); assert.match(js, /!S\.fin\?/);
+  assert.match(js, /dice\(K\.entre/); assert.match(js, /!S\.fin\?/);
 });
 test('la palabra de la persona queda a la vista, pero no mueve lo medido', () => {
   const e = evidencia(p => p.n > 3 ? { ok: false, primera: mala(p) } : {});
@@ -105,20 +105,20 @@ function segundo(fn, previo) {
 test('dos trampas vuelven, en el borde de la persona, y no se anuncian', () => {
   const de = n => C.secuencia(T2, { nivel: n }).filter(p => p.hab).map(p => p.n).sort();
   assert.deepEqual([1, 2, 3, 4, 5].map(de), [[1, 2], [2, 3], [3, 4], [4, 5], [4, 5]]);
-  assert.equal(C.secuencia(T2, null).length, 15, 'quien empieza por este viaje no tiene trampas que vuelvan'); assert.equal(C.secuencia(V, null).length, 25);
+  assert.equal(C.secuencia(T2, null).length, 25, 'quien empieza por este viaje no tiene trampas que vuelvan'); assert.equal(C.secuencia(V, null).length, 25);
 });
 test('el perfil separa las habilidades y dice si lo que costaba ya no cuesta', () => {
   const uno = evidencia(p => p.n >= 3 ? { ok: false, primera: mala(p), pistasTot: 1 } : {}), hs = motor.build(uno.concat(segundo()), {}).hipotesis.filter(h => h.ambito === 'examen');
   const de = k => hs.find(h => h.key === k);
   assert.equal(de('examinar:nivel').nivel, motor.build(uno, {}).hipotesis.find(h => h.key === 'examinar:nivel').nivel, 'el segundo viaje no cambia la medida del primero');
-  assert.ok(de('estructurar:nivel').nivel >= 4); assert.equal(de('estructurar:nivel').estado, 'inicial', 'es un viaje corto');
+  assert.ok(de('estructurar:nivel').nivel >= 4); assert.equal(de('estructurar:nivel').estado, 'sostenida', 'con 25 problemas alcanza para confirmar');
   assert.match(de('examinar:vuelta').afirmacion, /Los resolviste sin ayuda/); assert.equal(de('examinar:vuelta').habilidad, 'examinar');
   assert.equal(new Set(hs.map(h => h.key)).size, hs.length);
 });
 test('los viajes se juegan en cualquier orden', () => {
   const tel = segundo(null, null).filter(e => !C.problema(T2, e.observation.id).hab).map(e => ({ ...e, createdAt: new Date(Date.UTC(2026, 0, 1, 0, +e._id.slice(1))) }));
   const solo = motor.build(tel, {}).hipotesis, de = (l, k) => l.find(h => h.key === k);
-  assert.equal(tel.length, 15); assert.ok(de(solo, 'estructurar:nivel')); assert.ok(!de(solo, 'examinar:nivel')); assert.ok(!de(solo, 'examinar:vuelta'));
+  assert.equal(tel.length, 25); assert.ok(de(solo, 'estructurar:nivel')); assert.ok(!de(solo, 'examinar:nivel')); assert.ok(!de(solo, 'examinar:vuelta'));
   const ambos = motor.build(tel.concat(evidencia(() => ({}))), {}).hipotesis;
   assert.ok(de(ambos, 'examinar:nivel')); assert.ok(!de(ambos, 'examinar:vuelta'), 'lo jugado antes no puede ser una vuelta');
   const Z = require(path.join(R, S, 'zona')), r = Z.retrato({ hipotesis: ambos });
@@ -209,3 +209,18 @@ test('el servidor corrige por su cuenta, guarda una vez y devuelve el viaje en o
   assert.deepEqual(r.body.hechos.map(x => x.id), [p.id, q.id]); assert.equal(r.body.eco, 1);
   assert.deepEqual(r.body.viajes.map(x => [x.viaje, x.hechos.length]), [[1, 2], [2, 1]]);
 }));
+test('las cuatro historias miden con la misma vara: 5 capítulos por 5 niveles, y alcanzan para confirmar', () => {
+  for (const v of C.lista()) { assert.equal(v.P.length, 25, v.id); assert.equal(v.capitulos.length, 5, v.id); assert.ok(v.P.length >= L.FIRME, v.id);
+    assert.ok(v.capitulos.slice(0, -1).every(c => c.huella && c.entre), v.id); }
+});
+test('la respuesta correcta no se adivina por su largo ni por su lugar', () => {
+  for (const v of C.lista().filter(v => v.num > 1)) { const u = v.P.filter(p => p.tipo === 'uno'), n = f => u.filter(f).length;
+    assert.ok(n(p => p.o[p.ok].length === Math.max(...p.o.map(x => x.length))) <= u.length * 0.6, v.id + ': la correcta suele ser la más larga');
+    for (const i of [0, 1, 2, 3]) assert.ok(n(p => p.ok === i) <= u.length * 0.6, v.id + ': la correcta suele estar en el lugar ' + (i + 1)); }
+});
+test('quien ya había terminado una historia corta conserva lo suyo', () => {
+  const VH = H;
+  for (const id of ['telar', 'segundos', 'frecuencia']) { const v = C.viaje(id), viejos = v.P.filter(p => [0, 1, 4].includes(p.c));
+    const evs = viejos.map((p, i) => ({ id: 'e' + i, t: 1e12 + i * 1e5, kind: 'viaje_problema', observation: { viaje: v.num, id: p.id, n: p.n, primera: null, ok: true, okFinal: true, pistas: 0, pistasTot: 0, apuesta: 1, intentos: 1, seg: 20, min: 1 } }));
+    const r = VH.rehacer(evs, v.num); assert.equal(r.lista.length, 15, id); assert.equal(r.termino, true, id); }
+});

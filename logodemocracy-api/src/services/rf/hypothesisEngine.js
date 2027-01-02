@@ -18,7 +18,7 @@
 
 'use strict';
 
-var RULE_VERSION = 'hipotesis-1.10.1';
+var RULE_VERSION = 'hipotesis-1.11.0';
 var mathHypothesis = require('./mathHypothesis');
 var comparisonHypothesis = require('./comparisonHypothesis');
 var readingHypothesis = require('./readingHypothesis');

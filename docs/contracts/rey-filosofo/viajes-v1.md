@@ -1,6 +1,6 @@
 # Viajes del Rey Filósofo, v1
 
-La consola y los cartuchos. El motor tiene las reglas; cada viaje trae la historia, los desafíos y las imágenes. Un viaje nuevo no toca código.
+La consola y los cartuchos. El motor tiene las reglas; cada viaje trae la historia, los desafíos y las imágenes. Una historia nueva no toca código.
 
 ## Lo que nunca cambia
 
@@ -51,6 +51,10 @@ La revisión exige una sola salida por problema (las prueba todas), una explicac
 
 Las opciones y los errores no se reescriben una vez publicado el viaje: la evidencia guardada se vuelve a leer con ellos.
 
+## Hacer crecer una historia publicada
+
+Los capítulos nuevos van antes del último, y los problemas que ya existían conservan su `id`. Quien la había terminado conserva sus respuestas y ve «2 capítulos nuevos». Que la respuesta correcta no sea siempre la más larga ni esté siempre en el mismo lugar: las pruebas lo revisan.
+
 ## Las frases de una habilidad
 
 `nivel` se lee suelto en «Mi hipótesis de aprendizaje», lejos de la historia. Cada frase empieza con un verbo, sigue a «Ya puedes…» y dice en qué situación: «proponer, en un desacuerdo, una solución que les sirva a las dos personas», no «proponer algo que sirva a los dos». «Ya puedes» solo se dice de lo que casi siempre salió sin ayuda.
@@ -66,5 +70,5 @@ Las opciones y los errores no se reescriben una vez publicado el viaje: la evide
 ## Límites
 
 - Dos problemas con la misma ficha no tienen por qué costar lo mismo. Los niveles son supuestos iniciales: se ajustan con viajes reales. Hasta entonces, no se debe afirmar que alguien «subió» comparando dos viajes distintos; sí se puede decir que una misma trampa dejó de necesitar ayuda.
-- Un viaje corto (menos de 20 problemas) solo entrega primeras señales, y el tutor no las usa todavía.
+- Con menos de 20 problemas, un viaje solo entrega primeras señales, y el tutor no las usa. Por eso cada viaje tiene 25: cinco capítulos.
 - No es una prueba psicológica ni mide inteligencia.

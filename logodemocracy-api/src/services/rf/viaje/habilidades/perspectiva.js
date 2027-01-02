@@ -22,11 +22,11 @@ var H = C.habilidad({ id: 'perspectiva', nombre: 'Cómo te pones en el lugar de 
     if (s.a + s.b >= 8) {
       var pq = [u.cuenta(s.b, s.bMal, 'interpretaciones', 'creíste que ~ se habían dicho', s.ejB), u.cuenta(s.a, s.aMal, 'frases que sí se dijeron', 'creíste que ~ eran interpretaciones')], T = 'Lo que alguien dijo y lo que tú interpretaste';
       if (s.bMal >= 2 && s.bMal > s.aMal) { u.carta('oido', 'decides', T, 'A veces oyes una intención que la otra persona no expresó.', pq); u.practica('oido'); }
-      else if (s.aMal + s.bMal <= 1) u.carta('oido', 'decides', T, 'Distingues bien entre lo que alguien dijo y lo que tú interpretaste.', pq);
+      else if (s.aMal + s.bMal <= 2) u.carta('oido', 'decides', T, 'Distingues bien entre lo que alguien dijo y lo que tú interpretaste.', pq);
     }
     if (de >= 4 && (t.mala || 0) >= 2) { u.carta('intencion', 'decides', 'Qué supones de la otra persona', 'Cuando falta información, a veces supones mala intención. Es humano, y conviene notarlo.', ['Te pasó ' + u.veces(t.mala) + ' en ' + de + ' situaciones.']); u.practica('mala'); }
     else if (de >= 4 && (t.tuya || 0) >= 2) { u.carta('intencion', 'decides', 'Qué supones de la otra persona', 'A veces esperas que la otra persona sepa lo que solo sabes tú.', ['Te pasó ' + u.veces(t.tuya) + ' en ' + de + ' situaciones.']); u.practica('tuya'); }
-    else if (de >= 4 && t.ok[3] + t.ok[4] === de) u.carta('intencion', 'decides', 'Qué supones de la otra persona', 'Para entender a alguien, piensas en lo que esa persona sabe y busca, no en lo que harías tú.', ['Lo lograste al primer intento ' + de + ' de ' + de + ' veces.']);
+    else if (de >= 4 && (t.ok[3] + t.ok[4]) / de >= 0.8) u.carta('intencion', 'decides', 'Qué supones de la otra persona', 'Para entender a alguien, piensas en lo que esa persona sabe y busca, no en lo que harías tú.', ['Lo lograste al primer intento ' + (t.ok[3] + t.ok[4]) + ' de ' + de + ' veces.']);
   } });
 if (typeof module !== 'undefined' && module.exports) module.exports = H;
 })(this);
