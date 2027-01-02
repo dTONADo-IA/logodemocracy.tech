@@ -43,5 +43,7 @@ const HISTORICOS = [
   c('cenepa', 'Ecuador y Perú', 'EC PE', 'guerra del Cenepa Ecuador Perú acuerdo de paz', 'Cenepa War Ecuador Peru peace agreement', ['cenepa'], 1941, 1998),
   c('irak', 'Guerra de Irak', 'IQ US GB', 'guerra de Irak 2003 invasión', 'Iraq War 2003 invasion', ['guerra de irak', 'iraq war', 'invasion de irak', 'invasion of iraq'], 2003, 2011)
 ];
+// Lo que se explica junto al nombre, cuando el nombre ya es parte del conflicto (nombres.js).
+const NOTAS = { malvinas: 'Estas islas tienen dos nombres. Cada uno guarda una historia, y usar uno puede doler a quien usa el otro. Por eso Céfiro pone los dos.' };
 const TODOS = new Map([...RECIENTES, ...HISTORICOS].map(x => [x.id, x]));
-module.exports = { RECIENTES, HISTORICOS, de: id => TODOS.get(String(id)) || null, ANIO: 2024 };
+module.exports = { NOTAS, RECIENTES, HISTORICOS, de: id => TODOS.get(String(id)) || null, ANIO: 2024 };

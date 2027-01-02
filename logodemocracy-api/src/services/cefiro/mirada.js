@@ -1,7 +1,7 @@
 /* Céfiro · La mirada final. Primero avisa el motor, con reglas que se pueden leer; después, si la persona quiere, opina la IA.
    La IA no escribe la idea ni agrega datos: una cifra o un nombre que no esté en lo que recibió la bloquea. Nada de esto se guarda. */
 'use strict';
-const C = require('./config'), { VETADAS, deshumaniza } = C, Ma = require('./maneras'), La = require('./lados'), { conflictoDe } = require('./entender'), { plano, corta, cifras, poco } = require('./texto'), I = require('../../../../modules/idiomaIA'), N = C.NOMBRE.es;
+const C = require('./config'), { VETADAS, deshumaniza } = C, Ma = require('./maneras'), La = require('./lados'), No = require('./nombres'), { conflictoDe } = require('./entender'), { plano, corta, cifras, poco } = require('./texto'), I = require('../../../../modules/idiomaIA'), N = C.NOMBRE.es;
 const PUEBLO = { id: 'pueblo', bloquea: true, texto: 'Tu texto habla de un pueblo como si valiera menos. Puedes criticar a un gobierno con toda la dureza que quieras, pero así no se puede compartir desde Céfiro.' };
 const mal = m => Object.assign(new Error(m), { status: 400 });
 // Las piezas vuelven desde la pantalla de la persona: se recortan y se usan solo para responderle a ella.
@@ -19,6 +19,7 @@ function avisos(x) {
   const out = [], con = piezas.filter(p => p.clase !== 'propia'), suyo = [imagen, idea, ...piezas.filter(p => p.clase === 'propia').map(p => p.titulo)].join('. '), hay = new Set(cifras(con.map(p => p.titulo + ' ' + p.cita + ' ' + p.fecha).join(' ')).concat(cifras([conflicto.nombre, conflicto.desde, conflicto.hasta].join(' '))));
   if (deshumaniza(suyo)) return [PUEBLO];
   const e = etiqueta(x); if (e && e.unSoloLado) out.push({ id: 'lados', texto: `Tus piezas traen una sola voz: ${e.hay[0]}. Falta: ${C.enLista(e.faltan)}. ¿Cómo se contaría desde allá? Puedes sumar una pieza, o dejarlo así: tu imagen dirá «Esta mirada muestra un solo lado».` }); else if (e && !e.hay.length) out.push({ id: 'voces', texto: 'Tus piezas hablan de los lados, pero ninguna trae su voz. Mira si puedes sumar qué dice cada uno.' });
+  const nom = No.aviso(conflicto, suyo); if (nom) out.push({ id: 'nombre', texto: nom });
   if (CULPA.test(suyo)) out.push({ id: 'culpa', texto: 'Tu mensaje busca un culpable. Puedes contar qué hizo un gobierno o un grupo, y quién lo documentó. Culpar a un país entero deja fuera a quienes también lo sufren allá.' });
   if (forma && forma.id === 'personas' && !con.some(p => p.pregunta === 'sufren')) out.push({ id: 'personas', texto: 'Quieres contar lo que viven las personas, pero no elegiste ninguna pieza donde ellas aparezcan.' });
   if (forma && forma.id === 'pregunta' && !/[?？؟]/.test(idea)) out.push({ id: 'pregunta', texto: 'Elegiste compartir una pregunta, y tu mensaje todavía no tiene ninguna.' });

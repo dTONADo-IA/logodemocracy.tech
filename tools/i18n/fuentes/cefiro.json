@@ -611,5 +611,7 @@
  "Quieres contar lo que viven las personas, pero no elegiste ninguna pieza donde ellas aparezcan.",
  "Elegiste compartir una pregunta, y tu mensaje todavía no tiene ninguna.",
  "Nos falta una voz: {lados}. Tenlo en cuenta antes de sacar una conclusión.",
- "Tus piezas traen una sola voz: {lado}. Falta: {lados}. ¿Cómo se contaría desde allá? Puedes sumar una pieza, o dejarlo así: tu imagen dirá «Esta mirada muestra un solo lado»."
+ "Tus piezas traen una sola voz: {lado}. Falta: {lados}. ¿Cómo se contaría desde allá? Puedes sumar una pieza, o dejarlo así: tu imagen dirá «Esta mirada muestra un solo lado».",
+ "Estas islas tienen dos nombres. Cada uno guarda una historia, y usar uno puede doler a quien usa el otro. Por eso Céfiro pone los dos.",
+ "Escribiste «{nombre}». Del otro lado dicen «{otro}», y leer solo un nombre les puede doler. Es tu mensaje: puedes dejarlo así, o poner los dos."
 ]

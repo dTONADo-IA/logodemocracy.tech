@@ -7,7 +7,7 @@
 'use strict';
 const { plano, corta } = require('./texto'), categoria = p => (p.clase === 'dato' ? 'cifra' : p.clase === 'oficial' ? 'primaria' : p.clase === 'estudio' ? 'investigacion' : 'noticia'), ORDEN = ['primaria', 'investigacion', 'noticia', 'cifra'];
 const MENU = /cookies|suscr[ií]b|newsletter|subscribe|reservad[ao]a? a suscriptores|actualizado \d|updated: ?\d|pie de foto|image caption|v[ií]deo que acompa|end of list|leer m[aá]s|ver m[aá]s|sigue leyendo|haz clic|derechos reservados|all rights reserved|comparte|share this|sign up|lee tambi[eé]n|read more|getty images|foto:|©/i;
-const oraciones = t => String(t || '').replace(/\blist[a]? \d+ (?:of|de) \d+\s*/gi, '').replace(/\s*\b(leer m[aá]s|read more|ver m[aá]s)\b/gi, ' $1. ').split(/\n+/).flatMap(partir);
+const oraciones = t => String(t || '').replace(/Foreign Relations of the United States, \d{4}.{0,140}?(?=(?:\d{1,3}\. )?(?:Telegram|Memorandum|Letter|Paper|Minutes|Editorial|Summary|Special|Message|Airgram|Report) )/g, ' ').replace(/\blist[a]? \d+ (?:of|de) \d+\s*/gi, '').replace(/\s*\b(leer m[aá]s|read more|ver m[aá]s)\b/gi, ' $1. ').split(/\n+/).flatMap(partir);
 const partir = t => t.replace(/\s+/g, ' ').split(/(?<=[.!?…»”"])\s+(?=[\p{Lu}¿¡«“"'‘(])/u).map(x => x.trim()).filter(x => x.length > 30 && !MENU.test(x));
 const raiz = w => w.slice(0, w.length > 6 ? 6 : w.length), raices = t => [...new Set(plano(t).split(' ').filter(w => w.length > 3).map(raiz))];
 const puntos = (o, rs) => { const ws = new Set(plano(o).split(' ').map(raiz)); return rs.filter(r => ws.has(r)).length; };

@@ -4,7 +4,7 @@ const C = require('./config'), K = require('./conflictos'), I = require('../../.
 const hayAncla = (t, l) => { const x = ' ' + plano(t) + ' '; return l.some(a => (a.endsWith('*') ? x.includes(' ' + a.slice(0, -1)) : x.includes(' ' + a + ' '))); };
 // Un texto habla del conflicto si trae una de sus palabras propias o nombra a dos de las partes (a la única, si hay una sola).
 const habla = (t, c) => hayAncla(t, c.anclas) || c.partes.filter(p => nombra(t, p)).length >= Math.min(2, c.partes.length);
-const publico = c => ({ id: c.id || '', nombre: c.nombre, partes: c.partes, desde: c.desde || 0, hasta: c.hasta || 0, ...(c.id ? {} : { busca: c.busca, anclas: c.anclas }) });
+const publico = c => ({ id: c.id || '', nombre: c.nombre, partes: c.partes, desde: c.desde || 0, hasta: c.hasta || 0, ...(K.NOTAS[c.id] ? { nota: K.NOTAS[c.id] } : {}), ...(c.id ? {} : { busca: c.busca, anclas: c.anclas }) });
 const GENERAL = new Set(['guerra', 'guerras', 'guerra civil', 'conflicto', 'paz', 'war', 'civil war', 'conflict', 'peace', 'genocidio', 'genocide', 'armisticio', 'ejercito', 'army']);
 // Lo que no está en la lista vuelve desde la pantalla de la persona: se recorta todo y se comprueba cada país.
 function limpio(x) {
