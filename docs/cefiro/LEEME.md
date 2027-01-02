@@ -1,4 +1,4 @@
-# Céfiro, versión 2: qué trae la guerra
+# Céfiro: ¿qué hay detrás de la guerra?
 
 **Objetivo:** que quienes buscan la paz tengan una herramienta para crear contenido de paz, a partir de las causas de la guerra, con datos y fuentes. Sirve para cualquier país. Abierto para todo el mundo desde el 1 de enero de 2027; se pausa en el panel de control. Está en `/pages/cefiro.html`.
 
